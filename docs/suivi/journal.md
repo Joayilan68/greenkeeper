@@ -1432,3 +1432,12 @@ du premier onglet).
 - 28/11/2026 — Question de Jordan sur une publicité (trycrush.ai, outil qui gère des pubs Facebook ; faux témoignage
   « 212 abonnés payants ») : analysée ; plan inchangé (mesure de la mise en prod du 22/11, test payant en mars 2027 arrêté
   au-delà de 5 € par inscription) ; idée proposée : recueillir 2 ou 3 vrais témoignages d'utilisateurs, avec leur accord.
+- 28/11/2026 — Point des stats du 25/11 (en retard, fait le 28/11) : 219 visites du 13 au 27/11 (305 les 15 jours d'avant),
+  92 visiteurs la semaine du 23/11 (trajectoire : 115) ; groupes Facebook à 0 (aucune réponse notée depuis le 10/11),
+  Google 95 clics en 15 jours (133 au 10/11, fin de saison), position 18,1 ; 50 articles sur 51 indexés (« Pelouse en
+  mars » pas encore) ; 19 entrées dans l'app, 1 inscription (22/11, partage du quiz), 0 Premium ; depuis le 22/11 :
+  7 clics d'encarts, 2 articles lus dans l'app, 0 clic Amazon, 0 partage hors admin ; Bob : aucune question depuis le
+  7/11. Tableau de pilotage des articles mis à jour (13 au 26/11 : 76 clics Google, 177 lectures, 4 passages vers l'app,
+  0 diagnostic, 0 inscription, 0 clic Amazon). Section « Point du 25/11 » ajoutée au document « Bilan des stats ».
+  Priorités jusqu'au 10/12 : relancer les groupes, laisser tourner les encarts du 22/11, Google en hiver (chaux et pH le
+  1/12, puis vers blancs ; indexation de « Pelouse en mars »).
