@@ -7,8 +7,9 @@
 // page) ; le compte Instagram professionnel est celui relié à la page. Visuels JPEG et vidéos MP4 publics
 // (public/images/reseaux), lus par Meta au moment de publier.
 // Vidéo (colonne video, demande de Jordan du 7/11/2026) : publiée en Reel sur Facebook et Instagram, le visuel servant de
-// couverture. Meta traite la vidéo avant de la publier : la publication l'attend au plus ATTENTE_REEL_MS, puis passe au
-// statut « traitement » et se termine à un passage suivant de la tâche (toutes les 15 min).
+// couverture. Meta traite la vidéo avant de la publier : la publication l'attend au plus ATTENTE_REEL_MS, dans la limite du
+// budget du passage (BUDGET_PASSAGE_MS), puis passe au statut « traitement » et se termine à un passage suivant de la tâche
+// (toutes les 15 min).
 // Voix de synthèse (colonne ia, vidéos de Bob depuis le 18/11/2026) : Meta demande que la vidéo soit déclarée, elle porte
 // alors l'étiquette « Infos sur l'IA » sur Facebook et Instagram (is_ai_generated).
 
@@ -16,6 +17,10 @@ const META = "https://graph.facebook.com/v26.0";
 const ENVOI_VIDEO = "https://rupload.facebook.com/video-upload/v26.0";
 const IMAGE_TEST = "https://mongazon360.fr/images/conseils/regarnissage-avant-apres.jpg";
 const ATTENTE_REEL_MS = 30000;
+// Un passage s'arrête de lui-même après ce budget : la fonction est coupée à 60 s (maxDuration de api/send.js et de
+// api/stats.js), ce qui laissait une publication « en cours » sans suite (Reel du 25/11/2026 publié sur Facebook, pas sur
+// Instagram)
+const BUDGET_PASSAGE_MS = 35000;
 const pause = (ms) => new Promise(r => setTimeout(r, ms));
 const etiquetteIA = (pub) => (pub.ia ? { is_ai_generated: "true" } : {});
 const jourParis = (ms = Date.now()) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
@@ -110,12 +115,15 @@ async function conteneurReel(compte, pub) {
 }
 
 // Reel : vidéo envoyée à Facebook et à Instagram (chaque envoi noté aussitôt), puis publiée sur Instagram quand Meta l'a
-// traitée ; false si le traitement dure plus de ATTENTE_REEL_MS (suite au passage suivant)
-async function publierReel(noter, compte, pub) {
+// traitée ; false si le traitement dure plus de ATTENTE_REEL_MS ou dépasse la fin du passage (suite au passage suivant)
+async function publierReel(noter, compte, pub, fin) {
   let { facebook_id: video, instagram_conteneur: conteneur } = pub;
   if (!video) { video = await reelFacebook(compte, pub); await noter({ facebook_id: video }); }
-  if (!conteneur) { conteneur = await conteneurReel(compte, pub); await noter({ instagram_conteneur: conteneur }); }
-  const limite = Date.now() + ATTENTE_REEL_MS;
+  if (!conteneur) {
+    if (Date.now() > fin) return false;
+    conteneur = await conteneurReel(compte, pub); await noter({ instagram_conteneur: conteneur });
+  }
+  const limite = Math.min(Date.now() + ATTENTE_REEL_MS, fin);
   for (;;) {
     await verifierReelFacebook(compte, video);
     if (await conteneurPret(compte, conteneur, "la vidéo")) {
@@ -131,11 +139,11 @@ async function publierReel(noter, compte, pub) {
 // Une publication sur les deux réseaux ; chaque réseau publié est noté aussitôt, pour ne jamais le republier lors d'un
 // nouvel essai (même si la tâche est coupée entre les deux). Renvoie « publiee », « traitement » (Reel pas encore traité
 // par Meta) ou « erreur ».
-async function publierUne(supabase, compte, pub) {
+async function publierUne(supabase, compte, pub, fin = Date.now() + BUDGET_PASSAGE_MS) {
   const noter = (champs) => supabase.from("publications").update(champs).eq("id", pub.id);
   try {
     if (pub.video) {
-      if (!pub.instagram_id && !await publierReel(noter, compte, pub)) {
+      if (!pub.instagram_id && !await publierReel(noter, compte, pub, fin)) {
         await noter({ statut: "traitement", erreur: null });
         return "traitement";
       }
@@ -153,18 +161,28 @@ async function publierUne(supabase, compte, pub) {
 }
 
 // Jour passé : une publication validée n'est plus publiée (texte daté), une publication pas validée est écartée, une
-// publication restée en cours ou en traitement (exécution interrompue, vidéo jamais traitée) est à vérifier
+// publication restée en cours ou en traitement (exécution interrompue, vidéo jamais traitée) est à vérifier, et signalée
+// (Pilotage → Bugs et email)
 async function expirer(supabase, jour) {
   const table = () => supabase.from("publications");
   await table().update({ statut: "erreur", erreur: "Jour de publication passé : non publiée" }).eq("statut", "validee").lt("date_publication", jour);
   await table().update({ statut: "refusee", erreur: "Pas validée avant le jour prévu" }).eq("statut", "a_valider").lt("date_publication", jour);
-  await table().update({ statut: "erreur", erreur: "Publication interrompue : vérifier la page et Instagram" }).in("statut", ["en_cours", "traitement"]).lt("date_publication", jour);
+  const message = "Publication interrompue : vérifier la page et Instagram";
+  const { data: interrompues } = await table().update({ statut: "erreur", erreur: message })
+    .in("statut", ["en_cours", "traitement"]).lt("date_publication", jour).select("titre, date_publication, facebook_id, instagram_id");
+  for (const p of interrompues || []) {
+    await require("./alerting.cjs").reportServerError("Publication réseaux interrompue", new Error(message), {
+      "Publication": p.titre, "Jour": p.date_publication,
+      "Facebook": p.facebook_id ? "envoyée" : "non", "Instagram": p.instagram_id ? "publiée" : "non",
+    });
+  }
 }
 
 // Reels en traitement chez Meta, puis publications validées du jour dont l'heure est passée (validée en retard : publiée au
 // passage suivant). Chacune est réservée (statut en_cours) avant d'être publiée : deux appels simultanés ne la publient
-// jamais deux fois.
+// jamais deux fois. Budget du passage dépassé : les suivantes attendent le passage suivant.
 async function publierDues(supabase, ms = Date.now()) {
+  const fin = Date.now() + BUDGET_PASSAGE_MS;
   const jour = jourParis(ms);
   await expirer(supabase, jour);
   const [enTraitement, dues] = await Promise.all([
@@ -177,10 +195,11 @@ async function publierDues(supabase, ms = Date.now()) {
   const compte = await compteMeta();
   let n = 0;
   for (const pub of liste) {
+    if (Date.now() > fin) break;
     const { data: prise, error: e } = await supabase.from("publications").update({ statut: "en_cours" })
       .eq("id", pub.id).eq("statut", pub.statut).select("id");
     if (e) throw e;
-    if (prise?.length && await publierUne(supabase, compte, pub) === "publiee") n++;
+    if (prise?.length && await publierUne(supabase, compte, pub, fin) === "publiee") n++;
   }
   return n;
 }
