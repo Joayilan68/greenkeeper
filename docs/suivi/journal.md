@@ -1441,3 +1441,10 @@ du premier onglet).
   0 diagnostic, 0 inscription, 0 clic Amazon). Section « Point du 25/11 » ajoutée au document « Bilan des stats ».
   Priorités jusqu'au 10/12 : relancer les groupes, laisser tourner les encarts du 22/11, Google en hiver (chaux et pH le
   1/12, puis vers blancs ; indexation de « Pelouse en mars »).
+- 29/11/2026 — Réponses de Jordan : 1) go pour le correctif des Reels, en prod (main e14d0da, fusionné dans Staging) : un
+  passage s'arrête avant la limite de 60 s (la vidéo se termine au passage suivant), une publication restée en cours est
+  signalée dans Pilotage → Bugs ; testé en simulation (Meta et base simulés), dont un Reel déjà publié sur Facebook qui
+  part sur Instagram seulement. 2) « Publie » : vidéo « Feuilles mortes » republiée sur Instagram seulement, lundi 30/11
+  à 12 h (ligne du lot du 29/11, à valider, `facebook_id` repris du 25/11), en novembre plutôt que le 1/12 proposé : la
+  vidéo conseille la tondeuse pour ramasser les feuilles, alors qu'on ne tond plus de décembre à février. Recette « Déjà en
+  prod » n° 98. Le quiz du 29/11 à 8 h n'est pas parti : lot du 29/11 pas encore validé (rappel envoyé le matin).

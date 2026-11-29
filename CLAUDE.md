@@ -158,7 +158,9 @@
   dans Pilotage → Réseaux. Vidéo (demande de Jordan du 7/11/2026) : colonne `video` (MP4 1080 × 1920 au format des Reels de
   Meta, dans le même dossier, retiré le samedi qui suit sa publication pour le stockage de Vercel), `visuel` = couverture ;
   publiée en Reel sur Facebook et Instagram ; pendant le traitement de la vidéo par Meta, statut `traitement`, publication
-  terminée à un passage suivant. Vidéo à voix de synthèse (go de Jordan du 14/11/2026) : colonne `ia` à vrai, la vidéo est
+  terminée à un passage suivant (un passage s'arrête de lui-même avant la limite de 60 s de la fonction : correctif du
+  29/11/2026, après le Reel du 25/11 resté sans Instagram ; une publication restée en cours est signalée dans Pilotage →
+  Bugs). Un Reel déjà publié sur Facebook (`facebook_id` rempli) part sur Instagram seulement. Vidéo à voix de synthèse (go de Jordan du 14/11/2026) : colonne `ia` à vrai, la vidéo est
   alors déclarée à Meta à la publication (`is_ai_generated`) et porte l'étiquette « Infos sur l'IA », demandée par Meta pour
   une voix de synthèse réaliste ; mention « Voix de synthèse » à la fin du texte. « Tester la connexion Meta » essaie aussi
   la vidéo du prochain Reel (brouillon Facebook supprimé, conteneur Instagram jamais publié). Publication à l'heure prévue par `POST /api/send?type=publications`, appelé toutes les 15 min par
