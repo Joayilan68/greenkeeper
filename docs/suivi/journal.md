@@ -1452,3 +1452,10 @@ du premier onglet).
   /signup, explorée le 27/11 par le lien de la question du quiz des articles ; noindex voulu (seoPages.json : /login et
   /signup), articles /conseils tous en « index » (vérifié en ligne). Les pages /lire (noindex voulu, X-Robots-Tag) n'ont pas
   encore été explorées ; elles pourront apparaître sous le même motif. Rien à corriger.
+- 30/11/2026 — Point KPI du lundi (semaine du 23 au 29/11, fait le soir) : 106 visites (moyenne depuis le 1/11 : 113 par
+  semaine, octobre : 87), 8 entrées dans l'app (8,0 ; octobre : 16,1), 0 inscription (0,7 ; octobre : 1,2), 0 Premium.
+  73 visites avec un article, 0 passage vers l'app. Visites par Google (gel 14, semer en novembre 8), la page Facebook,
+  4 par les partages du quiz, 2 par le lien sous la vidéo « Feuilles mortes » (premières visites venues d'une vidéo),
+  2 par Perplexity ; aucune par les groupes. Depuis le 22/11 : 9 clics d'encarts, 6 articles lus dans l'app, 1 partage
+  du quiz par un utilisateur, 0 clic Amazon, 0 « Besoin d'un pro ? ». Reel « Feuilles mortes » publié sur Instagram à 12 h
+  (Facebook non republié : correctif du 29/11 vérifié, recette n° 98 en partie).
