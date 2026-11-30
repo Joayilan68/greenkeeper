@@ -1448,3 +1448,7 @@ du premier onglet).
   à 12 h (ligne du lot du 29/11, à valider, `facebook_id` repris du 25/11), en novembre plutôt que le 1/12 proposé : la
   vidéo conseille la tondeuse pour ramasser les feuilles, alors qu'on ne tond plus de décembre à février. Recette « Déjà en
   prod » n° 98. Le quiz du 29/11 à 8 h n'est pas parti : lot du 29/11 pas encore validé (rappel envoyé le matin).
+- 30/11/2026 — Email de la Search Console « Nouveau motif empêchant l'indexation : Exclue par la balise noindex » : page
+  /signup, explorée le 27/11 par le lien de la question du quiz des articles ; noindex voulu (seoPages.json : /login et
+  /signup), articles /conseils tous en « index » (vérifié en ligne). Les pages /lire (noindex voulu, X-Robots-Tag) n'ont pas
+  encore été explorées ; elles pourront apparaître sous le même motif. Rien à corriger.
