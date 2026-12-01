@@ -1,12 +1,13 @@
 ---
-title: Gazon en plaques (rouleau) : quand et comment le poser ?
-description: Pose de gazon en rouleau : la meilleure période, la préparation du sol, la pose en quinconce, l'arrosage des premières semaines et la première tonte.
+title: Gazon en plaques ou en rouleau : quand et comment le poser ?
+description: Gazon en rouleau (ou de placage) : quand le poser (mars à mai, septembre à novembre), préparer le sol, poser en quinconce, arroser 3 semaines. Et en hiver ?
 saison: automne
 date: 2026-10-11
+maj: 2026-12-01
 produits: engraisStarter
 ---
 
-Une pelouse verte en une journée : c'est la promesse du **gazon en plaques**, aussi appelé gazon en rouleau. La promesse est tenue, à une condition : que les plaques **s'enracinent** dans votre sol. Tout se joue sur trois points : la préparation du terrain, la rapidité de la pose et l'arrosage des premières semaines. Voici la méthode complète.
+Une pelouse verte en une journée : c'est la promesse du **gazon en plaques**, aussi appelé gazon en rouleau ou gazon de placage. La promesse est tenue, à une condition : que les plaques **s'enracinent** dans votre sol. Tout se joue sur trois points : la préparation du terrain, la rapidité de la pose et l'arrosage des premières semaines. Voici la méthode complète.
 
 > **En bref**
 > - **Quand ?** De septembre à novembre ou de mars à mai, sur un sol à au moins 8 °C ; ni gel ni canicule.
@@ -35,6 +36,14 @@ Le gazon en plaques est idéal pour une pente que la pluie ravinerait, un jardin
 - Toujours sur un sol à **au moins 8 °C**, pour que les racines se développent.
 
 C'est possible en été avec un arrosage quotidien copieux, mais déconseillé en canicule, et dans le Sud en plein été. Jamais sur un sol gelé, détrempé ou enneigé.
+
+### Et en hiver ?
+
+De décembre à février, on ne pose pas : le sol est trop froid pour que les racines s'installent, et souvent gelé, détrempé ou enneigé. L'hiver sert à préparer une pose de printemps :
+
+- **mesurez la surface**, en prévoyant un peu plus pour les découpes ;
+- **choisissez la date**, de mars à mai, et prévoyez la livraison le jour même de la pose ;
+- **préparez le sol 1 à 3 semaines avant**, une fois qu'il n'est plus gelé ni détrempé.
 
 ## Préparer le sol
 
@@ -92,6 +101,14 @@ Surveillez surtout les **joints** : s'ils sèchent, les plaques se rétractent e
 ### Quelle est la meilleure période pour poser du gazon en rouleau ?
 
 De septembre à novembre, ou de mars à mai, sur un sol à au moins 8 °C, sans gel ni canicule.
+
+### Peut-on poser du gazon en plaques en hiver ?
+
+Non : de décembre à février, le sol est trop froid pour que les racines s'installent, et souvent gelé, détrempé ou enneigé. Attendez mars, et profitez de l'hiver pour préparer la pose.
+
+### Quand faire livrer le gazon en rouleau ?
+
+Le jour même de la pose, une fois le sol préparé : posez dans les 24 heures au plus tard, et gardez les rouleaux à l'ombre en attendant, sans les dérouler.
 
 ### Combien de temps avant de marcher sur un gazon en plaques ?
 
