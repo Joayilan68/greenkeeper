@@ -214,7 +214,8 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   anti-mousse, désherbage) et leur date ; 30 jours après (21 jours après un désherbage), l'onglet Diagnostic propose
   pendant 7 jours de refaire une photo du même endroit et la compare à ce diagnostic : photos avant / après, écart de
   score, problèmes réglés, encore là ou nouveaux (pas de notification, rien pendant l'essai de 7 jours).
-- Onglet « Mon gazon » : score santé (« Pourquoi ce score ? » : les 4 critères et les problèmes prioritaires), évolution
+- Onglet « Mon gazon » : score santé (« Pourquoi ce score ? » : les 4 critères et les problèmes prioritaires ; en repos
+  d'hiver, quand rien n'est au calendrier de sa zone, il reste celui du 30/11 jusqu'à la reprise, sauf diagnostic photo), évolution
   du score et actions de l'année, historique des actions (une action notée par erreur se retire), « Mes progrès »
   (série, GreenPoints, classement mensuel) et badges, « Mes outils » (plan gazon, équipements, semis ou regarnissage,
   produits et dépenses, parrainage), profil du gazon (pour Premium, le débit de l'arroseur, qui règle les durées

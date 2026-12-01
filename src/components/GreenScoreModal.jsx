@@ -90,6 +90,14 @@ export default function GreenScoreModal({ onClose }) {
             Si vous prenez une photo de votre pelouse, Bob peut ajuster le score jusqu'à <strong style={{ color:"#a5d6a7" }}>± 30 points</strong> pendant <strong style={{ color:"#a5d6a7" }}>7 jours</strong>. Cette analyse est purement indicative.
           </div>
 
+          {/* Section 2 bis — Repos d'hiver (décision de Jordan du 1/12/2026 : lawnScore.js, finDeSaison) */}
+          <div style={{ fontSize:14, fontWeight:800, color:"#66BB6A", marginBottom:8 }}>
+            ❄️ Repos d'hiver
+          </div>
+          <div style={{ background:"rgba(255,255,255,0.04)", borderRadius:10, padding:"10px 12px", marginBottom:18, border:"1px solid rgba(255,255,255,0.06)", fontSize:12, color:"#81c784", lineHeight:1.6 }}>
+            Quand aucun entretien n'est au calendrier de votre zone (décembre, janvier, et février au Nord et au Nord-Est), le score reste celui du <strong style={{ color:"#a5d6a7" }}>30 novembre</strong>, calculé sans la météo du jour : il ne bouge plus jusqu'à la reprise, sauf avec un diagnostic photo, qui l'ajuste pendant 7 jours.
+          </div>
+
           {/* Section 3 — Échelle */}
           <div style={{ fontSize:14, fontWeight:800, color:"#66BB6A", marginBottom:8 }}>
             🎯 Échelle d'interprétation

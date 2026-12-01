@@ -86,7 +86,7 @@ export default function Dashboard() {
   const month = today.getMonth() + 1;
   const plan  = MONTHLY_PLAN[month];
 
-  const { score, potential, label, color, issues, strengths, diagScore, diagEmoji, diagAge, diagInfluence, hasDiag }
+  const { score, potential, label, color, issues, strengths, diagScore, diagEmoji, diagAge, diagInfluence, hasDiag, repos }
     = calcLawnScore({ weather, profile, history, month, diagnostics });
 
   // Résumé d'Aujourd'hui : mêmes actions que l'onglet Aujourd'hui (src/lib/actionsDuJour.js)
@@ -237,6 +237,7 @@ export default function Dashboard() {
                 <text x="70" y="78" textAnchor="middle" fill={color} fontSize="10" fontFamily="Arial">/100</text>
               </svg>
               <div style={{ fontSize:13, fontWeight:800, color, marginTop:2 }}>{label}</div>
+              {repos && <div style={{ fontSize:10, color:"#90caf9", marginTop:3 }}>❄️ Repos d'hiver : score figé au {repos}</div>}
               {isPaid && <div style={{ fontSize:10, color:"#81c784", marginTop:3 }}>Potentiel : <span style={{ color:"#f9a825", fontWeight:700 }}>{potential}/100</span></div>}
             </div>
 

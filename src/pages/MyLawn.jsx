@@ -120,7 +120,7 @@ function PartageScore({ score, label }) {
 
 // « Pourquoi ce score ? » : les 4 critères en texte (pas de chiffres internes, même lecture en gratuit et en Premium)
 // et les problèmes prioritaires (2 pour un compte gratuit)
-function DetailScore({ composantes, issues, isPaid, sansHistorique, onPremium }) {
+function DetailScore({ composantes, issues, isPaid, sansHistorique, onPremium, repos }) {
   const e = composantes?.entretien   ?? 70;
   const h = composantes?.hydratation ?? 70;
   const n = composantes?.nutriments  ?? 70;
@@ -133,6 +133,7 @@ function DetailScore({ composantes, issues, isPaid, sansHistorique, onPremium })
   };
 
   const entretienCtx = () => {
+    if (repos) return `Entretien de la saison, au ${repos} : rien à faire avant la reprise`;
     if (e >= 80) return "Entretien régulier — continuez comme ça";
     if (e >= 50) return "Quelques actions d'entretien à rattraper";
     return sansHistorique
@@ -141,6 +142,7 @@ function DetailScore({ composantes, issues, isPaid, sansHistorique, onPremium })
   };
 
   const hydratationCtx = () => {
+    if (repos) return "Repos d'hiver : la météo ne compte pas dans le score";
     if (h >= 90) return "Conditions météo favorables à votre position";
     if (h >= 70) return "Légères contraintes météo détectées aujourd'hui";
     if (h >= 50) return "Chaleur ou sécheresse — pensez à arroser";
@@ -148,6 +150,7 @@ function DetailScore({ composantes, issues, isPaid, sansHistorique, onPremium })
   };
 
   const nutrientsCtx = () => {
+    if (repos) return `Fertilisation de la saison, au ${repos} : prochain engrais à la reprise`;
     if (n >= 70) return "Fertilisation à jour selon l'historique";
     if (n >= 30) return "Engrais recommandé — délai depuis la dernière application";
     return sansHistorique
@@ -371,7 +374,7 @@ export default function MyLawn() {
 
   const month = new Date().getMonth() + 1;
 
-  const { score, potential, label, color, issues, composantes } = calcLawnScore({ weather, profile, history, month, diagnostics });
+  const { score, potential, label, color, issues, composantes, repos } = calcLawnScore({ weather, profile, history, month, diagnostics });
 
   // ── Badges collectionnables (détection client, stockage profiles.data.badges) ──
   const streak = useStreak();
@@ -388,7 +391,7 @@ export default function MyLawn() {
     return Math.floor((Date.now() - d.getTime()) / 86400000) >= 7;
   });
   const { score: scoreLastWeek } = calcLawnScore({ weather, profile, history: historyMinus7, month });
-  const scoreDiff = score - scoreLastWeek;
+  const scoreDiff = repos ? 0 : score - scoreLastWeek; // repos d'hiver : score figé
 
   return (
     <div>
@@ -430,7 +433,10 @@ export default function MyLawn() {
               <div style={{ fontSize:10, color:"#66BB6A", fontWeight:700, letterSpacing:1.2 }}>🌿 SCORE SANTÉ</div>
               <div style={{ fontSize:16, fontWeight:800, color }}>{label}</div>
               <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>
-                <span style={{ fontWeight:700, color: scoreDiff >= 0 ? "#66BB6A" : "#ef9a9a" }}>{scoreDiff >= 0 ? "📈 +" : "📉 "}{scoreDiff}</span> en 7 jours · potentiel <b style={{ color:"#f9a825" }}>{potential}</b>
+                {repos
+                  ? <span style={{ fontWeight:700, color:"#90caf9" }}>❄️ Repos d'hiver : score figé au {repos}</span>
+                  : <><span style={{ fontWeight:700, color: scoreDiff >= 0 ? "#66BB6A" : "#ef9a9a" }}>{scoreDiff >= 0 ? "📈 +" : "📉 "}{scoreDiff}</span> en 7 jours</>}
+                {" "}· potentiel <b style={{ color:"#f9a825" }}>{potential}</b>
               </div>
             </div>
           </div>
@@ -443,7 +449,7 @@ export default function MyLawn() {
             </button>
           </div>
           {panneauScore === "detail" && (
-            <DetailScore composantes={composantes} issues={issues} isPaid={isPaid} sansHistorique={safeHistory.length === 0} onPremium={() => navigate("/subscribe")} />
+            <DetailScore composantes={composantes} issues={issues} isPaid={isPaid} sansHistorique={safeHistory.length === 0} onPremium={() => navigate("/subscribe")} repos={repos} />
           )}
           {panneauScore === "partage" && <PartageScore score={score} label={label} />}
         </div>

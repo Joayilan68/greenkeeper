@@ -49,9 +49,25 @@ function pickLastDiagnostic(diagnostics, ref) {
   return last;
 }
 
-export function calcLawnScore({ weather, profile, history = [], month, diagnostics = [], ref = Date.now() }) {
+// ── REPOS D'HIVER (décision de Jordan du 1/12/2026) ─────────────────────────
+// Quand aucune action n'est au calendrier de la zone (décembre, janvier, et février au Nord et au Nord-Est), plus rien
+// n'est « en retard » : sans ce gel, le score bondissait le 1er décembre. Il reste donc celui du dernier jour de la
+// saison d'entretien (30/11), calculé sans la météo du jour ; un diagnostic photo récent l'ajuste comme le reste de
+// l'année. Renvoie le mois et la date de ce dernier jour, ou null hors repos.
+function finDeSaison(zone, profile, month, ref) {
+  const auCalendrier = (m) => ACTIONS_PLAN.some(a => moisCalendrier(a.id, zone, profile).includes(m));
+  if (auCalendrier(month)) return null;
+  const jour = new Date(ref);
+  for (let i = 1; i <= 12; i++) {
+    const fin = new Date(jour.getFullYear(), jour.getMonth() - i + 1, 0, 23, 59, 59);
+    if (auCalendrier(fin.getMonth() + 1)) return { month: fin.getMonth() + 1, ref: fin.getTime() };
+  }
+  return null;
+}
+
+// Entretien, météo, nutriments et sol, avant le diagnostic photo
+function scoreSaison({ weather, profile, history, month, ref, zone }) {
   // Actions jugées seulement pendant leurs mois (même calendrier que « Aujourd'hui »)
-  const zone      = zoneClimatique(profile);
   const deSaison  = (...ids) => ids.some(id => moisCalendrier(id, zone, profile).includes(month));
   const issues    = [];
   const strengths = [];
@@ -174,6 +190,19 @@ export function calcLawnScore({ weather, profile, history = [], month, diagnosti
   const hasPelouse = profile?.pelouse || (Array.isArray(profile?.gazons) && profile.gazons.length > 0);
   const profilComplet = hasPelouse && profile?.sol && profile?.surface && profile?.ville;
   if (!profilComplet && score > 80) score = 80;
+  return { score, composantes, issues, strengths };
+}
+
+export function calcLawnScore({ weather, profile, history = [], month, diagnostics = [], ref = Date.now() }) {
+  const zone = zoneClimatique(profile);
+  const gel  = finDeSaison(zone, profile, month, ref);
+  const base = gel
+    ? scoreSaison({ weather: null, profile, month: gel.month, ref: gel.ref, zone,
+        history: (Array.isArray(history) ? history : []).filter(h => daysSince(h.date, gel.ref) >= 0) })
+    : scoreSaison({ weather, profile, history, month, ref, zone });
+  let score = base.score;
+  const { composantes, strengths } = base;
+  const issues = gel ? [] : base.issues; // en repos d'hiver, rien à corriger avant la reprise
 
   // ── DIAGNOSTIC PHOTO ─────────────────────────────────────────────────────
   // Source de vérité : tableau `diagnostics` fourni par le caller (depuis Supabase via useDiagnostics)
@@ -205,7 +234,7 @@ export function calcLawnScore({ weather, profile, history = [], month, diagnosti
 
   // ── SCORE FINAL ───────────────────────────────────────────────────────────
   const finalScore = Math.max(0, Math.min(100, Math.round(score)));
-  const potential  = Math.min(100, finalScore + 10 + Math.min(20,
+  const potential  = gel ? Math.min(100, finalScore + 10) : Math.min(100, finalScore + 10 + Math.min(20,
     issues.filter(i => i.impact < 0).reduce((a, i) => a + Math.abs(i.impact), 0) / 2
   ));
 
@@ -229,5 +258,7 @@ export function calcLawnScore({ weather, profile, history = [], month, diagnosti
     diagAge,
     diagInfluence,
     hasDiag: lastDiag !== null,
+    // Repos d'hiver : date du score figé (« 30/11 »), sinon null
+    repos: gel ? new Date(gel.ref).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : null,
   };
 }
