@@ -1465,3 +1465,11 @@ du premier onglet).
   webhooks proposés. Connecteur Netatmo (STA, mise en prod de décembre) : 7 appels par heure au plus par utilisateur
   (mesure relue au plus toutes les 10 minutes, jeton renouvelé toutes les 3 h) : rien à changer ; webhooks inutiles pour
   une station météo lue à la demande. Noté dans CLAUDE.md.
+- 01/12/2026 — Constat de Jordan : son score santé est passé de 54 à 88 le 1er décembre sans aucun entretien (repos
+  d'hiver : plus aucune action au calendrier, donc plus rien « en retard », et plafond de 88 sans photo). Décision de Jordan
+  (option 1, en prod tout de suite) : figer le score de chacun au 30/11 pendant le repos d'hiver. Correctif en prod (main
+  919fcdb, fusionné dans Staging) : src/lib/lawnScore.js (finDeSaison : score du 30/11 sans la météo du jour ; un diagnostic
+  photo l'ajuste 7 jours ; reprise normale dès qu'une action revient au calendrier, en février sauf au Nord et au
+  Nord-Est), mention « Repos d'hiver : score figé au 30/11 » sur l'accueil et Mon gazon, explication du score, consignes de
+  Bob ; testé en simulation (9 cas). CLAUDE.md (section « Score santé »), recette « Déjà en prod » n° 99. Indexation de
+  « Gazon en plaques » faite par Jordan ; lien de « Pelouse en mars » renvoyé.

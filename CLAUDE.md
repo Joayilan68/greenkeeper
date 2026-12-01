@@ -281,6 +281,14 @@
   accompagne ses partages du score et du quiz (lien, texte et image ; `src/lib/useMonCode.js`, décision de Jordan du
   31/10/2026).
 
+## Score santé
+- Calculé dans l'app (`src/lib/lawnScore.js`, seule source : accueil, Mon gazon, évolution, Bob) : entretien de la saison,
+  météo du jour, nutriments, sol, puis diagnostic photo des 7 derniers jours ; plafonné à 88 sans photo récente.
+- Repos d'hiver (décision de Jordan du 1/12/2026, correctif en prod le jour même) : quand aucune action n'est au calendrier
+  de la zone (décembre, janvier, et février au Nord et au Nord-Est), le score reste celui du 30/11, calculé sans la météo
+  du jour (`finDeSaison`) ; seul un diagnostic photo l'ajuste ; mention « Repos d'hiver : score figé au 30/11 » sur
+  l'accueil et Mon gazon. Sans ce gel, le score bondissait le 1er décembre (plus rien d'« en retard »).
+
 ## Série
 - Décision de Jordan du 1/11/2026 : la série compte les jours d'utilisation consécutifs, calculés par la base
   (`compter_jour_serie()`, date de Paris, colonne `streaks.dernier_jour`), la même sur tous les appareils, jamais gardée dans le
