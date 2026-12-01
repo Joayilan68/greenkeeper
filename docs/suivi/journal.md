@@ -1459,3 +1459,9 @@ du premier onglet).
   2 par Perplexity ; aucune par les groupes. Depuis le 22/11 : 9 clics d'encarts, 6 articles lus dans l'app, 1 partage
   du quiz par un utilisateur, 0 clic Amazon, 0 « Besoin d'un pro ? ». Reel « Feuilles mortes » publié sur Instagram à 12 h
   (Facebook non republié : correctif du 29/11 vérifié, recette n° 98 en partie).
+- 01/12/2026 — Premium offerts des 3 testeurs Google Play terminés le 30/11 : repassés en compte gratuit par la tâche du
+  matin, aucune erreur dans error_events depuis le 30/11 (lecture faite à la demande de Jordan) ; action cochée.
+- 01/12/2026 — Email de Netatmo : limite de l'API ramenée de 500 à 100 appels par utilisateur et par heure le 1/03/2027,
+  webhooks proposés. Connecteur Netatmo (STA, mise en prod de décembre) : 7 appels par heure au plus par utilisateur
+  (mesure relue au plus toutes les 10 minutes, jeton renouvelé toutes les 3 h) : rien à changer ; webhooks inutiles pour
+  une station météo lue à la demande. Noté dans CLAUDE.md.

@@ -325,6 +325,9 @@
 - Netatmo (station) : connexion OAuth (accès en lecture `read_station`), adresse de retour `https://<domaine>/api/objets`
   à déclarer dans l'application Netatmo (dev.netatmo.com) ; variables Vercel `NETATMO_CLIENT_ID` et `NETATMO_CLIENT_SECRET`
   (Production et Preview). Mesures : module extérieur, pluviomètre (pluie depuis minuit), anémomètre ; ignorées au-delà de 3 h.
+  Limite de l'API Netatmo à partir du 1/03/2027 : 100 appels par utilisateur et par heure (500 avant ; email de Netatmo du
+  1/12/2026) ; l'app en fait 7 au plus (mesure relue au plus toutes les 10 minutes, `FRAICHEUR_MS` ; jeton renouvelé toutes
+  les 3 h) : à garder sous cette limite si la fréquence change. Webhooks de Netatmo non utilisés (lecture de la station).
 - Davis (station) : « API Key v2 » et secret créés par l'utilisateur sur weatherlink.com (API WeatherLink v2), chiffrés ;
   relevé des capteurs extérieurs (ISS) d'un WeatherLink Live ou d'une console WeatherLink, toutes les 15 min avec l'offre
   gratuite ; ignoré au-delà de 3 h.
