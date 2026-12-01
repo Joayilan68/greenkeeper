@@ -1473,3 +1473,13 @@ du premier onglet).
   Nord-Est), mention « Repos d'hiver : score figé au 30/11 » sur l'accueil et Mon gazon, explication du score, consignes de
   Bob ; testé en simulation (9 cas). CLAUDE.md (section « Score santé »), recette « Déjà en prod » n° 99. Indexation de
   « Gazon en plaques » faite par Jordan ; lien de « Pelouse en mars » renvoyé.
+- 01/12/2026 — Question de Jordan : contacter les ~500 visiteurs mensuels du site (réseaux, email, SMS) ? Impossible
+  directement (visites anonymes, prospection par email ou SMS soumise à l'accord préalable). Proposition détaillée dans le
+  document « Convertir les visiteurs du site : emails et reciblage » (claude.ai). Décisions de Jordan : 1) go pour un
+  encart d'inscription par email dans les articles (accord explicite, case non cochée, confirmation par email,
+  désinscription en un clic), sans code postal ; 2) un email par semaine (le vendredi, proposé par Claude : geste de la
+  semaine, article de la semaine, quiz d'hiver sans réponse, lien vers l'app), préparé la veille et validé par Jordan
+  dans Pilotage ; à construire sur STA, en prod avec la mise en prod de décembre, textes (encart, emails, politique de
+  confidentialité, registre) à valider par Jordan ; 3) go pour remettre le pixel Meta et le bandeau cookies mi-janvier
+  (audience de reciblage pour mars) ; 4) go pour les pubs de reciblage en mars : 5 € par jour pendant 2 semaines, arrêt
+  au-delà de 5 € par inscription. Les emails de « Besoin d'un pro ? » ne sont pas réutilisés.
