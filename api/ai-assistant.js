@@ -208,7 +208,8 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   une fois faites (elles vont dans l'historique, à la date du jour) ; minuteur d'arrosage ; « Lire l'article » sous une
   action qui a son article Conseils (lu dans l'app).
 - Onglet « Diagnostic » : diagnostic photo de la pelouse par Bob.
-- Onglet « Mon gazon » : score santé (« Pourquoi ce score ? » : les 4 critères et les problèmes prioritaires), évolution
+- Onglet « Mon gazon » : score santé (« Pourquoi ce score ? » : les 4 critères et les problèmes prioritaires ; en repos
+  d'hiver, quand rien n'est au calendrier de sa zone, il reste celui du 30/11 jusqu'à la reprise, sauf diagnostic photo), évolution
   du score et actions de l'année, historique des actions (une action notée par erreur se retire), « Mes progrès »
   (série, GreenPoints, classement mensuel) et badges, « Mes outils » (plan gazon, équipements, semis ou regarnissage,
   produits et dépenses), profil du gazon (pour Premium, le débit de l'arroseur, qui règle les durées d'arrosage),
