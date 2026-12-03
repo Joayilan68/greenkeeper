@@ -1500,3 +1500,7 @@ du premier onglet).
   de Jordan : 1) aucune alerte filtrée en plus, même fausse (« je veux voir les messages d'erreur et te consulter ou
   t'informer ; on ne peut pas se permettre de passer à travers de vraies erreurs ») ; 2) go pour un message de secours
   quand l'app ne se charge pas au bout de 10 s (« Réessayer », lien vers les Conseils), sur STA, en prod avec décembre.
+- 03/12/2026 — Go de Jordan sur tous les textes de l'email du vendredi : encart des articles, email de confirmation, email
+  du vendredi (exemple de décembre) et politique de confidentialité (ajouts 5.1 et 5.3, nouvelle section 5.7). Reste : son
+  test sur STA (recette décembre n° 100 à 102), la V7 du registre des traitements (Claude n'a plus de copie de la V6 :
+  demandée à Jordan) et, à la mise en prod de décembre, la date de la politique de confidentialité.
