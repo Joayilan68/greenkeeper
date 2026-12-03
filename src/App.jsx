@@ -1,5 +1,5 @@
 // src/App.jsx
-import { useEffect, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { SignedIn, SignedOut, RedirectToSignIn, useUser, useAuth } from "@clerk/clerk-react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
@@ -152,20 +152,48 @@ function AppWithWeather({ children }) {
 }
 
 // ── Écran de chargement pendant l'initialisation de Clerk ──────────────────────
+// Clerk toujours pas chargé au bout de 10 s (connexion lente, bloqueur de publicités, panne) : message, « Réessayer » et
+// lien vers les Conseils (pages statiques, sans Clerk) au lieu de la roue seule (go de Jordan du 3/12/2026) ; l'app
+// s'affiche d'elle-même si Clerk finit par se charger. Compté dans funnel_events (« chargement_lent ») ; l'échec du
+// chargement de Clerk reste alerté comme toute erreur (usePilotage.js, décision de Jordan du 3/12/2026).
+const ATTENTE_CLERK_MS = 10000;
+
 function LoadingScreen() {
+  const [lent, setLent] = useState(false);
+  useEffect(() => {
+    const minuteur = setTimeout(() => {
+      setLent(true);
+      trackFunnel("chargement_lent", { page: window.location.pathname.slice(0, 80) });
+    }, ATTENTE_CLERK_MS);
+    return () => clearTimeout(minuteur);
+  }, []);
   return (
     <div style={{
       minHeight: "100vh",
       background: "linear-gradient(180deg, #1a3d2b 0%, #0f2419 100%)",
       display: "flex", alignItems: "center", justifyContent: "center",
     }}>
-      <div style={{ textAlign: "center" }}>
+      <div style={{ textAlign: "center", padding: "0 24px", maxWidth: 360 }}>
         <div style={{ fontSize: 40, marginBottom: 16 }}>🌿</div>
         <div style={{ width: 32, height: 32, border: "3px solid rgba(82,183,136,0.3)",
           borderTop: "3px solid #52b788", borderRadius: "50%",
           animation: "spin 1s linear infinite", margin: "0 auto" }}
         />
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        {lent && (
+          <div role="status" style={{ marginTop: 22, color: "#e8f5e9", fontFamily: "inherit" }}>
+            <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.35 }}>Le chargement prend plus de temps que prévu</div>
+            <p style={{ fontSize: 14, color: "#a5d6a7", lineHeight: 1.5, margin: "8px 0 16px" }}>
+              Ta connexion internet est peut-être lente, ou un bloqueur de publicités empêche l'app de s'ouvrir.
+            </p>
+            <button onClick={() => window.location.reload()} style={{ background: "linear-gradient(135deg,#43a047,#2e7d32)",
+              color: "#fff", border: "none", borderRadius: 12, padding: "12px 22px", fontSize: 15, fontWeight: 800,
+              cursor: "pointer", fontFamily: "inherit" }}>Réessayer</button>
+            <p style={{ fontSize: 13, color: "#a5d6a7", margin: "16px 0 0" }}>
+              En attendant : <a href="/conseils" style={{ color: "#c8e6c9", fontWeight: 700 }}>lire nos conseils gazon</a>
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

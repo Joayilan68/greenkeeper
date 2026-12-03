@@ -1494,3 +1494,9 @@ du premier onglet).
   emails_semaine créées sur les deux bases (serveur uniquement, droits du seul service_role). Politique de confidentialité :
   5.1, 5.3 et nouvelle 5.7 sur STA, à valider par Jordan. Bancs : 62 contrôles serveur, 26 dans un navigateur (bug corrigé :
   sur STA, la validation envoyait le plus ancien email validé au lieu de celui validé). Recette décembre n° 100 à 104.
+- 03/12/2026 — Alerte « Clerk: Failed to load Clerk » du 2/12 à 23 h 15 analysée à la demande de Jordan : pas une panne (le
+  module de connexion se charge normalement), 3 cas depuis le 19/10 (19/10, 7/11, 2/12), tous sur l'accueil, sans compte,
+  avec une identité de navigateur incohérente (« Mac » annoncé, Windows ou Linux en réalité) : robots probables. Décisions
+  de Jordan : 1) aucune alerte filtrée en plus, même fausse (« je veux voir les messages d'erreur et te consulter ou
+  t'informer ; on ne peut pas se permettre de passer à travers de vraies erreurs ») ; 2) go pour un message de secours
+  quand l'app ne se charge pas au bout de 10 s (« Réessayer », lien vers les Conseils), sur STA, en prod avec décembre.

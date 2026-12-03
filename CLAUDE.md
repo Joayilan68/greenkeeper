@@ -93,6 +93,11 @@
 - Côté serveur : dans chaque `catch` critique d'une fonction `api/`, appeler `reportServerError(kind, err, details)`
   plutôt qu'un simple `console.error`.
 - Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `ErrorBoundary`).
+- Décision de Jordan du 3/12/2026 : aucune alerte filtrée en plus, même une erreur probablement fausse (robot à l'identité
+  falsifiée, par exemple) : Jordan veut tout voir, et être consulté ou informé à chaque fois.
+- Module de connexion (Clerk) pas chargé au bout de 10 s (connexion lente, bloqueur de publicités, panne) : message de
+  secours avec « Réessayer » et un lien vers les Conseils au lieu de la roue seule (`LoadingScreen`, `src/App.jsx` ; go de
+  Jordan du 3/12/2026, sur STA, en prod avec décembre), compté dans `funnel_events` (étape `chargement_lent`).
 
 ## Base de connaissances (agronomie)
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
