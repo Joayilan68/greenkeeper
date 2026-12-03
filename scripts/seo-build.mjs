@@ -2,14 +2,14 @@
 // 1. Pages publiques de l'app (src/lib/seoPages.json) : dist/<page>/index.html avec leur titre,
 //    description, adresse canonique et balises de partage (lues sans JavaScript).
 // 2. Rubrique « Conseils gazon » : articles Markdown de content/conseils → pages HTML statiques,
-//    page « Qui sommes-nous » (content/a-propos.md → dist/a-propos/index.html) et page « Devenir partenaire » des
-//    professionnels (dist/partenaires/index.html).
+//    page « Qui sommes-nous » (content/a-propos.md → dist/a-propos/index.html), page « Devenir partenaire » des
+//    professionnels (dist/partenaires/index.html) et page /email de l'email du vendredi (non indexée).
 // 3. dist/sitemap.xml, dist/conseils.json et dist/produits.json (articles et catalogue Amazon lus par Bob).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
 //    places des encarts, thèmes de l'app, « À lire aussi »), chargés à la demande par src/pages/ConseilsApp.jsx.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import { marked } from "marked";
-import { articlePage, indexPage, aProposPage, IDS_APP, partenairesPage, themesArticle, decouper, typo } from "./conseils-template.mjs";
+import { articlePage, indexPage, aProposPage, IDS_APP, partenairesPage, emailPage, themesArticle, decouper, typo } from "./conseils-template.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
 const SITE  = "https://mongazon360.fr";
@@ -116,6 +116,9 @@ mkdirSync("dist/a-propos", { recursive: true });
 writeFileSync("dist/a-propos/index.html", aProposPage(typo(marked.parse(readFileSync("content/a-propos.md", "utf8")))));
 mkdirSync("dist/partenaires", { recursive: true });
 writeFileSync("dist/partenaires/index.html", partenairesPage());
+// Page /email de l'email du vendredi (confirmation, désinscription) : non indexée, hors du plan du site
+mkdirSync("dist/email", { recursive: true });
+writeFileSync("dist/email/index.html", emailPage());
 
 const today = new Date().toISOString().slice(0, 10);
 const urls  = [

@@ -4,13 +4,15 @@
 // Contenu chargé à la demande (src/lib/conseilsApp.js). Encarts de l'app : pour un visiteur, les 3 des pages web, aux mêmes
 // places et avec leurs textes (lien balisé « encart=lire-<thème>-<position> ») ; pour un compte connecté, un seul, à la fin
 // de l'article (décision de Jordan du 9/11), qui ouvre la fonction du thème principal (« appli » de
-// src/lib/argumentsApp.json). Pages non indexées (vercel.json et
+// src/lib/argumentsApp.json). Pour un visiteur, avant l'encart de fin : inscription à l'email du vendredi, comme sur les
+// pages web (textes de src/lib/emailSemaine.json, page « lire/<article> »). Pages non indexées (vercel.json et
 // usePageMeta : adresse canonique = page web /conseils de l'article).
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import BarreVisiteur from "../components/BarreVisiteur";
 import ARGUMENTS from "../lib/argumentsApp.json";
-import { chargerListe, chargerArticle, trier, saisonDe, jourParis, estNouveau, NOMS_SAISONS, dateLongue } from "../lib/conseilsApp";
+import EMAIL_SEMAINE from "../lib/emailSemaine.json";
+import { chargerListe, chargerArticle, trier, saisonDe, jourParis, estNouveau, NOMS_SAISONS, dateLongue, insecables } from "../lib/conseilsApp";
 
 const THEMES = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 const PAGES_WEB = ["/a-propos", "/partenaires"]; // pages statiques hors de l'app : chargement complet
@@ -74,6 +76,54 @@ function Encart({ id, position, visiteur }) {
       </span>
       <span style={{ fontSize: 13, fontWeight: 800, color: C.accent, whiteSpace: "nowrap" }}>Ouvrir ›</span>
     </button>
+  );
+}
+
+// Email du vendredi « Le conseil de la semaine » (visiteur) : même formulaire que les pages web → /api/send?type=email
+function InscriptionEmail({ slug }) {
+  const t = EMAIL_SEMAINE.encart;
+  const [ouvert] = useState(() => Date.now());
+  const [email, setEmail] = useState("");
+  const [accord, setAccord] = useState(false);
+  const [etat, setEtat] = useState({ envoi: false, message: "", fait: false });
+  const champ = { width: "100%", boxSizing: "border-box", fontFamily: "inherit", fontSize: 16, padding: "10px 12px", borderRadius: 12,
+    border: "1px solid rgba(165,214,167,0.35)", background: "rgba(0,0,0,0.25)", color: C.text };
+  async function envoyer(ev) {
+    ev.preventDefault();
+    if (!accord) return setEtat({ envoi: false, message: insecables(t.sansAccord), fait: false });
+    setEtat({ envoi: true, message: "Envoi en cours…", fait: false });
+    let cap = null;
+    try { cap = JSON.parse(sessionStorage.getItem("mg360_utm_capture")); } catch { /* origine inconnue */ }
+    try {
+      const r = await fetch("/api/send?type=email", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "inscription", email: email.trim(), accord, duree: Date.now() - ouvert, page: `lire/${slug}`,
+          source: String(cap?.source || "direct").slice(0, 40), campagne: cap?.campaign ? String(cap.campaign).slice(0, 80) : null }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || "");
+      setEtat({ envoi: false, message: "", fait: true });
+    } catch (e) {
+      setEtat({ envoi: false, message: e.message || "L'inscription n'a pas abouti. Réessayez dans un instant.", fait: false });
+    }
+  }
+  return (
+    <aside data-tuile="lire-email" style={{ ...encadre, display: "block" }}>
+      <div style={{ fontSize: 15, fontWeight: 800, color: "#fff", lineHeight: 1.35 }}>📬 {insecables(t.titre)}</div>
+      <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.5, margin: "6px 0 10px" }}>{insecables(t.texte)}</p>
+      {etat.fait ? <p style={{ fontSize: 14, fontWeight: 800, color: C.accent, margin: 0 }}>📬 {insecables(t.merci)}</p> : (
+        <form onSubmit={envoyer}>
+          <input type="email" required maxLength={120} autoComplete="email" placeholder={t.champ} aria-label={t.champ}
+            value={email} onChange={e => setEmail(e.target.value)} style={champ} />
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 9, marginTop: 10, fontSize: 13, color: C.text, lineHeight: 1.45, cursor: "pointer" }}>
+            <input type="checkbox" checked={accord} onChange={e => setAccord(e.target.checked)} style={{ width: 18, height: 18, flex: "none", margin: "1px 0 0" }} />
+            <span>{insecables(t.accord)}</span>
+          </label>
+          <button type="submit" disabled={etat.envoi} style={{ ...boutonVert, width: "100%", marginTop: 10, opacity: etat.envoi ? 0.6 : 1 }}>{t.bouton}</button>
+          {etat.message && <p role="status" style={{ fontSize: 13, color: etat.envoi ? C.muted : "#ef9a9a", margin: "8px 0 0" }}>{etat.message}</p>}
+          <p style={{ fontSize: 11, color: C.soft, lineHeight: 1.5, margin: "10px 0 0" }}>{insecables(t.petit)}{" "}
+            <a href="/confidentialite" style={{ color: C.soft }}>Confidentialité</a></p>
+        </form>
+      )}
+    </aside>
   );
 }
 
@@ -162,6 +212,7 @@ function Article({ slug, visiteur }) {
       {texte(suite)}
       {visiteur && fin !== undefined && themes[1] && <Encart id={themes[1]} position="milieu" visiteur />}
       {fin !== undefined && texte(fin)}
+      {visiteur && <InscriptionEmail slug={slug} />}
       {themeFin && <Encart id={themeFin} position="fin" visiteur={visiteur} />}
       {a.autres.length > 0 && (
         <>

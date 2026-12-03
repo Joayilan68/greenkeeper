@@ -105,7 +105,8 @@ const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Andro
 
 // style : CSS propre à la page. pro : page destinée aux professionnels : bouton d'en-tête vers son formulaire (#demande),
 // sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue), pour ne pas fausser la mesure de la refonte.
-function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false }) {
+// noindex : page hors des moteurs de recherche (sans canonique) ; sobre : sans bouton de l'app ni mesure d'audience (page /email)
+function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false }) {
   const url = SITE + path;
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -114,8 +115,8 @@ function page({ title, description, path, ogType, jsonLd, body, campagne, image 
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
-<meta name="robots" content="index, follow, max-image-preview:large" />
-<link rel="canonical" href="${url}" />
+${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="${url}" />`}
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
 <meta property="og:type" content="${ogType}" />
@@ -137,9 +138,9 @@ function page({ title, description, path, ogType, jsonLd, body, campagne, image 
 </head>
 <body>
 <header><div class="bar"><a class="logo" href="/"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${pro
-  ? `<a class="btn" href="#demande">Devenir partenaire</a>` : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div></header>
+  ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div></header>
 <main>${body}</main>
-${pro ? "" : `<a class="btn fixe" href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>
+${pro || sobre ? "" : `<a class="btn fixe" href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>
 ${body.includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
 <footer><div><a href="/conseils">Conseils gazon</a><a href="/a-propos">Qui sommes-nous</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
 </body>
@@ -229,9 +230,9 @@ export function articlePage(a, autres, produits = {}) {
   const body = `<div class="crumb"><a href="/">Accueil</a> › <a href="/conseils">Conseils gazon</a></div>
 <article><h1>${typo(esc(a.title))}</h1><div class="meta">${SAISONS[a.saison] || ""} · Mis à jour le ${frDate(a.maj || a.date)} · Par <a href="/a-propos">l'équipe Mongazon360</a></div>
 ${bandeau(a.slug)}${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" fetchpriority="high" />` : ""}
-${avecEncarts(a.html, themes, a.slug)}</article>${encartPro(a.slug)}${encadreProduits(a.produits ? a.produits.split(",").map(x => x.trim()) : [], produits, a.slug)}${encart(themes[2], "fin", a.slug, true)}${lies}`;
+${avecEncarts(a.html, themes, a.slug)}</article>${encartPro(a.slug)}${encadreProduits(a.produits ? a.produits.split(",").map(x => x.trim()) : [], produits, a.slug)}${encartEmail(`conseils/${a.slug}`)}${encart(themes[2], "fin", a.slug, true)}${lies}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
-    style: CSS_QUIZ + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") });
+    style: CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") });
 }
 
 // Page « Qui sommes-nous » (content/a-propos.md) : qui édite Mongazon360 et d'où viennent ses conseils
@@ -375,4 +376,91 @@ fetch("/api/send?type=pro-attente",{method:"POST",headers:{"Content-Type":"appli
 .then(function(){f.hidden=true;a.querySelector(".pro-merci").hidden=false;})
 .catch(function(e){b.disabled=false;etat.textContent=e.message||"L'inscription n'a pas abouti. Réessayez dans un instant.";});
 });})();</script>`;
+}
+
+// ── Email du vendredi « Le conseil de la semaine » (décision de Jordan du 1/12/2026) ─────────────────────────────────────
+// Encart de chaque article (textes : src/lib/emailSemaine.json, aussi utilisés par l'app et le serveur) : email et case
+// d'accord non cochée → /api/send?type=email (api/emailSemaine.cjs), puis confirmation par email ; page /email (non
+// indexée) : confirmation, désinscription en un clic, réinscription. Pas de mesure d'audience sur la page /email.
+const EMAIL_SEMAINE = JSON.parse(readFileSync(new URL("../src/lib/emailSemaine.json", import.meta.url), "utf8")).encart;
+const CSS_EMAIL = `
+[hidden]{display:none!important}.email{margin:28px 0;padding:18px;border-radius:16px;background:#f1f8f2;border:1px solid #c5e1c8;border-left:5px solid #43a047}
+.email strong{display:block;font-size:18px;line-height:1.35;color:#1a4731}.email p{margin:6px 0 12px;font-size:15px;color:#2f4a38}
+.email form>input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #b9d3bd;border-radius:10px;width:100%;background:#fff;color:#1f2d24}
+.email button{border:0;cursor:pointer;font-size:15px;padding:11px 18px;margin-top:12px}.email button:disabled{opacity:.6}
+.email-accord{display:flex;align-items:flex-start;gap:9px;margin:12px 0 0;font-size:14px;line-height:1.45;color:#2f4a38;cursor:pointer}
+.email-accord input{width:19px;height:19px;flex:none;margin:1px 0 0}.email .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.email .email-etat{margin:8px 0 0;font-size:14px;color:#b3261e}.email .email-etat:empty{display:none}
+.email small{display:block;margin-top:10px;font-size:12px;line-height:1.5;color:#5b6f61}.email small a{color:#5b6f61}
+.email .email-merci{margin:8px 0 0;font-weight:700;color:#2e7d32}@media(max-width:520px){.email button{width:100%}}`;
+
+function encartEmail(page) {
+  const t = EMAIL_SEMAINE;
+  return `<aside class="email" data-page="${esc(page)}"><strong>📬 ${typo(esc(t.titre))}</strong><p>${typo(esc(t.texte))}</p>
+<form><input type="email" name="email" placeholder="${esc(t.champ)}" aria-label="${esc(t.champ)}" required maxlength="120" autocomplete="email" />
+<label class="email-accord"><input type="checkbox" name="accord" /><span>${typo(esc(t.accord))}</span></label>
+<label class="piege" aria-hidden="true">Ne pas remplir<input name="piege" tabindex="-1" autocomplete="off" /></label>
+<button class="btn" type="submit">${esc(t.bouton)}</button>
+<p class="email-etat" role="status" aria-live="polite"></p>
+<small>${typo(esc(t.petit))} <a href="/confidentialite">Confidentialité</a></small></form>
+<p class="email-merci" hidden>📬 ${typo(esc(t.merci))}</p></aside>
+<script>(function(){
+var a=document.querySelector(".email"),f=a.querySelector("form"),etat=a.querySelector(".email-etat"),b=f.querySelector("button"),ouvert=Date.now();
+f.addEventListener("submit",function(ev){ev.preventDefault();var d=new FormData(f),p=new URLSearchParams(location.search),cap=null;
+try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
+var corps={action:"inscription",email:String(d.get("email")||"").trim(),accord:f.querySelector("[name=accord]").checked,piege:String(d.get("piege")||""),
+duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null};
+if(!corps.accord){etat.textContent=${JSON.stringify(typo(t.sansAccord))};return;}
+b.disabled=true;etat.textContent="Envoi en cours…";
+fetch("/api/send?type=email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"");});})
+.then(function(){f.hidden=true;a.querySelector(".email-merci").hidden=false;})
+.catch(function(e){b.disabled=false;etat.textContent=e.message||"L'inscription n'a pas abouti. Réessayez dans un instant.";});
+});})();</script>`;
+}
+
+// Page /email : le lien de confirmation ou de désinscription de nos emails (?confirmer=<jeton> ou ?desinscrire=<jeton>)
+// lance l'action à l'ouverture ; un navigateur automatique (analyse des liens par une messagerie) n'a qu'un bouton, pour
+// qu'aucune inscription ne soit confirmée ni annulée sans la personne.
+const MESSAGES_EMAIL = Object.fromEntries(Object.entries({
+  accueil: "Chaque vendredi, le bon geste du moment et l'article de la semaine pour votre pelouse, par email. Pour vous inscrire : l'encart « Le conseil de la semaine » en bas de chaque article Conseils.",
+  abonne: "✅ C'est confirmé : vous recevrez le conseil de la semaine chaque vendredi matin.",
+  reinscrit: "✅ C'est noté : vous recevez de nouveau le conseil de la semaine chaque vendredi.",
+  desinscrit: "C'est fait : vous ne recevrez plus le conseil de la semaine. Une erreur ? Vous pouvez vous réinscrire.",
+  dejaDesinscrit: "Vous êtes désinscrit du conseil de la semaine. Vous pouvez vous réinscrire.",
+  a_confirmer: "Votre inscription n'est pas encore confirmée : utilisez le lien de l'email de confirmation.",
+  expire: "Ce lien a expiré (il vaut 30 jours). Inscrivez-vous de nouveau depuis un article Conseils.",
+  inconnu: "Ce lien n'est plus valable. Inscrivez-vous de nouveau depuis un article Conseils.",
+  apercu: "Aperçu : dans l'email d'un abonné, ce lien le désinscrit en un clic.",
+  erreur: "L'opération n'a pas abouti. Réessayez dans un instant.",
+  attente: "Un instant…",
+}).map(([k, v]) => [k, typo(v)]));
+
+export function emailPage() {
+  const description = "Le conseil de la semaine de Mongazon360 : confirmation de l'inscription et désinscription.";
+  const jsonLd = { "@context": "https://schema.org", "@type": "WebPage", name: "Le conseil de la semaine", url: `${SITE}/email`, inLanguage: "fr", description };
+  const suivi = (encart) => `${encart ? `encart=${encart}&amp;` : ""}utm_source=email&amp;utm_medium=hebdo&amp;utm_campaign=email-page`;
+  const body = `<article><h1>📬 Le conseil de la semaine</h1>
+<p id="email-etat" class="email-page-etat" role="status" aria-live="polite">${esc(MESSAGES_EMAIL.accueil)}</p>
+<p id="email-action" hidden><button class="btn" type="button">Me réinscrire</button></p>
+<p class="email-page-suite"><a class="btn" href="/conseils?${suivi()}">Lire les conseils du moment</a> <a href="/?${suivi("email-page")}">Ouvrir l'app gratuite</a></p></article>
+<script>(function(){
+var M=${JSON.stringify(MESSAGES_EMAIL)};
+var p=new URLSearchParams(location.search),etat=document.getElementById("email-etat"),bloc=document.getElementById("email-action"),b=bloc.querySelector("button");
+var action=p.get("confirmer")?"confirmer":p.get("desinscrire")?"desinscrire":"",jeton=p.get("confirmer")||p.get("desinscrire")||"",suivante="reinscrire";
+function envoyer(a){etat.textContent=M.attente;bloc.hidden=true;
+fetch("/api/send?type=email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:a,jeton:jeton})})
+.then(function(r){return r.json();}).then(function(j){
+etat.textContent=j.etat==="abonne"?(a==="reinscrire"?M.reinscrit:M.abonne):j.etat==="desinscrit"?(a==="desinscrire"?M.desinscrit:M.dejaDesinscrit):(M[j.etat]||M.erreur);
+suivante="reinscrire";b.textContent="Me réinscrire";bloc.hidden=j.etat!=="desinscrit";})
+.catch(function(){etat.textContent=M.erreur;});}
+b.addEventListener("click",function(){envoyer(suivante);});
+if(!action)return;
+if(jeton==="apercu"){etat.textContent=M.apercu;return;}
+if(navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent)){suivante=action;b.textContent=action==="confirmer"?"Confirmer mon inscription":"Me désinscrire";bloc.hidden=false;return;}
+envoyer(action);
+})();</script>`;
+  return page({ title: "Le conseil de la semaine — Mongazon360®", description, path: "/email", ogType: "website", jsonLd, body,
+    campagne: "email-page", noindex: true, sobre: true,
+    style: ".email-page-etat{font-size:18px;line-height:1.6}.email-page-suite{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px}[hidden]{display:none!important}" });
 }

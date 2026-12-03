@@ -1,0 +1,13 @@
+{
+  "encart": {
+    "titre": "Le conseil de la semaine pour votre pelouse",
+    "texte": "Chaque vendredi, le bon geste du moment et l'article de la semaine, par email. Gratuit, sans compte.",
+    "champ": "Votre email",
+    "accord": "J'accepte de recevoir l'email hebdomadaire de Mongazon360. Je peux me désinscrire en un clic.",
+    "bouton": "Je m'inscris",
+    "petit": "Un email de confirmation vous est envoyé : l'inscription ne compte qu'après votre clic. Votre adresse ne sert qu'à cet email.",
+    "merci": "Presque fini : confirmez votre inscription avec le lien que nous venons de vous envoyer (pensez à regarder dans les indésirables).",
+    "sansAccord": "Cochez la case pour accepter de recevoir l'email."
+  },
+  "heure": "08:00"
+}

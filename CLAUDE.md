@@ -228,6 +228,27 @@
 - Articles (décision de Jordan du 17/11/2026, tâche « Articles d'hiver ») : le mardi, un article existant amélioré (pages vues
   mais peu cliquées dans Google d'abord, dans l'ordre des saisons) ; le vendredi, un nouvel article.
 
+## Email du vendredi
+- Décision de Jordan du 1/12/2026 (construit sur STA le 3/12, en prod avec la mise en prod de décembre) : email gratuit
+  « Le conseil de la semaine », chaque vendredi à 8 h (heure de Paris), pour les visiteurs sans compte. Encart en bas de chaque
+  article Conseils (après « Le matériel conseillé ») et de la lecture d'un article dans l'app par un visiteur : email et case
+  d'accord non cochée, sans code postal (décision de Jordan) ; textes uniques `src/lib/emailSemaine.json`. Abonné seulement
+  après le clic dans l'email de confirmation ; désinscription en un clic (lien de chaque email vers la page `/email`, non
+  indexée, et bouton des messageries : en-têtes `List-Unsubscribe`). Les emails de « Besoin d'un pro ? » ne sont jamais réutilisés.
+- `api/emailSemaine.cjs` (`POST /api/send?type=email`) ; tables `email_abonnes` et `emails_semaine` (serveur uniquement, RLS
+  sans politique, les deux bases) ; durées de la politique de confidentialité (5.7), appliquées par la tâche du matin : demande
+  non confirmée 30 jours, abonnement 3 ans au plus après la confirmation, adresse effacée 30 jours après la désinscription (la
+  ligne reste, sans donnée personnelle, pour les chiffres).
+- Contenu préparé le jeudi (tâche programmée « Email du vendredi : le préparer », à créer à la mise en prod) : geste de la
+  semaine tiré de la base de connaissances et des articles de saison (sans dates par région), article de la semaine, quiz
+  d'hiver pendant la ligue (jamais une réponse), lien vers l'app ; ligne « à valider » de `emails_semaine` (PROD). Rien ne part
+  sans la validation de Jordan dans Pilotage → Réseaux (carte « 📬 Email du vendredi » : chiffres des abonnés, jamais
+  d'adresse ; aperçu ; visites venues de chaque email). Envoi au passage de pg_cron des publications (toutes les 15 min),
+  tâches de Vercel en secours ; jour passé : plus envoyé ; jamais deux fois au même abonné (`dernier_envoi`). Hors production,
+  un email validé part tout de suite (test). Liens suivis `utm_source=email&utm_medium=hebdo&utm_campaign=email-<date>`.
+- Offre gratuite de Resend : 100 emails par jour et 3 000 par mois (à vérifier sur le compte de Jordan) ; la carte prévient
+  à partir de 80 abonnés.
+
 ## Ligue d'hiver
 - Décision de Jordan du 19/10/2026 : du dimanche 1er novembre 2026 au samedi 30 janvier 2027, 13 semaines du dimanche au
   samedi (heure de Paris), un défi et un quiz de 3 questions par semaine, sans classement ; mise en prod en avance, seule,

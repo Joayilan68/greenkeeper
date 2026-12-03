@@ -12,6 +12,7 @@
 //   GET|POST /api/stats?type=guests → Premium offerts (Pilotage → Finances)
 //   GET|POST /api/stats?type=codes → codes créateurs et parrainage (Pilotage → Finances)
 //   GET|POST /api/stats?type=publications → lots de comm Facebook et Instagram (Pilotage → Réseaux)
+//   GET|POST /api/stats?type=emails → email du vendredi : abonnés (chiffres) et emails à valider (Pilotage → Réseaux)
 //   GET /api/stats?type=demandes_equipements → équipements que les utilisateurs aimeraient connecter (Pilotage → Activité)
 
 const { verifiedUserId, compteExclu, ADMIN_EMAILS } = require("./auth.cjs");
@@ -54,6 +55,7 @@ module.exports = async function handler(req, res) {
   if (type === "guests") return handleGuests(req, res);
   if (type === "codes")  return handleCodes(req, res);
   if (type === "publications") return handlePublications(req, res);
+  if (type === "emails") return handleEmails(req, res);
   if (type === "demandes_equipements") return handleDemandesEquipements(req, res);
   if (type === "trouver_un_pro") return handleTrouverUnPro(req, res);
   // Réseaux sociaux : lecture (GET ?type=social) + écriture (POST)
@@ -65,7 +67,7 @@ module.exports = async function handler(req, res) {
   if (type === "services") return handleServices(req, res);
   if (type === "seo")      return handleSeo(req, res);
 
-  return res.status(400).json({ error: 'Paramètre ?type=revenue|users|social|errors|services|seo|guests|codes|publications|demandes_equipements|trouver_un_pro requis' });
+  return res.status(400).json({ error: 'Paramètre ?type=revenue|users|social|errors|services|seo|guests|codes|publications|emails|demandes_equipements|trouver_un_pro requis' });
 };
 
 // ── Équipements que les utilisateurs aimeraient connecter (Mes équipements, anonyme) — Pilotage → Activité ──
@@ -459,6 +461,24 @@ async function handlePublications(req, res) {
     return res.json({ success: true, publications: await R.listePublications(sb) });
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Pilotage — publications en échec", e);
+    return res.status(500).json({ success: false, error: e.message });
+  }
+}
+
+// ── Email du vendredi « Le conseil de la semaine » — Pilotage → Réseaux (api/emailSemaine.cjs) ─────────────
+// GET  : chiffres des abonnés (jamais d'adresse) et emails des 8 dernières semaines et à venir, avec leur aperçu
+// POST : { action: "valider"|"refuser"|"remettre"|"reessayer"|"apercu", id }
+async function handleEmails(req, res) {
+  const E  = require("./emailSemaine.cjs");
+  const sb = createClient(SB_URL, SB_KEY);
+  try {
+    if (req.method === "POST") {
+      try { await E.actionPilotage(sb, req.body || {}, req); }
+      catch (e) { if (e.code) throw e; return res.status(400).json({ success: false, error: e.message }); }
+    }
+    return res.json({ success: true, ...(await E.etatPilotage(sb, req)) });
+  } catch (e) {
+    await require("./alerting.cjs").reportServerError("Pilotage — email du vendredi en échec", e);
     return res.status(500).json({ success: false, error: e.message });
   }
 }

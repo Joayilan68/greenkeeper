@@ -1031,6 +1031,14 @@ module.exports = async function handler(req, res) {
       try { publications = await require("./reseaux.cjs").publierDues(supabase); }
       catch (e) { await require("./alerting.cjs").reportServerError("Publications réseaux en échec", e, { "Créneau": slot }); }
 
+      // ── Email du vendredi validé (api/emailSemaine.cjs), en secours du déclencheur pg_cron ; durées de conservation le MATIN ──
+      let emails = 0;
+      try {
+        const emailSemaine = require("./emailSemaine.cjs");
+        emails = await emailSemaine.envoyerDu(supabase);
+        if (slot === "matin") await emailSemaine.entretien(supabase);
+      } catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — tâche planifiée", e, { "Créneau": slot }); }
+
       // ── Veille de marque — créneau SOIR : noms de domaine proches de Mongazon360 (veilleMarque.cjs) ──
       if (slot === "soir") {
         try { await require("./veilleMarque.cjs").veilleDomaines(today); }
@@ -1048,8 +1056,8 @@ module.exports = async function handler(req, res) {
       }
       await alerting.setStatus(`cron_${slot}`, { date: today, at: new Date().toISOString(), pushSent, emailSent, emailFallbackSent, photosPurgees });
 
-      console.log(`[CRON ${slot}] reminders:`, remindersData?.length || 0, "pushSent:", pushSent, "emailSent:", emailSent, "emailFallbackSent:", emailFallbackSent, "skipped:", skipped, "parcoursSent:", parcoursSent, "parcoursTermines:", parcoursTermines, "trialRelances:", trialRelances, "baselineSent:", baselineSent, "premiumOffertsExpires:", premiumOffertsExpires, "offreEmails:", offreEmails, "relancesPush:", relancesPush, "relancesEmail:", relancesEmail, "relancesBob:", relancesBob, "photosPurgees:", photosPurgees, "parrainsRecompenses:", parrainsRecompenses, "robotsRelances:", robotsRelances, "publications:", publications);
-      return res.json({ success: true, date: today, slot, pushSent, emailSent, emailFallbackSent, skipped, parcoursSent, parcoursTermines, trialRelances, baselineSent, premiumOffertsExpires, offreEmails, relancesPush, relancesEmail, relancesBob, photosPurgees, parrainsRecompenses, robotsRelances, publications, reminders: remindersData?.length || 0 });
+      console.log(`[CRON ${slot}] reminders:`, remindersData?.length || 0, "pushSent:", pushSent, "emailSent:", emailSent, "emailFallbackSent:", emailFallbackSent, "skipped:", skipped, "parcoursSent:", parcoursSent, "parcoursTermines:", parcoursTermines, "trialRelances:", trialRelances, "baselineSent:", baselineSent, "premiumOffertsExpires:", premiumOffertsExpires, "offreEmails:", offreEmails, "relancesPush:", relancesPush, "relancesEmail:", relancesEmail, "relancesBob:", relancesBob, "photosPurgees:", photosPurgees, "parrainsRecompenses:", parrainsRecompenses, "robotsRelances:", robotsRelances, "publications:", publications, "emails:", emails);
+      return res.json({ success: true, date: today, slot, pushSent, emailSent, emailFallbackSent, skipped, parcoursSent, parcoursTermines, trialRelances, baselineSent, premiumOffertsExpires, offreEmails, relancesPush, relancesEmail, relancesBob, photosPurgees, parrainsRecompenses, robotsRelances, publications, emails, reminders: remindersData?.length || 0 });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Tâche planifiée en échec", e, { "Créneau": req.query.slot || "matin" });
       return res.status(500).json({ error: e.message });
@@ -1072,7 +1080,16 @@ module.exports = async function handler(req, res) {
       const { data: secret, error } = await supabase.rpc("secret_tache_publications");
       if (error) throw error;
       if (!secretValide(req.headers.authorization, secret)) return res.status(401).json({ error: "Non autorisé" });
-      return res.json({ success: true, publications: await require("./reseaux.cjs").publierDues(supabase) });
+      const debut = Date.now();
+      const publications = await require("./reseaux.cjs").publierDues(supabase);
+      // Email du vendredi validé dont l'heure est passée (api/emailSemaine.cjs), dans le temps qui reste avant 50 s
+      let emails = 0;
+      const reste = Math.min(30000, 50000 - (Date.now() - debut));
+      if (reste > 5000) {
+        try { emails = await require("./emailSemaine.cjs").envoyerDu(supabase, { budgetMs: reste }); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
+      }
+      return res.json({ success: true, publications, emails });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Publications réseaux en échec", e, { "Déclencheur": "pg_cron" });
       return res.status(500).json({ error: e.message });
@@ -1306,6 +1323,13 @@ module.exports = async function handler(req, res) {
   // POST /api/send?type=pro-attente { email, code_postal, travaux[], source, page, campagne } — public (Bearer Clerk facultatif)
   // ════════════════════════════════════════════════════════════════════════
   if (type === "pro-attente") return require("./trouverUnPro.cjs").handler(req, res);
+
+  // ════════════════════════════════════════════════════════════════════════
+  // EMAIL DU VENDREDI — « Le conseil de la semaine » (encart des articles Conseils, page /email) : api/emailSemaine.cjs
+  // POST /api/send?type=email { action: "inscription" | "confirmer" | "desinscrire" | "reinscrire", … } — public
+  // POST /api/send?type=email&action=desinscrire&jeton=… — désinscription en un clic des messageries (RFC 8058)
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "email") return require("./emailSemaine.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
   // CUSTOMER-PORTAL — Lien Stripe Customer Portal (mention 10 avocat)

@@ -269,6 +269,8 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
 - Arrosage calculé au millimètre selon l'évaporation et la pluie (Premium).
 ${texteNiveaux()}
 - Rubrique « Conseils gazon » : guides saison par saison (liste ci-dessous), lus dans l'app ou sur mongazon360.fr/conseils.
+  Email gratuit « Le conseil de la semaine », chaque vendredi : inscription par l'encart en bas des articles (lus sans
+  compte), adresse confirmée par email, désinscription en un clic dans chaque email.
 - Paramètres : « Mes consentements » ; pour un abonné Premium, « Gérer ou résilier mon abonnement » (portail sécurisé de
   Stripe ; résiliation sans préavis, effective à la fin de la période déjà payée, confirmée par email).
 L'app ne permet PAS de planifier des actions futures, de piloter un programmateur ou un robot, ni de commander

@@ -1483,3 +1483,14 @@ du premier onglet).
   confidentialité, registre) à valider par Jordan ; 3) go pour remettre le pixel Meta et le bandeau cookies mi-janvier
   (audience de reciblage pour mars) ; 4) go pour les pubs de reciblage en mars : 5 € par jour pendant 2 semaines, arrêt
   au-delà de 5 € par inscription. Les emails de « Besoin d'un pro ? » ne sont pas réutilisés.
+- 03/12/2026 — Reel « Pelouse gelée » du mercredi 2/12 (vidéo de Bob) publié sur Facebook et sur Instagram au même passage :
+  premier Reel complet depuis le correctif du 29/11 (budget de temps par passage, api/reseaux.cjs). Recette « Déjà en
+  prod » n° 98 complétée ; reste à Jordan l'étiquette « Infos sur l'IA » et l'absence de doublon sur Facebook.
+- 03/12/2026 — Email du vendredi « Le conseil de la semaine » construit sur STA (décisions de Jordan du 1/12) : encart dans
+  les articles Conseils et dans la lecture d'un article dans l'app (visiteur), case d'accord non cochée, email de
+  confirmation, page /email (confirmation, désinscription en un clic, réinscription ; non indexée), désinscription aussi par
+  le bouton des messageries ; email du vendredi préparé le jeudi, validé par Jordan dans Pilotage → Réseaux, envoyé le
+  vendredi à 8 h (api/emailSemaine.cjs, POST /api/send?type=email, sans nouvelle fonction). Tables email_abonnes et
+  emails_semaine créées sur les deux bases (serveur uniquement, droits du seul service_role). Politique de confidentialité :
+  5.1, 5.3 et nouvelle 5.7 sur STA, à valider par Jordan. Bancs : 62 contrôles serveur, 26 dans un navigateur (bug corrigé :
+  sur STA, la validation envoyait le plus ancien email validé au lieu de celui validé). Recette décembre n° 100 à 104.

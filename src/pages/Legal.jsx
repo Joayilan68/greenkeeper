@@ -195,6 +195,7 @@ export function Confidentialite() {
             • <strong>Ligue d'hiver</strong> (défis, quiz et désignation du gagnant de la dotation, CGU article 6 g) — Base légale : exécution du contrat<br/>
             • <strong>Envoi d'emails liés au service</strong> (bienvenue, confirmation, conseils et rappels d'entretien, alertes météo ; désactivables dans Paramètres ou depuis chaque email) — Base légale : exécution du contrat<br/>
             • <strong>Envoi d'emails de prospection commerciale</strong> — Base légale : consentement (case optionnelle à l'inscription)<br/>
+            • <strong>Email hebdomadaire « Le conseil de la semaine »</strong> (inscription sans compte depuis les articles Conseils, article 5.7) — Base légale : consentement<br/>
             • <strong>Notifications push</strong> — Base légale : consentement<br/>
             • <strong>Géolocalisation</strong> (météo locale) — Base légale : consentement<br/>
             • <strong>Connexion d'équipements</strong> (station météo, à la demande de l'utilisateur dans « Mes équipements ») — Base légale : exécution du contrat<br/>
@@ -229,6 +230,7 @@ export function Confidentialite() {
             • <strong>Diagnostic photo d'essai sans compte :</strong> photo, résultat et identifiant de l'appareil 90 jours, puis suppression automatique (le résultat est rattaché au compte s'il est créé) ; adresse IP, utilisée pour limiter les essais : 48 heures<br/>
             • <strong>Parrainage :</strong> tant que le compte est actif (supprimé avec le compte)<br/>
             • <strong>Équipements connectés :</strong> jusqu'à leur déconnexion ou la suppression du compte ; seule la dernière mesure est conservée (chaque relevé remplace le précédent)<br/>
+            • <strong>Email « Le conseil de la semaine » :</strong> jusqu'à la désinscription, et 3 ans au plus après la confirmation ; demande non confirmée : 30 jours ; après la désinscription, adresse effacée au bout de 30 jours (article 5.7)<br/>
             • <strong>Statistiques de mesure d'audience (anonymes) :</strong> 25 mois
           </SubSection>
 
@@ -249,6 +251,14 @@ export function Confidentialite() {
             <strong>Finalités :</strong> les prévenir par email de l'ouverture du service, et compter les demandes par département et par type de travaux (chiffres globaux, sans coordonnées) pour recruter des professionnels là où ils sont attendus — Base légale : consentement (inscription volontaire, retirable à tout moment en répondant à l'email de confirmation ou en écrivant à contact@mongazon360.fr).<br/><br/>
             <strong>Conservation :</strong> jusqu'à l'ouverture du service, et 12 mois au plus après l'inscription, puis suppression automatique.<br/><br/>
             <strong>Destinataires :</strong> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Les coordonnées ne sont jamais transmises à un professionnel : à l'ouverture, chacun fait lui-même sa demande.
+          </SubSection>
+
+          <SubSection title="5.7 Email « Le conseil de la semaine »">
+            Les personnes qui s'inscrivent à l'email hebdomadaire « Le conseil de la semaine » (encart des articles Conseils, sur le site ou dans l'application, sans compte) nous transmettent leur adresse email. Nous enregistrons aussi le texte de la case cochée, la date de la demande et celle de la confirmation, la page et l'origine de l'inscription (par exemple un moteur de recherche ou un réseau social), la date du dernier email reçu et, le cas échéant, la date et le moyen de la désinscription.<br/><br/>
+            <strong>Finalités :</strong> envoyer chaque vendredi un email de conseils d'entretien de la pelouse, avec un lien vers l'application, et compter les inscriptions par article (chiffres globaux, sans adresse) — Base légale : consentement (case non cochée par défaut, puis confirmation par un clic dans l'email reçu).<br/><br/>
+            <strong>Désinscription :</strong> à tout moment, en un clic, par le lien présent dans chaque email ou par le bouton de désinscription de votre messagerie, ou en écrivant à contact@mongazon360.fr. Les visites du site venues de ces emails sont comptées sans être rattachées à votre adresse.<br/><br/>
+            <strong>Conservation :</strong> demande non confirmée : 30 jours, puis suppression automatique ; abonnement : jusqu'à la désinscription, et 3 ans au plus après la confirmation (une nouvelle inscription reste possible) ; après la désinscription, l'adresse est effacée au bout de 30 jours, et seules restent des dates et la page d'inscription, sans donnée permettant de vous identifier.<br/><br/>
+            <strong>Destinataires :</strong> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Votre adresse n'est jamais vendue ni transmise à un partenaire.
           </SubSection>
         </Section>
 

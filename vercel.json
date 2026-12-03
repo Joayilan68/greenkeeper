@@ -92,6 +92,15 @@
       ]
     },
     {
+      "source": "/email",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/index.html",
       "headers": [
         {
@@ -153,7 +162,7 @@
       "destination": "/sw.js"
     },
     {
-      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|partenaires)",
+      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|partenaires|email)",
       "destination": "/:page/index.html"
     },
     {
