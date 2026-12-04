@@ -1504,3 +1504,8 @@ du premier onglet).
   du vendredi (exemple de décembre) et politique de confidentialité (ajouts 5.1 et 5.3, nouvelle section 5.7). Reste : son
   test sur STA (recette décembre n° 100 à 102), la V7 du registre des traitements (Claude n'a plus de copie de la V6 :
   demandée à Jordan) et, à la mise en prod de décembre, la date de la politique de confidentialité.
+- 04/12/2026 — Article du vendredi publié : « La fusariose du gazon : taches rosées en automne et en hiver »
+  (/conseils/fusariose-gazon, tout tiré de l'onglet « Maladies & Nuisibles » de la base), avec son épingle Pinterest ; liens
+  depuis « Maladies du gazon » et « Pelouse en décembre ». Aucune réponse des quiz des semaines 5 et 6. Catalogue de la
+  page « Réponses de groupe » régénéré et republié (fusariose, et les 4 articles modifiés depuis). Action « Demander
+  l'indexation » ajoutée sur la page d'actions de Jordan.
