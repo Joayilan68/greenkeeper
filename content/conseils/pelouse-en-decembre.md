@@ -3,7 +3,7 @@ title: Pelouse en décembre : que faire, que ne pas faire ?
 description: En décembre, le gazon se repose : ni tonte, ni engrais, ni semis. Les gestes utiles du mois, les erreurs qui abîment la pelouse en hiver et les signes à surveiller.
 saison: hiver
 date: 2026-11-06
-maj: 2026-11-10
+maj: 2026-12-04
 ---
 
 En décembre, la pelouse est au repos. Dès que la terre passe sous 5 °C, l'herbe ne pousse plus : elle attend le printemps. Ce n'est donc pas le moment de la soigner à tout prix, mais plutôt de **la laisser tranquille**, de faire quelques gestes simples et de préparer la suite. Voici ce qu'il faut faire en décembre, et surtout ce qu'il vaut mieux éviter.
@@ -62,7 +62,7 @@ Le bon réflexe quand il a gelé : **attendez le dégel complet**, souvent en fi
 
 | Ce que vous voyez | La cause probable | Que faire |
 |---|---|---|
-| Plaques rondes beige-rosé de 2 à 20 cm, parfois un duvet blanc-rosé | Fusariose, par temps froid et humide | Ramasser les feuilles, ratisser légèrement pour aérer, pas d'engrais azoté |
+| Plaques rondes beige-rosé de 2 à 20 cm, parfois un duvet blanc-rosé | [Fusariose](/conseils/fusariose-gazon), par temps froid et humide | Ramasser les feuilles, ratisser légèrement pour aérer, pas d'engrais azoté |
 | Traces de pas brunes | On a marché sur le gazon gelé | Ne plus passer sur la pelouse gelée ; noter la zone pour le printemps |
 | Flaques qui restent | Sol tassé ou mal drainé | Noter la zone : aération au printemps |
 | Oiseaux qui picorent, zones qui s'arrachent | Larves dans le sol (tipules, vers blancs) | Noter la zone : le traitement biologique se fait en fin d'été ou à l'automne |

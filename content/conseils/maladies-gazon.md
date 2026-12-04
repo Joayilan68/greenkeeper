@@ -3,6 +3,7 @@ title: Maladies du gazon : les reconnaître et les prévenir
 description: Plaques roses, poudre orange, taches brunes ? Les 6 maladies du gazon les plus courantes, quand elles frappent et comment les prévenir sans produit chimique.
 saison: automne
 date: 2026-10-11
+maj: 2026-12-04
 produits: aeration
 ---
 
@@ -30,7 +31,7 @@ Des plaques rondes qui blanchissent, une poudre orange sur les chaussures après
 
 C'est la maladie la plus fréquente dans les pelouses françaises, surtout dans le **Nord, le Nord-Est et l'Ouest**. Elle apparaît par **temps froid et humide**, d'octobre à avril : des plaques rondes de 2 à 20 cm, beige-rosé, parfois couvertes d'un duvet blanc-rosé le matin. Sous la neige, elle prend la forme de la « moisissure des neiges ».
 
-Les gazons les plus sensibles sont les gazons denses et tondus court (sport, ornement) riches en ray-grass.
+Les gazons les plus sensibles sont les gazons denses et tondus court (sport, ornement) riches en ray-grass. Pour aller plus loin : [la fusariose du gazon, la reconnaître et la soigner](/conseils/fusariose-gazon).
 
 **Pour la prévenir :**
 
