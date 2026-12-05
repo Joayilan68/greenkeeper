@@ -1509,3 +1509,8 @@ du premier onglet).
   depuis « Maladies du gazon » et « Pelouse en décembre ». Aucune réponse des quiz des semaines 5 et 6. Catalogue de la
   page « Réponses de groupe » régénéré et republié (fusariose, et les 4 articles modifiés depuis). Action « Demander
   l'indexation » ajoutée sur la page d'actions de Jordan.
+- 05/12/2026 — Décision de Jordan : les vidéos de Bob continuent après le test (« Les tests sont ultra positifs. On
+  continue ») ; mercredi 16/12, la publication du lot du 13/12 devient une vidéo (« Quel gazon choisir pour ta pelouse ? »,
+  tirée de l'article quel-gazon-choisir). Au bilan du 14/12 : étudier les chiffres pour une extension des vidéos à
+  d'autres jours (fréquence), avec avantages et inconvénients. La publication image « Ton bilan 2026 est prêt » prévue ce
+  mercredi-là est décalée au lot suivant (visuel gardé : public/images/reseaux/2026-12-13/3-bilan-2026.jpg).

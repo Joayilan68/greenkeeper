@@ -177,9 +177,10 @@
   Saisie par Jordan : jamais dans la conversation ni dans le dépôt ; contrôle dans Pilotage → Services. App Meta
   « Mongazon360 Publications » (administrateurs : Jordan et Ayfer), à garder publiée : sinon les publications ne sont
   visibles que par ses administrateurs.
-- Vidéos explicatives avec Bob (décision de Jordan du 11/11/2026, test de 4 semaines, bilan le 14/12) : le mercredi à
-  16 h 30, à la place de la publication image du lot (18/11 mousse, 25/11 feuilles mortes, 2/12 pelouse gelée, 9/12 tondre
-  en hiver). Texte de 6 phrases (environ 45 s, en « tu », tiré de l'article et de la base) et description des images de
+- Vidéos explicatives avec Bob (décision de Jordan du 11/11/2026, test de 4 semaines : 18/11 mousse, 25/11 feuilles mortes,
+  2/12 pelouse gelée, 9/12 tondre en hiver ; continuées par décision de Jordan du 5/12/2026, « tests ultra positifs » ;
+  extension à d'autres jours étudiée au bilan du 14/12, avec ses avantages et ses inconvénients) : chaque mercredi à
+  16 h 30, à la place de la publication image du lot. Texte de 6 phrases (environ 45 s, en « tu », tiré de l'article et de la base) et description des images de
   chaque scène dans la collection `textes` de la page privée « Voix de Bob » (claude.ai), le samedi avec le lot. Voix de
   synthèse « A », choisie par Jordan le 14/11/2026 parmi 5 (il ne s'enregistre plus) : `scripts/video-bob/voix.sh` (moteur
   Kyutai TTS ; voix française donnée par un volontaire, libre de droits ; 3 prises par phrase, la mieux prononcée gardée ;
