@@ -1530,3 +1530,11 @@ du premier onglet).
   mercredi continue ; le quiz du dimanche passe en vidéo avec la voix de Bob, à la place de l'image (il n'amenait presque
   pas de visites en image, la vidéo multiplie les vues), dès le dimanche 13/12. Le bilan des Reels du quiz (test des 1, 8
   et 15/11) est clos par cette décision ; le bilan des vidéos du 14/12 confirme avec les chiffres de Meta.
+- 06/12/2026 — Point de situation de 18 h 45 (demandé par Jordan) sur son partage du résultat du quiz dans 10 groupes Facebook
+  à la fois (partage enregistré à 9 h 40 : image, semaine 6). De 9 h 40 à 18 h 45 : 4 visites de visiteurs non connectés
+  (2 venues de Google, 2 directes sur ordinateur), aucune par le lien du partage (source « partage »), aucune entrée dans
+  l'app (essai du diagnostic, création de compte), aucun compte créé vu. Aux mêmes heures, les dimanches précédents :
+  9 visites le 22/11 (1 par le partage du quiz de Jordan, qui a donné 1 inscription), 6 le 29/11 (4 par son partage). Quiz
+  commencés le jour même : 2 (2 le 22/11, 4 le 29/11). Pistes à vérifier par Jordan dans les groupes : publications en
+  attente de validation des administrateurs, lien absent (avec une image, Facebook ne reprend pas le texte : le message
+  copié par l'app est à coller), réactions. Un seul essai et de petits nombres : visites des jours suivants à regarder.
