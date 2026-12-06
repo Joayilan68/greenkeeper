@@ -24,7 +24,7 @@ mots = transcrire(attendu)
 if attendu:
     # Le texte donné en guide fait parfois inventer des mots au modèle (constaté le 5/12/2026) : si la transcription s'en
     # écarte trop, nouvel essai sans guide, et la plus proche du texte est gardée
-    proche = lambda m: difflib.SequenceMatcher(None, norm(" ".join(x["mot"] for x in m)), norm(attendu)).ratio()
+    proche = lambda m: difflib.SequenceMatcher(None, norm(" ".join(x["mot"] for x in m)), norm(attendu), autojunk=False).ratio()
     if proche(mots) < 0.8:
         sans = transcrire(None)
         print(f"Transcription guidée trop éloignée du texte ({proche(mots):.2f}) ; sans guide : {proche(sans):.2f}")
