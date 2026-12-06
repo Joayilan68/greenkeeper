@@ -1518,3 +1518,10 @@ du premier onglet).
   moyenne par publication) : Reels 256 vues, photos 47 ; Facebook conseille de publier davantage de Reels (« 441 % de vues
   supplémentaires en moyenne »). À reprendre au bilan des vidéos du 14/12 (fréquence). Le même jour vers 9 h 40, Jordan a
   partagé son résultat du quiz dans 10 groupes Facebook à la fois (point de situation prévu à 18 h 45).
+- 06/12/2026 — Analyse demandée par Jordan (« d'abord l'impact sur les visites du site ») : visites venues du lien suivi de
+  chaque publication Facebook (visiteurs non connectés, jour même et lendemain), du 1/11 au 4/12. Publications image de
+  semaine : 31 visites pour 12 publications (2,6 en moyenne, de 0 à 5). Vidéos de Bob : 0 (mousse, 18/11, même avec le lien
+  en commentaire), 2 (feuilles mortes, 25/11), 2 (pelouse gelée, 2/12) : 1,3 en moyenne. Quiz du dimanche en image : 0,4 en
+  moyenne ; vidéo du quiz (15/11) : 0. Les Reels font 5 fois plus de vues (256 contre 47) mais environ 2 fois moins de
+  visites par publication : dans un Reel, le lien n'est presque pas cliqué (texte replié, aucun lien sur Instagram). Petits
+  nombres : à confirmer au bilan du 14/12 avec la vidéo du 9/12.
