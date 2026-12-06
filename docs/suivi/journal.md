@@ -1514,3 +1514,7 @@ du premier onglet).
   tirée de l'article quel-gazon-choisir). Au bilan du 14/12 : étudier les chiffres pour une extension des vidéos à
   d'autres jours (fréquence), avec avantages et inconvénients. La publication image « Ton bilan 2026 est prêt » prévue ce
   mercredi-là est décalée au lot suivant (visuel gardé : public/images/reseaux/2026-12-13/3-bilan-2026.jpg).
+- 06/12/2026 — Chiffre transmis par Jordan (tableau de bord professionnel de la page Facebook, « Répartition des vues »,
+  moyenne par publication) : Reels 256 vues, photos 47 ; Facebook conseille de publier davantage de Reels (« 441 % de vues
+  supplémentaires en moyenne »). À reprendre au bilan des vidéos du 14/12 (fréquence). Le même jour vers 9 h 40, Jordan a
+  partagé son résultat du quiz dans 10 groupes Facebook à la fois (point de situation prévu à 18 h 45).
