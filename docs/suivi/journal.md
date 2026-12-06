@@ -1525,3 +1525,8 @@ du premier onglet).
   moyenne ; vidéo du quiz (15/11) : 0. Les Reels font 5 fois plus de vues (256 contre 47) mais environ 2 fois moins de
   visites par publication : dans un Reel, le lien n'est presque pas cliqué (texte replié, aucun lien sur Instagram). Petits
   nombres : à confirmer au bilan du 14/12 avec la vidéo du 9/12.
+- 06/12/2026 — Décision de Jordan après l'analyse des visites (« Ok pour moi. L'analyse parle d'elle-même ») : on ne
+  remplace pas les publications image par des vidéos (ce sont elles qui amènent les visites) ; la vidéo de Bob du
+  mercredi continue ; le quiz du dimanche passe en vidéo avec la voix de Bob, à la place de l'image (il n'amenait presque
+  pas de visites en image, la vidéo multiplie les vues), dès le dimanche 13/12. Le bilan des Reels du quiz (test des 1, 8
+  et 15/11) est clos par cette décision ; le bilan des vidéos du 14/12 confirme avec les chiffres de Meta.

@@ -156,7 +156,11 @@
   d'origine et notée dans `docs/suivi/photos-libres.md`), ou Bob pour le quiz. Conseils tirés des articles et de la base,
   fonctions de l'app en prod uniquement. Bob dans les groupes
   Facebook reste géré par Jordan. Pendant la ligue d'hiver, la publication du dimanche reprend la 1re question du quiz de la
-  semaine (`src/lib/ligueHiver.json`), avec le lien vers l'app.
+  semaine (`src/lib/ligueHiver.json`), avec le lien vers l'app ; depuis la décision de Jordan du 6/12/2026, en vidéo avec la
+  voix de Bob (Reel, même fabrication que les vidéos du mercredi : document `quiz-semaine-<n>` de la page « Voix de Bob »),
+  à la place de l'image. Analyse du 6/12 (journal) : les Reels font 5 fois plus de vues que les images, mais environ 2 fois
+  moins de visites du site par publication (lien presque jamais cliqué dans un Reel) ; les publications image du lundi et du
+  vendredi, avec leur lien, restent celles qui amènent les visites.
 - Publication automatique des lots (`api/reseaux.cjs`, go prod de Jordan du 18/10/2026) : lot inséré dans la table
   `publications` de la PROD (serveur uniquement, RLS sans politique ; colonne `heure` = heure de Paris), visuels JPEG poussés
   sur `main` dans `public/images/reseaux/<lot>/` (lus par Meta sur mongazon360.fr, retirés 3 semaines après) ; Jordan valide
