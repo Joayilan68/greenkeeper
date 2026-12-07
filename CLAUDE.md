@@ -405,7 +405,10 @@
 ## Mesure de la refonte (décisions de Jordan du 28/10/2026)
 - 4 indicateurs, en volume et en taux, avant (2/10→31/10) et après le 1/11 : visites (visiteurs non connectés, 1 par appareil
   et par jour, `site_visits`, sans les fichiers techniques ni les pages légales ouvertes en arrivant : robots, retirés aussi de
-  l'historique le 6/11/2026) → entrées dans l'app (diagnostic d'essai, création de compte, démo avant le 1/11 : `page_view`
+  l'historique le 6/11/2026 ; depuis le 7/12/2026, comptées au premier geste d'une personne sur la page : molette, doigt,
+  clic ou touche, jamais le simple mouvement de souris que le navigateur envoie seul, `src/lib/gesteHumain.js`, même
+  règle pour les lectures d'articles, la page partenaires et toutes les étapes de l'entonnoir ; décision de Jordan du
+  7/12/2026, après les pics de robots non déclarés du 30/11 au 7/12) → entrées dans l'app (diagnostic d'essai, création de compte, démo avant le 1/11 : `page_view`
   des visiteurs dans `funnel_events`, mesuré depuis le 9/10) → inscriptions gratuites (date de création du
   compte, admins exclus ; un ancien compte qui revient n'en est pas une : décision de Jordan du 22/11/2026) → abonnements Premium payants (`premium_souscrit`, écrit dans `funnel_events` par le
   webhook Stripe depuis la mise en prod de la refonte ; avant : chiffre de Pilotage → Finances). En plus : vues de « Choisir
