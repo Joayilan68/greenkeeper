@@ -1560,3 +1560,12 @@ du premier onglet).
   score n'est pas suivi (pas de campagne), contrairement au quiz. Décision de Jordan (« Ok pour ta remarque ») : lien suivi
   comme celui du quiz (utm_source=partage, campagne score-sante), sur STA, en prod avec décembre (recette n° 106).
   N° 80 : la 1re capture montrait la lecture dans l'app (n° 84) ; page du site à ouvrir directement.
+- 07/12/2026 — Analyse des pics de visites du 1/12 (35) et du 7/12 (33), demandée par Jordan : presque uniquement des visites
+  « directes » sur ordinateur (30 sur 35 et 30 sur 33), une page par « appareil » (identifiant de visite différent à chaque
+  page, jusqu'à 3 articles dans la même seconde), la nuit comprise, sans action dans les pages (une seule ouverture de
+  l'essai le 7/12) : lecteurs automatiques probables (robots qui exécutent les pages et passent le filtre ROBOT_UA ;
+  l'alerte Clerk du 2/12 venait d'une identité Chrome 131, version de 2024). Part des visites directes sur ordinateur :
+  11 à 14 % d'octobre au 29/11, 54 % du 30/11 au 6/12. Correction du point KPI du jour : hors visites directes sur
+  ordinateur, 41 visites la semaine du 30/11 au 6/12 (87 la semaine d'avant) ; Google 24 (40), Facebook 8 (22). Proposé à
+  Jordan : ne compter une visite (et une lecture d'article) qu'au 1er geste sur la page (défilement, toucher, clic,
+  touche), mesure invisible.
