@@ -35,6 +35,7 @@ import { useUTMInjection } from "./lib/useUTMInjection"; // ✅ Bloc 1 — injec
 import { trackFunnel }     from "./lib/funnel";          // ✅ suivi d'entonnoir (conversion)
 import { useMesureUsage }  from "./lib/mesure";          // mesure anonyme des pages et des tuiles (refonte)
 import { deviceInfo, isRobot } from "./lib/platform";
+import { apresGeste }            from "./lib/gesteHumain";
 import { usePageMeta }     from "./lib/usePageMeta";      // titre / description / canonique par page
 import { isAnonPending, getAnonIdIfAny, setAnonPending } from "./lib/anonId"; // ✅ rattachement diagnostic anonyme
 
@@ -66,26 +67,31 @@ async function pingPresence(userId) {
 // Pas de visite sur un fichier technique (/ads.txt, /app-ads.txt… servis par l'app au lieu d'une erreur) ni sur une page
 // légale ouverte en arrivant (vérifications automatiques de Google Play, Meta…) : robots relevés le 6/11/2026 ; la visite
 // est comptée sur la page suivante du site, s'il y en a une.
+// Visite comptée au premier geste d'une personne sur la page (gesteHumain.js : robots non déclarés exclus, décision de
+// Jordan du 7/12/2026), avec la page d'arrivée.
 const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|mentions-legales)\/?$/i;
 function pingVisit() {
   if (isRobot() || PAGES_NON_COMPTEES.test(location.pathname)) return;
-  try {
-    const today = new Date().toLocaleDateString("fr-CA"); // YYYY-MM-DD
-    const key   = `mg360_visit_${today}`;
-    if (localStorage.getItem(key)) return;
-    localStorage.setItem(key, "1"); // pose le garde AVANT l'insert (anti double-comptage)
-    const utm = getCapturedUTM(); // source d'arrivée → conversion par lien / campagne (Pilotage)
-    import("./lib/supabase").then(({ supabase }) => {
-      supabase.from("site_visits")
-        .insert({
-          path: typeof location !== "undefined" ? location.pathname : null,
-          ...deviceInfo(),
-          source:   String(utm.source || "direct").slice(0, 40),
-          campaign: utm.campaign ? String(utm.campaign).slice(0, 80) : null,
-        })
-        .then(() => {}, () => {});
-    }).catch(() => {});
-  } catch { /* non bloquant */ }
+  const path = location.pathname;
+  apresGeste(() => {
+    try {
+      const today = new Date().toLocaleDateString("fr-CA"); // YYYY-MM-DD
+      const key   = `mg360_visit_${today}`;
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1"); // pose le garde AVANT l'insert (anti double-comptage)
+      const utm = getCapturedUTM(); // source d'arrivée → conversion par lien / campagne (Pilotage)
+      import("./lib/supabase").then(({ supabase }) => {
+        supabase.from("site_visits")
+          .insert({
+            path,
+            ...deviceInfo(),
+            source:   String(utm.source || "direct").slice(0, 40),
+            campaign: utm.campaign ? String(utm.campaign).slice(0, 80) : null,
+          })
+          .then(() => {}, () => {});
+      }).catch(() => {});
+    } catch { /* non bloquant */ }
+  });
 }
 
 function AppWithWeather({ children }) {

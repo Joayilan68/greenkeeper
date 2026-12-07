@@ -22,9 +22,13 @@
 // Chaque ligne porte un identifiant de visite (colonne « visite ») tiré au hasard et gardé dans l'onglet le temps
 // de la visite (sessionStorage, effacé à sa fermeture) : il relie les étapes d'une même visite pour compter des
 // visiteurs distincts (vue funnel_visites_30j), sans cookie ni lien avec un compte (décision du 26/10/2026).
+//
+// Une étape n'est enregistrée qu'après le premier geste d'une personne sur la page (gesteHumain.js, décision de
+// Jordan du 7/12/2026) : celles demandées avant attendent, avec la page où elles ont eu lieu.
 // ────────────────────────────────────────────────────────────────────────────
 
 import { isRobot } from "./platform";
+import { apresGeste } from "./gesteHumain";
 
 function idVisite() {
   try {
@@ -39,18 +43,16 @@ function idVisite() {
 
 export function trackFunnel(step, meta) {
   if (isRobot()) return; // robots d'indexation : pas des prospects
-  try {
-    import("./supabase").then(({ supabase }) => {
-      supabase.from("funnel_events")
-        .insert({
-          step,
-          meta: meta || null,
-          path: typeof location !== "undefined" ? location.pathname : null,
-          visite: idVisite(),
-        })
-        .then(() => {}, () => {});
-    }).catch(() => {});
-  } catch { /* non bloquant */ }
+  const path = typeof location !== "undefined" ? location.pathname : null;
+  apresGeste(() => {
+    try {
+      import("./supabase").then(({ supabase }) => {
+        supabase.from("funnel_events")
+          .insert({ step, meta: meta || null, path, visite: idVisite() })
+          .then(() => {}, () => {});
+      }).catch(() => {});
+    } catch { /* non bloquant */ }
+  });
 }
 
 // Variante « une fois par session » (pour les vues d'écran).

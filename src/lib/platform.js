@@ -68,3 +68,10 @@ export function isRobot() {
   if (typeof navigator === "undefined") return true;
   return navigator.webdriver === true || ROBOT_UA.test(navigator.userAgent || "");
 }
+
+// Premier geste d'une personne sur la page (molette, doigt, clic, touche) : les mesures d'audience ne partent qu'après
+// lui (src/lib/gesteHumain.js ; pages Conseils : scripts/conseils-template.mjs). Des robots qui exécutent les pages sans se
+// déclarer ne font aucun de ces gestes (relevés du 30/11 au 7/12/2026 ; décision de Jordan du 7/12/2026). Pas le simple
+// mouvement de souris : le navigateur en envoie un de lui-même au chargement de la page, robot compris.
+export const GESTES_HUMAINS = ["wheel", "touchstart", "pointerdown", "keydown"];
+export const CLE_HUMAIN = "mg360_humain"; // geste déjà fait dans l'onglet (sessionStorage, partagé avec les pages Conseils)

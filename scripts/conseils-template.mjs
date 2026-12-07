@@ -1,7 +1,7 @@
 // scripts/conseils-template.mjs — gabarit HTML statique de la rubrique « Conseils gazon »
 // (pages complètes sans JavaScript : lisibles par Google et par les aperçus de partage).
 import { readFileSync } from "node:fs";
-import { ROBOT_UA } from "../src/lib/platform.js";
+import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN } from "../src/lib/platform.js";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
 const SITE = "https://mongazon360.fr";
@@ -66,6 +66,8 @@ const PLAY = "https://play.google.com/store/apps/details?id=fr.mongazon360.app";
 //    (sessionStorage « mg360_visite ») : relie la lecture d'un article à l'entrée dans l'app au cours de la même visite ;
 // 3. visite comptée dans site_visits (1 par appareil et par jour, clé partagée avec l'app, comptes
 //    connectés et robots exclus) si l'URL et la clé publique Supabase sont fournies au build ;
+//    lecture et visite comptées au premier geste d'une personne sur la page (HUMAIN, même règle que l'app :
+//    src/lib/gesteHumain.js ; robots non déclarés exclus, décision de Jordan du 7/12/2026) ;
 // 4. clic vers Amazon de l'encadré « Le matériel conseillé » compté dans funnel_events (« amazon_clic », avec l'article
 //    et la catégorie du catalogue), mêmes exclusions.
 // Valeurs nettoyées : un saut de ligne en fin de variable Vercel (constaté le 3/11/2026 sur les préversions) casserait les
@@ -73,6 +75,13 @@ const PLAY = "https://play.google.com/store/apps/details?id=fr.mongazon360.app";
 const SUPABASE_URL  = (process.env.VITE_SUPABASE_URL || "").trim();
 const SUPABASE_ANON = (process.env.VITE_SUPABASE_ANON_KEY || "").trim();
 if (!SUPABASE_URL || !SUPABASE_ANON) console.warn("[seo] Supabase non configuré : visites des pages Conseils non comptées");
+
+// Mesure envoyée au premier geste d'une personne sur la page, ou tout de suite si l'onglet en a déjà fait un
+// (src/lib/gesteHumain.js : mêmes gestes, même clé de sessionStorage)
+const HUMAIN = `function humain(f){var G=${JSON.stringify(GESTES_HUMAINS)},C="${CLE_HUMAIN}",fait=false;
+try{if(sessionStorage.getItem(C)==="1")return f();}catch(e){}
+function go(){if(fait)return;fait=true;G.forEach(function(g){removeEventListener(g,go,true);});try{sessionStorage.setItem(C,"1");}catch(e){}f();}
+G.forEach(function(g){addEventListener(g,go,{capture:true,passive:true});});}`;
 
 const suivi = (campagne) => `<script>(function(){try{
 var p=new URLSearchParams(location.search),ref=document.referrer||"",K="mg360_utm_capture",src=(p.get("utm_source")||"").toLowerCase().trim();
@@ -83,15 +92,18 @@ if(!cap){cap={source:src,medium:p.get("utm_medium")||"conseils",campaign:p.get("
 var U="${SUPABASE_URL}",A="${SUPABASE_ANON}",d=new Date().toLocaleDateString("fr-CA"),V="mg360_visit_"+d;
 if(!U||!A||/__client_uat=[1-9]/.test(document.cookie)||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent))return;
 var H={apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},vis=null,L="mg360_conseils_"+location.pathname;
+${HUMAIN}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-amazon]");if(a)fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"amazon_clic",meta:{origine:"article",page:"${campagne}",produit:a.getAttribute("data-amazon"),source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
+humain(function(){
 try{vis=sessionStorage.getItem("mg360_visite");if(!vis){vis=window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);sessionStorage.setItem("mg360_visite",vis);}
 if(!sessionStorage.getItem(L)){sessionStorage.setItem(L,"1");
 fetch(U+"/rest/v1/funnel_events",{method:"POST",headers:H,body:JSON.stringify({step:"conseils_vue",meta:{page:"${campagne}",source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});}}catch(e){}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-amazon]");if(a)fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"amazon_clic",meta:{origine:"article",page:"${campagne}",produit:a.getAttribute("data-amazon"),source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
 if(localStorage.getItem(V))return;
 localStorage.setItem(V,"1");
 var ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
 fetch(U+"/rest/v1/site_visits",{method:"POST",headers:H,
 body:JSON.stringify({path:location.pathname,os:ios?"ios":/Android/i.test(ua)?"android":"ordinateur",installed:matchMedia("(display-mode: standalone)").matches,source:String(cap.source).slice(0,40),campaign:cap.campaign?String(cap.campaign).slice(0,80):null})}).catch(function(){});
+});
 }catch(e){}})();</script>`;
 
 const SAISONS = { automne: "🍂 Automne", hiver: "❄️ Hiver", printemps: "🌱 Printemps", ete: "☀️ Été" };
@@ -282,9 +294,10 @@ try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
 var source=String(p.get("utm_source")||(cap&&cap.source)||(/facebook\\.|fb\\.com/i.test(ref)?"facebook":/google\\.|bing\\.|duckduckgo\\./i.test(ref)?"google":ref&&!/mongazon360\\./i.test(ref)?"autre":"direct")).toLowerCase().slice(0,40);
 var campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
 var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
-try{if(U&&A&&!navigator.webdriver&&!${ROBOT_UA}.test(navigator.userAgent)&&!sessionStorage.getItem("mg360_partenaires_vue")){sessionStorage.setItem("mg360_partenaires_vue","1");
+${HUMAIN}
+try{if(U&&A&&!navigator.webdriver&&!${ROBOT_UA}.test(navigator.userAgent))humain(function(){try{if(sessionStorage.getItem("mg360_partenaires_vue"))return;sessionStorage.setItem("mg360_partenaires_vue","1");
 fetch(U+"/rest/v1/funnel_events",{method:"POST",headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},
-body:JSON.stringify({step:"partenaires_vue",meta:{source:source,campagne:campagne},path:location.pathname})}).catch(function(){});}}catch(e){}
+body:JSON.stringify({step:"partenaires_vue",meta:{source:source,campagne:campagne},path:location.pathname})}).catch(function(){});}catch(e){}});}catch(e){}
 f.addEventListener("submit",function(ev){ev.preventDefault();
 var d=new FormData(f),corps={services:d.getAll("services"),source:source,campagne:campagne,duree:Date.now()-ouvert};
 ["entreprise","siret","contact","email","telephone","code_postal","rayon_km","message","piege"].forEach(function(k){corps[k]=String(d.get(k)||"").trim();});
