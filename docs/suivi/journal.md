@@ -1555,3 +1555,8 @@ du premier onglet).
 - 07/12/2026 — Demandes d'accord écrit envoyées par Jordan à Rachio et à Ecowitt (usage de leur API dans une app payante,
   connecteurs en prod inclus dans Premium). Réponses attendues ; sans réponse le 21/12, relance (action de la page Actions).
   Un refus = connecteur retiré, comme Mammotion.
+- 07/12/2026 — Recette faite par Jordan. N° 81 (partage du score) : boutons WhatsApp et Facebook conformes (message, lien,
+  aperçu du site), 5 partages comptés dans funnel_events ; partage de l'image à montrer. Constat : le lien du message du
+  score n'est pas suivi (pas de campagne), contrairement au quiz. Décision de Jordan (« Ok pour ta remarque ») : lien suivi
+  comme celui du quiz (utm_source=partage, campagne score-sante), sur STA, en prod avec décembre (recette n° 106).
+  N° 80 : la 1re capture montrait la lecture dans l'app (n° 84) ; page du site à ouvrir directement.

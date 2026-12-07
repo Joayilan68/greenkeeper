@@ -50,12 +50,16 @@ const petitBouton = { flex:1, background:"rgba(255,255,255,0.06)", border:"1px s
 // Déplie au clavier un élément cliquable qui n'est pas un bouton
 const auClavier = (action) => (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); action(); } };
 
+// Lien du message suivi, comme celui du quiz : visites comptées avec la source « partage » et la campagne « score-sante »
+// (Pilotage → Activité ; décision de Jordan du 7/12/2026)
+const lienSuivi = (lien) => `${lien}${lien.includes("?") ? "&" : "?"}utm_source=partage&utm_medium=score&utm_campaign=score-sante`;
+
 function PartageScore({ score, label }) {
   const [copie, setCopie] = useState("");
   const [image, setImage] = useState(null); // carte du score prête, si le téléphone sait partager une image
   const [apercu, setApercu] = useState("");
   const parrain        = useMonCode(); // code de parrainage : 1 mois de Premium offert à l'ami qui s'inscrit avec
-  const appUrl         = parrain?.lien || "https://mongazon360.fr";
+  const appUrl         = lienSuivi(parrain?.lien || "https://mongazon360.fr/");
   const emoji          = score >= 85 ? "🏆" : score >= 70 ? "😊" : score >= 55 ? "😐" : score >= 40 ? "😟" : "😰";
   const message        = `${emoji} Mon gazon a un score santé de ${score}/100 sur Mongazon360® !\n🌿 "${label}"\n\nSuivez votre gazon en temps réel${parrain ? `, avec 1 mois de Premium offert grâce à mon code ${parrain.code}` : ""} :\n${appUrl}`;
   const messageEncoded = encodeURIComponent(message);

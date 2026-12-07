@@ -146,7 +146,8 @@
   partagées par le menu de partage du téléphone quand il sait partager une image : score santé (Mon
   gazon → Partager : jauge, libellé, invitation au diagnostic gratuit) et résultat du quiz de la ligue d'hiver (bonnes
   réponses, jamais les réponses ; texte `partage.resultat` de `src/lib/ligueHiver.json`) ; chaque partage compté dans
-  `funnel_events` (`partage_score` et `partage_quiz`, avec le canal).
+  `funnel_events` (`partage_score` et `partage_quiz`, avec le canal) ; lien du message suivi (`utm_source=partage`, campagne
+  `ligue-hiver` pour le quiz, `score-sante` pour le score : décision de Jordan du 7/12/2026, sur STA, en prod avec décembre).
 - Lots de comm (page Facebook et Instagram de Mongazon360, décisions de Jordan des 17 et 18/10/2026) : chaque samedi matin,
   la tâche programmée « Lot de comm du samedi » prépare la semaine qui commence 8 jours plus tard (du dimanche au samedi) :
   4 publications (dimanche 8 h, lundi, mercredi et vendredi 16 h 30, heure de Paris), texte Facebook avec un lien suivi
