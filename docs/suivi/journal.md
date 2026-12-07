@@ -1552,3 +1552,6 @@ du premier onglet).
   Jordan. Rachio et Ecowitt (connecteurs en prod, inclus dans Premium) : aucune condition d'usage publique ; demandes
   d'accord écrit pour une app payante préparées en anglais (Rachio : adresse donnée dans sa documentation de l'API, pour
   les intégrations ; Ecowitt : support), à envoyer si leurs réponses d'août ne l'autorisent pas clairement.
+- 07/12/2026 — Demandes d'accord écrit envoyées par Jordan à Rachio et à Ecowitt (usage de leur API dans une app payante,
+  connecteurs en prod inclus dans Premium). Réponses attendues ; sans réponse le 21/12, relance (action de la page Actions).
+  Un refus = connecteur retiré, comme Mammotion.
