@@ -1569,3 +1569,8 @@ du premier onglet).
   ordinateur, 41 visites la semaine du 30/11 au 6/12 (87 la semaine d'avant) ; Google 24 (40), Facebook 8 (22). Proposé à
   Jordan : ne compter une visite (et une lecture d'article) qu'au 1er geste sur la page (défilement, toucher, clic,
   touche), mesure invisible.
+- 07/12/2026 — Go de Jordan : visites, lectures d'articles, vues de la page partenaires et étapes de l'entonnoir comptées
+  au premier geste d'une personne sur la page (molette, doigt, clic, touche ; pas le simple mouvement de souris, envoyé
+  par le navigateur seul au chargement) ; Jordan confirme n'avoir rien ouvert aux heures du pic du 7/12 (robots).
+  En prod le 7/12 au soir (mesure invisible), fusionné dans Staging ; banc local au vert (pages Conseils, partenaires,
+  entonnoir de l'app). Les visites de robots du 30/11 au 7/12 restent dans l'historique (décision à prendre par Jordan).
