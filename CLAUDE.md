@@ -184,8 +184,8 @@
   clic ou touche, jamais le simple mouvement de souris que le navigateur envoie seul, `src/lib/gesteHumain.js`, même
   règle pour les lectures d'articles, la page partenaires et toutes les étapes de l'entonnoir ; décision de Jordan du
   7/12/2026, après les pics de robots non déclarés du 30/11 au 7/12) → entrées dans l'app (diagnostic d'essai, création de compte, démo avant le 1/11 : `page_view`
-  des visiteurs dans `funnel_events`, mesuré depuis le 9/10) → inscriptions gratuites (premier jour d'un compte dans
-  `daily_active_users`, admins exclus) → abonnements Premium payants (`premium_souscrit`, écrit dans `funnel_events` par le
+  des visiteurs dans `funnel_events`, mesuré depuis le 9/10) → inscriptions gratuites (date de création du
+  compte, admins exclus ; un ancien compte qui revient n'en est pas une : décision de Jordan du 22/11/2026) → abonnements Premium payants (`premium_souscrit`, écrit dans `funnel_events` par le
   webhook Stripe depuis la mise en prod de la refonte ; avant : chiffre de Pilotage → Finances). En plus : vues de « Choisir
   son niveau », abonnements annuels pris avec l'offre, et articles qui mènent à l'app (`conseils_vue`, écrit par les pages
   Conseils avec l'identifiant de visite de l'app : lecture d'un article puis entrée dans l'app au cours de la même visite).
