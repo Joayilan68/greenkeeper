@@ -1538,3 +1538,10 @@ du premier onglet).
   commencés le jour même : 2 (2 le 22/11, 4 le 29/11). Pistes à vérifier par Jordan dans les groupes : publications en
   attente de validation des administrateurs, lien absent (avec une image, Facebook ne reprend pas le texte : le message
   copié par l'app est à coller), réactions. Un seul essai et de petits nombres : visites des jours suivants à regarder.
+- 07/12/2026 — Point KPI du lundi (semaine du 30/11 au 6/12) : 89 visites (moyenne depuis le 1/11 : 108 par semaine,
+  octobre : 87 ; 75 % sur les articles), 3 entrées dans l'app (7,0 ; octobre : 16,1), 0 inscription (0,6 ; octobre : 1,2 ;
+  dernière le 22/11), 0 Premium. 70 lectures d'articles, 1 passage vers l'app. Visites par Google 24 (feuilles mortes, chaux
+  et mousse, gel, semer en novembre), par la page Facebook 8 (fusariose 3, quiz du dimanche 3, vidéo « Pelouse gelée » 2),
+  aucune par les groupes ni par le partage du quiz dans 10 groupes (6/12). Cette semaine : 4 clics d'encarts, 4 articles lus
+  dans l'app ; depuis le 22/11 : 0 clic Amazon, 0 photo d'exemple, 0 « Besoin d'un pro ? ». Action proposée : tester l'email
+  du vendredi sur STA (recette n° 100 à 103) pour la mise en prod de décembre.
