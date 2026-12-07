@@ -1545,3 +1545,10 @@ du premier onglet).
   aucune par les groupes ni par le partage du quiz dans 10 groupes (6/12). Cette semaine : 4 clics d'encarts, 4 articles lus
   dans l'app ; depuis le 22/11 : 0 clic Amazon, 0 photo d'exemple, 0 « Besoin d'un pro ? ». Action proposée : tester l'email
   du vendredi sur STA (recette n° 100 à 103) pour la mise en prod de décembre.
+- 07/12/2026 — Fait par Jordan : épingles Pinterest « Pelouse en mars » et « La fusariose du gazon » importées, mail de
+  remerciement envoyé aux 3 testeurs Google Play, relance envoyée à l'équipe marketing de Mammotion (actions cochées).
+  Search Console (état lu le 7/12) : « La fusariose du gazon » détectée mais pas encore indexée ; « Pelouse en décembre »
+  (explorée le 10/11) et « Maladies du gazon » (explorée le 13/10), modifiées le 4/12 : indexation des 3 à demander par
+  Jordan. Rachio et Ecowitt (connecteurs en prod, inclus dans Premium) : aucune condition d'usage publique ; demandes
+  d'accord écrit pour une app payante préparées en anglais (Rachio : adresse donnée dans sa documentation de l'API, pour
+  les intégrations ; Ecowitt : support), à envoyer si leurs réponses d'août ne l'autorisent pas clairement.
