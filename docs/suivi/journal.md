@@ -1574,3 +1574,8 @@ du premier onglet).
   par le navigateur seul au chargement) ; Jordan confirme n'avoir rien ouvert aux heures du pic du 7/12 (robots).
   En prod le 7/12 au soir (mesure invisible), fusionné dans Staging ; banc local au vert (pages Conseils, partenaires,
   entonnoir de l'app). Les visites de robots du 30/11 au 7/12 restent dans l'historique (décision à prendre par Jordan).
+- 07/12/2026 — Décision de Jordan (« à retirer ») : 77 visites de robots retirées de l'historique (site_visits, PROD) :
+  visites « directes » sur ordinateur, non connectées, du 30/11 au 7/12 avant la mise en prod du comptage au premier geste
+  (30/11 : 5 ; 1/12 : 26 ; 2/12 : 1 ; 3/12 : 1 ; 4/12 : 4 ; 5/12 : 3 ; 6/12 : 8 ; 7/12 : 29), comme les robots le 6/11.
+  Aucune donnée personnelle (lignes anonymes). Semaine du 30/11 au 6/12 : 41 visites au lieu de 89. Les lectures
+  d'articles des mêmes robots restent dans funnel_events (question posée à Jordan).
