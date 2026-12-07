@@ -1588,3 +1588,12 @@ du premier onglet).
   article puis repart. Contrôle des robots ajouté en tête du point KPI du lundi (part des visites directes sur
   ordinateur, rafales, nuit : alerte au-delà de 25 %). Explication donnée à Jordan : le filtre du 6/11 reconnaissait les
   robots à leur nom et aux pages techniques ou légales ; ceux du 30/11 se présentaient comme un Chrome ordinaire.
+- 07/12/2026 — Question de Jordan (les autres indicateurs sont-ils faux ?). Toutes les cartes de Pilotage (parcours
+  d'acquisition, visites et inscriptions par source et campagne, visites par appareil) et le point du lundi lisent en direct
+  site_visits et funnel_events (vues simples, aucune vue matérialisée) : recalculés sans robots depuis le nettoyage.
+  Carte « Parcours d'acquisition » (30 jours au 7/12), avec puis sans robots : visites 453 → 366 (30 jours d'avant : 469 →
+  463, soit −3 % → −21 %), visites « direct » 153 → 66, sur ordinateur 199 → 112, entrées dans l'app ≈ 30 → 25, lectures
+  d'articles 388 → 330 ; inscriptions (2) et Premium (0) inchangés ; visites → inscription 0,44 % → 0,55 %. Avant le
+  30/11 : 24 robots sur 955 visites depuis septembre (2,5 %). Chiffres déjà écrits : point du lundi du 30/11 (semaine du
+  23 au 29/11 : 102 visites au lieu de 106), tableau de pilotage des articles et bilan des stats du 25/11 (écart de 2 à
+  3 %), à reprendre sur des données propres au point des stats du 10/12.
