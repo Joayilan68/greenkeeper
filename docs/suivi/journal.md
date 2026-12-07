@@ -1579,3 +1579,12 @@ du premier onglet).
   (30/11 : 5 ; 1/12 : 26 ; 2/12 : 1 ; 3/12 : 1 ; 4/12 : 4 ; 5/12 : 3 ; 6/12 : 8 ; 7/12 : 29), comme les robots le 6/11.
   Aucune donnée personnelle (lignes anonymes). Semaine du 30/11 au 6/12 : 41 visites au lieu de 89. Les lectures
   d'articles des mêmes robots restent dans funnel_events (question posée à Jordan).
+- 07/12/2026 — Décision de Jordan (« retire les robots comptés en tout temps ») : en plus des 77 visites du 30/11 au 7/12,
+  24 visites de robots retirées de l'historique (PROD) depuis septembre (septembre 7, octobre 2, novembre 15) : visites
+  directes sur ordinateur en rafale (plusieurs « appareils » en moins de 10 secondes) ou entre 0 h et 6 h, toutes sans
+  aucune action ni connexion ensuite (vérifié) ; et 123 étapes de l'entonnoir laissées par ces robots, même page à
+  15 secondes près (63 lectures d'articles, 30 page_view dont quelques entrées dans l'app, 26 landing_view,
+  4 auth_screen_view). Les visites ordinaires de jour restent : un robot n'y est pas distinguable d'une personne qui lit un
+  article puis repart. Contrôle des robots ajouté en tête du point KPI du lundi (part des visites directes sur
+  ordinateur, rafales, nuit : alerte au-delà de 25 %). Explication donnée à Jordan : le filtre du 6/11 reconnaissait les
+  robots à leur nom et aux pages techniques ou légales ; ceux du 30/11 se présentaient comme un Chrome ordinaire.
