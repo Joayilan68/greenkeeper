@@ -68,7 +68,7 @@ const note = { fontSize:10, color:"#4a7c5c", lineHeight:1.5, marginTop:10 };
 const MARQUES_STATION = [["netatmo", "Netatmo"], ["ecowitt", "Ecowitt"], ["davis", "Davis"], ["autre", "Autre marque"]];
 const NOTES_STATION = {
   netatmo: "Tu te connectes sur le site de Netatmo : Mongazon360 ne voit jamais ton mot de passe ; accès en lecture seule, retirable dans ton compte Netatmo.",
-  ecowitt: "Clés chiffrées, supprimables sur ecowitt.net.",
+  ecowitt: "Ce sont tes propres clés, créées sur ton compte Ecowitt : Mongazon360 lit ta station seulement avec elles. Chiffrées, supprimables sur ecowitt.net.",
   davis: "Clés chiffrées, régénérables sur weatherlink.com.",
 };
 const MARQUES_ROBOT = [["husqvarna", "Husqvarna Automower"], ["gardena", "Gardena SILENO"], ["autre", "Autre marque"]];
@@ -278,7 +278,7 @@ export default function Equipements() {
                 <>
                   <div style={explication}>
                     Station reliée à ecowitt.net.<br/>
-                    1. Sur <a href="https://www.ecowitt.net/home/user" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7" }}>ecowitt.net</a>, ouvre « Private Center » et crée une <strong>Application Key</strong> et une <strong>API Key</strong>.<br/>
+                    1. Sur <a href="https://www.ecowitt.net/home/user" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7" }}>ecowitt.net</a> (le site : l'app Ecowitt ne le permet pas), connecte-toi, puis touche l'icône de ton compte en haut à droite : sur ta page de profil, crée tes deux clés, une <strong>Application Key</strong> et une <strong>API Key</strong>.<br/>
                     2. Colle-les ci-dessous, puis choisis ta station.
                   </div>
                   <label style={{ fontSize:11, color:"#81c784" }}>Application Key

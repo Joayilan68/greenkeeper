@@ -1611,3 +1611,8 @@ du premier onglet).
   et vidéos honnêtes, « Collaboration commerciale ») est à adresser à leur équipe des collaborations avec influenceurs
   (liens des réseaux, pays dans l'objet ; réponse en 2 à 3 jours ouvrés, sinon pas retenue) ; email préparé pour Jordan.
   Le connecteur Mammotion reste exclu (refus du 13/11).
+- 08/12/2026 — Demande de Jordan (parcours Ecowitt conforme à l'accord) : le parcours l'était déjà, en prod et sur STA
+  (chaque utilisateur crée et colle sa propre Application Key et sa propre API Key, chiffrées ; aucune autre clé, aucune clé
+  de Mongazon360). Correction de la consigne (prod, main ad0268a, et STA) d'après l'aide officielle d'Ecowitt : clés créées
+  sur le site seulement (pas dans l'app Ecowitt), page de profil par l'icône du compte en haut à droite, au lieu de
+  « Private Center » ; note « Ce sont tes propres clés, créées sur ton compte Ecowitt ». Recette n° 107 (Déjà en prod).
