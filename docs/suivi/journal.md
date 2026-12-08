@@ -1621,8 +1621,8 @@ du premier onglet).
   export PowerPoint ou PDF par Partager › Exporter) : 14 diapos aux couleurs de l'app (Nunito, verts, Bob, notre pelouse),
   vision 360, fonctions, intérêt pour les utilisateurs et les pros, engagements, niveaux, proposition pour la saison 2027
   (test d'un robot et contenus honnêtes, « Collaboration commerciale » ; intégration dans l'app seulement avec leur accord
-  écrit). Seules les fonctions en prod sont présentées comme disponibles ; celles de la mise en prod de décembre (robot
-  Gardena SILENO, Netatmo, Davis, capteurs de sol, hauteur de coupe) sont notées « bientôt ». Aucun chiffre d'audience.
+  écrit). Seules les fonctions en prod sont présentées comme disponibles ; celles de la mise en prod de décembre sont
+  notées « bientôt », sans nom d'entreprise (demande de Jordan). Aucun chiffre d'audience.
 - 08/12/2026 — Article du mardi : « Pelouse gelée » retravaillé (prod, main f14003b). Search Console, 28 jours : 1 682
   affichages, 22 clics, CTR 1,3 %, position 5,1 (l'article le plus affiché du moment) ; recherches visibles : « tondre
   pelouse gelée », « peut-on tondre la pelouse quand il gèle », « gazon gelées matinales ». Ancien titre « Pelouse gelée :
