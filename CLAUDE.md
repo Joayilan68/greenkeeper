@@ -425,7 +425,7 @@
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),
-  Google, Facebook et autres origines (`visitesParMois`, `api/stats.js`).
+  Google, Facebook et autres origines (`fetchVisitesParMois`, `api/stats.js`).
 - Gel du 31/10 au 21/11/2026 inclus (terminé : mise en prod groupée du 22/11, go de Jordan) : en prod, aucun changement visible des utilisateurs hors correctifs (les articles
   Conseils, les lots de comm et les mesures invisibles continuent ; les évolutions restent sur STA).
 - Retour arrière en quelques minutes : déploiement précédent remis en production dans Vercel (Instant Rollback) ou revert

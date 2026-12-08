@@ -1005,14 +1005,14 @@ async function fetchVisitesParMois() {
       lignes.push(...data);
       if (data.length < 1000) break;
     }
-    return visitesParMois(lignes, new Date());
+    return regrouperParMois(lignes, new Date());
   } catch (e) {
     console.warn("stats-users visitesParMois:", e.message);
     return null;
   }
 }
 
-function visitesParMois(lignes, maintenant) {
+function regrouperParMois(lignes, maintenant) {
   const jour = (t) => new Date(t).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }); // AAAA-MM-JJ
   const aujourdhui = jour(maintenant);
   const mois = new Map(); // lignes lues dans l'ordre des dates : mois dans l'ordre
