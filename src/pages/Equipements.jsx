@@ -192,7 +192,7 @@ export default function Equipements() {
               </div>
               <div style={{ fontSize:11, fontWeight:700, color:"#e8f5e9" }}>Compatible : stations Ecowitt reliées à ecowitt.net</div>
               <div style={{ fontSize:11, color:"#81c784", lineHeight:1.6, margin:"6px 0 10px" }}>
-                1. Sur <a href="https://www.ecowitt.net/home/user" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7" }}>ecowitt.net</a>, ouvre « Private Center » et crée une <strong>Application Key</strong> et une <strong>API Key</strong>.<br/>
+                1. Sur <a href="https://www.ecowitt.net/home/user" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7" }}>ecowitt.net</a> (le site : l'app Ecowitt ne le permet pas), connecte-toi, puis touche l'icône de ton compte en haut à droite : sur ta page de profil, crée tes deux clés, une <strong>Application Key</strong> et une <strong>API Key</strong>.<br/>
                 2. Colle-les ci-dessous, puis choisis ta station.
               </div>
               <label style={{ fontSize:11, color:"#81c784" }}>Application Key
@@ -217,7 +217,7 @@ export default function Equipements() {
                 </div>
               )}
               <div style={{ fontSize:10, color:"#4a7c5c", lineHeight:1.5, marginTop:10 }}>
-                Tes clés sont chiffrées et servent uniquement à lire les mesures de ta station. Tu peux déconnecter la station ici ou supprimer les clés sur ecowitt.net à tout moment. Autres marques de stations : en préparation.
+                Ce sont tes propres clés, créées sur ton compte Ecowitt : Mongazon360 lit ta station seulement avec elles. Elles sont chiffrées et servent uniquement à lire les mesures de ta station ; tu peux déconnecter la station ici ou supprimer les clés sur ecowitt.net à tout moment. Autres marques de stations : en préparation.
               </div>
             </>
           )}
