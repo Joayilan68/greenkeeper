@@ -4,12 +4,13 @@
 // 2. Rubrique « Conseils gazon » : articles Markdown de content/conseils → pages HTML statiques,
 //    page « Qui sommes-nous » (content/a-propos.md → dist/a-propos/index.html), page « Devenir partenaire » des
 //    professionnels (dist/partenaires/index.html) et page /email de l'email du vendredi (non indexée).
-// 3. dist/sitemap.xml, dist/conseils.json et dist/produits.json (articles et catalogue Amazon lus par Bob).
+// 3. dist/sitemap.xml, dist/conseils.json et dist/produits.json (articles et catalogue Amazon lus par Bob), et dist/llms.txt
+//    (présentation du site et liste des articles pour les assistants IA, format llmstxt.org).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
 //    places des encarts, thèmes de l'app, « À lire aussi »), chargés à la demande par src/pages/ConseilsApp.jsx.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import { marked } from "marked";
-import { articlePage, indexPage, aProposPage, IDS_APP, partenairesPage, emailPage, themesArticle, decouper, typo } from "./conseils-template.mjs";
+import { articlePage, indexPage, aProposPage, IDS_APP, partenairesPage, emailPage, themesArticle, decouper, typo, faqArticle } from "./conseils-template.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
 const SITE  = "https://mongazon360.fr";
@@ -65,7 +66,7 @@ const articles = readdirSync("content/conseils").filter(f => f.endsWith(".md")).
   const meta = Object.fromEntries(head.split("\n").map(l => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
   for (const k of ["title", "description", "saison", "date"]) if (!meta[k]) throw new Error(`[seo] ${f} : « ${k} » manquant`);
   if (meta.image && (!existsSync(`public${meta.image}`) || !meta.image_alt)) throw new Error(`[seo] ${f} : image introuvable ou sans image_alt`);
-  return { ...meta, slug: f.replace(/\.md$/, ""), html: typo(marked.parse(md)) };
+  return { ...meta, slug: f.replace(/\.md$/, ""), html: typo(marked.parse(md)), faq: faqArticle(md) };
 }).filter(a => a.brouillon !== "oui").sort((a, b) => a.date.localeCompare(b.date));
 
 // Catalogue proposé par Bob et par les articles : fiches complètes uniquement
@@ -85,6 +86,28 @@ for (const a of articles) for (const id of (a.app || "").split(",").map(x => x.t
 mkdirSync("dist/conseils", { recursive: true });
 writeFileSync("dist/conseils/index.html", indexPage(articles));
 writeFileSync("dist/conseils.json", JSON.stringify(articles.map(({ slug, title, saison }) => ({ slug, title, saison }))));
+
+// llms.txt (décision de Jordan du 8/12/2026) : présentation du site et liste des articles par saison, pour les assistants IA
+// qui le lisent ; texte public seulement, refait à chaque build (rien à tenir à la main)
+const SAISONS = [["printemps", "Printemps"], ["ete", "Été"], ["automne", "Automne"], ["hiver", "Hiver"]];
+for (const a of articles) if (!SAISONS.some(([cle]) => cle === a.saison)) SAISONS.push([a.saison, a.saison]);
+writeFileSync("dist/llms.txt", [
+  "# Mongazon360",
+  "",
+  "> Application française d'entretien de la pelouse : chaque jour, le bon geste selon la région, la saison, la météo et le sol (tonte, arrosage, engrais, semis), avec un diagnostic photo et Bob, l'assistant gazon. Les conseils viennent d'une base de connaissances agronomique.",
+  "",
+  `Guides pratiques gratuits, en français, pour les pelouses de France : ${SITE}/conseils`,
+  ...SAISONS.flatMap(([cle, nom]) => {
+    const liste = articles.filter(a => a.saison === cle);
+    return liste.length ? ["", `## Conseils gazon : ${nom}`, "", ...liste.map(a => `- [${a.title}](${SITE}/conseils/${a.slug}): ${a.description}`)] : [];
+  }),
+  "",
+  "## À propos",
+  "",
+  `- [Qui sommes-nous](${SITE}/a-propos): l'application Mongazon360 et sa méthode`,
+  `- [Devenir partenaire](${SITE}/partenaires): pour les paysagistes et jardiniers professionnels`,
+  "",
+].join("\n"));
 
 
 // « À lire aussi » : les articles les plus liés à celui-ci (liens dans un sens ou dans l'autre), puis ceux de la même saison

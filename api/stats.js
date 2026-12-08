@@ -21,7 +21,15 @@ const { createClerkClient } = require("@clerk/backend");
 const { createClient }      = require("@supabase/supabase-js");
 const { statsRelances }     = require("./relances.cjs");
 const { cleDisponible, positionsParMois } = require("./searchConsole.cjs");
+const SOURCES_IA = require("../src/lib/sourcesIA.json");
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
+
+// Source d'une visite ou d'une inscription, les assistants IA réunis sous « ia » (src/lib/sourcesIA.json), y compris les
+// visites enregistrées avant cette règle (« chatgpt.com », « perplexity » : décision de Jordan du 8/12/2026)
+const sourceLue = (s) => {
+  const v = String(s || "direct").toLowerCase();
+  return SOURCES_IA.utm.includes(v) ? "ia" : v;
+};
 
 // Jour (AAAA-MM-JJ) à l'heure de Paris : une inscription ou une visite à 0 h 30 compte pour le jour même
 const jourParis = (ms) => new Date(ms).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
@@ -602,11 +610,11 @@ function aggregateClerkSources(clerkUsers) {
   const counts = {
     direct: 0, instagram: 0, tiktok: 0, facebook: 0,
     twitter: 0, youtube: 0, pinterest: 0, google: 0, email: 0,
-    linkedin: 0, conseils: 0, bilan: 0, autre: 0,
+    linkedin: 0, conseils: 0, bilan: 0, ia: 0, autre: 0,
   };
 
   clerkUsers.forEach(u => {
-    const src = (u.unsafe_metadata?.source || u.public_metadata?.source || "direct").toLowerCase();
+    const src = sourceLue(u.unsafe_metadata?.source || u.public_metadata?.source);
     if (counts[src] !== undefined) counts[src]++;
     else counts.autre++;
   });
@@ -730,7 +738,7 @@ function parcoursAcquisition(brut, comptes) {
     ajouter(visites, p);
     if (p !== "n") continue;
     if (v.path?.startsWith("/conseils")) visites.conseils++; else if (v.path === "/") visites.accueil++; else visites.autres++;
-    const source = v.source || "direct";
+    const source = sourceLue(v.source);
     visites.sources[source] = (visites.sources[source] || 0) + 1;
   }
 
@@ -939,12 +947,13 @@ function acquisitionStats(visits, users) {
     map[key][field]++;
   };
   for (const v of visits) {
-    add(bySource, v.source, "visits", { source: v.source });
-    if (v.campaign) add(byCampaign, `${v.source}|${v.campaign}`, "visits", { source: v.source, campaign: v.campaign });
+    const source = sourceLue(v.source);
+    add(bySource, source, "visits", { source });
+    if (v.campaign) add(byCampaign, `${source}|${v.campaign}`, "visits", { source, campaign: v.campaign });
   }
   for (const u of users) {
     if (u.created_at < debutMs) continue;
-    const source   = (u.unsafe_metadata?.source || "direct").toLowerCase();
+    const source   = sourceLue(u.unsafe_metadata?.source);
     const campaign = u.unsafe_metadata?.campaign || "";
     add(bySource, source, "signups", { source });
     if (campaign) add(byCampaign, `${source}|${campaign}`, "signups", { source, campaign });
@@ -1018,10 +1027,11 @@ function regrouperParMois(lignes, maintenant) {
   const mois = new Map(); // lignes lues dans l'ordre des dates : mois dans l'ordre
   for (const l of lignes) {
     const j = jour(l.created_at), cle = j.slice(0, 7);
-    if (!mois.has(cle)) mois.set(cle, { mois: cle, premierJour: j, visites: 0, google: 0, facebook: 0, autres: 0 });
+    if (!mois.has(cle)) mois.set(cle, { mois: cle, premierJour: j, visites: 0, google: 0, facebook: 0, ia: 0, autres: 0 });
     const m = mois.get(cle);
     m.visites++;
-    if (l.source === "google") m.google++; else if (l.source === "facebook") m.facebook++; else m.autres++;
+    const source = sourceLue(l.source);
+    if (source === "google") m.google++; else if (source === "facebook") m.facebook++; else if (source === "ia") m.ia++; else m.autres++;
   }
   return [...mois.values()].map((m, i) => {
     const [annee, numero] = m.mois.split("-").map(Number);
@@ -1030,7 +1040,7 @@ function regrouperParMois(lignes, maintenant) {
     const fin = enCours ? Number(aujourdhui.slice(8)) : new Date(Date.UTC(annee, numero, 0)).getUTCDate();
     const jours = fin - debut + 1;
     return { mois: m.mois, depuis: i === 0 ? m.premierJour : null, enCours, jours, visites: m.visites,
-      parJour: Math.round(m.visites / jours * 10) / 10, google: m.google, facebook: m.facebook, autres: m.autres };
+      parJour: Math.round(m.visites / jours * 10) / 10, google: m.google, facebook: m.facebook, ia: m.ia, autres: m.autres };
   });
 }
 

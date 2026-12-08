@@ -6,6 +6,11 @@ import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
 const SITE = "https://mongazon360.fr";
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
+// Assistants IA comptés comme une seule source « ia » (src/lib/sourcesIA.json, partagé avec l'app et Pilotage) : valeurs
+// de utm_source, et adresse d'où vient le visiteur (gemini.google.com testé avant Google)
+const SOURCES_IA = JSON.parse(readFileSync(new URL("../src/lib/sourcesIA.json", import.meta.url), "utf8"));
+const IA_UTM = JSON.stringify(SOURCES_IA.utm);
+const IA_SITES = new RegExp(`^https?://([^/]*\\.)?(${SOURCES_IA.sites.map(s => s.replace(/\./g, "\\.")).join("|")})(/|:|$)`, "i");
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Typographie française du texte affiché : espace insécable avant ? ! : ; » et après «, et entre un nombre et son unité,
@@ -85,7 +90,8 @@ G.forEach(function(g){addEventListener(g,go,{capture:true,passive:true});});}`;
 
 const suivi = (campagne) => `<script>(function(){try{
 var p=new URLSearchParams(location.search),ref=document.referrer||"",K="mg360_utm_capture",src=(p.get("utm_source")||"").toLowerCase().trim();
-if(!src){src="direct";var m=[[/instagram\\./i,"instagram"],[/tiktok\\./i,"tiktok"],[/facebook\\.|fb\\.com/i,"facebook"],[/(twitter|x)\\.com/i,"twitter"],[/youtube\\.|youtu\\.be/i,"youtube"],[/pinterest|pin\\.it/i,"pinterest"],[/linkedin\\./i,"linkedin"],[/google\\.|bing\\.|duckduckgo\\./i,"google"],[/mail\\.|gmail|outlook|yahoo/i,"email"]];
+if(${IA_UTM}.indexOf(src)>=0)src="ia";
+if(!src){src="direct";var m=[[${IA_SITES},"ia"],[/instagram\\./i,"instagram"],[/tiktok\\./i,"tiktok"],[/facebook\\.|fb\\.com/i,"facebook"],[/(twitter|x)\\.com/i,"twitter"],[/youtube\\.|youtu\\.be/i,"youtube"],[/pinterest|pin\\.it/i,"pinterest"],[/linkedin\\./i,"linkedin"],[/google\\.|bing\\.|duckduckgo\\./i,"google"],[/mail\\.|gmail|outlook|yahoo/i,"email"]];
 if(ref&&!/mongazon360\\./i.test(ref)){src="autre";for(var i=0;i<m.length;i++)if(m[i][0].test(ref)){src=m[i][1];break;}}}
 var cap=null;try{cap=JSON.parse(sessionStorage.getItem(K));}catch(e){}
 if(!cap){cap={source:src,medium:p.get("utm_medium")||"conseils",campaign:p.get("utm_campaign")||"${campagne}",referer:ref,landingPath:location.pathname+location.search,capturedAt:new Date().toISOString()};sessionStorage.setItem(K,JSON.stringify(cap));}
@@ -144,7 +150,7 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
 <meta name="twitter:image" content="${SITE}${image.src}" />
-<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
 <style>${CSS}${style}</style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -222,6 +228,20 @@ function encadreProduits(cles, produits, campagne) {
 <small>Liens partenaires Amazon : en tant que Partenaire Amazon, Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût pour vous. Prix indicatifs.</small></div>`;
 }
 
+// Questions fréquentes d'un article (« ### question » puis sa réponse, dans la section « ## Questions fréquentes »), en
+// texte brut pour les données structurées FAQPage, lues par Google, Bing et les assistants IA (décision de Jordan du
+// 8/12/2026) ; le texte affiché reste celui de la page.
+export function faqArticle(md) {
+  const section = String(md).split(/^## Questions fréquentes.*$/m)[1];
+  if (!section) return [];
+  const brut = (t) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*|__|`/g, "").replace(/^\s*[-*]\s+/gm, "")
+    .replace(/\s+/g, " ").trim();
+  return section.split(/^## /m)[0].split(/^### /m).slice(1).map(bloc => {
+    const [question, ...reponse] = bloc.split("\n");
+    return { question: brut(question), reponse: brut(reponse.join("\n")) };
+  }).filter(q => q.question && q.reponse);
+}
+
 // Photo d'article (en-tête « image » et « image_alt ») : public/images/conseils, 1200 × 800 px, sans métadonnées
 export function articlePage(a, autres, produits = {}) {
   const path = `/conseils/${a.slug}`;
@@ -235,7 +255,9 @@ export function articlePage(a, autres, produits = {}) {
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Conseils gazon", item: `${SITE}/conseils` },
-      { "@type": "ListItem", position: 3, name: a.title, item: `${SITE}${path}` } ] } ] };
+      { "@type": "ListItem", position: 3, name: a.title, item: `${SITE}${path}` } ] },
+    ...(a.faq?.length ? [{ "@type": "FAQPage", mainEntity: a.faq.map(q => ({ "@type": "Question", name: q.question,
+      acceptedAnswer: { "@type": "Answer", text: q.reponse } })) }] : []) ] };
   const lies = autres.length ? `<h2>À lire aussi</h2><div class="cards">${autres.map(o =>
     `<a class="card" href="/conseils/${o.slug}"><b>${typo(esc(o.title))}</b><span>${typo(esc(o.description))}</span></a>`).join("")}</div>` : "";
   const themes = themesArticle(a);
@@ -292,7 +314,8 @@ const scriptPartenaires = () => `<script>(function(){
 var f=document.getElementById("demande-form"),etat=f.querySelector(".etat"),bouton=f.querySelector("button"),ouvert=Date.now();
 var p=new URLSearchParams(location.search),ref=document.referrer||"",cap=null;
 try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-var source=String(p.get("utm_source")||(cap&&cap.source)||(/facebook\\.|fb\\.com/i.test(ref)?"facebook":/google\\.|bing\\.|duckduckgo\\./i.test(ref)?"google":ref&&!/mongazon360\\./i.test(ref)?"autre":"direct")).toLowerCase().slice(0,40);
+var source=String(p.get("utm_source")||(cap&&cap.source)||(${IA_SITES}.test(ref)?"ia":/facebook\\.|fb\\.com/i.test(ref)?"facebook":/google\\.|bing\\.|duckduckgo\\./i.test(ref)?"google":ref&&!/mongazon360\\./i.test(ref)?"autre":"direct")).toLowerCase().slice(0,40);
+if(${IA_UTM}.indexOf(source)>=0)source="ia";
 var campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
 var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
 ${HUMAIN}

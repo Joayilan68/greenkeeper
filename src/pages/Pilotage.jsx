@@ -229,6 +229,7 @@ const SOURCE_META = {
   linkedin:  { icon: "💼", label: "LinkedIn",  color: "#9fa8da" },
   conseils:  { icon: "📚", label: "Articles Conseils", color: "#c5e1a5" },
   bilan:     { icon: "🏆", label: "Bilans partagés", color: "#ffe082" },
+  ia:        { icon: "🤖", label: "IA (ChatGPT, Perplexity…)", color: "#b39ddb" },
   autre:     { icon: "🌐", label: "Autre",     color: "#bcaaa4" },
 };
 
@@ -697,7 +698,7 @@ export default function Pilotage() {
               // Visites du site par mois depuis le début du comptage (demande de Jordan du 7/12/2026)
               const lignes = users.visitesParMois;
               const total = lignes.reduce((t, m) => ({ visites: t.visites + m.visites, jours: t.jours + m.jours, google: t.google + m.google,
-                facebook: t.facebook + m.facebook, autres: t.autres + m.autres }), { visites:0, jours:0, google:0, facebook:0, autres:0 });
+                facebook: t.facebook + m.facebook, ia: t.ia + m.ia, autres: t.autres + m.autres }), { visites:0, jours:0, google:0, facebook:0, ia:0, autres:0 });
               const nomMois = (m) => new Date(`${m}-15T12:00:00`).toLocaleDateString("fr-FR", { month:"short", year:"numeric" });
               const depuis = new Date(`${lignes[0].depuis}T12:00:00`).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" });
               const col = (largeur = 44) => ({ width:largeur, flexShrink:0, textAlign:"right" });
@@ -706,19 +707,19 @@ export default function Pilotage() {
                   <span style={{ flex:1, minWidth:0 }}>{libelle}</span>
                   <span style={{ ...col(), fontWeight:700, color:"#4FC3F7" }}>{v.visites}</span>
                   <span style={col()}>{String(Math.round(v.visites / v.jours * 10) / 10).replace(".", ",")}</span>
-                  <span style={col()}>{v.google}</span><span style={col(58)}>{v.facebook}</span><span style={col()}>{v.autres}</span>
+                  <span style={col()}>{v.google}</span><span style={col(58)}>{v.facebook}</span><span style={col(34)}>{v.ia}</span><span style={col()}>{v.autres}</span>
                 </div>
               );
               return (
                 <div style={card()}>
                   <div style={cardTitle}><span>📅 Visites du site par mois</span><span style={{ fontSize:11, color:"#81c784", textTransform:"none", letterSpacing:0 }}>depuis le {depuis}</span></div>
                   <div style={{ display:"flex", fontSize:10, color:"#81c784", fontWeight:700, padding:"4px 0", borderBottom:"1px solid rgba(255,255,255,0.1)" }}>
-                    <span style={{ flex:1 }}>Mois</span><span style={col()}>Visites</span><span style={col()}>Par jour</span><span style={col()}>Google</span><span style={col(58)}>Facebook</span><span style={col()}>Autres</span>
+                    <span style={{ flex:1 }}>Mois</span><span style={col()}>Visites</span><span style={col()}>Par jour</span><span style={col()}>Google</span><span style={col(58)}>Facebook</span><span style={col(34)}>IA</span><span style={col()}>Autres</span>
                   </div>
                   {lignes.map(m => ligne(m.mois, <>{nomMois(m.mois)}{m.depuis ? <span style={{ fontSize:10, color:"#81c784" }}> (dès le {Number(m.depuis.slice(8))})</span> : null}{m.enCours ? <span style={{ fontSize:10, color:"#f9a825" }}> (en cours)</span> : null}</>, m))}
                   {ligne("total", "Total", total, true)}
                   <div style={{ fontSize:10, color:"#4a7c5c", marginTop:6, lineHeight:1.5 }}>
-                    Visiteurs non connectés, 1 par appareil et par jour, comptés depuis le {depuis}. « Par jour » : moyenne sur les jours comptés du mois (le premier mois depuis son premier jour, le mois en cours jusqu'à aujourd'hui) : c'est elle qui compare les mois. « Autres » : accès direct, partages, emails, autres sites ; origine des visites mesurée depuis le 25/09/2026 (avant, dans « Autres »). Robots retirés de l'historique les 6/11 et 7/12/2026 ; depuis le 7/12, une visite n'est comptée qu'au premier geste sur la page.
+                    Visiteurs non connectés, 1 par appareil et par jour, comptés depuis le {depuis}. « Par jour » : moyenne sur les jours comptés du mois (le premier mois depuis son premier jour, le mois en cours jusqu'à aujourd'hui) : c'est elle qui compare les mois. « IA » : assistants IA (ChatGPT, Perplexity, Copilot, Gemini, Claude, Mistral), visites passées comprises. « Autres » : accès direct, partages, emails, autres sites ; origine des visites mesurée depuis le 25/09/2026 (avant, dans « Autres »). Robots retirés de l'historique les 6/11 et 7/12/2026 ; depuis le 7/12, une visite n'est comptée qu'au premier geste sur la page.
                   </div>
                 </div>
               );

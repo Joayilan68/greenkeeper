@@ -11,10 +11,20 @@
 //   1. utm_source explicite (priorité absolue)
 //   2. Sinon, mapping depuis document.referrer (instagram.com → instagram, etc.)
 //   3. Sinon "direct"
+// Les assistants IA (ChatGPT, Perplexity, Copilot, Gemini, Claude, Mistral) donnent la source « ia » : src/lib/sourcesIA.json.
 // ─────────────────────────────────────────────────────────────────────────────
 import { useEffect } from "react";
+import SOURCES_IA from "./sourcesIA.json";
 
 const STORAGE_KEY = "mg360_utm_capture";
+
+// Site d'un assistant IA (gemini.google.com est testé avant Google)
+function estSiteIA(referer) {
+  try {
+    const hote = new URL(referer).hostname.toLowerCase();
+    return SOURCES_IA.sites.some(s => hote === s || hote.endsWith(`.${s}`));
+  } catch { return false; }
+}
 
 // ── Map des referers → sources normalisées ───────────────────────────────────
 const REFERER_MAP = [
@@ -40,13 +50,13 @@ function normalizeSource(rawSource) {
   if (["yt"].includes(s))          return "youtube";
   if (["x", "tw"].includes(s))     return "twitter";
   if (["li"].includes(s))          return "linkedin";
-  const known = ["instagram","tiktok","facebook","twitter","youtube","pinterest","google","email","linkedin","direct"];
-  if (known.includes(s)) return s;
+  if (SOURCES_IA.utm.includes(s))  return "ia";
   return s;
 }
 
 function detectSourceFromReferer(referer) {
   if (!referer) return "direct";
+  if (estSiteIA(referer)) return "ia";
   for (const { match, source } of REFERER_MAP) {
     if (match.test(referer)) return source;
   }

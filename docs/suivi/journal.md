@@ -1656,3 +1656,12 @@ du premier onglet).
   (plan Premium d'août) mais accord écrit pour une app payante jamais reçu (demande du 19/10) ; proposition à combiner
   avec cette demande d'accord, à décider après la réponse de Mammotion (concurrent pour les robots). Netatmo et Davis :
   toujours sans réponse (restent sur STA) ; Rachio : réponse attendue (relance le 21/12).
+- 08/12/2026 — Go de Jordan (points 1 à 3 de l'analyse des robots, idée de l'« aimant ») : sur STA, en prod avec décembre.
+  1. Source « ia » : visites et inscriptions venues de ChatGPT, Perplexity, Copilot, Gemini, Claude ou Mistral réunies sous
+  « 🤖 IA » dans Pilotage → Activité (liste unique src/lib/sourcesIA.json, visites passées comprises : 6 au 8/12/2026) et
+  colonne « IA » du tableau des visites par mois. 2. Données structurées FAQPage dans chaque article (52 sur 52), tirées de
+  sa section « Questions fréquentes » (le texte de la page ; Google ne les affiche plus que pour les sites officiels, elles
+  servent surtout à Bing et aux assistants IA). 3. /llms.txt (présentation du site et articles par saison), refait à chaque
+  build ; coût expliqué à Jordan : 0 €, environ 15 Ko, aucune fonction Vercel en plus, rien à tenir à la main. Recette
+  n° 109 à 111. Point 4 : compte Bing Webmaster Tools à créer par Jordan (import depuis la Search Console ; Bing nourrit
+  aussi Copilot et DuckDuckGo), action sur la page d'actions.

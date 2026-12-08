@@ -219,6 +219,12 @@
   adresse de l'article collée dans la barre « Inspecter n'importe quelle URL » (les liens directs vers l'outil d'inspection
   donnent une erreur 404 chez Jordan) ; un article déjà indexé n'est redemandé que s'il a changé depuis la dernière
   exploration de Google et qu'il est de saison.
+- Robots des moteurs et des assistants IA (décision de Jordan du 8/12/2026, sur STA, en prod avec décembre) : chaque article
+  porte des données structurées FAQPage tirées de sa section « Questions fréquentes » (`faqArticle`,
+  `scripts/conseils-template.mjs` : le texte de la page, rien d'autre) ; `/llms.txt` (présentation du site et articles par
+  saison, format llmstxt.org) est refait à chaque build par `scripts/seo-build.mjs`, rien à tenir à la main. Visites et
+  inscriptions venues d'un assistant IA (ChatGPT, Perplexity, Copilot, Gemini, Claude, Mistral) réunies sous la source
+  « ia » : liste unique `src/lib/sourcesIA.json` (app, pages Conseils et Partenaires, Pilotage ; visites passées comprises).
 - Stats Google : `scripts/gsc-stats.mjs` lit la Search Console, clics et positions, ou état d'indexation des pages avec
   `index` (compte de service `mongazon360-stats`, autorisation « Complète » pour l'envoi du plan du site) ; jeton et position
   moyenne par mois dans `api/searchConsole.cjs`, aussi utilisé par Pilotage → Activité (`/api/stats?type=seo`). Sa clé est
@@ -431,7 +437,7 @@
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),
-  Google, Facebook et autres origines (`fetchVisitesParMois`, `api/stats.js`).
+  Google, Facebook, assistants IA et autres origines (`fetchVisitesParMois`, `api/stats.js`).
 - Gel du 31/10 au 21/11/2026 inclus (terminé : mise en prod groupée du 22/11, go de Jordan) : en prod, aucun changement visible des utilisateurs hors correctifs (les articles
   Conseils, les lots de comm et les mesures invisibles continuent ; les évolutions restent sur STA).
 - Retour arrière en quelques minutes : déploiement précédent remis en production dans Vercel (Instant Rollback) ou revert

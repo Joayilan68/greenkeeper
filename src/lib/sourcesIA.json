@@ -1,0 +1,5 @@
+{
+  "_source": "Assistants IA comptés comme une seule source « ia » dans les visites et les inscriptions (décision de Jordan du 8/12/2026) : valeurs de utm_source qu'ils ajoutent à leurs liens (utm) et sites d'où viennent leurs visiteurs (sites). Partagé par l'app (src/lib/useUTMCapture.js), les pages Conseils et Partenaires (scripts/conseils-template.mjs) et Pilotage (api/stats.js, qui range aussi sous « ia » les visites enregistrées avant cette règle).",
+  "utm": ["chatgpt.com", "chatgpt", "openai", "perplexity", "perplexity.ai", "copilot", "gemini", "claude", "claude.ai", "mistral"],
+  "sites": ["chatgpt.com", "chat.openai.com", "perplexity.ai", "copilot.microsoft.com", "gemini.google.com", "claude.ai", "chat.mistral.ai"]
+}
