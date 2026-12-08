@@ -339,8 +339,8 @@ async function handleUsers(req, res) {
   try {
     // ✅ Pagination explicite + parsing format multi-version Clerk
     // Toutes les sources en parallèle (la page attendait auparavant chaque requête l'une après l'autre)
-    const [allUsersRaw, geoRows, diagRows, siteVisits, parcoursBrut, devices, sourceVisits, bob, notifs, presenceRaw] = await Promise.all([
-      fetchAllClerkUsers(), fetchGeoRows(), fetchDiagnosticsRows(), fetchSiteVisits(), fetchParcours(), fetchDevices(), fetchSourceVisits(), fetchBobUsage(), fetchNotifStats(), fetchPresence(),
+    const [allUsersRaw, geoRows, diagRows, siteVisits, parcoursBrut, devices, sourceVisits, bob, notifs, presenceRaw, visitesParMois] = await Promise.all([
+      fetchAllClerkUsers(), fetchGeoRows(), fetchDiagnosticsRows(), fetchSiteVisits(), fetchParcours(), fetchDevices(), fetchSourceVisits(), fetchBobUsage(), fetchNotifStats(), fetchPresence(), fetchVisitesParMois(),
     ]);
 
     // Admins et comptes de test exclus de TOUTES les stats (compteExclu)
@@ -413,6 +413,7 @@ async function handleUsers(req, res) {
       geo: pointsGeo(geoRows, exclus),
       diagnostics,
       siteVisits,
+      visitesParMois,
       parcours,
       devices,
       acquisition,
@@ -987,6 +988,50 @@ async function fetchDevices() {
     console.warn("stats-users devices:", e.message);
     return null;
   }
+}
+
+// ── Helper : visites du site par mois, depuis le début du comptage (9/9/2026) ─────────────────────────────────────────
+// Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visiteurs non connectés,
+// 1 par appareil et par jour (site_visits), par mois de Paris, avec la moyenne par jour (le 1er mois commence au premier
+// jour compté, le mois en cours s'arrête à aujourd'hui) et les principales origines.
+async function fetchVisitesParMois() {
+  try {
+    const sb = createClient(SB_URL, SB_KEY);
+    const lignes = [];
+    for (let de = 0; ; de += 1000) {
+      const { data, error } = await sb.from("site_visits").select("created_at, source").eq("signed_in", false)
+        .order("created_at").range(de, de + 999);
+      if (error) throw new Error(error.message);
+      lignes.push(...data);
+      if (data.length < 1000) break;
+    }
+    return visitesParMois(lignes, new Date());
+  } catch (e) {
+    console.warn("stats-users visitesParMois:", e.message);
+    return null;
+  }
+}
+
+function visitesParMois(lignes, maintenant) {
+  const jour = (t) => new Date(t).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }); // AAAA-MM-JJ
+  const aujourdhui = jour(maintenant);
+  const mois = new Map(); // lignes lues dans l'ordre des dates : mois dans l'ordre
+  for (const l of lignes) {
+    const j = jour(l.created_at), cle = j.slice(0, 7);
+    if (!mois.has(cle)) mois.set(cle, { mois: cle, premierJour: j, visites: 0, google: 0, facebook: 0, autres: 0 });
+    const m = mois.get(cle);
+    m.visites++;
+    if (l.source === "google") m.google++; else if (l.source === "facebook") m.facebook++; else m.autres++;
+  }
+  return [...mois.values()].map((m, i) => {
+    const [annee, numero] = m.mois.split("-").map(Number);
+    const enCours = aujourdhui.startsWith(m.mois);
+    const debut = i === 0 ? Number(m.premierJour.slice(8)) : 1;
+    const fin = enCours ? Number(aujourdhui.slice(8)) : new Date(Date.UTC(annee, numero, 0)).getUTCDate();
+    const jours = fin - debut + 1;
+    return { mois: m.mois, depuis: i === 0 ? m.premierJour : null, enCours, jours, visites: m.visites,
+      parJour: Math.round(m.visites / jours * 10) / 10, google: m.google, facebook: m.facebook, autres: m.autres };
+  });
 }
 
 // ── Helper : visites du site (table site_visits, 1 par visiteur/jour) ─────────

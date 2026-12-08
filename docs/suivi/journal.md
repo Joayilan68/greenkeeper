@@ -1597,3 +1597,9 @@ du premier onglet).
   30/11 : 24 robots sur 955 visites depuis septembre (2,5 %). Chiffres déjà écrits : point du lundi du 30/11 (semaine du
   23 au 29/11 : 102 visites au lieu de 106), tableau de pilotage des articles et bilan des stats du 25/11 (écart de 2 à
   3 %), à reprendre sur des données propres au point des stats du 10/12.
+- 08/12/2026 — Demande de Jordan du 7/12 : tableau « Visites du site par mois » ajouté dans Pilotage → Activité (prod, carte
+  réservée aux admins, fusionné dans Staging) : visites des visiteurs non connectés par mois depuis le début du comptage
+  (9/9/2026), moyenne par jour, Google, Facebook, autres origines, total. Chiffres au 8/12 : septembre (dès le 9) 128
+  (5,8 par jour), octobre 375 (12,1), novembre 459 (15,3), décembre en cours 39 en 8 jours (4,9) ; total 1 001.
+  Origine des visites mesurée depuis le 25/09/2026. Note de la carte des visiteurs sur 30 jours corrigée (robots non
+  déclarés exclus depuis le 7/12 seulement).
