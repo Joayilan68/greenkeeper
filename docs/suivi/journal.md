@@ -1616,3 +1616,10 @@ du premier onglet).
   de Mongazon360). Correction de la consigne (prod, main ad0268a, et STA) d'après l'aide officielle d'Ecowitt : clés créées
   sur le site seulement (pas dans l'app Ecowitt), page de profil par l'icône du compte en haut à droite, au lieu de
   « Private Center » ; note « Ce sont tes propres clés, créées sur ton compte Ecowitt ». Recette n° 107 (Déjà en prod).
+- 08/12/2026 — Demande de Jordan : présentation complète de l'app pour l'équipe des collaborations de Mammotion, en
+  français et en anglais (pages privées « Mongazon360 × Mammotion » et « Mongazon360 × Mammotion (EN) », claude.ai ;
+  export PowerPoint ou PDF par Partager › Exporter) : 14 diapos aux couleurs de l'app (Nunito, verts, Bob, notre pelouse),
+  vision 360, fonctions, intérêt pour les utilisateurs et les pros, engagements, niveaux, proposition pour la saison 2027
+  (test d'un robot et contenus honnêtes, « Collaboration commerciale » ; intégration dans l'app seulement avec leur accord
+  écrit). Seules les fonctions en prod sont présentées comme disponibles ; celles de la mise en prod de décembre (robot
+  Gardena SILENO, Netatmo, Davis, capteurs de sol, hauteur de coupe) sont notées « bientôt ». Aucun chiffre d'audience.
