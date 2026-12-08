@@ -1646,3 +1646,6 @@ du premier onglet).
   les prochains abonnements ; le serveur prend sa propre date, aucun paiement en cours bloqué). Recette n° 108 (Déjà en
   prod). Corrigé aussi dans les deux présentations Mammotion, avec le retrait de toute marque concurrente (demande de
   Jordan : diapo des équipements sans aucun nom de marque). Email pour Mammotion : « our two test lawns ».
+- 08/12/2026 — Fait par Jordan : email de collaboration envoyé à Mammotion (équipe des collaborations), avec « our two test
+  lawns ». Réponse attendue sous 2 à 3 jours ouvrés (sinon la demande n'est pas retenue, d'après leur support) ; action
+  « Mammotion : leur réponse ? » au 11/12 sur la page d'actions.
