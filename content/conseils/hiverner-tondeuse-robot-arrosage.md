@@ -36,7 +36,7 @@ Après la **[dernière tonte de l'année](/conseils/derniere-tonte-pelouse)**, e
 
 Le robot a besoin d'un vrai hivernage, sous peine de batterie dégradée et de mauvaises surprises au printemps :
 
-1. **Arrêtez la tonte** quand l'herbe ne pousse plus, en général en novembre.
+1. **Arrêtez la tonte** quand l'herbe ne pousse plus, en général en novembre. D'ici là, mettez le robot au repos les jours de gel (voir [pelouse gelée : peut-on tondre ?](/conseils/gel-pelouse)).
 2. **Nettoyez le robot** : dessous, disque de coupe, roues, capteurs. Utilisez une brosse et un chiffon humide, **jamais de jet d'eau**, sauf si le fabricant l'autorise.
 3. **Contrôlez les lames** : elles sont petites et s'usent vite, remplacez-les pour la saison suivante.
 4. **Chargez la batterie selon la notice**, souvent complètement avant le remisage, puis stockez le robot **à l'intérieur, au sec et hors gel**.
