@@ -162,7 +162,8 @@
   admin) ; robot, arrosage et station ne sont utilisés par l'app qu'avec Premium.
 - Toute décision prise avec un équipement suit le calendrier unique et la base de connaissances.
 - Ecowitt (station, capteur de sol) : « Application Key » et « API Key » créées par l'utilisateur sur son compte Ecowitt
-  (API v3), chiffrées. Accord écrit du support Ecowitt du 8/12/2026, en réponse à notre demande sur l'usage dans une app
+  (API v3 ; sur le site seulement, page de profil par l'icône du compte, d'après l'aide d'Ecowitt), collées dans « Mes
+  équipements », chiffrées ; aucune clé de Mongazon360. Accord écrit du support Ecowitt du 8/12/2026, en réponse à notre demande sur l'usage dans une app
   payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan). Rachio : même
   demande envoyée le 7/12/2026, réponse attendue.
 - Husqvarna (robot) : connexion OAuth, adresse de retour `https://<domaine>/api/objets` à déclarer dans l'application
