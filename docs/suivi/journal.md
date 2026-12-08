@@ -1623,3 +1623,13 @@ du premier onglet).
   (test d'un robot et contenus honnêtes, « Collaboration commerciale » ; intégration dans l'app seulement avec leur accord
   écrit). Seules les fonctions en prod sont présentées comme disponibles ; celles de la mise en prod de décembre (robot
   Gardena SILENO, Netatmo, Davis, capteurs de sol, hauteur de coupe) sont notées « bientôt ». Aucun chiffre d'audience.
+- 08/12/2026 — Article du mardi : « Pelouse gelée » retravaillé (prod, main f14003b). Search Console, 28 jours : 1 682
+  affichages, 22 clics, CTR 1,3 %, position 5,1 (l'article le plus affiché du moment) ; recherches visibles : « tondre
+  pelouse gelée », « peut-on tondre la pelouse quand il gèle », « gazon gelées matinales ». Ancien titre « Pelouse gelée :
+  que faire ? Les erreurs à éviter en hiver », nouveau « Pelouse gelée : peut-on tondre ou marcher dessus ? », nouvelle
+  description. Ajouts tirés de la base : tonte après une gelée matinale (jour sans gel, herbe sèche ; pas de tonte de
+  décembre à février), robot au repos les jours de gel, purge de l'arrosage avant les premières gelées (règle
+  complémentaire 4), point « La tonte » dans l'« En bref », 2 questions (tondre quand il gèle, robot), liens vers la
+  fusariose et l'hivernage, maj 8/12 ; lien depuis l'hivernage du robot. Rien d'ajouté sur les quiz des semaines 6 et 7
+  (pelouse en hiver, eau qui stagne) ; le quiz de la semaine 8 (neige et gel) renvoie déjà à cet article. Catalogue de la
+  page « Réponses de groupe » republié. Indexation à demander par Jordan (page d'actions).
