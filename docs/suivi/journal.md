@@ -1640,3 +1640,9 @@ du premier onglet).
   fusariose et l'hivernage, maj 8/12 ; lien depuis l'hivernage du robot. Rien d'ajouté sur les quiz des semaines 6 et 7
   (pelouse en hiver, eau qui stagne) ; le quiz de la semaine 8 (neige et gel) renvoie déjà à cet article. Catalogue de la
   page « Réponses de groupe » republié. Indexation à demander par Jordan (page d'actions).
+- 08/12/2026 — Go de Jordan : téléphone de l'éditeur corrigé en prod (main 6e875fb), l'ancien numéro était faux ; écrit
+  désormais avec l'indicatif +33 (src/lib/editeur.json : mentions légales, CGU/CGV section 2, pied de l'email de
+  confirmation d'abonnement) ; mentions légales et CGU/CGV datées du 8/12/2026 (la date des CGV est la version notée avec
+  les prochains abonnements ; le serveur prend sa propre date, aucun paiement en cours bloqué). Recette n° 108 (Déjà en
+  prod). Corrigé aussi dans les deux présentations Mammotion, avec le retrait de toute marque concurrente (demande de
+  Jordan : diapo des équipements sans aucun nom de marque). Email pour Mammotion : « our two test lawns ».

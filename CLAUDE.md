@@ -62,7 +62,8 @@
   (`cgv_acceptees_le`, `cgv_version`, `retractation_renoncee_le` : `api/create-checkout.js`).
 - Identité de l'éditeur (nom, forme, SIRET, adresse, email, téléphone) : source unique `src/lib/editeur.json` (textes légaux,
   email de confirmation). Réponses de Jordan du 16/11/2026 : téléphone ajouté, numéro d'immatriculation laissé tel quel,
-  adhésion au médiateur CM2C signée.
+  adhésion au médiateur CM2C signée. Téléphone corrigé le 8/12/2026 (go de Jordan), toujours écrit avec l'indicatif +33,
+  ici comme dans les documents envoyés (présentations, emails).
 - Résiliation sans préavis (décision de Jordan du 16/11/2026 : le portail Stripe ne sait pas appliquer un préavis) : mensuel
   sans engagement, annuel d'un an ; effet à la fin de la période payée (réglage « Annulations » du portail Stripe). Rappel
   par email avant chaque renouvellement annuel (article L. 215-1, CGV 5 c) : à construire avant le 1/08/2027 (premiers
