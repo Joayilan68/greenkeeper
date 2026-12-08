@@ -371,6 +371,10 @@
 - Davis (station) : « API Key v2 » et secret créés par l'utilisateur sur weatherlink.com (API WeatherLink v2), chiffrés ;
   relevé des capteurs extérieurs (ISS) d'un WeatherLink Live ou d'une console WeatherLink, toutes les 15 min avec l'offre
   gratuite ; ignoré au-delà de 3 h.
+- Ecowitt (station, capteur de sol) : « Application Key » et « API Key » créées par l'utilisateur sur son compte Ecowitt
+  (API v3), chiffrées. Accord écrit du support Ecowitt du 8/12/2026, en réponse à notre demande sur l'usage dans une app
+  payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan). Rachio : même
+  demande envoyée le 7/12/2026, réponse attendue.
 - Husqvarna (robot) : connexion OAuth, adresse de retour `https://<domaine>/api/objets` à déclarer dans l'application
   Husqvarna (PROD et alias Staging) ; variables Vercel `HUSQVARNA_CLIENT_ID` (Application key) et
   `HUSQVARNA_CLIENT_SECRET`. Mode Proposition : aucune commande envoyée au robot sans validation de l'utilisateur.
