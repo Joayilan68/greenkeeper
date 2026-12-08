@@ -1603,3 +1603,11 @@ du premier onglet).
   (5,8 par jour), octobre 375 (12,1), novembre 459 (15,3), décembre en cours 39 en 8 jours (4,9) ; total 1 001.
   Origine des visites mesurée depuis le 25/09/2026. Note de la carte des visiteurs sur 30 jours corrigée (robots non
   déclarés exclus depuis le 7/12 seulement).
+- 08/12/2026 — Réponses transmises par Jordan. Ecowitt (support) : « tant que l'utilisateur saisit sa propre clé API et sa
+  clé d'application, votre app peut lire les données de sa station et les utiliser » : accord écrit, en réponse à notre
+  demande sur l'usage dans une app payante (connecteur Ecowitt en prod, inclus dans Premium, clés saisies par
+  l'utilisateur et chiffrées : conforme) ; noté dans CLAUDE.md, email gardé par Jordan. Rachio : pas encore de réponse
+  (relance le 21/12). Mammotion (support) : la proposition de collaboration (appareil de test contre des publications
+  et vidéos honnêtes, « Collaboration commerciale ») est à adresser à leur équipe des collaborations avec influenceurs
+  (liens des réseaux, pays dans l'objet ; réponse en 2 à 3 jours ouvrés, sinon pas retenue) ; email préparé pour Jordan.
+  Le connecteur Mammotion reste exclu (refus du 13/11).
