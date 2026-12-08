@@ -1622,7 +1622,10 @@ du premier onglet).
   vision 360, fonctions, intérêt pour les utilisateurs et les pros, engagements, niveaux, proposition pour la saison 2027
   (test d'un robot et contenus honnêtes, « Collaboration commerciale » ; intégration dans l'app seulement avec leur accord
   écrit). Seules les fonctions en prod sont présentées comme disponibles ; celles de la mise en prod de décembre sont
-  notées « bientôt », sans nom d'entreprise (demande de Jordan). Aucun chiffre d'audience.
+  notées « bientôt », sans nom d'entreprise (demande de Jordan). Diapo « Notre audience » ajoutée le même jour, à la
+  demande de Jordan, avec la mise en ligne de l'app en juin 2026 pour situer les chiffres : 15 900 affichages Google en
+  novembre (631 en septembre), 734 abonnés sur nos 6 comptes (relevé de Jordan ; 314 en septembre), 4 articles dans le
+  top 10 de Google en novembre (5e à 7e position moyenne). Comptes, Premium et visites du site non montrés.
 - 08/12/2026 — Article du mardi : « Pelouse gelée » retravaillé (prod, main f14003b). Search Console, 28 jours : 1 682
   affichages, 22 clics, CTR 1,3 %, position 5,1 (l'article le plus affiché du moment) ; recherches visibles : « tondre
   pelouse gelée », « peut-on tondre la pelouse quand il gèle », « gazon gelées matinales ». Ancien titre « Pelouse gelée :
