@@ -1649,3 +1649,10 @@ du premier onglet).
 - 08/12/2026 — Fait par Jordan : email de collaboration envoyé à Mammotion (équipe des collaborations), avec « our two test
   lawns ». Réponse attendue sous 2 à 3 jours ouvrés (sinon la demande n'est pas retenue, d'après leur support) ; action
   « Mammotion : leur réponse ? » au 11/12 sur la page d'actions.
+- 08/12/2026 — Demande de Jordan : proposer le même type de collaboration aux marques qui nous ont donné leur accord pour
+  leur API. Accord écrit : Ecowitt seulement (8/12) ; présentation « Mongazon360 × Ecowitt (EN) » (claude.ai, 16 diapos,
+  sur le modèle de Mammotion, sans marque concurrente, avec une diapo sur l'usage de la station Ecowitt) et email de
+  réponse dans le fil de leur support ; action sur la page d'actions. Husqvarna Group (Automower, Gardena) : API ouverte
+  (plan Premium d'août) mais accord écrit pour une app payante jamais reçu (demande du 19/10) ; proposition à combiner
+  avec cette demande d'accord, à décider après la réponse de Mammotion (concurrent pour les robots). Netatmo et Davis :
+  toujours sans réponse (restent sur STA) ; Rachio : réponse attendue (relance le 21/12).
