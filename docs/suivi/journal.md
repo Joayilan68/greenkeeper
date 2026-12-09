@@ -1665,3 +1665,11 @@ du premier onglet).
   build ; coût expliqué à Jordan : 0 €, environ 15 Ko, aucune fonction Vercel en plus, rien à tenir à la main. Recette
   n° 109 à 111. Point 4 : compte Bing Webmaster Tools à créer par Jordan (import depuis la Search Console ; Bing nourrit
   aussi Copilot et DuckDuckGo), action sur la page d'actions.
+- 09/12/2026 — Reel du mercredi « Vidéo de Bob : faut-il encore tondre en hiver ? » : publié sur Facebook à 16 h 30, puis
+  sur Instagram au passage de 16 h 45, mais Instagram a répondu après le délai de 15 s de l'app (« The operation was aborted
+  due to timeout ») : publication notée en erreur et alerte, alors que le Reel était en ligne. Le « Réessayer » de Jordan
+  (18 h) ne pouvait pas aboutir : la vidéo déjà publiée n'est plus « prête » pour Instagram, la publication restait « Vidéo en
+  traitement » (et aurait été signalée « interrompue » le lendemain). Reel vu en ligne sur Instagram par Jordan (19 h 12) ;
+  avec son accord, publication marquée « publiée » à 21 h dans la PROD (publiee_le 16 h 45, identifiant Instagram inconnu),
+  rien de supprimé. Correctif proposé à Jordan (attend son go) : reconnaître une vidéo déjà publiée sur Instagram et, après
+  un délai dépassé, revérifier au passage suivant au lieu de s'arrêter en erreur, alerte gardée.
