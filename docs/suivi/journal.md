@@ -1673,3 +1673,11 @@ du premier onglet).
   avec son accord, publication marquée « publiée » à 21 h dans la PROD (publiee_le 16 h 45, identifiant Instagram inconnu),
   rien de supprimé. Correctif proposé à Jordan (attend son go) : reconnaître une vidéo déjà publiée sur Instagram et, après
   un délai dépassé, revérifier au passage suivant au lieu de s'arrêter en erreur, alerte gardée.
+- 09/12/2026 — Go de Jordan : correctif de la publication sur Instagram en prod (main e1c618b, fusionné dans Staging).
+  Conteneur Instagram noté dès sa création pour les visuels comme pour les Reels, publié une seule fois ; conteneur déjà
+  publié vu comme en ligne ; Meta sans réponse pendant l'étape Instagram : alerte « Publication réseaux sans réponse de
+  Meta », puis vérification au passage suivant (« En traitement ») au lieu de l'erreur ; sans réponse pendant l'envoi à
+  Facebook : erreur comme avant (vérifier la page avant « Réessayer », un nouvel essai pourrait la doubler). Les tests ont
+  aussi montré qu'avant, un « Réessayer » sur un visuel après une réponse perdue d'Instagram pouvait le publier deux fois.
+  Testé sur une Graph API simulée (23 cas ; l'ancien code échoue sur la situation du 9/12). Recette n° 112 (Déjà en prod),
+  contrôle aux publications du 11/12 (visuel) et du 13/12 (Reel).

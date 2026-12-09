@@ -10,6 +10,10 @@
 // couverture. Meta traite la vidéo avant de la publier : la publication l'attend au plus ATTENTE_REEL_MS, dans la limite du
 // budget du passage (BUDGET_PASSAGE_MS), puis passe au statut « traitement » et se termine à un passage suivant de la tâche
 // (toutes les 15 min).
+// Instagram (visuel ou Reel) : conteneur noté dès sa création et publié une seule fois. Meta sans réponse pendant l'étape
+// Instagram (Reel du 9/12/2026, en ligne malgré un délai dépassé) : alerte, puis vérification au passage suivant, où un
+// conteneur déjà publié n'est jamais republié. Sans réponse pendant l'envoi à Facebook : erreur (un nouvel essai automatique
+// pourrait la publier deux fois).
 // Voix de synthèse (colonne ia, vidéos de Bob depuis le 18/11/2026) : Meta demande que la vidéo soit déclarée, elle porte
 // alors l'étiquette « Infos sur l'IA » sur Facebook et Instagram (is_ai_generated).
 
@@ -17,6 +21,7 @@ const META = "https://graph.facebook.com/v26.0";
 const ENVOI_VIDEO = "https://rupload.facebook.com/video-upload/v26.0";
 const IMAGE_TEST = "https://mongazon360.fr/images/conseils/regarnissage-avant-apres.jpg";
 const ATTENTE_REEL_MS = 30000;
+const ATTENTE_VISUEL_MS = 15000;
 // Un passage s'arrête de lui-même après ce budget : la fonction est coupée à 60 s (maxDuration de api/send.js et de
 // api/stats.js), ce qui laissait une publication « en cours » sans suite (Reel du 25/11/2026 publié sur Facebook, pas sur
 // Instagram)
@@ -26,12 +31,16 @@ const etiquetteIA = (pub) => (pub.ia ? { is_ai_generated: "true" } : {});
 const jourParis = (ms = Date.now()) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 const heureParis = (ms = Date.now()) => new Date(ms).toLocaleTimeString("sv-SE", { timeZone: "Europe/Paris" });
 
+// Meta sans réponse (délai dépassé, réseau coupé) : erreur « sansReponse », la demande a pu aboutir quand même
 async function appelMeta(chemin, params = {}, methode = "GET", jeton = process.env.META_PAGE_TOKEN) {
   if (!jeton) throw new Error("Connexion Meta pas encore faite (clé META_PAGE_TOKEN absente)");
   const corps = new URLSearchParams({ ...params, access_token: jeton });
   const dansUrl = methode !== "POST";
   const r = await fetch(dansUrl ? `${META}/${chemin}?${corps}` : `${META}/${chemin}`, {
     method: methode, signal: AbortSignal.timeout(15000), ...(dansUrl ? {} : { body: corps }),
+  }).catch((e) => {
+    const message = e.name === "TimeoutError" ? "Meta n'a pas répondu à temps (15 s)" : `Meta injoignable (${e.message})`;
+    throw Object.assign(new Error(message, { cause: e }), { sansReponse: true });
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || d.error) throw new Error(`Meta : ${d.error?.message || `erreur ${r.status}`}`);
@@ -60,29 +69,33 @@ async function publierFacebook(compte, pub) {
   return d.post_id || d.id;
 }
 
-// Conteneur Instagram traité (true), encore en traitement (false) ou refusé : conteneur à recréer au prochain essai
-async function conteneurPret(compte, id, quoi) {
+// État d'un conteneur Instagram : « IN_PROGRESS » (en traitement), « FINISHED » (prêt à publier) ou « PUBLISHED » (déjà en
+// ligne) ; refusé ou expiré : erreur, conteneur à recréer au prochain essai
+async function etatConteneur(compte, id, quoi) {
   const { status_code, status } = await appelMeta(id, { fields: "status_code,status" }, "GET", compte.jeton);
   if (status_code === "ERROR" || status_code === "EXPIRED") {
     throw Object.assign(new Error(`Instagram refuse ${quoi} (${status || status_code})`), { refaire: { instagram_conteneur: null } });
   }
-  return status_code === "FINISHED";
+  return status_code;
 }
 
-// Conteneur créé à partir du visuel, puis publié quand Instagram l'a traité (quelques secondes pour une image)
-async function conteneurInstagram(compte, image, legende) {
-  if (!compte.instagramId) throw new Error("Aucun compte Instagram professionnel relié à la page Facebook");
-  const { id } = await appelMeta(`${compte.instagramId}/media`, { image_url: image, caption: legende }, "POST", compte.jeton);
-  for (let i = 0; i < 5; i++) {
-    if (await conteneurPret(compte, id, "le visuel")) return id;
-    await pause(3000);
+// Conteneur prêt à publier dans le délai (test de la connexion)
+async function conteneurTraite(compte, id, quoi, ms, pas) {
+  const limite = Date.now() + ms;
+  for (;;) {
+    if (await etatConteneur(compte, id, quoi) === "FINISHED") return true;
+    if (Date.now() > limite) return false;
+    await pause(pas);
   }
-  throw new Error("Instagram n'a pas fini de traiter le visuel, nouvel essai au prochain créneau");
 }
 
-async function publierInstagram(compte, pub) {
-  const creation = await conteneurInstagram(compte, pub.visuel, pub.texte_instagram);
-  return (await appelMeta(`${compte.instagramId}/media_publish`, { creation_id: creation }, "POST", compte.jeton)).id;
+// Conteneur Instagram : visuel, ou Reel (vidéo et couverture), lus par Meta à leur adresse publique
+async function creerConteneur(compte, pub) {
+  if (!compte.instagramId) throw new Error("Aucun compte Instagram professionnel relié à la page Facebook");
+  const media = pub.video
+    ? { media_type: "REELS", video_url: pub.video, cover_url: pub.visuel, share_to_feed: "true", ...etiquetteIA(pub) }
+    : { image_url: pub.visuel };
+  return (await appelMeta(`${compte.instagramId}/media`, { ...media, caption: pub.texte_instagram }, "POST", compte.jeton)).id;
 }
 
 // Reel Facebook : session d'envoi, vidéo lue par Meta à son adresse publique, puis publication (brouillon pour le test)
@@ -106,50 +119,53 @@ async function verifierReelFacebook(compte, videoId) {
   }
 }
 
-// Conteneur Instagram d'un Reel : vidéo et couverture lues par Meta à leur adresse publique
-async function conteneurReel(compte, pub) {
-  if (!compte.instagramId) throw new Error("Aucun compte Instagram professionnel relié à la page Facebook");
-  const { id } = await appelMeta(`${compte.instagramId}/media`, { media_type: "REELS", video_url: pub.video, cover_url: pub.visuel,
-    caption: pub.texte_instagram, share_to_feed: "true", ...etiquetteIA(pub) }, "POST", compte.jeton);
-  return id;
-}
-
-// Reel : vidéo envoyée à Facebook et à Instagram (chaque envoi noté aussitôt), puis publiée sur Instagram quand Meta l'a
-// traitée ; false si le traitement dure plus de ATTENTE_REEL_MS ou dépasse la fin du passage (suite au passage suivant)
-async function publierReel(noter, compte, pub, fin) {
-  let { facebook_id: video, instagram_conteneur: conteneur } = pub;
-  if (!video) { video = await reelFacebook(compte, pub); await noter({ facebook_id: video }); }
-  if (!conteneur) {
-    if (Date.now() > fin) return false;
-    conteneur = await conteneurReel(compte, pub); await noter({ instagram_conteneur: conteneur });
-  }
-  const limite = Math.min(Date.now() + ATTENTE_REEL_MS, fin);
-  for (;;) {
-    await verifierReelFacebook(compte, video);
-    if (await conteneurPret(compte, conteneur, "la vidéo")) {
-      const { id } = await appelMeta(`${compte.instagramId}/media_publish`, { creation_id: conteneur }, "POST", compte.jeton);
-      await noter({ instagram_id: id });
-      return true;
+// Instagram (visuel ou Reel) : conteneur créé une seule fois et noté aussitôt, puis publié quand Instagram l'a traité (Reel :
+// Facebook vérifié à chaque tour). true : en ligne ; false : suite au passage suivant (traitement plus long que l'attente ou
+// que la fin du passage, ou Meta sans réponse : alerte, Instagram a pu publier quand même). Un conteneur déjà publié
+// (« PUBLISHED ») n'est jamais republié ; l'identifiant de sa publication reste alors inconnu.
+async function publierInstagram(noter, compte, pub, fin, verifier) {
+  try {
+    let conteneur = pub.instagram_conteneur;
+    if (!conteneur) {
+      if (Date.now() > fin) return false;
+      conteneur = await creerConteneur(compte, pub); await noter({ instagram_conteneur: conteneur });
     }
-    if (Date.now() > limite) return false;
-    await pause(5000);
+    const limite = Math.min(Date.now() + (pub.video ? ATTENTE_REEL_MS : ATTENTE_VISUEL_MS), fin);
+    for (;;) {
+      if (verifier) await verifier();
+      const etat = await etatConteneur(compte, conteneur, pub.video ? "la vidéo" : "le visuel");
+      if (etat === "PUBLISHED") return true;
+      if (etat === "FINISHED") {
+        const { id } = await appelMeta(`${compte.instagramId}/media_publish`, { creation_id: conteneur }, "POST", compte.jeton);
+        await noter({ instagram_id: id });
+        return true;
+      }
+      if (Date.now() > limite) return false;
+      await pause(pub.video ? 5000 : 3000);
+    }
+  } catch (e) {
+    if (!e.sansReponse) throw e;
+    await require("./alerting.cjs").reportServerError("Publication réseaux sans réponse de Meta", e, { "Publication": pub.titre,
+      "Jour": pub.date_publication, "Suite": "vérifiée au passage suivant (15 min), jamais publiée deux fois" });
+    return false;
   }
 }
 
 // Une publication sur les deux réseaux ; chaque réseau publié est noté aussitôt, pour ne jamais le republier lors d'un
-// nouvel essai (même si la tâche est coupée entre les deux). Renvoie « publiee », « traitement » (Reel pas encore traité
-// par Meta) ou « erreur ».
+// nouvel essai (même si la tâche est coupée entre les deux). Renvoie « publiee », « traitement » (pas encore en ligne sur
+// Instagram : suite au passage suivant) ou « erreur ».
 async function publierUne(supabase, compte, pub, fin = Date.now() + BUDGET_PASSAGE_MS) {
   const noter = (champs) => supabase.from("publications").update(champs).eq("id", pub.id);
   try {
-    if (pub.video) {
-      if (!pub.instagram_id && !await publierReel(noter, compte, pub, fin)) {
-        await noter({ statut: "traitement", erreur: null });
-        return "traitement";
-      }
-    } else {
-      if (!pub.facebook_id) await noter({ facebook_id: await publierFacebook(compte, pub) });
-      if (!pub.instagram_id) await noter({ instagram_id: await publierInstagram(compte, pub) });
+    let facebook = pub.facebook_id;
+    if (!facebook) {
+      facebook = pub.video ? await reelFacebook(compte, pub) : await publierFacebook(compte, pub);
+      await noter({ facebook_id: facebook });
+    }
+    const verifier = pub.video ? () => verifierReelFacebook(compte, facebook) : null;
+    if (!pub.instagram_id && !await publierInstagram(noter, compte, pub, fin, verifier)) {
+      await noter({ statut: "traitement", erreur: null });
+      return "traitement";
     }
     await noter({ statut: "publiee", erreur: null, publiee_le: new Date().toISOString() });
     return "publiee";
@@ -247,7 +263,10 @@ async function testerMeta(supabase) {
   const compte = await compteMeta();
   const photo = await appelMeta(`${compte.pageId}/photos`, { url: IMAGE_TEST, caption: "Test de connexion Mongazon360", published: "false" }, "POST", compte.jeton);
   await appelMeta(photo.id, {}, "DELETE", compte.jeton).catch(() => {});
-  if (compte.instagramId) await conteneurInstagram(compte, IMAGE_TEST, "Test de connexion Mongazon360");
+  if (compte.instagramId) {
+    const conteneur = await creerConteneur(compte, { visuel: IMAGE_TEST, texte_instagram: "Test de connexion Mongazon360" });
+    if (!await conteneurTraite(compte, conteneur, "le visuel", 12000, 3000)) throw new Error("Instagram n'a pas fini de traiter le visuel de test");
+  }
   const { data: reel, error } = await supabase.from("publications").select("titre, date_publication, video, visuel, texte_facebook, texte_instagram, ia")
     .not("video", "is", null).in("statut", ["a_valider", "validee"]).gte("date_publication", jourParis())
     .order("date_publication").order("heure").limit(1).maybeSingle();
@@ -256,12 +275,7 @@ async function testerMeta(supabase) {
   if (reel) {
     const brouillon = await reelFacebook(compte, reel, "DRAFT");
     await appelMeta(brouillon, {}, "DELETE", compte.jeton).catch(() => {});
-    let traitee = false;
-    if (compte.instagramId) {
-      const conteneur = await conteneurReel(compte, reel);
-      const limite = Date.now() + 20000;
-      while (!(traitee = await conteneurPret(compte, conteneur, "la vidéo")) && Date.now() < limite) await pause(4000);
-    }
+    const traitee = !!compte.instagramId && await conteneurTraite(compte, await creerConteneur(compte, reel), "la vidéo", 20000, 4000);
     video = { titre: reel.titre, jour: reel.date_publication, instagram: traitee };
   }
   return { page: compte.page, instagram: compte.instagram, video };

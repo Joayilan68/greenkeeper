@@ -171,7 +171,12 @@
   publiée en Reel sur Facebook et Instagram ; pendant le traitement de la vidéo par Meta, statut `traitement`, publication
   terminée à un passage suivant (un passage s'arrête de lui-même avant la limite de 60 s de la fonction : correctif du
   29/11/2026, après le Reel du 25/11 resté sans Instagram ; une publication restée en cours est signalée dans Pilotage →
-  Bugs). Un Reel déjà publié sur Facebook (`facebook_id` rempli) part sur Instagram seulement. Vidéo à voix de synthèse (go de Jordan du 14/11/2026) : colonne `ia` à vrai, la vidéo est
+  Bugs). Un Reel déjà publié sur Facebook (`facebook_id` rempli) part sur Instagram seulement. Instagram (visuel ou Reel) :
+  conteneur noté dès sa création (`instagram_conteneur`) et publié une seule fois ; Meta sans réponse pendant l'étape
+  Instagram : alerte, puis vérification au passage suivant, un conteneur déjà publié n'étant jamais republié ; sans réponse
+  pendant l'envoi à Facebook : erreur, vérifier la page avant « Réessayer » (correctif du 9/12/2026, après le Reel du 9/12
+  publié sur Instagram malgré un délai dépassé). Vidéo à voix de synthèse (go de Jordan du 14/11/2026) : colonne `ia` à
+  vrai, la vidéo est
   alors déclarée à Meta à la publication (`is_ai_generated`) et porte l'étiquette « Infos sur l'IA », demandée par Meta pour
   une voix de synthèse réaliste ; mention « Voix de synthèse » à la fin du texte. « Tester la connexion Meta » essaie aussi
   la vidéo du prochain Reel (brouillon Facebook supprimé, conteneur Instagram jamais publié). Publication à l'heure prévue par `POST /api/send?type=publications`, appelé toutes les 15 min par
