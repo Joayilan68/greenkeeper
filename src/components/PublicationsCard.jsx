@@ -12,7 +12,7 @@ const gris = { ...small, background:"rgba(255,255,255,0.08)", color:"#c8e6c9" };
 const styleMsg = (m) => ({ fontSize:12, color: m.startsWith("✅") ? "#a5d6a7" : "#ef9a9a", lineHeight:1.5 });
 const STATUTS = {
   a_valider: { label:"À valider", color:"#f9a825" }, validee: { label:"Validée", color:"#90caf9" }, en_cours: { label:"En cours", color:"#90caf9" },
-  traitement: { label:"Vidéo en traitement", color:"#90caf9" },
+  traitement: { label:"En traitement", color:"#90caf9" },
   publiee: { label:"Publiée", color:"#66bb6a" }, refusee: { label:"Refusée", color:"#9e9e9e" }, erreur: { label:"Erreur", color:"#ef9a9a" },
 };
 const jour = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday:"short", day:"numeric", month:"short" });
