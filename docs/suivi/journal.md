@@ -1694,3 +1694,9 @@ du premier onglet).
   vers l'app, 0 diagnostic, 0 inscription, 0 clic Amazon). Section « Point du 10/12 » ajoutée au « Bilan des stats ».
   Catalogue de la page « Réponses de groupe » à jour (8/12). Priorités jusqu'au 25/12 : tester l'email du vendredi sur STA
   pour la mise en prod de décembre, revenir dans les groupes Facebook, articles de printemps et indexations.
+- 10/12/2026 — Notifications lues après l'accord de Jordan (refus du matin : mauvais clic). Du 25/11 au 9/12, comptes hors
+  admin : 220 envoyées (155 emails, 65 sur téléphone), 7 clics, tous sur des emails (aucun clic enregistré sur téléphone) ; alerte gel :
+  101 emails à 11 comptes (presque 1 par jour chacun) et 47 sur téléphone, 5 clics (du 10 au 24/11 : 186 envoyées, 9 clics,
+  alerte gel 25 emails). Parcours depuis le 1/11 (visiteurs) : 422 visites lisent un article, environ 2 entrent ensuite
+  dans l'app ; 44 voient l'écran de compte (17 création, 27 connexion) pour 4 inscriptions ; aucun diagnostic d'essai lancé ;
+  tuile la plus touchée : la météo de sa commune (28). Constat partagé avec Jordan, leviers d'activation proposés.
