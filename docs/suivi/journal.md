@@ -1681,3 +1681,16 @@ du premier onglet).
   aussi montré qu'avant, un « Réessayer » sur un visuel après une réponse perdue d'Instagram pouvait le publier deux fois.
   Testé sur une Graph API simulée (23 cas ; l'ancien code échoue sur la situation du 9/12). Recette n° 112 (Déjà en prod),
   contrôle aux publications du 11/12 (visuel) et du 13/12 (Reel).
+- 10/12/2026 — Point des stats du 10/12 : 129 visites du 25/11 au 9/12 (215 les 15 jours d'avant, −40 %) ; 41 visiteurs la
+  semaine du 30/11 (trajectoire : 150 ; 89 annoncés le 7/12 avant le retrait des robots), 19 du 7 au 9/12. Visites Google
+  comptées au premier geste conformes aux clics de la Search Console (7 au 9/12 : 8 visites, 7 clics). Google : 59 clics en
+  15 jours (95 au 25/11), position 17,1 ; 51 articles sur 52 indexés (« La fusariose du gazon » pas encore connue ; « Pelouse
+  gelée », « Pelouse en décembre » et « Maladies du gazon » modifiés depuis le passage de Google : actions déjà sur la page).
+  22 entrées dans l'app (14 avant), 0 inscription (dernière le 22/11), 0 Premium ; 96 lecteurs d'articles, 1 vers l'app ;
+  groupes Facebook : aucune réponse notée depuis le 10/11, 0 visite ; Pinterest 0. Depuis le 22/11 (15 jours) : 6 clics
+  d'encarts, 6 articles lus dans l'app, 1 vue de la photo d'exemple, 0 clic Amazon, 0 « Besoin d'un pro ? ». Bob : rien
+  depuis le 7/11 ; diagnostic photo : rien depuis le 15/11. Notifications (reminders.notif_log) non lues : requête refusée à
+  la demande d'accès. Tableau de pilotage des articles mis à jour (25/11 au 8/12 : 43 clics Google, 91 lectures, 2 passages
+  vers l'app, 0 diagnostic, 0 inscription, 0 clic Amazon). Section « Point du 10/12 » ajoutée au « Bilan des stats ».
+  Catalogue de la page « Réponses de groupe » à jour (8/12). Priorités jusqu'au 25/12 : tester l'email du vendredi sur STA
+  pour la mise en prod de décembre, revenir dans les groupes Facebook, articles de printemps et indexations.
