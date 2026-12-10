@@ -1714,3 +1714,15 @@ du premier onglet).
   des articles de décembre à février, encarts « printemps » (19 articles), date de 1re tonte de la commune sous la météo
   de l'accueil visiteur. Simulation de 14 matins de gel : gel, feuilles, article, puis série et astuces en alternance (avant :
   gel chaque matin). Recette n° 113 à 117.
+- 10/12/2026 — Personnalisation, demande de Jordan (« personnaliser au max l'appli et tout ce qui s'y rattache ») : 6 leviers
+  proposés, « Lance 1 2 3 4 5 » ; le 6 (« pas pour moi » sur une action, qui ne revient plus) refusé : une action refusée un
+  jour peut l'intéresser plus tard. Fait sur STA (en prod avec décembre) : 1. notifications qui parlent de sa pelouse (en
+  « tu », sa commune, la température ou la pluie du jour, durée d'arrosage pour son arroseur et volume pour sa surface, sa
+  dernière tonte) ; 2. Paramètres → Mes notifications : 6 thèmes à couper, rythme (chaque jour, 3 par semaine au plus, alertes
+  seulement), heure des conseils du matin (7 h, 9 h, midi ; envoi par le passage de pg_cron, la tâche du soir en secours) ;
+  3. « La pelouse de <prénom> » en tête de l'accueil (photo du dernier diagnostic de moins de 90 jours et score) ;
+  4. expérience au jardin (débutant, j'ai les bases, passionné) : question à l'inscription et une fois sur l'accueil,
+  Paramètres ; Bob, Aujourd'hui (« L'essentiel » de l'article, mesures du jour) et notifications s'y adaptent ; 5. bilan du
+  mois le 1er (actions, quiz et défis, diagnostics, GreenPoints du mois d'avant). Règle complémentaire 20 ajoutée à la base
+  (aucun conseil nouveau). Tests : moteur, textes, 19 cas de préférences et d'expérience, envoi à l'heure choisie (base
+  simulée : réservation, jamais deux fois), bilan du mois. Recette n° 118 à 123.

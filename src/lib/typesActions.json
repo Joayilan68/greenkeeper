@@ -1,0 +1,14 @@
+{
+  "_source": "Types d'action notés dans l'app (motif cherché dans le texte de l'action, en minuscules) : mêmes compteurs dans la tuile « Évolution du score », le bilan de saison (src/lib/bilanSaison.js) et le bilan du mois (api/bilanMois.cjs).",
+  "types": [
+    { "cle": "tontes",        "icone": "✂️", "court": "Tontes",    "un": "tonte",        "label": "tontes",                 "motif": "tonte" },
+    { "cle": "arrosages",     "icone": "💧", "court": "Arrosages", "un": "arrosage",     "label": "arrosages",              "motif": "arrosage" },
+    { "cle": "engrais",       "icone": "🌱", "court": "Engrais",   "un": "engrais",      "label": "engrais",                "motif": "engrais" },
+    { "cle": "desherbages",   "icone": "🪴", "court": "Désherb.",  "un": "désherbage",   "label": "désherbages",            "motif": "d[ée]sherb" },
+    { "cle": "biostimulants", "icone": "🌿", "court": "Biostim.",  "un": "biostimulant", "label": "biostimulants",          "motif": "biostimulant" },
+    { "cle": "aerations",     "icone": "🌀", "court": "Aérations", "un": "aération",     "label": "aérations",              "motif": "a[ée]ration" },
+    { "cle": "scarifs",       "icone": "🔧", "court": "Scarif.",   "un": "scarification", "label": "scarifications",        "motif": "scarif|verticut" },
+    { "cle": "semis",         "icone": "🌾", "court": "Semences",  "un": "semis",        "label": "semis et regarnissages", "motif": "regarnissage|semence|semis" },
+    { "cle": "antimousses",   "icone": "💊", "court": "Anti-m.",   "un": "anti-mousse",  "label": "anti-mousses",           "motif": "anti-?mousse" }
+  ]
+}

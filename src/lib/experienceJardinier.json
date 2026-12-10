@@ -1,0 +1,12 @@
+{
+  "_source": "Expérience au jardin (décision de Jordan du 10/12/2026, personnalisation) : question à l'inscription (facultative), une fois sur l'accueil et dans Paramètres ; champ « experience » du profil. Débutant : explications simples (Bob ; « L'essentiel » des actions d'Aujourd'hui, tiré de l'article ; le pourquoi dans les notifications) ; passionné : les chiffres (Bob ; mesures du jour dans Aujourd'hui et les notifications). Aucun conseil nouveau : tout vient de la base de connaissances et des articles. Partagé par l'app et le serveur (api/notificationEngine.cjs, api/bobContext.cjs). Mot « expérience » choisi pour ne pas confondre avec les niveaux Visiteur, Gratuit et Premium (src/lib/niveaux.json).",
+  "defaut": "bases",
+  "niveaux": [
+    { "id": "debutant", "icone": "🌱", "label": "Débutant", "desc": "Je découvre : des explications simples",
+      "bob": "débutant : mots simples, sans jargon (un mot technique est expliqué), le pourquoi de chaque geste, une étape à la fois ; propose l'article Conseils qui explique le geste" },
+    { "id": "bases", "icone": "🌿", "label": "J'ai les bases", "desc": "Je connais l'essentiel",
+      "bob": "a les bases : réponse directe, l'essentiel sans explication superflue" },
+    { "id": "passionne", "icone": "🏆", "label": "Passionné", "desc": "Je veux les chiffres : hauteurs, doses, température du sol",
+      "bob": "passionné : donne les chiffres de la base (hauteurs en cm, doses en g/m², mm d'eau, température du sol, évaporation ET0) et les termes techniques" }
+  ]
+}

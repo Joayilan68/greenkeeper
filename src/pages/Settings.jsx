@@ -8,6 +8,21 @@ import { useWeather } from "../lib/useWeather";
 import { usePushNotifications } from "../lib/usePushNotifications";
 import { useConsents } from "../lib/useConsents";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
+import { ChoixExperience } from "../components/ExperienceJardinier";
+import PREFS from "../lib/preferencesNotifs.json";
+
+// Interrupteur des réglages (même dessin que les consentements)
+function Interrupteur({ on }) {
+  return (
+    <div style={{ width:44, height:24, borderRadius:12, flexShrink:0, marginLeft:8, position:"relative", transition:"background 0.2s",
+      background: on ? "#43a047" : "rgba(255,255,255,0.1)" }}>
+      <div style={{ position:"absolute", top:3, left: on ? 22 : 3, width:18, height:18, borderRadius:"50%", background:"#fff", transition:"left 0.2s" }} />
+    </div>
+  );
+}
+const sousTitre = { fontSize:12, fontWeight:700, color:"#a5d6a7", margin:"14px 0 6px" };
+const choix = (actif) => ({ padding:"9px 12px", borderRadius:10, cursor:"pointer", marginBottom:6,
+  background: actif ? "rgba(102,187,106,0.18)" : "rgba(255,255,255,0.04)", border:`1px solid ${actif ? "rgba(102,187,106,0.6)" : "rgba(255,255,255,0.1)"}` });
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -16,7 +31,13 @@ export default function Settings() {
   const { getToken } = useAuth();
   const { isPaid, isAdmin, refresh } = useSubscription();
   const { history } = useHistory();
-  const { profile } = useProfile();
+  const { profile, saveProfile } = useProfile();
+  // Préférences des notifications (src/lib/preferencesNotifs.json) : champ « notifs » du profil, lu par la tâche du matin
+  const notifs = profile?.notifs || {};
+  const sans = Array.isArray(notifs.sans) ? notifs.sans : [];
+  const rythme = notifs.rythme || PREFS.rythmeDefaut;
+  const heure = notifs.heure || PREFS.heureDefaut;
+  const majNotifs = (patch) => saveProfile({ ...profile, notifs: { ...notifs, ...patch } });
   const { locationName } = useWeather() || {};
   const { permission, subscribe: subscribePush, error: pushError } = usePushNotifications(user?.id);
   const { consents, updateConsent, updateConsents } = useConsents();
@@ -343,6 +364,64 @@ export default function Settings() {
             {exportLoading ? "⏳ Export en cours..." : "📥 Télécharger mes données (Art. 20 RGPD)"}
           </button>
         </div>
+
+        {/* ── EXPÉRIENCE AU JARDIN (src/lib/experienceJardinier.json) ── */}
+        {profile && (
+          <div style={card()}>
+            <div style={cardTitle}><span>🎓 Mon expérience au jardin</span></div>
+            <div style={{ fontSize:11, color:"#81c784", marginBottom:10, lineHeight:1.5 }}>Bob, Aujourd'hui et tes notifications s'y adaptent.</div>
+            <ChoixExperience valeur={profile.experience || null} onChoix={(id) => saveProfile({ ...profile, experience: id })} />
+          </div>
+        )}
+
+        {/* ── MES NOTIFICATIONS : thèmes, rythme et heure (src/lib/preferencesNotifs.json) ── */}
+        {profile && (
+          <div style={card()}>
+            <div style={cardTitle}><span>🔔 Mes notifications</span></div>
+            {!consents.notifications && (
+              <div style={{ fontSize:11, color:"#ffcc80", marginBottom:8, lineHeight:1.5 }}>
+                Active « Conseils quotidiens » (Mes consentements, plus bas) pour les recevoir.
+              </div>
+            )}
+            <div style={{ ...sousTitre, marginTop:0 }}>Ce que tu reçois</div>
+            {PREFS.themes.map(t => {
+              const on = !sans.includes(t.id);
+              return (
+                <div key={t.id} role="button" onClick={() => majNotifs({ sans: on ? [...sans, t.id] : sans.filter(x => x !== t.id) })}
+                  style={{ display:"flex", alignItems:"center", gap:10, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", cursor:"pointer" }}>
+                  <span style={{ fontSize:18 }}>{t.icone}</span>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontSize:13, fontWeight:600 }}>{t.label}</div>
+                    <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>{t.desc}</div>
+                  </div>
+                  <Interrupteur on={on} />
+                </div>
+              );
+            })}
+            <div style={{ fontSize:11, color:"#81c784", marginTop:8 }}>🌱 Le suivi de ton semis ou de ton regarnissage part toujours.</div>
+
+            <div style={sousTitre}>Rythme</div>
+            {PREFS.rythmes.map(r => (
+              <div key={r.id} role="button" onClick={() => majNotifs({ rythme: r.id })} style={choix(rythme === r.id)}>
+                <div style={{ fontSize:13, fontWeight:700, color: rythme === r.id ? "#a5d6a7" : "#e8f5e9" }}>{rythme === r.id ? "✓ " : ""}{r.label}</div>
+                <div style={{ fontSize:11, color:"#81c784" }}>{r.desc}</div>
+              </div>
+            ))}
+
+            <div style={sousTitre}>Heure des conseils du matin</div>
+            <div style={{ display:"flex", gap:8 }}>
+              {PREFS.heures.map(h => (
+                <div key={h.h} role="button" onClick={() => majNotifs({ heure: h.h })} style={{ ...choix(heure === h.h), flex:1, textAlign:"center", marginBottom:0 }}>
+                  <div style={{ fontSize:13, fontWeight:700, color: heure === h.h ? "#a5d6a7" : "#e8f5e9" }}>{h.label}</div>
+                  {h.desc && <div style={{ fontSize:10, color:"#81c784" }}>{h.desc}</div>}
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize:11, color:"#81c784", marginTop:8, lineHeight:1.5 }}>
+              Les alertes urgentes (gel, canicule, fortes pluies, vent) partent toujours tôt le matin ; l'arrosage du soir, en fin d'après-midi.
+            </div>
+          </div>
+        )}
 
         {/* ── CONSENTEMENTS ── */}
         <div style={card()}>

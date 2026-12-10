@@ -1,5 +1,6 @@
 // src/components/OnboardingModal.jsx
 import { useState, useEffect, useRef } from "react";
+import EXPERIENCE from "../lib/experienceJardinier.json";
 
 // ── Palette MG360 ─────────────────────────────────────────────────────────────
 const C = {
@@ -145,6 +146,7 @@ export default function OnboardingModal({ onComplete }) {
 
   const [step, setStep]               = useState(1);
   const [objectif, setObjectif]       = useState("");
+  const [experience, setExperience]   = useState(""); // facultatif : sinon demandé une fois sur l'accueil
   const [gazon, setGazon]             = useState("");
   const [surface, setSurface]         = useState("");
   const [surfaceErr, setSurfaceErr]   = useState("");
@@ -286,7 +288,7 @@ export default function OnboardingModal({ onComplete }) {
     const finalLat  = locLat ?? geoSelected?.lat ?? null;
     const finalLon  = locLon ?? geoSelected?.lon ?? null;
     const profile = {
-      objectif, pelouse: gazon || "inconnu", surface: parseInt(surface),
+      objectif, ...(experience ? { experience } : {}), pelouse: gazon || "inconnu", surface: parseInt(surface),
       ville: finalCity, lat: finalLat, lon: finalLon, usages,
       cityVerified: locStatus === "success" || geoSelected !== null,
       sol:        null,
@@ -404,9 +406,16 @@ export default function OnboardingModal({ onComplete }) {
               </div>
             </div>
             <SectionTitle>🎯 Quel est votre objectif principal ?</SectionTitle>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 28 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
               {OBJECTIFS.map(o => (
                 <OptionCard key={o.id} selected={objectif === o.id} onClick={() => handleObjectif(o.id)} icon={o.icon} label={o.label} desc={o.desc} />
+              ))}
+            </div>
+            <SectionTitle>🎓 Votre expérience au jardin <span style={{ fontWeight: 600, color: C.textMuted }}>(facultatif)</span></SectionTitle>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 28 }}>
+              {EXPERIENCE.niveaux.map(n => (
+                <OptionCard key={n.id} selected={experience === n.id} onClick={() => setExperience(experience === n.id ? "" : n.id)}
+                  icon={n.icone} label={n.label} desc={n.desc} />
               ))}
             </div>
             <button onClick={() => goNext()} disabled={!canNext1} style={{ ...btn.primary, opacity: canNext1 ? 1 : 0.4 }}>

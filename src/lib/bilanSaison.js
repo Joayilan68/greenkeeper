@@ -5,6 +5,7 @@
 import { supabase } from "./supabase";
 import { BADGES } from "./useBadges";
 import { totalAnnee } from "./depenses";
+import TYPES from "./typesActions.json";
 
 // Saison affichée : l'année en cours, sauf en janvier-février (bilan de l'année écoulée)
 export const anneeDuBilan = (now = new Date()) => now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();
@@ -15,18 +16,9 @@ export function bilanDisponible(now = new Date()) {
   return (m === 11 && j >= 15) || m === 12 || m <= 2;
 }
 
-// Types d'action notés dans l'app : mêmes compteurs dans la tuile « Évolution du score » et dans le bilan
-export const TYPES_ACTIONS = [
-  { cle: "tontes",        icone: "✂️", court: "Tontes",    label: "tontes",           motif: /tonte/ },
-  { cle: "arrosages",     icone: "💧", court: "Arrosages", label: "arrosages",        motif: /arrosage/ },
-  { cle: "engrais",       icone: "🌱", court: "Engrais",   label: "engrais",          motif: /engrais/ },
-  { cle: "desherbages",   icone: "🪴", court: "Désherb.",  label: "désherbages",      motif: /d[ée]sherb/ },
-  { cle: "biostimulants", icone: "🌿", court: "Biostim.",  label: "biostimulants",    motif: /biostimulant/ },
-  { cle: "aerations",     icone: "🌀", court: "Aérations", label: "aérations",        motif: /a[ée]ration/ },
-  { cle: "scarifs",       icone: "🔧", court: "Scarif.",   label: "scarifications",   motif: /scarif|verticut/ },
-  { cle: "semis",         icone: "🌾", court: "Semences",  label: "semis et regarnissages", motif: /regarnissage|semence|semis/ },
-  { cle: "antimousses",   icone: "💊", court: "Anti-m.",   label: "anti-mousses",     motif: /anti-?mousse/ },
-];
+// Types d'action notés dans l'app (src/lib/typesActions.json) : mêmes compteurs dans la tuile « Évolution du score », le
+// bilan de saison et le bilan du mois (api/bilanMois.cjs)
+export const TYPES_ACTIONS = TYPES.types.map(t => ({ ...t, motif: new RegExp(t.motif) }));
 
 // Toutes les actions notées de l'année (l'historique de l'app n'en garde que 60)
 export async function actionsDeLAnnee(userId, annee) {

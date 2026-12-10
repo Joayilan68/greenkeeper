@@ -357,6 +357,31 @@
   la prod), jamais un article du défi ou du quiz d'hiver de la semaine ou de la suivante, ouvert dans l'app (`/lire/<slug>`) ;
   la série (niveau 5) jamais deux jours de suite, en alternance avec l'astuce du jour (niveau 6).
 
+## Personnalisation
+- Décision de Jordan du 10/12/2026 (« Lance 1 2 3 4 5 », sur STA, en prod avec décembre ; refusé : « pas pour moi » sur une
+  action, qui ne reviendrait plus alors qu'elle peut l'intéresser plus tard). Aucun conseil nouveau : la forme et l'envoi
+  seulement (base : règle complémentaire 20).
+- Notifications qui parlent de sa pelouse (`api/notificationEngine.cjs`) : en « tu », sa commune, la mesure du jour, la durée
+  d'arrosage pour le débit de son arroseur et le volume pour sa surface, sa dernière tonte, son dernier engrais ou sa dernière
+  aération notés.
+- Accueil connecté : « La pelouse de <prénom> » (`src/components/MaPelouse.jsx`) : photo de son dernier diagnostic de moins de
+  90 jours (supprimée ensuite) et score ; sans photo, gazon, surface, commune et invitation au diagnostic (Premium) ou à
+  Premium (jamais dans l'app Android).
+- Expérience au jardin (`src/lib/experienceJardinier.json`, champ `experience` du profil ; mot choisi pour ne pas confondre avec
+  les niveaux Visiteur, Gratuit, Premium) : question facultative à l'inscription, posée une fois sur l'accueil, modifiable dans
+  Paramètres. Bob adapte la forme (`api/bobContext.cjs`) ; débutant : « 💡 L'essentiel » (bloc « En bref » de l'article) sous
+  les actions d'Aujourd'hui, le pourquoi tiré de la base dans les notifications, rappels d'engrais, d'aération et de désherbage
+  ouverts sur l'article ; passionné : hauteur de tonte de la saison et mesures du jour (notifications, météo Premium d'Aujourd'hui).
+- Préférences des notifications (Paramètres → Mes notifications ; `src/lib/preferencesNotifs.json`, champ `notifs` du profil ;
+  mêmes règles pour l'email qui remplace la notification, l'astuce du jour et les relances) : thèmes coupés ; rythme (chaque
+  jour, 3 par semaine au plus, alertes seulement) ; heure des conseils du matin (7 h, 9 h, midi). Alertes urgentes jamais
+  retardées ni comptées dans le rythme ; suivi du semis toujours envoyé. Heure plus tardive : la tâche du matin met la
+  notification de côté (`reminders.notif_log.attente`), le passage de pg_cron des publications l'envoie à son heure, la tâche du
+  soir en secours ; réservée avant l'envoi (jamais deux fois) ; celle d'un jour passé n'est plus envoyée.
+- Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
+  quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
+  bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
+
 ## Paysagistes partenaires
 - Décision de Jordan du 31/10/2026 (prod le jour même, exception au gel) : page « Devenir partenaire » `/partenaires`, pour les
   pros, avec un lien « Paysagistes, jardiniers : devenez partenaire » en bas des pages du site (pages statiques et accueil

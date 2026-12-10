@@ -1,12 +1,15 @@
 // api/bobContext.cjs
 // Dossier de l'utilisateur lu par Bob avant de répondre (api/ai-assistant.js), construit côté serveur :
-// profil, zone climatique, hauteurs de tonte et arrosage selon le sol (base de connaissances), équipement et dépenses gazon de l'année,
+// profil (dont son expérience au jardin), zone climatique, hauteurs de tonte et arrosage selon le sol (base de connaissances),
+// équipement et dépenses gazon de l'année,
 // dernières actions, dernier diagnostic photo, parcours en cours, météo des 5 jours (température du sol et
 // évaporation pour Premium). Texte compact pour limiter les jetons.
 
 const { currentPhase, zoneFromLatLon, ZONES } = require("./parcoursEngine.cjs");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const HAUTEURS_AUTOMOWER = require("../src/lib/automowerHauteurs.json");
+// Expérience au jardin (src/lib/experienceJardinier.json) : forme des réponses de Bob
+const EXPERIENCE = require("../src/lib/experienceJardinier.json");
 
 // Hauteur de coupe de l'Automower en cm (même conversion que src/lib/robot.js), ou null si le modèle est inconnu ou manuel
 function cmAutomower(robot) {
@@ -91,6 +94,8 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   const typeTonte = TONTE_GAZON.alias[p.pelouse];
   if (typeTonte) l.push(`Hauteurs de tonte de son gazon (${typeTonte}) — printemps / été / canicule / automne en cm : ${TONTE[typeTonte]}`);
   l.push(`Ville : ${p.ville || "?"} · objectif : ${lisible(p.objectif) || "?"} · usages : ${lisible(p.usages) || "?"}`);
+  const experience = EXPERIENCE.niveaux.find(n => n.id === p.experience);
+  if (experience) l.push(`Expérience au jardin : ${experience.label} → ${experience.bob}`);
   const GAMME = { "0-50": "eco", inconnu: "eco", "50-150": "standard", "150-300": "qualite", "300-600": "premium", "600+": "premium" };
   if (p.budget) l.push(`Budget entretien annuel : ${p.budget === "inconnu" ? "non précisé" : p.budget + " €"} (gamme de produits conseillée : ${GAMME[p.budget] || "standard"})`);
   const annee = today.slice(0, 4);

@@ -164,6 +164,109 @@ function secretValide(entete, secret) {
 // l'arrivée à /api/send?type=notif-open (src/main.jsx), qui marque l'envoi « clic » dans reminders.notif_log
 const avecMesure = (chemin, jeton) => `${chemin}${chemin.includes("?") ? "&" : "?"}m=${encodeURIComponent(jeton)}`;
 
+// Abonnement push mort : 404/410 (endpoint expiré), 400/403 (abonnement invalide ou créé avec d'anciennes clés VAPID)
+// sont définitifs → suppression, la table reste propre
+async function supprimerAbonnementMort(supabase, err, uid) {
+  if ([400, 403, 404, 410].includes(err && err.statusCode)) {
+    try { await supabase.from("push_subscriptions").delete().eq("user_id", uid); }
+    catch (e) { console.error("prune sub:", uid, e.message); }
+  }
+}
+
+// Conseil par email (relais d'une notification pour un compte sans abonnement push)
+async function envoyerConseilEmail(to, prenom, title, body, url) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+    body: JSON.stringify({
+      from:    "Bob de Mongazon360 <bonjour@mongazon360.fr>",
+      to:      [to],
+      subject: title,
+      html:    buildConseilEmailHtml(prenom, title, body, url),
+      headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
+    }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error("Resend : " + (d.error?.message || r.status));
+}
+
+function initWebpush() {
+  const webpush = require("web-push");
+  webpush.setVapidDetails(
+    process.env.VAPID_EMAIL || "mailto:contact@mongazon360.fr",
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+  return webpush;
+}
+
+// ── Notifications du matin à l'heure choisie (Paramètres → Mes notifications, src/lib/preferencesNotifs.json) ──────────
+// La tâche du matin décide pour tous ; la notification non urgente d'un compte qui a choisi une heure plus tardive est
+// mise de côté (reminders.notif_log.attente) et envoyée à son heure par le passage de pg_cron (toutes les 15 min), ou par
+// la tâche du soir si elle attend encore ; celle d'un autre jour n'est plus envoyée. Une notification est réservée
+// (attente retirée sous condition) avant l'envoi : jamais envoyée deux fois.
+const PREFS_NOTIFS = require("../src/lib/preferencesNotifs.json");
+const { heureParis, instantParis } = require("./notificationEngine.cjs");
+
+async function envoyerNotifsEnAttente(supabase, { tout = false } = {}) {
+  const { data: rows, error } = await supabase.from("reminders").select("user_id, notif_log, preferences")
+    .not("notif_log->attente", "is", null);
+  if (error) throw new Error(error.message);
+  const jour = new Date().toISOString().slice(0, 10);
+  const dues = (rows || []).filter(r => r.notif_log?.attente
+    && (r.notif_log.attente.date !== jour || tout || Date.parse(r.notif_log.attente.envoi) <= Date.now()));
+  if (!dues.length) return 0;
+  const { appendNotifLog } = require("./notificationEngine.cjs");
+  const { jetonOuverture } = require("./notifOpen.cjs");
+  const ids = dues.map(r => r.user_id);
+  const [{ data: subs }, { data: consents }] = await Promise.all([
+    supabase.from("push_subscriptions").select("user_id, subscription").in("user_id", ids),
+    supabase.from("user_consents").select("user_id, notifications").in("user_id", ids),
+  ]);
+  let webpush = null, envoyees = 0;
+  for (const r of dues) {
+    const { attente: d, ...log } = r.notif_log;
+    // Réservation : attente retirée seulement si elle n'a pas changé (un autre passage l'a peut-être déjà prise)
+    const { data: pris, error: e1 } = await supabase.from("reminders").update({ notif_log: log })
+      .eq("user_id", r.user_id).eq("notif_log->attente->>envoi", d.envoi).select("user_id");
+    if (e1) throw new Error(e1.message);
+    if (!pris?.length || d.date !== jour || !consents?.find(c => c.user_id === r.user_id)?.notifications) continue;
+    const sub = subs?.find(x => x.user_id === r.user_id)?.subscription;
+    const jeton = jetonOuverture(r.user_id, jour, d.type);
+    try {
+      let canal = null;
+      if (sub) {
+        webpush = webpush || initWebpush();
+        await webpush.sendNotification(sub, JSON.stringify({ title: d.title, body: d.body, icon: "/icon-192.png", tag: d.tag,
+          url: d.url, actionRoute: d.url, t: jeton }));
+        canal = "push";
+      } else {
+        const u = await (await fetch(`https://api.clerk.com/v1/users/${r.user_id}`,
+          { headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } })).json();
+        const email = u?.email_addresses?.find(e => e.id === u.primary_email_address_id)?.email_address || u?.email_addresses?.[0]?.email_address;
+        if (email) {
+          await envoyerConseilEmail(email, u.first_name || "jardinier", d.title, d.body, avecMesure(d.url || "/today", jeton));
+          canal = "email";
+        }
+      }
+      if (!canal) continue;
+      const maintenant = new Date().toISOString();
+      const preferences = d.rappels
+        ? { ...r.preferences, ...Object.fromEntries(d.rappels.map(id => [id, { ...r.preferences?.[id], lastSent: maintenant }])) }
+        : r.preferences;
+      await supabase.from("reminders").update({
+        notif_log: appendNotifLog(log, { date: jour, priority: d.priority, type: d.type, slot: "matin", ...(canal === "email" ? { channel: "email" } : {}) }),
+        preferences, updated_at: maintenant,
+      }).eq("user_id", r.user_id);
+      envoyees++;
+    } catch (e) {
+      await supprimerAbonnementMort(supabase, e, r.user_id);
+      await require("./alerting.cjs").reportServerError("Notification à l'heure choisie non envoyée", e, { user: r.user_id });
+    }
+  }
+  return envoyees;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -190,28 +293,15 @@ module.exports = async function handler(req, res) {
         process.env.SUPABASE_URL,
         process.env.SUPABASE_SERVICE_KEY
       );
-      const webpush = require("web-push");
-      webpush.setVapidDetails(
-        process.env.VAPID_EMAIL || "mailto:contact@mongazon360.fr",
-        process.env.VAPID_PUBLIC_KEY,
-        process.env.VAPID_PRIVATE_KEY
-      );
+      const webpush = initWebpush();
 
-      const { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour } = require("./notificationEngine.cjs");
+      const { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences } = require("./notificationEngine.cjs");
       const { jetonOuverture } = require("./notifOpen.cjs");
       const { clerkGuestActive, essaiActif } = require("./premium.cjs");
       // ← nouveau : source de vérité de la phase parcours, partagée avec Today.jsx/phaseParcours()
       const { currentPhase } = require("./parcoursEngine.cjs");
 
-      // Purge d'un abonnement mort : 404/410 (endpoint expiré), 400/403 (abonnement invalide
-      // ou créé avec d'anciennes clés VAPID) sont définitifs → suppression, la table reste propre.
-      const pruneSub = async (err, uid) => {
-        const code = err && err.statusCode;
-        if ([400, 403, 404, 410].includes(code)) {
-          try { await supabase.from("push_subscriptions").delete().eq("user_id", uid); }
-          catch (e) { console.error("prune sub:", uid, e.message); }
-        }
-      };
+      const pruneSub = (err, uid) => supprimerAbonnementMort(supabase, err, uid);
 
       // Comptes Clerk (email + prénom), chargés une seule fois par exécution
       let clerkUsersCache = null;
@@ -240,19 +330,7 @@ module.exports = async function handler(req, res) {
       let emailFallbackSent = 0, emailFallbackCapped = 0;
       const sendConseilEmail = async (to, prenom, title, body, url) => {
         if (emailFallbackSent >= EMAIL_CONSEILS_PAR_CRENEAU) { emailFallbackCapped++; return false; }
-        const r = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-          body: JSON.stringify({
-            from:    "Bob de Mongazon360 <bonjour@mongazon360.fr>",
-            to:      [to],
-            subject: title,
-            html:    buildConseilEmailHtml(prenom, title, body, url),
-            headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
-          }),
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || d.error) throw new Error("Resend : " + (d.error?.message || r.status));
+        await envoyerConseilEmail(to, prenom, title, body, url);
         emailFallbackSent++;
         return true;
       };
@@ -261,6 +339,12 @@ module.exports = async function handler(req, res) {
       const slot = (req.query.slot === "soir") ? "soir" : "matin";
       const today = new Date().toISOString().slice(0, 10);
       const month = new Date().getMonth() + 1;
+
+      // Notifications du matin à l'heure choisie restées en attente : celles d'un autre jour retirées ; le soir, celles du jour
+      // envoyées (secours du passage de pg_cron). Avant la lecture des rappels : la boucle lit un journal à jour.
+      let differeesEnvoyees = 0, differees = 0;
+      try { differeesEnvoyees = await envoyerNotifsEnAttente(supabase, { tout: slot === "soir" }); }
+      catch (e) { await require("./alerting.cjs").reportServerError("Notification à l'heure choisie non envoyée", e, { "Créneau": slot }); }
 
       // Récupérer rappels + souscriptions + consentements + profils + parcours actifs
       const [{ data: remindersData }, { data: subsData }, { data: consentsData }, { data: profilesData }, { data: parcoursActifsData }] = await Promise.all([
@@ -428,6 +512,7 @@ module.exports = async function handler(req, res) {
             if (!palier && !etape) continue;
             const email = primaryEmail(u);
             if (u.banned || ADMIN_EMAILS.includes((email || "").toLowerCase())) continue;
+            if (profileMap[u.id]?.notifs?.rythme === "alertes") continue; // « Alertes seulement » (Paramètres → Mes notifications)
             const consent = consentMap[u.id] || {};
             // Démarrage = message de service (prise en main du compte) : par email même sans les conseils de Bob
             const canal = consent.notifications && subMap[u.id] ? "push"
@@ -508,6 +593,13 @@ module.exports = async function handler(req, res) {
         } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — relance des inactifs", e); }
       }
 
+      // Bilan du mois précédent (api/bilanMois.cjs) : le matin des 1er, 2 et 3 du mois
+      let bilansMois = {};
+      if (slot === "matin" && Number(today.slice(8, 10)) <= 3) {
+        try { bilansMois = await require("./bilanMois.cjs").bilansDuMois(supabase, today); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — bilan du mois", e); }
+      }
+
       for (const row of (remindersData || [])) {
         const { user_id, email, preferences, notif_log } = row;
         if (relancesDuJour.has(user_id)) continue;
@@ -544,9 +636,23 @@ module.exports = async function handler(req, res) {
           ligue: ligueCtx?.pour(user_id) || null,
           annonce: annonceParCompte[user_id] || null,
           article: articleSemaine,
+          bilanMois: bilansMois[user_id] || null,
         });
 
         if (!decision) continue;
+
+        // Heure choisie plus tardive (Paramètres → Mes notifications) : notification non urgente du matin mise de côté,
+        // envoyée à son heure (envoyerNotifsEnAttente)
+        const heureChoisie = Number(profile.notifs?.heure) || PREFS_NOTIFS.heureDefaut;
+        if (slot === "matin" && decision.priority !== 1 && heureChoisie > heureParis()
+          && userConsents.notifications && (sub || contact)) {
+          const { error: eAttente } = await supabase.from("reminders").update({
+            notif_log: { history: [], ignored_streak: 0, ...notif_log, attente: { ...decision, date: today, envoi: instantParis(today, heureChoisie) } },
+          }).eq("user_id", user_id);
+          if (eAttente) await require("./alerting.cjs").reportServerError("Notification à l'heure choisie non enregistrée", new Error(eAttente.message), { user: user_id });
+          else { pushedToday.add(user_id); differees++; }
+          continue;
+        }
 
         let logUpdated = notif_log;
 
@@ -672,13 +778,13 @@ module.exports = async function handler(req, res) {
                 const typeLabel = p.type === "regarnissage" ? "regarnissage" : "semis";
                 if (n === 0) {
                   notif = { title: "🌱 C'est le moment !",
-                    body: `La fenêtre de ${typeLabel} vient de s'ouvrir dans votre région. Ouvrez l'app pour démarrer.` };
+                    body: `La fenêtre de ${typeLabel} vient de s'ouvrir dans ta région. Ouvre l'app pour démarrer.` };
                 } else if (n < 7) {
                   notif = { title: "🌱 Fenêtre de semis ouverte",
-                    body: `Ne tardez pas : la fenêtre optimale de ${typeLabel} est en cours. Lancez votre parcours.` };
+                    body: `Ne tarde pas : la fenêtre idéale de ${typeLabel} est en cours. Lance ton parcours.` };
                 } else {
                   notif = { title: "⏳ La fenêtre file",
-                    body: `Votre fenêtre de ${typeLabel} reste ouverte, mais se referme peu à peu. C'est encore le bon moment.` };
+                    body: `Ta fenêtre de ${typeLabel} reste ouverte, mais se referme peu à peu. C'est encore le bon moment.` };
                 }
                 suivi.nbRappels = n + 1;
                 suivi.premierRappel = suivi.premierRappel || today;
@@ -689,8 +795,8 @@ module.exports = async function handler(req, res) {
             else if (verdict.verdict === "bloque" && verdict.prochaineFenetre && !suivi.anticipe) {
               // On envoie l'anticipation une seule fois quand on approche (heuristique :
               // dès qu'un parcours en attente est vu et pas encore anticipé).
-              notif = { title: "⏳ Votre fenêtre de semis approche",
-                body: `${verdict.prochaineFenetre}. Profitez-en pour préparer votre sol.` };
+              notif = { title: "⏳ Ta fenêtre de semis approche",
+                body: `Prochaine occasion : ${verdict.prochaineFenetre}. Profites-en pour préparer ton sol.` };
               suivi.anticipe = true;
             }
 
@@ -987,9 +1093,12 @@ module.exports = async function handler(req, res) {
       let baselineSent = 0;
       if (slot === "matin") {
         const tip = conseilDuJour(today, month, ligueCtx?.astuces);
+        // Astuce du jour : seulement si ses préférences la permettent (thème « Astuces », rythme)
+        const logParCompte = Object.fromEntries((remindersData || []).map(x => [x.user_id, x.notif_log]));
+        const permisSocle = (uid) => permisParPreferences("conseil_jour", profileMap[uid], logParCompte[uid], today);
         for (const s of (subsData || [])) {
           const uid = s.user_id;
-          if (pushedToday.has(uid) || (joursInactifMap[uid] ?? 0) >= 7) continue;
+          if (pushedToday.has(uid) || (joursInactifMap[uid] ?? 0) >= 7 || !permisSocle(uid)) continue;
           const consent = consentMap[uid] || {};
           if (!consent.notifications) continue;
           try {
@@ -1002,7 +1111,7 @@ module.exports = async function handler(req, res) {
           } catch (e) { console.error("cron baseline:", uid, e.message); await pruneSub(e, uid); }
         }
         for (const [uid, contact] of Object.entries(emailConseilMap)) {
-          if (pushedToday.has(uid) || (joursInactifMap[uid] ?? 0) >= 7) continue;
+          if (pushedToday.has(uid) || (joursInactifMap[uid] ?? 0) >= 7 || !permisSocle(uid)) continue;
           try {
             if (await sendConseilEmail(contact.email, contact.prenom, tip.title, tip.body)) pushedToday.add(uid);
           } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — conseils par email", e, { user: uid }); }
@@ -1071,8 +1180,8 @@ module.exports = async function handler(req, res) {
       }
       await alerting.setStatus(`cron_${slot}`, { date: today, at: new Date().toISOString(), pushSent, emailSent, emailFallbackSent, photosPurgees });
 
-      console.log(`[CRON ${slot}] reminders:`, remindersData?.length || 0, "pushSent:", pushSent, "emailSent:", emailSent, "emailFallbackSent:", emailFallbackSent, "skipped:", skipped, "parcoursSent:", parcoursSent, "parcoursTermines:", parcoursTermines, "trialRelances:", trialRelances, "baselineSent:", baselineSent, "premiumOffertsExpires:", premiumOffertsExpires, "offreEmails:", offreEmails, "relancesPush:", relancesPush, "relancesEmail:", relancesEmail, "relancesBob:", relancesBob, "photosPurgees:", photosPurgees, "parrainsRecompenses:", parrainsRecompenses, "robotsRelances:", robotsRelances, "publications:", publications, "emails:", emails);
-      return res.json({ success: true, date: today, slot, pushSent, emailSent, emailFallbackSent, skipped, parcoursSent, parcoursTermines, trialRelances, baselineSent, premiumOffertsExpires, offreEmails, relancesPush, relancesEmail, relancesBob, photosPurgees, parrainsRecompenses, robotsRelances, publications, emails, reminders: remindersData?.length || 0 });
+      console.log(`[CRON ${slot}] reminders:`, remindersData?.length || 0, "pushSent:", pushSent, "emailSent:", emailSent, "emailFallbackSent:", emailFallbackSent, "skipped:", skipped, "parcoursSent:", parcoursSent, "parcoursTermines:", parcoursTermines, "trialRelances:", trialRelances, "baselineSent:", baselineSent, "premiumOffertsExpires:", premiumOffertsExpires, "offreEmails:", offreEmails, "relancesPush:", relancesPush, "relancesEmail:", relancesEmail, "relancesBob:", relancesBob, "photosPurgees:", photosPurgees, "parrainsRecompenses:", parrainsRecompenses, "robotsRelances:", robotsRelances, "publications:", publications, "emails:", emails, "differees:", differees, "differeesEnvoyees:", differeesEnvoyees);
+      return res.json({ success: true, date: today, slot, pushSent, emailSent, emailFallbackSent, skipped, parcoursSent, parcoursTermines, trialRelances, baselineSent, premiumOffertsExpires, offreEmails, relancesPush, relancesEmail, relancesBob, photosPurgees, parrainsRecompenses, robotsRelances, publications, emails, differees, differeesEnvoyees, reminders: remindersData?.length || 0 });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Tâche planifiée en échec", e, { "Créneau": req.query.slot || "matin" });
       return res.status(500).json({ error: e.message });
@@ -1097,6 +1206,10 @@ module.exports = async function handler(req, res) {
       if (!secretValide(req.headers.authorization, secret)) return res.status(401).json({ error: "Non autorisé" });
       const debut = Date.now();
       const publications = await require("./reseaux.cjs").publierDues(supabase);
+      // Notifications du matin à l'heure choisie dont l'heure est venue
+      let notifs = 0;
+      try { notifs = await envoyerNotifsEnAttente(supabase); }
+      catch (e) { await require("./alerting.cjs").reportServerError("Notification à l'heure choisie non envoyée", e, { "Déclencheur": "pg_cron" }); }
       // Email du vendredi validé dont l'heure est passée (api/emailSemaine.cjs), dans le temps qui reste avant 50 s
       let emails = 0;
       const reste = Math.min(30000, 50000 - (Date.now() - debut));
@@ -1104,7 +1217,7 @@ module.exports = async function handler(req, res) {
         try { emails = await require("./emailSemaine.cjs").envoyerDu(supabase, { budgetMs: reste }); }
         catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
       }
-      return res.json({ success: true, publications, emails });
+      return res.json({ success: true, publications, notifs, emails });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Publications réseaux en échec", e, { "Déclencheur": "pg_cron" });
       return res.status(500).json({ error: e.message });

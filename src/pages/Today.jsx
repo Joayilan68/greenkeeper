@@ -24,17 +24,44 @@ import { useStreak } from "../lib/useStreak";
 import { getConseilApresAction } from "../lib/useRecommandations";
 import { useSaison } from "../lib/useSaison";
 import { articleDeLAction } from "../lib/conseilsApp";
+import { experienceDe } from "../components/ExperienceJardinier";
 
-// « Lire l'article » d'une action (src/lib/articlesActions.json), lu dans l'app (chantier du 22/11, demande de Jordan du 30/10)
-function LireArticle({ actionId, month }) {
+// « Lire l'article » d'une action (src/lib/articlesActions.json), lu dans l'app (chantier du 22/11, demande de Jordan du 30/10).
+// Débutant (src/lib/experienceJardinier.json) : « L'essentiel » en plus, le bloc « En bref » de l'article, ouvert sous l'action
+const CSS_ESSENTIEL = `.mg-essentiel blockquote{margin:6px 0 0;padding:10px 12px;border-left:3px solid #66BB6A;background:rgba(102,187,106,0.1);
+border-radius:0 10px 10px 0;font-size:12px;line-height:1.55;color:#e8f5e9}.mg-essentiel p{margin:0 0 6px}.mg-essentiel ul{margin:0;padding-left:18px}
+.mg-essentiel li{margin-bottom:4px}`;
+const lienBouton = { alignSelf:"flex-start", background:"none", border:"none", padding:"4px 2px 0", color:"#a5d6a7", fontSize:12,
+  fontWeight:700, cursor:"pointer", fontFamily:"inherit" };
+function LireArticle({ actionId, month, debutant }) {
   const navigate = useNavigate();
+  const [bref, setBref] = useState(null); // null : fermé ; "" : chargement ; sinon le bloc « En bref »
   const slug = articleDeLAction(actionId, month);
   if (!slug) return null;
+  const essentiel = async () => {
+    if (bref !== null) return setBref(null);
+    setBref("");
+    try {
+      const a = await (await fetch(`/conseils-app/${slug}.json`)).json();
+      const bloc = a.parties?.[0]?.match(/<blockquote>\s*<p><strong>En bref<\/strong>[\s\S]*?<\/blockquote>/)?.[0];
+      if (!bloc) throw new Error("En bref absent");
+      setBref(bloc);
+    } catch { setBref(null); navigate(`/lire/${slug}`); }
+  };
   return (
-    <button data-tuile="aujourdhui-lire-article" onClick={() => navigate(`/lire/${slug}`)} style={{ alignSelf:"flex-start", background:"none",
-      border:"none", padding:"4px 2px 0", color:"#a5d6a7", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
-      📖 Lire l'article
-    </button>
+    <div>
+      <div style={{ display:"flex", gap:14 }}>
+        {debutant && (
+          <button data-tuile="aujourdhui-essentiel" onClick={essentiel} style={lienBouton}>
+            💡 L'essentiel {bref === "" ? "…" : bref ? "▲" : "▼"}
+          </button>
+        )}
+        <button data-tuile="aujourdhui-lire-article" onClick={() => navigate(`/lire/${slug}`)} style={lienBouton}>
+          📖 Lire l'article
+        </button>
+      </div>
+      {bref && <><style>{CSS_ESSENTIEL}</style><div className="mg-essentiel" dangerouslySetInnerHTML={{ __html: bref }} /></>}
+    </div>
   );
 }
 
@@ -143,6 +170,7 @@ export default function Today() {
   const { weather, alerts: rawAlerts } = useWeather();
   const alerts = Array.isArray(rawAlerts) ? rawAlerts : [];
   const { profile }         = useProfile();
+  const experience          = experienceDe(profile);
   // Équipements connectés (Mes équipements) : lus seulement si le profil déclare un robot ou un arrosage automatique
   const robotEq             = useEquipements(hasRobotTondeuse(profile) || hasArrosageAuto(profile));
   const { parcours }        = useParcours();
@@ -471,6 +499,14 @@ export default function Today() {
                 <div style={{fontSize:32,fontWeight:800}}>{Math.round(weather.temp_max)}°C</div>
                 <div style={{fontSize:13,color:"#81c784"}}>{w.label} · {weather.precip}mm précip.</div>
                 <div style={{fontSize:11,color:"#81c784",opacity:0.7}}>Humidité {weather.humidity}% · Vent {weather.wind}km/h</div>
+                {/* Passionné (src/lib/experienceJardinier.json) : les mesures du jour utiles au gazon */}
+                {experience === "passionne" && (typeof weather.soil_temp === "number" || typeof weather.et0 === "number") && (
+                  <div style={{fontSize:11,color:"#a5d6a7",marginTop:2}}>
+                    📊 {[typeof weather.soil_temp === "number" && `Sol ${Math.round(weather.soil_temp)}°C`,
+                      typeof weather.et0 === "number" && `ET₀ ${String(weather.et0.toFixed(1)).replace(".", ",")} mm`,
+                      typeof weather.temp_min === "number" && `Min ${Math.round(weather.temp_min)}°C`].filter(Boolean).join(" · ")}
+                  </div>
+                )}
               </div>
               <div style={{fontSize:52}}>{w.icon}</div>
             </div>
@@ -711,7 +747,7 @@ export default function Today() {
                         {isFlashing ? "✓ Fait !" : "Faire →"}
                       </button>
                     </div>
-                    <LireArticle actionId={action.id} month={month} />
+                    <LireArticle actionId={action.id} month={month} debutant={experience === "debutant"} />
                     {/* Amazon masqué pour désherbage manuel (pas de chimique) */}
                     {amazonKey && profile && !isManuel && (
                       <div style={{ marginTop:4 }}>
@@ -762,7 +798,7 @@ export default function Today() {
                     {explication && (
                       <div style={{ fontSize:11, color:"#a5d6a7", lineHeight:1.45 }}>{explication.charAt(0).toUpperCase() + explication.slice(1)}</div>
                     )}
-                    <LireArticle actionId={action.id} month={month} />
+                    <LireArticle actionId={action.id} month={month} debutant={experience === "debutant"} />
                     {/* ── Bouton Amazon inline si l'action a un produit ── */}
                     {amazonKey && profile && status !== "done_today" && (
                       <ProductCard actionKey={amazonKey} profile={profile} compact />

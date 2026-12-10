@@ -1,0 +1,31 @@
+{
+  "_source": "Préférences des notifications (décision de Jordan du 10/12/2026, personnalisation) : Paramètres → Mes notifications ; champ « notifs » du profil ({ sans: thèmes coupés, rythme, heure }). Mêmes règles pour la notification et l'email qui la remplace. Le suivi du semis ou du regarnissage (parcours, fenêtre de semis) part toujours. Partagé par l'app (src/pages/Settings.jsx) et le serveur (api/notificationEngine.cjs, api/send.js).",
+  "themes": [
+    { "id": "meteo", "icone": "🌦️", "label": "Alertes météo", "desc": "Gel, canicule, fortes pluies, vent, forte chaleur",
+      "types": ["urgence_", "conseil_chaleur"] },
+    { "id": "entretien", "icone": "✂️", "label": "Entretien et arrosage", "desc": "Rappels d'entretien, arrosage du soir, risques de maladie, travaux de saison",
+      "types": ["entretien_", "arrosage_soir", "maladie_", "hiver_", "printemps_", "conseil_sol_semis"] },
+    { "id": "ligue", "icone": "🧠", "label": "Quiz et défi de la ligue d'hiver", "desc": "Le quiz du dimanche et le défi de la semaine",
+      "types": ["ligue_"] },
+    { "id": "articles", "icone": "📖", "label": "Le conseil de la semaine", "desc": "Un article de saison, à lire dans l'app",
+      "types": ["article_semaine"] },
+    { "id": "astuces", "icone": "💡", "label": "Astuces de Bob et série", "desc": "Le conseil du jour, ta série, ton classement",
+      "types": ["educatif", "gami_", "conseil_jour"] },
+    { "id": "nouveautes", "icone": "🆕", "label": "Nouveautés et bilans", "desc": "Ton bilan du mois et de la saison, les nouveautés de l'app",
+      "types": ["annonce_", "bilan_"] }
+  ],
+  "toujours": ["parcours_"],
+  "rythmes": [
+    { "id": "quotidien", "label": "Chaque jour", "desc": "2 par jour au plus" },
+    { "id": "trois", "label": "3 fois par semaine au plus", "desc": "Les alertes météo passent en plus", "max": 3, "jours": 7 },
+    { "id": "alertes", "label": "Alertes seulement", "desc": "Gel, canicule, fortes pluies, vent, et le suivi de ton semis" }
+  ],
+  "rythmeDefaut": "quotidien",
+  "heures": [
+    { "h": 7, "label": "7 h", "desc": "8 h en été" },
+    { "h": 9, "label": "9 h" },
+    { "h": 12, "label": "Midi" }
+  ],
+  "heureDefaut": 7,
+  "exemptsRythme": ["urgence_", "parcours_"]
+}

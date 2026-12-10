@@ -17,6 +17,8 @@ import GreenScoreModal from "../components/GreenScoreModal";
 import CompteARebours from "../components/CompteARebours";
 import AvecPremium from "../components/AvecPremium";
 import CarteNouveautes from "../components/CarteNouveautes";
+import MaPelouse from "../components/MaPelouse";
+import QuestionExperience from "../components/ExperienceJardinier";
 import { anneeDuBilan, bilanDisponible } from "../lib/bilanSaison";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
@@ -207,6 +209,13 @@ export default function Dashboard() {
             <button onClick={() => setShowOnboarding(true)} style={{ background:"rgba(239,108,0,0.3)", border:"1px solid rgba(239,108,0,0.5)", borderRadius:10, padding:"6px 12px", color:"#f9a825", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap" }}>Corriger →</button>
           </div>
         )}
+
+        {/* ── SA PELOUSE : photo du dernier diagnostic, prénom et score ──────── */}
+        <MaPelouse prenom={user?.firstName} score={score} label={label} color={color} diagnostics={diagnostics} isPaid={isPaid}
+          details={[gazonDisplay, Number(profile?.surface) > 0 && `${profile.surface} m²`, profile?.ville].filter(Boolean).join(" · ")} />
+
+        {/* ── SON EXPÉRIENCE AU JARDIN : question posée une fois (Bob, Aujourd'hui et notifications s'y adaptent) ── */}
+        {synced && <QuestionExperience profile={profile} saveProfile={saveProfile} />}
 
         {/* ── PARCOURS (Semis / Regarnissage en cours) ──────────────────── */}
         <CarteParcours parcours={parcours} />
