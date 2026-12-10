@@ -1697,7 +1697,7 @@ du premier onglet).
 - 10/12/2026 — Notifications lues après l'accord de Jordan (refus du matin : mauvais clic). Du 25/11 au 9/12, comptes hors
   admin : 220 envoyées (155 emails, 65 sur téléphone), 12 ouvertes : 7 clics dans les emails, 5 notifications ouvertes sur
   le téléphone (champ « opened » du journal des notifications) ; alerte gel : 101 emails à 11 comptes (presque 1 par jour
-  chacun) et 47 sur téléphone, 6 ouvertes (du 10 au 24/11 : 186 envoyées, 9 clics,
+  chacun) et 47 sur téléphone, 6 ouvertes (du 10 au 24/11 : 186 envoyées, 13 ouvertes,
   alerte gel 25 emails). Parcours depuis le 1/11 (visiteurs) : 422 visites lisent un article, environ 2 entrent ensuite
   dans l'app ; 44 voient l'écran de compte (17 création, 27 connexion) pour 4 inscriptions ; aucun diagnostic d'essai lancé ;
   tuile la plus touchée : la météo de sa commune (28). Constat partagé avec Jordan, leviers d'activation proposés.
