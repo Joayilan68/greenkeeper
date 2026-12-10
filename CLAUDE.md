@@ -381,6 +381,8 @@
 - Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
+- Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
+  (go de Jordan du 10/12/2026, en prod avec décembre ; date du texte au jour de la mise en prod).
 
 ## Paysagistes partenaires
 - Décision de Jordan du 31/10/2026 (prod le jour même, exception au gel) : page « Devenir partenaire » `/partenaires`, pour les

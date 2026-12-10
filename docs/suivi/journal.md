@@ -1726,3 +1726,6 @@ du premier onglet).
   mois le 1er (actions, quiz et défis, diagnostics, GreenPoints du mois d'avant). Règle complémentaire 20 ajoutée à la base
   (aucun conseil nouveau). Tests : moteur, textes, 19 cas de préférences et d'expérience, envoi à l'heure choisie (base
   simulée : réservation, jamais deux fois), bilan du mois. Recette n° 118 à 123.
+- 10/12/2026 — Go de Jordan (« Oui ») : politique de confidentialité, 5.2 « Données de profil gazon », complétée avec
+  l'expérience au jardin et les préférences de notification (STA, en prod avec décembre ; date du texte au jour de la mise en
+  prod). Recette n° 124. Registre des traitements : même ajout à faire dans la V7 (copie de la V6 toujours attendue).
