@@ -1,18 +1,21 @@
 // src/components/CarteNouveautes.jsx
-// Accueil : carte « Nouveautés » de la mise en prod du 22/11/2026 (conseils dans l'app, partages en image, « Besoin d'un
-// pro ? » ; ligne des CGU et de la politique de confidentialité mises à jour le 10/11 : demande de Jordan du 10/11),
-// montrée aux comptes créés avant cette mise en prod, jusqu'à ce qu'ils la ferment (sur cet appareil) et au plus 30 jours.
+// Accueil : carte « Nouveautés » de la mise en prod de décembre 2026 (parrainage, conseil de la semaine, diagnostic,
+// équipements ; ligne des CGV et de la politique de confidentialité mises à jour à cette mise en prod), ouverte aussi par
+// l'annonce de la nouvelle version (src/lib/annonces.json ; demande de Jordan du 10/12/2026). Montrée aux comptes créés
+// avant cette mise en prod, jusqu'à ce qu'ils la ferment (sur cet appareil) et au plus 30 jours. MISE_EN_PROD : jour de la
+// mise en prod, comme « comptesAvant » de l'annonce.
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { card } from "../lib/styles";
 
-const MISE_EN_PROD = "2026-11-22";
-const CLE = "mg360_nouveautes_2211_vues";
+const MISE_EN_PROD = "2026-12-14";
+const CLE = "mg360_nouveautes_decembre_vues";
 const LIGNES = [
-  "📖 Les conseils se lisent dans l'app : « Le conseil de la semaine » sur l'accueil et « Lire l'article » sous tes actions du jour",
-  "📤 Partage ton score et ton résultat du quiz en image : Mon gazon → Partager, et l'onglet Quiz",
-  "🧑‍🌾 Besoin d'un pro ? Sous le résultat d'un diagnostic, inscris-toi pour être prévenu de l'ouverture de « Trouver un pro » au printemps",
+  "🎁 Parraine tes amis : 1 mois de Premium offert à ton ami, puis à toi dès qu'il utilise l'app (Mon gazon → Parraine tes amis)",
+  "📖 « Le conseil de la semaine » : un article de saison à lire dans l'app, ici sur l'accueil et en notification chaque semaine",
+  "📸 Diagnostic photo : Bob indique s'il est sûr de lui, te demande une autre photo si besoin et compare avant / après tes travaux",
+  "🔌 Premium : stations Netatmo et Davis, robot Gardena SILENO, capteurs de sol et hauteur de coupe conseillée des Automower",
 ];
 
 const lien = { background:"none", border:"none", padding:0, color:"#90caf9", textDecoration:"underline", font:"inherit", cursor:"pointer" };
@@ -35,9 +38,10 @@ export default function CarteNouveautes() {
       </div>
       {LIGNES.map(l => <div key={l} style={{ fontSize:12.5, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}>{l}</div>)}
       <div style={{ fontSize:12.5, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}>
-        📜 Nos <button onClick={() => navigate("/cgu")} style={lien}>CGU</button> et notre{" "}
-        <button onClick={() => navigate("/confidentialite")} style={lien}>politique de confidentialité</button> ont été mises à jour le
-        10 novembre : règles des GreenPoints et conservation de l'historique des messages
+        📜 Nos <button onClick={() => navigate("/cgv")} style={lien}>CGV</button> et notre{" "}
+        <button onClick={() => navigate("/confidentialite")} style={lien}>politique de confidentialité</button> ont été mises à jour le{" "}
+        {new Date(`${MISE_EN_PROD}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : parrainage et email
+        du vendredi
       </div>
       <button onClick={fermer} style={{ width:"100%", marginTop:10, background:"rgba(255,255,255,0.08)", color:"#e8f5e9", fontWeight:800, border:"1px solid rgba(144,202,249,0.35)", borderRadius:10, cursor:"pointer", padding:"10px", fontSize:12.5 }}>
         J'ai compris

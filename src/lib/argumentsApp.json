@@ -26,6 +26,19 @@
       "motsCles": ["calendrier", "entretien", "quand", "preparer"]
     },
     {
+      "id": "printemps",
+      "icone": "🌱",
+      "court": "Plan de printemps",
+      "ligne": "La date de votre 1re tonte et la liste d'achats",
+      "titre": "Préparez le printemps dès maintenant",
+      "texte": "Avec un compte gratuit, l'app compte les jours jusqu'à votre première tonte et prépare votre plan de printemps, avec les dates de votre région (révision, tonte, scarification, regarnissage) et la liste d'achats pour votre surface.",
+      "bouton": "Voir mon plan de printemps",
+      "cible": "/signup",
+      "appli": "/printemps",
+      "fin": "2027-02-28",
+      "motsCles": ["printemps", "hiver", "gel", "givre", "neige", "decembre", "janvier", "fevrier", "mars", "avril", "premiere tonte", "premiere-tonte"]
+    },
+    {
       "id": "meteo",
       "icone": "🌦️",
       "court": "Météo de votre commune",

@@ -15,6 +15,9 @@
 // défi de la semaine avant les conseils de saison (décision de Jordan du 7/11/2026), astuces « Le savais-tu ? » tirées des
 // quiz passés au niveau 6 — même rythme (une notification le matin au plus).
 // Annonces aux utilisateurs (src/lib/annonces.json) : une seule fois par compte, au niveau 4.
+// Repos d'hiver (aucune action au calendrier de la zone ce mois-là) sans parcours de semis : alerte gel au plus une fois
+// tous les 7 jours, et le conseil de la semaine (un article lu dans l'app) une fois par semaine, au niveau 4 : le contenu
+// change d'un matin à l'autre (décision de Jordan du 10/12/2026, base « Règles Notifications »).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const { zoneFromLatLon, ZONES } = require("./parcoursEngine.cjs");
@@ -34,6 +37,17 @@ function moisCalendrier(id, zone, profile) {
 }
 const deSaison = (ids, profile, month) =>
   ids.some(id => moisCalendrier(id, zoneFromLatLon(profile?.lat, profile?.lon), profile).includes(month));
+
+// Repos d'hiver : aucune action au calendrier de la zone ce mois-là (décembre, janvier, et février au Nord et au Nord-Est),
+// même règle que le score santé (finDeSaison, src/lib/lawnScore.js)
+const ACTIONS = Object.keys(CALENDRIER).filter(id => !id.startsWith("_"));
+const reposHiver = (profile, month) => !deSaison(ACTIONS, profile, month);
+
+// Notification de ce type envoyée dans les `jours` derniers jours (aujourd'hui compris)
+function envoyeeDepuis(notifLog, type, today, jours) {
+  const depuis = new Date(Date.parse(today) - (jours - 1) * 86400000).toISOString().slice(0, 10);
+  return (notifLog?.history || []).some(x => x.type === type && x.date >= depuis);
+}
 
 // Avant la 1re tonte de la zone (3 jours de marge), pas de tonte, sauf sol déjà réchauffé (même règle que l'app)
 function avantPremiereTonte(profile, weather, today) {
@@ -306,10 +320,12 @@ function checkConseilMeteo(weather, profile, month) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NIVEAU 5 — Gamification (filet rétention jours creux). Matin.
+// NIVEAU 5 — Gamification (filet rétention jours creux). Matin. Jamais deux jours de suite : elle alterne avec l'astuce
+// du jour (niveau 6), pour que le contenu change d'un matin à l'autre (décision de Jordan du 10/12/2026).
 // ─────────────────────────────────────────────────────────────────────────────
-function checkGamification(gami) {
+function checkGamification(gami, notifLog, today) {
   if (!gami) return null;
+  if (today && ["gami_streak", "gami_league"].some(type => envoyeeDepuis(notifLog, type, today, 2))) return null;
   if (typeof gami.streak === "number" && gami.streak >= 2) {
     return { priority: 5, type: "gami_streak",
       title: `🔥 Série de ${gami.streak} jours !`,
@@ -491,6 +507,16 @@ function checkAnnonce(annonce, notifLog) {
   return { priority: 4, type, title: annonce.titre, body: annonce.corps, url: annonce.url };
 }
 
+// NIVEAU 4 — Le conseil de la semaine (même article que la carte de l'accueil, src/lib/conseilSemaine.mjs, choisi par
+// send.js : { slug, titre, nouveau }) : une fois par semaine, du lundi au dimanche, à partir du mardi ; lu dans l'app
+function checkArticleSemaine(article, notifLog, today) {
+  if (!article || !today) return null;
+  const jour = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7; // 0 = lundi
+  if (jour === 0 || envoyeeDepuis(notifLog, "article_semaine", today, jour + 1)) return null;
+  return { priority: 4, type: "article_semaine", title: article.nouveau ? "📖 Nouveau conseil gazon" : "📖 Le conseil de la semaine",
+    body: article.titre, url: `/lire/${article.slug}` };
+}
+
 function checkEducatif(today, month, astucesLigue) {
   const c = conseilDuJour(today, month, astucesLigue);
   return { priority: 6, type: "educatif", title: c.title, body: c.body };
@@ -504,7 +530,7 @@ function decideNotification(ctx) {
   const {
     profile = {}, weather = null, reminderPrefs = {}, history = [],
     notifLog = null, month = null, slot = "matin", today = null,
-    gami = null, parcours: parcoursState = null, joursInactif = 0, ligue = null, annonce = null,
+    gami = null, parcours: parcoursState = null, joursInactif = 0, ligue = null, annonce = null, article = null,
   } = ctx || {};
 
   const sent = sentTodayInfo(notifLog, today);
@@ -525,6 +551,10 @@ function decideNotification(ctx) {
   let urgence = checkUrgenceMeteo(weather);
   if (urgence && synth && urgence.type !== "urgence_canicule") urgence = null;
   if (urgence && dormant && urgence.type === "urgence_gel") urgence = null;
+  // Repos d'hiver sans parcours de semis : on ne tond pas et rien n'est à protéger, l'alerte gel repart au plus tous les
+  // 7 jours (première nuit de gel d'une vague de froid, puis rappel chaque semaine s'il dure)
+  if (urgence?.type === "urgence_gel" && !parcoursState && reposHiver(profile, month) && today
+    && envoyeeDepuis(notifLog, "urgence_gel", today, 7)) urgence = null;
   if (urgence) {
     // éviter de renvoyer la même urgence 2x le même jour
     if (!sent.priorities.includes(1) || !sameTypeSentToday(notifLog, today, urgence.type)) {
@@ -572,9 +602,10 @@ function decideNotification(ctx) {
     checkAnnonce(annonce, notifLog),                  // 4 (annonce aux utilisateurs, une seule fois)
     checkBilanSaison(month, today, notifLog),         // 4 (bilan de saison, novembre)
     checkTravauxHiver(profile, weather, month, notifLog, today), // 4 (travaux d'hiver)
+    checkArticleSemaine(article, notifLog, today),    // 4 (le conseil de la semaine, une fois par semaine)
     checkConseilMeteo(weather, profile, month),       // 4
     ...(fatigue ? [] : [
-      checkGamification(gami),                        // 5
+      checkGamification(gami, notifLog, today),       // 5
       checkEducatif(today, month, ligue?.astuces),    // 6 (toujours dispo = filet ultime)
     ]),
   ].filter(Boolean);

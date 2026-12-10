@@ -327,6 +327,20 @@ module.exports = async function handler(req, res) {
       try { ligueCtx = await ligueHiver.contexteNotifications(supabase, ligueHiver.jourParis()); }
       catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ligue d'hiver", e); }
 
+      // Le conseil de la semaine, le matin (même article que la carte de l'accueil : src/lib/conseilSemaine.mjs), sans les
+      // articles du défi et du quiz d'hiver de la semaine et de la suivante ; liste des articles publiée sur le site
+      let articleSemaine = null;
+      if (slot === "matin") {
+        try {
+          const { conseilDeLaSemaine, articlesDuQuiz } = await import("../src/lib/conseilSemaine.mjs");
+          const r = await fetch("https://mongazon360.fr/conseils-app/index.json", { signal: AbortSignal.timeout(10000) });
+          if (!r.ok) throw new Error(`liste des articles : HTTP ${r.status}`);
+          const exclus = articlesDuQuiz(require("../src/lib/ligueHiver.json").programme, ligueHiver.semaineDe(today));
+          const choix = conseilDeLaSemaine(await r.json(), today, exclus);
+          if (choix) articleSemaine = { slug: choix.article.slug, titre: choix.article.title, nouveau: choix.nouveau };
+        } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — conseil de la semaine", e); }
+      }
+
       // Cache météo par zone arrondie (1 fetch/zone/exécution → protège le quota)
       const weatherCache = {}; // séries Open-Meteo par coordonnées (partagées entre utilisateurs)
       // Utilisateurs ayant une station météo ou un arrosage Gardena (capteur de sol) : mesures du jardin appliquées au jour 0
@@ -529,6 +543,7 @@ module.exports = async function handler(req, res) {
           joursInactif: joursInactifMap[user_id] ?? 0,
           ligue: ligueCtx?.pour(user_id) || null,
           annonce: annonceParCompte[user_id] || null,
+          article: articleSemaine,
         });
 
         if (!decision) continue;

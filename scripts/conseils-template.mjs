@@ -22,7 +22,7 @@ export const typo = (html) => String(html).split(/(<[^>]*>)/).map(s => s.startsW
   .replace(/(\d) (°C|%|€|m²|km\/h|mm\/h|mm|cm|km|kg|L|h|g|m)(?![\wÀ-ÿ²/])/g, `$1${INSECABLE}$2`)).join("");
 
 const CSS = `
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1f2d24;background:#f6f8f4;line-height:1.7}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1f2d24;background:#f6f8f4;line-height:1.7}
 a{color:#2e7d32}header{background:#1a4731;color:#fff}.bar{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:18px}.logo img{width:32px;height:32px;border-radius:8px}
 .logo sup{font-size:10px}.btn{background:#43a047;color:#fff;text-decoration:none;font-weight:700;padding:9px 16px;border-radius:10px;font-size:14px;white-space:nowrap}
@@ -58,6 +58,11 @@ body{padding-bottom:76px}.fixe{display:block;position:fixed;left:12px;right:12px
 // « conseils » et à l'article d'origine dans Pilotage → Activité.
 const aujourdhui = new Date().toISOString().slice(0, 10);
 export const THEMES = ARGUMENTS.themes.filter(t => !t.fin || t.fin >= aujourdhui);
+// Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026) : de décembre à février, à l'heure de Paris, le
+// bandeau des articles et le bouton fixe proposent le plan de printemps du compte gratuit (thème « printemps » du
+// catalogue, tant qu'il est en cours) ; les éléments [data-hiver] s'échangent dans la page
+const PRINTEMPS = THEMES.find(t => t.id === "printemps");
+const SCRIPT_HIVER = `<script>(function(){var m=+new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}).slice(5,7);if(m===12||m<=2)document.querySelectorAll("[data-hiver]").forEach(function(e){e.hidden=!e.hidden;});})();</script>`;
 const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
 const lien = (cible, encart, campagne) =>
@@ -158,7 +163,8 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <header><div class="bar"><a class="logo" href="/"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${pro
   ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div></header>
 <main>${body}</main>
-${pro || sobre ? "" : `<a class="btn fixe" href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>
+${pro || sobre ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>${PRINTEMPS
+  ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(PRINTEMPS.bouton)}</a>${SCRIPT_HIVER}` : ""}
 ${body.includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
 <footer><div><a href="/conseils">Conseils gazon</a><a href="/a-propos">Qui sommes-nous</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
 </body>
@@ -171,8 +177,9 @@ const encart = (t, position, campagne, fin = false, avantQuiz = false) => `<asid
 <strong>${typo(esc(t.titre))}</strong><p>${typo(esc(t.texte))}</p><a class="btn" href="${lien(t.cible, `${t.id}-${position}`, campagne)}">${esc(t.bouton)}</a>${
   t.mention ? `<small><a href="${esc(t.mention.lien)}">${esc(t.mention.texte)}</a></small>` : ""}</div></aside>`;
 
-// Bandeau sous le titre d'un article, sans cacher le texte (version validée par Jordan le 31/10/2026)
-const bandeau = (campagne) => `<div class="bandeau"><p>📱 <b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.</p><div><a class="btn" href="${lien("/", "app-bandeau", campagne)}">Ouvrir l'app</a><a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a></div></div>`;
+// Bandeau sous le titre d'un article, sans cacher le texte (version validée par Jordan le 31/10/2026) ; de décembre à février,
+// la promesse d'hiver du plan de printemps (PRINTEMPS, ci-dessus)
+const bandeau = (campagne) => `<div class="bandeau"><p data-hiver>📱 <b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.</p>${PRINTEMPS ? `<p data-hiver hidden>${PRINTEMPS.icone} <b>${typo(esc(PRINTEMPS.titre))}</b> : ${typo(esc(PRINTEMPS.texte.charAt(0).toLowerCase() + PRINTEMPS.texte.slice(1)))}</p>` : ""}<div><a class="btn" data-hiver href="${lien("/", "app-bandeau", campagne)}">Ouvrir l'app</a>${PRINTEMPS ? `<a class="btn" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bandeau", campagne)}">${esc(PRINTEMPS.bouton)}</a>` : ""}<a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a></div></div>`;
 
 // Grille « Ce que fait l'app » : rubrique Conseils et Qui sommes-nous
 const grille = (campagne) => `<section class="grille"><h2>Ce que fait l'app Mongazon360</h2><div>${THEMES.map(t =>
@@ -299,7 +306,7 @@ export function indexPage(articles) {
 // vue de la page comptée dans funnel_events (« partenaires_vue », 1 par onglet, robots exclus).
 const SERVICES_PARTENAIRES = JSON.parse(readFileSync(new URL("../src/lib/servicesPartenaires.json", import.meta.url), "utf8"));
 const CSS_PARTENAIRES = `
-[hidden]{display:none!important}.intro{font-size:18px}.etapes{counter-reset:e;list-style:none;padding:0}
+.intro{font-size:18px}.etapes{counter-reset:e;list-style:none;padding:0}
 .etapes li{position:relative;padding:0 0 14px 46px}.etapes li::before{counter-increment:e;content:counter(e);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#43a047;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 .form{display:grid;gap:14px;background:#fff;border:1px solid #dfe8e1;border-radius:16px;padding:20px}.form label{display:grid;gap:4px;font-size:15px;font-weight:600;color:#1a4731}
 .form small{font-weight:400;color:#5b6f61}.form input,.form select,.form textarea{font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1px solid #c9d8cc;border-radius:10px;background:#fff;color:#1f2d24;width:100%}
@@ -378,7 +385,7 @@ ${scriptPartenaires()}`;
 // → /api/send?type=pro-attente (api/trouverUnPro.cjs) ; source = origine de la visite, campagne = utm_campaign.
 const TROUVER_UN_PRO = JSON.parse(readFileSync(new URL("../src/lib/trouverUnPro.json", import.meta.url), "utf8"));
 const CSS_PRO = `
-[hidden]{display:none!important}.pro{margin:28px 0;padding:18px;border-radius:16px;background:#fffdf5;border:1px solid #ecd9a8;border-left:5px solid #f9a825}
+.pro{margin:28px 0;padding:18px;border-radius:16px;background:#fffdf5;border:1px solid #ecd9a8;border-left:5px solid #f9a825}
 .pro strong{display:block;font-size:18px;line-height:1.35;color:#5d4300}.pro p{margin:6px 0 12px;font-size:15px;color:#4a4636}
 .pro-champs{display:grid;grid-template-columns:2fr 1fr;gap:10px}.pro-champs input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d9cfa8;border-radius:10px;width:100%;background:#fff;color:#1f2d24}
 .pro-travaux{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 12px}.pro-travaux label{display:flex;align-items:center;gap:7px;font-size:14px;color:#3b3a2e}
@@ -420,7 +427,7 @@ fetch("/api/send?type=pro-attente",{method:"POST",headers:{"Content-Type":"appli
 // indexée) : confirmation, désinscription en un clic, réinscription. Pas de mesure d'audience sur la page /email.
 const EMAIL_SEMAINE = JSON.parse(readFileSync(new URL("../src/lib/emailSemaine.json", import.meta.url), "utf8")).encart;
 const CSS_EMAIL = `
-[hidden]{display:none!important}.email{margin:28px 0;padding:18px;border-radius:16px;background:#f1f8f2;border:1px solid #c5e1c8;border-left:5px solid #43a047}
+.email{margin:28px 0;padding:18px;border-radius:16px;background:#f1f8f2;border:1px solid #c5e1c8;border-left:5px solid #43a047}
 .email strong{display:block;font-size:18px;line-height:1.35;color:#1a4731}.email p{margin:6px 0 12px;font-size:15px;color:#2f4a38}
 .email form>input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #b9d3bd;border-radius:10px;width:100%;background:#fff;color:#1f2d24}
 .email button{border:0;cursor:pointer;font-size:15px;padding:11px 18px;margin-top:12px}.email button:disabled{opacity:.6}
@@ -498,5 +505,5 @@ envoyer(action);
 })();</script>`;
   return page({ title: "Le conseil de la semaine — Mongazon360®", description, path: "/email", ogType: "website", jsonLd, body,
     campagne: "email-page", noindex: true, sobre: true,
-    style: ".email-page-etat{font-size:18px;line-height:1.6}.email-page-suite{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px}[hidden]{display:none!important}" });
+    style: ".email-page-etat{font-size:18px;line-height:1.6}.email-page-suite{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px}" });
 }

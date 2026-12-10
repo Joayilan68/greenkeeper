@@ -125,6 +125,12 @@
   bouton fixe sur téléphone ; grille « Ce que fait l'app » sur la rubrique et Qui sommes-nous ; thèmes choisis par
   l'en-tête `app` de l'article, sinon par mots-clés ; liens balisés `encart=<thème>-<position>`, enregistré avec la
   page_view de l'app (`src/lib/mesure.js`).
+- Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026, sur STA, en prod avec décembre) : thème
+  « printemps » du catalogue (compte à rebours jusqu'à la 1re tonte et plan de printemps du compte gratuit, `/printemps` ;
+  `fin` au 28/02/2027, à prolonger chaque hiver) ; de décembre à février, à l'heure de Paris, le bandeau des articles et le
+  bouton fixe le proposent à la place de « Ouvrir l'app » (éléments `data-hiver`, liens `printemps-bandeau` et
+  `printemps-bouton`) ; sur l'accueil visiteur, sous la météo de la commune, la date de sa 1re tonte et le lien vers la
+  création de compte (`cta_click`, source `visiteur-printemps`).
 - Conseils en mode app (en prod depuis le 22/11/2026, demandes de Jordan des 29 et 30/10/2026) : liste et lecture des articles dans
   l'app, avec la barre du bas (`/lire`, `/lire/<slug>` : `src/pages/ConseilsApp.jsx`, chargée à la demande) ; contenu écrit
   au build dans `dist/conseils-app` (`scripts/seo-build.mjs`) ; encarts : visiteur, les 3 du site aux mêmes places (textes du
@@ -132,7 +138,7 @@
   `appli` du thème principal (décision de Jordan du 9/11/2026) ; pages non indexées
   (`X-Robots-Tag` de `vercel.json`, canonique vers la page web : `usePageMeta`). Ouverts dans l'app : onglet Conseils de la
   barre visiteur, articles de l'accueil visiteur, carte « Le conseil de la semaine » de l'accueil connecté
-  (`src/components/ConseilSemaine.jsx`), « Lire l'article » des actions d'Aujourd'hui (`src/lib/articlesActions.json`,
+  (`src/components/ConseilSemaine.jsx`, même article que la notification de la semaine), « Lire l'article » des actions d'Aujourd'hui (`src/lib/articlesActions.json`,
   vérifié au build) et articles liés de la ligue ; grille « Ce que fait l'app » aussi sur l'accueil visiteur. Pages web
   /conseils inchangées (Google, Pinterest, Facebook). Un article daté d'un mois (mois dans son adresse :
   `pelouse-en-fevrier`, `semer-gazon-novembre`), écrit en avance pour le référencement, n'est un conseil du moment que ce
@@ -340,6 +346,17 @@
   protection d'hiver : un jour manqué la remet à zéro. L'app lit seulement sa ligne `streaks` ; seule la fonction l'écrit.
   En prod le 7/11/2026 (correctif, go de Jordan du 7/11).
 
+## Notifications
+- Moteur unique `api/notificationEngine.cjs` (règles de la base, onglet « Règles Notifications ») appelé par la tâche du matin
+  et du soir (`api/send.js`) ; sans notification autorisée, le même conseil part par email.
+- Contenu qui change d'un matin à l'autre (décision de Jordan du 10/12/2026, sur STA, en prod avec décembre ; constat : du 25/11
+  au 9/12, 101 alertes gel par email pour 11 comptes, presque une par jour chacun) : en repos d'hiver (aucune action au
+  calendrier de la zone) sans parcours de semis, alerte gel au plus une fois tous les 7 jours (base : règle du gel et règle
+  complémentaire 19) ; « Le conseil de la semaine » une fois par semaine, à partir du mardi (niveau 4, après les travaux
+  d'hiver) : même article que la carte de l'accueil (`src/lib/conseilSemaine.mjs`, liste lue sur `/conseils-app/index.json` de
+  la prod), jamais un article du défi ou du quiz d'hiver de la semaine ou de la suivante, ouvert dans l'app (`/lire/<slug>`) ;
+  la série (niveau 5) jamais deux jours de suite, en alternance avec l'astuce du jour (niveau 6).
+
 ## Paysagistes partenaires
 - Décision de Jordan du 31/10/2026 (prod le jour même, exception au gel) : page « Devenir partenaire » `/partenaires`, pour les
   pros, avec un lien « Paysagistes, jardiniers : devenez partenaire » en bas des pages du site (pages statiques et accueil
@@ -451,10 +468,12 @@
   fait peau neuve » du 3 au 8/11, aux comptes créés avant le 31/10 qui acceptent les conseils (notification, sinon
   email), avec l'offre de saison pour un compte sans Premium. Annonces dans `src/lib/annonces.json` (moteur des
   notifications, niveau 4, une seule fois par compte) ; une annonce passée est retirée du fichier.
-- Carte « Nouveautés » de l'accueil (`src/components/CarteNouveautes.jsx`) : version de la mise en prod du 22/11/2026
-  (conseils lus dans l'app, partages en image, « Besoin d'un pro ? », et ligne des CGU et de la politique de
-  confidentialité mises à jour le 10/11 : demande de Jordan du 10/11), aux comptes créés avant le 22/11, jusqu'à ce qu'ils
-  la ferment, 30 jours au plus ; elle remplace la carte « Mongazon360 fait peau neuve » du 31/10.
+- Carte « Nouveautés » de l'accueil (`src/components/CarteNouveautes.jsx`) : version de la mise en prod de décembre
+  (parrainage, conseil de la semaine, diagnostic photo, équipements Premium, ligne des CGV et de la politique de
+  confidentialité mises à jour), aux comptes créés avant cette mise en prod, jusqu'à ce qu'ils la ferment, 30 jours au plus ;
+  ouverte par l'annonce « 🆕 Du nouveau dans Mongazon360 » (`src/lib/annonces.json`, demande de Jordan du 10/12/2026 : une
+  notification sur la nouvelle version). À la mise en prod : `MISE_EN_PROD` de la carte, `debut` et `comptesAvant` de
+  l'annonce au jour de la mise en prod (prévus le 14/12/2026).
 
 ## Contraintes
 - Vercel Hobby : 12 fonctions maximum dans `api/` — pas de nouvel endpoint sans en libérer un.

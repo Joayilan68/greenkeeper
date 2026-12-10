@@ -1700,3 +1700,16 @@ du premier onglet).
   alerte gel 25 emails). Parcours depuis le 1/11 (visiteurs) : 422 visites lisent un article, environ 2 entrent ensuite
   dans l'app ; 44 voient l'écran de compte (17 création, 27 connexion) pour 4 inscriptions ; aucun diagnostic d'essai lancé ;
   tuile la plus touchée : la météo de sa commune (28). Constat partagé avec Jordan, leviers d'activation proposés.
+- 10/12/2026 — Réponses de Jordan au constat sur l'activation : indexation des 4 articles faite (actions cochées) ; levier 1
+  (email du vendredi) : il teste la recette n° 100 à 103 sur STA aujourd'hui ; « Change le contenu de la notif régulièrement.
+  Fais une notif sur le quiz et les articles ou encore sur la nouvelle interface de l'app » ; leviers 2 et 3 : ok. Fait sur STA
+  (en prod avec décembre) : alerte gel au plus une fois tous les 7 jours en repos d'hiver sans parcours de semis (règle
+  ajoutée à la base : règle du gel et règle complémentaire 19) ; notification « Le conseil de la semaine » une fois par
+  semaine à partir du mardi, même article que la carte de l'accueil, jamais un article du quiz de la semaine ou de la
+  suivante (src/lib/conseilSemaine.mjs, commun à la carte et au serveur) ; série jamais deux jours de suite (alterne avec
+  l'astuce de Bob) ; le quiz du dimanche existait déjà ; annonce « 🆕 Du nouveau dans Mongazon360 » et carte « Nouveautés »
+  de la mise en prod de décembre (parrainage, conseil de la semaine, diagnostic, équipements Premium ; dates prévues le 14/12,
+  à caler sur la mise en prod) ; promesse d'hiver : plan de printemps du compte gratuit dans le bandeau et le bouton fixe
+  des articles de décembre à février, encarts « printemps » (19 articles), date de 1re tonte de la commune sous la météo
+  de l'accueil visiteur. Simulation de 14 matins de gel : gel, feuilles, article, puis série et astuces en alternance (avant :
+  gel chaque matin). Recette n° 113 à 117.

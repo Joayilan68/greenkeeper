@@ -10,6 +10,7 @@ import { periodeLigue, dateLongue } from "../lib/ligueHiver";
 import { RESEAUX } from "../lib/reseaux";
 import { duMoment, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
+import { compteARebours } from "../lib/printemps";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
 import ARGUMENTS from "../lib/argumentsApp.json";
@@ -115,6 +116,9 @@ export default function AccueilVisiteur() {
   const goSignup = (source) => { trackFunnel("cta_click", { source, dest: "signup" }); navigate("/signup"); };
   const goSignin = (source) => { trackFunnel("cta_click", { source, dest: "signin" }); navigate("/login"); };
   const wmo = meteo ? getWMO(meteo.code) : null;
+  // Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026) : date de la 1re tonte de la zone de la commune
+  // (compte à rebours du printemps de l'app, du 1er novembre à la 1re tonte) et le plan de printemps du compte gratuit
+  const printemps = commune ? compteARebours({ lat: commune.lat, lon: commune.lon }) : null;
 
   return (
     <div style={{ background:G.bg, minHeight:"100vh", color:G.text, fontFamily:"'Nunito','Segoe UI',sans-serif" }}>
@@ -188,6 +192,14 @@ export default function AccueilVisiteur() {
           ) : !commune && (
             <button onClick={localiser} style={{ marginTop:10, background:"none", border:"none", color:G.accent, fontWeight:800, fontSize:13, cursor:"pointer", fontFamily:"inherit", padding:0 }}>
               📍 {etat === "recherche" ? "Recherche…" : "Utiliser ma position"}
+            </button>
+          )}
+          {printemps?.jours > 0 && (
+            <button onClick={() => goSignup("visiteur-printemps")} style={{ marginTop:12, width:"100%", textAlign:"left", background:"rgba(67,160,71,0.18)",
+              border:"1px solid rgba(129,199,132,0.35)", borderRadius:12, padding:"10px 12px", color:G.text, fontFamily:"inherit", fontSize:13,
+              lineHeight:1.5, cursor:"pointer" }}>
+              🌱 À {commune.nom}, 1re tonte vers le {printemps.tonte.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.{" "}
+              <b>Ton plan de printemps</b> (dates de ta région et liste d'achats) avec un compte gratuit ›
             </button>
           )}
         </div>

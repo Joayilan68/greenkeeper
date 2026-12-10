@@ -1,11 +1,13 @@
 // src/components/ConseilSemaine.jsx
 // Carte « Le conseil de la semaine » de l'accueil connecté (chantier du 22/11, demande de Jordan du 30/10/2026) : un
-// article de la saison qui change chaque lundi, ou le dernier sorti avec le badge « Nouveau » (src/lib/conseilsApp.js) ;
-// lu dans l'app (/lire), avec le lien vers tous les conseils (ancienne tuile « Conseils gazon »).
+// article de la saison qui change chaque lundi, ou le dernier sorti avec le badge « Nouveau », jamais un article du défi ou
+// du quiz d'hiver de la semaine ou de la suivante (src/lib/conseilSemaine.mjs, même article que la notification de la
+// semaine) ; lu dans l'app (/lire), avec le lien vers tous les conseils (ancienne tuile « Conseils gazon »).
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { card } from "../lib/styles";
-import { chargerListe, conseilDeLaSemaine } from "../lib/conseilsApp";
+import { chargerListe, conseilDeLaSemaine, articlesDuQuiz, jourParis } from "../lib/conseilsApp";
+import { LIGUE, periodeLigue } from "../lib/ligueHiver";
 
 const sansBouton = { display:"block", width:"100%", background:"none", border:"none", padding:0, textAlign:"left", cursor:"pointer",
   fontFamily:"inherit", color:"inherit" };
@@ -13,7 +15,11 @@ const sansBouton = { display:"block", width:"100%", background:"none", border:"n
 export default function ConseilSemaine() {
   const navigate = useNavigate();
   const [choix, setChoix] = useState(null);
-  useEffect(() => { chargerListe().then(liste => setChoix(conseilDeLaSemaine(liste))).catch(() => {}); }, []);
+  useEffect(() => {
+    const ligue = periodeLigue();
+    const exclus = ligue?.statut === "en_cours" ? articlesDuQuiz(LIGUE.programme, ligue.semaine) : [];
+    chargerListe().then(liste => setChoix(conseilDeLaSemaine(liste, jourParis(), exclus))).catch(() => {});
+  }, []);
   return (
     <div style={card()}>
       {choix && (

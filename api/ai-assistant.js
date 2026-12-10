@@ -247,9 +247,10 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   postal et ses travaux, et il est prévenu à l'ouverture. Avant l'ouverture, aucun pro n'est proposé ni recommandé.
 - Parcours guidés « Création de gazon » et « Regarnissage » : fenêtre de semis selon la température du sol, étapes
   et arrosages jour par jour.
-- Notifications (ou emails) de conseils, jusqu'à 2 par jour ; alertes gel et canicule ; travaux d'hiver (feuilles,
+- Notifications (ou emails) de conseils, jusqu'à 2 par jour ; alertes gel et canicule (de décembre à février, sans semis
+  en cours, l'alerte gel revient au plus une fois par semaine) ; travaux d'hiver (feuilles,
   dernière tonte, purge de l'arrosage, pH du sol, hivernage de la tondeuse ou du robot) et reprise du printemps (plan de printemps prêt, révision de la
-  tondeuse, 1re tonte). Activation des notifications du téléphone : proposée après une première aide (résultat d'un
+  tondeuse, 1re tonte) ; « Le conseil de la semaine », un article de saison à lire dans l'app, une fois par semaine. Activation des notifications du téléphone : proposée après une première aide (résultat d'un
   diagnostic, parcours lancé ou en attente de la fenêtre de semis), ou depuis la tuile « Activez les alertes » de l'accueil
   et les Paramètres ; sans elles, les conseils partent par email.
 - Page « Produits » (depuis Mon gazon) : kit de la saison en cours (produits utiles, quantités pour sa surface, gamme selon son
