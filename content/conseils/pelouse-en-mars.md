@@ -11,7 +11,7 @@ Mars, c'est la reprise : le sol se réchauffe, le gazon repart et la tondeuse re
 
 > **En bref**
 > - **La première tonte** : du 1er mars dans le Sud et en Corse au 1er avril dans le Nord-Est, un jour sec avec au moins 10 °C, à 6 cm pour un gazon universel.
-> - **L'engrais de démarrage** : en mars partout, quand les maximales atteignent 8 °C sans gel (10 °C dans le Nord et le Nord-Est) ; juste après la scarification si vous scarifiez.
+> - **L'engrais de démarrage** : en mars partout, quand les maximales atteignent 8 °C sans gel (10 °C dans le Nord et le Nord-Est) ; sur des zones semées ou regarnies, 45 à 60 jours après le semis.
 > - **La mousse** : mars et avril sont les mois de l'anti-mousse, avec au moins 30 jours entre deux traitements.
 > - **Scarifier ou aérer** : en mars-avril, la scarification environ 2 semaines après la première tonte, et jamais le même jour qu'une aération.
 > - **Semer** : dès que le sol atteint 10 °C, en mars dans le Sud, en Corse et dans le Sud-Ouest ; ailleurs, en avril.
@@ -38,7 +38,7 @@ L'herbe commence à assimiler l'azote quand le sol atteint 8 °C. En mars, l'eng
 - **dans l'Ouest, le Centre et en Corse**, quand les maximales atteignent 8 °C et qu'il ne gèle plus ;
 - **dans le Nord et le Nord-Est**, en mars seulement, quand les maximales atteignent 10 °C, sans gel.
 
-Si vous scarifiez, apportez-le **juste après la scarification**, avec le regarnissage. Si vous avez chaulé, attendez **3 à 4 semaines** avant de mettre l'engrais (voir [engrais de printemps](/conseils/engrais-gazon-printemps)).
+Sur des zones que vous venez de semer ou de regarnir, attendez que le jeune gazon soit dense : leur premier engrais vient **45 à 60 jours après le semis**. Si vous avez chaulé, attendez **3 à 4 semaines** avant de mettre l'engrais (voir [engrais de printemps](/conseils/engrais-gazon-printemps)).
 
 ## La mousse : le mois de l'anti-mousse
 
@@ -50,7 +50,7 @@ Dans l'Ouest et le Nord, l'humidité favorise la mousse : elle revient plus souv
 
 La scarification arrache la mousse et le feutre ; l'aération (carottage) décompacte un sol tassé. Les deux se font au printemps, mais **jamais le même jour** :
 
-- **la scarification**, en mars-avril, environ 2 semaines après la première tonte, puis regarnissage et engrais de démarrage juste après, une fois la fenêtre de semis de votre région ouverte (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)) ;
+- **la scarification**, en mars-avril, environ 2 semaines après la première tonte, puis regarnissage juste après, une fois la fenêtre de semis de votre région ouverte (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)) ;
 - **l'aération**, en mars (ou en septembre), surtout là où l'eau a stagné cet hiver ; sur un sol argileux ou très tassé, elle peut aussi se faire en avril (voir [aérer sa pelouse](/conseils/aerer-pelouse-carottage)).
 
 ## Semer ou regarnir
@@ -112,7 +112,7 @@ Oui dans le Sud, en Corse et dans le Sud-Ouest, dès que le sol atteint 10 °C. 
 
 ### Quand scarifier la pelouse ?
 
-En mars-avril, environ 2 semaines après la première tonte, puis regarnissage et engrais de démarrage juste après.
+En mars-avril, environ 2 semaines après la première tonte, puis regarnissage juste après, dans la fenêtre de semis de votre région.
 
 ## Mongazon360 vous dit quoi faire chaque jour
 

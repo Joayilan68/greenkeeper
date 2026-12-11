@@ -3,7 +3,7 @@ title: Première tonte de printemps : quand et à quelle hauteur ?
 description: Trop tôt, trop court, sur herbe mouillée : la première tonte conditionne la saison. Le bon moment selon votre région, la bonne hauteur et les bons gestes.
 saison: printemps
 date: 2026-09-25
-maj: 2026-10-11
+maj: 2026-12-11
 produits: engraisStarter
 ---
 
@@ -13,7 +13,7 @@ Aux premiers beaux jours, l'envie de sortir la tondeuse est forte. Pourtant, **l
 > - **Quand ?** Du 1er mars dans le Sud au 1er avril dans le Nord-Est, plus tôt si le sol atteint 8 °C, un jour sec avec au moins 10 °C.
 > - **À quelle hauteur ?** Haut : 6 cm pour un gazon universel, puis on descend progressivement.
 > - **Avant** : tondeuse révisée environ 3 semaines plus tôt, pelouse débarrassée des débris de l'hiver.
-> - **Après** : scarification environ 2 semaines plus tard, puis regarnissage et engrais de démarrage.
+> - **Après** : scarification environ 2 semaines plus tard, puis regarnissage dans la fenêtre de semis.
 
 ## Quand faire la première tonte ?
 

@@ -3,7 +3,7 @@ title: Regarnir sa pelouse en automne : la méthode étape par étape
 description: Pelouse clairsemée après l'été ? Regarnissez à l'automne : la bonne période selon votre région, la préparation, la dose de graines, l'arrosage et la 1re tonte.
 saison: automne
 date: 2026-09-25
-maj: 2026-10-11
+maj: 2026-12-11
 produits: regarnissage, engraisStarter
 image: /images/conseils/regarnissage-avant-apres.jpg
 image_alt: Notre pelouse avant le regarnissage, clairsemée avec de la terre nue, puis dense et régulière 6 semaines après
@@ -101,7 +101,7 @@ Attendez que l'herbe nouvelle atteigne **8 à 10 cm**, puis tondez à 6 cm envir
 
 ## Et l'engrais ?
 
-Sur les zones regarnies, attendez que le jeune gazon soit dense, **environ 6 semaines après le semis**, pour un engrais « spécial semis », plus riche en phosphore : trop tôt, il brûle les jeunes racines. Sur le reste de la pelouse, l'[engrais d'automne](/conseils/engrais-gazon-automne) se fait normalement. N'appliquez ni désherbant ni anti-mousse sur les zones regarnies pendant au moins deux mois.
+Sur les zones regarnies, attendez que le jeune gazon soit dense, **45 à 60 jours après le semis**, pour un engrais « spécial semis », plus riche en phosphore : trop tôt, il brûle les jeunes racines. Sur le reste de la pelouse, l'[engrais d'automne](/conseils/engrais-gazon-automne) se fait normalement. N'appliquez ni désherbant ni anti-mousse sur les zones regarnies pendant au moins deux mois.
 
 ## Les erreurs à éviter
 

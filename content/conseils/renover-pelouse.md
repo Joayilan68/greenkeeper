@@ -3,6 +3,7 @@ title: Rénover une pelouse abîmée sans tout refaire : la méthode
 description: Pelouse clairsemée, moussue, envahie ? Rénovez-la sans tout retourner : scarification, aération, sursemis et arrosage, en septembre ou au printemps.
 saison: printemps
 date: 2026-10-11
+maj: 2026-12-11
 produits: verticut, regarnissage, aeration
 image: /images/conseils/gazon-dense.jpg
 image_alt: Gazon dense et régulier vu de près
@@ -67,7 +68,7 @@ Le premier mois, **arrosez chaque jour** en pluie fine pour garder la surface hu
 
 ### 8. Nourrir au bon moment
 
-La pelouse en place profite de l'engrais de la saison, mais **pas d'engrais d'été pendant les 60 premiers jours**. Sur les zones ressemées, attendez que le jeune gazon soit dense, environ 6 semaines, pour un engrais « spécial semis ». Un biostimulant favorise aussi la reprise des racines (voir [biostimulant pour gazon](/conseils/biostimulant-gazon)).
+La pelouse en place profite de l'engrais de la saison, mais **pas d'engrais d'été pendant les 60 premiers jours**. Sur les zones ressemées, attendez que le jeune gazon soit dense, 45 à 60 jours après le semis, pour un engrais « spécial semis ». Un biostimulant favorise aussi la reprise des racines (voir [biostimulant pour gazon](/conseils/biostimulant-gazon)).
 
 ## Les règles des premières semaines
 
