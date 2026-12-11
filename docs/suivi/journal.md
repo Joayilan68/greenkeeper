@@ -1729,3 +1729,12 @@ du premier onglet).
 - 10/12/2026 — Go de Jordan (« Oui ») : politique de confidentialité, 5.2 « Données de profil gazon », complétée avec
   l'expérience au jardin et les préférences de notification (STA, en prod avec décembre ; date du texte au jour de la mise en
   prod). Recette n° 124. Registre des traitements : même ajout à faire dans la V7 (copie de la V6 toujours attendue).
+- 11/12/2026 — Article du vendredi publié (tâche « Articles d'hiver ») : « Pelouse en avril : que faire ? Tonte, scarification
+  et semis » (/conseils/pelouse-en-avril), tout tiré de la base (Zones x Mois, Fenêtres Semis par Zone, Tonte Précise,
+  Arrosage Précis, Règles complémentaires 1, 3, 16 et 17, Maladies & Nuisibles), avec son épingle Pinterest ; lien depuis
+  « Pelouse en mars ». Sans l'aération (réponses du quiz du 13 au 19/12) ni le seuil de dormance ou le bermuda (quiz de la
+  semaine) : aération des sols argileux ou tassés en avril, jamais le même jour que la scarification, à ajouter après le 19/12.
+  Signalé à Jordan, non écrit : la base ne tranche pas l'engrais après une scarification d'avril (règle complémentaire 3 :
+  engrais de démarrage juste après la scarification ; arbitrage du 5/10 : engrais de démarrage en mars seulement au Nord et
+  au Nord-Est ; parcours : 1er engrais 45 à 60 jours après le semis) ; ni l'anti-mousse sur un gazon semé depuis moins de
+  60 jours (écrit dans « Pelouse en mars », introuvable dans la base). Catalogue de la page « Réponses de groupe » republié.
