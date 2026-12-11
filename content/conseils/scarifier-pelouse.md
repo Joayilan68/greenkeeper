@@ -3,7 +3,7 @@ title: Scarifier sa pelouse : quand et comment scarifier son gazon
 description: Scarifier, c'est retirer mousse et feutre. Les signes qui ne trompent pas, quand scarifier (mars-avril ou septembre), la méthode, les soins et les erreurs.
 saison: automne
 date: 2026-09-25
-maj: 2026-10-11
+maj: 2026-12-11
 produits: verticut
 ---
 
@@ -67,7 +67,7 @@ Choisissez **un temps doux (au moins 10 °C), sans pluie annoncée**, sur un sol
 ## Les soins après la scarification
 
 - **Regarnissez les zones dégarnies** : c'est le moment idéal, les graines touchent directement la terre (voir [regarnir sa pelouse en automne](/conseils/regarnir-gazon-automne)).
-- **Apportez l'engrais de la saison** pour accélérer la reprise : au printemps, l'engrais de démarrage juste après la scarification ; en septembre, l'engrais d'automne (voir [quel engrais et quand](/conseils/engrais-gazon)).
+- **L'engrais de la saison** suit son propre calendrier : au printemps, l'engrais de démarrage à la date de votre région ; en septembre-octobre, l'engrais d'automne. Sur les zones regarnies, attendez 45 à 60 jours après le semis (voir [quel engrais et quand](/conseils/engrais-gazon)).
 - **Arrosez** si aucune pluie n'est annoncée, surtout en cas de regarnissage.
 - **Attendez que l'herbe ait repoussé** avant la tonte suivante.
 

@@ -3,6 +3,7 @@ title: Pelouse en février : que faire, et peut-on déjà tondre ?
 description: En février, le gazon sort du repos : pas encore de tonte, premier engrais dans le Sud, révision de la tondeuse. Les gestes du mois et les dates de votre région.
 saison: hiver
 date: 2026-11-13
+maj: 2026-12-11
 produits: engraisStarter
 ---
 
@@ -58,7 +59,7 @@ L'**engrais de démarrage** relance la pousse au printemps. L'herbe commence à 
 - **dans le Sud et le Sud-Ouest**, il peut partir dès février, quand les maximales atteignent 8 °C et qu'il ne gèle plus ;
 - **ailleurs**, il attend mars : quand les maximales atteignent 8 °C sans gel, et 10 °C dans le Nord et le Nord-Est.
 
-Si vous scarifiez au printemps, apportez-le plutôt **juste après la scarification**, avec le regarnissage. Jamais sur un sol gelé (voir [engrais de printemps](/conseils/engrais-gazon-printemps)).
+Jamais sur un sol gelé. Sur des zones semées ou regarnies, attendez que le jeune gazon soit dense : leur premier engrais vient 45 à 60 jours après le semis (voir [engrais de printemps](/conseils/engrais-gazon-printemps)).
 
 ## Février, région par région
 
@@ -107,7 +108,7 @@ Seulement à la toute fin du mois dans le Sud et en Corse, si le sol atteint 10 
 
 ### Quand scarifier la pelouse au printemps ?
 
-En mars-avril, environ 2 semaines après la première tonte, puis regarnissage et engrais de démarrage juste après.
+En mars-avril, environ 2 semaines après la première tonte, puis regarnissage juste après, dans la fenêtre de semis de votre région.
 
 ### Faut-il arroser la pelouse en février ?
 

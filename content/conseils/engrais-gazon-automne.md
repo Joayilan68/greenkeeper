@@ -3,7 +3,7 @@ title: Engrais gazon d'automne : le meilleur choix et quand l'épandre
 description: Le meilleur engrais d'automne pour le gazon est riche en potassium et modéré en azote. À épandre en septembre-octobre : dose, méthode et erreurs à éviter.
 saison: automne
 date: 2026-09-25
-maj: 2026-10-10
+maj: 2026-12-11
 produits: engraisAutomne
 ---
 
@@ -54,7 +54,7 @@ Au printemps, on cherche la pousse et la couleur : l'azote domine. **En automne,
 
 ## Et après une scarification ou un regarnissage ?
 
-Sur les zones regarnies, utilisez un **engrais « spécial semis » ou « starter »**, plus riche en phosphore, qui favorise l'enracinement des jeunes pousses (voir notre [guide du regarnissage d'automne](/conseils/regarnir-gazon-automne)). Sur le reste de la pelouse, un engrais d'automne classique convient après une [scarification](/conseils/scarifier-pelouse).
+Sur les zones regarnies, attendez que le jeune gazon soit dense, 45 à 60 jours après le semis, puis utilisez un **engrais « spécial semis » ou « starter »**, plus riche en phosphore, qui favorise l'enracinement des jeunes pousses (voir notre [guide du regarnissage d'automne](/conseils/regarnir-gazon-automne)). Sur le reste de la pelouse, un engrais d'automne classique convient après une [scarification](/conseils/scarifier-pelouse).
 
 ## Engrais, mousse et chaulage : ne pas tout mélanger
 
@@ -76,7 +76,7 @@ Oui, un engrais d'hiver riche en potassium, en novembre uniquement et au moins 4
 
 ### Quel engrais pour une jeune pelouse en automne ?
 
-Sur un semis ou un regarnissage récent, un engrais « starter », plus riche en phosphore, favorise l'enracinement des jeunes pousses.
+Sur un semis ou un regarnissage récent, un engrais « starter », plus riche en phosphore, 45 à 60 jours après le semis, quand le jeune gazon est dense : il favorise l'enracinement des jeunes pousses.
 
 ### Combien d'engrais par an pour une pelouse ?
 

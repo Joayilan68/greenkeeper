@@ -3,6 +3,7 @@ title: Engrais pour gazon : quel engrais mettre et à quel moment ?
 description: Démarrage, été, automne, hiver : quel engrais mettre sur le gazon à chaque saison, à quelle date, et les règles pour ne jamais brûler ni gaspiller.
 saison: printemps
 date: 2026-10-11
+maj: 2026-12-11
 produits: engraisStarter, engraisEte
 ---
 
@@ -39,7 +40,7 @@ Retenez une idée simple : **l'azote fait pousser, le potassium endurcit.** On p
 
 Tout le détail dans [engrais gazon de printemps](/conseils/engrais-gazon-printemps).
 
-C'est le réveil du gazon. Attendez des maximales d'au moins 8 °C, sans gel ; dans le Nord et le Nord-Est, attendez mars et des maximales de 10 °C. L'azote n'est vraiment absorbé que lorsque le sol atteint 8 °C : trop tôt, l'engrais est perdu. Au printemps, il s'épand idéalement **juste après la scarification**, sur la pelouse en place (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)) ; les zones regarnies attendent que le jeune gazon soit dense.
+C'est le réveil du gazon. Attendez des maximales d'au moins 8 °C, sans gel ; dans le Nord et le Nord-Est, attendez mars et des maximales de 10 °C. L'azote n'est vraiment absorbé que lorsque le sol atteint 8 °C : trop tôt, l'engrais est perdu. Il se met à la date de votre région, avant ou après la scarification (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)) ; les zones semées ou regarnies attendent que le jeune gazon soit dense, 45 à 60 jours après le semis.
 
 ### L'engrais d'été, en mai-juin
 
@@ -59,7 +60,7 @@ Un apport de potassium, **en novembre uniquement**, au moins 45 jours après l'e
 2. **Un sol ni gelé ni détrempé**, et pas de canicule.
 3. **Pas d'azote à l'approche de l'hiver.**
 4. **Chaux et engrais séparés** : 3 à 4 semaines d'écart entre un chaulage et un engrais azoté (voir [chauler sa pelouse](/conseils/chaulage-ph-pelouse)).
-5. **Patience sur un jeune gazon** : après un semis, attendez environ 6 semaines, quand le gazon est dense, avant le premier engrais : trop tôt, il brûle les jeunes racines.
+5. **Patience sur un jeune gazon** : après un semis ou un regarnissage, attendez 45 à 60 jours, quand le gazon est dense, avant le premier engrais : trop tôt, il brûle les jeunes racines.
 
 ## Engrais organique ou minéral ?
 
@@ -104,11 +105,11 @@ Oui, légèrement, si aucune pluie n'est prévue dans les 2 ou 3 jours : l'eau f
 
 ### Faut-il mettre de l'engrais après une scarification ?
 
-Au printemps, oui : l'engrais de démarrage s'épand juste après la scarification, sur la pelouse en place. Sur les zones regarnies, attendez que le jeune gazon soit dense, environ 6 semaines. En septembre, l'engrais d'automne joue ce rôle.
+Pas forcément juste après : sur la pelouse en place, l'engrais de la saison se met à la date de votre région (le démarrage au printemps, l'automne en septembre-octobre), avant ou après la scarification. Sur les zones regarnies, attendez que le jeune gazon soit dense, 45 à 60 jours après le semis.
 
 ### Combien de temps après un semis peut-on mettre de l'engrais ?
 
-Environ 6 semaines, quand le jeune gazon est dense : un engrais trop précoce brûle les jeunes racines. Choisissez un engrais « spécial semis », plus riche en phosphore.
+45 à 60 jours, quand le jeune gazon est dense : un engrais trop précoce brûle les jeunes racines. Choisissez un engrais « spécial semis », plus riche en phosphore.
 
 ## Mongazon360 vous dit quand et combien
 

@@ -3,7 +3,7 @@ title: Temps de pousse du gazon : combien de jours après le semis ?
 description: Germination en 7 à 21 jours, levée jusqu'à 6 semaines, 1re tonte à 8-10 cm : les délais normaux du gazon semé, et que faire s'il ne pousse pas.
 saison: printemps
 date: 2026-10-11
-maj: 2026-11-17
+maj: 2026-12-11
 produits: regarnissage
 ---
 
@@ -115,7 +115,7 @@ Non. Sous 5 °C dans le sol, il ne pousse plus du tout : il reste en dormance ju
 
 ### Quand mettre de l'engrais sur un nouveau gazon ?
 
-Vers 6 semaines, quand le gazon est dense : un engrais « spécial semis », plus riche en phosphore. Plus tôt, il brûle les jeunes racines.
+45 à 60 jours après le semis, quand le gazon est dense : un engrais « spécial semis », plus riche en phosphore. Plus tôt, il brûle les jeunes racines.
 
 ### Pourquoi mon gazon a levé par plaques ?
 

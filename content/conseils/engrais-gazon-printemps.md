@@ -3,6 +3,7 @@ title: Engrais gazon de printemps : quand et lequel mettre ?
 description: Le premier engrais de l'année se met en février-mars, quand les maximales atteignent 8 °C. Quel engrais choisir, quelle dose, et les erreurs à éviter.
 saison: printemps
 date: 2026-10-11
+maj: 2026-12-11
 produits: engraisStarter
 ---
 
@@ -11,7 +12,7 @@ Après l'hiver, le gazon a puisé dans ses réserves : il est pâle, clairsemé,
 > **En bref**
 > - **Quand ?** En février-mars, et en mars seulement dans le Nord et le Nord-Est, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est), sans gel.
 > - **Lequel ?** Un engrais riche en azote, par exemple NPK 20-10-10, de préférence organique ou à libération lente.
-> - **Comment ?** À la dose de l'emballage, à l'épandeur, en deux passages croisés, idéalement juste après la scarification.
+> - **Comment ?** À la dose de l'emballage, à l'épandeur, en deux passages croisés ; sur des zones semées ou regarnies, 45 à 60 jours après le semis.
 > - **Ensuite ?** Pas d'autre engrais avant 90 jours : le suivant, celui d'été, vient en mai-juin.
 
 ## Quand mettre l'engrais de printemps sur la pelouse ?
@@ -36,12 +37,10 @@ Au printemps, on cherche la **pousse et la couleur** : c'est l'azote (le premier
 
 ## Engrais avant ou après la scarification ?
 
-**Après.** Le calendrier du printemps est le suivant : première tonte, scarification environ 2 semaines plus tard, puis **regarnissage et engrais de démarrage juste après la scarification** (voir [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps)). L'engrais aide la pelouse à cicatriser.
+**Ni l'un ni l'autre : l'engrais suit son propre calendrier.** Au printemps, l'ordre est le suivant : première tonte, scarification environ 2 semaines plus tard, puis regarnissage juste après, dans la fenêtre de semis (voir [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps)). L'engrais, lui :
 
-Deux nuances :
-
-- **sur les zones regarnies**, attendez que le jeune gazon soit dense, environ 6 semaines après le semis : trop tôt, l'engrais brûle les jeunes racines ;
-- **dans le Nord et le Nord-Est**, l'engrais se met en mars, parfois avant la scarification d'avril : ce n'est pas un problème.
+- **sur la pelouse en place**, se met à la date de votre région (février-mars, mars seulement dans le Nord et le Nord-Est), avant ou après la scarification : ce n'est pas un problème ;
+- **sur les zones semées ou regarnies**, attend que le jeune gazon soit dense, 45 à 60 jours après le semis : trop tôt, l'engrais brûle les jeunes racines.
 
 ## Comment épandre l'engrais de printemps
 
@@ -67,7 +66,7 @@ Oui, sauf dans le Nord et le Nord-Est, si les maximales atteignent 8 °C et qu'a
 
 ### Faut-il mettre de l'engrais et de l'anti-mousse en même temps ?
 
-Ce n'est pas nécessaire : traitez d'abord la mousse en mars-avril, retirez-la 2 à 3 semaines plus tard en scarifiant, puis apportez l'engrais de démarrage. Avec un chaulage, en revanche, l'écart de 3 à 4 semaines est impératif.
+Ce n'est pas nécessaire : traitez d'abord la mousse en mars-avril et retirez-la 2 à 3 semaines plus tard en scarifiant ; l'engrais de démarrage, lui, suit le calendrier de votre région. Avec un chaulage, en revanche, l'écart de 3 à 4 semaines est impératif.
 
 ### Quand mettre le deuxième engrais de l'année ?
 

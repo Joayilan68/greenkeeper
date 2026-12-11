@@ -3,6 +3,7 @@ title: Pelouse en avril : que faire ? Tonte, scarification et semis
 description: En avril, la pelouse pousse vite : tonte tous les 5 à 7 jours, scarification, semis ou regarnissage selon votre région, anti-mousse et désherbage. Les gestes et les dates du mois.
 saison: printemps
 date: 2026-12-11
+maj: 2026-12-11
 app: semis, plan, diagnostic
 produits: verticut, regarnissage, desherbage
 ---
@@ -63,7 +64,7 @@ Pour une pelouse neuve sans attendre la levée des graines, le gazon en plaques 
 
 ## L'engrais : pas en avril
 
-Le calendrier ne prévoit pas d'engrais en avril. L'engrais de démarrage passe en mars (dès février dans le Sud et le Sud-Ouest) ; le suivant, l'engrais d'été, vient en mai-juin, au moins 90 jours après le précédent : un engrais par saison (voir [engrais de printemps](/conseils/engrais-gazon-printemps)). Si vous avez chaulé, gardez 3 à 4 semaines entre la chaux et un engrais azoté.
+Le calendrier ne prévoit pas d'engrais en avril. L'engrais de démarrage passe en mars (dès février dans le Sud et le Sud-Ouest) ; le suivant, l'engrais d'été, vient en mai-juin, au moins 90 jours après le précédent : un engrais par saison (voir [engrais de printemps](/conseils/engrais-gazon-printemps)). Sur les zones que vous semez ou regarnissez en avril, le premier engrais vient 45 à 60 jours après le semis, quand le jeune gazon est dense. Si vous avez chaulé, gardez 3 à 4 semaines entre la chaux et un engrais azoté.
 
 Le biostimulant, lui, n'est pas un engrais : il peut s'utiliser de mars à octobre, avec au moins 30 jours entre deux apports (voir [biostimulant pour gazon](/conseils/biostimulant-gazon)).
 

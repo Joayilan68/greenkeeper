@@ -3,7 +3,7 @@ title: Semer du gazon au printemps : la méthode pas à pas
 description: Réussir un semis de gazon au printemps : préparer le sol, choisir les graines, semer à la bonne dose, arroser jusqu'à la levée, puis la première tonte.
 saison: printemps
 date: 2026-09-25
-maj: 2026-10-22
+maj: 2026-12-11
 produits: regarnissage, engraisStarter
 ---
 
@@ -65,7 +65,7 @@ Quand l'herbe atteint **8 à 10 cm**, tondez à 6 cm environ, sur gazon sec, ave
 
 ## Engrais et désherbage
 
-- **Le premier engrais** se fait quand le jeune gazon est dense, **environ 6 semaines après le semis** : un engrais « spécial semis », plus riche en phosphore. Plus tôt, il brûle les jeunes racines.
+- **Le premier engrais** se fait quand le jeune gazon est dense, **45 à 60 jours après le semis** : un engrais « spécial semis », plus riche en phosphore. Plus tôt, il brûle les jeunes racines.
 - **Pas de désherbant ni d'anti-mousse** sur un semis de moins de deux mois. Les jeunes mauvaises herbes annuelles disparaissent souvent d'elles-mêmes avec les tontes (voir [désherber sa pelouse sans chimie](/conseils/desherber-pelouse-sans-chimie)).
 
 ## Et l'été qui arrive ?

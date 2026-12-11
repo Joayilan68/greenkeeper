@@ -3,13 +3,14 @@ title: Préparer sa pelouse au printemps : les étapes dans le bon ordre
 description: Nettoyage, révision de la tondeuse, première tonte, scarification, regarnissage, engrais : préparer sa pelouse au printemps, dans l'ordre et aux bonnes dates.
 saison: printemps
 date: 2026-10-11
+maj: 2026-12-11
 produits: engraisStarter, verticut, regarnissage
 ---
 
 Au sortir de l'hiver, la pelouse fait souvent grise mine : herbe jaunie, mousse, feutre, trous, taupinières. C'est normal, et tout se rattrape au printemps, à condition de faire **les bons gestes dans le bon ordre**. Tondre trop tôt, scarifier sur un sol froid ou semer avant que le sol soit prêt, et ce sont des semaines perdues. Voici le programme complet, étape par étape.
 
 > **En bref**
-> - **L'ordre** : nettoyage, révision de la tondeuse, première tonte, puis scarification environ 2 semaines plus tard, regarnissage et engrais.
+> - **L'ordre** : nettoyage, révision de la tondeuse, première tonte, puis scarification environ 2 semaines plus tard et regarnissage ; l'engrais de démarrage à la date de votre région.
 > - **Le top départ** : la première tonte, du 1er mars dans le Sud au 1er avril dans le Nord-Est, ou plus tôt si le sol atteint 8 °C.
 > - **Pour semer**, attendez un sol à au moins 10 °C.
 > - **À éviter** : tondre ras, travailler un sol détrempé ou gelé.
@@ -62,7 +63,7 @@ Comptez environ 25 g de graines par m², en deux passages croisés, et gardez la
 
 ## Étape 7 : l'engrais de démarrage
 
-Le premier engrais de l'année, riche en azote, relance la pousse et la couleur. Il s'épand **en février-mars**, et en mars seulement dans le Nord et le Nord-Est, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est), sans gel. Idéalement juste après la scarification, sur la pelouse en place ; les zones regarnies attendent que le jeune gazon soit dense, environ 6 semaines (voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
+Le premier engrais de l'année, riche en azote, relance la pousse et la couleur. Il s'épand **en février-mars**, et en mars seulement dans le Nord et le Nord-Est, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est), sans gel, avant ou après la scarification. Les zones regarnies attendent que le jeune gazon soit dense, 45 à 60 jours après le semis (voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
 
 ## Étape 8 : reprendre le rythme
 
@@ -90,7 +91,7 @@ Les deux sont possibles : en mars-avril ou en septembre. Septembre est souvent p
 
 ### Que mettre sur la pelouse au printemps ?
 
-Un anti-mousse si la mousse est présente, puis un engrais de démarrage riche en azote après la scarification, et des graines sur les zones clairsemées dès que le sol atteint 10 °C.
+Un anti-mousse si la mousse est présente, un engrais de démarrage riche en azote à la date de votre région, et des graines sur les zones clairsemées dès que le sol atteint 10 °C (leur premier engrais 45 à 60 jours après le semis).
 
 ### Comment refaire une pelouse abîmée au printemps ?
 
