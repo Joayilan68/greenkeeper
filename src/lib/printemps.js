@@ -38,13 +38,11 @@ export function compteARebours(profile, today = new Date()) {
   const jours = Math.round((d.tonte - minuit(today)) / JOUR);
   if (jours < -7) return null; // printemps lancé : le plan d'entretien prend le relais
 
-  // L'engrais de démarrage n'accompagne le regarnissage que s'il tombe dans ses mois (mars seul au Nord)
-  const avecEngrais = moisAction("engrais_starter", d.cle, profile).includes(d.regarnissage.getMonth() + 1);
   const jalons = [
     { icone: "🔧", label: "Révision de la tondeuse, lame affûtée", date: d.revision },
     { icone: "✂️", label: "Première tonte (6 cm pour un gazon universel)", date: d.tonte },
     { icone: "🧹", label: "Scarification si feutre ou mousse", date: d.scarif },
-    { icone: "🌾", label: avecEngrais ? "Regarnissage et engrais de démarrage" : "Regarnissage des zones clairsemées", date: d.regarnissage },
+    { icone: "🌾", label: "Regarnissage des zones clairsemées", date: d.regarnissage },
   ].filter(j => j.date >= minuit(today)).sort((a, b) => a.date - b.date).slice(0, 3);
 
   const debut = new Date(d.an - 1, 10, 1); // 1er novembre
@@ -85,7 +83,7 @@ export function planPrintemps(profile, tier, today = new Date()) {
       detail: robot ? "Nettoyage, lames neuves, mise à jour, hauteur de coupe haute." : "Lame affûtée et tondeuse révisée avant le rush du printemps." },
     starter.length && { cle: "starter", icone: "🌱", mois: starter,
       label: naturel ? "Engrais organique de printemps" : "Engrais de démarrage",
-      detail: `${naturel ? "Farine de corne ou guano" : "NPK 12-5-5 organo-minéral, 30-40 g/m²"}, par temps doux (au moins ${nord ? 10 : 8} °C) et sans gel.` },
+      detail: `${naturel ? "Farine de corne ou guano" : "NPK 12-5-5 organo-minéral, 30-40 g/m²"}, par temps doux (au moins ${nord ? 10 : 8} °C) et sans gel, sur la pelouse en place, avant ou après la scarification.` },
     { cle: "tonte", icone: "✂️", date: d.tonte, label: "Première tonte",
       detail: `En haut de la fourchette de printemps de ton gazon (${hauteur} cm${naturel ? ", +1 cm en objectif naturel" : ""}), sans couper plus d'un tiers.` },
     antimousse.length && { cle: "antimousse", icone: "💊", mois: antimousse, label: "Anti-mousse, si mousse",
@@ -96,7 +94,7 @@ export function planPrintemps(profile, tier, today = new Date()) {
       : { cle: "aeration", icone: "🌀", mois: mois("aeration"), label: "Aération",
           detail: "Gazon d'ombre : aération plutôt que scarification." },
     { cle: "regarnissage", icone: "🌾", date: d.regarnissage, label: "Regarnissage des zones clairsemées",
-      detail: "Sol griffé, ~25 g/m² de semences, puis sol gardé humide jusqu'à la levée : le parcours Regarnissage te guide jour par jour." },
+      detail: "Sol griffé, ~25 g/m² de semences, sol gardé humide jusqu'à la levée, 1er engrais 45 à 60 jours après le semis : le parcours Regarnissage te guide jour par jour." },
     desherbage.length && { cle: "desherbage", icone: "🪴", mois: desherbage, label: "Désherbage manuel",
       detail: "Pissenlits et plantains arrachés avec leur racine, sol souple après une pluie." },
     ete.length && { cle: "ete", icone: "☀️", mois: ete, label: naturel ? "Engrais organique d'été" : "Engrais d'été",

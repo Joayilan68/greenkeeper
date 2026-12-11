@@ -1742,3 +1742,10 @@ du premier onglet).
   neuve au printemps ? Pense au gazon en plaques ») : publiée à 16 h 30 sur Facebook et Instagram (conteneur noté puis
   publié), aucune erreur, aucune alerte « Publication réseaux » depuis 16 h 25. Recette n° 112 (Déjà en prod) laissée « À
   tester » jusqu'au contrôle du Reel du dimanche 13/12.
+- 11/12/2026 — Arbitrage de Jordan sur l'engrais après une scarification : « Si semis ou regarnissage, garder le délai du
+  parcours ; si engrais de démarrage sans semis ni regarnissage, garder la règle actuelle de chaque région. » Lu ainsi :
+  pelouse en place au calendrier de la zone, avant ou après la scarification ; semis et zones regarnies, 1er engrais 45 à
+  60 jours après le semis (consolidation du parcours). Base : règle complémentaire 3 réécrite, journal de la base. En prod
+  (articles) : 13 articles alignés (plus d'« engrais juste après la scarification », « environ 6 semaines » remplacé par
+  45 à 60 jours). Sur STA (mise en prod de décembre) : plan de printemps (étape « Regarnissage et engrais de démarrage »
+  retirée), explication de la question 3 du quiz de la semaine 10 (3 au 9/01), consignes de Bob. Recette n° 125.

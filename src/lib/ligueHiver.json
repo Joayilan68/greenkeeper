@@ -101,7 +101,7 @@
       "quiz": [
         { "q": "1re tonte de l'année : dans le Sud, puis dans le Nord-Est ?", "choix": ["1er février, puis 1er mars", "1er mars, puis 1er avril", "15 avril, puis 15 mai"], "bonne": 1, "explication": "1re tonte : 1er mars dans le Sud et en Corse, jusqu'au 1er avril dans le Nord-Est. Plus tôt si le sol atteint 8 °C.", "article": "premiere-tonte-printemps" },
         { "q": "À quelle hauteur faire la 1re tonte d'un gazon universel ?", "choix": ["6 cm", "3 cm", "10 cm"], "bonne": 0, "explication": "1re tonte : en haut de la fourchette de printemps, soit 6 cm pour un gazon universel.", "article": "premiere-tonte-printemps" },
-        { "q": "Au printemps, dans quel ordre ?", "choix": ["Scarification, puis 1re tonte", "Regarnissage, puis scarification", "1re tonte, puis scarification 2 semaines après"], "bonne": 2, "explication": "Révision 3 semaines avant la 1re tonte, scarification 2 semaines après, puis regarnissage et engrais de démarrage.", "article": "preparer-pelouse-printemps" }
+        { "q": "Au printemps, dans quel ordre ?", "choix": ["Scarification, puis 1re tonte", "Regarnissage, puis scarification", "1re tonte, puis scarification 2 semaines après"], "bonne": 2, "explication": "Révision 3 semaines avant la 1re tonte, scarification 2 semaines après, puis regarnissage. Les zones regarnies reçoivent leur 1er engrais 45 à 60 jours après le semis.", "article": "preparer-pelouse-printemps" }
       ]
     },
     {
