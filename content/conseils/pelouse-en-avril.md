@@ -69,7 +69,7 @@ Le biostimulant, lui, n'est pas un engrais : il peut s'utiliser de mars à octob
 
 ## La mousse : le dernier mois de l'anti-mousse
 
-Avril est, avec mars et septembre, un mois de l'anti-mousse au sulfate de fer. Laissez **au moins 30 jours** entre deux traitements, et **3 à 4 semaines** entre un chaulage et l'anti-mousse. Si la mousse revient chaque année, cherchez la cause : sol acide (pH sous 6), sol argileux, ombre (voir [mousse dans la pelouse](/conseils/mousse-pelouse) et [sulfate de fer sur la pelouse](/conseils/sulfate-de-fer-pelouse)).
+Avril est, avec mars et septembre, un mois de l'anti-mousse au sulfate de fer. Laissez **au moins 30 jours** entre deux traitements, et **3 à 4 semaines** entre un chaulage et l'anti-mousse. Sur un gazon semé il y a moins de 60 jours, pas d'anti-mousse : il est trop jeune. Si la mousse revient chaque année, cherchez la cause : sol acide (pH sous 6), sol argileux, ombre (voir [mousse dans la pelouse](/conseils/mousse-pelouse) et [sulfate de fer sur la pelouse](/conseils/sulfate-de-fer-pelouse)).
 
 ## Les mauvaises herbes : le désherbage commence
 
