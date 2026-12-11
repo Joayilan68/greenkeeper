@@ -1738,3 +1738,7 @@ du premier onglet).
   engrais de démarrage juste après la scarification ; arbitrage du 5/10 : engrais de démarrage en mars seulement au Nord et
   au Nord-Est ; parcours : 1er engrais 45 à 60 jours après le semis). Ajouté ensuite : pas d'anti-mousse sur un gazon semé
   depuis moins de 60 jours (base, « Règles Objectifs », objectif Créer). Catalogue de la page « Réponses de groupe » republié.
+- 11/12/2026 — Contrôle du correctif Instagram (main e1c618b) sur la publication visuel du vendredi 16 h 30 (« Une pelouse
+  neuve au printemps ? Pense au gazon en plaques ») : publiée à 16 h 30 sur Facebook et Instagram (conteneur noté puis
+  publié), aucune erreur, aucune alerte « Publication réseaux » depuis 16 h 25. Recette n° 112 (Déjà en prod) laissée « À
+  tester » jusqu'au contrôle du Reel du dimanche 13/12.
