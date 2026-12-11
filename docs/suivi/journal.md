@@ -1736,5 +1736,5 @@ du premier onglet).
   semaine) : aération des sols argileux ou tassés en avril, jamais le même jour que la scarification, à ajouter après le 19/12.
   Signalé à Jordan, non écrit : la base ne tranche pas l'engrais après une scarification d'avril (règle complémentaire 3 :
   engrais de démarrage juste après la scarification ; arbitrage du 5/10 : engrais de démarrage en mars seulement au Nord et
-  au Nord-Est ; parcours : 1er engrais 45 à 60 jours après le semis) ; ni l'anti-mousse sur un gazon semé depuis moins de
-  60 jours (écrit dans « Pelouse en mars », introuvable dans la base). Catalogue de la page « Réponses de groupe » republié.
+  au Nord-Est ; parcours : 1er engrais 45 à 60 jours après le semis). Ajouté ensuite : pas d'anti-mousse sur un gazon semé
+  depuis moins de 60 jours (base, « Règles Objectifs », objectif Créer). Catalogue de la page « Réponses de groupe » republié.
