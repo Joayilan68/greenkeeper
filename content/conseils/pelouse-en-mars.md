@@ -3,7 +3,7 @@ title: Pelouse en mars : que faire ? Première tonte, engrais et mousse
 description: En mars, la pelouse repart : première tonte selon votre région, engrais de démarrage, anti-mousse, scarification, premiers semis. Les gestes et les dates du mois.
 saison: printemps
 date: 2026-11-27
-maj: 2026-12-01
+maj: 2026-12-11
 produits: engraisStarter, antiMousse
 ---
 
@@ -78,6 +78,8 @@ L'arrosage peut reprendre en mars, seulement si le temps est sec : la pluie de l
 | Nord-Est | 1er avril | Mars, maximales de 10 °C | 15 avril |
 
 Ces dates sont indicatives : le bon jour dépend de la météo et de la température du sol chez vous. La scarification vient environ 2 semaines après la première tonte.
+
+En avril, le rythme s'installe : tontes régulières, scarification, regarnissage et désherbage (voir [la pelouse en avril](/conseils/pelouse-en-avril)).
 
 ## Ce qu'il ne faut pas faire en mars
 
