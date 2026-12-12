@@ -1858,3 +1858,9 @@ du premier onglet).
   ventes aux particuliers des autres pays de l'UE (tous pays réunis, année en cours et précédente), règles françaises,
   donc pas de TVA (franchise, article 293 B) ; au-delà, TVA du pays du client déclarée par le guichet unique, ou franchise
   gardée par le régime européen des petites entreprises : question à poser par Jordan à son comptable (modèle envoyé).
+- 12/12/2026 — Réponses de Jordan : nom des versions étrangères, Mongazon360 partout, avec un sous-titre dans chaque
+  langue, pages publiques sur mongazon360.com (le nom anglais étudié est écarté) ; TVA, « on se débrouille sans le
+  comptable » : sous 10 000 € par an de ventes aux particuliers des autres pays de l'UE, rien ne change (franchise) ;
+  compteur de ces ventes (année en cours et précédente) dans Pilotage → Finances, avec une alerte à 8 000 €, à construire
+  sur STA avec les langues avant la mise en ligne de février ; au-delà, solution à étudier sur les sites officiels avant
+  d'atteindre le seuil (régime européen des petites entreprises ou guichet unique).
