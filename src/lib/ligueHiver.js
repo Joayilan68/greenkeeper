@@ -3,14 +3,14 @@
 // foi pour la semaine en cours et les participations ; ces dates servent à l'affichage (annonce, cartes, page d'accueil).
 // Hors de mongazon360.fr (STA, préversions), la ligue démarre à debutTest pour pouvoir la tester avant le 1er novembre.
 import L from "./ligueHiver.json";
+import { enProduction } from "./platform";
 
 export const LIGUE = L;
 
 const JOUR = 86400000;
 const num = (jour) => Date.parse(`${jour}T00:00:00Z`) / JOUR;
 const saisie = (n) => new Date(n * JOUR).toISOString().slice(0, 10);
-const PROD = ["mongazon360.fr", "www.mongazon360.fr"];
-const debut = () => (typeof location !== "undefined" && PROD.includes(location.hostname) ? L.debut : L.debutTest);
+const debut = () => (enProduction() ? L.debut : L.debutTest);
 export const jourParis = (d = new Date()) => d.toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
 
 // Période affichée : « annonce » les 7 jours avant le départ, « en_cours » (semaine 1 à 13), « terminee » la semaine qui

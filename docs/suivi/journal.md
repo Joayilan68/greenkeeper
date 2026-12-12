@@ -1788,3 +1788,15 @@ du premier onglet).
   « Nouveautés », Netatmo et Davis, page Conseils, go du 14/12) ; texte de l'email à Ecowitt et étapes Pinterest remis dans
   leurs actions. Son « Lets go » reçu pendant ce travail : pris comme un feu vert pour la liste, pas comme le go de la mise
   en prod, qui attend sa réponse au modèle.
+- 12/12/2026 — Tests de Jordan sur STA : 1 page Conseils OK, à adapter (les photos doivent montrer la saison et le sujet :
+  « tonte hiver » avait une pelouse d'été) ; 2 email du vendredi depuis un article OK (inscription et confirmation) ; 3 fait
+  connecté, donc sans l'encart, réservé aux visiteurs (vérifié présent hors connexion) ; 4 carte « Email du vendredi » pas
+  trouvée (elle est sous « Publications » dans Pilotage → Réseaux) ; 5 Bob juste en Débutant et en Passionné (pas de tonte,
+  pas de piétinement du gazon gelé, 1re tonte vers le 1er avril) ; 6, 7 et 8 OK ; 9 OK, robots à rendre plus parlants.
+  Corrigé : Bob décrit l'email du vendredi tel qu'il est (nom de l'encart, contenu) et sait que les feuilles mortes
+  favorisent mousse et fusariose (il avait parlé de « mildiou »). Pinterest « Pelouse en avril » importé par Jordan.
+- 12/12/2026 — Décisions de Jordan : carte « Nouveautés », ligne des robots « Tes robots connectés à l'app font le job pour toi.
+  Plus de contraintes ! » (le reste de la carte inchangé) ; Netatmo et Davis : choix B, aucun des deux en prod sans accord
+  écrit (cachés et refusés en production, testables sur STA, politique 6.3 sans eux ; recette n° 23 à 27 et 34 non testables,
+  n° 130 ajouté) ; page Conseils en prod lundi, avec des photos qui montrent la saison et le sujet ; go pour la mise en prod
+  de toute la STA le lundi 14/12.

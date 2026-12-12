@@ -436,6 +436,10 @@
   la liste ? » en bas de « Mes équipements » (type, marque, modèle), demandes anonymes dans la table
   `equipements_demandes` (serveur uniquement, RLS sans politique), synthèse dans Pilotage → Activité : choix des
   prochains connecteurs et chiffres à présenter aux marques.
+- Stations en attente de l'accord écrit de leur marque pour une app payante : Netatmo (ses conditions l'exigent) et Davis (sans
+  réponse) ; décision de Jordan du 12/12/2026 (choix B) : cachées dans « Mes équipements », refusées par `api/objets.js` et
+  absentes des consignes de Bob et de la politique de confidentialité (6.3) en production, testables sur STA (liste
+  `src/lib/equipementsEnAttente.json`, `enProduction` de `src/lib/platform.js`). Une marque qui donne son accord sort de la liste.
 - Netatmo (station) : connexion OAuth (accès en lecture `read_station`), adresse de retour `https://<domaine>/api/objets`
   à déclarer dans l'application Netatmo (dev.netatmo.com) ; variables Vercel `NETATMO_CLIENT_ID` et `NETATMO_CLIENT_SECRET`
   (Production et Preview). Mesures : module extérieur, pluviomètre (pluie depuis minuit), anémomètre ; ignorées au-delà de 3 h.
@@ -514,7 +518,8 @@
   email), avec l'offre de saison pour un compte sans Premium. Annonces dans `src/lib/annonces.json` (moteur des
   notifications, niveau 4, une seule fois par compte) ; une annonce passée est retirée du fichier.
 - Carte « Nouveautés » de l'accueil (`src/components/CarteNouveautes.jsx`) : version de la mise en prod de décembre
-  (parrainage, conseil de la semaine, diagnostic photo, équipements Premium, ligne des CGV et de la politique de
+  (parrainage, conseil de la semaine, diagnostic photo, robots connectés de Premium avec le texte de Jordan du 12/12/2026
+  « Tes robots connectés à l'app font le job pour toi. Plus de contraintes ! », ligne des CGV et de la politique de
   confidentialité mises à jour), aux comptes créés avant cette mise en prod, jusqu'à ce qu'ils la ferment, 30 jours au plus ;
   ouverte par l'annonce « 🆕 Du nouveau dans Mongazon360 » (`src/lib/annonces.json`, demande de Jordan du 10/12/2026 : une
   notification sur la nouvelle version). À la mise en prod : `MISE_EN_PROD` de la carte, `debut` et `comptesAvant` de

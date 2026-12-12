@@ -73,5 +73,8 @@ export function isRobot() {
 // lui (src/lib/gesteHumain.js ; pages Conseils : scripts/conseils-template.mjs). Des robots qui exécutent les pages sans se
 // déclarer ne font aucun de ces gestes (relevés du 30/11 au 7/12/2026 ; décision de Jordan du 7/12/2026). Pas le simple
 // mouvement de souris : le navigateur en envoie un de lui-même au chargement de la page, robot compris.
+// Site de production (mongazon360.fr) : hors production (STA, préversions), certaines fonctions se testent en avance
+export const enProduction = () => typeof location !== "undefined" && ["mongazon360.fr", "www.mongazon360.fr"].includes(location.hostname);
+
 export const GESTES_HUMAINS = ["wheel", "touchstart", "pointerdown", "keydown"];
 export const CLE_HUMAIN = "mg360_humain"; // geste déjà fait dans l'onglet (sessionStorage, partagé avec les pages Conseils)

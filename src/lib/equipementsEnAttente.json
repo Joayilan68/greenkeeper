@@ -1,0 +1,4 @@
+{
+  "_source": "Connecteurs en attente de l'accord écrit de leur marque pour une app payante (décision de Jordan du 12/12/2026, choix B : Netatmo l'exige dans ses conditions, Davis n'a pas répondu) : cachés et refusés en production (mongazon360.fr), toujours testables sur STA. Retirer une marque de la liste à la réception de son accord écrit (et la remettre dans la politique de confidentialité, 6.3). Utilisé par src/pages/Equipements.jsx, api/objets.js et api/ai-assistant.js.",
+  "marques": ["netatmo", "davis"]
+}

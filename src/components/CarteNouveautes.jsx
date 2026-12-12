@@ -15,7 +15,7 @@ const LIGNES = [
   "🎁 Parraine tes amis : 1 mois de Premium offert à ton ami, puis à toi dès qu'il utilise l'app (Mon gazon → Parraine tes amis)",
   "📖 « Le conseil de la semaine » : un article de saison à lire dans l'app, ici sur l'accueil et en notification chaque semaine",
   "📸 Diagnostic photo : Bob indique s'il est sûr de lui, te demande une autre photo si besoin et compare avant / après tes travaux",
-  "🔌 Premium : stations Netatmo et Davis, robot Gardena SILENO, capteurs de sol et hauteur de coupe conseillée des Automower",
+  "🤖 Premium : tes robots connectés à l'app font le job pour toi. Plus de contraintes !",
 ];
 
 const lien = { background:"none", border:"none", padding:0, color:"#90caf9", textDecoration:"underline", font:"inherit", cursor:"pointer" };

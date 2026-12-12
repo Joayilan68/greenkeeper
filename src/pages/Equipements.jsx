@@ -7,7 +7,8 @@ import { hasRobotTondeuse, hasArrosageAuto } from "../lib/planEntretien";
 import CarteRobot from "../components/CarteRobot";
 import CarteArrosage from "../components/CarteArrosage";
 import { useSubscription } from "../lib/useSubscription";
-import { isAndroidTWA } from "../lib/platform";
+import { isAndroidTWA, enProduction } from "../lib/platform";
+import { marques as EN_ATTENTE } from "../lib/equipementsEnAttente.json";
 
 const nombre = (v, u) => typeof v === "number" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${u}` : "—";
 const champ = { width:"100%", boxSizing:"border-box", background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)", borderRadius:8, padding:"9px 10px", color:"#e8f5e9", fontSize:12, marginTop:4 };
@@ -65,7 +66,9 @@ const NOMS_ROBOT = { husqvarna:"Husqvarna Automower", gardena:"Gardena SILENO" }
 const lien = { background:"none", border:"none", padding:0, color:"#81c784", fontSize:11, cursor:"pointer", textDecoration:"underline" };
 const explication = { fontSize:11, color:"#81c784", lineHeight:1.6, margin:"0 0 10px" };
 const note = { fontSize:10, color:"#4a7c5c", lineHeight:1.5, marginTop:10 };
-const MARQUES_STATION = [["netatmo", "Netatmo"], ["ecowitt", "Ecowitt"], ["davis", "Davis"], ["autre", "Autre marque"]];
+// Stations en attente de l'accord écrit de leur marque (src/lib/equipementsEnAttente.json) : cachées en production
+const MARQUES_STATION = [["netatmo", "Netatmo"], ["ecowitt", "Ecowitt"], ["davis", "Davis"], ["autre", "Autre marque"]]
+  .filter(([m]) => !(enProduction() && EN_ATTENTE.includes(m)));
 const NOTES_STATION = {
   netatmo: "Tu te connectes sur le site de Netatmo : Mongazon360 ne voit jamais ton mot de passe ; accès en lecture seule, retirable dans ton compte Netatmo.",
   ecowitt: "Ce sont tes propres clés, créées sur ton compte Ecowitt : Mongazon360 lit ta station seulement avec elles. Chiffrées, supprimables sur ecowitt.net.",

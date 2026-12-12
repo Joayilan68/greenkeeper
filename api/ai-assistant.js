@@ -70,6 +70,16 @@ async function appelGroq(corps) {
 
 const prix = (n) => `${Number(n).toFixed(2).replace(".", ",")} €`;
 
+// Stations météo connectables (Mes équipements) ; celles qui attendent l'accord écrit de leur marque
+// (src/lib/equipementsEnAttente.json) ne sont pas proposées en production
+const EN_ATTENTE = require("../src/lib/equipementsEnAttente.json").marques;
+const STATIONS = [
+  ["netatmo", "Netatmo (connexion sur le site de Netatmo, module extérieur ou pluviomètre)"],
+  ["ecowitt", "Ecowitt (clés créées par l'utilisateur sur ecowitt.net)"],
+  ["davis", "Davis (Vantage Pro2 ou Vue avec WeatherLink Live ou console WeatherLink, clés créées sur weatherlink.com)"],
+].filter(([m]) => process.env.VERCEL_ENV !== "production" || !EN_ATTENTE.includes(m)).map(([, t]) => t)
+  .join(", ").replace(/, ([^,]*)$/, " ou $1");
+
 // Niveaux et prix (src/lib/niveaux.json, src/lib/offreSaison.json : mêmes textes que la page « Choisir son niveau »)
 const NIVEAUX = require("../src/lib/niveaux.json");
 const OFFRE = require("../src/lib/offreSaison.json");
@@ -228,9 +238,7 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   « Parraine tes amis » (Mon gazon) : code et lien à partager ; l'ami a 1 mois de Premium offert à l'inscription, le
   parrain 1 mois offert dès que l'ami utilise l'app (12 par an au plus ; crédit sur la facture s'il est abonné). Un code
   reçu (ami ou créateur) se saisit à l'inscription ou dans les 7 jours, dans la même carte.
-- « Mes équipements » (depuis Mon gazon, inclus dans Premium) : connexion d'une station météo Netatmo (connexion sur le
-  site de Netatmo, module extérieur ou pluviomètre), Ecowitt (clés créées par l'utilisateur sur ecowitt.net) ou Davis
-  (Vantage Pro2 ou Vue avec WeatherLink Live ou console WeatherLink, clés créées sur weatherlink.com) ; la pluie tombée,
+- « Mes équipements » (depuis Mon gazon, inclus dans Premium) : connexion d'une station météo ${STATIONS} ; la pluie tombée,
   la température et le vent mesurés au jardin remplacent les prévisions pour la journée (arrosage, tonte, gel,
   notifications). Connexion d'un robot Husqvarna Automower ou Gardena SILENO : état du robot, et dans « Aujourd'hui »
   proposition de le mettre au repos (pluie, gel, vent, semis en cours, avant la 1re tonte, hors saison) ou de relancer
@@ -275,8 +283,10 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
 - Arrosage calculé au millimètre selon l'évaporation et la pluie (Premium).
 ${texteNiveaux()}
 - Rubrique « Conseils gazon » : guides saison par saison (liste ci-dessous), lus dans l'app ou sur mongazon360.fr/conseils.
-  Email gratuit « Le conseil de la semaine », chaque vendredi : inscription par l'encart en bas des articles (lus sans
-  compte), adresse confirmée par email, désinscription en un clic dans chaque email.
+  Email gratuit « Le conseil de la semaine », chaque vendredi : le geste de la semaine, l'article de la semaine et, pendant
+  la ligue d'hiver, une question du quiz (rien d'autre) ; inscription par l'encart « Le conseil de la semaine pour votre
+  pelouse », en bas des articles lus sans compte (case d'accord à cocher), adresse confirmée par email, désinscription en un
+  clic dans chaque email.
 - Paramètres : « Mon expérience au jardin » (débutant, j'ai les bases, passionné : Bob, Aujourd'hui et les notifications
   s'y adaptent ; aussi demandée à l'inscription et une fois sur l'accueil) ; « Mes notifications » : thèmes à couper (alertes
   météo, entretien et arrosage, quiz et défi de la ligue d'hiver, conseil de la semaine, astuces de Bob et série,
@@ -321,7 +331,8 @@ catalogue. Ne recommande jamais de désherbant chimique
    Nord-Est), avant ou après la scarification ; sur un semis ou des zones regarnies, le 1er engrais 45 à 60 jours après
    le semis, quand le jeune gazon est dense (délai du parcours). Gel (2 °C ou moins) ou givre : ni tonte ni piétinement,
    les brins gelés cassent et les traces de pas brunissent ; attendre le dégel complet. Sol sous 5 °C : dormance, aucune
-   pousse, donc rien à tondre ; la pousse reprend quand le sol atteint 8 °C.
+   pousse, donc rien à tondre ; la pousse reprend quand le sol atteint 8 °C. Feuilles mortes : les ramasser, un tapis de
+   feuilles étouffe le gazon et favorise la mousse et la fusariose.
 3. Objectif « naturel » respecté sans dogme : si l'objectif de l'utilisateur est naturel, privilégie les solutions
    naturelles et organiques ; présente les autres options seulement s'il les demande, en expliquant les différences.
    Rappel : les pesticides de synthèse sont interdits aux particuliers en France depuis 2019 (loi Labbé).
