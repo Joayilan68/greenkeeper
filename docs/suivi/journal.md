@@ -1809,3 +1809,9 @@ du premier onglet).
   similaire à l'accueil ». Fait sur STA : gabarit des 53 articles au style de la page Conseils (en-tête photo du sujet et de
   la saison, puces de la saison et des thèmes, sommaire, « En bref » et questions fréquentes en cartes, barre de lecture,
   « À lire aussi » avec vignettes), textes inchangés ; recette n° 132. Relecture du texte de chaque article proposée à Jordan.
+- 12/12/2026 — Jordan valide sur STA le nouveau style des articles (2 articles testés : « Impeccable ») et le part en prod
+  lundi 14/12 avec toute la STA (« Tout ok ça part en prod lundi »). Recette n° 132 OK. Relecture des textes des 53 articles :
+  non (réponse de Jordan) ; la routine reste (un article amélioré le mardi, un nouveau le vendredi). Alerte « Failed to load Clerk » de
+  14 h 09 (accueil, non connecté) analysée : robot très probable (Chrome 131 de 2024 sous Linux ; les 3 cas précédents,
+  19/10, 7/11 et 2/12, avaient une identité incohérente), pas de panne (module chargé normalement, visites à 12 h et 15 h) ;
+  écran de secours en prod lundi ; alerte non filtrée (décision du 3/12).
