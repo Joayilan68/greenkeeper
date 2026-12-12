@@ -135,8 +135,9 @@
   Thèmes et synonymes : `src/lib/themesConseils.json` (un article sans thème bloque le build). Vignette de chaque article :
   `public/images/conseils/vignettes/<slug>.webp` (480 × 300), une photo qui montre son sujet et sa saison (demande de Jordan
   du 12/12/2026 : notre pelouse, sinon une photo libre notée dans `docs/suivi/photos-libres.md`, jamais la même pour deux
-  articles) ; à défaut, tirée de son épingle par `scripts/vignettes-conseils.py` (sinon l'icône de son thème). Clic sur un article trouvé par la recherche ou un filtre compté dans `funnel_events` (`conseils_recherche` :
-  article, filtre, nombre de résultats ; jamais le texte tapé). Tout reste lisible sans JavaScript (Google).
+  articles) ; à défaut, tirée de son épingle par `scripts/vignettes-conseils.py` (sinon l'icône de son thème). Clic sur un
+  article trouvé par la recherche ou un filtre compté dans `funnel_events` (`conseils_recherche` : article, filtre, nombre de
+  résultats ; jamais le texte tapé). Tout reste lisible sans JavaScript (Google).
 - L'app dans les pages Conseils (en prod depuis le 22/11/2026, décisions de Jordan des 28, 30 et 31/10/2026) : catalogue unique
   `src/lib/argumentsApp.json` (fonctions en prod seulement, textes en « vous », jamais de promesse fausse) ; dans chaque
   article, un bandeau sous le titre qui ne cache pas le texte, 3 encarts (après « En bref », au milieu, à la fin) et un
@@ -240,8 +241,7 @@
 - Pinterest : une épingle par article (1000 × 1500 : photo de notre pelouse, saison, titre), fichier
   `public/images/pinterest/<slug>.jpg` lu par Pinterest : ne jamais le supprimer ni le renommer. Nouvel article : créer
   son épingle au même format, puis sa vignette pour la page de la rubrique (photo du sujet et de la saison, sinon
-  `/usr/bin/python3 scripts/vignettes-conseils.py`),
-  et importer l'épingle dans Pinterest (fichier .csv), lien vers l'article suivi de
+  `/usr/bin/python3 scripts/vignettes-conseils.py`), et importer l'épingle dans Pinterest (fichier .csv), lien vers l'article suivi de
   `?utm_source=pinterest&utm_medium=social&utm_campaign=<slug>` (source « pinterest » dans Pilotage → Activité).
 - Indexation : à chaque mise en prod qui touche `content/conseils`, `.github/workflows/indexnow.yml` signale les articles
   modifiés à Bing par IndexNow (`scripts/indexnow.mjs`, clé publique `public/<clé>.txt`) et renvoie le plan du site à Google
