@@ -1872,3 +1872,8 @@ du premier onglet).
   mars »), rien ne part sans son go. Repère donné : environ 0,6 inscription pour 100 visites depuis le 1/11 ; avec un clic payé
   à 0,10-0,40 €, une inscription coûterait 20 à 70 € ; jouable vers 3 pour 100 (objectif de la refonte) : le bilan du
   15/02 décide du lancement.
+- 12/12/2026 — Budget prévisionnel 2027 fait à la demande de Jordan, avec les décisions du jour : tableur privé « Budget
+  prévisionnel 2027 » (claude.ai) : charges de Pilotage → Finances (src/lib/charges.js), pubs de février et mars, textes
+  juridiques allemands, assurance prévue, charges possibles selon la croissance ; recettes selon 3 scénarios (visites,
+  taux d'inscription, taux d'abonnement) ; seuil d'équilibre en abonnés payants. À compléter par Jordan : montant de
+  l'adhésion au médiateur CM2C, abonnés payants actuels (Pilotage → Finances).
