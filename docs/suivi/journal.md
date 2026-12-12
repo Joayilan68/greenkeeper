@@ -1848,3 +1848,13 @@ du premier onglet).
   février (app en français, anglais, allemand), textes juridiques allemands relus en février, Allemagne, Autriche, Irlande
   et Suisse en mars si prêts, néerlandais ensuite. Chine et Japon : à laisser de côté (Chine : société locale, licences,
   données gardées en Chine, IA soumise à autorisation ; Japon : coût proche des États-Unis pour un petit marché de pelouse).
+- 12/12/2026 — Plan des langues, réponses de Jordan : ton informel validé (« you », « du ») ; pas de relecture native
+  payante (« trop chère ; j'assume et accepte les éventuelles erreurs de formulation ») : traduction soignée, testeurs
+  natifs bénévoles si possible ; textes juridiques allemands vérifiés avant la mise en ligne de l'Allemagne (juriste ou
+  abonnement à des textes juridiques allemands, choix en février). Adresse : question de Jordan sur un nom anglais pour
+  les pages étrangères, étudiée dans le plan privé (domaines libres, 2e marque à déposer ; conseil : garder Mongazon360
+  partout, avec un sous-titre par langue) ; réponse attendue. TVA (« les règles doivent être identiques à la France, à
+  vérifier ») : vérifié sur les sites officiels (Revenue irlandais, guichet unique de l'UE) : jusqu'à 10 000 € par an de
+  ventes aux particuliers des autres pays de l'UE (tous pays réunis, année en cours et précédente), règles françaises,
+  donc pas de TVA (franchise, article 293 B) ; au-delà, TVA du pays du client déclarée par le guichet unique, ou franchise
+  gardée par le régime européen des petites entreprises : question à poser par Jordan à son comptable (modèle envoyé).
