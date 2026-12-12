@@ -1749,3 +1749,10 @@ du premier onglet).
   (articles) : 13 articles alignés (plus d'« engrais juste après la scarification », « environ 6 semaines » remplacé par
   45 à 60 jours). Sur STA (mise en prod de décembre) : plan de printemps (étape « Regarnissage et engrais de démarrage »
   retirée), explication de la question 3 du quiz de la semaine 10 (3 au 9/01), consignes de Bob. Recette n° 125.
+- 12/12/2026 — Point 1 de la liste de Jordan détaillé (tests STA avant la mise en prod du 14/12 : email du vendredi, recette
+  n° 100 à 103 ; personnalisation, n° 119 à 121, 124 et 125 ; annonce et carte « Nouveautés », n° 115). Proposé à Jordan :
+  ligne « 🔔 Tes notifications à ton rythme » dans la carte et « réglages de tes notifications » dans sa ligne des CGV.
+  Décision demandée avant le go : Netatmo et Davis toujours sans accord écrit (sur STA seulement) ; A lancer les deux en
+  gardant la trace des démarches, B attendre (cachés en prod), C conseillé : Davis lancé (clé de l'utilisateur, comme
+  Ecowitt), Netatmo attend (ses conditions exigent un accord écrit pour une app payante). Pour mémoire : Husqvarna Group
+  (Automower, Gardena) déjà en prod sans accord écrit ; le 14/12 y ajoute le SILENO et la hauteur de coupe.
