@@ -3,6 +3,7 @@ title: Créer une pelouse : préparer le sol et semer, étape par étape
 description: Faire une pelouse de A à Z : nettoyer, décompacter, niveler, préparer un lit de semences fin, semer 35 g/m², rouler et arroser jusqu'à la levée.
 saison: printemps
 date: 2026-10-11
+maj: 2026-12-12
 produits: regarnissage, aeration
 ---
 
@@ -12,7 +13,7 @@ Maison neuve, terrain remanié, vieille pelouse à refaire entièrement : **cré
 > - **Quand ?** Pendant la fenêtre de semis de votre région, au printemps ou, mieux, à la fin de l'été et en automne, avec un sol à au moins 10 °C.
 > - **La préparation** : nettoyer, décompacter sur 15 à 20 cm, niveler, laisser le sol se stabiliser, affiner les 2 à 4 premiers centimètres.
 > - **Le semis** : environ 35 g/m², en deux passages croisés, graines recouvertes d'à peine 0,5 cm, puis roulage léger.
-> - **Après** : arrosage quotidien en pluie fine, première tonte vers 8 à 10 cm, premier engrais après environ 6 semaines.
+> - **Après** : arrosage quotidien en pluie fine, première tonte vers 8 à 10 cm, premier engrais 45 à 60 jours après le semis.
 
 ## Quand créer une pelouse ?
 
@@ -74,7 +75,7 @@ Une graine qui a commencé à germer puis qui sèche est perdue : c'est la premi
 |---|---|---|
 | **Jusqu'à 3 semaines** | Germination | Surface toujours humide, pas de piétinement |
 | **3 à 6 semaines** | Levée, l'herbe pousse | Arrosages espacés ; première tonte quand l'herbe atteint 8 à 10 cm |
-| **6 à 8 semaines** | Le gazon se densifie | Premier engrais « spécial semis », retour progressif à l'entretien normal |
+| **45 à 60 jours** | Le gazon se densifie | Premier engrais « spécial semis », retour progressif à l'entretien normal |
 
 Jusqu'à 2 mois, **pas d'anti-mousse ni de désherbant**, et pas de scarification ni d'aération pendant les 3 premiers mois. Les jeunes mauvaises herbes annuelles disparaissent souvent d'elles-mêmes avec les tontes. Pour la première tonte, voir [combien de temps pour que le gazon pousse](/conseils/temps-pousse-gazon).
 
