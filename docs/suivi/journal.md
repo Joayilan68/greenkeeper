@@ -1829,3 +1829,10 @@ du premier onglet).
   aux États-Unis : analyse » (claude.ai) ; recommandation : pas en 2027 (base agronomique à refaire pour les gazons du sud,
   app iPhone, nom et marque, droit, heures d'envoi), réétude en septembre 2027 si 4 conditions sont réunies (anglais rodé en
   Europe, Premium en hausse après le bilan du 15/02, app iPhone, visiteurs américains mesurés dès janvier).
+- 12/12/2026 — Réponses de Jordan : tests téléphone des nouveautés du 22/11 regroupés avec les tests de la mise en prod du
+  14/12 ; États-Unis : d'accord avec la recommandation (pas en 2027). Question suivante, les marchés porteurs et faisables
+  vite : doc privée « Les marchés porteurs pour Mongazon360 » (claude.ai) : plus gros marchés après les États-Unis (Asie
+  de l'Est, puis Allemagne avec l'Autriche et la Suisse, Royaume-Uni, France, Pays-Bas, Australie : ordres de grandeur
+  Statista) ; ordre proposé : Belgique, Luxembourg et Suisse romande dès février 2027 (en français), Pays-Bas, Flandre et
+  Irlande fin février ou début mars, Allemagne et Autriche mi-avril ou fin août, Royaume-Uni à réétudier à l'été 2027,
+  Québec pas avant 2028 ; à écarter : Chine, Japon, Australie, Europe du Sud.
