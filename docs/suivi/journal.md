@@ -1782,3 +1782,9 @@ du premier onglet).
   vignette (tirée de l'épingle, scripts/vignettes-conseils.py) filtrables par thème et saison (adresse partageable), « Demandez
   à Bob ». Titre, description et adresse canonique inchangés ; page lisible sans JavaScript ; clics depuis la recherche comptés
   (conseils_recherche, sans le texte tapé). Recette n° 126 à 129.
+- 12/12/2026 — Demande de Jordan : être plus clair sur ce qui est attendu de lui et toujours donner le lien des pages à
+  vérifier. Règle ajoutée à CLAUDE.md (« Échanges avec Jordan ») ; page d'actions réorganisée : avant lundi, une session de
+  test sur STA (9 étapes, chacune avec son lien) et une réponse en un message à partir d'un modèle (tests, carte
+  « Nouveautés », Netatmo et Davis, page Conseils, go du 14/12) ; texte de l'email à Ecowitt et étapes Pinterest remis dans
+  leurs actions. Son « Lets go » reçu pendant ce travail : pris comme un feu vert pour la liste, pas comme le go de la mise
+  en prod, qui attend sa réponse au modèle.

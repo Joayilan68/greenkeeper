@@ -26,6 +26,12 @@
   Play Store au prochain lancement. Un nouvel `.aab` n'est nécessaire que si le paquet Android change
   (nom/icône du lanceur, `assetlinks.json`, version `targetSdk` exigée par Google).
 
+## Échanges avec Jordan
+- Demande de Jordan du 12/12/2026 : toujours dire précisément ce qui est attendu de lui (quoi faire, où, ce qu'il doit voir,
+  quoi répondre, si possible avec un modèle de réponse à compléter) et donner le lien complet de chaque page à vérifier
+  (prod : `https://mongazon360.fr/…` ; STA : lien de branche Vercel « Staging » du projet, retrouvé avec les déploiements
+  GitHub de la branche, jamais écrit dans le dépôt public : il est sur sa page d'actions).
+
 ## Propreté du code
 - Code et fichiers les plus propres possible, en PROD comme en STA : pas de code mort, de fichiers
   orphelins ni de commentaires périmés.
