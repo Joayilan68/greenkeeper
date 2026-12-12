@@ -785,4 +785,4 @@ function appendNotifLog(notifLog, entry) {
 }
 
 module.exports = { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences,
-  heureParis, instantParis, INTERVALLES, LABELS };
+  heureParis, instantParis, moisCalendrier, INTERVALLES, LABELS };

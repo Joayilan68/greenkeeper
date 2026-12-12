@@ -287,7 +287,7 @@ const BLOCAGES = {
   // Phase 5 : engrais trop précoce — bloqué avant la consolidation (~J45).
   engrais: {
     phasesMin: 5,
-    message: "Engrais de démarrage déconseillé avant la consolidation (~6 semaines). Trop précoce, il brûle les jeunes racines.",
+    message: "Engrais de démarrage déconseillé avant la consolidation (45 à 60 jours après le semis). Trop précoce, il brûle les jeunes racines.",
   },
 };
 

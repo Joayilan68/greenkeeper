@@ -1756,3 +1756,20 @@ du premier onglet).
   gardant la trace des démarches, B attendre (cachés en prod), C conseillé : Davis lancé (clé de l'utilisateur, comme
   Ecowitt), Netatmo attend (ses conditions exigent un accord écrit pour une app payante). Pour mémoire : Husqvarna Group
   (Automower, Gardena) déjà en prod sans accord écrit ; le 14/12 y ajoute le SILENO et la hauteur de coupe.
+- 12/12/2026 — Lot de comm du 20 au 26/12 préparé, à valider dans Pilotage → Réseaux : vidéo du quiz de la ligue semaine 8
+  (dimanche 20/12 à 8 h, Reel avec la voix de Bob, thème « la neige et le gel », question 1 sans la réponse ; document
+  quiz-semaine-8 de la page « Voix de Bob »), « Ton bilan 2026 est prêt dans l'app » (lundi 21/12, visuel gardé du lot du
+  13/12), vidéo de Bob « Taupinières : que faire ? » (mercredi 23/12, ia ; tirée de l'article taupes-pelouse ; décor : photo
+  CC0 d'iNaturalist notée dans photos-libres.md), « Joyeux Noël : ton printemps se prépare déjà » (vendredi 25/12 : compte à
+  rebours de la 1re tonte, dates indicatives de la région et liste d'achats du plan de printemps, en prod ; lien vers
+  preparer-pelouse-printemps). Voix : une phrase refaite par vidéo, mal prononcée (« fondre » du quiz, « répulsif » des
+  taupinières). Rien des quiz des semaines 8 et 9 en dehors de la question 1 du dimanche. Visuels du lot du 15/11 et vidéo
+  du 9/12 retirés de main.
+- 12/12/2026 — Test de Jordan sur STA (recette n° 120) : réponses de Bob fausses sur la tonte en décembre. En « Débutant », « marche
+  doucement, le gazon gelé supporte le poids du corps » (la base dit l'inverse : ne pas marcher sur un gazon gelé) ; en
+  « Passionné », tonte possible « vers la mi-janvier » au Nord-Est (hors calendrier : repos d'hiver, 1re tonte vers le 1er avril).
+  Correctif sur STA (mise en prod de décembre) : dossier de Bob complété du calendrier de sa zone ce mois-ci (calendrier unique,
+  mêmes exceptions que les notifications ; en repos d'hiver, date indicative de la 1re tonte de la zone, plus tôt si le sol
+  atteint 8 °C) ; principes de Bob : ni tonte ni piétinement sur gazon gelé ou givré (gel : 2 °C ou moins), sol sous 5 °C
+  = dormance, pousse à 8 °C, aucune action hors calendrier, aucune date ni aucun seuil inventés. Repères semis de Bob et
+  message du parcours alignés sur la règle du 11/12 (1er engrais 45 à 60 jours après le semis, au lieu d'« environ 6 semaines »).

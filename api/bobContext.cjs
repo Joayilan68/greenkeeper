@@ -1,11 +1,12 @@
 // api/bobContext.cjs
 // Dossier de l'utilisateur lu par Bob avant de répondre (api/ai-assistant.js), construit côté serveur :
-// profil (dont son expérience au jardin), zone climatique, hauteurs de tonte et arrosage selon le sol (base de connaissances),
-// équipement et dépenses gazon de l'année,
-// dernières actions, dernier diagnostic photo, parcours en cours, météo des 5 jours (température du sol et
-// évaporation pour Premium). Texte compact pour limiter les jetons.
+// profil (dont son expérience au jardin), zone climatique et calendrier du mois, hauteurs de tonte et arrosage selon le sol
+// (base de connaissances), équipement et dépenses gazon de l'année, dernières actions, dernier diagnostic photo, parcours
+// en cours, météo des 5 jours (température du sol et évaporation pour Premium). Texte compact pour limiter les jetons.
 
 const { currentPhase, zoneFromLatLon, ZONES } = require("./parcoursEngine.cjs");
+// Mois de chaque action dans le calendrier unique, avec les exceptions par zone, sol et gazon (comme les notifications)
+const { moisCalendrier } = require("./notificationEngine.cjs");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const HAUTEURS_AUTOMOWER = require("../src/lib/automowerHauteurs.json");
 // Expérience au jardin (src/lib/experienceJardinier.json) : forme des réponses de Bob
@@ -88,6 +89,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   if (typeof p.lat === "number" && typeof p.lon === "number") {
     const cle = zoneFromLatLon(p.lat, p.lon);
     l.push(`Zone climatique ${ZONES[cle].label} : ${CLIMATS[cle]}`);
+    l.push(calendrierDuMois(cle, p, month, today));
   }
   const sol = String(p.sol || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (ARROSAGE[sol]) l.push(`Arrosage pour son sol (${lisible(p.sol)}) : ${ARROSAGE[sol]}`);
@@ -178,6 +180,28 @@ const jourMois = ([m, j]) => `${String(j).padStart(2, "0")}/${String(m).padStart
 const CAL = require("../src/lib/calendrierActions.json");
 const NOMS_MOIS = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const mois = (liste) => liste.map(m => NOMS_MOIS[m]).join(", ").replace(/, ([^,]*)$/, " ou $1");
+
+// Calendrier de sa zone ce mois-ci (src/lib/calendrierActions.json, base : onglet « Zones x Mois ») et date indicative de la
+// 1re tonte du printemps (src/lib/zonesGazon.json, règle complémentaire 1 : plus tôt si le sol atteint 8 °C), de l'arrêt de la
+// tonte à cette date : Bob ne propose jamais une action hors calendrier et n'invente pas de date de reprise.
+const NOMS_ACTIONS = { tonte: "tonte", arrosage: "arrosage", engrais_starter: "engrais de démarrage", engrais_ete: "engrais d'été",
+  engrais_automne: "engrais d'automne", engrais_hiver: "engrais d'hiver", verticut: "verticut", aeration: "aération",
+  scarification: "scarification", desherbage: "désherbage", antimousse: "anti-mousse", biostimulant: "biostimulant",
+  regarnissage: "regarnissage (semis)" };
+function calendrierDuMois(cle, profile, month, today) {
+  const au = Object.keys(NOMS_ACTIONS).filter(id => moisCalendrier(id, cle, profile).includes(month)).map(id => NOMS_ACTIONS[id]);
+  const [m, j] = ZONES[cle].premiereTonte;
+  const an = Number(today.slice(0, 4));
+  const date = (a) => `${a}-${String(m).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
+  const prochaine = date(an) >= today ? date(an) : date(an + 1);
+  const jours = (Date.parse(prochaine) - Date.parse(today)) / 86400000;
+  const tonte = jours <= 150 && (!au.includes("tonte") || jours <= 60)
+    ? ` 1re tonte du printemps vers le ${j === 1 ? "1er" : j} ${NOMS_MOIS[m]} dans sa zone (date indicative ; plus tôt si le sol atteint 8 °C, reprise de la pousse).`
+    : "";
+  return au.length
+    ? `Calendrier de sa zone en ${NOMS_MOIS[month]} (calendrier unique de l'app) : ${au.join(", ")} ; toute autre action est hors calendrier ce mois-ci.${tonte}`
+    : `Repos d'hiver : aucune action au calendrier de sa zone en ${NOMS_MOIS[month]} (ni tonte, ni engrais, ni scarification, ni semis).${tonte}`;
+}
 const REPERES_SEMIS = `REPÈRES SEMIS ET REGARNISSAGE (base de connaissances Mongazon360 : à suivre, ne jamais les contredire) :
 - Germination : sol d'au moins 10 °C ; au-delà de 25 à 28 °C selon la zone, il fait trop chaud. Jamais de semis en hiver
   ni sur un sol froid ou gelé : les graines pourrissent ou sont mangées par les oiseaux.
@@ -202,8 +226,8 @@ ${Object.entries(ZONES).map(([cle, z]) => `  ${z.label}${REGIONS_ZONE[cle] ? ` (
 - Levée : 7 à 10 jours pour le ray-grass, 10 à 21 jours pour les fétuques, jusqu'à 3 semaines pour le pâturin.
 - Première tonte : quand l'herbe nouvelle atteint 8 à 10 cm, à environ 6 cm, lame affûtée, jamais plus d'un tiers de la
   hauteur ; jamais sous 5 cm pendant 45 jours.
-- Ni désherbant ni anti-mousse sur les zones semées pendant au moins 2 mois. L'engrais, lui, se met environ 6 semaines
-  après le semis (engrais « spécial semis »), pas avant.
+- Ni désherbant ni anti-mousse sur les zones semées pendant au moins 2 mois. Le 1er engrais (« spécial semis ») se met
+  45 à 60 jours après le semis, quand le jeune gazon est dense (délai du parcours), pas avant.
 - L'app accompagne tout cela avec les parcours guidés « Regarnissage » et « Création de gazon » : fenêtre de semis
   calculée avec la température du sol de sa commune, puis étapes jour par jour.`;
 
