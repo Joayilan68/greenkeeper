@@ -27,3 +27,43 @@ observation au niveau « research » (identification confirmée).
 | 12/12/2026 | Vidéo de Bob « Taupinières : que faire ? » du 23/12 (bas de l'image et couverture : une taupinière sur une pelouse, *Talpa europaea*, observation iNaturalist 245452059 confirmée ; recadrée en bande, sans personne ni enseigne) | `scripts/video-bob/decors/taupinieres.jpg` | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/437943232 |
 
 Repérée pour la suite (CC0, mêmes vérifications) : tapis de feuilles https://wordpress.org/photos/photo/41061f40e8/.
+
+## Vignettes de la page Conseils
+
+Demande de Jordan du 12/12/2026 : la vignette de chaque article montre son sujet et sa saison. Fichiers
+`public/images/conseils/vignettes/<slug>.webp` (480 × 300). Vignettes tirées de photos déjà notées ci-dessus :
+`gel-pelouse` (pelouse gelée), `feuilles-mortes-pelouse`, `taupes-pelouse`, `pelouse-en-decembre`, `fusariose-gazon` et
+`gazon-en-plaques` ; de nos photos : `regarnir-gazon-automne`, `renover-pelouse`, `temps-pousse-gazon`, `quand-semer-gazon`,
+`semer-gazon-novembre` ; les autres viennent toujours de l'épingle de l'article.
+
+| Date | Vignette de l'article | Ce qu'elle montre | Licence | Page d'origine |
+|---|---|---|---|---|
+| 12/12/2026 | `calendrier-entretien-pelouse` | herbe couverte de givre | CC0 1.0 | https://wordpress.org/photos/photo/729659fff6/ |
+| 12/12/2026 | `champignons-pelouse` | deux petits champignons dans une pelouse | CC0 1.0 | https://wordpress.org/photos/photo/655698dfe7/ |
+| 12/12/2026 | `chaulage-ph-pelouse` | mains gantées qui tiennent une motte de terre | CC0 1.0 | https://wordpress.org/photos/photo/739699184e/ |
+| 12/12/2026 | `chaux-mousse-gazon` | mousse dans le gazon (*Rhytidiadelphus squarrosus*, observation iNaturalist 104724053 confirmée) | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/175519141 |
+| 12/12/2026 | `combien-arroser-pelouse` | tuyau d'arrosage enroulé sur l'herbe | CC0 1.0 | https://wordpress.org/photos/photo/86365c6126/ |
+| 12/12/2026 | `creer-pelouse` | motobineuse sur une terre à préparer | CC0 1.0 | https://wordpress.org/photos/photo/9376b01346/ |
+| 12/12/2026 | `derniere-tonte-pelouse` | pelouse et arbres d'automne | CC0 1.0 | https://wordpress.org/photos/photo/9506b10a9d/ |
+| 12/12/2026 | `desherber-pelouse-sans-chimie` | pissenlit en graines | CC0 1.0 | https://wordpress.org/photos/photo/8496a5b113/ |
+| 12/12/2026 | `engrais-gazon-automne` | pelouse couverte de feuilles sous un arbre d'automne (recadrée sans panneau) | CC0 1.0 | https://wordpress.org/photos/photo/1646a6109e/ |
+| 12/12/2026 | `engrais-gazon-printemps` | jonquilles au printemps | CC0 1.0 | https://wordpress.org/photos/photo/2026407a90/ |
+| 12/12/2026 | `fourmis-pelouse` | fourmilière dans l'herbe (*Lasius flavus*, observation iNaturalist 161451272 confirmée) | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/279063894 |
+| 12/12/2026 | `gazon-ombre` | grands arbres qui ombragent une pelouse | CC0 1.0 | https://wordpress.org/photos/photo/4556afcf8b/ |
+| 12/12/2026 | `hiverner-tondeuse-robot-arrosage` | vieille tondeuse sur l'herbe (recadrée sans marque ni panneau) | CC0 1.0 | https://wordpress.org/photos/photo/766620d0ff/ |
+| 12/12/2026 | `maladies-gazon` | rouille sur une feuille de graminée (*Puccinia coronata*, observation iNaturalist 317787067 confirmée) | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/574267375 |
+| 12/12/2026 | `mousse-pelouse` | mousse dans une pelouse (*Rhytidiadelphus squarrosus*, observation iNaturalist 38291672 confirmée) | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/60835427 |
+| 12/12/2026 | `oiseaux-picorent-pelouse` | merle sur une pelouse | CC0 1.0 | https://wordpress.org/photos/photo/39467ef598/ |
+| 12/12/2026 | `pelouse-canicule` | herbe sèche et jaunie en été | CC0 1.0 | https://wordpress.org/photos/photo/5556b16405/ |
+| 12/12/2026 | `pelouse-detrempee-flaques` | terrain herbeux détrempé, flaques de boue (recadré sans déchet) | CC0 1.0 | https://wordpress.org/photos/photo/3676ac66cd/ |
+| 12/12/2026 | `pelouse-en-avril` | tulipes blanches dans l'herbe | CC0 1.0 | https://wordpress.org/photos/photo/6062789790/ |
+| 12/12/2026 | `pelouse-en-fevrier` | crocus blancs dans l'herbe | CC0 1.0 | https://wordpress.org/photos/photo/978626e3bc/ |
+| 12/12/2026 | `pelouse-en-janvier` | perce-neige sur une pelouse de parc | CC0 1.0 | https://wordpress.org/photos/photo/24466d9a84/ |
+| 12/12/2026 | `pelouse-en-mars` | jonquilles en fleurs | CC0 1.0 | https://wordpress.org/photos/photo/1726321dac/ |
+| 12/12/2026 | `pelouse-jaune-hiver` | herbe sèche et arbres nus en hiver | CC0 1.0 | https://wordpress.org/photos/photo/9316a216e5/ |
+| 12/12/2026 | `pelouse-naturelle-sans-chimie` | pâquerettes dans une pelouse | CC0 1.0 | https://wordpress.org/photos/photo/252684044c/ |
+| 12/12/2026 | `preparer-gazon-hiver` | feuille d'érable givrée sur l'herbe (même photo que le décor « Tondre en hiver » ci-dessus) | CC0 1.0 | https://wordpress.org/photos/photo/56561d3179/ |
+| 12/12/2026 | `preparer-pelouse-printemps` | crocus violets | CC0 1.0 | https://wordpress.org/photos/photo/72865ddd23/ |
+| 12/12/2026 | `scarifier-pelouse` | mousse et feutre (*Rhytidiadelphus squarrosus*, observation iNaturalist 264689146 confirmée) | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/475314007 |
+| 12/12/2026 | `sulfate-de-fer-pelouse` | mousse et trèfle dans une pelouse (*Rhytidiadelphus squarrosus*, observation iNaturalist 236473016 confirmée) | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/420705493 |
+| 12/12/2026 | `vers-blancs-pelouse` | ver blanc, larve de hanneton (*Melolontha melolontha*, observation iNaturalist 269314173 confirmée) | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/484213654 |

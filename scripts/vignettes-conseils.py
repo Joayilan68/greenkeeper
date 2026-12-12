@@ -1,6 +1,7 @@
-# Vignettes des articles Conseils pour la page de la rubrique (scripts/rubriqueConseils.mjs) : la photo du haut de
-# l'épingle Pinterest de l'article (public/images/pinterest/<slug>.jpg, 1000 × 1500), en 480 × 300, WebP sans métadonnées,
-# dans public/images/conseils/vignettes/<slug>.webp. Ne refait pas une vignette existante.
+# Vignettes des articles Conseils pour la page de la rubrique (scripts/rubriqueConseils.mjs), à défaut d'une photo qui
+# montre le sujet et la saison de l'article (notre pelouse, ou photo libre notée dans docs/suivi/photos-libres.md) : la photo
+# du haut de l'épingle Pinterest de l'article (public/images/pinterest/<slug>.jpg, 1000 × 1500), en 480 × 300, WebP sans
+# métadonnées, dans public/images/conseils/vignettes/<slug>.webp. Ne refait pas une vignette existante.
 # Usage, depuis la racine du dépôt : /usr/bin/python3 scripts/vignettes-conseils.py
 import os
 from PIL import Image

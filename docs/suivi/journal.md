@@ -1800,3 +1800,7 @@ du premier onglet).
   écrit (cachés et refusés en production, testables sur STA, politique 6.3 sans eux ; recette n° 23 à 27 et 34 non testables,
   n° 130 ajouté) ; page Conseils en prod lundi, avec des photos qui montrent la saison et le sujet ; go pour la mise en prod
   de toute la STA le lundi 14/12.
+- 12/12/2026 — Page Conseils (STA) : 39 vignettes refaites pour montrer le sujet et la saison de l'article (givre, neige et
+  perce-neige en hiver, jonquilles et crocus au printemps, feuilles en automne, mousse, champignons, ver blanc, taupinière…),
+  jamais la même photo pour deux articles : nos photos ou photos libres CC0 (licence vérifiée, `docs/suivi/photos-libres.md`) ;
+  14 articles gardent la photo de leur épingle (pelouse de saison). Recette n° 131 ; captures envoyées à Jordan avant lundi.
