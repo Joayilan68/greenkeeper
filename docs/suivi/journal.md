@@ -1842,3 +1842,9 @@ du premier onglet).
   Bancontact en janvier, groupe 1 en ligne en février, néerlandais et allemand sur STA en février, mise en ligne de tous les
   pays prêts en mars, l'allemand au plus tard mi-avril). À lancer par Jordan dès décembre : relecteurs natifs, devis d'un
   juriste allemand, question TVA, moyens de paiement dans Stripe ; décisions encore attendues : adresse, ton, budget.
+- 12/12/2026 — Plan des langues revu par Jordan : « je veux rapidement que l'app soit dispo en anglais et allemand ; pour le
+  déploiement à l'étranger, d'abord le Luxembourg et la Belgique ». Calendrier mis à jour dans le plan : fondations sur STA
+  dès le 15/12, anglais et allemand sur STA fin décembre et janvier (relecture native), Belgique et Luxembourg en ligne en
+  février (app en français, anglais, allemand), textes juridiques allemands relus en février, Allemagne, Autriche, Irlande
+  et Suisse en mars si prêts, néerlandais ensuite. Chine et Japon : à laisser de côté (Chine : société locale, licences,
+  données gardées en Chine, IA soumise à autorisation ; Japon : coût proche des États-Unis pour un petit marché de pelouse).
