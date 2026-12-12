@@ -34,6 +34,7 @@ const deMois = (m) => `2027-${String(m).padStart(2, "0")}-15`;
 const CSS_RUBRIQUE = `
 .hub{overflow-x:clip}.hub .bar,.hub main,.hub footer div{max-width:1120px}.hub main{padding-top:8px}
 .hub header{position:sticky;top:0;z-index:30;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+@media(max-width:480px){.hub.loupe-on .logo{gap:0;font-size:0}.hub.loupe-on .logo sup{display:none}}
 .loupe{margin-left:auto;display:flex;align-items:center;justify-content:center;width:42px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);text-decoration:none;font-size:18px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ent{position:relative;background:#123524;color:#fff}
@@ -245,7 +246,7 @@ document.addEventListener("click",function(e){if(!zone.contains(e.target))fermer
 [].forEach.call(document.querySelectorAll(".saisons button"),function(b){b.addEventListener("click",function(){F.saison=b.getAttribute("data-saison");appliquer(false);});});
 // Loupe de l'en-tête quand le champ n'est plus visible
 var loupe=document.querySelector(".loupe");
-if(loupe&&"IntersectionObserver" in window){new IntersectionObserver(function(e){loupe.hidden=e[0].isIntersecting;}).observe(zone);
+if(loupe&&"IntersectionObserver" in window){new IntersectionObserver(function(e){loupe.hidden=e[0].isIntersecting;document.body.classList.toggle("loupe-on",!e[0].isIntersecting);}).observe(zone);
 loupe.addEventListener("click",function(e){e.preventDefault();zone.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){champ.focus();},350);});}
 // Adresse partagée : /conseils?q=taupes, ?theme=tonte, ?saison=hiver
 var p=new URLSearchParams(location.search);F.q=(p.get("q")||"").slice(0,80);F.theme=T[p.get("theme")]?p.get("theme"):"";F.saison=D.SN[p.get("saison")]?p.get("saison"):"";
