@@ -1822,3 +1822,10 @@ du premier onglet).
   (texte de la politique de confidentialité à lui faire valider) ; 3) « Qui sommes-nous » : lien dans l'app (bas de l'accueil
   visiteur, Paramètres → À propos) et page complétée avec l'année 2026 (texte à lui faire valider). Plan : Qui sommes-nous
   la semaine du 4/01, outil la semaine du 11/01, calendrier à imprimer la semaine du 18/01, en prod au plus tard le 29/01.
+- 12/12/2026 — Langues étrangères avancées (décision de Jordan : « si on a de la dispo et que je n'ai aucune tâche en
+  retard, on avance le plan de trad. de l'app ») : démarrage des fondations sur STA le 15/12 au lieu du 4/01, si ses tâches
+  en retard sont faites (au 12/12 : tests téléphone des nouveautés du 22/11, Play Console liste des testeurs et sécurité des
+  données, réponse de Mammotion). Étude demandée d'un développement aux États-Unis : analyse dans la doc privée « Mongazon360
+  aux États-Unis : analyse » (claude.ai) ; recommandation : pas en 2027 (base agronomique à refaire pour les gazons du sud,
+  app iPhone, nom et marque, droit, heures d'envoi), réétude en septembre 2027 si 4 conditions sont réunies (anglais rodé en
+  Europe, Premium en hausse après le bilan du 15/02, app iPhone, visiteurs américains mesurés dès janvier).
