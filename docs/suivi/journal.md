@@ -1773,3 +1773,12 @@ du premier onglet).
   atteint 8 °C) ; principes de Bob : ni tonte ni piétinement sur gazon gelé ou givré (gel : 2 °C ou moins), sol sous 5 °C
   = dormance, pousse à 8 °C, aucune action hors calendrier, aucune date ni aucun seuil inventés. Repères semis de Bob et
   message du parcours alignés sur la règle du 11/12 (1er engrais 45 à 60 jours après le semis, au lieu d'« environ 6 semaines »).
+- 12/12/2026 — Demande de Jordan : refaire la page /conseils (« novatrice, innovante, visuelle et efficace », point d'entrée
+  principal dans l'app, avec une recherche d'articles). Sur STA (scripts/rubriqueConseils.mjs), en prod avec son go : en-tête
+  avec notre pelouse et Bob, recherche instantanée (titres, résumés, intertitres, questions fréquentes, synonymes ;
+  résultat ouvert à la question qui répond, ancres des intertitres posées au build), puces de 9 thèmes
+  (src/lib/themesConseils.json), bloc « Ce que fait l'app » (diagnostic d'exemple de Bob, tuiles du catalogue), « En ce
+  moment » (sans les articles du quiz d'hiver de la semaine ni de la suivante), quiz de la semaine, tous les guides avec
+  vignette (tirée de l'épingle, scripts/vignettes-conseils.py) filtrables par thème et saison (adresse partageable), « Demandez
+  à Bob ». Titre, description et adresse canonique inchangés ; page lisible sans JavaScript ; clics depuis la recherche comptés
+  (conseils_recherche, sans le texte tapé). Recette n° 126 à 129.

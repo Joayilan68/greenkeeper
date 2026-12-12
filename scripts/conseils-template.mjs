@@ -47,7 +47,7 @@ blockquote{margin:18px 0;padding:12px 16px;background:#e8f5e9;border-left:4px so
 article img{max-width:100%;height:auto;border-radius:12px;display:block}.hero{margin:0 0 22px}figure{margin:22px 0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}figcaption{grid-column:1/-1;font-size:13px;color:#5b6f61;margin-top:4px}
 .card{display:block;background:#fff;border:1px solid #dfe8e1;border-radius:14px;padding:16px;text-decoration:none;color:#1f2d24}.card b{color:#1a4731;font-size:17px}
-.card span{display:block;font-size:14px;color:#5b6f61;margin-top:4px}.season{font-size:12px;font-weight:700;color:#2e7d32;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 8px}
+.card span{display:block;font-size:14px;color:#5b6f61;margin-top:4px}
 footer{border-top:1px solid #dfe8e1;background:#fff}footer div{max-width:760px;margin:0 auto;padding:18px 20px;font-size:12px;color:#5b6f61}footer a{color:#5b6f61;margin-right:12px}
 @media(max-width:520px){h1{font-size:26px}.bar .btn{padding:8px 12px;font-size:13px}.app{flex-direction:column;gap:8px}article table{display:block;overflow-x:auto}
 body{padding-bottom:76px}.fixe{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:10;padding:14px;border-radius:14px;font-size:16px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}}`;
@@ -63,11 +63,11 @@ export const THEMES = ARGUMENTS.themes.filter(t => !t.fin || t.fin >= aujourdhui
 // catalogue, tant qu'il est en cours) ; les éléments [data-hiver] s'échangent dans la page
 const PRINTEMPS = THEMES.find(t => t.id === "printemps");
 const SCRIPT_HIVER = `<script>(function(){var m=+new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}).slice(5,7);if(m===12||m<=2)document.querySelectorAll("[data-hiver]").forEach(function(e){e.hidden=!e.hidden;});})();</script>`;
-const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
+export const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
-const lien = (cible, encart, campagne) =>
+export const lien = (cible, encart, campagne) =>
   `${cible}?encart=${encart}&amp;utm_source=conseils&amp;utm_medium=article&amp;utm_campaign=${campagne}`;
-const PLAY = "https://play.google.com/store/apps/details?id=fr.mongazon360.app";
+export const PLAY = "https://play.google.com/store/apps/details?id=fr.mongazon360.app";
 
 // Mesure d'audience des pages Conseils (même logique que l'app, sans cookie ni donnée personnelle) :
 // 1. origine du visiteur conservée jusqu'à l'inscription : même clé sessionStorage que useUTMCapture
@@ -79,11 +79,13 @@ const PLAY = "https://play.google.com/store/apps/details?id=fr.mongazon360.app";
 //    lecture et visite comptées au premier geste d'une personne sur la page (HUMAIN, même règle que l'app :
 //    src/lib/gesteHumain.js ; robots non déclarés exclus, décision de Jordan du 7/12/2026) ;
 // 4. clic vers Amazon de l'encadré « Le matériel conseillé » compté dans funnel_events (« amazon_clic », avec l'article
-//    et la catégorie du catalogue), mêmes exclusions.
+//    et la catégorie du catalogue), mêmes exclusions ;
+// 5. clic sur un article trouvé par la recherche ou un filtre de la rubrique (« conseils_recherche » : article, filtre et
+//    nombre de résultats, jamais le texte tapé), mêmes exclusions.
 // Valeurs nettoyées : un saut de ligne en fin de variable Vercel (constaté le 3/11/2026 sur les préversions) casserait les
 // scripts des pages
-const SUPABASE_URL  = (process.env.VITE_SUPABASE_URL || "").trim();
-const SUPABASE_ANON = (process.env.VITE_SUPABASE_ANON_KEY || "").trim();
+export const SUPABASE_URL  = (process.env.VITE_SUPABASE_URL || "").trim();
+export const SUPABASE_ANON = (process.env.VITE_SUPABASE_ANON_KEY || "").trim();
 if (!SUPABASE_URL || !SUPABASE_ANON) console.warn("[seo] Supabase non configuré : visites des pages Conseils non comptées");
 
 // Mesure envoyée au premier geste d'une personne sur la page, ou tout de suite si l'onglet en a déjà fait un
@@ -105,6 +107,7 @@ if(!U||!A||/__client_uat=[1-9]/.test(document.cookie)||navigator.webdriver||${RO
 var H={apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},vis=null,L="mg360_conseils_"+location.pathname;
 ${HUMAIN}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-amazon]");if(a)fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"amazon_clic",meta:{origine:"article",page:"${campagne}",produit:a.getAttribute("data-amazon"),source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-recherche]");if(a)fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"conseils_recherche",meta:{page:"${campagne}",article:a.getAttribute("data-slug"),filtre:a.getAttribute("data-recherche"),resultats:Number(a.getAttribute("data-n"))||0,source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
 humain(function(){
 try{vis=sessionStorage.getItem("mg360_visite");if(!vis){vis=window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);sessionStorage.setItem("mg360_visite",vis);}
 if(!sessionStorage.getItem(L)){sessionStorage.setItem(L,"1");
@@ -117,7 +120,7 @@ body:JSON.stringify({path:location.pathname,os:ios?"ios":/Android/i.test(ua)?"an
 });
 }catch(e){}})();</script>`;
 
-const SAISONS = { automne: "🍂 Automne", hiver: "❄️ Hiver", printemps: "🌱 Printemps", ete: "☀️ Été" };
+export const SAISONS = { automne: "🍂 Automne", hiver: "❄️ Hiver", printemps: "🌱 Printemps", ete: "☀️ Été" };
 const frDate = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
 // Image de partage : photo de l'article (1200 × 800) si elle existe, sinon l'image générale du site
@@ -129,7 +132,9 @@ const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Andro
 // style : CSS propre à la page. pro : page destinée aux professionnels : bouton d'en-tête vers son formulaire (#demande),
 // sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue), pour ne pas fausser la mesure de la refonte.
 // noindex : page hors des moteurs de recherche (sans canonique) ; sobre : sans bouton de l'app ni mesure d'audience (page /email)
-function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false }) {
+// hub : page de la rubrique, plus large, avec la loupe de la recherche dans l'en-tête et son en-tête pleine largeur (avant)
+// au-dessus du contenu (scripts/rubriqueConseils.mjs)
+export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, avant = "" }) {
   const url = SITE + path;
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -159,10 +164,11 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <style>${CSS}${style}</style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body>
-<header><div class="bar"><a class="logo" href="/"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${pro
+<body${hub ? ' class="hub"' : ""}>
+<header><div class="bar"><a class="logo" href="/"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
+  ? `<a class="loupe" href="#recherche" aria-label="Rechercher un conseil" hidden>🔍</a>` : ""}${pro
   ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div></header>
-<main>${body}</main>
+${avant}<main>${body}</main>
 ${pro || sobre ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>${PRINTEMPS
   ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(PRINTEMPS.bouton)}</a>${SCRIPT_HIVER}` : ""}
 ${body.includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
@@ -188,7 +194,7 @@ const grille = (campagne) => `<section class="grille"><h2>Ce que fait l'app Mong
 
 // 3 thèmes par article : ceux de l'en-tête « app », puis 2 au plus trouvés par mots-clés (le sujet, adresse et titre,
 // compte triple), puis une rotation propre à l'article pour varier les arguments sur l'ensemble du site
-const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export function themesArticle(a) {
   const choisis = (a.app || "").split(",").map(x => THEMES.find(t => t.id === x.trim())).filter(Boolean);
   const sujet = sansAccent(`${a.slug} ${a.title}`), resume = sansAccent(a.description);
@@ -202,6 +208,21 @@ export function themesArticle(a) {
   const quiz = choisis.findIndex(t => t.id === "quiz");
   if (quiz > 0) choisis.unshift(choisis.splice(quiz, 1)[0]);
   return choisis.slice(0, 3);
+}
+
+// Ancre de chaque intertitre d'un article (h2, h3 : « Peut-on marcher sur une pelouse gelée ? » → #peut-on-marcher-sur-une-
+// pelouse-gelee) : la recherche de la rubrique ouvre l'article à la question qui répond
+export function ancres(html) {
+  const vus = new Map();
+  return html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (balise, n, contenu) => {
+    let id = sansAccent(contenu.replace(/<[^>]+>/g, "").replace(/&[a-z]+;|&#\d+;/g, " ")).replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "").slice(0, 70).replace(/-+$/, "");
+    if (!id) return balise;
+    const k = vus.get(id) || 0;
+    vus.set(id, k + 1);
+    if (k) id += `-${k + 1}`;
+    return `<h${n} id="${id}">${contenu}</h${n}>`;
+  });
 }
 
 // Places des encarts dans un article (pages web et lecture dans l'app) : après le bloc « En bref », puis avant
@@ -285,19 +306,6 @@ export function aProposPage(html) {
   return page({ title: "Qui sommes-nous ? — Mongazon360®",
     description: "Mongazon360, application française d'entretien du gazon : qui l'édite, comment sont construits ses conseils et sa base agronomique, comment nous contacter.",
     path: "/a-propos", ogType: "website", jsonLd, body, campagne: "a-propos" });
-}
-
-export function indexPage(articles) {
-  const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", name: "Conseils gazon", url: `${SITE}/conseils`, inLanguage: "fr" };
-  const groupes = Object.entries(SAISONS).map(([k, label]) => {
-    const liste = articles.filter(a => a.saison === k);
-    return liste.length ? `<div class="season">${label}</div><div class="cards">${liste.map(a =>
-      `<a class="card" href="/conseils/${a.slug}"><b>${typo(esc(a.title))}</b><span>${typo(esc(a.description))}</span></a>`).join("")}</div>` : "";
-  }).join("");
-  const body = `<h1>Conseils gazon</h1><p>Tonte, arrosage, semis, mousse, engrais : les bons gestes au bon moment, expliqués simplement par l'équipe Mongazon360.</p>${groupes}${grille("rubrique")}`;
-  return page({ title: "Conseils gazon : entretien de la pelouse saison par saison — Mongazon360®",
-    description: "Guides pratiques pour une belle pelouse toute l'année : regarnissage, scarification, mousse, engrais, tonte et arrosage, saison par saison.",
-    path: "/conseils", ogType: "website", jsonLd, body, campagne: "rubrique" });
 }
 
 // ── Page « Devenir partenaire » (paysagistes, jardiniers ; décision de Jordan du 31/10/2026) ─────────────────────────
