@@ -1836,3 +1836,9 @@ du premier onglet).
   Statista) ; ordre proposé : Belgique, Luxembourg et Suisse romande dès février 2027 (en français), Pays-Bas, Flandre et
   Irlande fin février ou début mars, Allemagne et Autriche mi-avril ou fin août, Royaume-Uni à réétudier à l'été 2027,
   Québec pas avant 2028 ; à écarter : Chine, Japon, Australie, Europe du Sud.
+- 12/12/2026 — Langues, décision de Jordan : « Belgique, Luxembourg, Suisse romande dès février, ensuite Allemagne et
+  Autriche ; accélérer sur le 1er groupe ; démarrage en décembre si rien n'est plus urgent ; le max de pays prêt pour le
+  démarrage de mars ». Plan des langues mis à jour (calendrier : fondations et groupe 1 sur STA dès le 15/12, anglais et
+  Bancontact en janvier, groupe 1 en ligne en février, néerlandais et allemand sur STA en février, mise en ligne de tous les
+  pays prêts en mars, l'allemand au plus tard mi-avril). À lancer par Jordan dès décembre : relecteurs natifs, devis d'un
+  juriste allemand, question TVA, moyens de paiement dans Stripe ; décisions encore attendues : adresse, ton, budget.
