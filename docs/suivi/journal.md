@@ -1815,3 +1815,10 @@ du premier onglet).
   14 h 09 (accueil, non connecté) analysée : robot très probable (Chrome 131 de 2024 sous Linux ; les 3 cas précédents,
   19/10, 7/11 et 2/12, avaient une identité incohérente), pas de panne (module chargé normalement, visites à 12 h et 15 h) ;
   écran de secours en prod lundi ; alerte non filtrée (décision du 3/12).
+- 12/12/2026 — Décisions de Jordan, pour fin janvier 2027 (« le tout oui fin janvier ») : 1) outil gratuit « Le calendrier
+  de ma pelouse » sur le site (commune → date de la 1re tonte, gestes mois par mois et périodes de semis, regarnissage,
+  scarification et engrais de sa zone, tirés de la base ; lien vers la création de compte ; nouvelle page publique, sans
+  nouvelle fonction serveur) ; 2) « Calendrier 2027 de la pelouse » à imprimer, offert à l'inscription à l'email du vendredi
+  (texte de la politique de confidentialité à lui faire valider) ; 3) « Qui sommes-nous » : lien dans l'app (bas de l'accueil
+  visiteur, Paramètres → À propos) et page complétée avec l'année 2026 (texte à lui faire valider). Plan : Qui sommes-nous
+  la semaine du 4/01, outil la semaine du 11/01, calendrier à imprimer la semaine du 18/01, en prod au plus tard le 29/01.
