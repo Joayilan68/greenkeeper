@@ -1,6 +1,6 @@
 // scripts/conseils-template.mjs — gabarit HTML statique de la rubrique « Conseils gazon »
 // (pages complètes sans JavaScript : lisibles par Google et par les aperçus de partage).
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN } from "../src/lib/platform.js";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
@@ -123,6 +123,44 @@ body:JSON.stringify({path:location.pathname,os:ios?"ios":/Android/i.test(ua)?"an
 export const SAISONS = { automne: "🍂 Automne", hiver: "❄️ Hiver", printemps: "🌱 Printemps", ete: "☀️ Été" };
 const frDate = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
+// Thèmes de la rubrique (src/lib/themesConseils.json) : puces et étiquettes de la page /conseils, en-tête et « À lire aussi »
+// des articles. Un article prend chaque thème dont le motif est dans son adresse (au moins un, vérifié par seo-build.mjs).
+export const RUBRIQUE = JSON.parse(readFileSync(new URL("../src/lib/themesConseils.json", import.meta.url), "utf8"));
+export const themesRubrique = (slug) => RUBRIQUE.themes.filter(t => new RegExp(t.motif).test(slug));
+// Images d'un article, photo de son sujet et de sa saison : vignette 480 × 300 (public/images/conseils/vignettes) et photo
+// d'en-tête 1200 × 750 (public/images/conseils/bandeaux)
+export const aImage = (dossier, slug) => existsSync(new URL(`../public/images/conseils/${dossier}/${slug}.webp`, import.meta.url));
+// Étiquette d'une carte d'article (thème principal, puis la saison s'il n'en est pas une) et icône de son thème
+export const etiquette = (ids, saison) => { const t = RUBRIQUE.themes.find(r => r.id === ids[0]);
+  return t ? `${t.icone} ${esc(t.label)}${t.id === saison ? "" : ` · ${SAISONS[saison] || ""}`}` : SAISONS[saison] || ""; };
+export const iconeTheme = (ids) => RUBRIQUE.themes.find(r => r.id === ids[0])?.icone || "🌱";
+
+// Styles communs à la page de la rubrique (scripts/rubriqueConseils.mjs) et aux articles (demande de Jordan du 12/12/2026 :
+// des articles au style de la page Conseils) : en-tête collant avec la loupe, en-tête photo, cartes d'articles
+export const CSS_MAGAZINE = `
+.hub,.lecture{overflow-x:clip}.hub .bar,.hub footer div,.lecture .bar,.lecture footer div{max-width:1120px}
+.hub header,.lecture header{position:sticky;top:0;z-index:30;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+@media(max-width:480px){.loupe-on .logo{gap:0;font-size:0}.loupe-on .logo sup{display:none}}
+.loupe{margin-left:auto;display:flex;align-items:center;justify-content:center;width:42px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);text-decoration:none;font-size:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ent{position:relative;background:#123524;color:#fff}
+.ent .fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
+.ent::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(15,46,31,.95) 0%,rgba(15,46,31,.8) 45%,rgba(15,46,31,.35) 100%)}
+.ent .in{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:40px 20px 34px}
+.ent .sur{display:inline-block;margin:0 0 12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px;font-weight:700;color:#e8f5e9}
+.ent h1{margin:0 0 10px;font-size:48px;line-height:1.05;color:#fff;letter-spacing:-.01em}
+.ent .chapo{max-width:600px;margin:0 0 22px;font-size:18px;line-height:1.5;color:#e3f1e6}
+.fiche{display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;border:1px solid #dfe8e1;color:#1f2d24;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.fiche:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(26,71,49,.12)}
+.fiche img,.vignette{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;background:#dfe8e1}
+.vignette{display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
+.fiche .c{display:block;padding:14px 16px 16px}.et{display:block;font-size:12px;font-weight:800;letter-spacing:.03em;color:#2e7d32}
+.fiche b{display:block;margin:4px 0;font-size:16px;line-height:1.3;color:#1a4731}
+.fiche .d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14px;line-height:1.45;color:#5b6f61}
+@media(max-width:640px){.ent .in{padding:26px 16px 22px}.ent h1{font-size:34px}.ent .chapo{font-size:16px;padding-right:0}
+.fiche{flex-direction:row}.fiche img,.fiche .vignette{width:108px;min-width:108px;aspect-ratio:auto;height:auto;font-size:30px}
+.fiche .c{padding:10px 12px}.fiche .d{-webkit-line-clamp:2;font-size:13px}}`;
+
 // Image de partage : photo de l'article (1200 × 800) si elle existe, sinon l'image générale du site
 const IMAGE_SITE = { src: "/og-image.jpg", largeur: 1200, hauteur: 630 };
 
@@ -133,8 +171,9 @@ const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Andro
 // sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue), pour ne pas fausser la mesure de la refonte.
 // noindex : page hors des moteurs de recherche (sans canonique) ; sobre : sans bouton de l'app ni mesure d'audience (page /email)
 // hub : page de la rubrique, plus large, avec la loupe de la recherche dans l'en-tête et son en-tête pleine largeur (avant)
-// au-dessus du contenu (scripts/rubriqueConseils.mjs)
-export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, avant = "" }) {
+// au-dessus du contenu (scripts/rubriqueConseils.mjs) ; lecture : article, au même style (loupe vers la recherche de la
+// rubrique, barre de progression de la lecture sous l'en-tête)
+export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, lecture = false, avant = "" }) {
   const url = SITE + path;
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -164,10 +203,12 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <style>${CSS}${style}</style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body${hub ? ' class="hub"' : ""}>
+<body${hub ? ' class="hub"' : lecture ? ' class="lecture loupe-on"' : ""}>
 <header><div class="bar"><a class="logo" href="/"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
-  ? `<a class="loupe" href="#recherche" aria-label="Rechercher un conseil" hidden>🔍</a>` : ""}${pro
-  ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div></header>
+  ? `<a class="loupe" href="#recherche" aria-label="Rechercher un conseil" hidden>🔍</a>` : lecture
+  ? `<a class="loupe" href="/conseils#recherche" aria-label="Rechercher un conseil">🔍</a>` : ""}${pro
+  ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div>${lecture
+  ? `<div class="avance" aria-hidden="true"><i></i></div>` : ""}</header>
 ${avant}<main>${body}</main>
 ${pro || sobre ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>${PRINTEMPS
   ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(PRINTEMPS.bouton)}</a>${SCRIPT_HIVER}` : ""}
@@ -236,10 +277,20 @@ export function decouper(html) {
     : [html.slice(0, apresBref), html.slice(apresBref)];
 }
 
-function avecEncarts(html, [haut, milieu], campagne) {
+// apresBref : bloc placé juste après « En bref », avant le 1er encart (sommaire de l'article sur téléphone)
+function avecEncarts(html, [haut, milieu], campagne, apresBref = "") {
   const [debut, suite, fin] = decouper(html);
   const quiz = blocQuiz({ lienJouer: lien("/signup", "quiz-question", campagne), url: SUPABASE_URL, anon: SUPABASE_ANON, page: campagne });
-  return debut + encart(haut, "haut", campagne, false, true) + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
+  return debut + apresBref + encart(haut, "haut", campagne, false, true) + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
+}
+
+// Mise en forme des articles au style de la rubrique : « En bref » en carte, tableaux dans un cadre qui défile sur téléphone,
+// questions fréquentes en cartes (texte inchangé : les données structurées FAQPage reprennent le même texte)
+function enCartes(html) {
+  return html.replace(/<blockquote>(\s*<p><strong>En bref<\/strong>)/, '<blockquote class="bref">$1')
+    .replace(/<table>/g, '<div class="tableau"><table>').replace(/<\/table>/g, "</table></div>")
+    .replace(/(<h2 id="questions-frequentes[^"]*">[\s\S]*?<\/h2>)([\s\S]*?)(?=<h2[ >]|$)/, (_, titre, suite) => `${titre}<div class="faq">${suite
+      .split(/(?=<h3[ >])/).map(b => b.trim()).filter(Boolean).map(b => b.startsWith("<h3") ? `<div class="qr">${b}</div>` : b).join("")}</div>`);
 }
 
 // Encadré « Le matériel conseillé » : catégories du catalogue listées dans l'en-tête de l'article
@@ -270,6 +321,74 @@ export function faqArticle(md) {
   }).filter(q => q.question && q.reponse);
 }
 
+// ── Article (gabarit refait le 12/12/2026, demande de Jordan : des articles au style de la page Conseils) ──────────────
+// En-tête photo (photo d'en-tête du sujet et de la saison, fil d'Ariane, saison et thèmes cliquables vers la rubrique
+// filtrée, titre, résumé, date et temps de lecture, bandeau de l'app), puis le texte et, sur ordinateur, une colonne
+// collante : sommaire (intertitres de l'article, partie en cours surlignée) et l'app ; sur téléphone, le sommaire suit
+// « En bref ». Encarts, quiz, encadrés et mesures inchangés (mêmes places, mêmes liens balisés).
+const CSS_LECTURE = `
+.lecture main{max-width:1120px;padding:30px 20px 48px}
+.avance{height:3px;background:rgba(255,255,255,.1)}.avance i{display:block;width:100%;height:100%;background:#a5d6a7;transform:scaleX(0);transform-origin:0 50%}
+.lec .in{padding:28px 20px 32px}.lec .crumb{margin:0 0 14px;font-size:13px;color:#cfe3d3}.lec .crumb a{color:#cfe3d3}
+.puces-art{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.puces-art a{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:700;color:#fff;text-decoration:none}
+.puces-art a:hover{background:rgba(255,255,255,.24)}
+.lec h1{max-width:820px;font-size:44px;line-height:1.1}.lec .chapo{max-width:700px}
+.lec .meta{margin:0 0 20px;font-size:14px;color:#cfe3d3}.lec .meta a{color:#a5d6a7}
+.lec .bandeau{max-width:700px;margin:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#e8f5e9}
+.lec .bandeau p{color:#e8f5e9}.lec .bandeau .play{background:#fff;color:#1a4731;border-color:#fff}
+.colonnes{display:grid;grid-template-columns:minmax(0,720px) 270px;gap:56px;justify-content:center;align-items:start}
+.cote{position:sticky;top:88px;display:grid;gap:14px}.cote .sommaire{max-height:calc(100vh - 340px);overflow-y:auto;overscroll-behavior:contain}
+.sommaire{padding:16px;border-radius:18px;background:#fff;border:1px solid #dfe8e1}
+.sommaire>p,.sommaire summary{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#2e7d32}
+.sommaire ol{margin:0;padding:0;list-style:none;counter-reset:partie}.sommaire li{counter-increment:partie}
+.sommaire a{display:flex;gap:10px;padding:7px 8px;border-radius:10px;color:#1f2d24;text-decoration:none;font-size:14px;line-height:1.4}
+.sommaire a::before{content:counter(partie);flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#eef3ef;color:#3b4d41;font-size:12px;font-weight:800}
+.sommaire a:hover,.sommaire a[aria-current=true]{background:#e8f5e9;color:#1a4731;font-weight:700}.sommaire a[aria-current=true]::before{background:#43a047;color:#fff}
+.sommaire-tel{display:none;margin:22px 0}.sommaire-tel summary{margin:0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.sommaire-tel summary::-webkit-details-marker{display:none}.sommaire-tel summary::after{content:"▾";font-size:16px}.sommaire-tel[open] summary{margin-bottom:8px}.sommaire-tel[open] summary::after{content:"▴"}
+.appcote{padding:18px;border-radius:18px;background:linear-gradient(135deg,#1a4731 0%,#0f2e1f 100%);color:#e8f5e9}
+.appcote span{font-size:26px}.appcote b{display:block;margin:6px 0 4px;font-size:17px;line-height:1.3;color:#fff}.appcote p{margin:0 0 14px;font-size:14px;line-height:1.45;color:#cfe3d3}
+.appcote .btn{display:block;text-align:center}
+.lecture article p,.lecture article li{font-size:17.5px;line-height:1.75}
+.lecture article h2{margin:46px 0 12px;font-size:27px;scroll-margin-top:90px}
+.lecture article h2::before{content:"";display:block;width:44px;height:4px;margin-bottom:14px;border-radius:4px;background:#43a047}
+.lecture article h3{scroll-margin-top:90px}
+.lecture blockquote{border-radius:14px}
+blockquote.bref{margin:26px 0;padding:20px 22px 14px;border:1px solid #cfe3d3;border-radius:20px;background:#fff;box-shadow:0 10px 28px rgba(26,71,49,.08)}
+blockquote.bref>p:first-child{margin:0}blockquote.bref>p:first-child strong{display:inline-block;padding:4px 12px;border-radius:999px;background:#1a4731;color:#fff;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+blockquote.bref ul{margin:12px 0 0;padding:0;list-style:none}blockquote.bref li{position:relative;margin:9px 0;padding-left:32px;font-size:16.5px;line-height:1.6}
+blockquote.bref li::before{content:"✓";position:absolute;left:0;top:2px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e8f5e9;color:#2e7d32;font-size:13px;font-weight:800}
+.tableau{margin:20px 0;overflow-x:auto;border:1px solid #dfe8e1;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(26,71,49,.06)}
+.lecture .tableau table{display:table;margin:0;border:none}.lecture .tableau th{background:#1a4731;color:#fff;border:none}
+.lecture .tableau td{border:none;border-top:1px solid #eef3ef}.lecture .tableau tr:nth-child(even) td{background:#f8fbf8}
+.faq{display:grid;gap:12px;margin:16px 0}.qr{padding:16px 18px;border:1px solid #dfe8e1;border-radius:16px;background:#fff}
+.lecture .qr h3{display:flex;gap:10px;margin:0 0 6px;font-size:17px;line-height:1.4}
+.qr h3::before{content:"?";flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#e8f5e9;color:#2e7d32;font-size:15px;font-weight:800}
+.lecture .qr p,.lecture .qr li{font-size:16px}.qr p:last-child{margin-bottom:0}
+.lecture .app{gap:16px;padding:20px;border:1px solid #dfe8e1;border-radius:20px;box-shadow:0 8px 24px rgba(26,71,49,.07)}
+.lecture .app .ico{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:#e8f5e9;font-size:26px}
+.lecture .app.fin{border:none;background:linear-gradient(135deg,#1a4731 0%,#0f2e1f 100%)}.lecture .app.fin .ico{background:rgba(255,255,255,.1)}
+.lecture .shop,.lecture .email,.lecture .pro,.lecture .quiz{border-radius:20px}
+.lies{margin:44px 0 0}.lies h2{margin:0 0 14px;font-size:24px}.cartes-lies{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cartes-lies .fiche b{font-size:15px}
+@media(max-width:999px){.colonnes{grid-template-columns:minmax(0,720px)}.cote{display:none}.sommaire-tel{display:block}}
+@media(max-width:640px){.lecture main{padding:22px 16px 40px}
+.lec .fond{height:240px;opacity:1}.lec::after{background:linear-gradient(180deg,rgba(18,53,36,.05) 0,rgba(18,53,36,.35) 120px,#123524 240px)}
+.lec .in{padding:158px 16px 24px}.lec h1{font-size:30px}.lec .meta{font-size:13px}
+.lecture article h2{font-size:23px}.lecture article p,.lecture article li{font-size:17px}
+.cartes-lies{grid-template-columns:1fr;gap:10px}.lecture .app .ico{width:44px;height:44px;font-size:22px}}`;
+
+// Barre de progression de la lecture et partie en cours dans le sommaire (sans JavaScript : sommaire simple, sans barre)
+const SCRIPT_LECTURE = `<script>(function(){var art=document.querySelector("article"),barre=document.querySelector(".avance i");if(!art||!barre)return;
+var liens={};[].forEach.call(document.querySelectorAll(".cote .sommaire a"),function(a){liens[a.getAttribute("href").slice(1)]=a;});
+var titres=[].filter.call(art.querySelectorAll("h2[id]"),function(h){return liens[h.id];}),attente=false;
+function maj(){attente=false;var r=art.getBoundingClientRect(),reste=r.height-innerHeight;barre.style.transform="scaleX("+(reste>0?Math.min(1,Math.max(0,-r.top/reste)):1)+")";
+var c=null;for(var i=0;i<titres.length;i++){if(titres[i].getBoundingClientRect().top<140)c=titres[i].id;else break;}
+for(var k in liens)liens[k].setAttribute("aria-current",String(k===c));}
+function demande(){if(!attente){attente=true;requestAnimationFrame(maj);}}
+addEventListener("scroll",demande,{passive:true});addEventListener("resize",demande);maj();})();</script>`;
+
 // Photo d'article (en-tête « image » et « image_alt ») : public/images/conseils, 1200 × 800 px, sans métadonnées
 export function articlePage(a, autres, produits = {}) {
   const path = `/conseils/${a.slug}`;
@@ -286,15 +405,39 @@ export function articlePage(a, autres, produits = {}) {
       { "@type": "ListItem", position: 3, name: a.title, item: `${SITE}${path}` } ] },
     ...(a.faq?.length ? [{ "@type": "FAQPage", mainEntity: a.faq.map(q => ({ "@type": "Question", name: q.question,
       acceptedAnswer: { "@type": "Answer", text: q.reponse } })) }] : []) ] };
-  const lies = autres.length ? `<h2>À lire aussi</h2><div class="cards">${autres.map(o =>
-    `<a class="card" href="/conseils/${o.slug}"><b>${typo(esc(o.title))}</b><span>${typo(esc(o.description))}</span></a>`).join("")}</div>` : "";
   const themes = themesArticle(a);
-  const body = `<div class="crumb"><a href="/">Accueil</a> › <a href="/conseils">Conseils gazon</a></div>
-<article><h1>${typo(esc(a.title))}</h1><div class="meta">${SAISONS[a.saison] || ""} · Mis à jour le ${frDate(a.maj || a.date)} · Par <a href="/a-propos">l'équipe Mongazon360</a></div>
-${bandeau(a.slug)}${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" fetchpriority="high" />` : ""}
-${avecEncarts(a.html, themes, a.slug)}</article>${encartPro(a.slug)}${encadreProduits(a.produits ? a.produits.split(",").map(x => x.trim()) : [], produits, a.slug)}${encartEmail(`conseils/${a.slug}`)}${encart(themes[2], "fin", a.slug, true)}${lies}`;
+  const rubriques = themesRubrique(a.slug);
+  // Sommaire : les intertitres de l'article, sans la partie sur l'app
+  const parties = [...a.html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].filter(m => !/mongazon360/i.test(m[2]));
+  const liste = `<ol>${parties.map(m => `<li><a href="#${m[1]}">${m[2]}</a></li>`).join("")}</ol>`;
+  const sommaire = parties.length < 3 ? "" : `<nav class="sommaire" aria-label="Sommaire de l'article"><p>Dans ce guide</p>${liste}</nav>`;
+  const sommaireTel = parties.length < 3 ? "" : `<details class="sommaire sommaire-tel"><summary>📑 Dans ce guide · ${parties.length} parties</summary>${liste}</details>`;
+  const minutes = Math.max(2, Math.round(a.html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 230));
+  const fond = aImage("bandeaux", a.slug)
+    ? `<img class="fond" src="/images/conseils/bandeaux/${a.slug}.webp" alt="" width="1200" height="750" fetchpriority="high" />` : "";
+  const avant = `<section class="ent lec" aria-labelledby="titre-article">${fond}<div class="in">
+<nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/conseils">Conseils gazon</a>${rubriques[0]
+  ? ` › <a href="/conseils?theme=${rubriques[0].id}">${esc(rubriques[0].label)}</a>` : ""}</nav>
+<p class="puces-art">${SAISONS[a.saison] ? `<a href="/conseils?saison=${a.saison}">${SAISONS[a.saison]}</a>` : ""}${rubriques
+  .filter(r => r.id !== a.saison).map(r => `<a href="/conseils?theme=${r.id}">${r.icone} ${esc(r.label)}</a>`).join("")}</p>
+<h1 id="titre-article">${typo(esc(a.title))}</h1><p class="chapo">${typo(esc(a.description))}</p>
+<p class="meta">Mis à jour le ${frDate(a.maj || a.date)} · ${minutes} min de lecture · Par <a href="/a-propos">l'équipe Mongazon360</a></p>
+${bandeau(a.slug)}</div></section>`;
+  // Colonne de l'ordinateur : l'app (plan jour par jour, plan de printemps de décembre à février)
+  const carteApp = (t, cle, hiver) => `<div class="appcote" data-hiver${hiver ? " hidden" : ""}><span aria-hidden="true">${t.icone}</span><b>${esc(t.court)}</b><p>${typo(esc(t.ligne))}</p><a class="btn" href="${lien(t.cible, `${cle}-sommaire`, a.slug)}">${esc(t.bouton)}</a></div>`;
+  const cote = `<aside class="cote">${sommaire}${carteApp(THEME.plan, "plan", false)}${PRINTEMPS ? carteApp(PRINTEMPS, "printemps", true) : ""}</aside>`;
+  const lies = autres.length ? `<section class="lies"><h2>À lire aussi</h2><div class="cartes-lies">${autres.map(o => {
+    const ids = themesRubrique(o.slug).map(r => r.id);
+    const img = aImage("vignettes", o.slug) ? `<img src="/images/conseils/vignettes/${o.slug}.webp" alt="" loading="lazy" width="480" height="300" />`
+      : `<span class="vignette" aria-hidden="true">${iconeTheme(ids)}</span>`;
+    return `<a class="fiche" href="/conseils/${o.slug}">${img}<span class="c"><span class="et">${etiquette(ids, o.saison)}</span><b>${typo(esc(o.title))}</b><span class="d">${typo(esc(o.description))}</span></span></a>`;
+  }).join("")}</div></section>` : "";
+  const body = `<div class="colonnes"><div class="col">
+<article>${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" />` : ""}
+${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel))}</article>${encartPro(a.slug)}${encadreProduits(a.produits ? a.produits.split(",").map(x => x.trim()) : [], produits, a.slug)}${encartEmail(`conseils/${a.slug}`)}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
+${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
-    style: CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") });
+    lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") });
 }
 
 // Page « Qui sommes-nous » (content/a-propos.md) : qui édite Mongazon360 et d'où viennent ses conseils

@@ -1803,4 +1803,9 @@ du premier onglet).
 - 12/12/2026 — Page Conseils (STA) : 39 vignettes refaites pour montrer le sujet et la saison de l'article (givre, neige et
   perce-neige en hiver, jonquilles et crocus au printemps, feuilles en automne, mousse, champignons, ver blanc, taupinière…),
   jamais la même photo pour deux articles : nos photos ou photos libres CC0 (licence vérifiée, `docs/suivi/photos-libres.md`) ;
-  14 articles gardent la photo de leur épingle (pelouse de saison). Recette n° 131 ; captures envoyées à Jordan avant lundi.
+  13 articles gardent la photo de leur épingle (pelouse de saison). Recette n° 131 ; captures envoyées à Jordan avant lundi.
+- 12/12/2026 — Réponses de Jordan : photos de la page Conseils validées (« c'est tout ok », « page d'accueil et contenu
+  magnifique ») ; test 4 OK (email du 18/12 validé sur STA, reçu). Demande : « que chaque article soit revu et amélioré et
+  similaire à l'accueil ». Fait sur STA : gabarit des 53 articles au style de la page Conseils (en-tête photo du sujet et de
+  la saison, puces de la saison et des thèmes, sommaire, « En bref » et questions fréquentes en cartes, barre de lecture,
+  « À lire aussi » avec vignettes), textes inchangés ; recette n° 132. Relecture du texte de chaque article proposée à Jordan.

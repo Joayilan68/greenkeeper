@@ -10,8 +10,8 @@
 //    places des encarts, thèmes de l'app, « À lire aussi »), chargés à la demande par src/pages/ConseilsApp.jsx.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import { marked } from "marked";
-import { articlePage, aProposPage, IDS_APP, partenairesPage, emailPage, themesArticle, decouper, typo, faqArticle, ancres } from "./conseils-template.mjs";
-import { indexPage, themesRubrique } from "./rubriqueConseils.mjs";
+import { articlePage, aProposPage, IDS_APP, partenairesPage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
+import { indexPage } from "./rubriqueConseils.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
 const SITE  = "https://mongazon360.fr";
@@ -85,10 +85,12 @@ for (const a of articles) for (const id of (a.app || "").split(",").map(x => x.t
   if (!IDS_APP.has(id)) throw new Error(`[seo] ${a.slug} : thème de l'app inconnu « ${id} » (src/lib/argumentsApp.json)`);
 }
 // Page de la rubrique (scripts/rubriqueConseils.mjs) : chaque article a au moins un thème (src/lib/themesConseils.json) ;
-// sa vignette (public/images/conseils/vignettes/<slug>.webp, tirée de son épingle) est conseillée
+// sa vignette et sa photo d'en-tête (public/images/conseils/vignettes et bandeaux/<slug>.webp : photo de son sujet et de sa
+// saison, sinon tirées de son épingle par scripts/vignettes-conseils.py) sont conseillées
 for (const a of articles) {
   if (!themesRubrique(a.slug).length) throw new Error(`[seo] ${a.slug} : aucun thème de la rubrique (src/lib/themesConseils.json)`);
-  if (!existsSync(`public/images/conseils/vignettes/${a.slug}.webp`)) console.warn(`[seo] ${a.slug} : vignette absente (public/images/conseils/vignettes)`);
+  for (const dossier of ["vignettes", "bandeaux"])
+    if (!existsSync(`public/images/conseils/${dossier}/${a.slug}.webp`)) console.warn(`[seo] ${a.slug} : image absente (public/images/conseils/${dossier})`);
 }
 mkdirSync("dist/conseils", { recursive: true });
 writeFileSync("dist/conseils/index.html", indexPage(articles));

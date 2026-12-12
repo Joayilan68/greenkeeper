@@ -3,23 +3,20 @@
 // JavaScript (tous les articles y sont, pour Google) ; le script de la page ajoute la recherche instantanée (titres,
 // résumés, intertitres et questions fréquentes, synonymes des visiteurs : src/lib/themesConseils.json), les filtres par
 // thème et par saison (adresse /conseils?q=…&theme=…&saison=…), les articles du moment et le badge « Nouveau ».
-// Vignette de chaque article : public/images/conseils/vignettes/<slug>.webp (480 × 300, haut de son épingle Pinterest),
-// sinon l'icône de son thème.
-import { readFileSync, existsSync } from "node:fs";
-import { page, lien, esc, typo, THEMES, THEME, PLAY, SAISONS, SUPABASE_URL, SUPABASE_ANON } from "./conseils-template.mjs";
+// Vignette de chaque article : public/images/conseils/vignettes/<slug>.webp (480 × 300, photo de son sujet et de sa saison),
+// sinon l'icône de son thème. Styles communs avec les articles (en-tête, cartes) : CSS_MAGAZINE, scripts/conseils-template.mjs.
+import { readFileSync } from "node:fs";
+import { page, lien, esc, typo, THEMES, THEME, PLAY, SAISONS, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, themesRubrique, aImage,
+  etiquette, iconeTheme, CSS_MAGAZINE } from "./conseils-template.mjs";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
 import { duMoment, moisDe, saisonDe, jourParis } from "../src/lib/conseilSemaine.mjs";
 
 const SITE = "https://mongazon360.fr";
 const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
-const RUBRIQUE = lire("../src/lib/themesConseils.json");
 const DIAG = lire("../src/lib/diagnosticExemple.json");
 const LIGUE = lire("../src/lib/ligueHiver.json");
 const CAMPAGNE = "rubrique";
 
-// Thèmes d'un article : ceux dont le motif est dans son adresse (au moins un, vérifié par scripts/seo-build.mjs)
-export const themesRubrique = (slug) => RUBRIQUE.themes.filter(t => new RegExp(t.motif).test(slug));
-const vignette = (slug) => existsSync(new URL(`../public/images/conseils/vignettes/${slug}.webp`, import.meta.url));
 
 // Intertitres d'un article (ancres posées par ancres(), scripts/conseils-template.mjs), sans ceux qui ne disent rien du sujet
 const texte = (html) => html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
@@ -32,18 +29,8 @@ const MOIS = Array.from({ length: 12 }, (_, i) => i + 1);
 const deMois = (m) => `2027-${String(m).padStart(2, "0")}-15`;
 
 const CSS_RUBRIQUE = `
-.hub{overflow-x:clip}.hub .bar,.hub main,.hub footer div{max-width:1120px}.hub main{padding-top:8px}
-.hub header{position:sticky;top:0;z-index:30;box-shadow:0 2px 12px rgba(0,0,0,.18)}
-@media(max-width:480px){.hub.loupe-on .logo{gap:0;font-size:0}.hub.loupe-on .logo sup{display:none}}
-.loupe{margin-left:auto;display:flex;align-items:center;justify-content:center;width:42px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);text-decoration:none;font-size:18px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ent{position:relative;background:#123524;color:#fff}
-.ent .fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 75%;opacity:.6}
-.ent::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(15,46,31,.95) 0%,rgba(15,46,31,.8) 45%,rgba(15,46,31,.35) 100%)}
-.ent .in{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:40px 20px 34px}
-.ent .sur{display:inline-block;margin:0 0 12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px;font-weight:700;color:#e8f5e9}
-.ent h1{margin:0 0 10px;font-size:48px;line-height:1.05;color:#fff;letter-spacing:-.01em}
-.ent .chapo{max-width:600px;margin:0 0 22px;font-size:18px;line-height:1.5;color:#e3f1e6}
+.hub main{max-width:1120px;padding-top:8px}
+.ent .fond{object-position:62% 75%}
 .ent .bob{position:absolute;z-index:2;right:max(24px,calc(50% - 540px));bottom:0;width:210px;height:auto;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
 .cherche{position:relative;max-width:640px;scroll-margin-top:78px}
 .cherche form{display:flex;align-items:center;gap:10px;margin:0;padding:6px 6px 6px 16px;border-radius:16px;background:#fff;box-shadow:0 12px 32px rgba(0,0,0,.3)}
@@ -78,13 +65,12 @@ const CSS_RUBRIQUE = `
 .tuile small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:#cfe3d3}
 .hub main h2.titre{margin:40px 0 14px;font-size:27px}
 .une .cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.grande,.fiche{display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;border:1px solid #dfe8e1;color:#1f2d24;text-decoration:none;transition:transform .15s,box-shadow .15s}
-.grande:hover,.fiche:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(26,71,49,.12)}
-.grande img,.fiche img,.vignette{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;background:#dfe8e1}
-.vignette{display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
-.grande .c,.fiche .c{display:block;padding:14px 16px 16px}.et{display:block;font-size:12px;font-weight:800;letter-spacing:.03em;color:#2e7d32}
-.grande b{display:block;margin:6px 0;font-size:19px;line-height:1.3;color:#1a4731}.fiche b{display:block;margin:4px 0;font-size:16px;line-height:1.3;color:#1a4731}
-.grande .d,.fiche .d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14px;line-height:1.45;color:#5b6f61}
+.grande{display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;border:1px solid #dfe8e1;color:#1f2d24;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.grande:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(26,71,49,.12)}
+.grande img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;background:#dfe8e1}
+.grande .c{display:block;padding:14px 16px 16px}
+.grande b{display:block;margin:6px 0;font-size:19px;line-height:1.3;color:#1a4731}
+.grande .d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14px;line-height:1.45;color:#5b6f61}
 .nouveau{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#ffcc80;color:#5d3a00;font-size:11px;font-style:normal;font-weight:800;letter-spacing:0}
 .tous .tete{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px}.tous .tete h2.titre{margin-bottom:0}
 .saisons{display:flex;flex-wrap:wrap;gap:6px}
@@ -98,7 +84,6 @@ const CSS_RUBRIQUE = `
 .bobfin img{flex:none;width:118px;height:auto}.bobfin h2{margin:0 0 6px;font-size:23px}.bobfin p{margin:0 0 14px;font-size:16px;color:#3b4d41}
 @media(max-width:900px){.appli .haut{grid-template-columns:1fr}.tel{width:240px}.une .cartes,.liste{grid-template-columns:repeat(2,1fr)}.ent .bob{width:150px}}
 @media(max-width:640px){
-.ent .in{padding:26px 16px 22px}.ent h1{font-size:34px}.ent .chapo{font-size:16px;padding-right:0}
 .ent .bob{display:none}
 .puces{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}.puces::-webkit-scrollbar{display:none}
 .appli{border-radius:20px}.appli .haut{padding:22px 18px 12px;gap:20px}.appli h2{font-size:24px}.tuiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:44%;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 18px 22px;gap:8px;scrollbar-width:none}.tuiles::-webkit-scrollbar{display:none}.tuile{scroll-snap-align:start}
@@ -106,16 +91,13 @@ const CSS_RUBRIQUE = `
 .hub main h2.titre{font-size:23px;margin-top:32px}
 .une .cartes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:-20px;padding:2px 20px 8px 0}
 .grande{scroll-snap-align:start}
-.liste{grid-template-columns:1fr;gap:10px}.fiche{flex-direction:row}.fiche img,.fiche .vignette{width:108px;min-width:108px;aspect-ratio:auto;height:auto;font-size:30px}
-.fiche .c{padding:10px 12px}.fiche .d{-webkit-line-clamp:2;font-size:13px}
+.liste{grid-template-columns:1fr;gap:10px}
 .bobfin{flex-direction:column;text-align:center;padding:22px 18px}.bobfin img{width:92px}}`;
-
-const icone = (ids) => RUBRIQUE.themes.find(t => t.id === ids[0])?.icone || "🌱";
 
 export function indexPage(articles) {
   const jour = jourParis();
   const mois = Number(jour.slice(5, 7));
-  const fiches = articles.map(a => ({ a, h: themesRubrique(a.slug).map(t => t.id), v: vignette(a.slug) }));
+  const fiches = articles.map(a => ({ a, h: themesRubrique(a.slug).map(t => t.id), v: aImage("vignettes", a.slug) }));
   // Index de la recherche, écrit dans la page : textes publics des articles seulement
   const index = fiches.map(({ a, h, v }) => ({ u: a.slug, t: a.title, d: a.description, s: a.saison, h, k: intertitres(a.html),
     n: a.date, m: a.maj || a.date, mm: MOIS.filter(m => duMoment(a, deMois(m))), mo: moisDe(a.slug) || 0, v: v ? 1 : 0 }));
@@ -125,11 +107,9 @@ export function indexPage(articles) {
   const defaut = (x, y) => (y.s === saison) - (x.s === saison) || moment(y) - moment(x) || y.m.localeCompare(x.m);
   const enUne = index.filter(moment).sort((x, y) => (y.mo === mois) - (x.mo === mois) || y.m.localeCompare(x.m)).slice(0, 3);
 
-  const etiquette = (x) => { const t = RUBRIQUE.themes.find(r => r.id === x.h[0]);
-    return `${t.icone} ${esc(t.label)}${t.id === x.s ? "" : ` · ${SAISONS[x.s] || ""}`}`; };
   const image = (x) => x.v ? `<img src="/images/conseils/vignettes/${x.u}.webp" alt="" loading="lazy" width="480" height="300" />`
-    : `<span class="vignette" aria-hidden="true">${icone(x.h)}</span>`;
-  const carte = (x, classe) => `<a class="${classe}" href="/conseils/${x.u}" data-slug="${x.u}">${image(x)}<span class="c"><span class="et">${etiquette(x)}</span><b>${typo(esc(x.t))}</b><span class="d">${typo(esc(x.d))}</span></span></a>`;
+    : `<span class="vignette" aria-hidden="true">${iconeTheme(x.h)}</span>`;
+  const carte = (x, classe) => `<a class="${classe}" href="/conseils/${x.u}" data-slug="${x.u}">${image(x)}<span class="c"><span class="et">${etiquette(x.h, x.s)}</span><b>${typo(esc(x.t))}</b><span class="d">${typo(esc(x.d))}</span></span></a>`;
 
   const bob = lien(THEME.bob.cible, "bob-rubrique", CAMPAGNE);
   const probleme = (p) => `<li>⚠️ ${esc(p.nom)}</li>`;
@@ -220,7 +200,7 @@ vide.hidden=ordre.length>0;
 etat.innerHTML=f?ordre.length+" guide"+(ordre.length>1?"s":"")+(F.q?" pour « "+esc(F.q)+" »":"")+(F.theme?" · "+T[F.theme].i+" "+esc(T[F.theme].l):"")+(F.saison?" · "+D.SN[F.saison]:"")+' <button type="button" data-raz>✕ Tout afficher</button>':A.length+" guides, ceux de la saison en premier";
 [].forEach.call(document.querySelectorAll(".puces button"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-theme")===F.theme));});
 [].forEach.call(document.querySelectorAll(".saisons button"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-saison")===F.saison));});
-try{var p=new URLSearchParams(location.search);["q","theme","saison"].forEach(function(k){if(F[k])p.set(k,F[k]);else p.delete(k);});var s=p.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:""));}catch(e){}
+try{var p=new URLSearchParams(location.search);["q","theme","saison"].forEach(function(k){if(F[k])p.set(k,F[k]);else p.delete(k);});var s=p.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash);}catch(e){}
 if(defiler)document.getElementById("guides").scrollIntoView({behavior:"smooth",block:"start"});}
 // Recherche instantanée sous le champ
 var champ=document.getElementById("q"),zone=document.getElementById("recherche"),sugg=document.getElementById("sugg"),eff=zone.querySelector(".effacer"),actif=-1,minuterie;
@@ -251,7 +231,8 @@ loupe.addEventListener("click",function(e){e.preventDefault();zone.scrollIntoVie
 // Adresse partagée : /conseils?q=taupes, ?theme=tonte, ?saison=hiver
 var p=new URLSearchParams(location.search);F.q=(p.get("q")||"").slice(0,80);F.theme=T[p.get("theme")]?p.get("theme"):"";F.saison=D.SN[p.get("saison")]?p.get("saison"):"";
 if(F.q){champ.value=F.q;eff.hidden=false;}
-appliquer(!!(F.q||F.theme||F.saison));})();</script>`;
+appliquer(!!(F.q||F.theme||F.saison));
+if(location.hash==="#recherche")setTimeout(function(){champ.focus();},200);})();</script>`;
 
   const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", name: "Conseils gazon", url: `${SITE}/conseils`, inLanguage: "fr",
     mainEntity: { "@type": "ItemList", numberOfItems: articles.length, itemListElement: [...index].sort(defaut).map((x, i) => (
@@ -259,5 +240,5 @@ appliquer(!!(F.q||F.theme||F.saison));})();</script>`;
   return page({ title: "Conseils gazon : entretien de la pelouse saison par saison — Mongazon360®",
     description: "Guides pratiques pour une belle pelouse toute l'année : regarnissage, scarification, mousse, engrais, tonte et arrosage, saison par saison.",
     path: "/conseils", ogType: "website", jsonLd, campagne: CAMPAGNE, hub: true, avant,
-    body: `${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_RUBRIQUE + CSS_QUIZ });
+    body: `${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE + CSS_QUIZ });
 }

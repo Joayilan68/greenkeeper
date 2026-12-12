@@ -138,10 +138,18 @@
   articles) ; à défaut, tirée de son épingle par `scripts/vignettes-conseils.py` (sinon l'icône de son thème). Clic sur un
   article trouvé par la recherche ou un filtre compté dans `funnel_events` (`conseils_recherche` : article, filtre, nombre de
   résultats ; jamais le texte tapé). Tout reste lisible sans JavaScript (Google).
+- Articles au style de la page Conseils (demande de Jordan du 12/12/2026, après sa validation de la rubrique ; sur STA, en
+  prod avec son go) : `articlePage` de `scripts/conseils-template.mjs`, styles communs avec la rubrique (`CSS_MAGAZINE`).
+  En-tête photo : photo d'en-tête 1200 × 750 tirée de la même photo et du même cadrage que la vignette
+  (`public/images/conseils/bandeaux/<slug>.webp`), fil d'Ariane, saison et thèmes qui ouvrent la rubrique filtrée, titre,
+  résumé, date et temps de lecture, bandeau de l'app ; sommaire des intertitres (sur ordinateur, colonne collante avec la
+  partie en cours surlignée et la carte de l'app ; sur téléphone, replié après « En bref ») ; « En bref », tableaux et
+  questions fréquentes en cartes, texte inchangé ; barre de progression de la lecture ; « À lire aussi » en cartes avec
+  vignettes ; loupe de l'en-tête vers la recherche de la rubrique (`/conseils#recherche`).
 - L'app dans les pages Conseils (en prod depuis le 22/11/2026, décisions de Jordan des 28, 30 et 31/10/2026) : catalogue unique
   `src/lib/argumentsApp.json` (fonctions en prod seulement, textes en « vous », jamais de promesse fausse) ; dans chaque
-  article, un bandeau sous le titre qui ne cache pas le texte, 3 encarts (après « En bref », au milieu, à la fin) et un
-  bouton fixe sur téléphone ; grille « Ce que fait l'app » sur la rubrique et Qui sommes-nous ; thèmes choisis par
+  article, un bandeau sous le titre qui ne cache pas le texte, 3 encarts (après « En bref », au milieu, à la fin), un
+  bouton fixe sur téléphone et, sur ordinateur, la carte de l'app sous le sommaire (`plan-sommaire`, `printemps-sommaire`) ; grille « Ce que fait l'app » sur la rubrique et Qui sommes-nous ; thèmes choisis par
   l'en-tête `app` de l'article, sinon par mots-clés ; liens balisés `encart=<thème>-<position>`, enregistré avec la
   page_view de l'app (`src/lib/mesure.js`).
 - Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026, sur STA, en prod avec décembre) : thème
@@ -240,7 +248,7 @@
   un nouvel article ou un « En bref » modifié.
 - Pinterest : une épingle par article (1000 × 1500 : photo de notre pelouse, saison, titre), fichier
   `public/images/pinterest/<slug>.jpg` lu par Pinterest : ne jamais le supprimer ni le renommer. Nouvel article : créer
-  son épingle au même format, puis sa vignette pour la page de la rubrique (photo du sujet et de la saison, sinon
+  son épingle au même format, puis sa vignette et sa photo d'en-tête (photo du sujet et de la saison, sinon
   `/usr/bin/python3 scripts/vignettes-conseils.py`), et importer l'épingle dans Pinterest (fichier .csv), lien vers l'article suivi de
   `?utm_source=pinterest&utm_medium=social&utm_campaign=<slug>` (source « pinterest » dans Pilotage → Activité).
 - Indexation : à chaque mise en prod qui touche `content/conseils`, `.github/workflows/indexnow.yml` signale les articles
