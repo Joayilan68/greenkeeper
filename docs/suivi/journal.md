@@ -1868,7 +1868,7 @@ du premier onglet).
   France (reciblage Meta, test Google et Microsoft, pub paysagistes de février), une petite pub Facebook et Instagram pour
   se faire connaître dans les nouveaux pays, où le reciblage ne marche pas : Belgique et Luxembourg en mars, en français ;
   Allemagne et Autriche dès la mise en ligne de la version allemande ; 5 € par jour pendant 2 semaines par groupe de pays
-  (70 € chacun), arrêt au-delà de 5 € par inscription ; préparée avec les autres le 22/02 (tâche programmée « Pubs de mars
-  »), rien ne part sans son go. Repère donné : environ 0,6 inscription pour 100 visites depuis le 1/11 ; avec un clic payé
+  (70 € chacun), arrêt au-delà de 5 € par inscription ; préparée avec les autres le 22/02 (tâche programmée « Pubs de
+  mars »), rien ne part sans son go. Repère donné : environ 0,6 inscription pour 100 visites depuis le 1/11 ; avec un clic payé
   à 0,10-0,40 €, une inscription coûterait 20 à 70 € ; jouable vers 3 pour 100 (objectif de la refonte) : le bilan du
   15/02 décide du lancement.
