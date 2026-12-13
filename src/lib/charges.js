@@ -9,8 +9,9 @@ export const USD_EUR = 0.86; // taux indicatif — à ajuster si l'écart devien
 export const CHARGES_ACTIVES = [
   { name: "Open-Meteo",  role: "Météo, sol, ET₀ — licence commerciale Standard", amount: 29, currency: "USD", period: "mois" },
   { name: "OVH",         role: "Domaines mongazon360.fr + .com",                 amount: 17, currency: "EUR", period: "an" },
-  { name: "Claude Pro",  role: "Assistant IA — développement et pilotage",       amount: 21.60, currency: "EUR", period: "mois", note: "18 € HT + TVA, non récupérable — à vérifier sur la facture" },
+  { name: "Claude Pro",  role: "Assistant IA — développement et pilotage",       amount: 21.60, currency: "EUR", period: "mois", note: "18 € HT + TVA, non récupérable" },
   { name: "Shine",       role: "Compte bancaire professionnel",                  amount: 0,  currency: "EUR", period: "mois", note: "offre gratuite" },
+  { name: "CM2C",        role: "Médiateur de la consommation",                   amount: 0,  currency: "EUR", period: "an",   note: "adhésion gratuite" },
   { name: "Vercel",      role: "Hébergement + mesure d'audience",                amount: 0,  currency: "EUR", period: "mois", note: "palier gratuit (Hobby)" },
   { name: "Supabase",    role: "Base de données",                                amount: 0,  currency: "EUR", period: "mois", note: "palier gratuit (500 Mo)" },
   { name: "Clerk",       role: "Authentification",                               amount: 0,  currency: "EUR", period: "mois", note: "palier gratuit" },

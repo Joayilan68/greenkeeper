@@ -1880,3 +1880,7 @@ du premier onglet).
 - 13/12/2026 — Contrôle du correctif Instagram (main e1c618b) : visuel du vendredi 11/12 (16 h 30) et Reel du quiz du
   dimanche 13/12 (8 h, publié à 8 h 15) « Publiée », Facebook et Instagram remplis (conteneur et identifiant), sans
   erreur ; aucune erreur dans error_events depuis 7 h 55. Recette n° 112 passée à OK.
+- 13/12/2026 — Budget 2027, réponses de Jordan : médiateur CM2C gratuit, 0 abonné payant au 13/12, Claude Pro 21,60 € par
+  mois confirmé (« trop cher ») ; tableur « Budget prévisionnel 2027 » mis à jour (charges inchangées : 1 320 €) ;
+  src/lib/charges.js (Pilotage → Finances) : CM2C ajouté à 0 €, note de Claude Pro confirmée. Proposé : le paiement annuel
+  de Claude Pro, moins cher, à vérifier par Jordan sur sa page de facturation.
