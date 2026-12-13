@@ -1893,3 +1893,15 @@ du premier onglet).
   limite de Groq, erreurs du 26/10, Reel du 9/12 corrigé). Ajouté au point KPI du lundi : les alertes de la semaine, avec
   un avis sur chacune. Proposé à Jordan : un diagnostic automatique « robot très probable » dans l'email d'alerte, qui
   part toujours (règle du 3/12) ; go attendu.
+- 13/12/2026 — Alerte Clerk, demande de Jordan : vérifier les points communs des erreurs (versions, téléphone, marque…)
+  pour s'assurer qu'elles ne viennent pas d'une non prise en charge de notre côté. Points communs des 4 alertes : page
+  d'accueil, visiteur non connecté, toujours sur ordinateur (Windows 2 fois, Linux 2 fois), navigateur de type Chrome (131
+  à 152), même fichier qui n'a pas pu être téléchargé (module de connexion), 4 versions différentes du site ; 3 fois sur
+  4, identité incohérente (navigateur annoncé « Mac » sur un ordinateur Windows ou Linux) ; aucune autre erreur dans les 2
+  h autour ; le 19/10 et le 7/11, d'autres visiteurs chargeaient le site au même moment (le 7/11 : rafales de robots
+  venues des liens Facebook juste avant). Aucune erreur sur téléphone (614 visites depuis le 1/10) ni sur les 290 visites
+  d'ordinateur. Conclusion : pas de navigateur, de version ni d'appareil mal pris en charge (une incompatibilité donnerait
+  une autre erreur, après le téléchargement) ; robots ou outils qui maquillent l'identité et bloquent les scripts. Point
+  faible de notre côté : tout le site attend le module de connexion, même pour un visiteur qui veut lire (message de
+  secours en prod le 14/12) ; proposé à Jordan pour janvier : l'accueil visiteur affiché sans l'attendre. Go de Jordan
+  pour le diagnostic automatique dans l'email d'alerte : préparé sur STA après la mise en prod du 14/12.
