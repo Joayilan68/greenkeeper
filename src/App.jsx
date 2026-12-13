@@ -71,10 +71,24 @@ async function pingPresence(userId) {
 // Visite comptée au premier geste d'une personne sur la page (gesteHumain.js : robots non déclarés exclus, décision de
 // Jordan du 7/12/2026), avec la page d'arrivée.
 const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|mentions-legales)\/?$/i;
+
+// ── Pages visiteur affichées sans attendre le module de connexion (go de Jordan du 13/12/2026) ─────────────────────
+// Accueil, lecture des conseils, diagnostic d'essai et textes légaux n'ont pas besoin de Clerk : ils s'affichent tout de
+// suite, même si le module est lent ou bloqué. Un appareil où un compte est connecté garde l'écran de chargement, pour
+// ne jamais montrer l'accueil visiteur à un connecté : marque posée par l'app, ou cookie __client_uat que Clerk pose
+// sur notre domaine (0 = déconnecté).
+const MARQUE_CONNECTE = "mg360_connecte";
+const PAGES_VISITEUR = /^\/(lire(\/[^/]*)?|essai|mentions-legales|confidentialite|cgu|cgv|cookies)?\/?$/;
+function connecteProbable() {
+  try { if (localStorage.getItem(MARQUE_CONNECTE) === "1") return true; } catch { /* stockage indisponible */ }
+  try { return /(?:^|;\s*)__client_uat(?:_[\w-]+)?=[1-9]/.test(document.cookie); } catch { return false; }
+}
+
 function pingVisit() {
   if (isRobot() || PAGES_NON_COMPTEES.test(location.pathname)) return;
   const path = location.pathname;
   apresGeste(() => {
+    if (connecteProbable()) return; // compte connecté révélé entre-temps : pas un prospect
     try {
       const today = new Date().toLocaleDateString("fr-CA"); // YYYY-MM-DD
       const key   = `mg360_visit_${today}`;
@@ -110,8 +124,8 @@ function AppWithWeather({ children }) {
   const { getToken } = useAuth();
   const { pathname: pageVisite } = useLocation();
   useEffect(() => {
-    if (!visitLoaded) return; // attendre Clerk pour connaître l'état de connexion
-    if (visitUser) return;    // connecté → c'est un "actif", pas un prospect
+    // connecté (ou probablement, tant que Clerk n'est pas chargé) → c'est un "actif", pas un prospect
+    if (visitLoaded ? visitUser : connecteProbable()) return;
     pingVisit();              // visiteur anonyme = prospect (1 visite par jour : les pages suivantes ne recomptent pas)
   }, [visitLoaded, visitUser, pageVisite]);
 
@@ -153,7 +167,8 @@ function AppWithWeather({ children }) {
   }, [visitLoaded, visitUser]);
 
   const { isPaid, isAdmin, isLoading } = useSubscription(); // ✅ transmet le statut Premium → active ET₀/sol dans la météo
-  useMesureUsage(!visitLoaded || (visitUser && isLoading) || isAdmin ? null : !visitUser ? "visiteur" : isPaid ? "premium" : "gratuit");
+  useMesureUsage(!visitLoaded ? (connecteProbable() ? null : "visiteur")
+    : (visitUser && isLoading) || isAdmin ? null : !visitUser ? "visiteur" : isPaid ? "premium" : "gratuit");
   return <WeatherProvider isPaid={isPaid}>{children}</WeatherProvider>;
 }
 
@@ -206,10 +221,16 @@ function LoadingScreen() {
 }
 
 // ── Attente du chargement Clerk + présence quotidienne ──────────────────────
-// Écran de chargement tant que Clerk n'a pas déterminé l'état de connexion.
+// Écran de chargement tant que Clerk n'a pas déterminé l'état de connexion, sauf sur les pages visiteur (PAGES_VISITEUR).
 // Tout utilisateur connecté a accès à l'app (plus de liste d'attente depuis l'ouverture).
 function useAuthReady() {
   const { user, isLoaded } = useUser();
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    try { if (user) localStorage.setItem(MARQUE_CONNECTE, "1"); else localStorage.removeItem(MARQUE_CONNECTE); }
+    catch { /* stockage indisponible */ }
+  }, [isLoaded, user]);
 
   useEffect(() => {
     if (!isLoaded || !user) return;
@@ -245,10 +266,24 @@ function AdminRoute({ children }) {
   );
 }
 
+// Comme SignedOut et SignedIn de Clerk, mais la page visiteur s'affiche déjà pendant le chargement du module : le même
+// composant reste en place quand il arrive (rien n'est rechargé), et laisse la place à la page du compte s'il est connecté.
+function Visiteur({ children }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (isLoaded) return isSignedIn ? null : children;
+  return connecteProbable() ? null : children;
+}
+
+function Connecte({ children }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  return isLoaded && isSignedIn ? children : null;
+}
+
 function AppRoutes() {
   const authReady = useAuthReady();
+  const { pathname } = useLocation();
 
-  if (!authReady) return <LoadingScreen />;
+  if (!authReady && (connecteProbable() || !PAGES_VISITEUR.test(pathname))) return <LoadingScreen />;
 
   return (
     <Routes>
@@ -269,9 +304,9 @@ function AppRoutes() {
       <Route path="/parametres"        element={<PrivateRoute><Layout><Settings /></Layout></PrivateRoute>} />
       <Route path="/pilotage"          element={<AdminRoute><Layout><Pilotage /></Layout></AdminRoute>} />
 
-      <Route path="/"                  element={<><SignedIn><Layout><Dashboard /></Layout></SignedIn><SignedOut><AccueilVisiteur /></SignedOut></>} />
-      <Route path="/lire"              element={<Suspense fallback={null}><SignedIn><Layout><ConseilsApp /></Layout></SignedIn><SignedOut><ConseilsApp visiteur /></SignedOut></Suspense>} />
-      <Route path="/lire/:slug"        element={<Suspense fallback={null}><SignedIn><Layout><ConseilsApp /></Layout></SignedIn><SignedOut><ConseilsApp visiteur /></SignedOut></Suspense>} />
+      <Route path="/"                  element={<><Connecte><Layout><Dashboard /></Layout></Connecte><Visiteur><AccueilVisiteur /></Visiteur></>} />
+      <Route path="/lire"              element={<Suspense fallback={null}><Connecte><Layout><ConseilsApp /></Layout></Connecte><Visiteur><ConseilsApp visiteur /></Visiteur></Suspense>} />
+      <Route path="/lire/:slug"        element={<Suspense fallback={null}><Connecte><Layout><ConseilsApp /></Layout></Connecte><Visiteur><ConseilsApp visiteur /></Visiteur></Suspense>} />
       <Route path="/diagnostic"        element={<PrivateRoute><Layout><Diagnostic /></Layout></PrivateRoute>} />
       <Route path="/my-lawn"           element={<PrivateRoute><Layout><MyLawn /></Layout></PrivateRoute>} />
       <Route path="/parcours"          element={<PrivateRoute><Layout><Parcours /></Layout></PrivateRoute>} />
