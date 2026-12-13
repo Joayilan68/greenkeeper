@@ -1884,3 +1884,12 @@ du premier onglet).
   mois confirmé (« trop cher ») ; tableur « Budget prévisionnel 2027 » mis à jour (charges inchangées : 1 320 €) ;
   src/lib/charges.js (Pilotage → Finances) : CM2C ajouté à 0 €, note de Claude Pro confirmée. Proposé : le paiement annuel
   de Claude Pro, moins cher, à vérifier par Jordan sur sa page de facturation.
+- 13/12/2026 — Claude Pro : Jordan garde le paiement mensuel.
+- 13/12/2026 — Alerte « Failed to load Clerk » du 12/12 renvoyée par Jordan (« chaque semaine j'en reçois 1, ce n'est pas
+  normal » ; il n'avait pas vu la réponse du 12/12). 4 alertes de ce type (19/10, 7/11, 2/12, 12/12), toujours un visiteur
+  non connecté sur l'accueil, avec un navigateur annoncé impossible ou ancien (Chrome sur Mac avec un système que Chrome
+  n'annonce jamais ; Chrome 131 de novembre 2024, deux fois ; Chrome 143 de décembre 2025, en octobre 2026) : robots très
+  probables ; le module de connexion se charge normalement. En tout, 9 emails d'alerte en 9 semaines (autres causes :
+  limite de Groq, erreurs du 26/10, Reel du 9/12 corrigé). Ajouté au point KPI du lundi : les alertes de la semaine, avec
+  un avis sur chacune. Proposé à Jordan : un diagnostic automatique « robot très probable » dans l'email d'alerte, qui
+  part toujours (règle du 3/12) ; go attendu.
