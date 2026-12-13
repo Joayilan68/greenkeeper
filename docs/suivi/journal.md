@@ -1897,8 +1897,8 @@ du premier onglet).
   pour s'assurer qu'elles ne viennent pas d'une non prise en charge de notre côté. Points communs des 4 alertes : page
   d'accueil, visiteur non connecté, toujours sur ordinateur (Windows 2 fois, Linux 2 fois), navigateur de type Chrome (131
   à 152), même fichier qui n'a pas pu être téléchargé (module de connexion), 4 versions différentes du site ; 3 fois sur
-  4, identité incohérente (navigateur annoncé « Mac » sur un ordinateur Windows ou Linux) ; aucune autre erreur dans les 2
-  h autour ; le 19/10 et le 7/11, d'autres visiteurs chargeaient le site au même moment (le 7/11 : rafales de robots
+  4, identité incohérente (navigateur annoncé « Mac » sur un ordinateur Windows ou Linux) ; aucune autre erreur dans les
+  2 h autour ; le 19/10 et le 7/11, d'autres visiteurs chargeaient le site au même moment (le 7/11 : rafales de robots
   venues des liens Facebook juste avant). Aucune erreur sur téléphone (614 visites depuis le 1/10) ni sur les 290 visites
   d'ordinateur. Conclusion : pas de navigateur, de version ni d'appareil mal pris en charge (une incompatibilité donnerait
   une autre erreur, après le téléchargement) ; robots ou outils qui maquillent l'identité et bloquent les scripts. Point
