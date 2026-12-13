@@ -1920,3 +1920,10 @@ du premier onglet).
   partir du mercredi) ne part presque jamais : 0 la semaine du 29/11, 1 la semaine du 6/12, car l'anti-fatigue (comptes
   sans visite depuis 7 jours) retient les rappels de jeu, sauf le quiz. Proposé : le rappel du défi aussi aux comptes
   inactifs, une fois par semaine ; réponse attendue.
+- 13/12/2026 — Rappel du défi de la ligue d'hiver aux comptes inactifs, décision de Jordan (« oui ») : le défi, comme le
+  quiz, échappe à l'anti-fatigue (api/notificationEngine.cjs : vérifié avant les autres conseils du matin, après les
+  alertes urgentes et le parcours ; une fois par semaine, à partir du mercredi, s'il n'est pas fait ; préférences de
+  notification respectées). Test de 9 cas bons (3 en échec avec l'ancienne règle : comptes inactifs). Base de
+  connaissances alignée (Règles Notifications : anti-fatigue et règle de la ligue, aussi mise à jour avec l'ordre décidé
+  le 7/11 ; Règles complémentaires 15 ; cas de test N07), CLAUDE.md, recette n° 133 (vérification par Claude le 17/12).
+  Part avec la mise en prod du 14/12 : premiers rappels le mercredi 16/12.

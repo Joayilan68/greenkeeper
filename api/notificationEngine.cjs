@@ -12,8 +12,9 @@
 // Travaux d'hiver : feuilles, dernière tonte, purge de l'arrosage, pH (automne, onglet pH de la base), révision et 1re tonte
 // aux dates de la zone climatique (src/lib/zonesGazon.json, comme le compte à rebours du printemps).
 // Ligue d'hiver (api/ligueHiver.cjs) : quiz de la semaine avant toute autre notification du matin, alerte urgente comprise,
-// défi de la semaine avant les conseils de saison (décision de Jordan du 7/11/2026), astuces « Le savais-tu ? » tirées des
-// quiz passés au niveau 6 — même rythme (une notification le matin au plus).
+// défi de la semaine avant les conseils de saison (décision de Jordan du 7/11/2026), tous deux aussi aux comptes inactifs
+// (pas d'anti-fatigue : décision de Jordan du 13/12/2026 pour le défi), astuces « Le savais-tu ? » tirées des quiz passés
+// au niveau 6 — même rythme (une notification le matin au plus).
 // Annonces aux utilisateurs (src/lib/annonces.json) : une seule fois par compte, au niveau 4.
 // Repos d'hiver (aucune action au calendrier de la zone ce mois-là) sans parcours de semis : alerte gel au plus une fois
 // tous les 7 jours, et le conseil de la semaine (un article lu dans l'app) une fois par semaine, au niveau 4 : le contenu
@@ -457,7 +458,9 @@ function checkGamification(gami, notifLog, today) {
 // partir du mercredi s'il n'est pas fait ; chacun une fois par semaine au plus, le matin. Décision de Jordan du 7/11/2026
 // (en niveau 5, ils ne partaient jamais : un conseil de saison ou une alerte gel prenait le créneau chaque matin) : le
 // quiz passe avant toute autre notification du matin, alerte urgente comprise (elle part alors au créneau du soir), sans
-// anti-fatigue ; le défi passe avant les conseils de saison (niveau 3), après les alertes urgentes et le parcours.
+// anti-fatigue ; le défi passe avant les conseils de saison (niveau 3), après les alertes urgentes et le parcours, lui aussi
+// sans anti-fatigue (décision de Jordan du 13/12/2026 : il ne partait presque jamais, la plupart des comptes n'ayant pas
+// ouvert l'app depuis 7 jours).
 // ─────────────────────────────────────────────────────────────────────────────
 const ligueEnvoyee = (ligue, notifLog, type) =>
   (Array.isArray(notifLog?.history) ? notifLog.history : []).some(x => x.type === type && x.date >= ligue.debutSemaine);
@@ -699,7 +702,7 @@ function choisirNotification(ctx) {
   const nonUrgentSent = sent.count - countUrgentToday(notifLog, today);
   if (nonUrgentSent >= 2) return null;
 
-  // ── Anti-fatigue selon les jours sans visite dans l'app (urgences et parcours exemptés) :
+  // ── Anti-fatigue selon les jours sans visite dans l'app (urgences, parcours et ligue d'hiver exemptés) :
   //    ≥ 7 j → 1 notification par jour (matin), sans gamification ni astuce ;
   //    ≥ 21 j → en plus, au plus une tous les 3 jours (2 à 3 par semaine).
   const fatigue = joursInactif >= 21 ? 2 : joursInactif >= 7 ? 1 : 0;
@@ -725,10 +728,11 @@ function choisirNotification(ctx) {
 
   const parcoursMatin = checkParcoursActif(parcoursState, weather, "matin");  // 2 (exempté d'anti-fatigue)
   if (parcoursMatin) return finalize(parcoursMatin, "matin");
+  const defi = permis(checkLigueDefi(ligue, today, notifLog));  // 3 (défi de la ligue d'hiver, exempté d'anti-fatigue)
+  if (defi) return finalize(defi, "matin");
   if (fatigue === 2 && recentNonUrgent) return null;
 
   const candidates = [
-    ...(fatigue ? [] : [checkLigueDefi(ligue, today, notifLog)]), // 3 (défi de la ligue d'hiver, avant les autres niveaux 3)
     checkEntretienDu(profile, reminderPrefs, history, month, weather, today), // 3 (N08)
     checkMaladie(weather, profile, month, notifLog, today),   // 3 bis
     checkAnnonce(annonce, notifLog),                  // 4 (annonce aux utilisateurs, une seule fois)
