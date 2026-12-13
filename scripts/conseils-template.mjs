@@ -213,7 +213,7 @@ ${avant}<main>${body}</main>
 ${pro || sobre ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>${PRINTEMPS
   ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(PRINTEMPS.bouton)}</a>${SCRIPT_HIVER}` : ""}
 ${body.includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
-<footer><div><a href="/conseils">Conseils gazon</a><a href="/a-propos">Qui sommes-nous</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
+<footer><div><a href="/conseils">Conseils gazon</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
 </body>
 </html>
 `;
@@ -529,6 +529,112 @@ ${champ("telephone", "Téléphone *", 'type="tel" required minlength="10" maxlen
 ${scriptPartenaires()}`;
   return page({ title: "Paysagistes, jardiniers : recevez des demandes de travaux — Mongazon360®", description,
     path: "/partenaires", ogType: "website", jsonLd, body, style: CSS_PARTENAIRES, pro: true });
+}
+
+// ── Page « Presse » (décision de Jordan du 13/12/2026) : journalistes et marques d'équipements, au style des articles ───
+// Kit et visuels dans public/presse (sans métadonnées) ; paysagistes renvoyés vers /partenaires. Sans bouton ni mesure
+// d'audience de l'app (sobre) : vue de la page (« presse_vue ») et téléchargements (« presse_kit ») comptés dans
+// funnel_events au premier geste d'une personne, robots exclus. Marques citées : seulement celles qui le permettent.
+// Email et téléphone : src/lib/editeur.json ; prix : src/lib/offreSaison.json (sources uniques).
+const EDITEUR = JSON.parse(readFileSync(new URL("../src/lib/editeur.json", import.meta.url), "utf8"));
+const PRIX = JSON.parse(readFileSync(new URL("../src/lib/offreSaison.json", import.meta.url), "utf8"));
+const euros = n => `${n.toFixed(2).replace(".", ",")} €`;
+const CSS_PRESSE = `
+.lec .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0}.lec .actions .btn{margin:0}
+.lec .actions .sec{display:inline-block;padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:700;text-decoration:none}
+.chiffres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 6px}
+.chiffres div{padding:16px;border-radius:18px;background:#fff;border:1px solid #dfe8e1}.chiffres b{display:block;font-size:26px;line-height:1.1;color:#1a4731}
+.chiffres span{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:#5b6f61}
+.fonctions{display:grid;gap:10px;margin:14px 0;padding:0;list-style:none}
+.lecture article .fonctions li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #dfe8e1;border-radius:16px;background:#fff;font-size:16.5px;line-height:1.5}
+.fonctions li span{flex:none;font-size:22px;line-height:1.2}
+.visuels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.visuels .fiche img{aspect-ratio:1/1;object-fit:contain;background:#eef3ef}.visuels .fiche img.photo{object-fit:cover;object-position:top}
+.lecture article .note{font-size:14px;color:#5b6f61}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.carte{padding:18px;border:1px solid #dfe8e1;border-radius:18px;background:#fff}
+.lecture article .carte h3{margin:0 0 8px;font-size:20px}.lecture article .carte p{font-size:16px;line-height:1.6}.carte .lien{color:#2e7d32;font-weight:800}
+.lecture article .contact p{margin:0 0 4px;font-size:17px}
+.cote .contact-cote{padding:16px;border-radius:18px;background:#fff;border:1px solid #dfe8e1;font-size:14px;line-height:1.6}.contact-cote b{display:block;color:#1a4731}
+@media(max-width:640px){.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}.visuels{grid-template-columns:repeat(2,minmax(0,1fr))}
+.visuels .fiche{flex-direction:column}.visuels .fiche img{width:100%;min-width:0;height:auto;aspect-ratio:1/1}.duo{grid-template-columns:1fr}}`;
+
+const VISUELS_PRESSE = [
+  { fichier: "logo-mongazon360.png", nom: "Logo", detail: "PNG, 512 × 512" },
+  { fichier: "bob-mongazon360.png", nom: "Bob, l'assistant", detail: "PNG, fond transparent" },
+  { fichier: "capture-accueil.jpg", nom: "L'application", detail: "Capture sur téléphone", photo: true },
+  { fichier: "capture-conseils.jpg", nom: "La page Conseils", detail: "Capture sur téléphone", photo: true },
+  { fichier: "capture-article.jpg", nom: "Un article", detail: "Capture sur téléphone", photo: true },
+  { fichier: "pelouse-mongazon360.jpg", nom: "Notre pelouse", detail: "Photo, 2016 × 908", photo: true },
+];
+const KIT_PRESSE = "/presse/kit-presse-mongazon360.zip";
+
+const scriptPresse = () => `<script>(function(){
+var p=new URLSearchParams(location.search),ref=document.referrer||"",cap=null;
+try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
+var source=String(p.get("utm_source")||(cap&&cap.source)||(${IA_SITES}.test(ref)?"ia":/facebook\\.|fb\\.com/i.test(ref)?"facebook":/google\\.|bing\\.|duckduckgo\\./i.test(ref)?"google":ref&&!/mongazon360\\./i.test(ref)?"autre":"direct")).toLowerCase().slice(0,40);
+if(${IA_UTM}.indexOf(source)>=0)source="ia";
+var campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
+var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
+${HUMAIN}
+function note(step,meta){try{fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},
+body:JSON.stringify({step:step,meta:meta,path:location.pathname})}).catch(function(){});}catch(e){}}
+if(!U||!A||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent))return;
+humain(function(){try{if(sessionStorage.getItem("mg360_presse_vue"))return;sessionStorage.setItem("mg360_presse_vue","1");}catch(e){}note("presse_vue",{source:source,campagne:campagne});});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-kit]");if(a)note("presse_kit",{fichier:a.getAttribute("data-kit"),source:source});},true);
+})();</script>`;
+
+export function pressePage(nbArticles, tailleKitMo) {
+  const description = "Mongazon360 pour la presse : présentation, chiffres clés, visuels et kit presse à télécharger, contacts. Marques d'équipements et professionnels : travaillons ensemble.";
+  const jsonLd = { "@context": "https://schema.org", "@type": "WebPage", name: "Presse", url: `${SITE}/presse`, inLanguage: "fr", description,
+    about: { "@type": "Organization", name: "Mongazon360", url: SITE, email: EDITEUR.email, logo: `${SITE}/icon-512x512.png`,
+      founder: { "@type": "Person", name: "Jordan" }, sameAs: RESEAUX.map(r => r.url) } };
+  const kit = `Télécharger le kit presse${tailleKitMo ? ` (ZIP, ${String(tailleKitMo).replace(".", ",")} Mo)` : ""}`;
+  const avant = typo(`<section class="ent lec" aria-labelledby="titre-presse"><img class="fond" src="/images/presse/bandeau.webp" alt="" width="1200" height="750" fetchpriority="high" /><div class="in">
+<nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › Presse</nav>
+<p class="puces-art"><a href="#visuels">📰 Espace presse</a><a href="#partenaires">🤝 Marques et pros</a></p>
+<h1 id="titre-presse">Mongazon360 pour la presse</h1>
+<p class="chapo">Présentation, chiffres clés, visuels à télécharger et contacts : tout pour parler de Mongazon360, l'application qui guide l'entretien du gazon.</p>
+<p class="actions"><a class="btn" href="${KIT_PRESSE}" download data-kit="kit">📦 ${kit}</a><a class="sec" href="#contact">Contact presse</a></p></div></section>`);
+  const visuels = VISUELS_PRESSE.map(v => `<a class="fiche" href="/presse/${v.fichier}" download data-kit="${v.fichier}"><img${v.photo ? ` class="photo"` : ""} src="/presse/${v.fichier}" alt="${esc(v.nom)}" loading="lazy" width="480" height="480" /><span class="c"><span class="et">Télécharger</span><b>${esc(v.nom)}</b><span class="d">${esc(v.detail)}</span></span></a>`).join("");
+  const parties = [["application", "Ce que fait l'application"], ["visuels", "Visuels à télécharger"], ["partenaires", "Marques et professionnels"],
+    ["questions", "Questions fréquentes"], ["contact", "Contact presse"]];
+  const article = typo(`<article>
+<blockquote class="bref"><p><strong>En bref</strong></p><ul>
+<li>Une application française d'entretien du gazon : jour après jour, quoi faire et quand, selon la météo de la commune, le type de gazon et le sol.</li>
+<li>Un site de ${nbArticles} guides gratuits, écrits à partir de la même base agronomique que l'application.</li>
+<li>Bob, l'assistant, analyse une photo de la pelouse et répond aux questions.</li>
+<li>Créée en France par Jordan, son fondateur.</li></ul></blockquote>
+<div class="chiffres"><div><b>${nbArticles}</b><span>guides de conseils gratuits</span></div><div><b>7</b><span>zones climatiques de France</span></div>
+<div><b>Gratuit</b><span>Premium dès ${euros(PRIX.prixMensuel)} par mois</span></div><div><b>Android</b><span>sur Google Play, et sur le web</span></div></div>
+<h2 id="application">Ce que fait l'application</h2>
+<ul class="fonctions"><li><span aria-hidden="true">📅</span>Un plan d'entretien personnalisé et les actions du jour, selon la météo</li>
+<li><span aria-hidden="true">📸</span>Le diagnostic photo de la pelouse par Bob, l'assistant</li>
+<li><span aria-hidden="true">🌱</span>Des parcours guidés pour semer ou regarnir, jour par jour</li>
+<li><span aria-hidden="true">🔔</span>Des alertes gel, canicule et maladies, et des rappels au bon moment</li>
+<li><span aria-hidden="true">🤖</span>Avec Premium : robots tondeuses, arrosage et capteurs connectés</li></ul>
+<h2 id="visuels">Visuels à télécharger</h2>
+<p>Tous les visuels sont aussi dans le <a href="${KIT_PRESSE}" download data-kit="kit">kit presse</a>, avec un texte de présentation.</p>
+<div class="visuels">${visuels}</div>
+<p class="note">Libres d'utilisation pour parler de Mongazon360, avec la mention « Mongazon360 ».</p>
+<h2 id="partenaires">Marques et professionnels</h2>
+<div class="duo"><section class="carte"><h3>Marques d'équipements</h3><p>Mongazon360 se connecte aux robots tondeuses et à l'arrosage Husqvarna et Gardena, et aux stations météo Ecowitt (offre Premium). Votre marque veut être compatible ?</p>
+<p><a class="lien" href="mailto:${EDITEUR.email}?subject=Partenariat%20marque">Écrivez-nous ›</a></p></section>
+<section class="carte"><h3>Paysagistes et jardiniers</h3><p>Recevez des demandes de clients près de chez vous avec « Trouver un pro », qui ouvre au printemps 2027.</p>
+<p><a class="lien" href="/partenaires">Devenir partenaire ›</a></p></section></div>
+<h2 id="questions">Questions fréquentes</h2>
+<div class="faq"><div class="qr"><h3>L'application est-elle gratuite ?</h3><p>Oui. Sans compte : la météo du jour de sa commune, le conseil de Bob du jour, un diagnostic photo d'essai et tous les articles. Le compte gratuit ajoute le plan d'entretien jour par jour, les conseils et alertes, et les parcours semis et regarnissage. Premium (${euros(PRIX.prixMensuel)} par mois ou ${euros(PRIX.prixAnnuel)} par an) ajoute le diagnostic photo, le plan annuel complet, la météo complète et les équipements connectés.</p></div>
+<div class="qr"><h3>Sur quels appareils ?</h3><p>Sur le web, à l'adresse mongazon360.fr, sur téléphone comme sur ordinateur, et sur Android avec l'application de Google Play.</p></div>
+<div class="qr"><h3>D'où viennent les conseils ?</h3><p>D'une même base agronomique, construite et tenue à jour par l'équipe : les gestes de l'année pour 7 zones climatiques de France, les règles de chaque type de gazon, les maladies et les ravageurs. Les articles et l'application ne la contredisent jamais.</p></div>
+<div class="qr"><h3>Qui est derrière Mongazon360 ?</h3><p>Jordan, son fondateur. Son histoire et sa méthode : <a href="/a-propos">Qui sommes-nous</a> ; l'éditeur est présenté dans les <a href="/mentions-legales">mentions légales</a>.</p></div></div>
+<h2 id="contact">Contact presse</h2>
+<div class="carte contact"><p><b>Jordan</b>, fondateur de Mongazon360</p><p><a href="mailto:${EDITEUR.email}?subject=Presse">${EDITEUR.email}</a></p><p><a href="tel:${EDITEUR.telephone.replace(/\s/g, "")}">${EDITEUR.telephone}</a></p></div>
+</article>`);
+  const cote = `<aside class="cote"><div class="appcote"><span aria-hidden="true">📦</span><b>Le kit presse</b><p>Logo, Bob, captures de l'application et photo de notre pelouse, dans un seul fichier.</p><a class="btn" href="${KIT_PRESSE}" download data-kit="kit">Télécharger</a></div>
+<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>${parties.map(([id, t]) => `<li><a href="#${id}">${typo(t)}</a></li>`).join("")}</ol></nav>
+<div class="contact-cote"><b>Contact presse</b>${EDITEUR.email}<br />${EDITEUR.telephone}</div></aside>`;
+  const body = `<div class="colonnes"><div class="col">${article}</div>${cote}</div>${SCRIPT_LECTURE}${scriptPresse()}`;
+  return page({ title: "Presse — Mongazon360®", description, path: "/presse", ogType: "website", jsonLd, body, campagne: "presse",
+    lecture: true, sobre: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_PRESSE });
 }
 
 // ── « Besoin d'un pro ? » : liste d'attente de « Trouver un pro » (go de Jordan du 31/10/2026) ─────────────────────────

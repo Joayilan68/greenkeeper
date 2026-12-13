@@ -1941,3 +1941,11 @@ du premier onglet).
   Jordan choisit de les faire dès décembre ; points à faire valider : contact presse, usage des visuels, marques citées
   (Husqvarna, Gardena, Ecowitt). Page /partenaires depuis le 31/10 : 14 vues comptées, dont 10 en 16 secondes le 7/11
   (robots), soit environ 4 vraies visites ; aucune demande.
+- 13/12/2026 — Page Presse, demande de Jordan (« sur le même modèle que les pages changées hier. À faire de suite ») :
+  mongazon360.fr/presse au style des articles (photo de notre pelouse en en-tête, « En bref », chiffres, fonctions de
+  l'app, 6 visuels et kit presse à télécharger, marques et professionnels avec un lien vers /partenaires, questions
+  fréquentes, contact presse ; sur ordinateur, colonne avec le kit, le sommaire et le contact) ; lien « Presse » en bas
+  des pages du site, plan du site et llms.txt. Vérifié localement : aucune erreur, pas de débordement sur téléphone,
+  7 téléchargements qui répondent, vue et téléchargements comptés pour une personne, rien pour un robot. Sur STA le
+  13/12 au soir, recette n° 134 ; en prod le 14/12 seulement si Jordan la valide avant 9 h 15 (sinon retirée de la
+  mise en prod et gardée sur STA). /partenaires au même style : semaine du 4/01, sauf avis contraire de Jordan.

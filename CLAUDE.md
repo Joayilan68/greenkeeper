@@ -146,6 +146,14 @@
   partie en cours surlignée et la carte de l'app ; sur téléphone, replié après « En bref ») ; « En bref », tableaux et
   questions fréquentes en cartes, texte inchangé ; barre de progression de la lecture ; « À lire aussi » en cartes avec
   vignettes ; loupe de l'en-tête vers la recherche de la rubrique (`/conseils#recherche`).
+- Page « Presse » `/presse` (demande de Jordan du 13/12/2026, au style des articles ; une seule page : les pros ont déjà
+  `/partenaires`) : `pressePage` de `scripts/conseils-template.mjs`, écrite par `scripts/seo-build.mjs` (règle dans
+  `vercel.json`, lien « Presse » en bas des pages du site). Pour les journalistes et les marques d'équipements : chiffres,
+  fonctions de l'app, visuels et kit presse (`public/presse`, sans métadonnées ; ZIP refait quand un visuel, un prix ou le
+  contact change : son texte les reprend ; son poids et le nombre d'articles sont écrits au build), contact ; email, téléphone et prix lus dans `editeur.json` et
+  `offreSaison.json`. Marques citées : seulement celles qu'on peut citer (jamais Netatmo, Davis ni Rachio sans leur accord
+  écrit). Vue et téléchargements comptés dans `funnel_events` au premier geste (`presse_vue`, `presse_kit`), robots exclus.
+  La capture de l'accueil montre la ligue d'hiver : à refaire en février.
 - L'app dans les pages Conseils (en prod depuis le 22/11/2026, décisions de Jordan des 28, 30 et 31/10/2026) : catalogue unique
   `src/lib/argumentsApp.json` (fonctions en prod seulement, textes en « vous », jamais de promesse fausse) ; dans chaque
   article, un bandeau sous le titre qui ne cache pas le texte, 3 encarts (après « En bref », au milieu, à la fin), un

@@ -3,14 +3,15 @@
 //    description, adresse canonique et balises de partage (lues sans JavaScript).
 // 2. Rubrique « Conseils gazon » : articles Markdown de content/conseils → pages HTML statiques,
 //    page « Qui sommes-nous » (content/a-propos.md → dist/a-propos/index.html), page « Devenir partenaire » des
-//    professionnels (dist/partenaires/index.html) et page /email de l'email du vendredi (non indexée).
+//    professionnels (dist/partenaires/index.html), page « Presse » (dist/presse/index.html) et page /email de l'email du
+//    vendredi (non indexée).
 // 3. dist/sitemap.xml, dist/conseils.json et dist/produits.json (articles et catalogue Amazon lus par Bob), et dist/llms.txt
 //    (présentation du site et liste des articles pour les assistants IA, format llmstxt.org).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
 //    places des encarts, thèmes de l'app, « À lire aussi »), chargés à la demande par src/pages/ConseilsApp.jsx.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync } from "node:fs";
 import { marked } from "marked";
-import { articlePage, aProposPage, IDS_APP, partenairesPage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
+import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage } from "./rubriqueConseils.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
@@ -115,6 +116,7 @@ writeFileSync("dist/llms.txt", [
   "",
   `- [Qui sommes-nous](${SITE}/a-propos): l'application Mongazon360 et sa méthode`,
   `- [Devenir partenaire](${SITE}/partenaires): pour les paysagistes et jardiniers professionnels`,
+  `- [Presse](${SITE}/presse): présentation, chiffres clés, kit presse et contacts`,
   "",
 ].join("\n"));
 
@@ -148,6 +150,10 @@ mkdirSync("dist/a-propos", { recursive: true });
 writeFileSync("dist/a-propos/index.html", aProposPage(typo(marked.parse(readFileSync("content/a-propos.md", "utf8")))));
 mkdirSync("dist/partenaires", { recursive: true });
 writeFileSync("dist/partenaires/index.html", partenairesPage());
+// Page « Presse » : nombre d'articles et poids du kit (public/presse, copié dans dist par Vite) écrits au build
+const KIT = "dist/presse/kit-presse-mongazon360.zip";
+if (!existsSync(KIT)) throw new Error("[seo] kit presse absent : public/presse/kit-presse-mongazon360.zip");
+writeFileSync("dist/presse/index.html", pressePage(articles.length, Math.round(statSync(KIT).size / 104857.6) / 10));
 // Page /email de l'email du vendredi (confirmation, désinscription) : non indexée, hors du plan du site
 mkdirSync("dist/email", { recursive: true });
 writeFileSync("dist/email/index.html", emailPage());
@@ -159,6 +165,7 @@ const urls  = [
   `  <url><loc>${SITE}/conseils</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
   `  <url><loc>${SITE}/a-propos</loc><lastmod>${today}</lastmod><priority>0.5</priority></url>`,
   `  <url><loc>${SITE}/partenaires</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
+  `  <url><loc>${SITE}/presse</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
   ...articles.map(a => `  <url><loc>${SITE}/conseils/${a.slug}</loc><lastmod>${a.maj || a.date}</lastmod><priority>0.7</priority></url>`),
 ];
 writeFileSync("dist/sitemap.xml",
