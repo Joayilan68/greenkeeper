@@ -1949,3 +1949,7 @@ du premier onglet).
   7 téléchargements qui répondent, vue et téléchargements comptés pour une personne, rien pour un robot. Sur STA le
   13/12 au soir, recette n° 134 ; en prod le 14/12 seulement si Jordan la valide avant 9 h 15 (sinon retirée de la
   mise en prod et gardée sur STA). /partenaires au même style : semaine du 4/01, sauf avis contraire de Jordan.
+- 13/12/2026 — Page Presse validée par Jordan (« Ok prod demain »), après les captures et sa question sur l'utilité du
+  kit (expliquée : illustrer un article, droit de publier les visuels, image de la marque tenue par nous, logo pour les
+  marques, téléchargements comptés ; utile surtout quand on contacte un média) ; kit gardé. Vignettes des visuels
+  allégées le même soir (160 Ko d'images à charger au lieu de 2,9 Mo, aspect inchangé). Part avec la mise en prod du 14/12.
