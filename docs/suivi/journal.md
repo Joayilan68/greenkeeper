@@ -1927,3 +1927,10 @@ du premier onglet).
   connaissances alignée (Règles Notifications : anti-fatigue et règle de la ligue, aussi mise à jour avec l'ordre décidé
   le 7/11 ; Règles complémentaires 15 ; cas de test N07), CLAUDE.md, recette n° 133 (vérification par Claude le 17/12).
   Part avec la mise en prod du 14/12 : premiers rappels le mercredi 16/12.
+- 13/12/2026 — Site internet distinct, question de Jordan : déconseillé (une seule adresse cumule la force des articles
+  sur Google, garde la mesure du parcours article → app → inscription et évite un 2e site à faire vivre ; déplacer l'app
+  casserait l'app Android, les notifications, les équipements connectés et les retours de paiement ; seule exception
+  prévue : mongazon360.com pour l'anglais et l'allemand). Décisions de Jordan : une seule adresse ; « accueil lisible par
+  Google sans attendre l'app : oui en janvier » (semaine du 11/01, avec l'outil calendrier : contenu de l'accueil visiteur
+  écrit dans la page au build, remplacé par l'app, jamais montré à un compte connecté) ; page pour la presse et les
+  partenaires : proposée, réponse attendue (sinon on ne va pas plus loin).
