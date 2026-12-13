@@ -1877,3 +1877,6 @@ du premier onglet).
   juridiques allemands, assurance prévue, charges possibles selon la croissance ; recettes selon 3 scénarios (visites,
   taux d'inscription, taux d'abonnement) ; seuil d'équilibre en abonnés payants. À compléter par Jordan : montant de
   l'adhésion au médiateur CM2C, abonnés payants actuels (Pilotage → Finances).
+- 13/12/2026 — Contrôle du correctif Instagram (main e1c618b) : visuel du vendredi 11/12 (16 h 30) et Reel du quiz du
+  dimanche 13/12 (8 h, publié à 8 h 15) « Publiée », Facebook et Instagram remplis (conteneur et identifiant), sans erreur
+  ; aucune erreur dans error_events depuis 7 h 55. Recette n° 112 passée à OK.
