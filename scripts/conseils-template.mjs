@@ -532,7 +532,8 @@ ${scriptPartenaires()}`;
 }
 
 // ── Page « Presse » (décision de Jordan du 13/12/2026) : journalistes et marques d'équipements, au style des articles ───
-// Kit et visuels dans public/presse (sans métadonnées) ; paysagistes renvoyés vers /partenaires. Sans bouton ni mesure
+// Kit et visuels dans public/presse (sans métadonnées), vignettes de la page (480 px, carré montré) dans
+// public/images/presse/vignettes ; paysagistes renvoyés vers /partenaires. Sans bouton ni mesure
 // d'audience de l'app (sobre) : vue de la page (« presse_vue ») et téléchargements (« presse_kit ») comptés dans
 // funnel_events au premier geste d'une personne, robots exclus. Marques citées : seulement celles qui le permettent.
 // Email et téléphone : src/lib/editeur.json ; prix : src/lib/offreSaison.json (sources uniques).
@@ -549,7 +550,7 @@ const CSS_PRESSE = `
 .lecture article .fonctions li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #dfe8e1;border-radius:16px;background:#fff;font-size:16.5px;line-height:1.5}
 .fonctions li span{flex:none;font-size:22px;line-height:1.2}
 .visuels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
-.visuels .fiche img{aspect-ratio:1/1;object-fit:contain;background:#eef3ef}.visuels .fiche img.photo{object-fit:cover;object-position:top}
+.visuels .fiche img{aspect-ratio:1/1;object-fit:contain;background:#eef3ef}
 .lecture article .note{font-size:14px;color:#5b6f61}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.carte{padding:18px;border:1px solid #dfe8e1;border-radius:18px;background:#fff}
 .lecture article .carte h3{margin:0 0 8px;font-size:20px}.lecture article .carte p{font-size:16px;line-height:1.6}.carte .lien{color:#2e7d32;font-weight:800}
@@ -561,12 +562,13 @@ const CSS_PRESSE = `
 const VISUELS_PRESSE = [
   { fichier: "logo-mongazon360.png", nom: "Logo", detail: "PNG, 512 × 512" },
   { fichier: "bob-mongazon360.png", nom: "Bob, l'assistant", detail: "PNG, fond transparent" },
-  { fichier: "capture-accueil.jpg", nom: "L'application", detail: "Capture sur téléphone", photo: true },
-  { fichier: "capture-conseils.jpg", nom: "La page Conseils", detail: "Capture sur téléphone", photo: true },
-  { fichier: "capture-article.jpg", nom: "Un article", detail: "Capture sur téléphone", photo: true },
-  { fichier: "pelouse-mongazon360.jpg", nom: "Notre pelouse", detail: "Photo, 2016 × 908", photo: true },
+  { fichier: "capture-accueil.jpg", nom: "L'application", detail: "Capture sur téléphone" },
+  { fichier: "capture-conseils.jpg", nom: "La page Conseils", detail: "Capture sur téléphone" },
+  { fichier: "capture-article.jpg", nom: "Un article", detail: "Capture sur téléphone" },
+  { fichier: "pelouse-mongazon360.jpg", nom: "Notre pelouse", detail: "Photo, 2016 × 908" },
 ];
 const KIT_PRESSE = "/presse/kit-presse-mongazon360.zip";
+const vignettePresse = f => `/images/presse/vignettes/${f.replace(/\.\w+$/, ".webp")}`;
 
 const scriptPresse = () => `<script>(function(){
 var p=new URLSearchParams(location.search),ref=document.referrer||"",cap=null;
@@ -595,7 +597,10 @@ export function pressePage(nbArticles, tailleKitMo) {
 <h1 id="titre-presse">Mongazon360 pour la presse</h1>
 <p class="chapo">Présentation, chiffres clés, visuels à télécharger et contacts : tout pour parler de Mongazon360, l'application qui guide l'entretien du gazon.</p>
 <p class="actions"><a class="btn" href="${KIT_PRESSE}" download data-kit="kit">📦 ${kit}</a><a class="sec" href="#contact">Contact presse</a></p></div></section>`);
-  const visuels = VISUELS_PRESSE.map(v => `<a class="fiche" href="/presse/${v.fichier}" download data-kit="${v.fichier}"><img${v.photo ? ` class="photo"` : ""} src="/presse/${v.fichier}" alt="${esc(v.nom)}" loading="lazy" width="480" height="480" /><span class="c"><span class="et">Télécharger</span><b>${esc(v.nom)}</b><span class="d">${esc(v.detail)}</span></span></a>`).join("");
+  for (const v of VISUELS_PRESSE) for (const f of [`public/presse/${v.fichier}`, `public${vignettePresse(v.fichier)}`]) {
+    if (!existsSync(f)) throw new Error(`[seo] page Presse : ${f} introuvable`);
+  }
+  const visuels = VISUELS_PRESSE.map(v => `<a class="fiche" href="/presse/${v.fichier}" download data-kit="${v.fichier}"><img src="${vignettePresse(v.fichier)}" alt="${esc(v.nom)}" loading="lazy" width="480" height="480" /><span class="c"><span class="et">Télécharger</span><b>${esc(v.nom)}</b><span class="d">${esc(v.detail)}</span></span></a>`).join("");
   const parties = [["application", "Ce que fait l'application"], ["visuels", "Visuels à télécharger"], ["partenaires", "Marques et professionnels"],
     ["questions", "Questions fréquentes"], ["contact", "Contact presse"]];
   const article = typo(`<article>
