@@ -1905,3 +1905,18 @@ du premier onglet).
   faible de notre côté : tout le site attend le module de connexion, même pour un visiteur qui veut lire (message de
   secours en prod le 14/12) ; proposé à Jordan pour janvier : l'accueil visiteur affiché sans l'attendre. Go de Jordan
   pour le diagnostic automatique dans l'email d'alerte : préparé sur STA après la mise en prod du 14/12.
+- 13/12/2026 — Accueil visiteur sans attendre le module de connexion, go de Jordan (« oui dès que possible »), après les
+  captures avant/après. src/App.jsx : accueil, lecture des conseils, diagnostic d'essai et textes légaux affichés tout de
+  suite, même si Clerk est lent ou bloqué ; un appareil où un compte est connecté (marque mg360_connecte posée par l'app,
+  ou cookie __client_uat que Clerk pose sur mongazon360.fr, vérifié en prod : 0 pour un visiteur) garde l'écran de
+  chargement ; composants Visiteur et Connecte à la place de SignedOut et SignedIn (la page reste en place quand Clerk
+  arrive) ; visite et pages comptées pour un visiteur dès l'affichage, au premier geste. Vérifié localement, module
+  bloqué : 10 cas bons (visiteur, robot sans visite, visite au premier geste, appareil connecté par marque ou cookie, cookie à 0,
+  /lire, /essai, CGU, /login avec le message au bout de 10 s). Commit gardé à part (branche locale accueil-immediat) pour
+  ne pas partir avec la mise en prod du 14/12 : sur STA juste après, test de Jordan, puis prod avec son go.
+- 13/12/2026 — Question de Jordan : les participants reçoivent-ils un rappel du quiz chaque semaine ? Oui : le dimanche
+  matin (sinon les matins suivants) à chaque compte qui n'a pas fait le quiz, en notification ou, sans notification
+  autorisée, par email : 18 comptes les 29/11, 6/12 et 13/12 (13/12 : 6 notifications, 12 emails). Le rappel du défi (à
+  partir du mercredi) ne part presque jamais : 0 la semaine du 29/11, 1 la semaine du 6/12, car l'anti-fatigue (comptes
+  sans visite depuis 7 jours) retient les rappels de jeu, sauf le quiz. Proposé : le rappel du défi aussi aux comptes
+  inactifs, une fois par semaine ; réponse attendue.
