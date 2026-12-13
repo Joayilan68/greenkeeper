@@ -1934,3 +1934,10 @@ du premier onglet).
   Google sans attendre l'app : oui en janvier » (semaine du 11/01, avec l'outil calendrier : contenu de l'accueil visiteur
   écrit dans la page au build, remplacé par l'app, jamais montré à un compte connecté) ; page pour la presse et les
   partenaires : proposée, réponse attendue (sinon on ne va pas plus loin).
+- 13/12/2026 — Page pour la presse et les partenaires : maquette montrée à Jordan (captures téléphone et ordinateur).
+  Décision de Jordan : une seule nouvelle page, mongazon360.fr/presse (journalistes et marques d'équipements) ; la page
+  /partenaires des paysagistes reste, et doit être améliorée sur le même principe que les changements du site du 12/12
+  (articles et page Conseils : photo en en-tête, cartes). Prévu la semaine du 4/01 avec « Qui sommes-nous », sauf si
+  Jordan choisit de les faire dès décembre ; points à faire valider : contact presse, usage des visuels, marques citées
+  (Husqvarna, Gardena, Ecowitt). Page /partenaires depuis le 31/10 : 14 vues comptées, dont 10 en 16 secondes le 7/11
+  (robots), soit environ 4 vraies visites ; aucune demande.
