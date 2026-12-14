@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { ClerkProvider } from "@clerk/clerk-react";
+import { frFR } from "@clerk/localizations";
 import App from "./App";
 import { sendBugAlert } from "./lib/usePilotage";
 import "./index.css";
@@ -9,6 +10,9 @@ const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 // Suppression du compte : seulement depuis Paramètres, qui efface aussi les données de la base (api/rgpd-data.js) ;
 // la section « Supprimer le compte » du profil Clerk (menu de la photo, « Gérer le compte ») est masquée.
 const APPARENCE_CLERK = { elements: { profileSection__danger: { display: "none" } } };
+// Formulaires de Clerk en français (go de Jordan du 14/12/2026 : ils étaient en anglais) ; avec les langues étrangères, la
+// traduction suivra la langue de l'app. Pages de connexion et d'inscription : les nôtres (/login, /signup), jamais celles
+// hébergées par Clerk (accounts.mongazon360.fr, en anglais), aussi pour les pages réservées aux comptes.
 
 // ── Guard global — Notification API ──────────────────────────────────────────
 // Safari iOS, WebViews Messenger/Facebook/Instagram/TikTok/WhatsApp
@@ -215,7 +219,8 @@ if ("serviceWorker" in navigator) {
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/login" appearance={APPARENCE_CLERK}>
+      <ClerkProvider publishableKey={PUBLISHABLE_KEY} localization={frFR} signInUrl="/login" signUpUrl="/signup"
+        afterSignOutUrl="/login" appearance={APPARENCE_CLERK}>
         <ErrorBoundary>
           <App />
         </ErrorBoundary>
