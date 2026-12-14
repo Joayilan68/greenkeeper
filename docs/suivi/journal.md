@@ -1963,3 +1963,16 @@ du premier onglet).
   « sur STA, en prod avec décembre » devenus « en prod depuis le 14/12/2026 », règle de décembre remplacée (ensuite : test
   sur STA, puis prod avec le go de Jordan ; exception permanente des articles gardée). Recette : n° 61, 62, 69, 105, 110,
   111 OK (Claude) ; n° 86 (carte du 22/11) remplacée par le n° 115 ; liste des tests du jour envoyée à Jordan.
+- 14/12/2026 — Point KPI du lundi (semaine du 7 au 13/12, fait après la mise en prod) : contrôle des robots propre
+  (38 visites, 1 directe sur ordinateur soit 2,6 %, aucune rafale, 1 visite de nuit isolée). Alertes de la semaine : 9/12
+  délai de Meta sur le Reel (corrigé le 9/12, vérifié le 13/12) ; 12/12 « Failed to load Clerk » (Chrome 131 sur Linux :
+  robot très probable, expliqué le 13/12) ; l'alerte du 14/12 à 10 h 05 venait du test du message de secours (Claude).
+  38 visites (semaine du 30/11 : 41 ; premières semaines comptées au 1er geste : moyennes d'avant non comparables ;
+  Google 20, direct 8, app Android 7, Facebook 3 ; 71 % sur les articles), 23 entrées dans l'app (1 la semaine d'avant :
+  surtout l'app Android et l'accueil, dont 13 le 8/12 en fin de journée), 0 inscription (7 ouvertures de la page
+  d'inscription), 0 Premium. 82 lectures d'articles, dont 54 en une seule visite le 12/12 (arrivée par la publication
+  Facebook « fusariose », sur ordinateur, tous les articles en 1 h 20) ; sans elle 28 ; 2 passages vers l'app. Encarts 3,
+  articles lus dans l'app 6, partenaires 2 vues et 0 demande, partages 10 (test de Jordan du 7/12 et 5 partages du quiz
+  le 13/12 par une même personne), depuis le 22/11 : 1 clic Amazon, 1 photo d'exemple, 0 « Besoin d'un pro ? ».
+  Constat : formulaires de connexion et d'inscription de Clerk en anglais (« Create your account »), jamais traduits ;
+  action proposée : les passer en français (STA, test, puis prod avec le go de Jordan).
