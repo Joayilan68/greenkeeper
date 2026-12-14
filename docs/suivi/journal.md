@@ -1976,3 +1976,14 @@ du premier onglet).
   le 13/12 par une même personne), depuis le 22/11 : 1 clic Amazon, 1 photo d'exemple, 0 « Besoin d'un pro ? ».
   Constat : formulaires de connexion et d'inscription de Clerk en anglais (« Create your account »), jamais traduits ;
   action proposée : les passer en français (STA, test, puis prod avec le go de Jordan).
+- 14/12/2026 — Bilan des vidéos explicatives de Bob (tâche du 14/12) : 4 vidéos du mercredi publiées (18/11, 25/11,
+  2/12, 9/12 ; incidents corrigés : Reel du 25/11 resté sans Instagram, corrigé le 29/11 ; délai de Meta le 9/12, corrigé
+  le jour même). Visites venues des liens des vidéos : 4 en tout (0, 2, 2, 0), contre 23 pour les 8 publications image des
+  mêmes semaines (lundi : 6 pour 4, vendredi : 14 pour 4) ; aucune inscription dans les 2 jours. Vues moyennes sur Facebook
+  (chiffre de Jordan du 6/12) : Reels 256, photos 47. Chiffres de chaque vidéo demandés à Jordan (Meta Business Suite) ;
+  proposé : remplacer l'image du lundi (celle qui amène le moins de visites) par une vidéo, garder l'image du vendredi.
+- 14/12/2026 — Langues : proposition d'ajout à la base de connaissances envoyée à Jordan (zones des pays : Belgique hors
+  Ardennes → Nord, Ardennes et Luxembourg → Nord-Est, Plateau suisse → Nord-Est, Irlande → Ouest, Allemagne du
+  Nord-Ouest → Nord, du Sud-Ouest → Nord-Est, nouvelle zone « Continental » pour l'est de l'Allemagne, la Bavière et
+  l'Autriche ; altitude au-dessus de 800 m non couverte, France comprise ; message pour un pays non couvert ; produits
+  cités seulement s'ils sont autorisés dans le registre du pays ; liens Amazon par pays). Réponse attendue avant le 15/12.
