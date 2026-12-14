@@ -1953,3 +1953,13 @@ du premier onglet).
   kit (expliquée : illustrer un article, droit de publier les visuels, image de la marque tenue par nous, logo pour les
   marques, téléchargements comptés ; utile surtout quand on contacte un média) ; kit gardé. Vignettes des visuels
   allégées le même soir (160 Ko d'images à charger au lieu de 2,9 Mo, aspect inchangé). Part avec la mise en prod du 14/12.
+- 14/12/2026 — Mise en prod de décembre (go de Jordan du 12/12 ; page Presse validée le 13/12) : Staging fusionné dans
+  main à 9 h 58, après la tâche du matin ; politique de confidentialité et CGV datées du 14/12, carte « Nouveautés » et
+  annonce « Du nouveau dans Mongazon360 » au 14/12 (notification à partir du 15/12 au matin). Avant l'envoi : tables et
+  fonctions de la base appelées par le code vérifiées en PROD. Prod contrôlée sur téléphone (accueil visiteur, Conseils et
+  recherche, article, Presse et kit, CGV, confidentialité, lecture dans l'app ; aucune erreur), fonctions du serveur
+  (tâches protégées, email du vendredi, partenaires) ; main fusionné dans Staging, sans différence. Tâche programmée
+  « Email du vendredi : le préparer » créée (jeudi 10 h 34 ; 1er email le vendredi 18/12, à valider par Jordan). CLAUDE.md :
+  « sur STA, en prod avec décembre » devenus « en prod depuis le 14/12/2026 », règle de décembre remplacée (ensuite : test
+  sur STA, puis prod avec le go de Jordan ; exception permanente des articles gardée). Recette : n° 61, 62, 69, 105, 110,
+  111 OK (Claude) ; n° 86 (carte du 22/11) remplacée par le n° 115 ; liste des tests du jour envoyée à Jordan.

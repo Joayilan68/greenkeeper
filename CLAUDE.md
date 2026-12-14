@@ -6,17 +6,15 @@
 - **STA doit être identique à la PROD.** Seule exception : un développement en cours de test sur STA,
   qui peut alors être en avance sur la PROD jusqu'à sa validation et son passage en prod.
 - Après chaque passage en prod, vérifier l'alignement : `git diff --quiet origin/main origin/Staging`.
-- **Jusqu'à décembre 2026 (décision du 05/10/2026)** : les nouvelles évolutions restent sur STA (validées par un test STA)
-  et partent toutes ensemble en prod en décembre ; STA est donc en avance sur la PROD jusque-là. Un correctif urgent
-  de PROD se fait sur `main`, puis `main` est fusionné dans `Staging`.
-  Chaque évolution laissée sur STA ajoute ses lignes de test dans `docs/recette/Recette_prod_decembre_2026.xlsx`
-  (recette à dérouler après la mise en prod).
-  Exception (décision du 10/10/2026) : les articles Conseils (`content/conseils/*.md` : titres, descriptions, contenu)
-  partent en prod dès qu'ils sont prêts, sans toucher à l'app, pour le référencement de saison ; `main` est ensuite
-  fusionné dans `Staging`. Accord permanent de Jordan (10/10/2026) : pas de nouvelle confirmation pour ces publications,
-  mais Jordan est informé à chaque fois du contenu des articles publiés.
-  Exception (décision du 28/10/2026) : la refonte de l'app et les nouveaux prix partent en prod au plus tard le week-end
-  du 31/10-1/11/2026, pour en mesurer les effets avant le bilan du 15/02/2027 ; le reste de STA attend décembre.
+- **Mise en prod groupée de décembre (décision du 05/10/2026)** : du 5/10 au 14/12/2026, les évolutions sont restées sur
+  STA, testées, et sont parties ensemble en prod le 14/12/2026 (go de Jordan du 12/12) ; exceptions passées avant : la
+  refonte de l'app et les nouveaux prix (1/11/2026), la ligue d'hiver, les correctifs. Recette de cette mise en prod :
+  `docs/recette/Recette_prod_decembre_2026.xlsx`. Depuis, une évolution est testée sur STA, puis part en prod avec le go
+  de Jordan ; un correctif urgent de PROD se fait sur `main`, puis `main` est fusionné dans `Staging`.
+  Exception permanente (décision du 10/10/2026) : les articles Conseils (`content/conseils/*.md` : titres, descriptions,
+  contenu) partent en prod dès qu'ils sont prêts, sans toucher à l'app, pour le référencement de saison ; `main` est
+  ensuite fusionné dans `Staging`. Accord permanent de Jordan (10/10/2026) : pas de nouvelle confirmation pour ces
+  publications, mais Jordan est informé à chaque fois du contenu des articles publiés.
 - Toute modification de schéma Supabase s'applique aux **deux** projets. Depuis le 30/10/2026, une nouvelle table du schéma
   `public` n'est plus ouverte automatiquement à l'API : la migration qui la crée donne ses droits explicitement
   (`grant select, insert, update, delete on public.<table> to service_role;` pour une table serveur uniquement ; `anon` et
@@ -104,7 +102,7 @@
   falsifiée, par exemple) : Jordan veut tout voir, et être consulté ou informé à chaque fois.
 - Module de connexion (Clerk) pas chargé au bout de 10 s (connexion lente, bloqueur de publicités, panne) : message de
   secours avec « Réessayer » et un lien vers les Conseils au lieu de la roue seule (`LoadingScreen`, `src/App.jsx` ; go de
-  Jordan du 3/12/2026, sur STA, en prod avec décembre), compté dans `funnel_events` (étape `chargement_lent`).
+  Jordan du 3/12/2026, en prod depuis le 14/12/2026), compté dans `funnel_events` (étape `chargement_lent`).
 
 ## Base de connaissances (agronomie)
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
@@ -126,7 +124,7 @@
   métadonnées) ; « À lire aussi » = les articles les plus liés entre eux. Page « Qui sommes-nous » : `content/a-propos.md`,
   générée par `scripts/seo-build.mjs` (règle dans `vercel.json`).
 - Page de la rubrique `/conseils` (refonte demandée par Jordan le 12/12/2026 : page d'entrée principale dans l'app, visuelle,
-  avec une recherche ; sur STA, en prod avec son go) : `scripts/rubriqueConseils.mjs`. En-tête avec notre pelouse et Bob,
+  avec une recherche ; en prod depuis le 14/12/2026) : `scripts/rubriqueConseils.mjs`. En-tête avec notre pelouse et Bob,
   recherche instantanée (titres, résumés, intertitres et questions fréquentes ; synonymes des visiteurs) qui ouvre l'article à
   l'intertitre qui répond (ancres posées au build : `ancres`, `scripts/conseils-template.mjs`), puces des thèmes ; bloc
   « Ce que fait l'app Mongazon360 » (diagnostic d'exemple de Bob, tuiles du catalogue `argumentsApp.json`) ; « En ce moment »
@@ -138,16 +136,16 @@
   articles) ; à défaut, tirée de son épingle par `scripts/vignettes-conseils.py` (sinon l'icône de son thème). Clic sur un
   article trouvé par la recherche ou un filtre compté dans `funnel_events` (`conseils_recherche` : article, filtre, nombre de
   résultats ; jamais le texte tapé). Tout reste lisible sans JavaScript (Google).
-- Articles au style de la page Conseils (demande de Jordan du 12/12/2026, après sa validation de la rubrique ; sur STA, en
-  prod avec son go) : `articlePage` de `scripts/conseils-template.mjs`, styles communs avec la rubrique (`CSS_MAGAZINE`).
+- Articles au style de la page Conseils (demande de Jordan du 12/12/2026, après sa validation de la rubrique ; en prod
+  depuis le 14/12/2026) : `articlePage` de `scripts/conseils-template.mjs`, styles communs avec la rubrique (`CSS_MAGAZINE`).
   En-tête photo : photo d'en-tête 1200 × 750 tirée de la même photo et du même cadrage que la vignette
   (`public/images/conseils/bandeaux/<slug>.webp`), fil d'Ariane, saison et thèmes qui ouvrent la rubrique filtrée, titre,
   résumé, date et temps de lecture, bandeau de l'app ; sommaire des intertitres (sur ordinateur, colonne collante avec la
   partie en cours surlignée et la carte de l'app ; sur téléphone, replié après « En bref ») ; « En bref », tableaux et
   questions fréquentes en cartes, texte inchangé ; barre de progression de la lecture ; « À lire aussi » en cartes avec
   vignettes ; loupe de l'en-tête vers la recherche de la rubrique (`/conseils#recherche`).
-- Page « Presse » `/presse` (demande de Jordan du 13/12/2026, au style des articles ; une seule page : les pros ont déjà
-  `/partenaires`) : `pressePage` de `scripts/conseils-template.mjs`, écrite par `scripts/seo-build.mjs` (règle dans
+- Page « Presse » `/presse` (demande de Jordan du 13/12/2026, au style des articles, en prod depuis le 14/12/2026 ; une
+  seule page : les pros ont déjà `/partenaires`) : `pressePage` de `scripts/conseils-template.mjs`, écrite par `scripts/seo-build.mjs` (règle dans
   `vercel.json`, lien « Presse » en bas des pages du site). Pour les journalistes et les marques d'équipements : chiffres,
   fonctions de l'app, visuels et kit presse (`public/presse`, sans métadonnées ; vignettes de la page dans
   `public/images/presse/vignettes` ; ZIP refait quand un visuel, un prix ou le contact change, son texte les reprenant ;
@@ -161,7 +159,7 @@
   bouton fixe sur téléphone et, sur ordinateur, la carte de l'app sous le sommaire (`plan-sommaire`, `printemps-sommaire`) ; grille « Ce que fait l'app » sur la rubrique et Qui sommes-nous ; thèmes choisis par
   l'en-tête `app` de l'article, sinon par mots-clés ; liens balisés `encart=<thème>-<position>`, enregistré avec la
   page_view de l'app (`src/lib/mesure.js`).
-- Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026, sur STA, en prod avec décembre) : thème
+- Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026, en prod depuis le 14/12/2026) : thème
   « printemps » du catalogue (compte à rebours jusqu'à la 1re tonte et plan de printemps du compte gratuit, `/printemps` ;
   `fin` au 28/02/2027, à prolonger chaque hiver) ; de décembre à février, à l'heure de Paris, le bandeau des articles et le
   bouton fixe le proposent à la place de « Ouvrir l'app » (éléments `data-hiver`, liens `printemps-bandeau` et
@@ -190,7 +188,7 @@
   gazon → Partager : jauge, libellé, invitation au diagnostic gratuit) et résultat du quiz de la ligue d'hiver (bonnes
   réponses, jamais les réponses ; texte `partage.resultat` de `src/lib/ligueHiver.json`) ; chaque partage compté dans
   `funnel_events` (`partage_score` et `partage_quiz`, avec le canal) ; lien du message suivi (`utm_source=partage`, campagne
-  `ligue-hiver` pour le quiz, `score-sante` pour le score : décision de Jordan du 7/12/2026, sur STA, en prod avec décembre).
+  `ligue-hiver` pour le quiz, `score-sante` pour le score : décision de Jordan du 7/12/2026, en prod depuis le 14/12/2026).
 - Lots de comm (page Facebook et Instagram de Mongazon360, décisions de Jordan des 17 et 18/10/2026) : chaque samedi matin,
   la tâche programmée « Lot de comm du samedi » prépare la semaine qui commence 8 jours plus tard (du dimanche au samedi) :
   4 publications (dimanche 8 h, lundi, mercredi et vendredi 16 h 30, heure de Paris), texte Facebook avec un lien suivi
@@ -267,7 +265,7 @@
   adresse de l'article collée dans la barre « Inspecter n'importe quelle URL » (les liens directs vers l'outil d'inspection
   donnent une erreur 404 chez Jordan) ; un article déjà indexé n'est redemandé que s'il a changé depuis la dernière
   exploration de Google et qu'il est de saison.
-- Robots des moteurs et des assistants IA (décision de Jordan du 8/12/2026, sur STA, en prod avec décembre) : chaque article
+- Robots des moteurs et des assistants IA (décision de Jordan du 8/12/2026, en prod depuis le 14/12/2026) : chaque article
   porte des données structurées FAQPage tirées de sa section « Questions fréquentes » (`faqArticle`,
   `scripts/conseils-template.mjs` : le texte de la page, rien d'autre) ; `/llms.txt` (présentation du site et articles par
   saison, format llmstxt.org) est refait à chaque build par `scripts/seo-build.mjs`, rien à tenir à la main. Visites et
@@ -295,7 +293,7 @@
   mais peu cliquées dans Google d'abord, dans l'ordre des saisons) ; le vendredi, un nouvel article.
 
 ## Email du vendredi
-- Décision de Jordan du 1/12/2026 (construit sur STA le 3/12, en prod avec la mise en prod de décembre) : email gratuit
+- Décision de Jordan du 1/12/2026 (construit sur STA le 3/12, en prod depuis le 14/12/2026) : email gratuit
   « Le conseil de la semaine », chaque vendredi à 8 h (heure de Paris), pour les visiteurs sans compte. Encart en bas de chaque
   article Conseils (après « Le matériel conseillé ») et de la lecture d'un article dans l'app par un visiteur : email et case
   d'accord non cochée, sans code postal (décision de Jordan) ; textes uniques `src/lib/emailSemaine.json`. Abonné seulement
@@ -305,7 +303,7 @@
   sans politique, les deux bases) ; durées de la politique de confidentialité (5.7), appliquées par la tâche du matin : demande
   non confirmée 30 jours, abonnement 3 ans au plus après la confirmation, adresse effacée 30 jours après la désinscription (la
   ligne reste, sans donnée personnelle, pour les chiffres).
-- Contenu préparé le jeudi (tâche programmée « Email du vendredi : le préparer », à créer à la mise en prod) : geste de la
+- Contenu préparé le jeudi (tâche programmée « Email du vendredi : le préparer », chaque jeudi à 10 h 34, depuis le 14/12/2026) : geste de la
   semaine tiré de la base de connaissances et des articles de saison (sans dates par région), article de la semaine, quiz
   d'hiver pendant la ligue (jamais une réponse), lien vers l'app ; ligne « à valider » de `emails_semaine` (PROD). Rien ne part
   sans la validation de Jordan dans Pilotage → Réseaux (carte « 📬 Email du vendredi » : chiffres des abonnés, jamais
@@ -388,7 +386,7 @@
 ## Notifications
 - Moteur unique `api/notificationEngine.cjs` (règles de la base, onglet « Règles Notifications ») appelé par la tâche du matin
   et du soir (`api/send.js`) ; sans notification autorisée, le même conseil part par email.
-- Contenu qui change d'un matin à l'autre (décision de Jordan du 10/12/2026, sur STA, en prod avec décembre ; constat : du 25/11
+- Contenu qui change d'un matin à l'autre (décision de Jordan du 10/12/2026, en prod depuis le 14/12/2026 ; constat : du 25/11
   au 9/12, 101 alertes gel par email pour 11 comptes, presque une par jour chacun) : en repos d'hiver (aucune action au
   calendrier de la zone) sans parcours de semis, alerte gel au plus une fois tous les 7 jours (base : règle du gel et règle
   complémentaire 19) ; « Le conseil de la semaine » une fois par semaine, à partir du mardi (niveau 4, après les travaux
@@ -397,7 +395,7 @@
   la série (niveau 5) jamais deux jours de suite, en alternance avec l'astuce du jour (niveau 6).
 
 ## Personnalisation
-- Décision de Jordan du 10/12/2026 (« Lance 1 2 3 4 5 », sur STA, en prod avec décembre ; refusé : « pas pour moi » sur une
+- Décision de Jordan du 10/12/2026 (« Lance 1 2 3 4 5 », en prod depuis le 14/12/2026 ; refusé : « pas pour moi » sur une
   action, qui ne reviendrait plus alors qu'elle peut l'intéresser plus tard). Aucun conseil nouveau : la forme et l'envoi
   seulement (base : règle complémentaire 20).
 - Notifications qui parlent de sa pelouse (`api/notificationEngine.cjs`) : en « tu », sa commune, la mesure du jour, la durée
@@ -421,7 +419,7 @@
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
 - Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
-  (go de Jordan du 10/12/2026, en prod avec décembre ; date du texte au jour de la mise en prod).
+  (go de Jordan du 10/12/2026, en prod depuis le 14/12/2026, texte daté de ce jour).
 
 ## Paysagistes partenaires
 - Décision de Jordan du 31/10/2026 (prod le jour même, exception au gel) : page « Devenir partenaire » `/partenaires`, pour les
@@ -543,8 +541,8 @@
   « Tes robots connectés à l'app font le job pour toi. Plus de contraintes ! », ligne des CGV et de la politique de
   confidentialité mises à jour), aux comptes créés avant cette mise en prod, jusqu'à ce qu'ils la ferment, 30 jours au plus ;
   ouverte par l'annonce « 🆕 Du nouveau dans Mongazon360 » (`src/lib/annonces.json`, demande de Jordan du 10/12/2026 : une
-  notification sur la nouvelle version). À la mise en prod : `MISE_EN_PROD` de la carte, `debut` et `comptesAvant` de
-  l'annonce au jour de la mise en prod (prévus le 14/12/2026).
+  notification sur la nouvelle version). En prod depuis le 14/12/2026 : `MISE_EN_PROD` de la carte, `debut` et `comptesAvant`
+  de l'annonce à cette date (annonce jusqu'au 31/12/2026).
 
 ## Contraintes
 - Vercel Hobby : 12 fonctions maximum dans `api/` — pas de nouvel endpoint sans en libérer un.
