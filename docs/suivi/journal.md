@@ -2006,3 +2006,6 @@ du premier onglet).
   visiteur immédiat et diagnostic des alertes : testés par Jordan sur STA, tout bon ; en prod le 14/12 à 12 h 36, STA = PROD.
 - 14/12/2026 — Formulaires de connexion et d'inscription en français (titres au « tu », pages réservées aux comptes vers
   nos pages /login et /signup) : testés par Jordan sur STA, go « Ok en prod » ; en prod le 14/12, STA = PROD.
+- 14/12/2026 — Constat de Jordan sur les formulaires en prod : texte du bouton « Continuer avec Google » presque illisible
+  (gris foncé sur le fond vert, déjà le cas en anglais). Correctif (src/pages/Login.jsx : texte du bouton en clair, couleur
+  neutre claire des formulaires de Clerk), vérifié sur STA, en prod le jour même.
