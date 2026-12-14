@@ -2004,3 +2004,5 @@ du premier onglet).
   poursuivre sur ce qui fait gagner des abonnés). Langues : ajouts à la base validés (onglet « Pays et zones » ajouté le
   14/12) ; altitude : à inclure dans les recommandations, travail à planifier (tâche des chantiers de janvier). Accueil
   visiteur immédiat et diagnostic des alertes : testés par Jordan sur STA, tout bon ; en prod le 14/12 à 12 h 36, STA = PROD.
+- 14/12/2026 — Formulaires de connexion et d'inscription en français (titres au « tu », pages réservées aux comptes vers
+  nos pages /login et /signup) : testés par Jordan sur STA, go « Ok en prod » ; en prod le 14/12, STA = PROD.
