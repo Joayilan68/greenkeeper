@@ -103,6 +103,10 @@
 - Module de connexion (Clerk) pas chargé au bout de 10 s (connexion lente, bloqueur de publicités, panne) : message de
   secours avec « Réessayer » et un lien vers les Conseils au lieu de la roue seule (`LoadingScreen`, `src/App.jsx` ; go de
   Jordan du 3/12/2026, en prod depuis le 14/12/2026), compté dans `funnel_events` (étape `chargement_lent`).
+  Accueil, lecture des conseils (`/lire`), diagnostic d'essai et textes légaux s'affichent sans attendre Clerk
+  (`PAGES_VISITEUR`, composants `Visiteur` et `Connecte` de `src/App.jsx`), sauf sur un appareil où un compte est connecté
+  (marque `mg360_connecte` posée par l'app, ou cookie `__client_uat` de Clerk), qui garde l'écran de chargement : jamais
+  d'accueil visiteur montré à un connecté (go de Jordan du 13/12/2026, sur STA, en prod avec son go).
 
 ## Base de connaissances (agronomie)
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
