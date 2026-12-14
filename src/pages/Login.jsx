@@ -39,11 +39,14 @@ export default function Login({ mode = "signin" }) {
 
   const appearance = {
     layout: inApp ? {} : { socialButtonsPlacement: "top", socialButtonsVariant: "blockButton" },
-    // Dans l'in-app : cacher les boutons sociaux natifs (ils ne marchent pas) + le séparateur.
-    elements: inApp ? { socialButtonsRoot: { display: "none" }, dividerRow: { display: "none" } } : undefined,
+    // Dans l'in-app : cacher les boutons sociaux natifs (ils ne marchent pas) + le séparateur. Ailleurs, texte du bouton
+    // « Continuer avec Google » en clair sur le fond vert (il était presque illisible : constat de Jordan du 14/12/2026).
+    elements: inApp ? { socialButtonsRoot: { display: "none" }, dividerRow: { display: "none" } }
+      : { socialButtonsBlockButtonText: { color: "#e8f5e9", fontWeight: 600 } },
     variables: {
       colorPrimary: "#43a047",
       colorBackground: "#1a4731",
+      colorNeutral: "#e8f5e9",
       colorText: "#e8f5e9",
       colorInputBackground: "rgba(255,255,255,0.08)",
       colorInputText: "#e8f5e9",
