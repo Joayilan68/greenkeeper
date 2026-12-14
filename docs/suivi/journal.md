@@ -1995,3 +1995,12 @@ du premier onglet).
   Vérifié sur les 5 alertes « Failed to load Clerk » (19/10, 7/11, 2/12, 12/12 et le test du 14/12 : toutes reconnues) et
   sur des navigateurs réels (iPhone, Android, Samsung Internet, Facebook, Windows, Mac, iPad, Firefox : aucune ligne) ;
   recette n° 136. Les deux attendent le test et le go de Jordan pour la prod.
+- 14/12/2026 — Réponses de Jordan. Visite aux 54 articles du 12/12 : ce n'était pas lui (une seule visite, arrivée par la
+  publication Facebook « fusariose » sur ordinateur, 54 articles à environ 17 secondes chacun de 15 h 27 à 16 h 45, puis
+  l'accueil de l'app, ses tuiles, la création de compte, les paramètres et les textes légaux jusqu'à 18 h 55 : une personne
+  qui parcourt tout le site plutôt qu'un robot ; gardée dans les chiffres, signalée comme visite exceptionnelle).
+  Formulaires de connexion : « Ok pour trad. Français », langue à adapter à celle du pays avec les langues (STA le 14/12,
+  recette n° 137). Vidéos : option 1, organisation gardée (les vues ne font gagner aucun abonné pour l'instant ; travail à
+  poursuivre sur ce qui fait gagner des abonnés). Langues : ajouts à la base validés (onglet « Pays et zones » ajouté le
+  14/12) ; altitude : à inclure dans les recommandations, travail à planifier (tâche des chantiers de janvier). Accueil
+  visiteur immédiat et diagnostic des alertes : testés par Jordan sur STA, tout bon ; en prod le 14/12 à 12 h 36, STA = PROD.

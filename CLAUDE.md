@@ -100,7 +100,7 @@
 - Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `ErrorBoundary`).
 - Décision de Jordan du 3/12/2026 : aucune alerte filtrée en plus, même une erreur probablement fausse (robot à l'identité
   falsifiée, par exemple) : Jordan veut tout voir, et être consulté ou informé à chaque fois.
-- Diagnostic automatique (go de Jordan du 13/12/2026, sur STA, en prod avec son go) : une alerte de l'app venue d'un navigateur
+- Diagnostic automatique (go de Jordan du 13/12/2026, en prod depuis le 14/12/2026) : une alerte de l'app venue d'un navigateur
   piloté par un programme (`navigator.webdriver`), à l'identité impossible (système annoncé différent de la plateforme de
   l'appareil, Chrome sur Mac sans « Mac OS X 10_15_7 », HeadlessChrome) ou d'un Chrome d'ordinateur de plus de 6 mois (131 le
   12/11/2024, puis environ une version par mois) porte « 🤖 Robot très probable » et sa raison, dans l'objet et en tête de
@@ -112,7 +112,12 @@
   Accueil, lecture des conseils (`/lire`), diagnostic d'essai et textes légaux s'affichent sans attendre Clerk
   (`PAGES_VISITEUR`, composants `Visiteur` et `Connecte` de `src/App.jsx`), sauf sur un appareil où un compte est connecté
   (marque `mg360_connecte` posée par l'app, ou cookie `__client_uat` de Clerk), qui garde l'écran de chargement : jamais
-  d'accueil visiteur montré à un connecté (go de Jordan du 13/12/2026, sur STA, en prod avec son go).
+  d'accueil visiteur montré à un connecté (go de Jordan du 13/12/2026, en prod depuis le 14/12/2026).
+- Connexion et inscription (go de Jordan du 14/12/2026, sur STA, en prod avec son go) : formulaires de Clerk en français, textes
+  principaux au « tu » (`src/lib/traductionsClerk.js`, paquet `@clerk/localizations`) ; les pages réservées aux comptes renvoient
+  vers nos pages `/login` et `/signup`, jamais vers celles hébergées par Clerk (accounts.mongazon360.fr, en anglais :
+  `signInUrl` et `signUpUrl` de `src/main.jsx`). Avec les langues étrangères, formulaires dans la langue du pays de
+  l'utilisateur (demande de Jordan du 14/12/2026).
 
 ## Base de connaissances (agronomie)
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
@@ -240,7 +245,8 @@
   visibles que par ses administrateurs.
 - Vidéos explicatives avec Bob (décision de Jordan du 11/11/2026, test de 4 semaines : 18/11 mousse, 25/11 feuilles mortes,
   2/12 pelouse gelée, 9/12 tondre en hiver ; continuées par décision de Jordan du 5/12/2026, « tests ultra positifs » ;
-  extension à d'autres jours étudiée au bilan du 14/12, avec ses avantages et ses inconvénients) : chaque mercredi à
+  bilan du 14/12, décision de Jordan : organisation gardée, les vues ne faisant gagner aucun abonné pour l'instant ; travail à
+  poursuivre sur ce qui fait gagner des abonnés) : chaque mercredi à
   16 h 30, à la place de la publication image du lot. Texte de 6 phrases (environ 45 s, en « tu », tiré de l'article et de la base) et description des images de
   chaque scène dans la collection `textes` de la page privée « Voix de Bob » (claude.ai), le samedi avec le lot. Voix de
   synthèse « A », choisie par Jordan le 14/11/2026 parmi 5 (il ne s'enregistre plus) : `scripts/video-bob/voix.sh` (moteur
