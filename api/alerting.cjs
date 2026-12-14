@@ -36,11 +36,50 @@ function fingerprint(kind, message) {
   return crypto.createHash("sha1").update(`${kind}|${norm}`).digest("hex").slice(0, 16);
 }
 
+// ── Diagnostic automatique (go de Jordan du 13/12/2026) ─────────────────────────────────────────────────────────────────
+// Une alerte de l'app venue d'un navigateur piloté par un programme, à l'identité impossible ou à la version de Chrome très
+// ancienne porte la ligne « 🤖 Robot très probable » avec la raison (email et Pilotage → Bugs). Rien n'est filtré : l'alerte
+// part toujours (décision de Jordan du 3/12/2026). Chrome attendu : version 131 le 12/11/2024, puis environ une par mois ;
+// navigateurs dérivés et mobiles (versions de Chrome plus anciennes par nature) exclus de ce dernier contrôle.
+const CHROME_131      = Date.UTC(2024, 10, 12);
+const CHROME_DERIVES  = /Edg\/|OPR\/|SamsungBrowser|YaBrowser|UCBrowser|Vivaldi|Android|Mobile/;
+const SYSTEMES        = { Windows: "Windows", Mac: "Mac", iOS: "iPhone ou iPad", Android: "Android", Linux: "Linux" };
+const PLATEFORMES_OK  = { Windows: ["Windows"], Mac: ["Mac"], iOS: ["iOS", "Mac"], Android: ["Linux"], Linux: ["Linux"] };
+
+function diagnosticRobot(userAgent, details = {}, maintenant = Date.now()) {
+  const ua = String(userAgent || ""), plateforme = String(details["Plateforme"] || "");
+  if (!ua) return null;
+  const raisons = [];
+  if (details["Navigateur piloté"] === "oui") raisons.push("navigateur piloté par un programme");
+  if (/HeadlessChrome/.test(ua)) raisons.push("navigateur sans écran (HeadlessChrome)");
+  const annonce = /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Macintosh/.test(ua) ? "Mac" : /Windows NT/.test(ua) ? "Windows"
+    : /Android/.test(ua) ? "Android" : /CrOS|Linux|X11/.test(ua) ? "Linux" : null;
+  const reel = /^Win/.test(plateforme) ? "Windows" : /^Mac/.test(plateforme) ? "Mac"
+    : /^(iPhone|iPad|iPod)/.test(plateforme) ? "iOS" : /^Linux/.test(plateforme) ? "Linux" : null;
+  if (annonce && reel && !PLATEFORMES_OK[annonce].includes(reel)) {
+    raisons.push(`il se dit sur ${SYSTEMES[annonce]} mais l'appareil répond « ${plateforme} »`);
+  }
+  const chrome = /Chrome\/(\d+)/.exec(ua);
+  if (chrome && annonce === "Mac" && !/Mac OS X 10_15_7[;)]/.test(ua)) {
+    raisons.push("un vrai Chrome sur Mac annonce toujours « Mac OS X 10_15_7 »");
+  }
+  if (chrome && !CHROME_DERIVES.test(ua)) {
+    const attendue = 131 + Math.floor((maintenant - CHROME_131) / (31 * 864e5));
+    const version = Number(chrome[1]);
+    if (version <= attendue - 6) raisons.push(`Chrome ${version}, une version de plus de 6 mois (actuelle : environ ${attendue})`);
+  }
+  return raisons.length ? `🤖 Robot très probable : ${raisons.join(" ; ")}` : null;
+}
+
+// Alertes de la STA (préversions) : signalées dans l'objet et l'en-tête de l'email
+const STA = process.env.VERCEL_ENV !== "production";
+
 function buildAlertHtml({ kind, message, severity, source, details, count }) {
   const emoji = { error:"🔴", warning:"🟠", info:"🔵" }[severity] || "🔴";
   const label = { error:"ERREUR", warning:"AVERTISSEMENT", info:"INFO" }[severity] || "ERREUR";
   const color = { error:"#c62828", warning:"#e65100", info:"#1565c0" }[severity] || "#c62828";
-  const rows  = Object.entries(details || {}).map(([k, v]) => `
+  const diagnostic = details?.Diagnostic;
+  const rows  = Object.entries(details || {}).filter(([k]) => k !== "Diagnostic").map(([k, v]) => `
         <div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
           <span style="color:#81c784;font-size:12px;">${esc(k)}</span>
           <div style="color:#e8f5e9;font-size:12px;font-weight:600;word-break:break-all;">${esc(typeof v === "object" ? JSON.stringify(v) : v)}</div>
@@ -50,13 +89,17 @@ function buildAlertHtml({ kind, message, severity, source, details, count }) {
 <div style="max-width:600px;margin:0 auto;background:#1a4731;border-radius:16px;overflow:hidden;">
   <div style="background:#0d2b1a;padding:20px 24px;border-bottom:2px solid #2d7d52;">
     <div style="color:#a5d6a7;font-size:18px;font-weight:800;">🌿 Mongazon360<sup style="font-size:10px;">®</sup></div>
-    <div style="color:#81c784;font-size:12px;">Alerte automatique — ${source === "server" ? "serveur" : "application"}</div>
+    <div style="color:#81c784;font-size:12px;">Alerte automatique — ${source === "server" ? "serveur" : "application"}${STA ? " · STA (préversion)" : ""}</div>
   </div>
   <div style="padding:24px;">
     <div style="border:1px solid ${color};border-radius:12px;padding:16px;margin-bottom:20px;">
       <div style="color:#fff;font-size:16px;font-weight:800;">${emoji} ${label}</div>
       <div style="color:#ef9a9a;font-size:13px;margin-top:4px;">${esc(kind)}</div>
     </div>
+    ${diagnostic ? `<div style="border:1px solid #ffcc80;border-radius:10px;padding:12px 16px;margin-bottom:20px;">
+      <div style="color:#ffcc80;font-size:14px;font-weight:700;line-height:1.5;">${esc(diagnostic)}</div>
+      <div style="color:#e8f5e9;font-size:12px;margin-top:4px;">Diagnostic automatique ; l'alerte est envoyée quand même.</div>
+    </div>` : ""}
     <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:16px;margin-bottom:20px;">
       <div style="color:#a5d6a7;font-size:13px;font-weight:700;margin-bottom:8px;">Message</div>
       <div style="color:#e8f5e9;font-size:14px;line-height:1.6;word-break:break-word;">${esc(message)}</div>
@@ -78,7 +121,7 @@ async function sendAlertEmail(event, count = 1) {
     body: JSON.stringify({
       from:    "Mongazon360 Pilotage <bonjour@mongazon360.fr>",
       to:      [ALERT_TO],
-      subject: `${emoji} [MG360] ${event.kind}`.slice(0, 150),
+      subject: `${emoji} [MG360]${STA ? " [STA]" : ""} ${event.kind}${event.details?.Diagnostic ? " · 🤖 robot très probable" : ""}`.slice(0, 150),
       html:    buildAlertHtml({ ...event, count }),
     }),
   });
@@ -103,6 +146,8 @@ async function recordError(input, { forceEmail = false } = {}) {
                   : null,
   };
   event.fingerprint = fingerprint(event.kind, event.message);
+  const diagnostic = event.source === "client" ? diagnosticRobot(event.user_agent, event.details || {}) : null;
+  if (diagnostic) event.details = { Diagnostic: diagnostic, ...event.details };
 
   try {
     const sb   = supabase();

@@ -116,7 +116,10 @@ async function sendBugAlert(type, message, details = {}, severity = "error") {
         path:      typeof window !== "undefined" ? window.location.pathname : null,
         userId:    currentUserId,
         userAgent: typeof navigator !== "undefined" ? navigator.userAgent : null,
-        details:   { "Utilisateur": currentUserEmail || "non connecté", ...details },
+        // Plateforme et navigateur piloté par un programme : lus par le diagnostic automatique du serveur (api/alerting.cjs)
+        details:   { "Utilisateur": currentUserEmail || "non connecté", ...details,
+          "Plateforme": (typeof navigator !== "undefined" && navigator.platform) || "inconnue",
+          ...(typeof navigator !== "undefined" && navigator.webdriver ? { "Navigateur piloté": "oui" } : {}) },
       }),
     });
   } catch (e) {
@@ -164,7 +167,6 @@ export function usePilotage() {
         "Ligne":       event.lineno || "?",
         "Colonne":     event.colno || "?",
         "Stack":       stack.substring(0, 500),
-        "Plateforme":  navigator.platform || "inconnue",
         "Langue":      navigator.language || "inconnue",
       };
       sendBugAlert("Erreur JavaScript", message, details, "error");
@@ -185,7 +187,6 @@ export function usePilotage() {
       const details = {
         "Type":        "Promise rejection",
         "Stack":       stack.substring(0, 500),
-        "Plateforme":  navigator.platform || "inconnue",
       };
       sendBugAlert("Promesse rejetée", message, details, "error");
     };

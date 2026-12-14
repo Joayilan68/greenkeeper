@@ -1987,3 +1987,11 @@ du premier onglet).
   Nord-Ouest → Nord, du Sud-Ouest → Nord-Est, nouvelle zone « Continental » pour l'est de l'Allemagne, la Bavière et
   l'Autriche ; altitude au-dessus de 800 m non couverte, France comprise ; message pour un pays non couvert ; produits
   cités seulement s'ils sont autorisés dans le registre du pays ; liens Amazon par pays). Réponse attendue avant le 15/12.
+- 14/12/2026 — Sur STA (tâche de 11 h 37), avec les go de Jordan du 13/12 : 1) accueil visiteur sans attendre le module de
+  connexion (commit gardé à part depuis le 13/12, repris tel quel ; 10 cas locaux encore bons sur la version du jour ;
+  recette n° 135) ; 2) diagnostic automatique dans l'email d'alerte : « 🤖 Robot très probable » et sa raison quand le
+  navigateur est piloté par un programme, annonce une identité impossible ou un Chrome d'ordinateur de plus de 6 mois ;
+  dans l'objet, en tête de l'email et dans Pilotage → Bugs ; rien n'est filtré ; alertes de la STA marquées « [STA] ».
+  Vérifié sur les 5 alertes « Failed to load Clerk » (19/10, 7/11, 2/12, 12/12 et le test du 14/12 : toutes reconnues) et
+  sur des navigateurs réels (iPhone, Android, Samsung Internet, Facebook, Windows, Mac, iPad, Firefox : aucune ligne) ;
+  recette n° 136. Les deux attendent le test et le go de Jordan pour la prod.

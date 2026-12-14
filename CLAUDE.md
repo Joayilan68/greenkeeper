@@ -100,6 +100,12 @@
 - Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `ErrorBoundary`).
 - Décision de Jordan du 3/12/2026 : aucune alerte filtrée en plus, même une erreur probablement fausse (robot à l'identité
   falsifiée, par exemple) : Jordan veut tout voir, et être consulté ou informé à chaque fois.
+- Diagnostic automatique (go de Jordan du 13/12/2026, sur STA, en prod avec son go) : une alerte de l'app venue d'un navigateur
+  piloté par un programme (`navigator.webdriver`), à l'identité impossible (système annoncé différent de la plateforme de
+  l'appareil, Chrome sur Mac sans « Mac OS X 10_15_7 », HeadlessChrome) ou d'un Chrome d'ordinateur de plus de 6 mois (131 le
+  12/11/2024, puis environ une version par mois) porte « 🤖 Robot très probable » et sa raison, dans l'objet et en tête de
+  l'email et dans Pilotage → Bugs (`diagnosticRobot`, `api/alerting.cjs` ; plateforme envoyée par `usePilotage.js`). Rien
+  n'est filtré. Les alertes de la STA portent « [STA] » dans l'objet.
 - Module de connexion (Clerk) pas chargé au bout de 10 s (connexion lente, bloqueur de publicités, panne) : message de
   secours avec « Réessayer » et un lien vers les Conseils au lieu de la roue seule (`LoadingScreen`, `src/App.jsx` ; go de
   Jordan du 3/12/2026, en prod depuis le 14/12/2026), compté dans `funnel_events` (étape `chargement_lent`).
