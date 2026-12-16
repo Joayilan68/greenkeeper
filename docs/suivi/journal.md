@@ -2009,3 +2009,25 @@ du premier onglet).
 - 14/12/2026 — Constat de Jordan sur les formulaires en prod : texte du bouton « Continuer avec Google » presque illisible
   (gris foncé sur le fond vert, déjà le cas en anglais). Correctif (src/pages/Login.jsx : texte du bouton en clair, couleur
   neutre claire des formulaires de Clerk), vérifié sur STA, en prod le jour même.
+- 16/12/2026 — Tâches programmées du 15/12 (démarrage des langues sur STA, article du mardi) reçues seulement le 16/12 à
+  17 h 54 (livraison retardée) ; faites le 16/12. Question de Jordan (« les tâches encore ouvertes que je peux faire depuis
+  mon smartphone ») : liste envoyée, tirée de sa page d'actions et de la base. Constats : aucun abonné à l'email du vendredi
+  (test 3 du 14/12 à faire avant vendredi 8 h, sinon le 1er email ne part chez personne) ; aucun des tests 1 à 17 du 14/12
+  encore fait (aucune demande « Besoin d'un pro ? », pas de code créateur TEST) ; partages du quiz dans les groupes depuis
+  le 13/12 : aucune visite par leur lien. Alerte « Publication réseaux sans réponse de Meta » du 16/12 à 16 h 45 : Meta lent
+  pendant l'étape Instagram du Reel « Quel gazon choisir » ; au passage de 17 h, conteneur Instagram déjà publié, Reel
+  publié sur Facebook et Instagram (identifiant Instagram inconnu, comme prévu par le correctif du 9/12). Recette : n° 123,
+  aucune notification du matin en attente d'un jour passé (16/12, 18 h 16) ; n° 129, aucun clic de la recherche de la
+  rubrique compté depuis le 14/12 (pas encore d'utilisation réelle à contrôler).
+- 16/12/2026 — Article du mardi (tâche « Articles d'hiver », un jour de retard) : « Quand semer du gazon ? » renforcé (prod,
+  main cdab52a). Search Console, 28 jours : 1 054 affichages, 9 clics, CTR 0,9 %, position 14,5 ; recherches « quand semer
+  du gazon » (42 affichages, position 27), « période pour semer la pelouse » et ses variantes (31 à 36 chacune, position 41
+  à 44), « peut-on semer du gazon en janvier » (23, position 7,7, sur pelouse-en-janvier), « en décembre » (10, position
+  9,6), « jusqu'à quelle date » (position 23). Titre : « Quand semer le gazon ? Les meilleures dates selon votre région »
+  devenu « Quand semer du gazon ? Période idéale par région et par mois » ; description avec « période pour semer la
+  pelouse » ; « En bref » avec les dates d'ouverture et de fermeture ; tableau mois par mois (fenêtres de la base, dates
+  retenues par l'app) ; partie « Peut-on semer du gazon en hiver ? » ; questions fréquentes : meilleur mois, date limite,
+  janvier, août-septembre ; premier engrais à 45-60 jours ; liens depuis pelouse-en-decembre, pelouse-en-janvier et
+  pelouse-en-fevrier. Rien sur les thèmes des quiz des semaines 7 (eau qui stagne) et 8 (neige et gel). Page « Réponses de
+  groupe » republiée avec le catalogue du jour. Mise en ligne : l'envoi du même commit sur main et Staging n'a créé qu'une
+  préversion ; prod déployée par le commit suivant (journal), envoyé seul sur main avant Staging.
