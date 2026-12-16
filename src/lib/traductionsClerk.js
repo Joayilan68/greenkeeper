@@ -42,7 +42,7 @@ const DU = {
     emailCode: { title: "Bestätige deine E-Mail", formSubtitle: "Gib den Bestätigungscode ein, der an deine E-Mail-Adresse gesendet wurde" },
   },
   signIn: {
-    start: { actionText: "Noch kein Konto?" },
+    start: { actionText: "Noch kein Konto?", actionLink: "Registrieren" },
     password: { title: "Gib dein Passwort ein" },
     emailCode: { title: "Schau in dein Postfach" },
     forgotPassword: {
