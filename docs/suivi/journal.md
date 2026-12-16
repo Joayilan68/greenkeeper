@@ -2051,3 +2051,6 @@ du premier onglet).
   (Paramètres → Langue) OK, avec son constat : seuls les noms des pages changent de langue, pas leur contenu (attendu à
   cette étape). Priorité suivante : le contenu des écrans principaux en anglais et en allemand, puis pays couverts, mesure
   par langue et par pays et compteur TVA avant février.
+- 16/12/2026 — Langues : sous-titres de Mongazon360 validés par Jordan (« Ok pour les sous-titres ») : « Your lawn expert »
+  en anglais, « Dein Rasenexperte » en allemand (en français : « Votre expert gazon »). Pour le titre de l'app dans chaque
+  langue, les fiches Google Play traduites et les pages publiques sur mongazon360.com/en et /de.

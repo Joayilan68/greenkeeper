@@ -129,7 +129,8 @@
 - Plan (décisions de Jordan des 7/11 et 12/12/2026 ; doc « Mongazon360 en néerlandais, allemand et anglais : plan ») : l'app en
   anglais et en allemand au plus vite, Belgique et Luxembourg en ligne en février 2027, puis Allemagne, Autriche, Irlande et
   Suisse en mars si prêts ; néerlandais ensuite. Ton informel (« you », « du ») ; pas de relecture payante ; Mongazon360
-  partout, avec un sous-titre dans chaque langue ; pages publiques étrangères sur mongazon360.com/en et /de. Travaux sur STA
+  partout, avec un sous-titre dans chaque langue (« Votre expert gazon », « Your lawn expert », « Dein Rasenexperte » :
+  validés par Jordan le 16/12/2026) ; pages publiques étrangères sur mongazon360.com/en et /de. Travaux sur STA
   depuis le 16/12/2026 ; rien de visible en prod avant le go de Jordan. Recette : `docs/recette/Recette_langues.xlsx`.
 - Textes : le texte français du code sert de clé (`src/lib/langue.js` : `t`, `tn` pour un pluriel, `<T>` pour un texte avec
   balises ; logique commune à l'app et au serveur : `src/lib/traduire.mjs`) ; traductions dans
