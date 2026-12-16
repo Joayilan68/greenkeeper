@@ -76,7 +76,7 @@ Non : on ne tond pas de décembre à février. Le gazon est au repos, souvent ge
 
 ### Peut-on semer du gazon en décembre ?
 
-Non : toutes les fenêtres d'automne sont fermées, même dans le Sud et en Corse. Le sol est trop froid pour une bonne germination. Attendez le printemps.
+Non : toutes les fenêtres d'automne sont fermées, même dans le Sud et en Corse. Le sol est trop froid pour une bonne germination. Attendez le printemps : les dates de votre région, mois par mois, sont dans [quand semer du gazon](/conseils/quand-semer-gazon).
 
 ### Faut-il mettre de l'engrais en décembre ?
 

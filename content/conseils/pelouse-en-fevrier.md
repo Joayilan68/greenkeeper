@@ -104,7 +104,7 @@ Dès février dans le Sud et le Sud-Ouest, quand les maximales atteignent 8 °C 
 
 ### Peut-on semer du gazon en février ?
 
-Seulement à la toute fin du mois dans le Sud et en Corse, si le sol atteint 10 °C. Ailleurs, la fenêtre de semis s'ouvre entre mars et fin avril selon la région.
+Seulement à la toute fin du mois dans le Sud et en Corse, si le sol atteint 10 °C. Ailleurs, la fenêtre de semis s'ouvre entre mars et fin avril selon la région (voir [quand semer du gazon](/conseils/quand-semer-gazon), mois par mois).
 
 ### Quand scarifier la pelouse au printemps ?
 

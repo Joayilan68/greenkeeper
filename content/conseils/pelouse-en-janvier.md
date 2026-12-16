@@ -81,7 +81,7 @@ Non. Le premier engrais de l'année se met en février-mars selon la région, qu
 
 ### Peut-on semer du gazon en janvier ?
 
-Non : le sol est trop froid. Les semis reprennent en mars-avril, quand la température du sol le permet.
+Non : le sol est trop froid. Les semis reprennent en mars-avril, quand la température du sol le permet : les dates de votre région sont dans [quand semer du gazon](/conseils/quand-semer-gazon).
 
 ### Quand traiter la mousse ?
 
