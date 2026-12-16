@@ -2047,3 +2047,7 @@ du premier onglet).
   (connecté, le site ouvre son app) ; tests 9 à 14 (avec son compte) pas encore faits. Comptage des clics de la recherche
   (conseils_recherche) vérifié par Claude sur STA (même page que la prod ; robots exclus). Recette mise à jour (n° 126 à
   129, 134 et 83 OK).
+- 16/12/2026 — Langues, tests de Jordan sur STA : test 1 (choix de la langue sur la page de connexion) OK ; test 2
+  (Paramètres → Langue) OK, avec son constat : seuls les noms des pages changent de langue, pas leur contenu (attendu à
+  cette étape). Priorité suivante : le contenu des écrans principaux en anglais et en allemand, puis pays couverts, mesure
+  par langue et par pays et compteur TVA avant février.
