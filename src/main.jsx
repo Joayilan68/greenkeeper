@@ -3,16 +3,17 @@ import ReactDOM from "react-dom/client";
 import { ClerkProvider } from "@clerk/clerk-react";
 import App from "./App";
 import { sendBugAlert } from "./lib/usePilotage";
-import { TRADUCTION_CLERK } from "./lib/traductionsClerk";
+import { traductionClerk } from "./lib/traductionsClerk";
+import { demarrerLangue, useLangue } from "./lib/langue";
 import "./index.css";
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 // Suppression du compte : seulement depuis Paramètres, qui efface aussi les données de la base (api/rgpd-data.js) ;
 // la section « Supprimer le compte » du profil Clerk (menu de la photo, « Gérer le compte ») est masquée.
 const APPARENCE_CLERK = { elements: { profileSection__danger: { display: "none" } } };
-// Formulaires de Clerk en français (go de Jordan du 14/12/2026 : ils étaient en anglais ; src/lib/traductionsClerk.js).
-// Pages de connexion et d'inscription : les nôtres (/login, /signup), jamais celles hébergées par Clerk
-// (accounts.mongazon360.fr, en anglais), aussi pour les pages réservées aux comptes.
+// Formulaires de Clerk dans la langue de l'app (go de Jordan du 14/12/2026 : ils étaient en anglais ;
+// src/lib/traductionsClerk.js). Pages de connexion et d'inscription : les nôtres (/login, /signup), jamais celles
+// hébergées par Clerk (accounts.mongazon360.fr, en anglais), aussi pour les pages réservées aux comptes.
 
 // ── Guard global — Notification API ──────────────────────────────────────────
 // Safari iOS, WebViews Messenger/Facebook/Instagram/TikTok/WhatsApp
@@ -216,15 +217,24 @@ if ("serviceWorker" in navigator) {
 // navigateurs in-app (Instagram, TikTok…). Le garde-fou "ouvre dans ton
 // navigateur" ne s'affiche plus qu'à l'étape de connexion (voir Login.jsx),
 // pour ne plus tuer la conversion du trafic social/pub dès l'arrivée.
-ReactDOM.createRoot(document.getElementById("root")).render(
+// Langue (src/lib/langue.js) : connue avant le premier affichage ; à un changement, l'app est réaffichée dans la
+// nouvelle langue et les formulaires de Clerk la suivent.
+function Racine() {
+  const langue = useLangue();
+  return (
+    <ClerkProvider publishableKey={PUBLISHABLE_KEY} localization={traductionClerk(langue)} signInUrl="/login" signUpUrl="/signup"
+      afterSignOutUrl="/login" appearance={APPARENCE_CLERK}>
+      <ErrorBoundary>
+        <App key={langue} />
+      </ErrorBoundary>
+    </ClerkProvider>
+  );
+}
+
+demarrerLangue().then(() => ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <ClerkProvider publishableKey={PUBLISHABLE_KEY} localization={TRADUCTION_CLERK} signInUrl="/login" signUpUrl="/signup"
-        afterSignOutUrl="/login" appearance={APPARENCE_CLERK}>
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
-      </ClerkProvider>
+      <Racine />
     </ErrorBoundary>
   </React.StrictMode>
-);
+));

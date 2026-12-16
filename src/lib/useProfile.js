@@ -7,6 +7,7 @@
 import { useState, useEffect } from "react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { supabase } from "./supabase";
+import { choisirLangue, langueActive, langueChoisieSurAppareil, langueOuverte } from "./langue";
 
 const KEY_NEW = "mg360_profile_v1";
 const KEY_OLD = "gk_profile_v1";
@@ -207,6 +208,17 @@ export function useProfile() {
       },
     });
   }, [synced, isSignedIn, user, profile?.utm]); // eslint-disable-line
+
+  // ── Langue du compte (src/lib/langue.js), lue par le serveur pour les notifications et les emails ──
+  // Celle du profil s'applique sur l'appareil, sauf langue choisie sur cet appareil : c'est alors elle que le profil garde.
+  // Un compte en français sans langue notée reste tel quel (le français est la langue par défaut).
+  useEffect(() => {
+    if (!synced || !isSignedIn || !profile) return;
+    const active = langueActive();
+    if (profile.langue === active) return;
+    if (profile.langue && langueOuverte(profile.langue) && !langueChoisieSurAppareil()) choisirLangue(profile.langue, { garder: false });
+    else if (profile.langue || active !== "fr") saveProfile({ ...profile, langue: active });
+  }, [synced, isSignedIn, profile?.langue]); // eslint-disable-line
 
   return { profile, saveProfile, synced };
 }

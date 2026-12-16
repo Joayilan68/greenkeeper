@@ -2031,3 +2031,13 @@ du premier onglet).
   pelouse-en-fevrier. Rien sur les thèmes des quiz des semaines 7 (eau qui stagne) et 8 (neige et gel). Page « Réponses de
   groupe » republiée avec le catalogue du jour. Mise en ligne : l'envoi du même commit sur main et Staging n'a créé qu'une
   préversion ; prod déployée par le commit suivant (journal), envoyé seul sur main avant Staging.
+- 16/12/2026 — Langues : démarrage sur STA (tâche du 15/12, reçue le 16/12), étape 1 « fondations ». Système de traduction :
+  le texte français du code sert de clé (français garanti inchangé : texte de l'accueil, /lire, /essai, /cgu et
+  /confidentialite comparé à la prod, identique) ; dictionnaires anglais et allemand chargés seulement pour ces langues ;
+  langue du téléphone, choix en bas de /login et /signup et dans Paramètres → Langue, gardée dans le profil (data.langue) ;
+  formulaires de connexion dans la même langue (allemand au « du ») ; en production, français seul tant que Jordan n'a pas
+  donné son go (vérifié : téléphone en allemand → tout en français). Traduits pour l'instant : barres du bas, page de
+  connexion, bloc Langue ; le reste de l'app suit écran par écran (fin décembre et janvier), puis notifications, emails,
+  Bob, diagnostic et textes légaux. Contrôle des traductions à chaque build ; CLAUDE.md « Langues » ; recette
+  docs/recette/Recette_langues.xlsx. Ensuite : pays couverts (Belgique, Luxembourg), mesure par langue et par pays,
+  compteur des ventes UE pour la TVA (avant février).

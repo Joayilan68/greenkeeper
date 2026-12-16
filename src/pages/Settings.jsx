@@ -9,6 +9,8 @@ import { usePushNotifications } from "../lib/usePushNotifications";
 import { useConsents } from "../lib/useConsents";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
 import { ChoixExperience } from "../components/ExperienceJardinier";
+import ChoixLangue from "../components/ChoixLangue";
+import { LANGUES_OUVERTES, t } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 
 // Interrupteur des réglages (même dessin que les consentements)
@@ -364,6 +366,15 @@ export default function Settings() {
             {exportLoading ? "⏳ Export en cours..." : "📥 Télécharger mes données (Art. 20 RGPD)"}
           </button>
         </div>
+
+        {/* ── LANGUE (src/lib/langue.js) : quand plusieurs langues sont ouvertes ; gardée dans le profil (notifications, emails) ── */}
+        {LANGUES_OUVERTES.length > 1 && (
+          <div style={card()}>
+            <div style={cardTitle}><span>🌍 {t("Langue")}</span></div>
+            <div style={{ fontSize:11, color:"#81c784", marginBottom:10, lineHeight:1.5 }}>{t("La langue de l'app, sur tous tes appareils.")}</div>
+            <ChoixLangue forme="liste" />
+          </div>
+        )}
 
         {/* ── EXPÉRIENCE AU JARDIN (src/lib/experienceJardinier.json) ── */}
         {profile && (

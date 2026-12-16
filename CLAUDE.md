@@ -125,6 +125,33 @@
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 
+## Langues
+- Plan (décisions de Jordan des 7/11 et 12/12/2026 ; doc « Mongazon360 en néerlandais, allemand et anglais : plan ») : l'app en
+  anglais et en allemand au plus vite, Belgique et Luxembourg en ligne en février 2027, puis Allemagne, Autriche, Irlande et
+  Suisse en mars si prêts ; néerlandais ensuite. Ton informel (« you », « du ») ; pas de relecture payante ; Mongazon360
+  partout, avec un sous-titre dans chaque langue ; pages publiques étrangères sur mongazon360.com/en et /de. Travaux sur STA
+  depuis le 16/12/2026 ; rien de visible en prod avant le go de Jordan. Recette : `docs/recette/Recette_langues.xlsx`.
+- Textes : le texte français du code sert de clé (`src/lib/langue.js` : `t`, `tn` pour un pluriel, `<T>` pour un texte avec
+  balises ; logique commune à l'app et au serveur : `src/lib/traduire.mjs`) ; traductions dans
+  `src/lib/traductions/<code>.json` ; sans traduction, le français reste : le français ne change jamais. Langues et ouverture
+  en production : `src/lib/langues.json` (production : français seul tant que Jordan n'a pas donné son go).
+- Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français ; choix en bas des pages de
+  connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
+  les emails) ; formulaires de Clerk dans la même langue (`src/lib/traductionsClerk.js`, « du » pour les textes principaux).
+- Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
+  Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
+  une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
+  `node scripts/traductions.mjs --manquants <code>`.
+- Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026) ; un pays non
+  couvert reçoit un message, sans calendrier ; au-dessus de 800 m, l'app prévient que ses dates ne sont pas faites pour la
+  montagne (France comprise). Restent en France seulement : « Trouver un pro », les paysagistes partenaires et la ligue
+  d'hiver 2026-2027. Pilotage reste en français.
+- TVA (décision de Jordan du 12/12/2026, sans comptable) : sous 10 000 € par an de ventes aux particuliers des autres pays de
+  l'UE (tous pays confondus, année civile en cours et précédente), rien ne change (franchise de l'article 293 B) ; compteur de
+  ces ventes (pays du client de chaque paiement Stripe) dans Pilotage → Finances, alerte à 8 000 € (carte et point du lundi),
+  à construire avant la mise en ligne de février ; au-delà, étudier sur les sites officiels le régime européen des petites
+  entreprises et le guichet unique (OSS) avant d'atteindre le seuil.
+
 ## SEO et contenus
 - Pages publiques (titre, description, canonique) : `src/lib/seoPages.json`, pré-générées au build par
   `scripts/seo-build.mjs` (+ `sitemap.xml`). Toute nouvelle page publique : l'ajouter au JSON **et** à la règle

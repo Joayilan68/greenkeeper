@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/seo-build.mjs",
+    "build": "vite build && node scripts/seo-build.mjs && node scripts/traductions.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

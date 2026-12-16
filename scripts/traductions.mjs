@@ -1,0 +1,75 @@
+// Contrôle des traductions (plan des langues), lancé à chaque build après les pages Conseils (package.json).
+// Relève les textes à traduire du code de l'app : t("…"), tn("singulier", "pluriel", n) et <T texte="…" />, le texte
+// français servant de clé (src/lib/langue.js). Pour chaque autre langue de src/lib/langues.json, compte les textes traduits
+// dans src/lib/traductions/<code>.json et vérifie que chaque traduction garde les variables {…} et les balises <0>…</0>.
+// Le build échoue si une traduction casse un texte, ou s'il manque un texte dans une langue ouverte en production
+// (règle : tout nouveau texte est écrit dans toutes les langues ouvertes).
+// Textes manquants d'une langue, à traduire : node scripts/traductions.mjs --manquants en
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const RACINE = new URL("..", import.meta.url).pathname;
+const LANGUES = JSON.parse(readFileSync(join(RACINE, "src/lib/langues.json"), "utf8")).langues.filter((l) => l.code !== "fr");
+
+function fichiers(dossier) {
+  return readdirSync(dossier).flatMap((nom) => {
+    const chemin = join(dossier, nom);
+    if (statSync(chemin).isDirectory()) return fichiers(chemin);
+    return /\.(jsx?|mjs)$/.test(nom) ? [chemin] : [];
+  });
+}
+
+// Littéral de chaîne JavaScript : "…", '…' ou `…` sans ${}
+const CHAINE = String.raw`("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|` + "`(?:\\\\.|[^`\\\\$])*`)";
+const lire = (litteral) => litteral.slice(1, -1).replace(/\\(.)/g, (_, c) => ({ n: "\n", t: "\t" })[c] ?? c);
+const MOTIFS = [
+  { type: "simple", motif: new RegExp(String.raw`(?<![\w.$])t\(\s*` + CHAINE, "g") },
+  { type: "pluriel", motif: new RegExp(String.raw`(?<![\w.$])tn\(\s*` + CHAINE + String.raw`\s*,\s*` + CHAINE, "g") },
+  { type: "simple", motif: new RegExp(String.raw`<T\s[^>]*?texte=\{?` + CHAINE, "g") },
+];
+
+const textes = new Map(); // texte français → { type, pluriel, fichiers }
+for (const fichier of fichiers(join(RACINE, "src"))) {
+  // lignes de commentaire ignorées (exemples d'emploi dans les explications)
+  const code = readFileSync(fichier, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l)).join("\n");
+  for (const { type, motif } of MOTIFS) {
+    for (const m of code.matchAll(motif)) {
+      const texte = lire(m[1]);
+      const deja = textes.get(texte);
+      if (deja) deja.fichiers.add(fichier.slice(RACINE.length));
+      else textes.set(texte, { type, pluriel: m[2] ? lire(m[2]) : null, fichiers: new Set([fichier.slice(RACINE.length)]) });
+    }
+  }
+}
+
+const marques = (s) => [...String(s).matchAll(/\{\w+\}|<\/?\d+\/?>/g)].map((x) => x[0]).sort().join(" ");
+const erreurs = [];
+const bilan = [];
+const demande = process.argv.indexOf("--manquants");
+
+for (const langue of LANGUES) {
+  const dico = JSON.parse(readFileSync(join(RACINE, `src/lib/traductions/${langue.code}.json`), "utf8"));
+  const manquants = [];
+  for (const [texte, info] of textes) {
+    const trad = dico[texte];
+    if (trad === undefined) { manquants.push(texte); continue; }
+    const formes = info.type === "pluriel" ? [[trad?.one, texte], [trad?.other, info.pluriel]] : [[trad, texte]];
+    for (const [traduit, source] of formes) {
+      if (typeof traduit !== "string") erreurs.push(`${langue.code} : « ${texte} » attend ${info.type === "pluriel" ? "{ one, other }" : "un texte"}`);
+      else if (marques(traduit) !== marques(source)) erreurs.push(`${langue.code} : « ${source} » → « ${traduit} » (variables ou balises différentes)`);
+    }
+  }
+  const inutiles = Object.keys(dico).filter((k) => !textes.has(k));
+  bilan.push(`${langue.code} ${textes.size - manquants.length}/${textes.size}` + (inutiles.length ? ` (${inutiles.length} inutilisés)` : ""));
+  if (langue.production && manquants.length) erreurs.push(`${langue.code} (ouverte en production) : ${manquants.length} textes sans traduction`);
+  if (demande > -1 && process.argv[demande + 1] === langue.code) {
+    console.log(JSON.stringify(Object.fromEntries(manquants.map((k) => [k, textes.get(k).type === "pluriel" ? { one: "", other: "" } : ""])), null, 1));
+    process.exit(0);
+  }
+}
+
+console.log(`[langues] textes traduits : ${bilan.join(" · ")}`);
+if (erreurs.length) {
+  console.error(`[langues] ${erreurs.length} erreur(s) :\n- ${erreurs.join("\n- ")}`);
+  process.exit(1);
+}

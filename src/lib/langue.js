@@ -1,0 +1,72 @@
+// Langue de l'app (plan des langues, décisions de Jordan des 7/11 et 12/12/2026) : celle du téléphone parmi les langues
+// ouvertes (src/lib/langues.json), sinon le français. Changée dans Paramètres → Langue ou en bas des pages de connexion,
+// gardée sur l'appareil et dans le profil du compte (data.langue : notifications et emails dans la bonne langue).
+// Textes : t("texte français", { variables }), tn(singulier, pluriel, n) et <T texte="… <0>…</0> …" balises={[…]} /> pour
+// un texte avec des balises. Le dictionnaire d'une langue n'est chargé que pour elle : rien de plus pour le français.
+import { cloneElement, createElement, Fragment, useSyncExternalStore } from "react";
+import LANGUES from "./langues.json";
+import { traduire, traduirePluriel } from "./traduire.mjs";
+import { enProduction } from "./platform";
+import { chargerTraductionClerk } from "./traductionsClerk";
+
+const CLE = "mg360_langue";
+const DICTIONNAIRES = import.meta.glob("./traductions/*.json", { import: "default" });
+
+export const LANGUES_OUVERTES = LANGUES.langues.filter((l) => l.production || !enProduction());
+export const langueOuverte = (code) => LANGUES_OUVERTES.some((l) => l.code === code);
+const ouverte = langueOuverte;
+
+let langue = "fr";
+let dico = null;
+const abonnes = new Set();
+
+export function langueDuTelephone() {
+  const preferees = typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
+  return preferees.map((p) => String(p || "").slice(0, 2).toLowerCase()).find(ouverte) || "fr";
+}
+
+export async function choisirLangue(code, { garder = true } = {}) {
+  const choisie = ouverte(code) ? code : "fr";
+  const [nouveau] = await Promise.all([
+    choisie === "fr" ? null : DICTIONNAIRES[`./traductions/${choisie}.json`](),
+    chargerTraductionClerk(choisie), // formulaires de connexion dans la même langue
+  ]);
+  langue = choisie;
+  dico = nouveau;
+  if (garder) try { localStorage.setItem(CLE, choisie); } catch { /* stockage indisponible : langue du téléphone */ }
+  document.documentElement.lang = choisie;
+  abonnes.forEach((f) => f());
+}
+
+// Langue choisie sur cet appareil (Paramètres ou pages de connexion), sinon null
+export function langueChoisieSurAppareil() {
+  try { const gardee = localStorage.getItem(CLE); return ouverte(gardee) ? gardee : null; } catch { return null; }
+}
+
+// Au démarrage (src/main.jsx, avant le premier affichage) : langue choisie sur l'appareil, sinon celle du téléphone
+export function demarrerLangue() {
+  return choisirLangue(langueChoisieSurAppareil() || langueDuTelephone(), { garder: false }).catch(() => {});
+}
+
+const abonner = (f) => { abonnes.add(f); return () => abonnes.delete(f); };
+export const langueActive = () => langue;
+export const useLangue = () => useSyncExternalStore(abonner, langueActive);
+
+export const t = (texte, vars) => traduire(dico, texte, vars);
+export const tn = (un, plusieurs, n, vars) => traduirePluriel(dico, langue, un, plusieurs, n, vars);
+
+// Texte avec balises : « <0>…</0> » prend l'élément balises[0] avec ce texte dedans, « <1/> » l'élément balises[1] seul
+export function T({ texte, vars, balises = [] }) {
+  const traduit = t(texte, vars);
+  const morceaux = [];
+  const motif = /<(\d+)\/>|<(\d+)>(.*?)<\/\2>/gs;
+  let suite = 0;
+  for (const m of traduit.matchAll(motif)) {
+    if (m.index > suite) morceaux.push(traduit.slice(suite, m.index));
+    const balise = balises[Number(m[1] ?? m[2])];
+    morceaux.push(balise ? cloneElement(balise, { key: morceaux.length }, ...(m[1] ? [] : [m[3]])) : m[3] ?? "");
+    suite = m.index + m[0].length;
+  }
+  if (suite < traduit.length) morceaux.push(traduit.slice(suite));
+  return createElement(Fragment, null, ...morceaux);
+}
