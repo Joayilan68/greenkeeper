@@ -2041,3 +2041,9 @@ du premier onglet).
   Bob, diagnostic et textes légaux. Contrôle des traductions à chaque build ; CLAUDE.md « Langues » ; recette
   docs/recette/Recette_langues.xlsx. Ensuite : pays couverts (Belgique, Luxembourg), mesure par langue et par pays,
   compteur des ventes UE pour la TVA (avant février).
+- 16/12/2026 — Recette du 14/12, réponses de Jordan (soir) : tests 1 à 5 et 8 OK en prod (recherche et filtres de la
+  page Conseils, bloc de l'app, inscription à l'email du vendredi confirmée : 1er abonné, liste d'attente « Besoin d'un
+  pro ? », page Presse et kit, politique de confidentialité datée du 14/12) ; tests 6 et 7 à refaire en navigation privée
+  (connecté, le site ouvre son app) ; tests 9 à 14 (avec son compte) pas encore faits. Comptage des clics de la recherche
+  (conseils_recherche) vérifié par Claude sur STA (même page que la prod ; robots exclus). Recette mise à jour (n° 126 à
+  129, 134 et 83 OK).
