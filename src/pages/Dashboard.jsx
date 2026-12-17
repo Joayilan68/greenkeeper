@@ -8,7 +8,7 @@ import { useSubscription } from "../lib/useSubscription";
 import { MONTHLY_PLAN, MONTHS_FR, getWMO } from "../lib/lawn";
 import { calcLawnScore } from "../lib/lawnScore";
 import { isIOS, isStandalone, isAndroidTWA } from "../lib/platform";
-import { OFFRE, offreEnCours } from "../lib/offreSaison";
+import { OFFRE, enEuros, offreEnCours } from "../lib/offreSaison";
 import { useActiverNotifications } from "../components/ProposerNotifications";
 import ConseilSemaine from "../components/ConseilSemaine";
 import AlertBanner from "../components/AlertBanner";
@@ -26,6 +26,7 @@ import { useState, useEffect } from "react";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
 import { useDiagnostics } from "../lib/useDiagnostics";
+import { localeActive, T, t, tn } from "../lib/langue";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -75,11 +76,11 @@ export default function Dashboard() {
   }, [profile, synced]);
 
   const GAZON_LABELS = {
-    sport: "Sport / résistant", ombre: "Ombre / mi-ombre", sec: "Sec / méditerranéen",
-    ornemental: "Ornemental", universel: "Universel / mélange", chaud: "Gazon chaud",
-    synthetique: "Gazon synthétique", inconnu: "Non défini",
-    "ray-grass": "Ray-grass", fetuque: "Fétuque", kikuyu: "Kikuyu",
-    bermuda: "Bermuda", paturin: "Pâturin", zoysia: "Zoysia", mixte: "Mélange",
+    sport: t("Sport / résistant"), ombre: t("Ombre / mi-ombre"), sec: t("Sec / méditerranéen"),
+    ornemental: t("Ornemental"), universel: t("Universel / mélange"), chaud: t("Gazon chaud"),
+    synthetique: t("Gazon synthétique"), inconnu: t("Non défini"),
+    "ray-grass": t("Ray-grass"), fetuque: t("Fétuque"), kikuyu: "Kikuyu",
+    bermuda: "Bermuda", paturin: t("Pâturin"), zoysia: "Zoysia", mixte: t("Mélange"),
   };
 
   const gazonDisplay = profile?.pelouse ? (GAZON_LABELS[profile.pelouse] || profile.pelouse) : null;
@@ -124,11 +125,9 @@ export default function Dashboard() {
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <UserButton appearance={{ variables: { colorPrimary:"#43a047" } }} />
             <div>
-              <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2", lineHeight:1.1 }}>
-                Bonjour <span style={{ color:"#66BB6A" }}>{user?.firstName || ""}</span> 👋
-              </div>
+              <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2", lineHeight:1.1 }}><T texte={"Bonjour <0>{firstName}</0> 👋"} vars={{ firstName: user?.firstName || "" }} balises={[<span style={{ color:"#66BB6A" }} />]} /></div>
               <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>
-                {today.toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" })}
+                {today.toLocaleDateString(localeActive(), { weekday:"long", day:"numeric", month:"long" })}
               </div>
             </div>
           </div>
@@ -140,10 +139,8 @@ export default function Dashboard() {
           </div>
         </div>
         {/* ✅ Branding Mongazon360® — visible discret sous le bonjour */}
-        <div style={{ fontSize:11, color:"#81c784", fontStyle:"italic", opacity:0.8 }}>
-          🌿 Prêt à prendre soin de ton gazon avec Mongazon360<sup style={{ fontSize:7 }}>®</sup> aujourd'hui ?
-        </div>
-        {isAdmin && <div style={{ fontSize:11, color:"#f9a825", marginTop:4, textAlign:"center" }}>👑 Mode Admin</div>}
+        <div style={{ fontSize:11, color:"#81c784", fontStyle:"italic", opacity:0.8 }}><T texte={"🌿 Prêt à prendre soin de ton gazon avec Mongazon360<0>®</0> aujourd'hui ?"} balises={[<sup style={{ fontSize:7 }} />]} /></div>
+        {isAdmin && <div style={{ fontSize:11, color:"#f9a825", marginTop:4, textAlign:"center" }}>{t("👑 Mode Admin")}</div>}
       </div>
 
       <div style={scroll}>
@@ -156,10 +153,8 @@ export default function Dashboard() {
           <div data-tuile="accueil-notifications" style={{ background:"linear-gradient(135deg,rgba(27,94,32,0.6),rgba(13,43,26,0.8))", border:"1px solid rgba(102,187,106,0.35)", borderRadius:14, padding:"14px 16px", marginBottom:4, display:"flex", alignItems:"center", gap:12 }}>
             <span style={{ fontSize:24, flexShrink:0 }}>🔔</span>
             <div style={{ flex:1 }}>
-              <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>Activez les alertes</div>
-              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>
-                Recevez les conseils de Bob même app fermée.
-              </div>
+              <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>{t("Activez les alertes")}</div>
+              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>{t("Recevez les conseils de Bob même app fermée.")}</div>
               {pushError && <div style={{ fontSize:11, color:"#ffcc80", lineHeight:1.5, marginTop:6 }}>⚠️ {pushError}</div>}
             </div>
             <div
@@ -167,7 +162,7 @@ export default function Dashboard() {
               onClick={() => { if (!pushLoading) activerNotifications(); }}
               style={{ flexShrink:0, padding:"8px 14px", borderRadius:10, background:"linear-gradient(135deg,#43a047,#2e7d32)", color:"#fff", fontWeight:800, fontSize:12, cursor:"pointer", userSelect:"none", WebkitTapHighlightColor:"transparent" }}
             >
-              {pushLoading ? "…" : "Activer"}
+              {pushLoading ? "…" : t("Activer")}
             </div>
           </div>
         )}
@@ -177,8 +172,8 @@ export default function Dashboard() {
           <div data-tuile="accueil-offre-saisonniere" role="button" onClick={() => navigate("/subscribe")} style={{ background:"linear-gradient(135deg,rgba(249,168,37,0.25),rgba(13,43,26,0.8))", border:"1px solid rgba(249,168,37,0.45)", borderRadius:14, padding:"14px 16px", marginBottom:4, display:"flex", alignItems:"center", gap:12, cursor:"pointer" }}>
             <span style={{ fontSize:24, flexShrink:0 }}>{offre.nom === "hiver" ? "❄️" : "☀️"}</span>
             <div style={{ flex:1 }}>
-              <div style={{ fontSize:13, fontWeight:800, color:"#ffe082", marginBottom:3 }}>Offre {offre.nom === "hiver" ? "d'hiver" : "d'été"} : Premium 1 an à {String(OFFRE.prixOffre).replace(".", ",")} €</div>
-              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>Au lieu de {String(OFFRE.prixAnnuel).replace(".", ",")} € — jusqu'au {offre.finLabel}. Prépare ta saison avec Bob.</div>
+              <div style={{ fontSize:13, fontWeight:800, color:"#ffe082", marginBottom:3 }}>{offre.nom === "hiver" ? t("Offre d'hiver : Premium 1 an à {prix}", { prix: enEuros(OFFRE.prixOffre) }) : t("Offre d'été : Premium 1 an à {prix}", { prix: enEuros(OFFRE.prixOffre) })}</div>
+              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>{t("Au lieu de {prix} — jusqu'au {fin}. Prépare ta saison avec Bob.", { prix: enEuros(OFFRE.prixAnnuel), fin: offre.finLabel })}</div>
             </div>
             <span style={{ color:"#ffe082", fontSize:18, flexShrink:0 }}>›</span>
           </div>
@@ -189,12 +184,10 @@ export default function Dashboard() {
           <div data-tuile="accueil-installer-iphone" style={{ background:"linear-gradient(135deg,rgba(27,94,32,0.6),rgba(13,43,26,0.8))", border:"1px solid rgba(102,187,106,0.35)", borderRadius:14, padding:"14px 16px", marginBottom:4, display:"flex", alignItems:"flex-start", gap:12 }}>
             <span style={{ fontSize:24, flexShrink:0 }}>📲</span>
             <div style={{ flex:1 }}>
-              <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>Installe Mongazon360 sur ton iPhone</div>
-              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>
-                Touche <b>Partager ⬆️</b> puis <b>« Sur l'écran d'accueil »</b>. Ouvre ensuite l'app depuis son icône : tu pourras recevoir les conseils de Bob en notification.
-              </div>
+              <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>{t("Installe Mongazon360 sur ton iPhone")}</div>
+              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}><T texte={"Touche <0>Partager ⬆️</0> puis <1>« Sur l'écran d'accueil »</1>. Ouvre ensuite l'app depuis son icône : tu pourras recevoir les conseils de Bob en notification."} balises={[<b />, <b />]} /></div>
             </div>
-            <button onClick={hideIosInstall} aria-label="Masquer" style={{ background:"none", border:"none", color:"#81c784", fontSize:16, cursor:"pointer", padding:0, flexShrink:0 }}>✕</button>
+            <button onClick={hideIosInstall} aria-label={t("Masquer")} style={{ background:"none", border:"none", color:"#81c784", fontSize:16, cursor:"pointer", padding:0, flexShrink:0 }}>✕</button>
           </div>
         )}
 
@@ -203,10 +196,10 @@ export default function Dashboard() {
           <div data-tuile="accueil-ville-introuvable" style={{ background:"rgba(230,81,0,0.15)", border:"1px solid rgba(239,108,0,0.4)", borderRadius:14, padding:"12px 14px", marginBottom:4, display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ fontSize:22 }}>📍</span>
             <div style={{ flex:1 }}>
-              <div style={{ fontSize:13, fontWeight:700, color:"#f9a825", marginBottom:2 }}>Ville introuvable — météo désactivée</div>
-              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>"{profile.ville}" n'a pas pu être localisée. Corrigez votre ville.</div>
+              <div style={{ fontSize:13, fontWeight:700, color:"#f9a825", marginBottom:2 }}>{t("Ville introuvable — météo désactivée")}</div>
+              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>{t("\"{ville}\" n'a pas pu être localisée. Corrigez votre ville.", { ville: profile.ville })}</div>
             </div>
-            <button onClick={() => setShowOnboarding(true)} style={{ background:"rgba(239,108,0,0.3)", border:"1px solid rgba(239,108,0,0.5)", borderRadius:10, padding:"6px 12px", color:"#f9a825", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap" }}>Corriger →</button>
+            <button onClick={() => setShowOnboarding(true)} style={{ background:"rgba(239,108,0,0.3)", border:"1px solid rgba(239,108,0,0.5)", borderRadius:10, padding:"6px 12px", color:"#f9a825", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap" }}>{t("Corriger →")}</button>
           </div>
         )}
 
@@ -229,11 +222,11 @@ export default function Dashboard() {
           {/* Score */}
           <div data-tuile="accueil-score" style={{ ...card(), background:"linear-gradient(135deg,rgba(27,94,32,0.4),rgba(13,43,26,0.6))", border:`1px solid ${color}44`, padding:14, display:"flex", flexDirection:"column" }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:8 }}>
-              <div style={{ fontSize:10, color:"#66BB6A", fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>🌿 Score Santé</div>
+              <div style={{ fontSize:10, color:"#66BB6A", fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>{t("🌿 Score Santé")}</div>
               <button
                 onClick={() => setShowScoreInfo(true)}
                 style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(165,214,167,0.2)", borderRadius:"50%", width:22, height:22, color:"#a5d6a7", fontSize:11, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", padding:0 }}
-                title="Comment fonctionne le GreenScore ?"
+                title={t("Comment fonctionne le GreenScore ?")}
               >
                 ℹ️
               </button>
@@ -246,36 +239,35 @@ export default function Dashboard() {
                 <text x="70" y="78" textAnchor="middle" fill={color} fontSize="10" fontFamily="Arial">/100</text>
               </svg>
               <div style={{ fontSize:13, fontWeight:800, color, marginTop:2 }}>{label}</div>
-              {repos && <div style={{ fontSize:10, color:"#90caf9", marginTop:3 }}>❄️ Repos d'hiver : score figé au {repos}</div>}
-              {isPaid && <div style={{ fontSize:10, color:"#81c784", marginTop:3 }}>Potentiel : <span style={{ color:"#f9a825", fontWeight:700 }}>{potential}/100</span></div>}
+              {repos && <div style={{ fontSize:10, color:"#90caf9", marginTop:3 }}>{t("❄️ Repos d'hiver : score figé au {repos}", { repos })}</div>}
+              {isPaid && <div style={{ fontSize:10, color:"#81c784", marginTop:3 }}><T texte={"Potentiel : <0>{potential}/100</0>"} vars={{ potential }} balises={[<span style={{ color:"#f9a825", fontWeight:700 }} />]} /></div>}
             </div>
 
             {isPaid && hasDiag && diagScore !== null && (
               <div style={{ background:"rgba(33,150,243,0.12)", border:"1px solid rgba(66,165,245,0.3)", borderRadius:8, padding:"6px 8px", marginTop:8, display:"flex", alignItems:"center", gap:6 }}>
                 <span style={{ fontSize:16 }}>{diagEmoji}</span>
                 <div>
-                  <div style={{ fontSize:10, fontWeight:700, color:"#90caf9" }}>📸 Diag pris en compte</div>
-                  <div style={{ fontSize:9, color:"#81c784" }}>Valide encore {7-diagAge}j · <span style={{ color: diagInfluence >= 0 ? "#a5d6a7" : "#ef9a9a" }}>{diagInfluence >= 0 ? "+" : ""}{diagInfluence} pts</span></div>
+                  <div style={{ fontSize:10, fontWeight:700, color:"#90caf9" }}>{t("📸 Diag pris en compte")}</div>
+                  <div style={{ fontSize:9, color:"#81c784" }}><T texte={"Valide encore {diagAge}j · <0>{diagInfluence}{diagInfluence2} pts</0>"} vars={{ diagAge: 7-diagAge, diagInfluence: diagInfluence >= 0 ? "+" : "", diagInfluence2: diagInfluence }} balises={[<span style={{ color: diagInfluence >= 0 ? "#a5d6a7" : "#ef9a9a" }} />]} /></div>
                 </div>
               </div>
             )}
 
             {isPaid && !hasDiag && (
               <div onClick={() => navigate("/diagnostic")} style={{ background:"rgba(33,150,243,0.08)", border:"1px dashed rgba(66,165,245,0.3)", borderRadius:8, padding:"6px 8px", marginTop:8, cursor:"pointer", textAlign:"center" }}>
-                <div style={{ fontSize:10, color:"#90caf9" }}>📸 Diagnostic photo</div>
-                <div style={{ fontSize:9, color:"#81c784" }}>Influence jusqu'à 30% du score</div>
+                <div style={{ fontSize:10, color:"#90caf9" }}>{t("📸 Diagnostic photo")}</div>
+                <div style={{ fontSize:9, color:"#81c784" }}>{t("Influence jusqu'à 30% du score")}</div>
               </div>
             )}
 
             {isPaid && issues.length > 0 && (
               <div style={{ marginTop:8 }}>
-                <button onClick={() => setShowIssues(!showIssues)} style={{ background:"none", border:"none", color:"#f9a825", cursor:"pointer", fontSize:11, fontWeight:700, padding:0 }}>
-                  ⚠️ {issues.length} problème{issues.length>1?"s":""} {showIssues?"▲":"▼"}
+                <button onClick={() => setShowIssues(!showIssues)} style={{ background:"none", border:"none", color:"#f9a825", cursor:"pointer", fontSize:11, fontWeight:700, padding:0 }}>{tn("⚠️ {n} problème {showIssues}", "⚠️ {n} problèmes {showIssues}", issues.length, { showIssues: showIssues?"▲":"▼" })}
                 </button>
                 {showIssues && issues.map((issue,i) => (
                   <div key={i} style={{ display:"flex", justifyContent:"space-between", padding:"4px 6px", background:"rgba(239,108,0,0.1)", borderRadius:6, marginTop:3, fontSize:10 }}>
                     <span>{issue.icon} {issue.label}</span>
-                    <span style={{ color:"#ef9a9a" }}>{issue.impact} pts</span>
+                    <span style={{ color:"#ef9a9a" }}>{t("{impact} pts", { impact: issue.impact })}</span>
                   </div>
                 ))}
               </div>
@@ -283,7 +275,7 @@ export default function Dashboard() {
 
             {!isPaid && (
               <div style={{ textAlign:"center", marginTop:8 }}>
-                <div style={{ fontSize:10, color:"#81c784", marginBottom:6 }}>🔒 +{potential-score} pts possibles</div>
+                <div style={{ fontSize:10, color:"#81c784", marginBottom:6 }}>{t("🔒 +{potential} pts possibles", { potential: potential-score })}</div>
                 <button onClick={() => navigate("/subscribe")} style={{ background:"linear-gradient(135deg,#F59E0B,#D97706)", color:"#1a1a1a", fontWeight:800, border:"none", borderRadius:8, cursor:"pointer", padding:"6px 14px", fontSize:11 }}>⭐ Premium</button>
               </div>
             )}
@@ -294,8 +286,8 @@ export default function Dashboard() {
             <div data-tuile="accueil-meteo" style={{ ...card(), background:"linear-gradient(135deg,rgba(46,125,50,0.3),rgba(27,94,32,0.2))", border:"1px solid rgba(165,214,167,0.2)", padding:12, display:"flex", flexDirection:"column" }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
                 <div>
-                  <div style={{ fontSize:10, color:"#81c784", fontWeight:700 }}>📍 {locationName || "Localisation"}</div>
-                  <div style={{ fontSize:10, color:"#81c784", opacity:0.7 }}>{station ? "📡 Mesures de ta station" : `${MONTHS_FR[month]} — ${plan.label}`}</div>
+                  <div style={{ fontSize:10, color:"#81c784", fontWeight:700 }}>📍 {locationName || t("Localisation")}</div>
+                  <div style={{ fontSize:10, color:"#81c784", opacity:0.7 }}>{station ? t("📡 Mesures de ta station") : `${t(MONTHS_FR[month])} — ${t(plan.label)}`}</div>
                 </div>
                 <button onClick={refreshLocation} style={{ background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.2)", borderRadius:8, padding:"4px 8px", color:"#e8f5e9", fontSize:11, cursor:"pointer" }}>
                   {locLoading ? "⌛" : "🔄"}
@@ -305,10 +297,10 @@ export default function Dashboard() {
                 <div style={{ display:"flex", flexDirection:"column", gap:6, flex:1 }}>
                   {[
                     typeof station?.temp === "number"
-                      ? { icon:"🌡️", val:`${Math.round(station.temp)}°C`, label:"Au jardin, maintenant" }
-                      : { icon:getWMO(weather.code).icon, val:`${Math.round(weather.temp_max)}°C`, label:getWMO(weather.code).label },
-                    { icon:"💨", val:`${weather.wind}km/h`, label:"Vent" },
-                    { icon:"💧", val:`${weather.precip}mm`, label:"Pluie" },
+                      ? { icon:"🌡️", val:`${Math.round(station.temp)}°C`, label:t("Au jardin, maintenant") }
+                      : { icon:getWMO(weather.code).icon, val:`${Math.round(weather.temp_max)}°C`, label:t(getWMO(weather.code).label) },
+                    { icon:"💨", val:`${weather.wind}km/h`, label:t("Vent") },
+                    { icon:"💧", val:`${weather.precip}mm`, label:t("Pluie") },
                   ].map(({ icon, val, label }) => (
                     <div key={label} style={{ display:"flex", alignItems:"center", gap:8, background:"rgba(255,255,255,0.06)", borderRadius:10, padding:"8px 10px", flex:1 }}>
                       <span style={{ fontSize:20 }}>{icon}</span>
@@ -321,24 +313,24 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", color:"#81c784", fontSize:12 }}>
-                  {loading || locLoading ? "🌿 Détection..." : "🔄 Actualiser"}
+                  {loading || locLoading ? t("🌿 Détection...") : t("🔄 Actualiser")}
                 </div>
               )}
             </div>
           ) : (
             // Gratuit : le temps du jour ; vent, pluie et alertes détaillées en Premium
             <div data-tuile="accueil-meteo" style={{ ...card(), display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:12, textAlign:"center" }}>
-              <div style={{ fontSize:10, color:"#81c784", fontWeight:700, marginBottom:4 }}>📍 {locationName || "Aujourd'hui"}</div>
+              <div style={{ fontSize:10, color:"#81c784", fontWeight:700, marginBottom:4 }}>📍 {locationName || t("Aujourd'hui")}</div>
               {weather ? (
                 <>
                   <div style={{ fontSize:34 }}>{getWMO(weather.code).icon}</div>
                   <div style={{ fontSize:22, fontWeight:800, lineHeight:1.1 }}>{Math.round(weather.temp_max)}°C</div>
-                  <div style={{ fontSize:11, color:"#81c784", marginBottom:8 }}>{getWMO(weather.code).label}</div>
+                  <div style={{ fontSize:11, color:"#81c784", marginBottom:8 }}>{t(getWMO(weather.code).label)}</div>
                 </>
               ) : (
-                <div style={{ fontSize:12, color:"#81c784", margin:"10px 0" }}>{loading || locLoading ? "🌿 Détection..." : "Météo indisponible"}</div>
+                <div style={{ fontSize:12, color:"#81c784", margin:"10px 0" }}>{loading || locLoading ? t("🌿 Détection...") : t("Météo indisponible")}</div>
               )}
-              <div style={{ fontSize:10, color:"#81c784", marginBottom:6 }}>🔒 Vent, pluie, alertes</div>
+              <div style={{ fontSize:10, color:"#81c784", marginBottom:6 }}>{t("🔒 Vent, pluie, alertes")}</div>
               <button onClick={() => navigate("/subscribe")} style={{ background:"linear-gradient(135deg,#F59E0B,#D97706)", color:"#1a1a1a", fontWeight:800, border:"none", borderRadius:8, cursor:"pointer", padding:"6px 14px", fontSize:11 }}>Premium</button>
             </div>
           )}
@@ -350,23 +342,23 @@ export default function Dashboard() {
         {/* ── AUJOURD'HUI (résumé ; détail, validation et produits dans l'onglet Aujourd'hui) ───── */}
         <div data-tuile="accueil-aujourdhui" role="button" onClick={() => navigate("/today")} style={{ ...card(), padding:14, cursor:"pointer" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-            <span style={{ fontWeight:700, color:"#66BB6A", fontSize:14 }}>📅 Aujourd'hui</span>
+            <span style={{ fontWeight:700, color:"#66BB6A", fontSize:14 }}>{t("📅 Aujourd'hui")}</span>
             <span style={{ fontSize:11, color:"#81c784" }}>
-              {recommended.length ? `${recommended.length} action${recommended.length > 1 ? "s" : ""} à faire` : "Tout est à jour"}
+              {recommended.length ? tn("{n} action à faire", "{n} actions à faire", recommended.length) : t("Tout est à jour")}
             </span>
           </div>
           {recommended.slice(0, 3).map(({ action, isManuel, parcoursLabel }) => (
             <div key={action.id} style={{ padding:"9px 12px", marginBottom:6, background:"rgba(102,187,106,0.08)", border:"1px solid rgba(102,187,106,0.2)", borderRadius:10, fontSize:13, fontWeight:700, color:"#e8f5e9" }}>
-              {parcoursLabel || (isManuel ? "Désherbage Manuel 🌿" : action.label)}
+              {parcoursLabel || (isManuel ? t("Désherbage Manuel 🌿") : action.label)}
             </div>
           ))}
           {recommended.length === 0 && (
             <div style={{ fontSize:13, color:"#a5d6a7", lineHeight:1.5, marginBottom:6 }}>
-              ✅ Rien à faire aujourd'hui{prochaine ? ` · prochaine action : ${prochaine.action.label}, dans ${prochaine.daysLeft} j` : ""}.
+              {prochaine ? t("✅ Rien à faire aujourd'hui · prochaine action : {action}, dans {jours} j.", { action: t(prochaine.action.label), jours: prochaine.daysLeft }) : t("✅ Rien à faire aujourd'hui.")}
             </div>
           )}
           <div style={{ fontSize:12, fontWeight:700, color:"#a5d6a7", textAlign:"right" }}>
-            {recommended.length > 3 ? `Voir les ${recommended.length} actions →` : recommended.length ? "Faire et valider →" : "Voir ma journée →"}
+            {recommended.length > 3 ? t("Voir les {n} actions →", { n: recommended.length }) : recommended.length ? t("Faire et valider →") : t("Voir ma journée →")}
           </div>
         </div>
 
@@ -375,15 +367,15 @@ export default function Dashboard() {
           <div style={{ ...card(), marginBottom:0, padding:"10px 12px", display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ fontSize:22 }}>{enDanger ? "⚠️" : "🔥"}</span>
             <div>
-              <div style={{ fontSize:15, fontWeight:800, color: enDanger ? "#ef9a9a" : "#a5d6a7" }}>{streak} jour{streak > 1 ? "s" : ""}</div>
-              <div style={{ fontSize:10, color:"#81c784" }}>{enDanger ? "Série en danger" : "Série"}</div>
+              <div style={{ fontSize:15, fontWeight:800, color: enDanger ? "#ef9a9a" : "#a5d6a7" }}>{tn("{n} jour", "{n} jours", streak)}</div>
+              <div style={{ fontSize:10, color:"#81c784" }}>{enDanger ? t("Série en danger") : t("Série")}</div>
             </div>
           </div>
           <div style={{ ...card(), marginBottom:0, padding:"10px 12px", display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ fontSize:22 }}>{gpCharge ? palier.icone : "🌿"}</span>
             <div>
-              <div style={{ fontSize:15, fontWeight:800, color:"#a5d6a7" }}>{gpCharge ? gpTotal.toLocaleString("fr-FR") : "…"} pts</div>
-              <div style={{ fontSize:10, color:"#81c784" }}>GreenPoints{gpCharge ? ` · ${palier.label}` : ""}</div>
+              <div style={{ fontSize:15, fontWeight:800, color:"#a5d6a7" }}>{t("{points} pts", { points: gpCharge ? gpTotal.toLocaleString(localeActive()) : "…" })}</div>
+              <div style={{ fontSize:10, color:"#81c784" }}>{gpCharge ? t("GreenPoints · {palier}", { palier: t(palier.label) }) : t("GreenPoints")}</div>
             </div>
           </div>
         </div>
@@ -391,7 +383,7 @@ export default function Dashboard() {
         {/* ── BILAN DE SAISON (du 15 novembre à fin février ; toute l'année dans Mon gazon) ──────── */}
         {bilanDisponible() && (
           <div data-tuile="accueil-bilan" role="button" onClick={() => navigate("/bilan")} style={{ ...card(), padding:"12px 14px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, cursor:"pointer", background:"linear-gradient(135deg,rgba(249,168,37,0.22),rgba(13,43,26,0.4))", border:"1px solid rgba(249,168,37,0.45)" }}>
-            <span style={{ fontSize:13, fontWeight:700, color:"#f9a825" }}>🏆 Ton bilan de saison {anneeDuBilan()} est prêt</span>
+            <span style={{ fontSize:13, fontWeight:700, color:"#f9a825" }}>{t("🏆 Ton bilan de saison {anneeDuBilan} est prêt", { anneeDuBilan: anneeDuBilan() })}</span>
             <span style={{ color:"#f9a825" }}>›</span>
           </div>
         )}
@@ -400,8 +392,8 @@ export default function Dashboard() {
         {isPaid ? (
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
             {[
-              { tuile:"accueil-equipements", route:"/equipements", icone:"🔌", titre:"Mes équipements", detail:"Station, robot, arrosage" },
-              { tuile:"accueil-plan-annuel", route:"/plan-annuel", icone:"📅", titre:"Mon plan annuel", detail:"Les 12 mois, en PDF" },
+              { tuile:"accueil-equipements", route:"/equipements", icone:"🔌", titre:t("Mes équipements"), detail:t("Station, robot, arrosage") },
+              { tuile:"accueil-plan-annuel", route:"/plan-annuel", icone:"📅", titre:t("Mon plan annuel"), detail:t("Les 12 mois, en PDF") },
             ].map(r => (
               <div key={r.tuile} data-tuile={r.tuile} role="button" onClick={() => navigate(r.route)} style={{ ...card(), marginBottom:0, padding:12, cursor:"pointer" }}>
                 <div style={{ fontSize:22 }}>{r.icone}</div>
@@ -418,10 +410,10 @@ export default function Dashboard() {
         {/* ── LIENS LÉGAUX ──────────────────────────────────────────────────── */}
         <div style={{ display:"flex", justifyContent:"center", flexWrap:"wrap", gap:12, padding:"8px 0" }}>
           {[
-            { label:"Mentions légales", route:"/mentions-legales" },
-            { label:"Confidentialité",  route:"/confidentialite" },
-            { label:"CGU",              route:"/cgu" },
-            { label:"CGV",              route:"/cgv" },
+            { label:t("Mentions légales"), route:"/mentions-legales" },
+            { label:t("Confidentialité"),  route:"/confidentialite" },
+            { label:t("CGU"),              route:"/cgu" },
+            { label:t("CGV"),              route:"/cgv" },
           ].map(({ label, route }) => (
             <span key={route} onClick={() => navigate(route)} style={{ fontSize:10, color:"#4a7c5c", cursor:"pointer", textDecoration:"underline" }}>{label}</span>
           ))}
@@ -429,12 +421,8 @@ export default function Dashboard() {
 
         {/* ✅ Signature finale avec ® + slogan + mention marque (enregistrée EUIPO le 22/09/2026) */}
         <div style={{ textAlign:"center", padding:"8px 0 24px" }}>
-          <div style={{ fontSize:10, color:"#2d4a35", fontStyle:"italic" }}>
-            🌿 Mongazon360<sup style={{ fontSize:7 }}>®</sup> — Tant qu'il y a gazon, il y a match
-          </div>
-          <div style={{ fontSize:9, color:"#1f3326", marginTop:2 }}>
-            Marque déposée et enregistrée à l'EUIPO
-          </div>
+          <div style={{ fontSize:10, color:"#2d4a35", fontStyle:"italic" }}><T texte={"🌿 Mongazon360<0>®</0> — Tant qu'il y a gazon, il y a match"} balises={[<sup style={{ fontSize:7 }} />]} /></div>
+          <div style={{ fontSize:9, color:"#1f3326", marginTop:2 }}>{t("Marque déposée et enregistrée à l'EUIPO")}</div>
         </div>
 
       </div>
@@ -458,15 +446,11 @@ function CarteParcours({ parcours }) {
       <div data-tuile="accueil-parcours" style={{ background:"linear-gradient(135deg,rgba(255,193,7,0.15),rgba(13,43,26,0.6))", border:"1px solid rgba(255,193,7,0.35)", borderRadius:14, padding:"14px 16px", marginBottom:4, display:"flex", alignItems:"center", gap:12 }}>
         <span style={{ fontSize:24, flexShrink:0 }}>⏳</span>
         <div style={{ flex:1 }}>
-          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>Projet de {typeLabel} enregistré</div>
-          <div style={{ fontSize:12, color:"#ffe082", lineHeight:1.5 }}>
-            On surveille la météo de votre zone. Vous serez prévenu dès l'ouverture de la fenêtre.
-          </div>
+          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>{t("Projet de {typeLabel} enregistré", { typeLabel })}</div>
+          <div style={{ fontSize:12, color:"#ffe082", lineHeight:1.5 }}>{t("On surveille la météo de votre zone. Vous serez prévenu dès l'ouverture de la fenêtre.")}</div>
         </div>
         <div role="button" onClick={() => navigate("/parcours")}
-          style={{ flexShrink:0, padding:"8px 14px", borderRadius:10, background:"rgba(255,193,7,0.25)", border:"1px solid rgba(255,193,7,0.4)", color:"#ffe082", fontWeight:800, fontSize:12, cursor:"pointer" }}>
-          Voir
-        </div>
+          style={{ flexShrink:0, padding:"8px 14px", borderRadius:10, background:"rgba(255,193,7,0.25)", border:"1px solid rgba(255,193,7,0.4)", color:"#ffe082", fontWeight:800, fontSize:12, cursor:"pointer" }}>{t("Voir")}</div>
       </div>
     );
   }
@@ -476,13 +460,11 @@ function CarteParcours({ parcours }) {
       <div data-tuile="accueil-parcours" style={{ background:"linear-gradient(135deg,rgba(76,175,80,0.25),rgba(13,43,26,0.6))", border:"1px solid rgba(102,187,106,0.4)", borderRadius:14, padding:"14px 16px", marginBottom:4, display:"flex", alignItems:"center", gap:12 }}>
         <span style={{ fontSize:24, flexShrink:0 }}>🌱</span>
         <div style={{ flex:1 }}>
-          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>Parcours de {typeLabel} en cours</div>
-          <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.5 }}>Suivez votre programme jour par jour.</div>
+          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>{t("Parcours de {typeLabel} en cours", { typeLabel })}</div>
+          <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.5 }}>{t("Suivez votre programme jour par jour.")}</div>
         </div>
         <div role="button" onClick={() => navigate("/parcours")}
-          style={{ flexShrink:0, padding:"8px 14px", borderRadius:10, background:"linear-gradient(135deg,#43a047,#2e7d32)", color:"#fff", fontWeight:800, fontSize:12, cursor:"pointer" }}>
-          Suivre
-        </div>
+          style={{ flexShrink:0, padding:"8px 14px", borderRadius:10, background:"linear-gradient(135deg,#43a047,#2e7d32)", color:"#fff", fontWeight:800, fontSize:12, cursor:"pointer" }}>{t("Suivre")}</div>
       </div>
     );
   }

@@ -7,6 +7,7 @@ import { useUser, useAuth } from "@clerk/clerk-react";
 import SERVICES from "../lib/servicesPartenaires.json";
 import TROUVER_UN_PRO from "../lib/trouverUnPro.json";
 import { card, btn } from "../lib/styles";
+import { t } from "../lib/langue";
 
 const PROPOSES = ["regarnissage", "scarification", "traitements", "creation", "tonte"];
 const champ = { width:"100%", boxSizing:"border-box", padding:"11px 12px", borderRadius:10, border:"1px solid rgba(165,214,167,0.3)",
@@ -26,7 +27,7 @@ export default function BesoinPro({ travauxDetectes = [] }) {
 
   const envoyer = async (e) => {
     e.preventDefault();
-    if (!travaux.length) return setEtat({ envoi:false, erreur:"Coche au moins un type de travaux.", fait:false });
+    if (!travaux.length) return setEtat({ envoi:false, erreur:t("Coche au moins un type de travaux."), fait:false });
     setEtat({ envoi:true, erreur:"", fait:false });
     try {
       const token = await getToken();
@@ -43,20 +44,18 @@ export default function BesoinPro({ travauxDetectes = [] }) {
 
   return (
     <div data-carte="besoin-pro" style={{ ...card(), background:"rgba(249,168,37,0.08)", border:"1px solid rgba(249,168,37,0.35)" }}>
-      <div style={{ fontSize:14, fontWeight:800, color:"#ffe082", marginBottom:4 }}>🧑‍🌾 Besoin d'un pro pour ces travaux ?</div>
+      <div style={{ fontSize:14, fontWeight:800, color:"#ffe082", marginBottom:4 }}>{t("🧑‍🌾 Besoin d'un pro pour ces travaux ?")}</div>
       {etat.fait ? (
-        <div style={{ fontSize:12.5, color:"#a5d6a7", lineHeight:1.6 }}>✅ C'est noté : on te prévient dès l'ouverture de « Trouver un pro ».</div>
+        <div style={{ fontSize:12.5, color:"#a5d6a7", lineHeight:1.6 }}>{t("✅ C'est noté : on te prévient dès l'ouverture de « Trouver un pro ».")}</div>
       ) : (<>
-        <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>
-          « Trouver un pro » ouvre {TROUVER_UN_PRO.ouverture} : un paysagiste ou un jardinier de ton secteur. Laisse ton email, on te prévient à l'ouverture.
-        </div>
+        <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>{t("« Trouver un pro » ouvre {ouverture} : un paysagiste ou un jardinier de ton secteur. Laisse ton email, on te prévient à l'ouverture.", { ouverture: TROUVER_UN_PRO.ouverture })}</div>
         {!ouvertLe ? (
-          <button onClick={ouvrir} style={{ ...btn.ghost, fontSize:14, padding:"12px" }}>Être prévenu</button>
+          <button onClick={ouvrir} style={{ ...btn.ghost, fontSize:14, padding:"12px" }}>{t("Être prévenu")}</button>
         ) : (
           <form onSubmit={envoyer} style={{ display:"flex", flexDirection:"column", gap:8 }}>
-            <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Ton email" aria-label="Ton email"
+            <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={t("Ton email")} aria-label={t("Ton email")}
               autoComplete="email" maxLength={120} style={champ} />
-            <input required value={cp} onChange={e => setCp(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="Code postal" aria-label="Code postal"
+            <input required value={cp} onChange={e => setCp(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder={t("Code postal")} aria-label={t("Code postal")}
               inputMode="numeric" pattern="[0-9]{5}" autoComplete="postal-code" style={champ} />
             <div style={{ display:"flex", flexWrap:"wrap", gap:"6px 14px", margin:"4px 0" }}>
               {PROPOSES.map(t => (
@@ -66,12 +65,10 @@ export default function BesoinPro({ travauxDetectes = [] }) {
               ))}
             </div>
             <button type="submit" disabled={etat.envoi} style={{ ...btn.primary, fontSize:14, padding:"12px", opacity: etat.envoi ? 0.6 : 1 }}>
-              {etat.envoi ? "Envoi…" : "Être prévenu"}
+              {etat.envoi ? t("Envoi…") : t("Être prévenu")}
             </button>
             {etat.erreur && <div role="alert" style={{ fontSize:12, color:"#ef9a9a" }}>{etat.erreur}</div>}
-            <div style={{ fontSize:10.5, color:"#81c784", lineHeight:1.5 }}>
-              Une confirmation maintenant, puis un email à l'ouverture, rien d'autre. Tes coordonnées ne sont jamais transmises à un pro sans ta demande.
-            </div>
+            <div style={{ fontSize:10.5, color:"#81c784", lineHeight:1.5 }}>{t("Une confirmation maintenant, puis un email à l'ouverture, rien d'autre. Tes coordonnées ne sont jamais transmises à un pro sans ta demande.")}</div>
           </form>
         )}
       </>)}

@@ -23,6 +23,7 @@ import AvecPremium from "../components/AvecPremium";
 import { carteScore } from "../lib/cartesPartage";
 import { useMonCode } from "../lib/useMonCode";
 import { trackFunnel } from "../lib/funnel";
+import { aTraduire, T, t, tn } from "../lib/langue";
 
 // ── Calcul complétude profil ──────────────────────────────────────────────────
 function calcCompletion(profile, isPaid, diagnostics) {
@@ -61,7 +62,9 @@ function PartageScore({ score, label }) {
   const parrain        = useMonCode(); // code de parrainage : 1 mois de Premium offert à l'ami qui s'inscrit avec
   const appUrl         = lienSuivi(parrain?.lien || "https://mongazon360.fr/");
   const emoji          = score >= 85 ? "🏆" : score >= 70 ? "😊" : score >= 55 ? "😐" : score >= 40 ? "😟" : "😰";
-  const message        = `${emoji} Mon gazon a un score santé de ${score}/100 sur Mongazon360® !\n🌿 "${label}"\n\nSuivez votre gazon en temps réel${parrain ? `, avec 1 mois de Premium offert grâce à mon code ${parrain.code}` : ""} :\n${appUrl}`;
+  const message        = parrain
+    ? t("{emoji} Mon gazon a un score santé de {score}/100 sur Mongazon360® !\n🌿 \"{label}\"\n\nSuivez votre gazon en temps réel, avec 1 mois de Premium offert grâce à mon code {code} :\n{lien}", { emoji, score, label, code: parrain.code, lien: appUrl })
+    : t("{emoji} Mon gazon a un score santé de {score}/100 sur Mongazon360® !\n🌿 \"{label}\"\n\nSuivez votre gazon en temps réel :\n{lien}", { emoji, score, label, lien: appUrl });
   const messageEncoded = encodeURIComponent(message);
   const urlEncoded     = encodeURIComponent(appUrl);
   // Facebook et Instagram n'acceptent pas de texte tout prêt (Facebook ne garde que le lien) : le message est copié
@@ -85,28 +88,26 @@ function PartageScore({ score, label }) {
 
   const partagerImage = () => {
     trackFunnel("partage_score", { canal: "image" });
-    copier("✅ Message copié : collez-le sous l'image si l'app ne le reprend pas");
+    copier(t("✅ Message copié : collez-le sous l'image si l'app ne le reprend pas"));
     navigator.share({ files: [image], text: message }).catch(() => {});
   };
   const SHARE_OPTIONS  = [
     { id:"whatsapp", icon:"💬", label:"WhatsApp",    color:"#25D366", bg:"rgba(37,211,102,0.15)",  border:"rgba(37,211,102,0.35)",  action: () => window.open(`https://wa.me/?text=${messageEncoded}`, "_blank") },
-    { id:"facebook", icon:"📘", label:"Facebook",    color:"#1877F2", bg:"rgba(24,119,242,0.15)",  border:"rgba(24,119,242,0.35)",  action: () => { copier("✅ Message copié : collez-le dans votre publication Facebook"); window.open(`https://www.facebook.com/sharer/sharer.php?u=${urlEncoded}`, "_blank"); } },
+    { id:"facebook", icon:"📘", label:"Facebook",    color:"#1877F2", bg:"rgba(24,119,242,0.15)",  border:"rgba(24,119,242,0.35)",  action: () => { copier(t("✅ Message copié : collez-le dans votre publication Facebook")); window.open(`https://www.facebook.com/sharer/sharer.php?u=${urlEncoded}`, "_blank"); } },
     { id:"twitter",  icon:"🐦", label:"Twitter / X", color:"#1DA1F2", bg:"rgba(29,161,242,0.15)",  border:"rgba(29,161,242,0.35)",  action: () => window.open(`https://twitter.com/intent/tweet?text=${messageEncoded}`, "_blank") },
-    { id:"instagram",icon:"📸", label:"Instagram",   color:"#E1306C", bg:"rgba(225,48,108,0.15)",  border:"rgba(225,48,108,0.35)",  action: () => copier("✅ Message copié : collez-le dans votre story Instagram") },
-    { id:"copy",     icon:"🔗", label:"Copier",      color:"#a5d6a7", bg:"rgba(165,214,167,0.1)",  border:"rgba(165,214,167,0.25)", action: () => copier("✅ Message copié !") },
+    { id:"instagram",icon:"📸", label:"Instagram",   color:"#E1306C", bg:"rgba(225,48,108,0.15)",  border:"rgba(225,48,108,0.35)",  action: () => copier(t("✅ Message copié : collez-le dans votre story Instagram")) },
+    { id:"copy",     icon:"🔗", label:t("Copier"),      color:"#a5d6a7", bg:"rgba(165,214,167,0.1)",  border:"rgba(165,214,167,0.25)", action: () => copier(t("✅ Message copié !")) },
   ];
   return (
     <div style={{ marginTop:10 }}>
       <div style={{ background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:12, padding:"12px 14px", marginBottom:12 }}>
-        <div style={{ fontSize:10, color:"#81c784", fontWeight:700, marginBottom:6, letterSpacing:1 }}>APERÇU DU MESSAGE</div>
+        <div style={{ fontSize:10, color:"#81c784", fontWeight:700, marginBottom:6, letterSpacing:1 }}>{t("APERÇU DU MESSAGE")}</div>
         <div style={{ fontSize:12, color:"#e8f5e9", lineHeight:1.7, whiteSpace:"pre-line" }}>{message}</div>
       </div>
       {image && (
         <div style={{ display:"flex", gap:12, alignItems:"center", marginBottom:12 }}>
-          <img src={apercu} alt={`Image du score : ${score}/100`} style={{ width:72, height:90, objectFit:"cover", borderRadius:8, border:"1px solid rgba(165,214,167,0.3)", flexShrink:0 }} />
-          <button onClick={partagerImage} style={{ flex:1, background:"linear-gradient(135deg,#2e7d32,#43a047)", border:"none", borderRadius:12, padding:"12px 10px", color:"#fff", fontSize:13, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>
-            🖼️ Partager l'image de mon score
-          </button>
+          <img src={apercu} alt={t("Image du score : {score}/100", { score })} style={{ width:72, height:90, objectFit:"cover", borderRadius:8, border:"1px solid rgba(165,214,167,0.3)", flexShrink:0 }} />
+          <button onClick={partagerImage} style={{ flex:1, background:"linear-gradient(135deg,#2e7d32,#43a047)", border:"none", borderRadius:12, padding:"12px 10px", color:"#fff", fontSize:13, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>{t("🖼️ Partager l'image de mon score")}</button>
         </div>
       )}
       {copie && <div style={{ background:"rgba(67,160,71,0.2)", border:"1px solid rgba(67,160,71,0.4)", borderRadius:10, padding:"8px 12px", marginBottom:10, fontSize:12, color:"#a5d6a7", textAlign:"center" }}>{copie}</div>}
@@ -117,7 +118,7 @@ function PartageScore({ score, label }) {
           </button>
         ))}
       </div>
-      <div style={{ fontSize:10, color:"#4a7c5c", textAlign:"center", marginTop:8 }}>📱 Facebook et Instagram n'acceptent pas de texte tout prêt : le message est copié, il suffit de le coller.</div>
+      <div style={{ fontSize:10, color:"#4a7c5c", textAlign:"center", marginTop:8 }}>{t("📱 Facebook et Instagram n'acceptent pas de texte tout prêt : le message est copié, il suffit de le coller.")}</div>
     </div>
   );
 }
@@ -131,48 +132,48 @@ function DetailScore({ composantes, issues, isPaid, sansHistorique, onPremium, r
   const s = composantes?.sol         ?? 75;
 
   const getStatut = (val) => {
-    if (val >= 80) return { label:"✅ Bon",           color:"#66BB6A", bg:"rgba(102,187,106,0.12)", border:"rgba(102,187,106,0.25)" };
-    if (val >= 50) return { label:"⚠️ À surveiller", color:"#f9a825", bg:"rgba(249,168,37,0.12)",  border:"rgba(249,168,37,0.25)"  };
-    return              { label:"🔴 À corriger",     color:"#ef9a9a", bg:"rgba(239,83,80,0.12)",   border:"rgba(239,83,80,0.25)"   };
+    if (val >= 80) return { label:t("✅ Bon"),           color:"#66BB6A", bg:"rgba(102,187,106,0.12)", border:"rgba(102,187,106,0.25)" };
+    if (val >= 50) return { label:t("⚠️ À surveiller"), color:"#f9a825", bg:"rgba(249,168,37,0.12)",  border:"rgba(249,168,37,0.25)"  };
+    return              { label:t("🔴 À corriger"),     color:"#ef9a9a", bg:"rgba(239,83,80,0.12)",   border:"rgba(239,83,80,0.25)"   };
   };
 
   const entretienCtx = () => {
-    if (repos) return `Entretien de la saison, au ${repos} : rien à faire avant la reprise`;
-    if (e >= 80) return "Entretien régulier — continuez comme ça";
-    if (e >= 50) return "Quelques actions d'entretien à rattraper";
+    if (repos) return t("Entretien de la saison, au {repos} : rien à faire avant la reprise", { repos });
+    if (e >= 80) return t("Entretien régulier — continuez comme ça");
+    if (e >= 50) return t("Quelques actions d'entretien à rattraper");
     return sansHistorique
-      ? "Commencez à journaliser vos actions pour améliorer ce score"
-      : "Tonte ou arrosage en retard — consultez l'onglet Aujourd'hui";
+      ? t("Commencez à journaliser vos actions pour améliorer ce score")
+      : t("Tonte ou arrosage en retard — consultez l'onglet Aujourd'hui");
   };
 
   const hydratationCtx = () => {
-    if (repos) return "Repos d'hiver : la météo ne compte pas dans le score";
-    if (h >= 90) return "Conditions météo favorables à votre position";
-    if (h >= 70) return "Légères contraintes météo détectées aujourd'hui";
-    if (h >= 50) return "Chaleur ou sécheresse — pensez à arroser";
-    return "Conditions difficiles — arrosage urgent si possible";
+    if (repos) return t("Repos d'hiver : la météo ne compte pas dans le score");
+    if (h >= 90) return t("Conditions météo favorables à votre position");
+    if (h >= 70) return t("Légères contraintes météo détectées aujourd'hui");
+    if (h >= 50) return t("Chaleur ou sécheresse — pensez à arroser");
+    return t("Conditions difficiles — arrosage urgent si possible");
   };
 
   const nutrientsCtx = () => {
-    if (repos) return `Fertilisation de la saison, au ${repos} : prochain engrais à la reprise`;
-    if (n >= 70) return "Fertilisation à jour selon l'historique";
-    if (n >= 30) return "Engrais recommandé — délai depuis la dernière application";
+    if (repos) return t("Fertilisation de la saison, au {repos} : prochain engrais à la reprise", { repos });
+    if (n >= 70) return t("Fertilisation à jour selon l'historique");
+    if (n >= 30) return t("Engrais recommandé — délai depuis la dernière application");
     return sansHistorique
-      ? "Aucune fertilisation enregistrée — normal au démarrage"
-      : "Aucun engrais journalisé depuis plus de 90 jours";
+      ? t("Aucune fertilisation enregistrée — normal au démarrage")
+      : t("Aucun engrais journalisé depuis plus de 90 jours");
   };
 
   const solCtx = () => {
-    if (s >= 80) return "Aucun facteur de risque détecté sur votre sol";
-    if (s >= 50) return "Type de sol nécessite une attention particulière";
-    return "Sol compacté ou argileux — aération recommandée";
+    if (s >= 80) return t("Aucun facteur de risque détecté sur votre sol");
+    if (s >= 50) return t("Type de sol nécessite une attention particulière");
+    return t("Sol compacté ou argileux — aération recommandée");
   };
 
   const items = [
-    { icon:"🌱", label:"Entretien",    val:e, ctx:entretienCtx()   },
-    { icon:"💧", label:"Météo du jour", val:h, ctx:hydratationCtx() },
-    { icon:"🧪", label:"Nutriments",   val:n, ctx:nutrientsCtx()   },
-    { icon:"🌿", label:"Sol",           val:s, ctx:solCtx()         },
+    { icon:"🌱", label:t("Entretien"),    val:e, ctx:entretienCtx()   },
+    { icon:"💧", label:t("Météo du jour"), val:h, ctx:hydratationCtx() },
+    { icon:"🧪", label:t("Nutriments"),   val:n, ctx:nutrientsCtx()   },
+    { icon:"🌿", label:t("Sol"),           val:s, ctx:solCtx()         },
   ];
 
   return (
@@ -191,16 +192,16 @@ function DetailScore({ composantes, issues, isPaid, sansHistorique, onPremium, r
       })}
       {issues.length > 0 && (
         <div data-tuile="mongazon-problemes" style={{ marginTop:4 }}>
-          <div style={{ fontSize:11, fontWeight:800, color:"#f4a261", margin:"2px 0 6px" }}>⚠️ Problèmes prioritaires</div>
+          <div style={{ fontSize:11, fontWeight:800, color:"#f4a261", margin:"2px 0 6px" }}>{t("⚠️ Problèmes prioritaires")}</div>
           {(isPaid ? issues : issues.slice(0,2)).map((issue, i) => (
             <div key={i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"7px 10px", background:"rgba(239,108,0,0.1)", borderRadius:10, marginBottom:5, border:"1px solid rgba(239,108,0,0.2)" }}>
               <span style={{ fontSize:12 }}>{issue.icon} {issue.label}</span>
-              <span style={{ fontSize:11, fontWeight:700, color:"#ef9a9a" }}>{issue.impact} pts</span>
+              <span style={{ fontSize:11, fontWeight:700, color:"#ef9a9a" }}>{t("{impact} pts", { impact: issue.impact })}</span>
             </div>
           ))}
           {!isPaid && issues.length > 2 && (
             <div style={{ fontSize:11, color:"#f9a825", textAlign:"center", marginTop:4 }}>
-              🔒 +{issues.length - 2} problème{issues.length-2>1?"s":""} masqué{issues.length-2>1?"s":""} — <span role="button" tabIndex={0} onClick={onPremium} onKeyDown={auClavier(onPremium)} style={{ cursor:"pointer", textDecoration:"underline" }}>Premium</span>
+              {tn("🔒 +{n} problème masqué", "🔒 +{n} problèmes masqués", issues.length - 2)} — <span role="button" tabIndex={0} onClick={onPremium} onKeyDown={auClavier(onPremium)} style={{ cursor:"pointer", textDecoration:"underline" }}>Premium</span>
             </div>
           )}
         </div>
@@ -213,15 +214,13 @@ function DetailScore({ composantes, issues, isPaid, sansHistorique, onPremium, r
 function ReglageDebit({ debitMmH, saveDebit, debitSaved }) {
   return (
     <div style={{ marginTop:10 }}>
-      <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}>
-        Renseignez le débit de votre arroseur pour obtenir des durées d'arrosage précises. La durée s'ajuste automatiquement dans "Aujourd'hui".
-      </div>
+      <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}>{t("Renseignez le débit de votre arroseur pour obtenir des durées d'arrosage précises. La durée s'ajuste automatiquement dans \"Aujourd'hui\".")}</div>
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:14 }}>
         {[
-          { label:"Arroseur oscillant", val:3.5 },
-          { label:"Arroseur rotatif",   val:5   },
-          { label:"Enrouleur tuyau",     val:8   },
-          { label:"Micro-asperseur",     val:2   },
+          { label:t("Arroseur oscillant"), val:3.5 },
+          { label:t("Arroseur rotatif"),   val:5   },
+          { label:t("Enrouleur tuyau"),     val:8   },
+          { label:t("Micro-asperseur"),     val:2   },
         ].map(({ label, val }) => (
           <button key={label} onClick={() => saveDebit(val)} style={{
             background: Math.abs(debitMmH - val) < 0.1 ? "rgba(100,181,246,0.3)" : "rgba(100,181,246,0.08)",
@@ -229,14 +228,14 @@ function ReglageDebit({ debitMmH, saveDebit, debitSaved }) {
             borderRadius:10, padding:"8px 6px", cursor:"pointer", textAlign:"center",
           }}>
             <div style={{ fontSize:11, color:"#81c784", fontWeight:600 }}>{label}</div>
-            <div style={{ fontSize:13, color:"#e8f5e9", fontWeight:800 }}>{val} mm/h</div>
+            <div style={{ fontSize:13, color:"#e8f5e9", fontWeight:800 }}>{t("{val} mm/h", { val })}</div>
           </button>
         ))}
       </div>
       <div style={{ marginBottom:12 }}>
         <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
-          <span style={{ fontSize:12, color:"#81c784" }}>Réglage précis</span>
-          <span style={{ fontSize:14, fontWeight:800, color:"#64b5f6" }}>{debitMmH.toFixed(1)} mm/h</span>
+          <span style={{ fontSize:12, color:"#81c784" }}>{t("Réglage précis")}</span>
+          <span style={{ fontSize:14, fontWeight:800, color:"#64b5f6" }}>{t("{debitMmH} mm/h", { debitMmH: debitMmH.toFixed(1) })}</span>
         </div>
         <input
           type="range" min="1" max="20" step="0.5" value={debitMmH}
@@ -244,28 +243,24 @@ function ReglageDebit({ debitMmH, saveDebit, debitSaved }) {
           style={{ width:"100%" }}
         />
         <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"#4a7c5c", marginTop:2 }}>
-          <span>1 mm/h</span><span>10 mm/h</span><span>20 mm/h</span>
+          <span>{t("1 mm/h")}</span><span>{t("10 mm/h")}</span><span>{t("20 mm/h")}</span>
         </div>
       </div>
       <div style={{ background:"rgba(100,181,246,0.08)", borderRadius:10, padding:"10px 14px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-        <span style={{ fontSize:12, color:"#81c784" }}>Pour 7mm d'eau :</span>
-        <span style={{ fontSize:16, fontWeight:800, color:"#64b5f6" }}>{Math.round((7 / debitMmH) * 60)} min</span>
+        <span style={{ fontSize:12, color:"#81c784" }}>{t("Pour 7mm d'eau :")}</span>
+        <span style={{ fontSize:16, fontWeight:800, color:"#64b5f6" }}>{t("{debitMmH} min", { debitMmH: Math.round((7 / debitMmH) * 60) })}</span>
       </div>
 
       {/* ── Tip calibrage boîte de conserve ── */}
       <div style={{ marginTop:14, background:"rgba(100,181,246,0.06)", border:"1px solid rgba(100,181,246,0.2)", borderRadius:12, padding:"12px 14px" }}>
-        <div style={{ fontSize:12, fontWeight:800, color:"#64b5f6", marginBottom:6 }}>
-          🥫 Comment mesurer votre débit réel ?
-        </div>
-        <div style={{ fontSize:12, color:"#81c784", lineHeight:1.7 }}>
-          Posez une <strong style={{ color:"#e8f5e9" }}>boîte de conserve vide</strong> sur votre pelouse, à portée de l'arroseur. Lancez l'arrosage pendant <strong style={{ color:"#e8f5e9" }}>exactement 1h</strong>. Mesurez la hauteur d'eau accumulée en mm — c'est votre débit réel.
-        </div>
+        <div style={{ fontSize:12, fontWeight:800, color:"#64b5f6", marginBottom:6 }}>{t("🥫 Comment mesurer votre débit réel ?")}</div>
+        <div style={{ fontSize:12, color:"#81c784", lineHeight:1.7 }}><T texte={"Posez une <0>boîte de conserve vide</0> sur votre pelouse, à portée de l'arroseur. Lancez l'arrosage pendant <1>exactement 1h</1>. Mesurez la hauteur d'eau accumulée en mm — c'est votre débit réel."} balises={[<strong style={{ color:"#e8f5e9" }} />, <strong style={{ color:"#e8f5e9" }} />]} /></div>
         <div style={{ marginTop:10, display:"flex", flexDirection:"column", gap:5 }}>
           {[
-            { step:"1", text:"Posez la boîte sur la pelouse, dans la zone arrosée" },
-            { step:"2", text:"Arrosez 1h — ou faites une règle de 3 pour moins longtemps" },
-            { step:"3", text:"Mesurez l'eau en mm avec une règle" },
-            { step:"4", text:"Entrez la valeur dans le curseur ci-dessus" },
+            { step:"1", text:t("Posez la boîte sur la pelouse, dans la zone arrosée") },
+            { step:"2", text:t("Arrosez 1h — ou faites une règle de 3 pour moins longtemps") },
+            { step:"3", text:t("Mesurez l'eau en mm avec une règle") },
+            { step:"4", text:t("Entrez la valeur dans le curseur ci-dessus") },
           ].map(({ step, text }) => (
             <div key={step} style={{ display:"flex", alignItems:"flex-start", gap:8 }}>
               <span style={{ flexShrink:0, width:18, height:18, borderRadius:"50%", background:"rgba(100,181,246,0.25)", color:"#64b5f6", fontSize:10, fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center" }}>{step}</span>
@@ -273,12 +268,10 @@ function ReglageDebit({ debitMmH, saveDebit, debitSaved }) {
             </div>
           ))}
         </div>
-        <div style={{ marginTop:10, fontSize:11, color:"#4a7c5c", fontStyle:"italic" }}>
-          💡 Répétez le test en 2–3 points de votre pelouse et faites la moyenne pour plus de précision.
-        </div>
+        <div style={{ marginTop:10, fontSize:11, color:"#4a7c5c", fontStyle:"italic" }}>{t("💡 Répétez le test en 2–3 points de votre pelouse et faites la moyenne pour plus de précision.")}</div>
       </div>
 
-      {debitSaved && <div style={{ textAlign:"center", color:"#64b5f6", fontSize:12, marginTop:8 }}>✅ Débit enregistré</div>}
+      {debitSaved && <div style={{ textAlign:"center", color:"#64b5f6", fontSize:12, marginTop:8 }}>{t("✅ Débit enregistré")}</div>}
     </div>
   );
 }
@@ -297,11 +290,12 @@ function Outil({ tuile, icone, titre, sous, onClick, large }) {
   );
 }
 
-const OBJECTIF_LABELS = { parfait:"Gazon parfait", fonctionnel:"Pelouse fonctionnelle", naturel:"Gazon naturel" };
-const SOL_LABELS      = { argileux:"Argileux", limoneux:"Limoneux", sableux:"Sableux", calcaire:"Calcaire", humifere:"Humifère", compacte:"Compacté", inconnu:"Non défini" };
-const EXPO_LABELS     = { ensoleille:"Ensoleillé", "mi-ombre":"Mi-ombre", ombrage:"Ombragé" };
-const ARROSAGE_LABELS = { automatique:"Arrosage auto", manuel:"Tuyau/manuel", aucun:"Pas d'arrosage", rarement:"Rarement" };
-const GAZON_LABELS    = { sport:"Sport", ombre:"Ombre / mi-ombre", sec:"Sec / méditerranéen", ornemental:"Ornemental", universel:"Universel", chaud:"Gazon chaud", inconnu:"Non défini" };
+// Libellés traduits par t() à l'affichage
+const OBJECTIF_LABELS = { parfait:aTraduire("Gazon parfait"), fonctionnel:aTraduire("Pelouse fonctionnelle"), naturel:aTraduire("Gazon naturel") };
+const SOL_LABELS      = { argileux:aTraduire("Argileux"), limoneux:aTraduire("Limoneux"), sableux:aTraduire("Sableux"), calcaire:aTraduire("Calcaire"), humifere:aTraduire("Humifère"), compacte:aTraduire("Compacté"), inconnu:aTraduire("Non défini") };
+const EXPO_LABELS     = { ensoleille:aTraduire("Ensoleillé"), "mi-ombre":aTraduire("Mi-ombre"), ombrage:aTraduire("Ombragé") };
+const ARROSAGE_LABELS = { automatique:aTraduire("Arrosage auto"), manuel:aTraduire("Tuyau/manuel"), aucun:aTraduire("Pas d'arrosage"), rarement:aTraduire("Rarement") };
+const GAZON_LABELS    = { sport:aTraduire("Sport"), ombre:aTraduire("Ombre / mi-ombre"), sec:aTraduire("Sec / méditerranéen"), ornemental:aTraduire("Ornemental"), universel:aTraduire("Universel"), chaud:aTraduire("Gazon chaud"), inconnu:aTraduire("Non défini") };
 
 export default function MyLawn() {
   const navigate                  = useNavigate();
@@ -404,13 +398,11 @@ export default function MyLawn() {
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <img src="/mg360-mascot-transparent.png" alt="MG360" style={{ width:40, height:40, objectFit:"contain" }} />
             <div>
-              <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>Mon Gazon</div>
-              <div style={{ fontSize:12, color:"#66BB6A", opacity:0.9 }}>Centre de pilotage</div>
+              <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Mon Gazon")}</div>
+              <div style={{ fontSize:12, color:"#66BB6A", opacity:0.9 }}>{t("Centre de pilotage")}</div>
             </div>
           </div>
-          <button onClick={() => navigate("/parametres")} style={{ background:"rgba(102,187,106,0.12)", border:"1px solid rgba(102,187,106,0.3)", borderRadius:10, padding:"7px 12px", color:"#a5d6a7", fontSize:12, cursor:"pointer", fontWeight:700 }}>
-            ⚙️ Paramètres
-          </button>
+          <button onClick={() => navigate("/parametres")} style={{ background:"rgba(102,187,106,0.12)", border:"1px solid rgba(102,187,106,0.3)", borderRadius:10, padding:"7px 12px", color:"#a5d6a7", fontSize:12, cursor:"pointer", fontWeight:700 }}>{t("⚙️ Paramètres")}</button>
         </div>
       </div>
 
@@ -419,38 +411,35 @@ export default function MyLawn() {
         {/* ── PROFIL À CONFIGURER (sans profil, le score reste approximatif) ── */}
         {!profile && (
           <div style={{ ...card(), textAlign:"center", padding:16 }}>
-            <div style={{ fontSize:13, color:"#81c784", marginBottom:8 }}>Configurez votre profil pour un score précis</div>
-            <button onClick={() => navigate("/setup")} style={{ background:"linear-gradient(135deg,#43a047,#2e7d32)", color:"#fff", border:"none", borderRadius:10, padding:"10px 24px", fontWeight:800, cursor:"pointer", fontSize:13 }}>🚀 Configurer mon gazon</button>
+            <div style={{ fontSize:13, color:"#81c784", marginBottom:8 }}>{t("Configurez votre profil pour un score précis")}</div>
+            <button onClick={() => navigate("/setup")} style={{ background:"linear-gradient(135deg,#43a047,#2e7d32)", color:"#fff", border:"none", borderRadius:10, padding:"10px 24px", fontWeight:800, cursor:"pointer", fontSize:13 }}>{t("🚀 Configurer mon gazon")}</button>
           </div>
         )}
 
         {/* ── SCORE SANTÉ (compact) : détail et partage dépliables ── */}
         <div data-tuile="mongazon-score" style={{ ...card(), padding:"12px 14px", background:"linear-gradient(135deg, rgba(27,94,32,0.5), rgba(13,43,26,0.7))", border:`1px solid ${color}55` }}>
           <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-            <svg width="92" height="58" viewBox="0 0 160 100" role="img" aria-label={`Score santé : ${score} sur 100`} style={{ flexShrink:0 }}>
+            <svg width="92" height="58" viewBox="0 0 160 100" role="img" aria-label={t("Score santé : {score} sur 100", { score })} style={{ flexShrink:0 }}>
               <path d="M 15 90 A 65 65 0 0 1 145 90" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="14" strokeLinecap="round"/>
               <path d="M 15 90 A 65 65 0 0 1 145 90" fill="none" stroke={color} strokeWidth="14" strokeLinecap="round"
                 strokeDasharray={`${(score/100)*204} 204`}/>
               <text x="80" y="88" textAnchor="middle" fill="white" fontSize="44" fontWeight="bold" fontFamily="Nunito,Arial">{score}</text>
             </svg>
             <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontSize:10, color:"#66BB6A", fontWeight:700, letterSpacing:1.2 }}>🌿 SCORE SANTÉ</div>
+              <div style={{ fontSize:10, color:"#66BB6A", fontWeight:700, letterSpacing:1.2 }}>{t("🌿 SCORE SANTÉ")}</div>
               <div style={{ fontSize:16, fontWeight:800, color }}>{label}</div>
               <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>
                 {repos
-                  ? <span style={{ fontWeight:700, color:"#90caf9" }}>❄️ Repos d'hiver : score figé au {repos}</span>
-                  : <><span style={{ fontWeight:700, color: scoreDiff >= 0 ? "#66BB6A" : "#ef9a9a" }}>{scoreDiff >= 0 ? "📈 +" : "📉 "}{scoreDiff}</span> en 7 jours</>}
-                {" "}· potentiel <b style={{ color:"#f9a825" }}>{potential}</b>
+                  ? <span style={{ fontWeight:700, color:"#90caf9" }}>{t("❄️ Repos d'hiver : score figé au {repos}", { repos })}</span>
+                  : <T texte={"<0>{evolution}</0> en 7 jours"} vars={{ evolution: `${scoreDiff >= 0 ? "📈 +" : "📉 "}${scoreDiff}` }} balises={[<span style={{ fontWeight:700, color: scoreDiff >= 0 ? "#66BB6A" : "#ef9a9a" }} />]} />}
+                {" "}<T texte={"· potentiel <0>{potential}</0>"} vars={{ potential }} balises={[<b style={{ color:"#f9a825" }} />]} />
               </div>
             </div>
           </div>
           <div style={{ display:"flex", gap:8, marginTop:10 }}>
-            <button data-tuile="mongazon-detail-score" onClick={() => basculer("detail")} aria-expanded={panneauScore === "detail"} style={petitBouton}>
-              📊 Pourquoi ce score ? {panneauScore === "detail" ? "▲" : "▼"}
+            <button data-tuile="mongazon-detail-score" onClick={() => basculer("detail")} aria-expanded={panneauScore === "detail"} style={petitBouton}>{t("📊 Pourquoi ce score ? {panneauScore}", { panneauScore: panneauScore === "detail" ? "▲" : "▼" })}
             </button>
-            <button data-tuile="mongazon-partage-score" onClick={() => basculer("partage")} aria-expanded={panneauScore === "partage"} style={{ ...petitBouton, flex:"0 0 auto" }}>
-              📤 Partager
-            </button>
+            <button data-tuile="mongazon-partage-score" onClick={() => basculer("partage")} aria-expanded={panneauScore === "partage"} style={{ ...petitBouton, flex:"0 0 auto" }}>{t("📤 Partager")}</button>
           </div>
           {panneauScore === "detail" && (
             <DetailScore composantes={composantes} issues={issues} isPaid={isPaid} sansHistorique={safeHistory.length === 0} onPremium={() => navigate("/subscribe")} repos={repos} />
@@ -474,13 +463,13 @@ export default function MyLawn() {
 
         {/* ── MES OUTILS ── */}
         <div style={card()}>
-          <div style={cardTitle}><span>🧰 Mes outils</span></div>
+          <div style={cardTitle}><span>{t("🧰 Mes outils")}</span></div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-            <Outil tuile="mongazon-plan-annuel" icone="📅" titre="Mon plan gazon" sous={isPaid ? "Les 12 mois, en PDF" : "Aperçu · inclus dans Premium"} onClick={() => navigate("/plan-annuel")} />
-            <Outil tuile="mongazon-equipements" icone="📡" titre="Mes équipements" sous={isPaid ? "Station, robot, arrosage" : "Station, robot, arrosage · Premium"} onClick={() => navigate("/equipements")} />
-            <Outil tuile="mongazon-lancer-parcours" icone="🌱" titre="Semer ou regarnir" sous="Guidé étape par étape" onClick={() => navigate("/parcours")} />
-            <Outil tuile="mongazon-produits" icone="🛒" titre="Produits et dépenses" sous="Kit de saison, budget" onClick={() => navigate("/products")} />
-            <Outil tuile="mongazon-parrainage" icone="🎁" titre="Parraine tes amis" sous="1 mois de Premium offert à ton ami, puis à toi" onClick={() => setParrainage(ouvert => !ouvert)} large />
+            <Outil tuile="mongazon-plan-annuel" icone="📅" titre={t("Mon plan gazon")} sous={isPaid ? t("Les 12 mois, en PDF") : t("Aperçu · inclus dans Premium")} onClick={() => navigate("/plan-annuel")} />
+            <Outil tuile="mongazon-equipements" icone="📡" titre={t("Mes équipements")} sous={isPaid ? t("Station, robot, arrosage") : t("Station, robot, arrosage · Premium")} onClick={() => navigate("/equipements")} />
+            <Outil tuile="mongazon-lancer-parcours" icone="🌱" titre={t("Semer ou regarnir")} sous={t("Guidé étape par étape")} onClick={() => navigate("/parcours")} />
+            <Outil tuile="mongazon-produits" icone="🛒" titre={t("Produits et dépenses")} sous={t("Kit de saison, budget")} onClick={() => navigate("/products")} />
+            <Outil tuile="mongazon-parrainage" icone="🎁" titre={t("Parraine tes amis")} sous={t("1 mois de Premium offert à ton ami, puis à toi")} onClick={() => setParrainage(ouvert => !ouvert)} large />
           </div>
         </div>
         {parrainage && <CarteParrainage />}
@@ -488,33 +477,33 @@ export default function MyLawn() {
         {/* ── MON PROFIL : complétude, infos, débit de l'arroseur (Premium) ── */}
         {profile && (() => {
           const infos = [
-            profile.objectif  ? { icon:"🎯", val: OBJECTIF_LABELS[profile.objectif] || profile.objectif } : null,
-            profile.pelouse   ? { icon:"🌿", val: GAZON_LABELS[profile.pelouse] || profile.pelouse } : null,
+            profile.objectif  ? { icon:"🎯", val: t(OBJECTIF_LABELS[profile.objectif] || profile.objectif) } : null,
+            profile.pelouse   ? { icon:"🌿", val: t(GAZON_LABELS[profile.pelouse] || profile.pelouse) } : null,
             profile.surface   ? { icon:"📐", val: `${profile.surface} m²` } : null,
             profile.ville     ? { icon:"📍", val: profile.ville.split(",")[0] } : null,
-            profile.sol && profile.sol !== "N/A" ? { icon:"🏔️", val: SOL_LABELS[profile.sol] || profile.sol } : null,
-            profile.exposition ? { icon:"☀️", val: EXPO_LABELS[profile.exposition] || profile.exposition } : null,
-            profile.arrosage && profile.arrosage !== "N/A" ? { icon:"💧", val: ARROSAGE_LABELS[profile.arrosage] || profile.arrosage } : null,
+            profile.sol && profile.sol !== "N/A" ? { icon:"🏔️", val: t(SOL_LABELS[profile.sol] || profile.sol) } : null,
+            profile.exposition ? { icon:"☀️", val: t(EXPO_LABELS[profile.exposition] || profile.exposition) } : null,
+            profile.arrosage && profile.arrosage !== "N/A" ? { icon:"💧", val: t(ARROSAGE_LABELS[profile.arrosage] || profile.arrosage) } : null,
             profile.budget     ? { icon:"💰", val: profile.budget } : null,
           ].filter(Boolean);
           const manquants = [
-            !profile.sol || profile.sol === "N/A" ? "Sol" : null,
-            !profile.exposition ? "Exposition" : null,
-            !profile.arrosage || profile.arrosage === "N/A" ? "Arrosage" : null,
+            !profile.sol || profile.sol === "N/A" ? t("Sol") : null,
+            !profile.exposition ? t("Exposition") : null,
+            !profile.arrosage || profile.arrosage === "N/A" ? t("Arrosage") : null,
           ].filter(Boolean);
           return (
             <div data-tuile="mongazon-profil" style={card()}>
               <div style={cardTitle}>
-                <span>👤 Mon profil</span>
+                <span>{t("👤 Mon profil")}</span>
                 <button onClick={() => navigate("/setup")} style={{ background: manquants.length ? "rgba(244,162,97,0.2)" : "rgba(76,175,80,0.2)", border:"none", borderRadius:8, padding:"4px 10px", color: manquants.length ? "#f4a261" : "#a5d6a7", fontSize:11, fontWeight:700, cursor:"pointer" }}>
-                  ✏️ {manquants.length ? "Compléter" : "Modifier"}
+                  ✏️ {manquants.length ? t("Compléter") : t("Modifier")}
                 </button>
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
                 <div style={{ flex:1, height:5, background:"rgba(255,255,255,0.08)", borderRadius:6, overflow:"hidden" }}>
                   <div style={{ width:`${completion}%`, height:"100%", borderRadius:6, background:"linear-gradient(90deg,#2d6a4f,#52b788)", transition:"width 0.6s" }} />
                 </div>
-                <span style={{ fontSize:11, fontWeight:800, color: completion >= 90 ? "#a5d6a7" : "#f4a261", whiteSpace:"nowrap" }}>Complété à {completion}%</span>
+                <span style={{ fontSize:11, fontWeight:800, color: completion >= 90 ? "#a5d6a7" : "#f4a261", whiteSpace:"nowrap" }}>{t("Complété à {completion}%", { completion })}</span>
               </div>
               {infos.length > 0 && (
                 <div style={{ display:"flex", flexWrap:"wrap", gap:5 }}>
@@ -524,19 +513,19 @@ export default function MyLawn() {
                 </div>
               )}
               {manquants.length > 0 && (
-                <div style={{ fontSize:11, color:"#f4a261", marginTop:8 }}>📋 À compléter : {manquants.join(", ")}</div>
+                <div style={{ fontSize:11, color:"#f4a261", marginTop:8 }}>{t("📋 À compléter : {manquants}", { manquants: manquants.join(", ") })}</div>
               )}
               {manquants.length === 0 && completion < 100 && (
                 <div style={{ fontSize:11, color:"#52b788", marginTop:8 }}>
-                  ✅ {isPaid ? "Faites un diagnostic photo pour atteindre 100%" : "Passez Premium pour le diagnostic photo"}
+                  ✅ {isPaid ? t("Faites un diagnostic photo pour atteindre 100%") : t("Passez Premium pour le diagnostic photo")}
                 </div>
               )}
               {isPaid && (
                 <div data-tuile="mongazon-debit-arroseur" style={{ marginTop:10, paddingTop:10, borderTop:"1px solid rgba(255,255,255,0.06)" }}>
                   <div role="button" tabIndex={0} aria-expanded={debitOuvert} onClick={() => setDebitOuvert(ouvert => !ouvert)} onKeyDown={auClavier(() => setDebitOuvert(ouvert => !ouvert))}
                     style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, cursor:"pointer" }}>
-                    <span style={{ fontSize:12, color:"#e8f5e9" }}>💧 Débit de ton arroseur : <b style={{ color:"#64b5f6" }}>{debitMmH.toFixed(1)} mm/h</b></span>
-                    <span style={{ fontSize:11, color:"#64b5f6", fontWeight:700, whiteSpace:"nowrap" }}>{debitOuvert ? "Fermer ▲" : "Régler ▼"}</span>
+                    <span style={{ fontSize:12, color:"#e8f5e9" }}><T texte={"💧 Débit de ton arroseur : <0>{debitMmH} mm/h</0>"} vars={{ debitMmH: debitMmH.toFixed(1) }} balises={[<b style={{ color:"#64b5f6" }} />]} /></span>
+                    <span style={{ fontSize:11, color:"#64b5f6", fontWeight:700, whiteSpace:"nowrap" }}>{debitOuvert ? t("Fermer ▲") : t("Régler ▼")}</span>
                   </div>
                   {debitOuvert && <ReglageDebit debitMmH={debitMmH} saveDebit={saveDebit} debitSaved={debitSaved} />}
                 </div>

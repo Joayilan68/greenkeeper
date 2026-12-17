@@ -9,6 +9,7 @@ import { MONTHLY_PLAN, pluieUtile, solSecSansPluie } from "./lawn";
 import CALENDRIER from "./calendrierActions.json";
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
+import { aTraduire } from "./langue";
 
 // ── Équipement déclaré (profil) — adapte les recommandations ─────────────────
 // Robot tondeuse → la tonte est gérée par le robot (on retire l'action tonte).
@@ -146,7 +147,7 @@ export const ACTIONS_PLAN = [
   // ── 1. TONTE ✂️ ──────────────────────────────────────────────────────────
   {
     id:    "tonte",
-    label: "Tonte ✂️",
+    label: aTraduire("Tonte ✂️"),
     gp:    "tonte",
     // Mars → novembre, jamais en février (base) ; pas avant la 1re tonte de la zone
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("tonte", zone, profile, sol),
@@ -174,7 +175,7 @@ export const ACTIONS_PLAN = [
   // ── 2. ARROSAGE 💧 ────────────────────────────────────────────────────────
   {
     id:    "arrosage",
-    label: "Arrosage 💧",
+    label: aTraduire("Arrosage 💧"),
     gp:    "arrosage",
     // Zone Sud/SO/Corse : dès février (~65x/an). Autres : mars-octobre (~50x/an)
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("arrosage", zone, profile, sol),
@@ -209,7 +210,7 @@ export const ACTIONS_PLAN = [
   // Fenêtre : fév-mars. Zone Nord-Est/Nord : mars uniquement (sol trop froid en fév)
   {
     id:    "engrais_starter",
-    label: "Engrais Starter 🌱",
+    label: aTraduire("Engrais Starter 🌱"),
     gp:    "engrais",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("engrais_starter", zone, profile, sol),
     getInterval: () => 90,
@@ -232,7 +233,7 @@ export const ACTIONS_PLAN = [
   // Mai-juin avant la chaleur estivale
   {
     id:    "engrais_ete",
-    label: "Engrais Été ☀️",
+    label: aTraduire("Engrais Été ☀️"),
     gp:    "engrais",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("engrais_ete", zone, profile, sol),
     getInterval: () => 90,
@@ -252,7 +253,7 @@ export const ACTIONS_PLAN = [
   // Septembre-octobre. Riche en potassium pour préparer l'hiver
   {
     id:    "engrais_automne",
-    label: "Engrais Automne 🍂",
+    label: aTraduire("Engrais Automne 🍂"),
     gp:    "engrais",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("engrais_automne", zone, profile, sol),
     getInterval: () => 90,
@@ -273,7 +274,7 @@ export const ACTIONS_PLAN = [
   // Novembre uniquement — potassium résistance gel
   {
     id:    "engrais_hiver",
-    label: "Engrais Hiver ❄️",
+    label: aTraduire("Engrais Hiver ❄️"),
     gp:    "engrais",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("engrais_hiver", zone, profile, sol),
     getInterval: () => 45, // exception de la base : 45 j après l'engrais d'automne
@@ -291,7 +292,7 @@ export const ACTIONS_PLAN = [
   // ⚠️ MUTUELLEMENT EXCLUSIF avec Aération (l'un OU l'autre)
   {
     id:    "verticut",
-    label: "Verticut 🔧",
+    label: aTraduire("Verticut 🔧"),
     gp:    "verticut",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("verticut", zone, profile, sol),
     getInterval: () => 180,
@@ -314,7 +315,7 @@ export const ACTIONS_PLAN = [
   // ⚠️ MUTUELLEMENT EXCLUSIVE avec Scarification et Verticut
   {
     id:    "aeration",
-    label: "Aération 🌀",
+    label: aTraduire("Aération 🌀"),
     gp:    "aeration",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("aeration", zone, profile, sol),
     getInterval: () => 90,
@@ -340,7 +341,7 @@ export const ACTIONS_PLAN = [
   // ⚠️ MUTUELLEMENT EXCLUSIVE avec Aération
   {
     id:    "scarification",
-    label: "Scarification 🔩",
+    label: aTraduire("Scarification 🔩"),
     gp:    "scarification",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("scarification", zone, profile, sol),
     getInterval: () => 180,
@@ -363,7 +364,7 @@ export const ACTIONS_PLAN = [
   // Objectif Naturel : désherbage MANUEL autorisé (pas de chimique)
   {
     id:    "desherbage",
-    label: "Désherbage 🪴",
+    label: aTraduire("Désherbage 🪴"),
     gp:    "desherbage",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("desherbage", zone, profile, sol),
     getInterval: () => 14,
@@ -383,7 +384,7 @@ export const ACTIONS_PLAN = [
   // Condition d'activation : sol argileux, ombrage, humidité, score bas
   {
     id:    "antimousse",
-    label: "Anti-mousse 💊",
+    label: aTraduire("Anti-mousse 💊"),
     gp:    "anti_mousse",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("antimousse", zone, profile, sol),
     getInterval: () => 30,
@@ -414,7 +415,7 @@ export const ACTIONS_PLAN = [
   // Seuil température : 25°C toutes zones (été) · Hors été : score < 80
   {
     id:    "biostimulant",
-    label: "Biostimulant 🌿",
+    label: aTraduire("Biostimulant 🌿"),
     gp:    "biostimulant",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("biostimulant", zone, profile, sol),
     getInterval: () => 30,
@@ -446,7 +447,7 @@ export const ACTIONS_PLAN = [
   // Bloqué si trop chaud (>28°C) ou gel possible
   {
     id:    "regarnissage",
-    label: "Regarnissage 🌾",
+    label: aTraduire("Regarnissage 🌾"),
     gp:    "semences",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("regarnissage", zone, profile, sol),
     getInterval: () => 60,

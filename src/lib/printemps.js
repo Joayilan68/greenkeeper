@@ -7,6 +7,7 @@
 // la pousse repart plus tôt.
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
+import { aTraduire } from "./langue";
 import AMAZON_PRODUCTS from "./amazonProducts";
 import { ACTIONS_PLAN, zoneClimatique, hasRobotTondeuse } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
@@ -39,10 +40,10 @@ export function compteARebours(profile, today = new Date()) {
   if (jours < -7) return null; // printemps lancé : le plan d'entretien prend le relais
 
   const jalons = [
-    { icone: "🔧", label: "Révision de la tondeuse, lame affûtée", date: d.revision },
-    { icone: "✂️", label: "Première tonte (6 cm pour un gazon universel)", date: d.tonte },
-    { icone: "🧹", label: "Scarification si feutre ou mousse", date: d.scarif },
-    { icone: "🌾", label: "Regarnissage des zones clairsemées", date: d.regarnissage },
+    { icone: "🔧", label: aTraduire("Révision de la tondeuse, lame affûtée"), date: d.revision },
+    { icone: "✂️", label: aTraduire("Première tonte (6 cm pour un gazon universel)"), date: d.tonte },
+    { icone: "🧹", label: aTraduire("Scarification si feutre ou mousse"), date: d.scarif },
+    { icone: "🌾", label: aTraduire("Regarnissage des zones clairsemées"), date: d.regarnissage },
   ].filter(j => j.date >= minuit(today)).sort((a, b) => a.date - b.date).slice(0, 3);
 
   const debut = new Date(d.an - 1, 10, 1); // 1er novembre

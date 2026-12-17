@@ -54,6 +54,12 @@ export const useLangue = () => useSyncExternalStore(abonner, langueActive);
 
 export const t = (texte, vars) => traduire(dico, texte, vars);
 export const tn = (un, plusieurs, n, vars) => traduirePluriel(dico, langue, un, plusieurs, n, vars);
+// Texte défini hors d'un écran (constante d'un module, données) : marqué pour le contrôle des traductions, traduit par t()
+// au moment de l'affichage (une constante de module est calculée avant le choix de la langue)
+export const aTraduire = (texte) => texte;
+// Format des dates et des nombres de la langue (toLocaleDateString, toLocaleString)
+const FORMATS = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
+export const localeActive = () => FORMATS[langue] || "fr-FR";
 
 // Texte avec balises : « <0>…</0> » prend l'élément balises[0] avec ce texte dedans, « <1/> » l'élément balises[1] seul
 export function T({ texte, vars, balises = [] }) {

@@ -2,6 +2,7 @@
 // Expérience au jardin (src/lib/experienceJardinier.json) : choix (Paramètres) et question posée une fois sur l'accueil
 // aux comptes qui n'ont pas répondu à l'inscription. Bob, Aujourd'hui et les notifications s'y adaptent.
 import EXPERIENCE from "../lib/experienceJardinier.json";
+import { t } from "../lib/langue";
 
 export const NIVEAUX_EXPERIENCE = EXPERIENCE.niveaux;
 export const experienceDe = (profile) =>
@@ -18,8 +19,8 @@ export function ChoixExperience({ valeur, onChoix }) {
             border:`1px solid ${choisi ? "rgba(102,187,106,0.6)" : "rgba(255,255,255,0.1)"}` }}>
             <span style={{ fontSize:20 }}>{n.icone}</span>
             <div style={{ flex:1 }}>
-              <div style={{ fontSize:13, fontWeight:700, color: choisi ? "#a5d6a7" : "#e8f5e9" }}>{n.label}</div>
-              <div style={{ fontSize:11, color:"#81c784" }}>{n.desc}</div>
+              <div style={{ fontSize:13, fontWeight:700, color: choisi ? "#a5d6a7" : "#e8f5e9" }}>{t(n.label)}</div>
+              <div style={{ fontSize:11, color:"#81c784" }}>{t(n.desc)}</div>
             </div>
             {choisi && <span style={{ color:"#66BB6A", fontWeight:900 }}>✓</span>}
           </div>
@@ -39,10 +40,10 @@ export default function QuestionExperience({ profile, saveProfile }) {
       <div style={{ display:"flex", alignItems:"flex-start", gap:10, marginBottom:10 }}>
         <span style={{ fontSize:22 }}>🎓</span>
         <div style={{ flex:1 }}>
-          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2" }}>Et toi, au jardin ?</div>
-          <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>Bob, Aujourd'hui et tes notifications s'adaptent à ton expérience.</div>
+          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2" }}>{t("Et toi, au jardin ?")}</div>
+          <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>{t("Bob, Aujourd'hui et tes notifications s'adaptent à ton expérience.")}</div>
         </div>
-        <button onClick={() => choisir(EXPERIENCE.defaut)} aria-label="Plus tard" style={{ background:"none", border:"none",
+        <button onClick={() => choisir(EXPERIENCE.defaut)} aria-label={t("Plus tard")} style={{ background:"none", border:"none",
           color:"#81c784", fontSize:16, cursor:"pointer", padding:0 }}>✕</button>
       </div>
       <ChoixExperience valeur={null} onChoix={choisir} />

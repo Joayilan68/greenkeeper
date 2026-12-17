@@ -133,9 +133,13 @@
   validés par Jordan le 16/12/2026) ; pages publiques étrangères sur mongazon360.com/en et /de. Travaux sur STA
   depuis le 16/12/2026 ; rien de visible en prod avant le go de Jordan. Recette : `docs/recette/Recette_langues.xlsx`.
 - Textes : le texte français du code sert de clé (`src/lib/langue.js` : `t`, `tn` pour un pluriel, `<T>` pour un texte avec
-  balises ; logique commune à l'app et au serveur : `src/lib/traduire.mjs`) ; traductions dans
-  `src/lib/traductions/<code>.json` ; sans traduction, le français reste : le français ne change jamais. Langues et ouverture
-  en production : `src/lib/langues.json` (production : français seul tant que Jordan n'a pas donné son go).
+  balises, `aTraduire` pour un texte défini hors d'un écran, traduit par `t` à l'affichage ; logique commune à l'app et au
+  serveur : `src/lib/traduire.mjs`) ; textes des fichiers JSON partagés avec le serveur et affichés par l'app : liste
+  `JSON_A_TRADUIRE` de `scripts/traductions.mjs` ; traductions dans `src/lib/traductions/<code>.json` ; sans traduction, le
+  français reste : le français ne change jamais. Une donnée gardée en base (libellé d'une action de l'historique…) reste en
+  français et n'est traduite qu'à l'affichage. Langues et ouverture en production : `src/lib/langues.json` (production :
+  français seul tant que Jordan n'a pas donné son go). Écrans traduits sur STA (17/12/2026) : accueil connecté,
+  Aujourd'hui, Mon gazon, Diagnostic, Paramètres ; la ligue d'hiver (France seulement) reste en français.
 - Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français ; choix en bas des pages de
   connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
   les emails) ; formulaires de Clerk dans la même langue (`src/lib/traductionsClerk.js`, « du » pour les textes principaux).

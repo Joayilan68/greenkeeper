@@ -4,11 +4,13 @@
 // partagé avec le serveur (api/create-checkout.js vérifie le prix Stripe et applique la remise, api/send.js envoie les
 // emails) ; les prix Stripe correspondants sont dans les variables STRIPE_PRICE_MONTHLY et STRIPE_PRICE_YEARLY.
 import config from "./offreSaison.json";
+import { langueActive, localeActive } from "./langue";
 
 export const OFFRE = config;
 
-// Prix affiché à la française : « 2,99 € »
-export const enEuros = (n) => `${n.toFixed(2).replace(".", ",")} €`;
+// Prix affiché à la française : « 2,99 € » ; dans une autre langue, à sa façon (« €2.99 » en anglais)
+export const enEuros = (n) => langueActive() === "fr" ? `${n.toFixed(2).replace(".", ",")} €`
+  : n.toLocaleString(localeActive(), { style: "currency", currency: "EUR" });
 
 // Fenêtre en cours à la date donnée (heure de Paris), ou null
 export function offreEnCours(date = new Date()) {

@@ -1,5 +1,6 @@
 // Contrôle des traductions (plan des langues), lancé à chaque build après les pages Conseils (package.json).
-// Relève les textes à traduire du code de l'app : t("…"), tn("singulier", "pluriel", n) et <T texte="…" />, le texte
+// Relève les textes à traduire du code de l'app : t("…"), tn("singulier", "pluriel", n), <T texte="…" /> et aTraduire("…")
+// (texte défini hors d'un écran, traduit par t() à l'affichage), et ceux des fichiers JSON listés plus bas, le texte
 // français servant de clé (src/lib/langue.js). Pour chaque autre langue de src/lib/langues.json, compte les textes traduits
 // dans src/lib/traductions/<code>.json et vérifie que chaque traduction garde les variables {…} et les balises <0>…</0>.
 // Le build échoue si une traduction casse un texte, ou s'il manque un texte dans une langue ouverte en production
@@ -26,9 +27,23 @@ const MOTIFS = [
   { type: "simple", motif: new RegExp(String.raw`(?<![\w.$])t\(\s*` + CHAINE, "g") },
   { type: "pluriel", motif: new RegExp(String.raw`(?<![\w.$])tn\(\s*` + CHAINE + String.raw`\s*,\s*` + CHAINE, "g") },
   { type: "simple", motif: new RegExp(String.raw`<T\s[^>]*?texte=\{?` + CHAINE, "g") },
+  { type: "simple", motif: new RegExp(String.raw`(?<![\w.$])aTraduire\(\s*` + CHAINE, "g") },
 ];
 
 const textes = new Map(); // texte français → { type, pluriel, fichiers }
+// Fichiers JSON partagés avec le serveur, dont l'app affiche les textes avec t() : mêmes règles que les textes du code
+const JSON_A_TRADUIRE = {
+  "src/lib/niveaux.json": (j) => Object.values(j).flatMap((n) => [n.nom, n.sousTitre, n.intro, ...(n.avantages || [])]),
+  "src/lib/experienceJardinier.json": (j) => j.niveaux.flatMap((n) => [n.label, n.desc]),
+  "src/lib/preferencesNotifs.json": (j) => [...j.themes, ...j.rythmes, ...j.heures].flatMap((x) => [x.label, x.desc]),
+};
+for (const [fichier, extraire] of Object.entries(JSON_A_TRADUIRE)) {
+  for (const texte of extraire(JSON.parse(readFileSync(join(RACINE, fichier), "utf8"))).filter(Boolean)) {
+    const deja = textes.get(texte);
+    if (deja) deja.fichiers.add(fichier);
+    else textes.set(texte, { type: "simple", pluriel: null, fichiers: new Set([fichier]) });
+  }
+}
 for (const fichier of fichiers(join(RACINE, "src"))) {
   // lignes de commentaire ignorées (exemples d'emploi dans les explications)
   const code = readFileSync(fichier, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l)).join("\n");

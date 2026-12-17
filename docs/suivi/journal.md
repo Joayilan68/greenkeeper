@@ -2069,3 +2069,11 @@ du premier onglet).
   inquiétant ? » ; geste de la semaine : les dernières feuilles et les taupinières (règles complémentaires 5 et 9 de la
   base) ; article : pelouse-jaune-hiver (le même que le conseil de la semaine de l'app) ; invitation au quiz d'hiver ;
   1 abonné. Ligne « à valider » de emails_semaine (PROD) : rien ne part sans la validation de Jordan.
+- 17/12/2026 — Langues (tâche du 17/12, priorité donnée par Jordan le 16/12) : contenu des écrans principaux en anglais et en
+  allemand sur STA : accueil connecté, Aujourd'hui, Mon gazon, Diagnostic, Paramètres et leurs cartes (offre, parrainage,
+  robot, arrosage, compte à rebours, badges, score et ses explications, actions du jour, préférences des notifications),
+  784 textes traduits (« you », « du ») ; dates et prix au format de la langue. Restent en français : la ligue d'hiver
+  (France seulement), les articles, les réponses de Bob et le résultat du diagnostic photo, les noms des produits, la page
+  « Choisir son niveau », l'accueil visiteur, l'essai et l'inscription (lots suivants). Contrôles de Claude : français
+  identique avant/après sur ces 5 écrans et sur les pages visiteur, aucun plantage dans les 3 langues, prod toujours en
+  français. Recette langues n° 7 et 8 à faire par Jordan sur STA.

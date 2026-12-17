@@ -10,7 +10,7 @@ import { useConsents } from "../lib/useConsents";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
 import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
-import { LANGUES_OUVERTES, t } from "../lib/langue";
+import { LANGUES_OUVERTES, localeActive, T, t, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 
 // Interrupteur des réglages (même dessin que les consentements)
@@ -109,7 +109,7 @@ export default function Settings() {
   // ══════════════════════════════════════════════════════════════════════════
   const validateGuestCode = async () => {
     const code = guestCode.trim();
-    if (!code) { setGuestMsg({ ok: false, text: "Saisis un code." }); return; }
+    if (!code) { setGuestMsg({ ok: false, text: t("Saisis un code.") }); return; }
     setGuestLoading(true);
     setGuestMsg(null);
     try {
@@ -124,7 +124,7 @@ export default function Settings() {
       const data = await res.json();
 
       if (res.ok && data.ok) {
-        setGuestMsg({ ok: true, text: "✅ Code validé — accès Premium activé !" });
+        setGuestMsg({ ok: true, text: t("✅ Code validé — accès Premium activé !") });
         try {
           // Bascule en Premium sans recharger la page
           await refresh();
@@ -134,11 +134,11 @@ export default function Settings() {
           setTimeout(() => window.location.reload(), 1500);
         }
       } else {
-        setGuestMsg({ ok: false, text: data.error || "Code invalide." });
+        setGuestMsg({ ok: false, text: data.error || t("Code invalide.") });
         setGuestLoading(false);
       }
     } catch (e) {
-      setGuestMsg({ ok: false, text: e.message || "Erreur réseau." });
+      setGuestMsg({ ok: false, text: e.message || t("Erreur réseau.") });
       setGuestLoading(false);
     }
   };
@@ -162,14 +162,14 @@ export default function Settings() {
       const data = await res.json();
 
       if (!res.ok || !data.url) {
-        throw new Error(data.error || "Lien portail indisponible");
+        throw new Error(data.error || t("Lien portail indisponible"));
       }
 
       // Redirection vers le portail Stripe
       window.location.href = data.url;
     } catch (e) {
       console.error("[Portal]", e);
-      setPortalError(e.message || "Erreur lors de l'ouverture du portail.");
+      setPortalError(e.message || t("Erreur lors de l'ouverture du portail."));
       setPortalLoading(false);
     }
   };
@@ -216,7 +216,7 @@ export default function Settings() {
       URL.revokeObjectURL(url);
     } catch (e) {
       console.error("[RGPD] export error:", e);
-      alert(`Erreur d'export : ${e.message}\n\nContactez contact@mongazon360.fr si le problème persiste.`);
+      alert(t("Erreur d'export : {erreur}\n\nContactez contact@mongazon360.fr si le problème persiste.", { erreur: e.message }));
     }
     setExportLoading(false);
   };
@@ -284,15 +284,15 @@ export default function Settings() {
       console.error("[RGPD] delete error:", e);
       setDeleteReport({
         success: false,
-        errors: [`Erreur : ${e.message}`],
-        message: "La suppression a échoué. Contactez contact@mongazon360.fr",
+        errors: [t("Erreur : {erreur}", { erreur: e.message })],
+        message: t("La suppression a échoué. Contactez contact@mongazon360.fr"),
       });
     }
     setAccountDeleteLoading(false);
   };
 
   const dateAcceptation = consents.date
-    ? new Date(consents.date).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" })
+    ? new Date(consents.date).toLocaleDateString(localeActive(), { day:"numeric", month:"long", year:"numeric" })
     : null;
   const versionCGU = consents.version || "1.0";
 
@@ -300,14 +300,9 @@ export default function Settings() {
   if (deleted && !accountDeleted) return (
     <div style={{ minHeight:"100vh", background:"#0d2b1a", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:20, color:"#a5d6a7" }}>
       <div style={{ fontSize:48 }}>✅</div>
-      <div style={{ fontSize:18, fontWeight:800, marginTop:12 }}>Données locales supprimées</div>
-      <div style={{ fontSize:13, color:"#81c784", marginTop:8, textAlign:"center", maxWidth:400, lineHeight:1.6 }}>
-        Le cache navigateur a été vidé.<br/>
-        Votre compte reste actif et vos données serveur sont intactes.
-      </div>
-      <button onClick={() => navigate("/")} style={{ ...btn.primary, marginTop:24, width:"auto", padding:"10px 24px" }}>
-        Retour à l'accueil
-      </button>
+      <div style={{ fontSize:18, fontWeight:800, marginTop:12 }}>{t("Données locales supprimées")}</div>
+      <div style={{ fontSize:13, color:"#81c784", marginTop:8, textAlign:"center", maxWidth:400, lineHeight:1.6 }}><T texte={"Le cache navigateur a été vidé.<0/>Votre compte reste actif et vos données serveur sont intactes."} balises={[<br/>]} /></div>
+      <button onClick={() => navigate("/")} style={{ ...btn.primary, marginTop:24, width:"auto", padding:"10px 24px" }}>{t("Retour à l'accueil")}</button>
     </div>
   );
 
@@ -315,14 +310,10 @@ export default function Settings() {
   if (accountDeleted) return (
     <div style={{ minHeight:"100vh", background:"#0d2b1a", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:20, color:"#a5d6a7" }}>
       <div style={{ fontSize:48 }}>✅</div>
-      <div style={{ fontSize:18, fontWeight:800, marginTop:12 }}>Compte supprimé</div>
-      <div style={{ fontSize:13, color:"#81c784", marginTop:8, textAlign:"center", maxWidth:400, lineHeight:1.6 }}>
-        Vos données ont été effacées conformément au RGPD Article 17.<br/><br/>
-        Si vous avez des questions, écrivez à <strong>contact@mongazon360.fr</strong>
+      <div style={{ fontSize:18, fontWeight:800, marginTop:12 }}>{t("Compte supprimé")}</div>
+      <div style={{ fontSize:13, color:"#81c784", marginTop:8, textAlign:"center", maxWidth:400, lineHeight:1.6 }}><T texte={"Vos données ont été effacées conformément au RGPD Article 17.<0/><1/>Si vous avez des questions, écrivez à <2>contact@mongazon360.fr</2>"} balises={[<br/>, <br/>, <strong />]} />
       </div>
-      <button onClick={() => navigate("/")} style={{ ...btn.primary, marginTop:24, width:"auto", padding:"10px 24px" }}>
-        Retour à l'accueil
-      </button>
+      <button onClick={() => navigate("/")} style={{ ...btn.primary, marginTop:24, width:"auto", padding:"10px 24px" }}>{t("Retour à l'accueil")}</button>
     </div>
   );
 
@@ -333,12 +324,8 @@ export default function Settings() {
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <img src="/mg360-mascot-transparent.png" alt="Mongazon360" style={{ width:40, height:40, objectFit:"contain" }} />
           <div>
-            <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>
-              Mes données &amp; Paramètres
-            </div>
-            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>
-              Mongazon360<sup style={{ fontSize:7 }}>®</sup> — RGPD — Gestion de vos consentements
-            </div>
+            <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Mes données & Paramètres")}</div>
+            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}><T texte={"Mongazon360<0>®</0> — RGPD — Gestion de vos consentements"} balises={[<sup style={{ fontSize:7 }} />]} /></div>
           </div>
         </div>
       </div>
@@ -347,15 +334,15 @@ export default function Settings() {
 
         {/* ── RÉSUMÉ DONNÉES ── */}
         <div style={card()}>
-          <div style={cardTitle}><span>👤 Mes données</span></div>
+          <div style={cardTitle}><span>{t("👤 Mes données")}</span></div>
           {[
-            { label:"Email",        val: user?.emailAddresses[0]?.emailAddress || "—" },
-            { label:"Nom",          val: user?.fullName || "—" },
-            { label:"Abonnement",   val: isAdmin ? "👑 Admin" : isPaid ? "✅ Premium" : "🆓 Gratuit" },
-            { label:"Interventions",val: `${history?.length || 0} ${(history?.length || 0) > 1 ? "entrées" : "entrée"}` },
-            { label:"Profil gazon", val: profile ? `${profile.pelouse || "?"} — ${profile.surface || "?"}m²` : "Non configuré" },
-            { label:"Localisation", val: locationName || "Non définie" },
-            { label:"Conservation", val: "Supabase (chiffré) + cache navigateur" },
+            { label:t("Email"),        val: user?.emailAddresses[0]?.emailAddress || "—" },
+            { label:t("Nom"),          val: user?.fullName || "—" },
+            { label:t("Abonnement"),   val: isAdmin ? "👑 Admin" : isPaid ? "✅ Premium" : t("🆓 Gratuit") },
+            { label:t("Interventions"),val: tn("{n} entrée", "{n} entrées", history?.length || 0) },
+            { label:t("Profil gazon"), val: profile ? `${profile.pelouse || "?"} — ${profile.surface || "?"}m²` : t("Non configuré") },
+            { label:t("Localisation"), val: locationName || t("Non définie") },
+            { label:t("Conservation"), val: t("Supabase (chiffré) + cache navigateur") },
           ].map(({ label, val }) => (
             <div key={label} style={{ display:"flex", justifyContent:"space-between", padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", fontSize:13 }}>
               <span style={{ color:"#81c784" }}>{label}</span>
@@ -363,7 +350,7 @@ export default function Settings() {
             </div>
           ))}
           <button onClick={exportData} disabled={exportLoading} style={{ ...btn.ghost, marginTop:12, fontSize:12, padding:"8px", opacity: exportLoading ? 0.6 : 1 }}>
-            {exportLoading ? "⏳ Export en cours..." : "📥 Télécharger mes données (Art. 20 RGPD)"}
+            {exportLoading ? t("⏳ Export en cours...") : t("📥 Télécharger mes données (Art. 20 RGPD)")}
           </button>
         </div>
 
@@ -379,8 +366,8 @@ export default function Settings() {
         {/* ── EXPÉRIENCE AU JARDIN (src/lib/experienceJardinier.json) ── */}
         {profile && (
           <div style={card()}>
-            <div style={cardTitle}><span>🎓 Mon expérience au jardin</span></div>
-            <div style={{ fontSize:11, color:"#81c784", marginBottom:10, lineHeight:1.5 }}>Bob, Aujourd'hui et tes notifications s'y adaptent.</div>
+            <div style={cardTitle}><span>{t("🎓 Mon expérience au jardin")}</span></div>
+            <div style={{ fontSize:11, color:"#81c784", marginBottom:10, lineHeight:1.5 }}>{t("Bob, Aujourd'hui et tes notifications s'y adaptent.")}</div>
             <ChoixExperience valeur={profile.experience || null} onChoix={(id) => saveProfile({ ...profile, experience: id })} />
           </div>
         )}
@@ -388,75 +375,69 @@ export default function Settings() {
         {/* ── MES NOTIFICATIONS : thèmes, rythme et heure (src/lib/preferencesNotifs.json) ── */}
         {profile && (
           <div style={card()}>
-            <div style={cardTitle}><span>🔔 Mes notifications</span></div>
+            <div style={cardTitle}><span>{t("🔔 Mes notifications")}</span></div>
             {!consents.notifications && (
-              <div style={{ fontSize:11, color:"#ffcc80", marginBottom:8, lineHeight:1.5 }}>
-                Active « Conseils quotidiens » (Mes consentements, plus bas) pour les recevoir.
-              </div>
+              <div style={{ fontSize:11, color:"#ffcc80", marginBottom:8, lineHeight:1.5 }}>{t("Active « Conseils quotidiens » (Mes consentements, plus bas) pour les recevoir.")}</div>
             )}
-            <div style={{ ...sousTitre, marginTop:0 }}>Ce que tu reçois</div>
-            {PREFS.themes.map(t => {
-              const on = !sans.includes(t.id);
+            <div style={{ ...sousTitre, marginTop:0 }}>{t("Ce que tu reçois")}</div>
+            {PREFS.themes.map(theme => {
+              const on = !sans.includes(theme.id);
               return (
-                <div key={t.id} role="button" onClick={() => majNotifs({ sans: on ? [...sans, t.id] : sans.filter(x => x !== t.id) })}
+                <div key={theme.id} role="button" onClick={() => majNotifs({ sans: on ? [...sans, theme.id] : sans.filter(x => x !== theme.id) })}
                   style={{ display:"flex", alignItems:"center", gap:10, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", cursor:"pointer" }}>
-                  <span style={{ fontSize:18 }}>{t.icone}</span>
+                  <span style={{ fontSize:18 }}>{theme.icone}</span>
                   <div style={{ flex:1 }}>
-                    <div style={{ fontSize:13, fontWeight:600 }}>{t.label}</div>
-                    <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>{t.desc}</div>
+                    <div style={{ fontSize:13, fontWeight:600 }}>{t(theme.label)}</div>
+                    <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>{t(theme.desc)}</div>
                   </div>
                   <Interrupteur on={on} />
                 </div>
               );
             })}
-            <div style={{ fontSize:11, color:"#81c784", marginTop:8 }}>🌱 Le suivi de ton semis ou de ton regarnissage part toujours.</div>
+            <div style={{ fontSize:11, color:"#81c784", marginTop:8 }}>{t("🌱 Le suivi de ton semis ou de ton regarnissage part toujours.")}</div>
 
-            <div style={sousTitre}>Rythme</div>
+            <div style={sousTitre}>{t("Rythme")}</div>
             {PREFS.rythmes.map(r => (
               <div key={r.id} role="button" onClick={() => majNotifs({ rythme: r.id })} style={choix(rythme === r.id)}>
-                <div style={{ fontSize:13, fontWeight:700, color: rythme === r.id ? "#a5d6a7" : "#e8f5e9" }}>{rythme === r.id ? "✓ " : ""}{r.label}</div>
-                <div style={{ fontSize:11, color:"#81c784" }}>{r.desc}</div>
+                <div style={{ fontSize:13, fontWeight:700, color: rythme === r.id ? "#a5d6a7" : "#e8f5e9" }}>{rythme === r.id ? "✓ " : ""}{t(r.label)}</div>
+                <div style={{ fontSize:11, color:"#81c784" }}>{t(r.desc)}</div>
               </div>
             ))}
 
-            <div style={sousTitre}>Heure des conseils du matin</div>
+            <div style={sousTitre}>{t("Heure des conseils du matin")}</div>
             <div style={{ display:"flex", gap:8 }}>
               {PREFS.heures.map(h => (
                 <div key={h.h} role="button" onClick={() => majNotifs({ heure: h.h })} style={{ ...choix(heure === h.h), flex:1, textAlign:"center", marginBottom:0 }}>
-                  <div style={{ fontSize:13, fontWeight:700, color: heure === h.h ? "#a5d6a7" : "#e8f5e9" }}>{h.label}</div>
-                  {h.desc && <div style={{ fontSize:10, color:"#81c784" }}>{h.desc}</div>}
+                  <div style={{ fontSize:13, fontWeight:700, color: heure === h.h ? "#a5d6a7" : "#e8f5e9" }}>{t(h.label)}</div>
+                  {h.desc && <div style={{ fontSize:10, color:"#81c784" }}>{t(h.desc)}</div>}
                 </div>
               ))}
             </div>
-            <div style={{ fontSize:11, color:"#81c784", marginTop:8, lineHeight:1.5 }}>
-              Les alertes urgentes (gel, canicule, fortes pluies, vent) partent toujours tôt le matin ; l'arrosage du soir, en fin d'après-midi.
-            </div>
+            <div style={{ fontSize:11, color:"#81c784", marginTop:8, lineHeight:1.5 }}>{t("Les alertes urgentes (gel, canicule, fortes pluies, vent) partent toujours tôt le matin ; l'arrosage du soir, en fin d'après-midi.")}</div>
           </div>
         )}
 
         {/* ── CONSENTEMENTS ── */}
         <div style={card()}>
-          <div style={cardTitle}><span>🔒 Mes consentements</span></div>
+          <div style={cardTitle}><span>{t("🔒 Mes consentements")}</span></div>
           <div style={{ fontSize:11, color:"#81c784", marginBottom:12, lineHeight:1.6 }}>
-            Modifiez vos préférences à tout moment — effet immédiat.{" "}
+            {t("Modifiez vos préférences à tout moment — effet immédiat.")}{" "}
             {dateAcceptation && (
-              <span>Consentements initiaux acceptés le <strong>{dateAcceptation}</strong> (v{versionCGU}).</span>
+              <span><T texte={"Consentements initiaux acceptés le <0>{dateAcceptation}</0> (v{versionCGU})."} vars={{ dateAcceptation, versionCGU }} balises={[<strong />]} /></span>
             )}
           </div>
 
-          <div style={{ fontSize:10, fontWeight:800, color:"#66BB6A", letterSpacing:1, marginBottom:8, marginTop:4 }}>
-            CONSENTEMENTS OBLIGATOIRES
-          </div>
+          <div style={{ fontSize:10, fontWeight:800, color:"#66BB6A", letterSpacing:1, marginBottom:8, marginTop:4 }}>{t("CONSENTEMENTS OBLIGATOIRES")}</div>
 
           {[
             {
-              label: "✅ Conditions Générales d'Utilisation",
-              desc:  dateAcceptation ? `Acceptées le ${dateAcceptation} — v${versionCGU}` : "Acceptées à l'inscription",
+              label: t("✅ Conditions Générales d'Utilisation"),
+              desc:  dateAcceptation ? t("Acceptées le {dateAcceptation} — v{versionCGU}", { dateAcceptation, versionCGU }) : t("Acceptées à l'inscription"),
               route: "/cgu",
             },
             {
-              label: "🔒 Politique de confidentialité",
-              desc:  dateAcceptation ? `Acceptée le ${dateAcceptation}` : "Acceptée à l'inscription",
+              label: t("🔒 Politique de confidentialité"),
+              desc:  dateAcceptation ? t("Acceptée le {dateAcceptation}", { dateAcceptation }) : t("Acceptée à l'inscription"),
               route: "/confidentialite",
             },
           ].map(({ label, desc, route }) => (
@@ -465,43 +446,35 @@ export default function Settings() {
                 <div style={{ fontSize:13, fontWeight:600 }}>{label}</div>
                 <div style={{ fontSize:11, color:"#81c784" }}>
                   {desc} —{" "}
-                  <span onClick={() => navigate(route)} style={{ color:"#95d5b2", cursor:"pointer", textDecoration:"underline" }}>
-                    Consulter
-                  </span>
+                  <span onClick={() => navigate(route)} style={{ color:"#95d5b2", cursor:"pointer", textDecoration:"underline" }}>{t("Consulter")}</span>
                 </div>
               </div>
-              <span style={{ fontSize:11, color:"#43a047", fontWeight:700, marginLeft:8 }}>Obligatoire</span>
+              <span style={{ fontSize:11, color:"#43a047", fontWeight:700, marginLeft:8 }}>{t("Obligatoire")}</span>
             </div>
           ))}
 
-          <div style={{ fontSize:10, fontWeight:800, color:"#66BB6A", letterSpacing:1, marginBottom:8, marginTop:16 }}>
-            CONSENTEMENTS OPTIONNELS
-          </div>
+          <div style={{ fontSize:10, fontWeight:800, color:"#66BB6A", letterSpacing:1, marginBottom:8, marginTop:16 }}>{t("CONSENTEMENTS OPTIONNELS")}</div>
 
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 0", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
             <div style={{ flex:1 }}>
-              <div style={{ fontSize:13, fontWeight:600 }}>📍 Géolocalisation</div>
+              <div style={{ fontSize:13, fontWeight:600 }}>{t("📍 Géolocalisation")}</div>
               <div style={{ fontSize:11, color:"#81c784" }}>
                 {geoStatus === "granted"
-                  ? `Activée — ${locationName || "position enregistrée"}`
-                  : "Désactivée — météo et zone climatique indisponibles"}
+                  ? t("Activée — {lieu}", { lieu: locationName || t("position enregistrée") })
+                  : t("Désactivée — météo et zone climatique indisponibles")}
               </div>
             </div>
             {geoStatus === "granted" ? (
-              <button onClick={revokeGeolocation} style={{ fontSize:11, color:"#ef9a9a", background:"rgba(198,40,40,0.15)", border:"1px solid rgba(198,40,40,0.3)", borderRadius:8, padding:"4px 10px", cursor:"pointer" }}>
-                Révoquer
-              </button>
+              <button onClick={revokeGeolocation} style={{ fontSize:11, color:"#ef9a9a", background:"rgba(198,40,40,0.15)", border:"1px solid rgba(198,40,40,0.3)", borderRadius:8, padding:"4px 10px", cursor:"pointer" }}>{t("Révoquer")}</button>
             ) : (
-              <button onClick={activateGeolocation} style={{ fontSize:11, color:"#64b5f6", background:"rgba(100,181,246,0.1)", border:"1px solid rgba(100,181,246,0.3)", borderRadius:8, padding:"4px 10px", cursor:"pointer" }}>
-                Activer
-              </button>
+              <button onClick={activateGeolocation} style={{ fontSize:11, color:"#64b5f6", background:"rgba(100,181,246,0.1)", border:"1px solid rgba(100,181,246,0.3)", borderRadius:8, padding:"4px 10px", cursor:"pointer" }}>{t("Activer")}</button>
             )}
           </div>
 
           {[
-            { key:"notifications", label:"🔔 Conseils quotidiens", desc:"Conseils de Bob (météo, arrosage, tonte…) — jusqu'à 2/jour, par notification ou à défaut par email" },
-            { key:"data_resale",   label:"📊 Données anonymisées", desc:"Partage avec partenaires jardinage — jamais nom/email" },
-            { key:"marketing",     label:"📧 Emails Mongazon360", desc:"Conseils saisonniers et nouveautés" },
+            { key:"notifications", label:t("🔔 Conseils quotidiens"), desc:t("Conseils de Bob (météo, arrosage, tonte…) — jusqu'à 2/jour, par notification ou à défaut par email") },
+            { key:"data_resale",   label:t("📊 Données anonymisées"), desc:t("Partage avec partenaires jardinage — jamais nom/email") },
+            { key:"marketing",     label:t("📧 Emails Mongazon360"), desc:t("Conseils saisonniers et nouveautés") },
           ].map(({ key, label, desc }) => {
             const isNotif = key === "notifications";
             const notifGranted = isNotif && permission === "granted";
@@ -512,9 +485,9 @@ export default function Settings() {
                   <div style={{ fontSize:13, fontWeight:600 }}>{label}</div>
                   <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>
                     {isNotif && notifGranted && consents.notifications
-                      ? "✅ Actives — pour désactiver : désactivez ce toggle"
+                      ? t("✅ Actives — pour désactiver : désactivez ce toggle")
                       : isNotif && !notifGranted && consents.notifications
-                      ? "📧 Reçus par email — autorise les notifications du téléphone pour les recevoir en direct"
+                      ? t("📧 Reçus par email — autorise les notifications du téléphone pour les recevoir en direct")
                       : desc}
                   </div>
                   {isNotif && pushError && (
@@ -542,39 +515,36 @@ export default function Settings() {
 
           {consents.lastUpdated && (
             <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8 }}>
-              Dernière mise à jour : {new Date(consents.lastUpdated).toLocaleDateString("fr-FR")}
+              {t("Dernière mise à jour : {date}", { date: new Date(consents.lastUpdated).toLocaleDateString(localeActive()) })}
             </div>
           )}
         </div>
 
         {/* ── DROITS RGPD ── */}
         <div style={{ ...card(), background:"rgba(33,150,243,0.06)", border:"1px solid rgba(33,150,243,0.2)" }}>
-          <div style={cardTitle}><span>⚖️ Vos droits RGPD</span></div>
+          <div style={cardTitle}><span>{t("⚖️ Vos droits RGPD")}</span></div>
           <div style={{ fontSize:12, color:"#e8f5e9", lineHeight:1.8 }}>
             {[
-              "✅ Droit d'accès — téléchargez vos données ci-dessus",
-              "✅ Droit de rectification — modifiez votre profil dans l'app",
-              "✅ Droit à l'effacement — supprimez votre compte ci-dessous",
-              "✅ Droit à la portabilité — export JSON disponible",
-              "✅ Droit d'opposition — désactivez les consentements ci-dessus",
+              t("✅ Droit d'accès — téléchargez vos données ci-dessus"),
+              t("✅ Droit de rectification — modifiez votre profil dans l'app"),
+              t("✅ Droit à l'effacement — supprimez votre compte ci-dessous"),
+              t("✅ Droit à la portabilité — export JSON disponible"),
+              t("✅ Droit d'opposition — désactivez les consentements ci-dessus"),
             ].map(d => <div key={d}>{d}</div>)}
           </div>
           <div style={{ marginTop:12, padding:"10px 12px", background:"rgba(33,150,243,0.08)", borderRadius:10, fontSize:12, color:"#90caf9", lineHeight:1.7 }}>
-            <strong>Contact DPO :</strong> contact@mongazon360.fr<br/>
-            Réponse sous 48h · Résolution sous 30 jours ouvrés<br/>
-            Médiateur : CM2C — 49 Rue de Ponthieu, 75008 Paris — cm2c.net
-          </div>
+            <T texte={"<0>Contact DPO :</0> contact@mongazon360.fr<1/>Réponse sous 48h · Résolution sous 30 jours ouvrés<2/>Médiateur : CM2C — 49 Rue de Ponthieu, 75008 Paris — cm2c.net"} balises={[<strong />, <br/>, <br/>]} /></div>
         </div>
 
         {/* ── DOCUMENTS LÉGAUX ── */}
         <div style={card()}>
-          <div style={cardTitle}><span>📋 Documents légaux</span></div>
+          <div style={cardTitle}><span>{t("📋 Documents légaux")}</span></div>
           {[
-            { label:"Mentions légales",            route:"/mentions-legales" },
-            { label:"Politique de confidentialité", route:"/confidentialite" },
-            { label:"CGU",                          route:"/cgu" },
-            { label:"CGV",                          route:"/cgv" },
-            { label:"Politique de cookies",         route:"/cookies" },
+            { label:t("Mentions légales"),            route:"/mentions-legales" },
+            { label:t("Politique de confidentialité"), route:"/confidentialite" },
+            { label:t("CGU"),                          route:"/cgu" },
+            { label:t("CGV"),                          route:"/cgv" },
+            { label:t("Politique de cookies"),         route:"/cookies" },
           ].map(({ label, route }) => (
             <div key={route} onClick={() => navigate(route)} style={{ display:"flex", justifyContent:"space-between", padding:"10px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", cursor:"pointer", fontSize:13 }}>
               <span>{label}</span>
@@ -586,14 +556,12 @@ export default function Settings() {
         {/* ── CODE INVITÉ — visible uniquement pour les comptes non-Premium ── */}
         {!isPaid && !isAdmin && (
           <div style={{ ...card(), background:"rgba(76,175,80,0.05)", border:"1px solid rgba(76,175,80,0.25)" }}>
-            <div style={cardTitle}><span>🎟️ Code invité</span></div>
-            <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}>
-              Vous avez reçu un code invité ? Saisissez-le ici pour débloquer l'accès Premium.
-            </div>
+            <div style={cardTitle}><span>{t("🎟️ Code invité")}</span></div>
+            <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}>{t("Vous avez reçu un code invité ? Saisissez-le ici pour débloquer l'accès Premium.")}</div>
             <div style={{ display:"flex", gap:8 }}>
               <input
                 type="text"
-                placeholder="Votre code"
+                placeholder={t("Votre code")}
                 value={guestCode}
                 onChange={e => { setGuestCode(e.target.value); setGuestMsg(null); }}
                 onKeyDown={e => e.key === "Enter" && !guestLoading && validateGuestCode()}
@@ -605,7 +573,7 @@ export default function Settings() {
                 disabled={guestLoading || !guestCode.trim()}
                 style={{ background:"rgba(76,175,80,0.2)", border:"1px solid #43a047", borderRadius:10, padding:"10px 16px", color:"#a5d6a7", fontSize:13, fontWeight:700, cursor: guestLoading ? "not-allowed" : "pointer", opacity: (guestLoading || !guestCode.trim()) ? 0.5 : 1, whiteSpace:"nowrap" }}
               >
-                {guestLoading ? "⏳" : "Valider"}
+                {guestLoading ? "⏳" : t("Valider")}
               </button>
             </div>
             {guestMsg && (
@@ -623,15 +591,9 @@ export default function Settings() {
         {/* ═══════════════════════════════════════════════════════════════ */}
         {isPaid && !isAdmin && (
           <div style={{ ...card(), background:"rgba(33,150,243,0.04)", border:"1px solid rgba(33,150,243,0.2)" }}>
-            <div style={cardTitle}><span>💳 Mon abonnement Premium</span></div>
-            <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}>
-              Gérez votre abonnement Mongazon360<sup style={{ fontSize:7 }}>®</sup> Premium en toute autonomie via le portail sécurisé Stripe :
-            </div>
-            <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}>
-              • Voir et télécharger vos factures<br/>
-              • Mettre à jour votre moyen de paiement<br/>
-              • Modifier votre adresse de facturation<br/>
-              • <strong style={{ color:"#90caf9" }}>Résilier votre abonnement en 1 clic</strong>
+            <div style={cardTitle}><span>{t("💳 Mon abonnement Premium")}</span></div>
+            <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Gérez votre abonnement Mongazon360<0>®</0> Premium en toute autonomie via le portail sécurisé Stripe :"} balises={[<sup style={{ fontSize:7 }} />]} /></div>
+            <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Voir et télécharger vos factures<0/>• Mettre à jour votre moyen de paiement<1/>• Modifier votre adresse de facturation<2/>• <3>Résilier votre abonnement en 1 clic</3>"} balises={[<br/>, <br/>, <br/>, <strong style={{ color:"#90caf9" }} />]} />
             </div>
 
             {portalError && (
@@ -653,38 +615,28 @@ export default function Settings() {
                 opacity: portalLoading ? 0.6 : 1,
               }}
             >
-              {portalLoading ? "⏳ Ouverture..." : "🔑 Gérer ou résilier mon abonnement"}
+              {portalLoading ? t("⏳ Ouverture...") : t("🔑 Gérer ou résilier mon abonnement")}
             </button>
 
-            <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, textAlign:"center", lineHeight:1.5 }}>
-              🔒 Portail sécurisé hébergé par Stripe — Vous serez redirigé puis ramené ici
-            </div>
+            <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, textAlign:"center", lineHeight:1.5 }}>{t("🔒 Portail sécurisé hébergé par Stripe — Vous serez redirigé puis ramené ici")}</div>
           </div>
         )}
 
         {/* ── SUPPRESSION DONNÉES LOCALES (cache navigateur uniquement) ── */}
         <div style={{ ...card(), background:"rgba(198,40,40,0.06)", border:"1px solid rgba(198,40,40,0.2)" }}>
-          <div style={cardTitle}><span>🗑️ Supprimer mes données locales</span></div>
-          <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}>
-            Vide le cache navigateur (historique, profil, diagnostics, préférences stockés sur cet appareil).
-            <strong style={{ color:"#a5d6a7" }}> Votre compte et vos données serveur restent intacts.</strong>
+          <div style={cardTitle}><span>{t("🗑️ Supprimer mes données locales")}</span></div>
+          <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Vide le cache navigateur (historique, profil, diagnostics, préférences stockés sur cet appareil).<0> Votre compte et vos données serveur restent intacts.</0>"} balises={[<strong style={{ color:"#a5d6a7" }} />]} />
           </div>
           {!showDeleteConfirm ? (
-            <button onClick={() => setShowDeleteConfirm(true)} style={{ background:"rgba(198,40,40,0.15)", border:"1px solid #c62828", borderRadius:10, padding:"10px", color:"#ef9a9a", fontSize:13, cursor:"pointer", width:"100%", fontWeight:700 }}>
-              🗑️ Vider le cache local
-            </button>
+            <button onClick={() => setShowDeleteConfirm(true)} style={{ background:"rgba(198,40,40,0.15)", border:"1px solid #c62828", borderRadius:10, padding:"10px", color:"#ef9a9a", fontSize:13, cursor:"pointer", width:"100%", fontWeight:700 }}>{t("🗑️ Vider le cache local")}</button>
           ) : (
             <div>
-              <div style={{ fontSize:13, color:"#ef9a9a", marginBottom:12, fontWeight:700 }}>
-                ⚠️ Cache navigateur réinitialisé — vous devrez resaisir vos préférences locales.
-              </div>
+              <div style={{ fontSize:13, color:"#ef9a9a", marginBottom:12, fontWeight:700 }}>{t("⚠️ Cache navigateur réinitialisé — vous devrez resaisir vos préférences locales.")}</div>
               <div style={{ display:"flex", gap:8 }}>
                 <button onClick={deleteLocalData} disabled={deleteLoading} style={{ background:"#c62828", border:"none", borderRadius:10, padding:"10px", color:"#fff", fontSize:13, cursor:"pointer", flex:1, fontWeight:700, opacity: deleteLoading ? 0.6 : 1 }}>
-                  {deleteLoading ? "⏳ Suppression..." : "Confirmer"}
+                  {deleteLoading ? t("⏳ Suppression...") : t("Confirmer")}
                 </button>
-                <button onClick={() => setShowDeleteConfirm(false)} style={{ ...btn.ghost, flex:1, fontSize:13 }}>
-                  Annuler
-                </button>
+                <button onClick={() => setShowDeleteConfirm(false)} style={{ ...btn.ghost, flex:1, fontSize:13 }}>{t("Annuler")}</button>
               </div>
             </div>
           )}
@@ -692,35 +644,20 @@ export default function Settings() {
 
         {/* ── SUPPRESSION COMPTE COMPLET (cascade RGPD Art. 17) ── */}
         <div style={{ ...card(), background:"rgba(198,40,40,0.06)", border:"1px solid rgba(198,40,40,0.25)" }}>
-          <div style={cardTitle}><span>❌ Supprimer mon compte (RGPD Art. 17)</span></div>
-          <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}>
-            Suppression <strong style={{ color:"#ef9a9a" }}>définitive et irréversible</strong> de l'ensemble de vos données :
-          </div>
-          <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}>
-            • Profil, historique, diagnostics photo<br/>
-            • GreenPoints, streak, classements<br/>
-            • Photos stockées (Cloudinary)<br/>
-            • Compte d'authentification (Clerk)<br/>
-            • Préférences, rappels, consentements
-          </div>
+          <div style={cardTitle}><span>{t("❌ Supprimer mon compte (RGPD Art. 17)")}</span></div>
+          <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Suppression <0>définitive et irréversible</0> de l'ensemble de vos données :"} balises={[<strong style={{ color:"#ef9a9a" }} />]} /></div>
+          <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Profil, historique, diagnostics photo<0/>• GreenPoints, streak, classements<1/>• Photos stockées (Cloudinary)<2/>• Compte d'authentification (Clerk)<3/>• Préférences, rappels, consentements"} balises={[<br/>, <br/>, <br/>, <br/>]} /></div>
 
           {!showAccountDeleteConfirm && !deleteReport ? (
-            <button onClick={() => setShowAccountDeleteConfirm(true)} style={{ background:"rgba(198,40,40,0.15)", border:"1px solid #c62828", borderRadius:10, padding:"12px", color:"#ef9a9a", fontSize:13, cursor:"pointer", width:"100%", fontWeight:700 }}>
-              ❌ Supprimer définitivement mon compte
-            </button>
+            <button onClick={() => setShowAccountDeleteConfirm(true)} style={{ background:"rgba(198,40,40,0.15)", border:"1px solid #c62828", borderRadius:10, padding:"12px", color:"#ef9a9a", fontSize:13, cursor:"pointer", width:"100%", fontWeight:700 }}>{t("❌ Supprimer définitivement mon compte")}</button>
           ) : showAccountDeleteConfirm && !deleteReport ? (
             <div>
-              <div style={{ fontSize:13, color:"#ef9a9a", marginBottom:12, fontWeight:700, padding:"10px 12px", background:"rgba(198,40,40,0.1)", borderRadius:10 }}>
-                ⚠️ Cette action est <strong>définitive</strong>.<br/>
-                Aucune récupération possible après confirmation.
-              </div>
+              <div style={{ fontSize:13, color:"#ef9a9a", marginBottom:12, fontWeight:700, padding:"10px 12px", background:"rgba(198,40,40,0.1)", borderRadius:10 }}><T texte={"⚠️ Cette action est <0>définitive</0>.<1/>Aucune récupération possible après confirmation."} balises={[<strong />, <br/>]} /></div>
               <div style={{ display:"flex", gap:8 }}>
                 <button onClick={deleteAccount} disabled={accountDeleteLoading} style={{ background:"#c62828", border:"none", borderRadius:10, padding:"12px", color:"#fff", fontSize:13, cursor:"pointer", flex:1, fontWeight:700, opacity: accountDeleteLoading ? 0.6 : 1 }}>
-                  {accountDeleteLoading ? "⏳ Suppression en cours..." : "Confirmer la suppression"}
+                  {accountDeleteLoading ? t("⏳ Suppression en cours...") : t("Confirmer la suppression")}
                 </button>
-                <button onClick={() => setShowAccountDeleteConfirm(false)} disabled={accountDeleteLoading} style={{ ...btn.ghost, flex:1, fontSize:13 }}>
-                  Annuler
-                </button>
+                <button onClick={() => setShowAccountDeleteConfirm(false)} disabled={accountDeleteLoading} style={{ ...btn.ghost, flex:1, fontSize:13 }}>{t("Annuler")}</button>
               </div>
             </div>
           ) : (
@@ -731,35 +668,27 @@ export default function Settings() {
               </div>
               {deleteReport.errors?.length > 0 && (
                 <details style={{ marginTop:8 }}>
-                  <summary style={{ cursor:"pointer", color:"#ef9a9a", fontSize:11 }}>Détail des erreurs ({deleteReport.errors.length})</summary>
+                  <summary style={{ cursor:"pointer", color:"#ef9a9a", fontSize:11 }}>{t("Détail des erreurs ({length})", { length: deleteReport.errors.length })}</summary>
                   <div style={{ fontSize:10, color:"#ef9a9a", marginTop:6, paddingLeft:10 }}>
                     {deleteReport.errors.map((err, i) => <div key={i}>• {err}</div>)}
                   </div>
                 </details>
               )}
-              <div style={{ marginTop:10, fontSize:10, color:"#81c784", fontStyle:"italic" }}>
-                Déconnexion automatique dans quelques secondes...
-              </div>
+              <div style={{ marginTop:10, fontSize:10, color:"#81c784", fontStyle:"italic" }}>{t("Déconnexion automatique dans quelques secondes...")}</div>
             </div>
           )}
         </div>
 
         {/* ── Section À PROPOS — Marque déposée Mongazon360® ── */}
         <div style={{ ...card(), background:"rgba(76,175,80,0.04)", border:"1px solid rgba(76,175,80,0.15)" }}>
-          <div style={cardTitle}><span>ℹ️ À propos de Mongazon360<sup style={{ fontSize:8 }}>®</sup></span></div>
+          <div style={cardTitle}><span><T texte={"ℹ️ À propos de Mongazon360<0>®</0>"} balises={[<sup style={{ fontSize:8 }} />]} /></span></div>
           <div style={{ fontSize:12, color:"#e8f5e9", lineHeight:1.8 }}>
             <div style={{ marginBottom:8 }}>
-              <strong style={{ color:"#a5d6a7" }}>Mongazon360<sup style={{ fontSize:8 }}>®</sup></strong> est une marque de l'Union européenne n° 019373252, déposée le 30 mai 2026 et enregistrée le 22 septembre 2026 à l'EUIPO (European Union Intellectual Property Office).
+              <strong style={{ color:"#a5d6a7" }}>Mongazon360<sup style={{ fontSize:8 }}>®</sup></strong>{" "}{t("est une marque de l'Union européenne n° 019373252, déposée le 30 mai 2026 et enregistrée le 22 septembre 2026 à l'EUIPO (European Union Intellectual Property Office).")}
             </div>
             <div style={{ fontSize:11, color:"#81c784", lineHeight:1.7, marginBottom:8 }}>
-              <strong>Protection :</strong> 27 pays de l'Union européenne — 10 ans renouvelables<br/>
-              <strong>Classes :</strong> 9 (logiciels), 42 (SaaS / services informatiques), 44 (jardinage / horticulture)<br/>
-              <strong>Slogan :</strong> "Tant qu'il y a gazon, il y a match"
-            </div>
-            <div style={{ marginTop:12, padding:"8px 10px", background:"rgba(76,175,80,0.08)", borderRadius:8, fontSize:11, color:"#a5d6a7" }}>
-              © {new Date().getFullYear()} Mongazon360<sup style={{ fontSize:7 }}>®</sup> — Tous droits réservés<br/>
-              Édité par un auto-entrepreneur immatriculé en France (SIRET disponible dans les Mentions légales)
-            </div>
+              <T texte={"<0>Protection :</0> 27 pays de l'Union européenne — 10 ans renouvelables<1/><2>Classes :</2> 9 (logiciels), 42 (SaaS / services informatiques), 44 (jardinage / horticulture)<3/><4>Slogan :</4> \"Tant qu'il y a gazon, il y a match\""} balises={[<strong />, <br/>, <strong />, <br/>, <strong />]} /></div>
+            <div style={{ marginTop:12, padding:"8px 10px", background:"rgba(76,175,80,0.08)", borderRadius:8, fontSize:11, color:"#a5d6a7" }}><T texte={"© {annee} Mongazon360<0>®</0> — Tous droits réservés<1/>Édité par un auto-entrepreneur immatriculé en France (SIRET disponible dans les Mentions légales)"} vars={{ annee: new Date().getFullYear() }} balises={[<sup style={{ fontSize:7 }} />, <br/>]} /></div>
           </div>
         </div>
 

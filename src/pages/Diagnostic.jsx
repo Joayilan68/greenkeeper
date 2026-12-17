@@ -17,6 +17,7 @@ import BesoinPro from "../components/BesoinPro";
 import { suiviAProposer, comparaisonSuivi, travauxDuDernier } from "../lib/suiviDiagnostic";
 import { useParcours } from "../lib/useParcours";
 import { moisCalendrier, zoneClimatique } from "../lib/planEntretien";
+import { localeActive, T, t, tn } from "../lib/langue";
 
 const SEV_COLORS = {
   faible:   { bg:"rgba(76,175,80,0.15)",   border:"rgba(76,175,80,0.4)",   text:"#a5d6a7", badge:"#2e7d32" },
@@ -47,10 +48,10 @@ const ETAT_COLORS = {
 const compressImage = (file, maxSize = 1280, quality = 0.82) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Impossible de lire le fichier"));
+    reader.onerror = () => reject(new Error(t("Impossible de lire le fichier")));
     reader.onload = (e) => {
       const img = new Image();
-      img.onerror = () => reject(new Error("Impossible de charger l'image"));
+      img.onerror = () => reject(new Error(t("Impossible de charger l'image")));
       img.onload = () => {
         let { width, height } = img;
         if (width > maxSize || height > maxSize) {
@@ -157,7 +158,7 @@ export default function Diagnostic() {
       body: JSON.stringify({ id: travauxDernier.diagnostic.id, actions, date }),
     });
     const row = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(row.error || "Enregistrement impossible, réessaie dans un instant.");
+    if (!r.ok) throw new Error(row.error || t("Enregistrement impossible, réessaie dans un instant."));
     setHistoSupabase(h => h.map(d => d.id === row.id ? row : d));
   };
 
@@ -183,7 +184,7 @@ export default function Diagnostic() {
       }
       setView("camera");
     } catch (e) {
-      setError(e.message || "Erreur lors du traitement de la photo");
+      setError(e.message || t("Erreur lors du traitement de la photo"));
     }
   };
 
@@ -212,16 +213,16 @@ export default function Diagnostic() {
         data = JSON.parse(raw);
       } catch {
         if (res.status === 413) {
-          throw new Error("Photo trop volumineuse même après compression. Réessaie avec une image plus simple.");
+          throw new Error(t("Photo trop volumineuse même après compression. Réessaie avec une image plus simple."));
         }
         if (res.status === 504 || res.status === 408) {
-          throw new Error("Le serveur a mis trop de temps à répondre. Réessaie dans quelques secondes.");
+          throw new Error(t("Le serveur a mis trop de temps à répondre. Réessaie dans quelques secondes."));
         }
         console.error("Réponse non-JSON de /api/analyze-lawn:", res.status, raw.slice(0, 200));
-        throw new Error(`Erreur serveur (${res.status}). Réessaie ou contacte le support si le problème persiste.`);
+        throw new Error(t("Erreur serveur ({statut}). Réessaie ou contacte le support si le problème persiste.", { statut: res.status }));
       }
 
-      if (!res.ok || data.error) throw new Error(data.error || "Erreur serveur");
+      if (!res.ok || data.error) throw new Error(data.error || t("Erreur serveur"));
       // Photo inexploitable : pas de score ni d'historique, Bob explique comment la reprendre
       if (data.analysis?.photo_exploitable === false) {
         setResult({ analysis: data.analysis });
@@ -252,7 +253,7 @@ export default function Diagnostic() {
   );
 
   // Boutons photo réutilisables
-  const photoButtons = (label1="📷 Prendre une photo", label2="🖼️ Choisir depuis la galerie") => (
+  const photoButtons = (label1=t("📷 Prendre une photo"), label2=t("🖼️ Choisir depuis la galerie")) => (
     <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
       <button onClick={() => fileRef.current.click()}    style={{ ...btn.primary, fontSize:14, padding:"14px" }}>{label1}</button>
       <button onClick={() => galleryRef.current.click()} style={{ ...btn.ghost,   fontSize:14, padding:"14px" }}>{label2}</button>
@@ -261,12 +262,12 @@ export default function Diagnostic() {
 
   const conseilsPhoto = (
     <div style={card()}>
-      <div style={cardTitle}><span>💡 Pour un meilleur diagnostic</span></div>
+      <div style={cardTitle}><span>{t("💡 Pour un meilleur diagnostic")}</span></div>
       {[
-        ["☀️","Lumière naturelle","Photographiez en plein jour, sans ombre portée"],
-        ["📐","Distance","À environ 50cm-1m du sol, gazon visible en entier"],
-        ["🎯","Cadrage","Incluez la zone problématique bien centrée"],
-        ["🔍","Netteté","Photo nette et bien exposée — pas de flou"],
+        ["☀️",t("Lumière naturelle"),t("Photographiez en plein jour, sans ombre portée")],
+        ["📐",t("Distance"),t("À environ 50cm-1m du sol, gazon visible en entier")],
+        ["🎯",t("Cadrage"),t("Incluez la zone problématique bien centrée")],
+        ["🔍",t("Netteté"),t("Photo nette et bien exposée — pas de flou")],
       ].map(([icon, label, tip]) => (
         <div key={icon} style={{ display:"flex", gap:10, padding:"6px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", fontSize:12 }}>
           <span style={{ fontSize:16, minWidth:24 }}>{icon}</span>
@@ -287,15 +288,15 @@ export default function Diagnostic() {
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <img src="/mg360-mascot-transparent.png" alt="MG360" style={{ width:40, height:40, objectFit:"contain" }} />
           <div>
-            <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>Diagnostic Photo</div>
-            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>Bob diagnostique votre gazon</div>
+            <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Diagnostic Photo")}</div>
+            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{t("Bob diagnostique votre gazon")}</div>
           </div>
         </div>
       </div>
       <div style={scroll}>
         <div style={{ textAlign:"center", padding:"48px 20px", color:"#81c784" }}>
           <div style={{ fontSize:28, marginBottom:10 }}>🌿</div>
-          <div style={{ fontSize:13 }}>Chargement…</div>
+          <div style={{ fontSize:13 }}>{t("Chargement…")}</div>
         </div>
       </div>
     </div>
@@ -307,8 +308,8 @@ export default function Diagnostic() {
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <img src="/mg360-mascot-transparent.png" alt="MG360" style={{ width:40, height:40, objectFit:"contain" }} />
           <div>
-            <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>Diagnostic Photo</div>
-            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>Bob diagnostique votre gazon</div>
+            <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Diagnostic Photo")}</div>
+            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{t("Bob diagnostique votre gazon")}</div>
           </div>
         </div>
       </div>
@@ -318,38 +319,34 @@ export default function Diagnostic() {
         {!canUse ? (
           <div style={{ ...card(), textAlign:"center", padding:24, background:"rgba(15,47,31,0.6)", border:"1px solid rgba(102,187,106,0.2)" }}>
             <div style={{ fontSize:48, marginBottom:12 }}>🔒</div>
-            <div style={{ fontSize:16, fontWeight:800, color:"#66BB6A", marginBottom:8 }}>Diagnostic Photo — Premium</div>
-            <div style={{ fontSize:13, color:"#81c784", lineHeight:1.6, marginBottom:16 }}>
-              Prenez une photo de votre gazon et laissez Bob détecter les maladies, carences et problèmes en quelques secondes.
-            </div>
+            <div style={{ fontSize:16, fontWeight:800, color:"#66BB6A", marginBottom:8 }}>{t("Diagnostic Photo — Premium")}</div>
+            <div style={{ fontSize:13, color:"#81c784", lineHeight:1.6, marginBottom:16 }}>{t("Prenez une photo de votre gazon et laissez Bob détecter les maladies, carences et problèmes en quelques secondes.")}</div>
 
             {/* Avant / Après floutés */}
             <div style={{ display:"flex", gap:8, marginBottom:16, borderRadius:14, overflow:"hidden" }}>
               <div style={{ flex:1, position:"relative" }}>
-                <img src="/gazon-avant.jpg" alt="Avant" style={{ width:"100%", height:110, objectFit:"cover", filter:"blur(3px) brightness(0.7)", borderRadius:10 }} />
+                <img src="/gazon-avant.jpg" alt={t("Avant")} style={{ width:"100%", height:110, objectFit:"cover", filter:"blur(3px) brightness(0.7)", borderRadius:10 }} />
                 <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center" }}>
-                  <div style={{ fontSize:11, fontWeight:800, color:"#ef9a9a", background:"rgba(0,0,0,0.5)", borderRadius:20, padding:"2px 10px" }}>AVANT</div>
+                  <div style={{ fontSize:11, fontWeight:800, color:"#ef9a9a", background:"rgba(0,0,0,0.5)", borderRadius:20, padding:"2px 10px" }}>{t("AVANT")}</div>
                 </div>
               </div>
               <div style={{ flex:1, position:"relative" }}>
-                <img src="/gazon-apres.jpg" alt="Après" style={{ width:"100%", height:110, objectFit:"cover", filter:"blur(3px) brightness(0.7)", borderRadius:10 }} />
+                <img src="/gazon-apres.jpg" alt={t("Après")} style={{ width:"100%", height:110, objectFit:"cover", filter:"blur(3px) brightness(0.7)", borderRadius:10 }} />
                 <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center" }}>
-                  <div style={{ fontSize:11, fontWeight:800, color:"#66BB6A", background:"rgba(0,0,0,0.5)", borderRadius:20, padding:"2px 10px" }}>APRÈS</div>
+                  <div style={{ fontSize:11, fontWeight:800, color:"#66BB6A", background:"rgba(0,0,0,0.5)", borderRadius:20, padding:"2px 10px" }}>{t("APRÈS")}</div>
                 </div>
               </div>
             </div>
-            <div style={{ fontSize:11, color:"#4a7c5c", marginBottom:12, fontStyle:"italic" }}>
-              🔒 Résultats réels d'un utilisateur Premium — débloquez le diagnostic pour voir votre gazon évoluer
-            </div>
+            <div style={{ fontSize:11, color:"#4a7c5c", marginBottom:12, fontStyle:"italic" }}>{t("🔒 Résultats réels d'un utilisateur Premium — débloquez le diagnostic pour voir votre gazon évoluer")}</div>
 
             {/* Arguments Premium */}
             <div style={{ background:"rgba(102,187,106,0.08)", border:"1px solid rgba(102,187,106,0.2)", borderRadius:12, padding:"12px 14px", marginBottom:16, textAlign:"left" }}>
-              <div style={{ fontSize:12, fontWeight:700, color:"#66BB6A", marginBottom:8 }}>🤖 Ce que Bob fait pour vous :</div>
+              <div style={{ fontSize:12, fontWeight:700, color:"#66BB6A", marginBottom:8 }}>{t("🤖 Ce que Bob fait pour vous :")}</div>
               {[
-                "💡 Recommandations personnalisées selon votre gazon et météo",
-                "🛒 Conseils d'achat optimisés — plus de produits inutiles",
-                "📅 Plan d'entretien sur mesure semaine par semaine",
-                "💬 Assistant gazon disponible 24h/24",
+                t("💡 Recommandations personnalisées selon votre gazon et météo"),
+                t("🛒 Conseils d'achat optimisés — plus de produits inutiles"),
+                t("📅 Plan d'entretien sur mesure semaine par semaine"),
+                t("💬 Assistant gazon disponible 24h/24"),
               ].map(f => (
                 <div key={f} style={{ fontSize:12, color:"#A5D6A7", padding:"3px 0" }}>→ {f}</div>
               ))}
@@ -357,25 +354,25 @@ export default function Diagnostic() {
 
             <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
               {[
-                "🦠 Détection maladies, carences et zones mortes",
-                "⚡ Résultat en quelques secondes",
-                "💰 Économisez sur les produits inutiles",
+                t("🦠 Détection maladies, carences et zones mortes"),
+                t("⚡ Résultat en quelques secondes"),
+                t("💰 Économisez sur les produits inutiles"),
               ].map(f => (
                 <div key={f} style={{ fontSize:12, color:"#81c784", textAlign:"left" }}>✓ {f}</div>
               ))}
             </div>
-            <AvecPremium tuile="diagnostic-avec-premium" bouton="⭐ Passer Premium" />
+            <AvecPremium tuile="diagnostic-avec-premium" bouton={t("⭐ Passer Premium")} />
           </div>
         ) : (
           <>
             {suivi && <PropositionSuivi suivi={suivi} />}
             <div style={{ ...card(), background:"linear-gradient(135deg,rgba(15,47,31,0.7),rgba(27,94,32,0.4))", border:"1px solid rgba(102,187,106,0.25)", textAlign:"center", padding:24 }}>
               <div style={{ fontSize:52, marginBottom:12 }}>📸</div>
-              <div style={{ fontSize:16, fontWeight:800, color:"#F1F8F2", marginBottom:8 }}>Photographiez votre gazon</div>
+              <div style={{ fontSize:16, fontWeight:800, color:"#F1F8F2", marginBottom:8 }}>{t("Photographiez votre gazon")}</div>
               <div style={{ fontSize:12, color:"#81c784", lineHeight:1.6, marginBottom:20 }}>
-                Prenez une photo en pleine lumière à environ 1m du sol pour un diagnostic précis.
+                {t("Prenez une photo en pleine lumière à environ 1m du sol pour un diagnostic précis.")}
                 {[11, 12, 1, 2].includes(new Date().getMonth() + 1) && (
-                  <><br />❄️ En hiver, Bob repère aussi la mousse, la moisissure des neiges, les taupinières et l'eau qui stagne : photographiez les zones qui vous inquiètent.</>
+                  <><br />{t("❄️ En hiver, Bob repère aussi la mousse, la moisissure des neiges, les taupinières et l'eau qui stagne : photographiez les zones qui vous inquiètent.")}</>
                 )}
               </div>
               {photoButtons()}
@@ -389,18 +386,16 @@ export default function Diagnostic() {
             {diagnostics.length > 0 && (
               <div style={card()}>
                 <div style={cardTitle}>
-                  <span>🕐 Derniers diagnostics</span>
-                  <button onClick={() => setView("history")} style={{ background:"rgba(76,175,80,0.2)", border:"none", borderRadius:8, padding:"4px 10px", color:"#a5d6a7", fontSize:11, cursor:"pointer" }}>
-                    Voir tout ({diagnostics.length})
-                  </button>
+                  <span>{t("🕐 Derniers diagnostics")}</span>
+                  <button onClick={() => setView("history")} style={{ background:"rgba(76,175,80,0.2)", border:"none", borderRadius:8, padding:"4px 10px", color:"#a5d6a7", fontSize:11, cursor:"pointer" }}>{t("Voir tout ({length})", { length: diagnostics.length })}</button>
                 </div>
                 {diagnostics.slice(0, 3).map(d => (
                   <div key={d.id} onClick={() => { setSelected(d); setView("history"); }}
                     style={{ display:"flex", alignItems:"center", gap:12, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", cursor:"pointer" }}>
-                    <img src={d.imageUrl} alt="gazon" style={{ width:44, height:44, borderRadius:8, objectFit:"cover" }} />
+                    <img src={d.imageUrl} alt={t("gazon")} style={{ width:44, height:44, borderRadius:8, objectFit:"cover" }} />
                     <div style={{ flex:1 }}>
                       <div style={{ fontSize:12, fontWeight:700 }}>{d.analysis.emoji} {d.analysis.etat_general}</div>
-                      <div style={{ fontSize:11, color:"#81c784" }}>{new Date(d.date).toLocaleDateString("fr-FR")}</div>
+                      <div style={{ fontSize:11, color:"#81c784" }}>{new Date(d.date).toLocaleDateString(localeActive())}</div>
                     </div>
                     <div style={{ fontSize:18, fontWeight:800, color: ETAT_COLORS[d.analysis.etat_general] || "#a5d6a7" }}>
                       {d.analysis.score_visuel}
@@ -419,7 +414,7 @@ export default function Diagnostic() {
   if (view === "camera") return (
     <div>
       <div style={header}>
-        <div style={{ fontSize:20, fontWeight:800, color:"#a5d6a7" }}>📸 Vérification photo</div>
+        <div style={{ fontSize:20, fontWeight:800, color:"#a5d6a7" }}>{t("📸 Vérification photo")}</div>
       </div>
       <div style={scroll}>
         {hiddenInputs}
@@ -430,31 +425,25 @@ export default function Diagnostic() {
         )}
         {preview && (
           <div style={{ borderRadius:16, overflow:"hidden", marginBottom:16 }}>
-            <img src={preview} alt="preview" style={{ width:"100%", maxHeight:320, objectFit:"cover", display:"block" }} />
+            <img src={preview} alt={t("preview")} style={{ width:"100%", maxHeight:320, objectFit:"cover", display:"block" }} />
           </div>
         )}
         <div style={{ ...card(), textAlign:"center", padding:16 }}>
-          <div style={{ fontSize:13, color:"#81c784", marginBottom:16, lineHeight:1.6 }}>
-            La photo est-elle nette et bien exposée ?
-          </div>
+          <div style={{ fontSize:13, color:"#81c784", marginBottom:16, lineHeight:1.6 }}>{t("La photo est-elle nette et bien exposée ?")}</div>
           <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
             <button onClick={analyze} disabled={loading} style={{ ...btn.primary, fontSize:14, padding:"14px", opacity: loading ? 0.7 : 1 }}>
-              {loading ? "🔍 Analyse en cours..." : "🔬 Lancer le diagnostic de Bob"}
+              {loading ? t("🔍 Analyse en cours...") : t("🔬 Lancer le diagnostic de Bob")}
             </button>
-            <button onClick={() => fileRef.current.click()}    style={{ ...btn.ghost, fontSize:13 }}>📷 Reprendre une photo</button>
-            <button onClick={() => galleryRef.current.click()} style={{ ...btn.ghost, fontSize:13 }}>🖼️ Choisir depuis la galerie</button>
-            <button onClick={reset} style={{ background:"none", border:"none", color:"#81c784", fontSize:12, cursor:"pointer", padding:"4px" }}>← Retour</button>
+            <button onClick={() => fileRef.current.click()}    style={{ ...btn.ghost, fontSize:13 }}>{t("📷 Reprendre une photo")}</button>
+            <button onClick={() => galleryRef.current.click()} style={{ ...btn.ghost, fontSize:13 }}>{t("🖼️ Choisir depuis la galerie")}</button>
+            <button onClick={reset} style={{ background:"none", border:"none", color:"#81c784", fontSize:12, cursor:"pointer", padding:"4px" }}>{t("← Retour")}</button>
           </div>
         </div>
         {loading && (
           <div style={{ ...card(), textAlign:"center", padding:20 }}>
             <div style={{ fontSize:32, marginBottom:12 }}>🌿</div>
-            <div style={{ fontSize:14, fontWeight:700, color:"#a5d6a7", marginBottom:8 }}>Analyse en cours...</div>
-            <div style={{ fontSize:12, color:"#81c784", lineHeight:1.8 }}>
-              1. Upload de la photo sur le serveur<br/>
-              2. Analyse de la photo par Bob<br/>
-              3. Génération du rapport
-            </div>
+            <div style={{ fontSize:14, fontWeight:700, color:"#a5d6a7", marginBottom:8 }}>{t("Analyse en cours...")}</div>
+            <div style={{ fontSize:12, color:"#81c784", lineHeight:1.8 }}><T texte={"1. Upload de la photo sur le serveur<0/>2. Analyse de la photo par Bob<1/>3. Génération du rapport"} balises={[<br/>, <br/>]} /></div>
           </div>
         )}
       </div>
@@ -465,17 +454,15 @@ export default function Diagnostic() {
   if (view === "reprendre" && result) return (
     <div>
       <div style={header}>
-        <div style={{ fontSize:20, fontWeight:800, color:"#a5d6a7" }}>📷 Photo à reprendre</div>
+        <div style={{ fontSize:20, fontWeight:800, color:"#a5d6a7" }}>{t("📷 Photo à reprendre")}</div>
       </div>
       <div style={scroll}>
         {hiddenInputs}
         <PhotoAReprendre analysis={result.analysis}>
-          <div style={{ marginTop:16 }}>{photoButtons("📷 Reprendre une photo")}</div>
+          <div style={{ marginTop:16 }}>{photoButtons(t("📷 Reprendre une photo"))}</div>
         </PhotoAReprendre>
         {conseilsPhoto}
-        <button onClick={reset} style={{ background:"none", border:"none", color:"#81c784", fontSize:12, cursor:"pointer", paddingBottom:24 }}>
-          ← Retour à l'accueil diagnostic
-        </button>
+        <button onClick={reset} style={{ background:"none", border:"none", color:"#81c784", fontSize:12, cursor:"pointer", paddingBottom:24 }}>{t("← Retour à l'accueil diagnostic")}</button>
       </div>
     </div>
   );
@@ -488,9 +475,9 @@ export default function Diagnostic() {
     return (
       <div>
         <div style={header}>
-          <div style={{ fontSize:20, fontWeight:800, color:"#a5d6a7" }}>🔬 Résultat du diagnostic</div>
+          <div style={{ fontSize:20, fontWeight:800, color:"#a5d6a7" }}>{t("🔬 Résultat du diagnostic")}</div>
           <div style={{ fontSize:11, color:"#81c784", marginTop:4 }}>
-            {new Date(result.date).toLocaleDateString("fr-FR", { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" })}
+            {new Date(result.date).toLocaleDateString(localeActive(), { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" })}
           </div>
         </div>
         <div style={scroll}>
@@ -502,8 +489,7 @@ export default function Diagnostic() {
             <div style={{ fontSize:14, fontWeight:700, color:etatColor, marginBottom:8, textTransform:"capitalize" }}>{analysis.etat_general}</div>
             {scoreDiff !== 0 && (
               <div style={{ fontSize:12, color: scoreDiff > 0 ? "#a5d6a7" : "#ef9a9a", marginBottom:8 }}>
-                {scoreDiff > 0 ? "+" : ""}{scoreDiff} pts vs score calculé ({scoreAvant}/100)
-              </div>
+                {t("{scoreDiff}{scoreDiff2} pts vs score calculé ({scoreAvant}/100)", { scoreDiff: scoreDiff > 0 ? "+" : "", scoreDiff2: scoreDiff, scoreAvant })}</div>
             )}
             <div style={{ fontSize:13, color:"#81c784", lineHeight:1.6, fontStyle:"italic" }}>"{analysis.resume}"</div>
           </div>
@@ -513,12 +499,12 @@ export default function Diagnostic() {
           <ConfianceDiagnostic analysis={analysis} onReprendre={() => { setPreview(null); setImageB64(null); fileRef.current.click(); }} />
 
           <div style={{ borderRadius:16, overflow:"hidden" }}>
-            <img src={imageUrl} alt="gazon analysé" style={{ width:"100%", maxHeight:200, objectFit:"cover", display:"block" }} />
+            <img src={imageUrl} alt={t("gazon analysé")} style={{ width:"100%", maxHeight:200, objectFit:"cover", display:"block" }} />
           </div>
 
           {analysis.points_positifs?.length > 0 && (
             <div style={{ ...card(), background:"rgba(76,175,80,0.08)", border:"1px solid rgba(76,175,80,0.25)" }}>
-              <div style={cardTitle}><span>✅ Points positifs</span></div>
+              <div style={cardTitle}><span>{t("✅ Points positifs")}</span></div>
               {analysis.points_positifs.map((p, i) => (
                 <div key={i} style={{ fontSize:12, color:"#a5d6a7", padding:"4px 0", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>✓ {p}</div>
               ))}
@@ -527,7 +513,7 @@ export default function Diagnostic() {
 
           {analysis.problemes?.length > 0 && (
             <div style={card()}>
-              <div style={cardTitle}><span>⚠️ Problèmes détectés ({analysis.problemes.length})</span></div>
+              <div style={cardTitle}><span>{t("⚠️ Problèmes détectés ({length})", { length: analysis.problemes.length })}</span></div>
               {analysis.problemes.map((prob) => {
                 const c = SEV_COLORS[prob.severite] || SEV_COLORS.moyenne;
                 return (
@@ -536,7 +522,7 @@ export default function Diagnostic() {
                       <div style={{ fontWeight:700, fontSize:13, color:c.text }}>{prob.nom}</div>
                       <div style={{ display:"flex", alignItems:"center", gap:6 }}>
                         <span style={{ background:c.badge, color:"#fff", borderRadius:20, padding:"2px 8px", fontSize:10, fontWeight:700 }}>{prob.severite}</span>
-                        <span style={{ fontSize:11, color:"#ef9a9a", fontWeight:700 }}>{prob.impact_score} pts</span>
+                        <span style={{ fontSize:11, color:"#ef9a9a", fontWeight:700 }}>{t("{impact_score} pts", { impact_score: prob.impact_score })}</span>
                       </div>
                     </div>
                     <div style={{ fontSize:12, color:"#81c784", marginBottom:6 }}>{prob.description}</div>
@@ -552,14 +538,14 @@ export default function Diagnostic() {
             const enSaison = moisCalendrier("regarnissage", zoneClimatique(profile), profile, profile?.sol).includes(new Date().getMonth() + 1);
             return (
               <div style={{ ...card(), background:"rgba(67,160,71,0.12)", border:"1px solid rgba(102,187,106,0.4)" }}>
-                <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>🌾 Des zones à regarnir</div>
+                <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>{t("🌾 Des zones à regarnir")}</div>
                 <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>
                   {enSaison
-                    ? "C'est la bonne période pour semer : je te guide jour par jour, de la préparation du sol à la première tonte."
-                    : "Ce n'est pas encore la période de semis dans ta zone : prépare ton regarnissage, je te préviens dès que la fenêtre s'ouvre."}
+                    ? t("C'est la bonne période pour semer : je te guide jour par jour, de la préparation du sol à la première tonte.")
+                    : t("Ce n'est pas encore la période de semis dans ta zone : prépare ton regarnissage, je te préviens dès que la fenêtre s'ouvre.")}
                 </div>
                 <button onClick={() => navigate("/parcours?type=regarnissage")} style={{ ...btn.primary, fontSize:14 }}>
-                  {enSaison ? "Lancer mon regarnissage" : "Préparer mon regarnissage"}
+                  {enSaison ? t("Lancer mon regarnissage") : t("Préparer mon regarnissage")}
                 </button>
               </div>
             );
@@ -567,7 +553,7 @@ export default function Diagnostic() {
 
           {analysis.actions_urgentes?.length > 0 && (
             <div style={{ ...card(), background:"rgba(198,40,40,0.08)", border:"1px solid rgba(198,40,40,0.25)" }}>
-              <div style={cardTitle}><span>🚨 Actions urgentes</span></div>
+              <div style={cardTitle}><span>{t("🚨 Actions urgentes")}</span></div>
               {analysis.actions_urgentes.map((a, i) => (
                 <div key={i} style={{ display:"flex", gap:10, fontSize:12, color:"#ef9a9a", padding:"6px 0", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
                   <span>⚡</span><span>{a}</span>
@@ -578,7 +564,7 @@ export default function Diagnostic() {
 
           {analysis.actions_prochaines?.length > 0 && (
             <div style={card()}>
-              <div style={cardTitle}><span>📅 Prochainement</span></div>
+              <div style={cardTitle}><span>{t("📅 Prochainement")}</span></div>
               {analysis.actions_prochaines.map((a, i) => (
                 <div key={i} style={{ display:"flex", gap:10, fontSize:12, color:"#81c784", padding:"6px 0", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
                   <span>→</span><span>{a}</span>
@@ -589,18 +575,16 @@ export default function Diagnostic() {
 
           {analysis.problemes?.length > 0 && <BesoinPro key={result.id} travauxDetectes={travauxDetectes(analysis.problemes)} />}
 
-          <ProposerNotifications titre="Bob te prévient au bon moment"
-            texte="Active les notifications pour recevoir ses conseils même app fermée : tonte, arrosage, gel." />
+          <ProposerNotifications titre={t("Bob te prévient au bon moment")}
+            texte={t("Active les notifications pour recevoir ses conseils même app fermée : tonte, arrosage, gel.")} />
 
           <div style={{ display:"flex", flexDirection:"column", gap:10, paddingBottom:24 }}>
             <button onClick={() => { setPreview(null); setImageB64(null); fileRef.current.click(); }}
-              style={{ ...btn.primary, fontSize:14, padding:"14px" }}>📷 Nouveau diagnostic — photo</button>
+              style={{ ...btn.primary, fontSize:14, padding:"14px" }}>{t("📷 Nouveau diagnostic — photo")}</button>
             <button onClick={() => { setPreview(null); setImageB64(null); galleryRef.current.click(); }}
-              style={{ ...btn.ghost, fontSize:14, padding:"14px" }}>🖼️ Nouveau diagnostic — galerie</button>
-            <button onClick={() => setView("history")} style={{ ...btn.ghost, fontSize:13 }}>🕐 Voir l'historique</button>
-            <button onClick={reset} style={{ background:"none", border:"none", color:"#81c784", fontSize:12, cursor:"pointer" }}>
-              ← Retour à l'accueil diagnostic
-            </button>
+              style={{ ...btn.ghost, fontSize:14, padding:"14px" }}>{t("🖼️ Nouveau diagnostic — galerie")}</button>
+            <button onClick={() => setView("history")} style={{ ...btn.ghost, fontSize:13 }}>{t("🕐 Voir l'historique")}</button>
+            <button onClick={reset} style={{ background:"none", border:"none", color:"#81c784", fontSize:12, cursor:"pointer" }}>{t("← Retour à l'accueil diagnostic")}</button>
           </div>
         </div>
       </div>
@@ -618,14 +602,14 @@ export default function Diagnostic() {
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
               <img src="/mg360-mascot-transparent.png" alt="MG360" style={{ width:40, height:40, objectFit:"contain" }} />
               <div>
-                <div style={{ fontSize:18, fontWeight:800, color:"#F1F8F2" }}>Diagnostic Photo</div>
-                <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{new Date(selected.date).toLocaleDateString("fr-FR")}</div>
+                <div style={{ fontSize:18, fontWeight:800, color:"#F1F8F2" }}>{t("Diagnostic Photo")}</div>
+                <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{new Date(selected.date).toLocaleDateString(localeActive())}</div>
               </div>
             </div>
           </div>
           <div style={scroll}>
             <div style={{ borderRadius:16, overflow:"hidden", marginBottom:12 }}>
-              <img src={imageUrl} alt="gazon" style={{ width:"100%", maxHeight:220, objectFit:"cover", display:"block" }} />
+              <img src={imageUrl} alt={t("gazon")} style={{ width:"100%", maxHeight:220, objectFit:"cover", display:"block" }} />
             </div>
             <div style={{ ...card(), textAlign:"center" }}>
               <div style={{ fontSize:40 }}>{analysis.emoji}</div>
@@ -636,19 +620,19 @@ export default function Diagnostic() {
             <ConfianceDiagnostic analysis={analysis} />
             {analysis.problemes?.length > 0 && (
               <div style={card()}>
-                <div style={cardTitle}><span>Problèmes détectés</span></div>
+                <div style={cardTitle}><span>{t("Problèmes détectés")}</span></div>
                 {analysis.problemes.map(prob => {
                   const c = SEV_COLORS[prob.severite] || SEV_COLORS.moyenne;
                   return (
                     <div key={prob.id} style={{ background:c.bg, border:`1px solid ${c.border}`, borderRadius:10, padding:"10px 12px", marginBottom:6 }}>
-                      <div style={{ fontWeight:700, fontSize:12, color:c.text, marginBottom:4 }}>{prob.nom} <span style={{ color:"#ef9a9a" }}>({prob.impact_score} pts)</span></div>
+                      <div style={{ fontWeight:700, fontSize:12, color:c.text, marginBottom:4 }}>{prob.nom} <span style={{ color:"#ef9a9a" }}>{t("({impact_score} pts)", { impact_score: prob.impact_score })}</span></div>
                       <div style={{ fontSize:11, color:"#81c784" }}>{prob.description}</div>
                     </div>
                   );
                 })}
               </div>
             )}
-            <button onClick={() => setSelected(null)} style={{ ...btn.ghost, marginBottom:24 }}>← Retour historique</button>
+            <button onClick={() => setSelected(null)} style={{ ...btn.ghost, marginBottom:24 }}>{t("← Retour historique")}</button>
           </div>
         </div>
       );
@@ -660,34 +644,33 @@ export default function Diagnostic() {
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <img src="/mg360-mascot-transparent.png" alt="MG360" style={{ width:40, height:40, objectFit:"contain" }} />
             <div>
-              <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>Historique</div>
-              <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{diagnostics.length} diagnostic{diagnostics.length>1?"s":""} enregistré{diagnostics.length>1?"s":""}</div>
+              <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Historique")}</div>
+              <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{tn("{n} diagnostic enregistré", "{n} diagnostics enregistrés", diagnostics.length)}</div>
             </div>
           </div>
         </div>
         <div style={scroll}>
           {histoLoading ? (
-            <div style={{ textAlign:"center", padding:40, color:"#81c784" }}>Chargement...</div>
+            <div style={{ textAlign:"center", padding:40, color:"#81c784" }}>{t("Chargement...")}</div>
           ) : allDiags.length === 0 ? (
               <div style={{ ...card(), textAlign:"center", padding:24 }}>
                 <div style={{ fontSize:40, marginBottom:12 }}>📷</div>
-                <div style={{ fontSize:14, color:"#81c784" }}>Aucun diagnostic encore</div>
+                <div style={{ fontSize:14, color:"#81c784" }}>{t("Aucun diagnostic encore")}</div>
               </div>
             ) : allDiags.map(d => {
               const etatColor = ETAT_COLORS[d.analysis.etat_general] || "#a5d6a7";
               return (
                 <div key={d.id} onClick={() => setSelected(d)} style={{ ...card(), cursor:"pointer", display:"flex", alignItems:"center", gap:14, padding:14 }}>
-                  <img src={d.imageUrl} alt="gazon" style={{ width:64, height:64, borderRadius:12, objectFit:"cover", flexShrink:0 }} />
+                  <img src={d.imageUrl} alt={t("gazon")} style={{ width:64, height:64, borderRadius:12, objectFit:"cover", flexShrink:0 }} />
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontSize:13, fontWeight:700, marginBottom:2 }}>
                       {d.analysis.emoji} <span style={{ textTransform:"capitalize" }}>{d.analysis.etat_general}</span>
                     </div>
                     <div style={{ fontSize:11, color:"#81c784", marginBottom:4 }}>
-                      {new Date(d.date).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" })}
+                      {new Date(d.date).toLocaleDateString(localeActive(), { day:"numeric", month:"long", year:"numeric" })}
                     </div>
                     {d.analysis.problemes?.length > 0 && (
-                      <div style={{ fontSize:10, color:"#ef9a9a" }}>
-                        ⚠️ {d.analysis.problemes.length} problème{d.analysis.problemes.length>1?"s":""}
+                      <div style={{ fontSize:10, color:"#ef9a9a" }}>{tn("⚠️ {n} problème", "⚠️ {n} problèmes", d.analysis.problemes.length)}
                       </div>
                     )}
                   </div>
@@ -698,7 +681,7 @@ export default function Diagnostic() {
                 </div>
               );
             })}
-          <button onClick={reset} style={{ ...btn.ghost, marginBottom:24 }}>← Retour accueil</button>
+          <button onClick={reset} style={{ ...btn.ghost, marginBottom:24 }}>{t("← Retour accueil")}</button>
         </div>
       </div>
     );

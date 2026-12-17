@@ -1,24 +1,25 @@
 import CAPTEUR_SOL from "./capteurSol.json";
+import { aTraduire, t } from "./langue";
 
 // arrosage_base = besoin HEBDOMADAIRE total en mm (agronomique)
 // arrosage_freq = nombre de sessions d'arrosage par semaine recommandées
 export const MONTHLY_PLAN = {
-  1:  { engrais:null,                                  arrosage_base:0,  arrosage_freq:0, label:"Repos hivernal" },
-  2:  { engrais:null,                                  arrosage_base:3,  arrosage_freq:1, label:"Réveil de la pelouse" },
-  3:  { engrais:"NPK 12-5-5 organo-minéral · 30-40 g/m²", arrosage_base:10, arrosage_freq:2, label:"Reprise printanière" },
-  4:  { engrais:"NPK 15-5-10 · 30-40 g/m²",           arrosage_base:13, arrosage_freq:2, label:"Croissance active" },
-  5:  { engrais:"NPK 15-5-10 · 30 g/m²",              arrosage_base:15, arrosage_freq:3, label:"Pleine saison" },
-  6:  { engrais:"NPK 10-5-15 équilibré · 25-30 g/m²", arrosage_base:17, arrosage_freq:3, label:"Surveillance chaleur" },
-  7:  { engrais:"NPK 8-0-20 riche K · 20-25 g/m²",  arrosage_base:22, arrosage_freq:3, label:"Protection estivale" },
-  8:  { engrais:"NPK 8-0-20 · 20 g/m²",             arrosage_base:20, arrosage_freq:3, label:"Stress hydrique" },
-  9:  { engrais:"NPK 5-10-25 automne · 40 g/m²",    arrosage_base:16, arrosage_freq:2, label:"Rénovation automnale" },
-  10: { engrais:null,                                  arrosage_base:10, arrosage_freq:1, label:"Préparation hiver" },
-  11: { engrais:"Riche en potassium (résistance au gel), sans azote", arrosage_base:0, arrosage_freq:0, label:"Fin de saison" },
-  12: { engrais:null,                                   arrosage_base:0,  arrosage_freq:0, label:"Repos complet" },
+  1:  { engrais:null,                                  arrosage_base:0,  arrosage_freq:0, label:aTraduire("Repos hivernal") },
+  2:  { engrais:null,                                  arrosage_base:3,  arrosage_freq:1, label:aTraduire("Réveil de la pelouse") },
+  3:  { engrais:"NPK 12-5-5 organo-minéral · 30-40 g/m²", arrosage_base:10, arrosage_freq:2, label:aTraduire("Reprise printanière") },
+  4:  { engrais:"NPK 15-5-10 · 30-40 g/m²",           arrosage_base:13, arrosage_freq:2, label:aTraduire("Croissance active") },
+  5:  { engrais:"NPK 15-5-10 · 30 g/m²",              arrosage_base:15, arrosage_freq:3, label:aTraduire("Pleine saison") },
+  6:  { engrais:"NPK 10-5-15 équilibré · 25-30 g/m²", arrosage_base:17, arrosage_freq:3, label:aTraduire("Surveillance chaleur") },
+  7:  { engrais:"NPK 8-0-20 riche K · 20-25 g/m²",  arrosage_base:22, arrosage_freq:3, label:aTraduire("Protection estivale") },
+  8:  { engrais:"NPK 8-0-20 · 20 g/m²",             arrosage_base:20, arrosage_freq:3, label:aTraduire("Stress hydrique") },
+  9:  { engrais:"NPK 5-10-25 automne · 40 g/m²",    arrosage_base:16, arrosage_freq:2, label:aTraduire("Rénovation automnale") },
+  10: { engrais:null,                                  arrosage_base:10, arrosage_freq:1, label:aTraduire("Préparation hiver") },
+  11: { engrais:"Riche en potassium (résistance au gel), sans azote", arrosage_base:0, arrosage_freq:0, label:aTraduire("Fin de saison") },
+  12: { engrais:null,                                   arrosage_base:0,  arrosage_freq:0, label:aTraduire("Repos complet") },
 };
 
-export const MONTHS_FR = ["","Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
-export const DAYS_FR = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+// Libellés traduits par t() à l'affichage
+export const MONTHS_FR = ["",aTraduire("Janvier"),aTraduire("Février"),aTraduire("Mars"),aTraduire("Avril"),aTraduire("Mai"),aTraduire("Juin"),aTraduire("Juillet"),aTraduire("Août"),aTraduire("Septembre"),aTraduire("Octobre"),aTraduire("Novembre"),aTraduire("Décembre")];
 
 export const SOIL_COEFF = {
   argileux: 0.8,
@@ -235,27 +236,27 @@ export function calcSemences(surface, type = "creation") {
 }
 
 export function getWMO(code) {
-  if (code === 0) return { label:"Ciel dégagé", icon:"☀️" };
-  if (code <= 3)  return { label:"Partiellement nuageux", icon:"⛅" };
-  if (code <= 49) return { label:"Brouillard", icon:"🌫️" };
-  if (code <= 59) return { label:"Bruine", icon:"🌦️" };
-  if (code <= 69) return { label:"Pluie", icon:"🌧️" };
-  if (code <= 79) return { label:"Neige", icon:"❄️" };
-  if (code <= 84) return { label:"Averses", icon:"🌦️" };
-  if (code <= 99) return { label:"Orages", icon:"⛈️" };
-  return { label:"Variable", icon:"🌡️" };
+  if (code === 0) return { label:aTraduire("Ciel dégagé"), icon:"☀️" };
+  if (code <= 3)  return { label:aTraduire("Partiellement nuageux"), icon:"⛅" };
+  if (code <= 49) return { label:aTraduire("Brouillard"), icon:"🌫️" };
+  if (code <= 59) return { label:aTraduire("Bruine"), icon:"🌦️" };
+  if (code <= 69) return { label:aTraduire("Pluie"), icon:"🌧️" };
+  if (code <= 79) return { label:aTraduire("Neige"), icon:"❄️" };
+  if (code <= 84) return { label:aTraduire("Averses"), icon:"🌦️" };
+  if (code <= 99) return { label:aTraduire("Orages"), icon:"⛈️" };
+  return { label:aTraduire("Variable"), icon:"🌡️" };
 }
 
 export function computeAlerts(days) {
   const alerts = [];
   if (!days?.length) return alerts;
   const d = days[0];
-  if (d.temp_min <= 2)  alerts.push({ type:"danger",  msg:"⚠️ Risque de gel cette nuit — ne pas marcher sur le gazon !" });
-  if (d.temp_max >= 33) alerts.push({ type:"warning", msg:"🔥 Canicule — arrosage renforcé, éviter la tonte" });
-  if (d.precip >= 8)    alerts.push({ type:"info",    msg:"🌧️ Forte pluie prévue — arrosage inutile aujourd'hui" });
-  if (d.wind >= 40)     alerts.push({ type:"warning", msg:"💨 Vents forts — reporter la tonte" });
+  if (d.temp_min <= 2)  alerts.push({ type:"danger",  msg:t("⚠️ Risque de gel cette nuit — ne pas marcher sur le gazon !") });
+  if (d.temp_max >= 33) alerts.push({ type:"warning", msg:t("🔥 Canicule — arrosage renforcé, éviter la tonte") });
+  if (d.precip >= 8)    alerts.push({ type:"info",    msg:t("🌧️ Forte pluie prévue — arrosage inutile aujourd'hui") });
+  if (d.wind >= 40)     alerts.push({ type:"warning", msg:t("💨 Vents forts — reporter la tonte") });
   const gelProchain = days.slice(1,3).some(x => x.temp_min <= 0);
-  if (gelProchain && !alerts.find(a => a.msg.includes("gel")))
-    alerts.push({ type:"info", msg:"❄️ Gel prévu dans les 3 prochains jours" });
+  if (gelProchain && d.temp_min > 2) // pas déjà annoncé par le risque de gel de cette nuit
+    alerts.push({ type:"info", msg:t("❄️ Gel prévu dans les 3 prochains jours") });
   return alerts;
 }

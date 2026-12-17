@@ -13,6 +13,7 @@ import { useProfile } from "../lib/useProfile";
 import { carteQuiz } from "../lib/cartesPartage";
 import { trackFunnel } from "../lib/funnel";
 import { useMonCode } from "../lib/useMonCode";
+import { t } from "../lib/langue";
 
 const clair = "#F1F8F2", vert = "#a5d6a7", doux = "#81c784";
 const plein = { border:"none", borderRadius:12, padding:"11px 16px", fontSize:13, fontWeight:800, cursor:"pointer",
@@ -39,26 +40,21 @@ async function partagerQuiz({ texte = LIGUE.partage.texte, image = null, code = 
   const copie = navigator.clipboard ? navigator.clipboard.writeText(`${texte} ${url}`).then(() => true, () => false) : Promise.resolve(false);
   if (navigator.share) {
     try {
-      await navigator.share(image ? { files: [image], text: `${texte} ${url}` } : { title: "Quiz gazon Mongazon360", text: texte, url });
+      await navigator.share(image ? { files: [image], text: `${texte} ${url}` } : { title: t("Quiz gazon Mongazon360"), text: texte, url });
       return "Merci pour le partage !";
     } catch (e) { if (e?.name === "AbortError") return null; }
   }
   return (await copie) ? "Lien copié : colle-le dans un message." : null;
 }
 const NoteCopie = () => (
-  <div style={{ fontSize:11, color:vert, lineHeight:1.5, marginTop:8 }}>
-    📱 Facebook et Instagram n'acceptent pas de texte tout prêt : le message est copié, il suffit de le coller.
-  </div>
+  <div style={{ fontSize:11, color:vert, lineHeight:1.5, marginTop:8 }}>{t("📱 Facebook et Instagram n'acceptent pas de texte tout prêt : le message est copié, il suffit de le coller.")}</div>
 );
 
 export function AnnonceLigue({ debut }) {
   return (
     <div style={givre}>
-      <div style={{ fontSize:15, fontWeight:800, color:clair, marginBottom:6 }}>❄️ La Ligue d'hiver démarre le dimanche {dateLongue(debut)}</div>
-      <div style={{ fontSize:12.5, color:vert, lineHeight:1.55 }}>
-        Chaque semaine jusqu'à fin janvier : un défi d'hiver pour ta pelouse et un quiz de 3 questions en {duree}. Des GreenPoints à chaque
-        fois, un badge pour les plus réguliers, et {LIGUE.dotation} pour le plus assidu.
-      </div>
+      <div style={{ fontSize:15, fontWeight:800, color:clair, marginBottom:6 }}>{t("❄️ La Ligue d'hiver démarre le dimanche {dateLongue}", { dateLongue: dateLongue(debut) })}</div>
+      <div style={{ fontSize:12.5, color:vert, lineHeight:1.55 }}>{t("Chaque semaine jusqu'à fin janvier : un défi d'hiver pour ta pelouse et un quiz de 3 questions en {duree}. Des GreenPoints à chaque fois, un badge pour les plus réguliers, et {dotation} pour le plus assidu.", { duree, dotation: LIGUE.dotation })}</div>
     </div>
   );
 }
@@ -70,7 +66,7 @@ function Question({ q, i, choisi, corrige, onChoix }) {
   return (
     <div style={{ marginBottom:14 }}>
       <div style={{ fontSize:13.5, fontWeight:800, color:clair, marginBottom:8, lineHeight:1.4 }}>{i + 1}. {q.q}</div>
-      {sansReponse && <div style={{ fontSize:12, fontWeight:700, color:"#ffb74d", marginBottom:6 }}>⏱️ Pas de réponse : question comptée fausse</div>}
+      {sansReponse && <div style={{ fontSize:12, fontWeight:700, color:"#ffb74d", marginBottom:6 }}>{t("⏱️ Pas de réponse : question comptée fausse")}</div>}
       <div style={{ display:"grid", gap:6 }}>
         {q.choix.map((c, k) => {
           const bonne = corrige && k === q.bonne, aMoi = corrige && k === choisi;
@@ -83,14 +79,14 @@ function Question({ q, i, choisi, corrige, onChoix }) {
                 background: juste ? "rgba(67,160,71,0.25)" : fausse ? "rgba(239,83,80,0.15)" : actif ? "rgba(67,160,71,0.3)" : "rgba(255,255,255,0.04)",
                 color: juste || actif ? clair : fausse ? "#ef9a9a" : vert, fontWeight: juste || actif ? 700 : rappel ? 600 : 500 }}>
               <span>{juste || rappel ? "✅ " : fausse ? "❌ " : ""}{c}</span>
-              {(aMoi || rappel) && <span style={{ fontSize:10.5, fontWeight:700, flexShrink:0, opacity:0.9 }}>{aMoi ? "ta réponse" : "bonne réponse"}</span>}
+              {(aMoi || rappel) && <span style={{ fontSize:10.5, fontWeight:700, flexShrink:0, opacity:0.9 }}>{aMoi ? t("ta réponse") : t("bonne réponse")}</span>}
             </button>
           );
         })}
       </div>
       {corrige && (
         <div style={{ fontSize:12, color:vert, marginTop:6, lineHeight:1.5 }}>
-          {q.explication} <LienArticle slug={q.article} style={{ color:"#90caf9" }}>Lire l'article</LienArticle>
+          {q.explication} <LienArticle slug={q.article} style={{ color:"#90caf9" }}>{t("Lire l'article")}</LienArticle>
         </div>
       )}
     </div>
@@ -111,15 +107,15 @@ function CarteDefi({ n, fait, onFait }) {
   const partager = async () => { const info = await partagerQuiz({ code: parrain?.code }); if (info) valider(info); };
   return (
     <div style={card()}>
-      <div style={cardTitle}><span>🎯 Défi de la semaine</span><span style={{ color: fait ? "#66bb6a" : "#f9a825" }}>{fait ? "✅ Fait" : `+${LIGUE.points.defi} pts`}</span></div>
+      <div style={cardTitle}><span>{t("🎯 Défi de la semaine")}</span><span style={{ color: fait ? "#66bb6a" : "#f9a825" }}>{fait ? t("✅ Fait") : `+${LIGUE.points.defi} pts`}</span></div>
       <div style={{ fontSize:15, fontWeight:800, color:clair, marginBottom:6 }}>{d.titre}</div>
       <div style={{ fontSize:13, color:vert, lineHeight:1.55, marginBottom:12 }}>{d.texte}</div>
       <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
-        {d.article && <LienArticle slug={d.article} style={leger}>📖 Lire l'article</LienArticle>}
-        {d.lien && <button onClick={() => navigate(d.lien)} style={leger}>Ouvrir</button>}
+        {d.article && <LienArticle slug={d.article} style={leger}>{t("📖 Lire l'article")}</LienArticle>}
+        {d.lien && <button onClick={() => navigate(d.lien)} style={leger}>{t("Ouvrir")}</button>}
         {!fait && (d.partage
-          ? <button onClick={partager} disabled={envoi} style={plein}>📤 Partager le quiz</button>
-          : <button onClick={() => valider()} disabled={envoi} style={plein}>{envoi ? "Envoi…" : "C'est fait ✓"}</button>)}
+          ? <button onClick={partager} disabled={envoi} style={plein}>{t("📤 Partager le quiz")}</button>
+          : <button onClick={() => valider()} disabled={envoi} style={plein}>{envoi ? t("Envoi…") : t("C'est fait ✓")}</button>)}
       </div>
       {!fait && d.partage && <NoteCopie />}
       {msg && <div style={{ fontSize:12, color: msg.startsWith("⚠️") ? "#ef9a9a" : vert, marginTop:8 }}>{msg}</div>}
@@ -195,13 +191,13 @@ function CarteQuiz({ n, resultat, onDemarrer, onRepondre }) {
   return (
     <div style={card()}>
       <div style={cardTitle}>
-        <span>🧠 Quiz du dimanche · {theme}</span>
+        <span>{t("🧠 Quiz du dimanche · {theme}", { theme })}</span>
         {!enCours && <span style={{ color: corrige ? "#66bb6a" : "#f9a825" }}>{corrige ? `${resultat.bonnes}/${quiz.length}` : `+${LIGUE.points.quiz} pts`}</span>}
       </div>
       {enCours && (
         <div style={{ marginBottom:12 }}>
           <div style={{ display:"flex", justifyContent:"space-between", fontSize:13, fontWeight:800, color: reste <= 10 ? "#ef9a9a" : "#ffe082", marginBottom:5 }}>
-            <span>⏱️ Temps restant</span><span>{minSec(reste)}</span>
+            <span>{t("⏱️ Temps restant")}</span><span>{minSec(reste)}</span>
           </div>
           <div style={{ height:6, borderRadius:3, background:"rgba(255,255,255,0.1)", overflow:"hidden" }}>
             <div style={{ height:"100%", width:`${(reste / LIGUE.dureeQuiz) * 100}%`, background: reste <= 10 ? "#ef5350" : "#66bb6a", transition:"width 0.25s linear" }} />
@@ -210,11 +206,8 @@ function CarteQuiz({ n, resultat, onDemarrer, onRepondre }) {
       )}
       {!resultat && (
         <>
-          <div style={{ fontSize:12.5, color:vert, lineHeight:1.55, marginBottom:10 }}>
-            3 questions, {duree} pour y répondre. Une seule tentative : le chrono démarre dès que tu commences, et le quiz
-            compte même si tu ne vas pas au bout.
-          </div>
-          <button onClick={demarrer} disabled={envoi} style={{ ...plein, width:"100%" }}>{envoi ? "Chargement…" : "▶️ Commencer le quiz"}</button>
+          <div style={{ fontSize:12.5, color:vert, lineHeight:1.55, marginBottom:10 }}>{t("3 questions, {duree} pour y répondre. Une seule tentative : le chrono démarre dès que tu commences, et le quiz compte même si tu ne vas pas au bout.", { duree })}</div>
+          <button onClick={demarrer} disabled={envoi} style={{ ...plein, width:"100%" }}>{envoi ? t("Chargement…") : t("▶️ Commencer le quiz")}</button>
         </>
       )}
       {resultat && quiz.map((q, i) => (
@@ -223,16 +216,16 @@ function CarteQuiz({ n, resultat, onDemarrer, onRepondre }) {
       ))}
       {enCours && (
         <button onClick={() => envoyer()} disabled={!complet || envoi} style={{ ...plein, width:"100%", opacity: complet ? 1 : 0.5 }}>
-          {envoi ? "Envoi…" : complet ? "Valider mes réponses" : "Réponds aux 3 questions"}
+          {envoi ? t("Envoi…") : complet ? t("Valider mes réponses") : t("Réponds aux 3 questions")}
         </button>
       )}
       {corrige && (
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, flexWrap:"wrap" }}>
           <div style={{ fontSize:12.5, color:vert }}>
-            {!resultat.reponses.length ? "⏱️ Temps écoulé : aucune réponse envoyée."
-              : resultat.bonnes === quiz.length ? "Sans faute, bravo !" : "Les bonnes réponses sont en vert."}
+            {!resultat.reponses.length ? t("⏱️ Temps écoulé : aucune réponse envoyée.")
+              : resultat.bonnes === quiz.length ? t("Sans faute, bravo !") : t("Les bonnes réponses sont en vert.")}
           </div>
-          <button onClick={partager} style={leger}>📤 Partager mon résultat</button>
+          <button onClick={partager} style={leger}>{t("📤 Partager mon résultat")}</button>
         </div>
       )}
       {corrige && <NoteCopie />}
@@ -253,7 +246,7 @@ function Progression({ etat, derniere }) {
   const debloque = etat.completes >= LIGUE.badge.semainesMin;
   return (
     <div style={card()}>
-      <div style={cardTitle}><span>📈 Ta ligue d'hiver</span><span>{etat.points}/{LIGUE.semaines * 2} pts d'assiduité</span></div>
+      <div style={cardTitle}><span>{t("📈 Ta ligue d'hiver")}</span><span>{t("{points}/{semaines} pts d'assiduité", { points: etat.points, semaines: LIGUE.semaines * 2 })}</span></div>
       <div style={{ display:"flex", gap:5, flexWrap:"wrap", marginBottom:10 }}>
         {Array.from({ length: LIGUE.semaines }, (_, i) => (
           <div key={i} title={`Semaine ${i + 1}`} style={{ width:26, height:26, borderRadius:8, fontSize:11, fontWeight:800,
@@ -273,15 +266,9 @@ function Dotation() {
   const navigate = useNavigate();
   return (
     <div style={{ ...card(), background:"linear-gradient(135deg,rgba(249,168,37,0.14),rgba(13,43,26,0.5))", border:"1px solid rgba(249,168,37,0.35)" }}>
-      <div style={{ fontSize:15, fontWeight:800, color:"#ffe082", marginBottom:6 }}>🏆 À gagner : {LIGUE.dotation}</div>
-      <div style={{ fontSize:12.5, color:vert, lineHeight:1.55, marginBottom:8 }}>
-        Pour le participant le plus assidu de l'hiver : 1 point par défi et 1 point par quiz faits pendant leur semaine.
-        Participation gratuite pour tous les comptes. En cas d'égalité, un compte Premium passe devant un compte gratuit,
-        puis le compte le plus ancien.
-      </div>
-      <button onClick={() => navigate("/cgu")} style={{ background:"none", border:"none", padding:0, color:"#90caf9", fontSize:12, textDecoration:"underline", cursor:"pointer" }}>
-        Lire le règlement (CGU, article 6 g)
-      </button>
+      <div style={{ fontSize:15, fontWeight:800, color:"#ffe082", marginBottom:6 }}>{t("🏆 À gagner : {dotation}", { dotation: LIGUE.dotation })}</div>
+      <div style={{ fontSize:12.5, color:vert, lineHeight:1.55, marginBottom:8 }}>{t("Pour le participant le plus assidu de l'hiver : 1 point par défi et 1 point par quiz faits pendant leur semaine. Participation gratuite pour tous les comptes. En cas d'égalité, un compte Premium passe devant un compte gratuit, puis le compte le plus ancien.")}</div>
+      <button onClick={() => navigate("/cgu")} style={{ background:"none", border:"none", padding:0, color:"#90caf9", fontSize:12, textDecoration:"underline", cursor:"pointer" }}>{t("Lire le règlement (CGU, article 6 g)")}</button>
     </div>
   );
 }
@@ -292,19 +279,19 @@ function SemainesPassees({ etat, jusqua }) {
   const liste = Array.from({ length: jusqua }, (_, i) => jusqua - i);
   return (
     <div style={card()}>
-      <div style={cardTitle}><span>🗓️ Semaines passées</span></div>
+      <div style={cardTitle}><span>{t("🗓️ Semaines passées")}</span></div>
       {liste.map(k => {
         const s = parSemaine[k], p = LIGUE.programme[k - 1];
         return (
           <div key={k} style={{ borderBottom:"1px solid rgba(255,255,255,0.06)", padding:"8px 0" }}>
             <button onClick={() => setOuverte(ouverte === k ? null : k)} aria-expanded={ouverte === k}
               style={{ width:"100%", background:"none", border:"none", padding:0, cursor:"pointer", display:"flex", justifyContent:"space-between", gap:8, color:clair, textAlign:"left" }}>
-              <span style={{ fontSize:13, fontWeight:700 }}>S{k} · {p.theme}</span>
+              <span style={{ fontSize:13, fontWeight:700 }}>{t("S{k} · {theme}", { k, theme: p.theme })}</span>
               <span style={{ fontSize:12, color:vert, flexShrink:0 }}>🎯 {s?.defi ? "✅" : "—"} · 🧠 {s?.quiz ? `${s.quiz.bonnes}/3` : "—"} {ouverte === k ? "▴" : "▾"}</span>
             </button>
             {ouverte === k && (
               <div style={{ marginTop:10 }}>
-                <div style={{ fontSize:12, color:doux, marginBottom:8 }}>{semaineDu(k)} · défi : {p.defi.titre}</div>
+                <div style={{ fontSize:12, color:doux, marginBottom:8 }}>{t("{semaineDu} · défi : {titre}", { semaineDu: semaineDu(k), titre: p.defi.titre })}</div>
                 {p.quiz.map((q, i) => <Question key={i} q={q} i={i} corrige choisi={s?.quiz?.reponses?.[i]} onChoix={() => {}} />)}
               </div>
             )}
@@ -335,13 +322,13 @@ export default function LigueHiver() {
   return (
     <div>
       <div style={{ padding:"48px 20px 16px" }}>
-        <div style={{ fontSize:11, color:doux, letterSpacing:2, textTransform:"uppercase" }}>❄️ Ligue d'hiver {LIGUE.saison}</div>
+        <div style={{ fontSize:11, color:doux, letterSpacing:2, textTransform:"uppercase" }}>{t("❄️ Ligue d'hiver {saison}", { saison: LIGUE.saison })}</div>
         <div style={{ fontSize:20, fontWeight:800, color:clair, marginTop:4 }}>{titre}</div>
         {statut === "en_cours" && <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{semaineDu(n)}</div>}
       </div>
       <div style={scroll}>
         {erreur && <div style={{ ...card(), color:"#ef9a9a", fontSize:13 }}>⚠️ {erreur}</div>}
-        {!etat && !erreur && statut !== "annonce" && <div style={{ textAlign:"center", color:doux, fontSize:12, padding:12 }}>🔄 Chargement de la ligue…</div>}
+        {!etat && !erreur && statut !== "annonce" && <div style={{ textAlign:"center", color:doux, fontSize:12, padding:12 }}>{t("🔄 Chargement de la ligue…")}</div>}
         {statut === "annonce" && <AnnonceLigue debut={periode.debut} />}
         {statut === "en_cours" && etat && (
           <>
@@ -353,10 +340,8 @@ export default function LigueHiver() {
         )}
         {statut === "terminee" && (
           <div style={givre}>
-            <div style={{ fontSize:15, fontWeight:800, color:clair, marginBottom:6 }}>❄️ La Ligue d'hiver est terminée</div>
-            <div style={{ fontSize:12.5, color:vert, lineHeight:1.55 }}>
-              Merci d'avoir joué ! Le gagnant est prévenu par email au plus tard le 10 février. Le classement reprend le 1er février.
-            </div>
+            <div style={{ fontSize:15, fontWeight:800, color:clair, marginBottom:6 }}>{t("❄️ La Ligue d'hiver est terminée")}</div>
+            <div style={{ fontSize:12.5, color:vert, lineHeight:1.55 }}>{t("Merci d'avoir joué ! Le gagnant est prévenu par email au plus tard le 10 février. Le classement reprend le 1er février.")}</div>
           </div>
         )}
         {etat && <Progression etat={etat} derniere={statut === "terminee" ? LIGUE.semaines : (n || 1) - 1} />}
@@ -377,12 +362,12 @@ export function CarteLigueHiver() {
   const n = periode.semaine, p = LIGUE.programme[n - 1], s = etat?.semaines.find(x => x.semaine === n);
   const ligne = (icone, texte, fait) => (
     <div style={{ display:"flex", justifyContent:"space-between", gap:8, fontSize:13, color:vert, padding:"3px 0" }}>
-      <span>{icone} {texte}</span><span style={{ flexShrink:0, color: fait ? "#66bb6a" : "#f9a825", fontWeight:700 }}>{fait || "à faire"}</span>
+      <span>{icone} {texte}</span><span style={{ flexShrink:0, color: fait ? "#66bb6a" : "#f9a825", fontWeight:700 }}>{fait || t("à faire")}</span>
     </div>
   );
   return (
     <div data-tuile="aujourdhui-ligue-hiver" role="button" onClick={() => navigate("/classement")} style={{ ...givre, cursor:"pointer" }}>
-      <div style={cardTitle}><span>❄️ Ligue d'hiver · semaine {n}/{LIGUE.semaines}</span><span>→</span></div>
+      <div style={cardTitle}><span>{t("❄️ Ligue d'hiver · semaine {n}/{semaines}", { n, semaines: LIGUE.semaines })}</span><span>→</span></div>
       {ligne("🎯", p.defi.titre, s?.defi && "✅ fait")}
       {ligne("🧠", `Quiz : ${p.theme.toLowerCase()}`, s?.quiz && (s.quiz.restant > 0 ? "⏱️ en cours" : `✅ ${s.quiz.bonnes}/3`))}
     </div>

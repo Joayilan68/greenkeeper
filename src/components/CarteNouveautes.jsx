@@ -8,14 +8,15 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { card } from "../lib/styles";
+import { aTraduire, localeActive, T, t } from "../lib/langue";
 
 const MISE_EN_PROD = "2026-12-14";
 const CLE = "mg360_nouveautes_decembre_vues";
 const LIGNES = [
-  "🎁 Parraine tes amis : 1 mois de Premium offert à ton ami, puis à toi dès qu'il utilise l'app (Mon gazon → Parraine tes amis)",
-  "📖 « Le conseil de la semaine » : un article de saison à lire dans l'app, ici sur l'accueil et en notification chaque semaine",
-  "📸 Diagnostic photo : Bob indique s'il est sûr de lui, te demande une autre photo si besoin et compare avant / après tes travaux",
-  "🤖 Premium : tes robots connectés à l'app font le job pour toi. Plus de contraintes !",
+  aTraduire("🎁 Parraine tes amis : 1 mois de Premium offert à ton ami, puis à toi dès qu'il utilise l'app (Mon gazon → Parraine tes amis)"),
+  aTraduire("📖 « Le conseil de la semaine » : un article de saison à lire dans l'app, ici sur l'accueil et en notification chaque semaine"),
+  aTraduire("📸 Diagnostic photo : Bob indique s'il est sûr de lui, te demande une autre photo si besoin et compare avant / après tes travaux"),
+  aTraduire("🤖 Premium : tes robots connectés à l'app font le job pour toi. Plus de contraintes !"),
 ];
 
 const lien = { background:"none", border:"none", padding:0, color:"#90caf9", textDecoration:"underline", font:"inherit", cursor:"pointer" };
@@ -33,19 +34,16 @@ export default function CarteNouveautes() {
   return (
     <div data-tuile="accueil-nouveautes" style={{ ...card(), background:"linear-gradient(135deg,rgba(66,165,245,0.18),rgba(13,43,26,0.85))", border:"1px solid rgba(144,202,249,0.45)" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8, marginBottom:8 }}>
-        <div style={{ fontSize:15, fontWeight:900, color:"#e3f2fd" }}>🆕 Nouveautés</div>
-        <button onClick={fermer} aria-label="Fermer" style={{ background:"none", border:"none", color:"#90caf9", fontSize:16, cursor:"pointer", padding:0 }}>✕</button>
+        <div style={{ fontSize:15, fontWeight:900, color:"#e3f2fd" }}>{t("🆕 Nouveautés")}</div>
+        <button onClick={fermer} aria-label={t("Fermer")} style={{ background:"none", border:"none", color:"#90caf9", fontSize:16, cursor:"pointer", padding:0 }}>✕</button>
       </div>
-      {LIGNES.map(l => <div key={l} style={{ fontSize:12.5, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}>{l}</div>)}
+      {LIGNES.map(l => <div key={l} style={{ fontSize:12.5, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}>{t(l)}</div>)}
       <div style={{ fontSize:12.5, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}>
-        📜 Nos <button onClick={() => navigate("/cgv")} style={lien}>CGV</button> et notre{" "}
-        <button onClick={() => navigate("/confidentialite")} style={lien}>politique de confidentialité</button> ont été mises à jour le{" "}
-        {new Date(`${MISE_EN_PROD}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : parrainage et email
-        du vendredi
+        <T texte={"📜 Nos <0>CGV</0> et notre <1>politique de confidentialité</1> ont été mises à jour le {date} : parrainage et email du vendredi"}
+          vars={{ date: new Date(`${MISE_EN_PROD}T12:00:00`).toLocaleDateString(localeActive(), { day: "numeric", month: "long" }) }}
+          balises={[<button onClick={() => navigate("/cgv")} style={lien} />, <button onClick={() => navigate("/confidentialite")} style={lien} />]} />
       </div>
-      <button onClick={fermer} style={{ width:"100%", marginTop:10, background:"rgba(255,255,255,0.08)", color:"#e8f5e9", fontWeight:800, border:"1px solid rgba(144,202,249,0.35)", borderRadius:10, cursor:"pointer", padding:"10px", fontSize:12.5 }}>
-        J'ai compris
-      </button>
+      <button onClick={fermer} style={{ width:"100%", marginTop:10, background:"rgba(255,255,255,0.08)", color:"#e8f5e9", fontWeight:800, border:"1px solid rgba(144,202,249,0.35)", borderRadius:10, cursor:"pointer", padding:"10px", fontSize:12.5 }}>{t("J'ai compris")}</button>
     </div>
   );
 }

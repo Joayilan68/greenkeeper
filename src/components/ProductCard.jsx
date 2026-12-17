@@ -3,6 +3,7 @@
 
 import React from "react";
 import useAmazonProducts, { trackAmazonClick } from "../lib/useAmazonProducts";
+import { t, T, tn } from "../lib/langue";
 
 const AmazonBtn = ({ onClick, label, small = false }) => (
   <button
@@ -19,9 +20,7 @@ const AmazonBtn = ({ onClick, label, small = false }) => (
     onMouseEnter={e => e.currentTarget.style.backgroundColor = "#e68900"}
     onMouseLeave={e => e.currentTarget.style.backgroundColor = "#FF9900"}
   >
-    <span style={{ fontSize: small ? "14px" : "16px" }}>🛒</span>
-    Voir sur Amazon
-  </button>
+    <T texte={"<0>🛒</0>Voir sur Amazon"} balises={[<span style={{ fontSize: small ? "14px" : "16px" }} />]} /></button>
 );
 
 const ProductCard = ({ actionKey, profile, compact = false, className = "" }) => {
@@ -54,12 +53,11 @@ const ProductCard = ({ actionKey, profile, compact = false, className = "" }) =>
             {produit.label}
           </div>
           {quantite > 1 && (
-            <div style={{ fontSize:"11px", color:"#81c784", marginTop:3 }}>
-              📐 Pour {surface} m² : {quantite} unité{quantite > 1 ? "s" : ""}
+            <div style={{ fontSize:"11px", color:"#81c784", marginTop:3 }}>{tn("📐 Pour {surface} m² : {n} unité", "📐 Pour {surface} m² : {n} unités", quantite, { surface })}
             </div>
           )}
         </div>
-        <AmazonBtn onClick={handleClick} label={`Voir ${produit.label} sur Amazon`} small />
+        <AmazonBtn onClick={handleClick} label={t("Voir {produit} sur Amazon", { produit: produit.label })} small />
       </div>
     );
   }
@@ -85,30 +83,25 @@ const ProductCard = ({ actionKey, profile, compact = false, className = "" }) =>
       {/* Quantité pour consommables */}
       {quantite > 1 && (
         <div style={{ backgroundColor:"rgba(102,187,106,0.12)", borderRadius:"8px", padding:"8px 12px", fontSize:"13px", color:"#81c784" }}>
-          🌱 Pour votre gazon de <strong>{surface} m²</strong> :{" "}
-          <strong>{quantite} unité{quantite > 1 ? "s" : ""}</strong> nécessaire{quantite > 1 ? "s" : ""}
+          <T texte={"🌱 Pour votre gazon de <0>{surface} m²</0> : <1>{n} unités</1> nécessaires"} vars={{ surface, n: quantite }} balises={[<strong />, <strong />]} />
         </div>
       )}
 
-      <AmazonBtn onClick={handleClick} label={`Voir ${produit.label} sur Amazon`} />
+      <AmazonBtn onClick={handleClick} label={t("Voir {produit} sur Amazon", { produit: produit.label })} />
 
-      <p style={{ margin:0, fontSize:"11px", color:"rgba(165,214,167,0.5)", textAlign:"center", lineHeight:1.4 }}>
-        Lien partenaire Amazon • Prix et disponibilité gérés par Amazon
-      </p>
+      <p style={{ margin:0, fontSize:"11px", color:"rgba(165,214,167,0.5)", textAlign:"center", lineHeight:1.4 }}>{t("Lien partenaire Amazon • Prix et disponibilité gérés par Amazon")}</p>
 
       {/* Accessoires contextuels */}
       {accessoires?.length > 0 && (
         <div style={{ borderTop:"1px solid rgba(102,187,106,0.2)", paddingTop:"10px", display:"flex", flexDirection:"column", gap:"8px" }}>
-          <p style={{ margin:0, fontSize:"12px", color:"#81c784", fontWeight:"600" }}>💡 À avoir aussi</p>
+          <p style={{ margin:0, fontSize:"12px", color:"#81c784", fontWeight:"600" }}>{t("💡 À avoir aussi")}</p>
           {accessoires.map(acc => (
             <div key={acc.label} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:"8px", flexWrap:"wrap" }}>
               <span style={{ fontSize:"13px", color:"#c8e6c9", flex:1 }}>{acc.label}</span>
               <button
                 onClick={() => { trackAmazonClick(`${actionKey}_accessoire`, null, 0); window.open(acc.url, "_blank", "noopener,noreferrer"); }}
                 style={{ fontSize:"12px", color:"#FF9900", background:"none", border:"1px solid #FF9900", borderRadius:"6px", padding:"4px 10px", cursor:"pointer", fontWeight:"600", whiteSpace:"nowrap" }}
-              >
-                Voir →
-              </button>
+              >{t("Voir →")}</button>
             </div>
           ))}
         </div>
