@@ -2065,3 +2065,7 @@ du premier onglet).
   semaine 7, rappel du défi envoyé à 16 comptes, une seule fois chacun (mercredi 16/12 : 4 notifications et 11 emails ;
   jeudi 17/12 : 1 email) ; les 2 autres comptes du rappel du quiz (18 le dimanche 13/12) avaient déjà fait le défi ; aucun
   rappel après un défi fait. Semaine 6, avant la décision : 1 seul rappel du défi.
+- 17/12/2026 — Email du vendredi 18/12 préparé (tâche du jeudi, 1er envoi) : objet « Pelouse terne en décembre : normal ou
+  inquiétant ? » ; geste de la semaine : les dernières feuilles et les taupinières (règles complémentaires 5 et 9 de la
+  base) ; article : pelouse-jaune-hiver (le même que le conseil de la semaine de l'app) ; invitation au quiz d'hiver ;
+  1 abonné. Ligne « à valider » de emails_semaine (PROD) : rien ne part sans la validation de Jordan.
