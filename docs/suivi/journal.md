@@ -2059,3 +2059,5 @@ du premier onglet).
   l'accueil comme page canonique). Contrôle du jour : les 63 adresses du plan du site indexées, /presse « Détectée,
   actuellement non indexée » (page du 14/12) ; /signup exclue par sa balise noindex (voulu). Demande d'indexation de /presse
   ajoutée à celle de « Quand semer du gazon ? » sur la page d'actions de Jordan. Rien à corriger.
+- 17/12/2026 — Indexation demandée par Jordan dans la Search Console pour /conseils/quand-semer-gazon (article renforcé le
+  16/12) et /presse : ne pas redemander avant leur prochaine modification.
