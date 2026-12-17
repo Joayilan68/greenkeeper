@@ -2061,3 +2061,7 @@ du premier onglet).
   ajoutée à celle de « Quand semer du gazon ? » sur la page d'actions de Jordan. Rien à corriger.
 - 17/12/2026 — Indexation demandée par Jordan dans la Search Console pour /conseils/quand-semer-gazon (article renforcé le
   16/12) et /presse : ne pas redemander avant leur prochaine modification.
+- 17/12/2026 — Recette n° 133 OK (rappel du défi de la ligue d'hiver aux comptes inactifs, décision de Jordan du 13/12) :
+  semaine 7, rappel du défi envoyé à 16 comptes, une seule fois chacun (mercredi 16/12 : 4 notifications et 11 emails ;
+  jeudi 17/12 : 1 email) ; les 2 autres comptes du rappel du quiz (18 le dimanche 13/12) avaient déjà fait le défi ; aucun
+  rappel après un défi fait. Semaine 6, avant la décision : 1 seul rappel du défi.
