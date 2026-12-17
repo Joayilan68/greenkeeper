@@ -2054,3 +2054,8 @@ du premier onglet).
 - 16/12/2026 — Langues : sous-titres de Mongazon360 validés par Jordan (« Ok pour les sous-titres ») : « Your lawn expert »
   en anglais, « Dein Rasenexperte » en allemand (en français : « Votre expert gazon »). Pour le titre de l'app dans chaque
   langue, les fiches Google Play traduites et les pages publiques sur mongazon360.com/en et /de.
+- 17/12/2026 — Email de la Search Console transmis par Jordan (« Nouveau motif empêchant l'indexation : Page avec
+  redirection ») : il s'agit de /demo (exploré le 10/12), redirigée vers l'accueil depuis la refonte (voulu ; Google garde
+  l'accueil comme page canonique). Contrôle du jour : les 63 adresses du plan du site indexées, /presse « Détectée,
+  actuellement non indexée » (page du 14/12) ; /signup exclue par sa balise noindex (voulu). Demande d'indexation de /presse
+  ajoutée à celle de « Quand semer du gazon ? » sur la page d'actions de Jordan. Rien à corriger.
