@@ -109,6 +109,8 @@ Les fongicides ne sont pas conseillés aux particuliers : la prévention et le b
 
 Ces dates sont indicatives : le bon jour dépend de la météo et de la température du sol chez vous. La scarification vient environ 2 semaines après la première tonte, et le regarnissage juste après, dans la fenêtre de semis.
 
+En mai, la pelouse est en pleine saison : tontes plus rapprochées, engrais d'été, derniers semis dans le Nord et arrosage par temps sec (voir [la pelouse en mai](/conseils/pelouse-en-mai)).
+
 ## Ce qu'il ne faut pas faire en avril
 
 | À éviter | Pourquoi |

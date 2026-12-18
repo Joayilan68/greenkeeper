@@ -60,6 +60,7 @@ Demande de Jordan du 12/12/2026 : la vignette de chaque article montre son sujet
 | 12/12/2026 | `pelouse-en-fevrier` | crocus blancs dans l'herbe | CC0 1.0 | https://wordpress.org/photos/photo/978626e3bc/ |
 | 12/12/2026 | `pelouse-en-janvier` | perce-neige sur une pelouse de parc | CC0 1.0 | https://wordpress.org/photos/photo/24466d9a84/ |
 | 12/12/2026 | `pelouse-en-mars` | jonquilles en fleurs | CC0 1.0 | https://wordpress.org/photos/photo/1726321dac/ |
+| 18/12/2026 | `pelouse-en-mai` | lilas en fleurs dans un pré (vignette et photo d'en-tête) | CC0 1.0 | https://wordpress.org/photos/photo/5896a586d3/ |
 | 12/12/2026 | `pelouse-jaune-hiver` | herbe sèche et arbres nus en hiver | CC0 1.0 | https://wordpress.org/photos/photo/9316a216e5/ |
 | 12/12/2026 | `pelouse-naturelle-sans-chimie` | pâquerettes dans une pelouse | CC0 1.0 | https://wordpress.org/photos/photo/252684044c/ |
 | 12/12/2026 | `preparer-gazon-hiver` | feuille d'érable givrée sur l'herbe (même photo que le décor « Tondre en hiver » ci-dessus) | CC0 1.0 | https://wordpress.org/photos/photo/56561d3179/ |
