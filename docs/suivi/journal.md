@@ -2127,3 +2127,5 @@ du premier onglet).
   Points du 16/11 mis à jour ; à faire par Jordan : confirmer le point 1, Play Console (point 6, action ouverte). Nouveau
   point 8 : la liste d'attente « Trouver un pro » n'est ni dans l'export ni dans la suppression du compte (proposition :
   l'y ajouter, go de Jordan attendu).
+- 19/12/2026 — Registre des traitements : décision de Jordan sur le point 1 des points du 16/11, notée dans la V7 (hors du
+  dépôt), renvoyée à Jordan dans la conversation.
