@@ -2143,3 +2143,5 @@ du premier onglet).
   version) : point 6 réglé pour la Play Console.
 - 19/12/2026 — Go de Jordan (« go prod trouver un pro ») : liste d'attente « Trouver un pro » dans l'export et la
   suppression du compte en prod (main d7d134f), fusionné dans Staging.
+- 19/12/2026 — Fait par Jordan : fiche « Sécurité des données » envoyée à Google pour examen (Play Console). À publier
+  après validation (publication gérée) : action ajoutée à sa page d'actions (échéance 23/12).
