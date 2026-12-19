@@ -2137,3 +2137,7 @@ du premier onglet).
   connecté ou de l'email du compte), et la suppression du compte l'efface aussi (email lu avant la suppression du compte
   Clerk). Contrôle de Claude avec une fausse base (10 contrôles OK). Prod avec le go de Jordan ; registre (prochaine
   version) : 19 tables supprimées avec le compte, point 8 réglé.
+- 19/12/2026 — Fait par Jordan : fiche « Sécurité des données » de la Play Console vérifiée (aucun partage de données,
+  aucune finalité publicitaire) ; suppression d'une partie des données sans supprimer le compte déclarée possible (demande
+  par email ou Paramètres → Mes données ; adresse : la politique de confidentialité). Action close ; registre (prochaine
+  version) : point 6 réglé pour la Play Console.
