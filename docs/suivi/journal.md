@@ -2120,3 +2120,10 @@ du premier onglet).
   au passage suivant).
 - 19/12/2026 — Correctif de l'email du vendredi (jour passé) en prod, go de Jordan (« Correctif en prod OK ») : main 97b0b38,
   fusionné dans Staging.
+- 19/12/2026 — Registre des traitements : V6 reçue de Jordan, V7 renvoyée dans la conversation (hors du dépôt). 30 cellules
+  mises à jour (« [MàJ 19/12/2026] ») et 1 traitement ajouté : email du vendredi ; aussi profil gazon (expérience au jardin),
+  préférences et contenu des notifications, parrainage en prod, équipements (Netatmo et Davis hors prod, accord d'Ecowitt,
+  demande à Rachio), mesure d'audience (premier geste, nouvelles mesures), durées du 16/11 appliquées, Anthropic déclaré.
+  Points du 16/11 mis à jour ; à faire par Jordan : confirmer le point 1, Play Console (point 6, action ouverte). Nouveau
+  point 8 : la liste d'attente « Trouver un pro » n'est ni dans l'export ni dans la suppression du compte (proposition :
+  l'y ajouter, go de Jordan attendu).
