@@ -2102,3 +2102,9 @@ du premier onglet).
   alerte gel ou pluie, compte à rebours de la 1re tonte en hiver) après le lancement de février ; d'abord, mesure du nombre
   de comptes qui utilisent l'app Android, ajoutée à la mesure par langue et par pays (Langues 1c). Ses widgets personnels
   (tâches, chiffres du jour) se font depuis l'app Claude de son téléphone.
+- 19/12/2026 — Articles du vendredi : série des mois validée par Jordan (« Série des mois ok »). Calendrier fixé dans la tâche
+  « Articles d'hiver » : 25/12 « Pelouse en juin », 1/01 juillet, 8/01 août, 15/01 octobre, 22/01 novembre, 29/01 septembre
+  (septembre en dernier : l'anti-mousse de septembre est une réponse du quiz « Mousse » du 17/01 ; pour chaque article, les
+  sujets des quiz des semaines 9 à 13 à laisser de côté sont notés dans la tâche). La série des 12 mois sera complète le
+  29/01 ; suite à proposer à Jordan en février. Ajouté au mardi : aligner quand-tondre-pelouse sur la hauteur de printemps de
+  la base (5-6 cm jusqu'à fin mai), hors des semaines du quiz de la 1re tonte (27/12 au 9/01).
