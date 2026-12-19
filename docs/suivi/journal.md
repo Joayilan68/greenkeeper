@@ -2095,3 +2095,10 @@ du premier onglet).
   phrase de la vidéo « neige » refaite (« abîme » mal prononcé), deux autres prises changées à la main (« fondre » et
   « fusariose » mieux prononcés que dans les prises choisies par le script). Rien des quiz des semaines 9 et 10 en dehors de
   la question 1 du dimanche. Visuels du lot du 22/11 et vidéos du lot du 13/12 retirés de main.
+- 19/12/2026 — Widgets sur téléphone (question de Jordan, captures de widgets d'autres apps) : possibles sur l'app Android
+  (nouveau paquet .aab avec du code Android, clé de signature de l'app, validation de Google, lien sûr entre le widget et le
+  compte, politique de confidentialité, traductions), impossibles sur iPhone sans une vraie app de l'App Store (Mongazon360 y
+  est le site ajouté à l'écran d'accueil). Décision de Jordan : widget Android « Ma pelouse » (score santé, action du jour,
+  alerte gel ou pluie, compte à rebours de la 1re tonte en hiver) après le lancement de février ; d'abord, mesure du nombre
+  de comptes qui utilisent l'app Android, ajoutée à la mesure par langue et par pays (Langues 1c). Ses widgets personnels
+  (tâches, chiffres du jour) se font depuis l'app Claude de son téléphone.

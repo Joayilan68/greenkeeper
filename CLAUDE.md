@@ -22,7 +22,11 @@
 - **Google Play** : l'app Android est une TWA (`fr.mongazon360.app`) qui charge mongazon360.fr en direct
   (service worker sans cache, `index.html` en no-store) → tout déploiement de `main` met à jour l'app
   Play Store au prochain lancement. Un nouvel `.aab` n'est nécessaire que si le paquet Android change
-  (nom/icône du lanceur, `assetlinks.json`, version `targetSdk` exigée par Google).
+  (nom/icône du lanceur, `assetlinks.json`, version `targetSdk` exigée par Google, widget).
+  Widget « Ma pelouse » sur l'écran d'accueil (décision de Jordan du 19/12/2026 : score santé, action du jour, alerte gel ou
+  pluie, compte à rebours de la 1re tonte en hiver) : après le lancement de février, une fois mesuré le nombre de comptes qui
+  utilisent l'app Android (avec la mesure par langue et par pays) ; code Android dans un nouveau paquet, lien sûr entre le
+  widget et le compte, politique de confidentialité mise à jour ; impossible sur iPhone sans une app de l'App Store.
 
 ## Échanges avec Jordan
 - Demande de Jordan du 12/12/2026 : toujours dire précisément ce qui est attendu de lui (quoi faire, où, ce qu'il doit voir,
