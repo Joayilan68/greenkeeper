@@ -2129,3 +2129,6 @@ du premier onglet).
   l'y ajouter, go de Jordan attendu).
 - 19/12/2026 — Registre des traitements : décision de Jordan sur le point 1 des points du 16/11, notée dans la V7 (hors du
   dépôt), renvoyée à Jordan dans la conversation.
+- 19/12/2026 — Fait par Jordan : liste des testeurs supprimée dans la Play Console (reste la fiche « Sécurité des données »,
+  action ouverte). Registre V7 renvoyé avec ce point et le téléphone du responsable du registre mis à jour (numéro de
+  Mongazon360, à sa demande).
