@@ -2141,3 +2141,5 @@ du premier onglet).
   aucune finalité publicitaire) ; suppression d'une partie des données sans supprimer le compte déclarée possible (demande
   par email ou Paramètres → Mes données ; adresse : la politique de confidentialité). Action close ; registre (prochaine
   version) : point 6 réglé pour la Play Console.
+- 19/12/2026 — Go de Jordan (« go prod trouver un pro ») : liste d'attente « Trouver un pro » dans l'export et la
+  suppression du compte en prod (main d7d134f), fusionné dans Staging.
