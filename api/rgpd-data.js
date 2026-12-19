@@ -8,7 +8,8 @@
 //
 // CASCADE DE SUPPRESSION :
 //   1. Photos Cloudinary (folder mg360-diagnostics/<user_id>)
-//   2. Toutes les tables Supabase du compte (liste supabaseTables ci-dessous)
+//   2. Toutes les tables Supabase du compte (liste supabaseTables ci-dessous), et la liste d'attente « Trouver un pro »
+//      inscrite avec l'email du compte sans être connecté (export compris)
 //   3. Compte Clerk (DELETE /v1/users/{user_id})
 //
 // SÉCURITÉ : jeton Clerk (Bearer) à signature vérifiée — api/auth.cjs
@@ -36,6 +37,10 @@ async function getClerkUserEmail(userId) {
     return null;
   }
 }
+
+// ── Liste d'attente « Trouver un pro » : ligne du compte connecté ou de son email (une ligne par email, en minuscules) ──
+const CHAMPS_PROS = "id, email, code_postal, departement, travaux, page, source, campagne, created_at, updated_at, email_envoye, prevenu_le";
+const avecEmail = (email, requete) => (email ? requete(email.toLowerCase()) : Promise.resolve({ data: [] }));
 
 // ── Suppression photos Cloudinary par folder utilisateur ─────────────────────
 async function deleteCloudinaryFolder(userId) {
@@ -171,6 +176,8 @@ module.exports = async function handler(req, res) {
         equipementsRes,
         codeRes,
         parrainageRes,
+        prosCompteRes,
+        prosEmailRes,
       ] = await Promise.allSettled([
         supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
         supabase.from("histories").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
@@ -189,9 +196,13 @@ module.exports = async function handler(req, res) {
         supabase.from("equipements").select("type, marque, nom, statut, mesures, mesures_at, created_at").eq("user_id", userId),
         supabase.from("codes").select("code, created_at").eq("user_id", userId).maybeSingle(),
         supabase.from("parrainages").select("code, created_at").eq("filleul_id", userId).maybeSingle(),
+        supabase.from("pros_attente").select(CHAMPS_PROS).eq("user_id", userId),
+        avecEmail(email, (e) => supabase.from("pros_attente").select(CHAMPS_PROS).eq("email", e)),
       ]);
 
       const getData = (r) => (r.status === "fulfilled" ? r.value?.data : null);
+      const prosAttente = [...new Map([...(getData(prosCompteRes) || []), ...(getData(prosEmailRes) || [])]
+        .map((p) => [p.id, p])).values()].map(({ id, ...ligne }) => ligne);
 
       return res.status(200).json({
         // ── Métadonnées RGPD ─────────────────────────────────────────────────
@@ -235,6 +246,7 @@ module.exports = async function handler(req, res) {
         equipements_connectes: getData(equipementsRes) || [], // clés d'accès chiffrées non exportées
         code_parrainage:     getData(codeRes) || null,
         inscrit_avec_le_code: getData(parrainageRes) || null,
+        liste_attente_trouver_un_pro: prosAttente,
         abonnement_push:     getData(pushSubRes) ? "Présent (détails masqués pour sécurité)" : "Aucun",
       });
     } catch (e) {
@@ -258,6 +270,9 @@ module.exports = async function handler(req, res) {
     };
 
     try {
+      // Email du compte, lu avant la suppression du compte Clerk (liste d'attente inscrite sans être connecté)
+      const email = await getClerkUserEmail(userId);
+
       // ── Étape 1 : Cloudinary (photos diagnostics) ──────────────────────────
       report.cloudinary = await deleteCloudinaryFolder(userId);
 
@@ -281,6 +296,7 @@ module.exports = async function handler(req, res) {
         "rate_limits",         // ajout 16/11 — compteurs d'utilisation (Bob, diagnostics)
         "codes",              // ajout 05/10 — code de parrainage (ses filleuls sont détachés en cascade)
         "parrainages",         // ajout 05/10 — code utilisé à l'inscription (colonne filleul_id)
+        "pros_attente",        // ajout 19/12 — liste d'attente « Trouver un pro » (ligne du compte connecté)
       ];
 
       const tableResults = await Promise.allSettled(
@@ -299,6 +315,10 @@ module.exports = async function handler(req, res) {
           report.errors.push(`Supabase.${table}: ${err}`);
         }
       });
+
+      const { error: errProsEmail } = await avecEmail(email, (e) => supabase.from("pros_attente").delete().eq("email", e));
+      if (email) report.supabase_tables["pros_attente (email du compte)"] = errProsEmail ? `⚠️ ${errProsEmail.message}` : "✅ supprimé";
+      if (errProsEmail) report.errors.push(`Supabase.pros_attente (email): ${errProsEmail.message}`);
 
       // ── Étape 3 : Suppression compte Clerk (DERNIÈRE étape) ───────────────
       const clerkResult = await deleteClerkAccount(userId);
