@@ -2108,3 +2108,6 @@ du premier onglet).
   sujets des quiz des semaines 9 à 13 à laisser de côté sont notés dans la tâche). La série des 12 mois sera complète le
   29/01 ; suite à proposer à Jordan en février. Ajouté au mardi : aligner quand-tondre-pelouse sur la hauteur de printemps de
   la base (5-6 cm jusqu'à fin mai), hors des semaines du quiz de la 1re tonte (27/12 au 9/01).
+- 19/12/2026 — Lot de comm du 27/12 au 2/01 validé par Jordan par message (« Lot validé, voix OK ») ; les 4 lignes étaient
+  encore « à valider » dans la base (aucune erreur notée) : validées par Claude à sa place, exactement comme le bouton « Tout
+  valider » de Pilotage → Réseaux (statut validee, validee_le).
