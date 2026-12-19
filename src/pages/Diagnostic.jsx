@@ -147,7 +147,7 @@ export default function Diagnostic() {
   const diagsSuivi = allDiags.map(d => ({ id: d.id, enBase: d.enBase, date: d.date, score: d.analysis.score_visuel,
     imageUrl: d.imageUrl, problemes: d.analysis.problemes, travaux: d.travaux }));
   const suivi = !isTrial && suiviAProposer({ diagnostics: diagsSuivi });
-  const dernierTravaux = !isTrial && !suivi && travauxDuDernier({ diagnostics: diagsSuivi });
+  const dernierTravaux = !isTrial && !suivi ? travauxDuDernier({ diagnostics: diagsSuivi }) : null;
   const travauxDernier = dernierTravaux?.diagnostic.enBase ? dernierTravaux : null;
 
   const enregistrerTravaux = async (actions, date) => {
