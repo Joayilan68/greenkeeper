@@ -2111,3 +2111,10 @@ du premier onglet).
 - 19/12/2026 — Lot de comm du 27/12 au 2/01 validé par Jordan par message (« Lot validé, voix OK ») ; les 4 lignes étaient
   encore « à valider » dans la base (aucune erreur notée) : validées par Claude à sa place, exactement comme le bouton « Tout
   valider » de Pilotage → Réseaux (statut validee, validee_le).
+- 19/12/2026 — Email du vendredi 18/12 : jamais validé (statut resté « à valider »), donc pas envoyé (1 abonné) ; le 19/12,
+  Jordan a touché la carte « 📬 Email du vendredi » et rien ne s'est passé : jour passé, la carte masquait les boutons sans
+  rien expliquer et comptait encore « 1 à valider ». Correctif sur STA (expirer de api/emailSemaine.cjs, comme les
+  publications) : email pas validé à temps → « Refusé » (« Pas validé avant le jour prévu ») ; validé mais pas parti ou envoi
+  resté en cours → « Erreur » signalée dans Pilotage → Bugs. Contrôle de Claude avec une fausse base (12 contrôles OK). Prod
+  avec le go de Jordan. Prochain email : préparé jeudi 24/12, à valider avant vendredi 25/12 au soir (après 8 h, il part
+  au passage suivant).

@@ -252,8 +252,9 @@ async function envoyerPaquet(emails) {
 // Appelé toutes les 15 min avec les publications (pg_cron, PROD) et par les tâches de Vercel en secours ; hors production,
 // au moment de la validation (id de l'email validé, forcer : sans condition de jour ni d'heure). Un seul passage à la fois (statut « en_cours ») ;
 // un passage arrêté par le temps est repris par le suivant, sans renvoyer l'email à ceux qui l'ont reçu (dernier_envoi).
-// Jour passé : plus envoyé. Renvoie le nombre d'emails envoyés par ce passage.
+// Jour passé : plus envoyé (expirer). Renvoie le nombre d'emails envoyés par ce passage.
 async function envoyerDu(sb, { base = SITE, id = null, forcer = false, budgetMs = BUDGET_MS, maintenant = new Date() } = {}) {
+  await expirer(sb, jourParis(maintenant));
   let q = sb.from("emails_semaine").select("*").in("statut", ["validee", "en_cours"]);
   if (id) q = q.eq("id", id);
   if (!forcer) q = q.eq("date_envoi", jourParis(maintenant)).lte("heure", heureParis(maintenant));
@@ -292,6 +293,27 @@ async function envoyerDu(sb, { base = SITE, id = null, forcer = false, budgetMs 
   }
 }
 
+// Jour passé, comme les publications : un email pas validé à temps est écarté (« Refusé ») ; un email validé mais pas
+// parti et un envoi resté en cours passent en erreur, signalée (Pilotage → Bugs et email). Appelé à chaque passage d'envoi
+// et à l'ouverture de la carte de Pilotage, qui ne propose plus d'action sur un jour passé.
+async function expirer(sb, jour = jourParis()) {
+  const table = () => sb.from("emails_semaine");
+  const { error } = await table().update({ statut: "refusee", erreur: "Pas validé avant le jour prévu : non envoyé" })
+    .eq("statut", "a_valider").lt("date_envoi", jour);
+  if (error) throw error;
+  for (const [statut, message] of [
+    ["validee", "Validé, mais pas parti le jour prévu : non envoyé"],
+    ["en_cours", "Envoi interrompu le jour prévu : une partie des abonnés ne l'a pas reçu"],
+  ]) {
+    const { data, error: err } = await table().update({ statut: "erreur", erreur: message })
+      .eq("statut", statut).lt("date_envoi", jour).select("date_envoi, envoyes");
+    if (err) throw err;
+    for (const e of data || []) {
+      await reportServerError("Email du vendredi non envoyé", new Error(message), { Jour: e.date_envoi, "Déjà envoyés": e.envoyes || 0 });
+    }
+  }
+}
+
 // Durées de conservation (politique de confidentialité 5.7), chaque matin
 async function entretien(sb) {
   const il = (ms) => new Date(Date.now() - ms).toISOString();
@@ -313,6 +335,7 @@ async function entretien(sb) {
 // Chiffres des abonnés (jamais d'adresse) et emails des 8 dernières semaines et à venir, avec l'aperçu des plus récents
 // et les visites du site venues de chacun (site_visits : visiteurs non connectés, 1 par appareil et par jour)
 async function etatPilotage(sb, req) {
+  await expirer(sb);
   const base = adresseSite(req);
   const il7 = Date.now() - 7 * JOUR_MS;
   const depuis = jourParis(new Date(Date.now() - 56 * JOUR_MS));
