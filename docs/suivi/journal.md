@@ -2132,3 +2132,8 @@ du premier onglet).
 - 19/12/2026 — Fait par Jordan : liste des testeurs supprimée dans la Play Console (reste la fiche « Sécurité des données »,
   action ouverte). Registre V7 renvoyé avec ce point et le téléphone du responsable du registre mis à jour (numéro de
   Mongazon360, à sa demande).
+- 19/12/2026 — Go de Jordan (« Oui : on ajoute la liste « Trouver un pro » à l'export et à la suppression du compte ») :
+  correctif sur STA (api/rgpd-data.js) : l'export des données du compte comprend la liste d'attente (ligne du compte
+  connecté ou de l'email du compte), et la suppression du compte l'efface aussi (email lu avant la suppression du compte
+  Clerk). Contrôle de Claude avec une fausse base (10 contrôles OK). Prod avec le go de Jordan ; registre (prochaine
+  version) : 19 tables supprimées avec le compte, point 8 réglé.

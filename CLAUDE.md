@@ -492,7 +492,8 @@
   résultat du diagnostic d'un compte connecté qui trouve des problèmes (`src/components/BesoinPro.jsx`, travaux cochés d'après
   les problèmes) ; `POST /api/send?type=pro-attente` (`api/trouverUnPro.cjs`) : table `pros_attente` (serveur uniquement, RLS
   sans politique, une ligne par email, département calculé ; 12 mois au plus : politique de confidentialité 5.6) et email de
-  confirmation. Coordonnées jamais transmises à un pro : à l'ouverture, chacun fait sa demande dans l'app. Synthèse par
+  confirmation ; comprise dans l'export et la suppression du compte (ligne du compte connecté ou de son email :
+  `api/rgpd-data.js`, correctif du 19/12/2026 sur STA, go de Jordan ; point 8 du registre V7). Coordonnées jamais transmises à un pro : à l'ouverture, chacun fait sa demande dans l'app. Synthèse par
   département avec les demandes des pros : Pilotage → Activité (« Trouver un pro »).
 - Recrutement : publications de Jordan dans ses groupes de pros (lien suivi `utm_campaign=groupe-<nom>`), puis petite pub
   Facebook vers la page en février 2027, un mois avant la reprise des entretiens (décision de Jordan du 9/11/2026). Pas de
