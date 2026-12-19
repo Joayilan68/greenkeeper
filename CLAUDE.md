@@ -152,6 +152,9 @@
 - Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français ; choix en bas des pages de
   connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
   les emails) ; formulaires de Clerk dans la même langue (`src/lib/traductionsClerk.js`, « du » pour les textes principaux).
+  Traduction automatique du navigateur refusée (`translate="no"`, `choisirLangue`) quand l'app est dans une autre langue
+  que le français ou dans la langue choisie sur l'appareil (constat de Jordan du 19/12/2026 : Chrome retraduisait l'app en
+  français) ; possible quand l'app reste en français faute de la langue du téléphone.
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
