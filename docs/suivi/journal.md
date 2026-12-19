@@ -2077,3 +2077,12 @@ du premier onglet).
   « Choisir son niveau », l'accueil visiteur, l'essai et l'inscription (lots suivants). Contrôles de Claude : français
   identique avant/après sur ces 5 écrans et sur les pages visiteur, aucun plantage dans les 3 langues, prod toujours en
   français. Recette langues n° 7 et 8 à faire par Jordan sur STA.
+- 18/12/2026 — Article du vendredi (tâche « Articles d'hiver ») : « Pelouse en mai : que faire ? Tonte, engrais d'été et
+  arrosage » publié en prod (pelouse-en-mai), écrit en avance pour le printemps comme les mois précédents ; tout vient de la
+  base (tonte, engrais d'été 90 jours après le démarrage, fins de fenêtre de semis par région, désherbage, verticut,
+  arrosage par sol, maladies et insectes du mois) ; rien sur l'aération ni la neige (quiz des semaines 7 et 8). Lien depuis
+  « Pelouse en avril » ; épingle Pinterest (notre pelouse), vignette et photo d'en-tête (lilas en fleurs, CC0) ; catalogue
+  « Réponses de groupe » refait (54 articles ; « rendez-vous à l'automne » ajouté au tutoiement du script). Indexation et
+  import Pinterest ajoutés à la page d'actions de Jordan. La liste des vendredis validée le 20/11 est terminée : suite
+  proposée à Jordan (la série des mois, de juin à novembre). À aligner un mardi : quand-tondre-pelouse donne 6-7 cm en mai,
+  alors que l'app et l'onglet « Tonte Précise » gardent la hauteur de printemps (5-6 cm) jusqu'à fin mai.
