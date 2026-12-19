@@ -2118,3 +2118,5 @@ du premier onglet).
   resté en cours → « Erreur » signalée dans Pilotage → Bugs. Contrôle de Claude avec une fausse base (12 contrôles OK). Prod
   avec le go de Jordan. Prochain email : préparé jeudi 24/12, à valider avant vendredi 25/12 au soir (après 8 h, il part
   au passage suivant).
+- 19/12/2026 — Correctif de l'email du vendredi (jour passé) en prod, go de Jordan (« Correctif en prod OK ») : main 97b0b38,
+  fusionné dans Staging.

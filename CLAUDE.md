@@ -361,7 +361,7 @@
   sans la validation de Jordan dans Pilotage → Réseaux (carte « 📬 Email du vendredi » : chiffres des abonnés, jamais
   d'adresse ; aperçu ; visites venues de chaque email). Envoi au passage de pg_cron des publications (toutes les 15 min),
   tâches de Vercel en secours ; jour passé : plus envoyé ; jamais deux fois au même abonné (`dernier_envoi`). Jour passé, comme
-  les publications (correctif du 19/12/2026, sur STA ; constat de Jordan : l'email du 18/12, jamais validé, restait « À
+  les publications (correctif en prod le 19/12/2026, go de Jordan ; constat de Jordan : l'email du 18/12, jamais validé, restait « À
   valider » sans bouton) : email pas validé à temps → « Refusé » (« Pas validé avant le jour prévu ») ; validé mais pas parti,
   ou envoi resté en cours → « Erreur », signalée dans Pilotage → Bugs (`expirer`, `api/emailSemaine.cjs`). Hors production,
   un email validé part tout de suite (test). Liens suivis `utm_source=email&utm_medium=hebdo&utm_campaign=email-<date>`.
