@@ -35,6 +35,11 @@ export async function choisirLangue(code, { garder = true } = {}) {
   dico = nouveau;
   if (garder) try { localStorage.setItem(CLE, choisie); } catch { /* stockage indisponible : langue du téléphone */ }
   document.documentElement.lang = choisie;
+  // Traduction automatique du navigateur (Chrome…) coupée quand l'app est déjà dans la langue voulue (autre que le français,
+  // ou choisie sur l'appareil) : elle retraduisait les écrans en français (constat de Jordan du 19/12/2026, « English »
+  // choisi, écrans en français) ; laissée possible quand l'app reste en français faute de la langue du téléphone
+  if (choisie !== "fr" || langueChoisieSurAppareil()) document.documentElement.setAttribute("translate", "no");
+  else document.documentElement.removeAttribute("translate");
   abonnes.forEach((f) => f());
 }
 
