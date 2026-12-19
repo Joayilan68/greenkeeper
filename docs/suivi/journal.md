@@ -2166,3 +2166,9 @@ du premier onglet).
   encore traduits (Bob, Mes équipements, Parcours semis, Produits, Bilan, Plan annuel, lecture des articles) : lot 3.
   Demandes de Jordan : Bob qui répond en anglais et en allemand (sinon le désactiver dans ces langues) ; articles en anglais
   et en allemand.
+- 19/12/2026 — Go de Jordan (« Go correctif diagnostic ») : correctif de la page Diagnostic en prod (main 5374158, déploiement
+  vérifié), fusionné dans Staging. Retest des langues pas encore fait (modèle renvoyé sans réponse).
+- 19/12/2026 — Décisions de Jordan sur les articles : tous traduits en anglais et en allemand, et désormais tout nouvel
+  article écrit dans les 3 langues, pour gagner du temps ; traductions des articles terminées avant celles de Bob ; il a le
+  domaine mongazon360.com (pages publiques en /en et /de, comme prévu dans le plan des langues). Règles notées dans
+  CLAUDE.md (« Articles en anglais et en allemand ») ; tâche « Articles d'hiver » mise à jour (3 langues).

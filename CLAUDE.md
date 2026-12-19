@@ -155,6 +155,19 @@
   Traduction automatique du navigateur refusée (`translate="no"`, `choisirLangue`) quand l'app est dans une autre langue
   que le français ou dans la langue choisie sur l'appareil (constat de Jordan du 19/12/2026 : Chrome retraduisait l'app en
   français) ; possible quand l'app reste en français faute de la langue du téléphone.
+- Articles en anglais et en allemand (décisions de Jordan du 19/12/2026 : tous les articles traduits, et désormais tout nouvel
+  article écrit dans les 3 langues ; traductions des articles terminées avant celles de Bob ; domaine mongazon360.com à
+  Jordan) : `content/en/guides/<slug-en>.md` et `content/de/ratgeber/<slug-de>.md` (adresse dans la langue), même en-tête que
+  l'article français plus `fr: <slug français>` (obligatoire), sans `produits` ; publiés sur mongazon360.com/en/guides et
+  /de/ratgeber, et lus dans l'app dans la langue de l'utilisateur, avec la version multilingue (à construire sur STA ; prod
+  avec le go de Jordan, en même temps que les langues de l'app). Adaptés, pas seulement traduits (onglet « Pays et zones » de
+  la base) : anglais pour l'Irlande (zone Ouest), allemand pour l'Allemagne, l'Autriche, la Suisse et le Luxembourg (zones
+  Nord, Nord-Est et Continental) ; aucune région française ; produit de traitement cité seulement s'il est autorisé aux
+  jardiniers amateurs du pays, sinon le geste sans produit ; « you » (anglais britannique) et « du » ; mêmes blocs :
+  « In short » / « Kurz gesagt » (citation en tête), « Frequently asked questions » / « Häufige Fragen » ; un lien vers un
+  autre article garde son adresse française (`/conseils/<slug>`), remplacée au build par la version traduite si elle existe ;
+  paragraphe Mongazon360 : fonctions disponibles dans la langue. Un article français modifié : ses versions traduites dans le
+  même changement. Ordre des traductions : fin d'hiver et printemps d'abord (lancement de mars), puis été, automne, hiver.
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
