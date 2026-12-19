@@ -78,28 +78,36 @@ export function planPrintemps(profile, tier, today = new Date()) {
   const scarif = mois("scarification").length > 0; // gazon d'ombre : pas de scarification, aération à la place
   const nord = d.cle === "nord" || d.cle === "nord_est";
 
+  // Étapes du calendrier : textes traduits à l'affichage, t(label) et t(detail, vars) (page /printemps)
   const etapes = [
     { cle: "revision", icone: robot ? "🤖" : "🔧", date: d.revision,
-      label: robot ? "Remise en route du robot" : "Révision de la tondeuse",
-      detail: robot ? "Nettoyage, lames neuves, mise à jour, hauteur de coupe haute." : "Lame affûtée et tondeuse révisée avant le rush du printemps." },
+      label: robot ? aTraduire("Remise en route du robot") : aTraduire("Révision de la tondeuse"),
+      detail: robot ? aTraduire("Nettoyage, lames neuves, mise à jour, hauteur de coupe haute.")
+        : aTraduire("Lame affûtée et tondeuse révisée avant le rush du printemps.") },
     starter.length && { cle: "starter", icone: "🌱", mois: starter,
-      label: naturel ? "Engrais organique de printemps" : "Engrais de démarrage",
-      detail: `${naturel ? "Farine de corne ou guano" : "NPK 12-5-5 organo-minéral, 30-40 g/m²"}, par temps doux (au moins ${nord ? 10 : 8} °C) et sans gel, sur la pelouse en place, avant ou après la scarification.` },
-    { cle: "tonte", icone: "✂️", date: d.tonte, label: "Première tonte",
-      detail: `En haut de la fourchette de printemps de ton gazon (${hauteur} cm${naturel ? ", +1 cm en objectif naturel" : ""}), sans couper plus d'un tiers.` },
-    antimousse.length && { cle: "antimousse", icone: "💊", mois: antimousse, label: "Anti-mousse, si mousse",
-      detail: "Sur les zones moussues seulement, puis ratisser la mousse morte avant de regarnir." },
+      label: naturel ? aTraduire("Engrais organique de printemps") : aTraduire("Engrais de démarrage"),
+      detail: naturel
+        ? aTraduire("Farine de corne ou guano, par temps doux (au moins {temperature} °C) et sans gel, sur la pelouse en place, avant ou après la scarification.")
+        : aTraduire("NPK 12-5-5 organo-minéral, 30-40 g/m², par temps doux (au moins {temperature} °C) et sans gel, sur la pelouse en place, avant ou après la scarification."),
+      vars: { temperature: nord ? 10 : 8 } },
+    { cle: "tonte", icone: "✂️", date: d.tonte, label: aTraduire("Première tonte"),
+      detail: naturel
+        ? aTraduire("En haut de la fourchette de printemps de ton gazon ({hauteur} cm, +1 cm en objectif naturel), sans couper plus d'un tiers.")
+        : aTraduire("En haut de la fourchette de printemps de ton gazon ({hauteur} cm), sans couper plus d'un tiers."),
+      vars: { hauteur } },
+    antimousse.length && { cle: "antimousse", icone: "💊", mois: antimousse, label: aTraduire("Anti-mousse, si mousse"),
+      detail: aTraduire("Sur les zones moussues seulement, puis ratisser la mousse morte avant de regarnir.") },
     scarif
-      ? { cle: "scarification", icone: "🧹", date: d.scarif, label: "Scarification, si feutre ou mousse",
-          detail: "Sinon, une aération suffit : jamais les deux en même temps." }
-      : { cle: "aeration", icone: "🌀", mois: mois("aeration"), label: "Aération",
-          detail: "Gazon d'ombre : aération plutôt que scarification." },
-    { cle: "regarnissage", icone: "🌾", date: d.regarnissage, label: "Regarnissage des zones clairsemées",
-      detail: "Sol griffé, ~25 g/m² de semences, sol gardé humide jusqu'à la levée, 1er engrais 45 à 60 jours après le semis : le parcours Regarnissage te guide jour par jour." },
-    desherbage.length && { cle: "desherbage", icone: "🪴", mois: desherbage, label: "Désherbage manuel",
-      detail: "Pissenlits et plantains arrachés avec leur racine, sol souple après une pluie." },
-    ete.length && { cle: "ete", icone: "☀️", mois: ete, label: naturel ? "Engrais organique d'été" : "Engrais d'été",
-      detail: "Bien espacé de l'engrais de démarrage, jamais sur sol détrempé." },
+      ? { cle: "scarification", icone: "🧹", date: d.scarif, label: aTraduire("Scarification, si feutre ou mousse"),
+          detail: aTraduire("Sinon, une aération suffit : jamais les deux en même temps.") }
+      : { cle: "aeration", icone: "🌀", mois: mois("aeration"), label: aTraduire("Aération"),
+          detail: aTraduire("Gazon d'ombre : aération plutôt que scarification.") },
+    { cle: "regarnissage", icone: "🌾", date: d.regarnissage, label: aTraduire("Regarnissage des zones clairsemées"),
+      detail: aTraduire("Sol griffé, ~25 g/m² de semences, sol gardé humide jusqu'à la levée, 1er engrais 45 à 60 jours après le semis : le parcours Regarnissage te guide jour par jour.") },
+    desherbage.length && { cle: "desherbage", icone: "🪴", mois: desherbage, label: aTraduire("Désherbage manuel"),
+      detail: aTraduire("Pissenlits et plantains arrachés avec leur racine, sol souple après une pluie.") },
+    ete.length && { cle: "ete", icone: "☀️", mois: ete, label: naturel ? aTraduire("Engrais organique d'été") : aTraduire("Engrais d'été"),
+      detail: aTraduire("Bien espacé de l'engrais de démarrage, jamais sur sol détrempé.") },
   ].filter(Boolean).map(e => {
     const debut = e.date || new Date(d.an, e.mois[0] - 1, 1);
     const fin = e.date || new Date(d.an, e.mois[e.mois.length - 1], 0); // dernier jour du dernier mois
@@ -111,10 +119,10 @@ export function planPrintemps(profile, tier, today = new Date()) {
   const achats = [
     starter.length && ligneAchat("engraisStarter", profile, tier, surface),
     ligneAchat("regarnissage", profile, tier, surface),
-    antimousse.length && ligneAchat("antiMousse", profile, tier, surface, { optionnel: "si mousse", phyto: true }),
+    antimousse.length && ligneAchat("antiMousse", profile, tier, surface, { optionnel: aTraduire("si mousse"), phyto: true }),
     ete.length && ligneAchat("engraisEte", profile, tier, surface),
     scarif
-      ? ligneAchat("verticut", profile, tier, surface, { materiel: true, optionnel: "si feutre ou mousse" })
+      ? ligneAchat("verticut", profile, tier, surface, { materiel: true, optionnel: aTraduire("si feutre ou mousse") })
       : ligneAchat("aeration", profile, tier, surface, { materiel: true, label: "Aérateur" }),
     starter.length && accessoire("epandeur", "Épandeur", acc("engraisStarter").epandeur),
     accessoire("rateau", "Râteau à gazon", ["eco", "standard"].includes(tier) ? acc("regarnissage").rateauEco : acc("regarnissage").rateauStandard),

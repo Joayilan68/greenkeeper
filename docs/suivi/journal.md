@@ -2145,3 +2145,13 @@ du premier onglet).
   suppression du compte en prod (main d7d134f), fusionné dans Staging.
 - 19/12/2026 — Fait par Jordan : fiche « Sécurité des données » envoyée à Google pour examen (Play Console). À publier
   après validation (publication gérée) : action ajoutée à sa page d'actions (échéance 23/12).
+- 19/12/2026 — Langues, lot 2 (demande de Jordan « avance sur les langues ») sur STA : parcours visiteur en anglais et en
+  allemand (accueil visiteur, diagnostic d'essai et photo d'exemple, inscription et consentements, profil, fenêtre d'accueil
+  d'un nouveau compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps), 414 textes traduits (1198 sur
+  1243 au total ; les 45 restants : ligue d'hiver et « Trouver un pro », France seulement). Dans une autre langue, l'accueil
+  visiteur cache la ligue d'hiver et « Devenir partenaire » ; slogan déposé gardé en français. Montants en euros et dates
+  au format de la langue ; recherche de commune dans la langue choisie. Code mort retiré de la fenêtre d'accueil d'un nouveau
+  compte (étapes type de gazon, usages et présentation, hors du parcours depuis le 21/08 ; profil enregistré inchangé).
+  Seul changement en français : « 1 problème repéré » au singulier dans le diagnostic d'essai (« 1 problèmes » avant).
+  Contrôles de Claude en local : français identique avant/après dans 13 situations, aucun plantage sur 30 pages (3 langues).
+  Recette : lignes 11 à 14 de docs/recette/Recette_langues.xlsx (11 et 12 à tester par Jordan).

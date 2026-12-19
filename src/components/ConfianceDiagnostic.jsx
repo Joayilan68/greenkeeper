@@ -24,7 +24,7 @@ export default function ConfianceDiagnostic({ analysis, onReprendre }) {
         <div style={{ marginTop:10 }}>
           <div style={{ fontSize:12, fontWeight:700, color:"#F1F8F2", marginBottom:4 }}>{t("👀 Ce que Bob a vu")}</div>
           {analysis.observations.map((o, i) => (
-            <div key={i} style={{ fontSize:12, color:"#81c784", padding:"2px 0", lineHeight:1.5 }}>• {o}</div>
+            <div key={i} style={{ fontSize:12, color:"#81c784", padding:"2px 0", lineHeight:1.5 }}>• {t(o)}</div>
           ))}
         </div>
       )}
@@ -45,7 +45,7 @@ export function PhotoAReprendre({ analysis, children }) {
     <div style={{ ...boite("#ffa726"), padding:20, textAlign:"center" }}>
       <div style={{ fontSize:44, marginBottom:8 }}>📷</div>
       <div style={{ fontSize:16, fontWeight:800, color:"#F1F8F2", marginBottom:8 }}>{t("Bob ne peut pas conclure avec cette photo")}</div>
-      {analysis?.resume && <div style={{ fontSize:13, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>{analysis.resume}</div>}
+      {analysis?.resume && <div style={{ fontSize:13, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>{t(analysis.resume)}</div>}
       {analysis?.conseil_photo && (
         <div style={{ fontSize:13, color:"#ffcc80", lineHeight:1.6, background:"rgba(255,167,38,0.1)", borderRadius:10, padding:"10px 12px" }}>
           💡 {analysis.conseil_photo}

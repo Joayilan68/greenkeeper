@@ -4,6 +4,8 @@
 // Seule l'année en cours compte : le compteur repart de zéro au 1er janvier et les achats des
 // années passées sont retirés au prochain enregistrement.
 
+import { langueActive, localeActive } from "./langue";
+
 // Plafond de chaque tranche de budget du profil (Setup) ; « 600+ » et « inconnu » : pas de plafond
 const PLAFONDS = { "0-50": 50, "50-150": 150, "150-300": 300, "300-600": 600 };
 
@@ -17,10 +19,13 @@ export const totalAnnee = (profile) =>
 
 export const plafondBudget = (profile) => PLAFONDS[profile?.budget] ?? null;
 
+// Montant à la française (« 12 € », « 12,50 € ») ; dans une autre langue, à sa façon (« €12.50 » en anglais)
 export const euros = (n) => {
   const v = Math.round(Number(n) * 100) / 100;
   const dec = Number.isInteger(v) ? 0 : 2;
-  return `${v.toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec })} €`;
+  const chiffres = { minimumFractionDigits: dec, maximumFractionDigits: dec };
+  return langueActive() === "fr" ? `${v.toLocaleString("fr-FR", chiffres)} €`
+    : v.toLocaleString(localeActive(), { style: "currency", currency: "EUR", ...chiffres });
 };
 
 export function ajouterAchat(profile, { label, prix, cle = null, kit = null }) {

@@ -15,6 +15,7 @@ import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
 import ARGUMENTS from "../lib/argumentsApp.json";
 import BarreVisiteur from "../components/BarreVisiteur";
+import { aTraduire, langueActive, localeActive, T, t } from "../lib/langue";
 
 const G = {
   bg:     "linear-gradient(165deg,#0F2F1F 0%,#164a2b 45%,#0d2519 100%)",
@@ -29,7 +30,7 @@ const G = {
 const carte = { background:G.card, border:G.border, borderRadius:18, padding:16, marginBottom:14 };
 // « Ce que fait l'app » : thèmes du catalogue en cours, sauf la météo (déjà en tête de cette page)
 const aujourdhui = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
-const THEMES_APP = ARGUMENTS.themes.filter(t => t.cible !== "/" && (!t.fin || t.fin >= aujourdhui));
+const THEMES_APP = ARGUMENTS.themes.filter(th => th.cible !== "/" && (!th.fin || th.fin >= aujourdhui));
 const boutonVert = { background:"linear-gradient(135deg,#43A047,#2E7D32)", color:"#fff", border:"none", borderRadius:12, fontWeight:800, cursor:"pointer", fontFamily:"inherit" };
 
 // Commune choisie par le visiteur, gardée sur cet appareil pour sa prochaine visite (simple confort)
@@ -39,7 +40,7 @@ const garderCommune = (c) => { try { localStorage.setItem(CLE_COMMUNE, JSON.stri
 
 const jourParis = () => new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
 const SAISONS = { 12:"hiver", 1:"hiver", 2:"hiver", 3:"printemps", 4:"printemps", 5:"printemps", 6:"ete", 7:"ete", 8:"ete", 9:"automne", 10:"automne", 11:"automne" };
-const NOM_SAISON = { hiver:"d'hiver", printemps:"de printemps", ete:"d'été", automne:"d'automne" };
+const TITRE_SAISON = { hiver:aTraduire("Conseils d'hiver"), printemps:aTraduire("Conseils de printemps"), ete:aTraduire("Conseils d'été"), automne:aTraduire("Conseils d'automne") };
 
 // Conseil de Bob du jour : même liste et même rotation que les notifications (api/notificationEngine.cjs)
 function conseilDuJour() {
@@ -91,7 +92,7 @@ export default function AccueilVisiteur() {
     if (saisie.trim().length < 2) return;
     setEtat("recherche"); setSuggestions([]);
     try {
-      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(saisie.trim())}&count=5&language=fr&format=json`);
+      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(saisie.trim())}&count=5&language=${langueActive()}&format=json`);
       const res = ((await r.json()).results || []).map(x => ({ nom: x.name, detail: [x.admin1, x.country].filter(Boolean).join(", "), lat: x.latitude, lon: x.longitude }));
       if (!res.length) return setEtat("introuvable");
       setEtat("");
@@ -103,7 +104,7 @@ export default function AccueilVisiteur() {
     if (!navigator.geolocation) return setEtat("erreur");
     setEtat("recherche");
     navigator.geolocation.getCurrentPosition(async ({ coords }) => {
-      let nom = "Ma position";
+      let nom = t("Ma position");
       try {
         const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${coords.latitude}&lon=${coords.longitude}&format=json`)).json();
         nom = d.address?.city || d.address?.town || d.address?.village || d.address?.municipality || nom;
@@ -127,26 +128,24 @@ export default function AccueilVisiteur() {
         {/* ── En-tête ── */}
         <header style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"20px 2px 14px" }}>
           <div style={{ display:"flex", alignItems:"center", gap:9 }}>
-            <img src="/mg360-mascot-transparent.png" alt="Bob, la mascotte" style={{ width:38, height:38, objectFit:"contain" }} />
+            <img src="/mg360-mascot-transparent.png" alt={t("Bob, la mascotte")} style={{ width:38, height:38, objectFit:"contain" }} />
             <span style={{ fontSize:19, fontWeight:800, color:G.muted }}>Mongazon360<sup style={{ fontSize:9, marginLeft:1, color:G.soft }}>®</sup></span>
           </div>
           <button onClick={() => goSignin("header")} style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(165,214,167,0.25)",
-            color:"#e8f5e9", borderRadius:10, padding:"10px 14px", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
-            Se connecter
-          </button>
+            color:"#e8f5e9", borderRadius:10, padding:"10px 14px", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>{t("Se connecter")}</button>
         </header>
 
         {/* ── Code de parrainage ou créateur reçu par lien ── */}
         {code && (
           <div data-tuile="visiteur-code" role="button" onClick={() => goSignup("code")} style={{ ...carte, background:"linear-gradient(135deg,rgba(249,168,37,0.22),rgba(13,43,26,0.6))",
             border:"1px solid rgba(249,168,37,0.45)", cursor:"pointer", textAlign:"center" }}>
-            <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>🎁 Code {code} : 1 mois de Premium offert</div>
-            <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>Crée ton compte, le mois offert s'active tout seul.</div>
+            <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>{t("🎁 Code {code} : 1 mois de Premium offert", { code })}</div>
+            <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>{t("Crée ton compte, le mois offert s'active tout seul.")}</div>
           </div>
         )}
 
         {/* ── Ligue d'hiver : annoncée 7 jours avant le départ, puis jusqu'à fin janvier ── */}
-        {ligue && ligue.statut !== "terminee" && (
+        {ligue && ligue.statut !== "terminee" && langueActive() === "fr" && (
           <div data-tuile="visiteur-ligue" role="button" onClick={() => goSignup("ligue_hiver")} style={{ ...carte, cursor:"pointer",
             background:"linear-gradient(135deg,rgba(100,181,246,0.18),rgba(13,43,26,0.6))", border:"1px solid rgba(144,202,249,0.4)" }}>
             <div style={{ fontSize:15, fontWeight:900, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
@@ -161,12 +160,12 @@ export default function AccueilVisiteur() {
         {/* ── Météo du jour de sa commune ── */}
         <div data-tuile="visiteur-meteo" style={carte}>
           <form onSubmit={chercher}>
-            <label htmlFor="commune" style={{ display:"block", fontSize:13, fontWeight:700, color:G.muted, marginBottom:8 }}>Ta pelouse aujourd'hui, à</label>
+            <label htmlFor="commune" style={{ display:"block", fontSize:13, fontWeight:700, color:G.muted, marginBottom:8 }}>{t("Ta pelouse aujourd'hui, à")}</label>
             <div style={{ display:"flex", gap:8 }}>
-              <input id="commune" value={saisie} onChange={e => setSaisie(e.target.value)} placeholder="Ta commune" autoComplete="address-level2"
+              <input id="commune" value={saisie} onChange={e => setSaisie(e.target.value)} placeholder={t("Ta commune")} autoComplete="address-level2"
                 style={{ flex:1, minWidth:0, height:44, boxSizing:"border-box", borderRadius:12, border:"1px solid rgba(165,214,167,0.35)",
                   background:"rgba(255,255,255,0.08)", color:G.text, fontFamily:"inherit", fontSize:15, padding:"0 12px" }} />
-              <button type="submit" style={{ ...boutonVert, height:44, padding:"0 16px", fontSize:14 }}>Voir</button>
+              <button type="submit" style={{ ...boutonVert, height:44, padding:"0 16px", fontSize:14 }}>{t("Voir")}</button>
             </div>
           </form>
           {suggestions.length > 0 && (
@@ -179,27 +178,27 @@ export default function AccueilVisiteur() {
               ))}
             </div>
           )}
-          {etat === "introuvable" && <div style={{ fontSize:12, color:"#ffcc80", marginTop:8 }}>Commune introuvable : vérifie l'orthographe.</div>}
-          {etat === "erreur" && <div style={{ fontSize:12, color:"#ffcc80", marginTop:8 }}>Météo indisponible pour le moment, réessaie dans un instant.</div>}
+          {etat === "introuvable" && <div style={{ fontSize:12, color:"#ffcc80", marginTop:8 }}>{t("Commune introuvable : vérifie l'orthographe.")}</div>}
+          {etat === "erreur" && <div style={{ fontSize:12, color:"#ffcc80", marginTop:8 }}>{t("Météo indisponible pour le moment, réessaie dans un instant.")}</div>}
           {commune && meteo && wmo ? (
             <div style={{ display:"flex", alignItems:"center", gap:14, marginTop:14 }}>
               <span style={{ fontSize:40 }} aria-hidden="true">{wmo.icon}</span>
               <div>
                 <div style={{ fontSize:30, fontWeight:900, lineHeight:1 }}>{Math.round(meteo.max)}°<span style={{ fontSize:15, color:G.soft, fontWeight:700 }}> / {Math.round(meteo.min)}°</span></div>
-                <div style={{ fontSize:13, color:G.muted, marginTop:3 }}>{wmo.label} à {commune.nom}</div>
+                <div style={{ fontSize:13, color:G.muted, marginTop:3 }}>{t("{temps} à {commune}", { temps: t(wmo.label), commune: commune.nom })}</div>
               </div>
             </div>
           ) : !commune && (
             <button onClick={localiser} style={{ marginTop:10, background:"none", border:"none", color:G.accent, fontWeight:800, fontSize:13, cursor:"pointer", fontFamily:"inherit", padding:0 }}>
-              📍 {etat === "recherche" ? "Recherche…" : "Utiliser ma position"}
+              📍 {etat === "recherche" ? t("Recherche…") : t("Utiliser ma position")}
             </button>
           )}
           {printemps?.jours > 0 && (
             <button onClick={() => goSignup("visiteur-printemps")} style={{ marginTop:12, width:"100%", textAlign:"left", background:"rgba(67,160,71,0.18)",
               border:"1px solid rgba(129,199,132,0.35)", borderRadius:12, padding:"10px 12px", color:G.text, fontFamily:"inherit", fontSize:13,
               lineHeight:1.5, cursor:"pointer" }}>
-              🌱 À {commune.nom}, 1re tonte vers le {printemps.tonte.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.{" "}
-              <b>Ton plan de printemps</b> (dates de ta région et liste d'achats) avec un compte gratuit ›
+              <T texte={"🌱 À {nom}, 1re tonte vers le {date}. <0>Ton plan de printemps</0> (dates de ta région et liste d'achats) avec un compte gratuit ›"}
+                vars={{ nom: commune.nom, date: printemps.tonte.toLocaleDateString(localeActive(), { day: "numeric", month: "long" }) }} balises={[<b />]} />
             </button>
           )}
         </div>
@@ -208,40 +207,40 @@ export default function AccueilVisiteur() {
         <div data-tuile="visiteur-conseil-bob" style={{ ...carte, display:"flex", gap:12, alignItems:"flex-start" }}>
           <img src="/mg360-mascot-transparent.png" alt="" style={{ width:34, height:50, objectFit:"contain", flexShrink:0 }} />
           <div>
-            <div style={{ fontSize:13, fontWeight:800, color:G.muted, marginBottom:4 }}>Le conseil de Bob du jour</div>
-            <div style={{ fontSize:14, lineHeight:1.5 }}>{conseil.body}</div>
+            <div style={{ fontSize:13, fontWeight:800, color:G.muted, marginBottom:4 }}>{t("Le conseil de Bob du jour")}</div>
+            <div style={{ fontSize:14, lineHeight:1.5 }}>{t(conseil.body)}</div>
           </div>
         </div>
 
         {/* ── Diagnostic photo d'essai ── */}
         <div data-tuile="visiteur-diagnostic" style={{ ...carte, padding:0, overflow:"hidden" }}>
-          <img src="/gazon-avant.jpg" alt="Pelouse à diagnostiquer" style={{ width:"100%", height:130, objectFit:"cover", display:"block" }} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          <img src="/gazon-avant.jpg" alt={t("Pelouse à diagnostiquer")} style={{ width:"100%", height:130, objectFit:"cover", display:"block" }} onError={(e) => { e.currentTarget.style.display = "none"; }} />
           <div style={{ padding:"14px 16px 16px", display:"flex", flexDirection:"column", gap:10 }}>
-            <div style={{ fontSize:16, fontWeight:800 }}>Diagnostic photo gratuit</div>
-            <div style={{ fontSize:13, color:G.muted, lineHeight:1.5 }}>Bob note ta pelouse sur 100 et repère ce qui ne va pas. Un essai, sans compte.</div>
-            <button onClick={() => goEssai("accueil_visiteur")} style={{ ...boutonVert, height:48, fontSize:15 }}>📸 Prendre une photo</button>
+            <div style={{ fontSize:16, fontWeight:800 }}>{t("Diagnostic photo gratuit")}</div>
+            <div style={{ fontSize:13, color:G.muted, lineHeight:1.5 }}>{t("Bob note ta pelouse sur 100 et repère ce qui ne va pas. Un essai, sans compte.")}</div>
+            <button onClick={() => goEssai("accueil_visiteur")} style={{ ...boutonVert, height:48, fontSize:15 }}>{t("📸 Prendre une photo")}</button>
           </div>
         </div>
 
         {/* ── Conseils de saison, lus dans l'app (/lire) ── */}
         <div data-tuile="visiteur-articles" style={{ ...carte, display:"flex", flexDirection:"column", gap:4 }}>
-          <div style={{ fontSize:15, fontWeight:800, marginBottom:4 }}>Conseils {NOM_SAISON[saison]}</div>
+          <div style={{ fontSize:15, fontWeight:800, marginBottom:4 }}>{t(TITRE_SAISON[saison])}</div>
           {articles.map(a => (
             <a key={a.slug} href={`/lire/${a.slug}`} onClick={(e) => { e.preventDefault(); navigate(`/lire/${a.slug}`); }} style={{ fontSize:14, lineHeight:1.45, color:G.muted, textDecoration:"none", padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>{insecables(a.title)}</a>
           ))}
-          <a href="/lire" onClick={(e) => { e.preventDefault(); navigate("/lire"); }} style={{ fontSize:13, fontWeight:800, color:G.accent, textDecoration:"none", paddingTop:8 }}>Tous les conseils gazon →</a>
+          <a href="/lire" onClick={(e) => { e.preventDefault(); navigate("/lire"); }} style={{ fontSize:13, fontWeight:800, color:G.accent, textDecoration:"none", paddingTop:8 }}>{t("Tous les conseils gazon →")}</a>
         </div>
 
         {/* ── Ce que fait l'app : catalogue unique des arguments, aussi sur les pages Conseils (src/lib/argumentsApp.json) ── */}
         <div style={carte}>
-          <div style={{ fontSize:15, fontWeight:800, marginBottom:10 }}>Ce que fait l'app</div>
+          <div style={{ fontSize:15, fontWeight:800, marginBottom:10 }}>{t("Ce que fait l'app")}</div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-            {THEMES_APP.map(t => (
-              <button key={t.id} data-tuile={`visiteur-app-${t.id}`} onClick={() => navigate(t.cible)} style={{ display:"flex", flexDirection:"column", alignItems:"flex-start", justifyContent:"flex-start", textAlign:"left", background:"rgba(255,255,255,0.04)",
+            {THEMES_APP.filter(theme => theme.id !== "quiz" || langueActive() === "fr").map(theme => ( // quiz d'hiver : France seulement
+              <button key={theme.id} data-tuile={`visiteur-app-${theme.id}`} onClick={() => navigate(theme.cible)} style={{ display:"flex", flexDirection:"column", alignItems:"flex-start", justifyContent:"flex-start", textAlign:"left", background:"rgba(255,255,255,0.04)",
                 border:"1px solid rgba(165,214,167,0.14)", borderRadius:12, padding:10, color:G.text, cursor:"pointer", fontFamily:"inherit" }}>
-                <span aria-hidden="true" style={{ fontSize:20 }}>{t.icone}</span>
-                <span style={{ display:"block", fontSize:13, fontWeight:800, marginTop:4 }}>{t.court}</span>
-                <span style={{ display:"block", fontSize:12, color:G.soft, lineHeight:1.4, marginTop:2 }}>{t.ligne}</span>
+                <span aria-hidden="true" style={{ fontSize:20 }}>{theme.icone}</span>
+                <span style={{ display:"block", fontSize:13, fontWeight:800, marginTop:4 }}>{t(theme.court)}</span>
+                <span style={{ display:"block", fontSize:12, color:G.soft, lineHeight:1.4, marginTop:2 }}>{t(theme.ligne)}</span>
               </button>
             ))}
           </div>
@@ -249,31 +248,27 @@ export default function AccueilVisiteur() {
 
         {/* ── Compte gratuit ── */}
         <div data-tuile="visiteur-compte-gratuit" style={{ ...carte, background:"linear-gradient(135deg,rgba(46,125,50,0.35),rgba(13,43,26,0.9))", border:"1px solid rgba(102,187,106,0.45)" }}>
-          <div style={{ fontSize:16, fontWeight:900, marginBottom:8 }}>Avec un compte gratuit</div>
-          {NIVEAUX.gratuit.avantages.map(a => <div key={a} style={{ fontSize:14, padding:"3px 0" }}>✔ {a}</div>)}
+          <div style={{ fontSize:16, fontWeight:900, marginBottom:8 }}>{t("Avec un compte gratuit")}</div>
+          {NIVEAUX.gratuit.avantages.map(a => <div key={a} style={{ fontSize:14, padding:"3px 0" }}>✔ {t(a)}</div>)}
           <button onClick={() => goSignup("compte_gratuit")} style={{ width:"100%", height:50, marginTop:12, borderRadius:12, border:"none", background:"#e8f5e9", color:"#0d2b1a",
-            fontFamily:"inherit", fontSize:15, fontWeight:900, cursor:"pointer" }}>Créer mon compte gratuit</button>
-          <div style={{ fontSize:12, color:G.muted, textAlign:"center", marginTop:8, lineHeight:1.5 }}>
-            Sans carte bancaire · 1 clic avec Google<br />et 7 jours de Premium offerts pour commencer
-          </div>
+            fontFamily:"inherit", fontSize:15, fontWeight:900, cursor:"pointer" }}>{t("Créer mon compte gratuit")}</button>
+          <div style={{ fontSize:12, color:G.muted, textAlign:"center", marginTop:8, lineHeight:1.5 }}><T texte={"Sans carte bancaire · 1 clic avec Google<0/>et 7 jours de Premium offerts pour commencer"} balises={[<br />]} /></div>
         </div>
 
         {/* ── Pied de page ── */}
         <footer style={{ marginTop:28, paddingTop:18, borderTop:"1px solid rgba(165,214,167,0.14)", textAlign:"center" }}>
-          <a href="/partenaires" style={{ display:"inline-block", fontSize:12.5, fontWeight:700, color:G.soft, textDecoration:"none", marginBottom:12 }}>🌿 Paysagistes, jardiniers : devenez partenaire</a>
+          {langueActive() === "fr" && <a href="/partenaires" style={{ display:"inline-block", fontSize:12.5, fontWeight:700, color:G.soft, textDecoration:"none", marginBottom:12 }}>🌿 Paysagistes, jardiniers : devenez partenaire</a>}
           <div style={{ display:"flex", gap:16, justifyContent:"center", flexWrap:"wrap", fontSize:12 }}>
-            <a href="/mentions-legales" style={{ color:G.soft, textDecoration:"none" }}>Mentions légales</a>
-            <a href="/confidentialite" style={{ color:G.soft, textDecoration:"none" }}>Confidentialité</a>
-            <a href="/cgu" style={{ color:G.soft, textDecoration:"none" }}>CGU</a>
+            <a href="/mentions-legales" style={{ color:G.soft, textDecoration:"none" }}>{t("Mentions légales")}</a>
+            <a href="/confidentialite" style={{ color:G.soft, textDecoration:"none" }}>{t("Confidentialité")}</a>
+            <a href="/cgu" style={{ color:G.soft, textDecoration:"none" }}>{t("CGU")}</a>
           </div>
           <div style={{ display:"flex", gap:16, justifyContent:"center", flexWrap:"wrap", fontSize:12, marginTop:10 }}>
             {RESEAUX.map(r => (
               <a key={r.nom} href={r.url} target="_blank" rel="me noopener" style={{ color:G.soft, textDecoration:"none" }}>{r.nom}</a>
             ))}
           </div>
-          <div style={{ fontSize:10.5, color:G.faint, lineHeight:1.6, maxWidth:360, margin:"14px auto 0" }}>
-            Mongazon360® est une marque déposée et enregistrée à l'EUIPO — protégée dans les 27 pays de l'Union européenne.
-          </div>
+          <div style={{ fontSize:10.5, color:G.faint, lineHeight:1.6, maxWidth:360, margin:"14px auto 0" }}>{t("Mongazon360® est une marque déposée et enregistrée à l'EUIPO — protégée dans les 27 pays de l'Union européenne.")}</div>
         </footer>
       </div>
       <BarreVisiteur />

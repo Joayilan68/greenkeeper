@@ -61,18 +61,23 @@ export const aTraduire = (texte) => texte;
 const FORMATS = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
 export const localeActive = () => FORMATS[langue] || "fr-FR";
 
-// Texte avec balises : « <0>…</0> » prend l'élément balises[0] avec ce texte dedans, « <1/> » l'élément balises[1] seul
-export function T({ texte, vars, balises = [] }) {
-  const traduit = t(texte, vars);
+// Texte avec balises : « <0>…</0> » prend l'élément balises[0] avec ce texte dedans, « <1/> » l'élément balises[1] seul ;
+// une balise peut en contenir d'autres (« <0>Mongazon360<1>®</1> Premium</0> »)
+function decouper(texte, balises) {
   const morceaux = [];
   const motif = /<(\d+)\/>|<(\d+)>(.*?)<\/\2>/gs;
   let suite = 0;
-  for (const m of traduit.matchAll(motif)) {
-    if (m.index > suite) morceaux.push(traduit.slice(suite, m.index));
+  for (const m of texte.matchAll(motif)) {
+    if (m.index > suite) morceaux.push(texte.slice(suite, m.index));
     const balise = balises[Number(m[1] ?? m[2])];
-    morceaux.push(balise ? cloneElement(balise, { key: morceaux.length }, ...(m[1] ? [] : [m[3]])) : m[3] ?? "");
+    const dedans = m[1] ? [] : m[3] ? decouper(m[3], balises) : [""];
+    if (balise) morceaux.push(cloneElement(balise, { key: morceaux.length }, ...dedans));
+    else morceaux.push(...dedans);
     suite = m.index + m[0].length;
   }
-  if (suite < traduit.length) morceaux.push(traduit.slice(suite));
-  return createElement(Fragment, null, ...morceaux);
+  if (suite < texte.length) morceaux.push(texte.slice(suite));
+  return morceaux;
+}
+export function T({ texte, vars, balises = [] }) {
+  return createElement(Fragment, null, ...decouper(t(texte, vars), balises));
 }

@@ -5,6 +5,7 @@ import { useConsents } from "../lib/useConsents";
 import { useReminders } from "../lib/useReminders";
 import { codeRecu, oublierCode, normCode, appelParrainage } from "../lib/codeParrainage";
 import { card, btn } from "../lib/styles";
+import { t, T } from "../lib/langue";
 
 // ════════════════════════════════════════════════════════════════════════════
 // REGISTER — Page d'acceptation des consentements RGPD
@@ -66,7 +67,7 @@ export default function Register() {
 
   const handleSubmit = async () => {
     if (!consents.cgu_cgv || !consents.confidentialite) {
-      setError("Vous devez accepter les CGU/CGV et la politique de confidentialité pour continuer.");
+      setError(t("Vous devez accepter les CGU/CGV et la politique de confidentialité pour continuer."));
       return;
     }
 
@@ -82,7 +83,7 @@ export default function Register() {
       } catch (e) {
         soumission.current = false;
         setLoading(false);
-        setError(`Code ${normCode(code)} : ${e.message}. Corrige-le ou vide le champ pour continuer.`);
+        setError(t("Code {code} : {erreur}. Corrige-le ou vide le champ pour continuer.", { code: normCode(code), erreur: e.message }));
         return;
       }
     }
@@ -133,7 +134,7 @@ export default function Register() {
       if (!supabaseSuccess) {
         soumission.current = false;
         setLoading(false);
-        setError("Impossible de sauvegarder vos consentements. Vérifiez votre navigateur ou réessayez.");
+        setError(t("Impossible de sauvegarder vos consentements. Vérifiez votre navigateur ou réessayez."));
         return;
       }
     }
@@ -151,9 +152,7 @@ export default function Register() {
   // ── Loading initial pendant vérification consentements ────────────────────
   if (checking) {
     return (
-      <div style={{ minHeight:"100vh", background:"linear-gradient(160deg,#0d2b1a,#1a4731)", display:"flex", alignItems:"center", justifyContent:"center", color:"#a5d6a7", fontSize:14 }}>
-        ⏳ Vérification...
-      </div>
+      <div style={{ minHeight:"100vh", background:"linear-gradient(160deg,#0d2b1a,#1a4731)", display:"flex", alignItems:"center", justifyContent:"center", color:"#a5d6a7", fontSize:14 }}>{t("⏳ Vérification...")}</div>
     );
   }
 
@@ -163,9 +162,7 @@ export default function Register() {
       <div style={{ fontSize:22, fontWeight:800, color:"#a5d6a7", marginBottom:4 }}>
         Mongazon360<sup style={{ fontSize:11 }}>®</sup>
       </div>
-      <div style={{ fontSize:13, color:"#81c784", marginBottom:24, textAlign:"center" }}>
-        Dernière étape avant de commencer !
-      </div>
+      <div style={{ fontSize:13, color:"#81c784", marginBottom:24, textAlign:"center" }}>{t("Dernière étape avant de commencer !")}</div>
 
       <div style={{ width:"100%", maxWidth:420 }}>
 
@@ -177,18 +174,9 @@ export default function Register() {
             <input type="checkbox" checked={consents.cgu_cgv} onChange={() => toggle("cgu_cgv")}
               style={{ marginTop:3, width:18, height:18, cursor:"pointer", flexShrink:0 }} />
             <div>
-              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>
-                ✅ J'accepte les CGU et les CGV <span style={{ color:"#ef9a9a" }}>*</span>
+              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}><T texte={"✅ J'accepte les CGU et les CGV <0>*</0>"} balises={[<span style={{ color:"#ef9a9a" }} />]} />
               </div>
-              <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}>
-                J'ai lu et j'accepte les{" "}
-                <span onClick={() => navigate("/cgu")} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer" }}>
-                  Conditions Générales d'Utilisation
-                </span>{" "}et les{" "}
-                <span onClick={() => navigate("/cgv")} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer" }}>
-                  Conditions Générales de Vente
-                </span>{" "}de Mongazon360<sup style={{ fontSize:8 }}>®</sup>.
-              </div>
+              <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}><T texte={"J'ai lu et j'accepte les <0>Conditions Générales d'Utilisation</0> et les <1>Conditions Générales de Vente</1> de Mongazon360<2>®</2>."} balises={[<span onClick={() => navigate("/cgu")} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer" }} />, <span onClick={() => navigate("/cgv")} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer" }} />, <sup style={{ fontSize:8 }} />]} /></div>
             </div>
           </label>
         </div>
@@ -201,24 +189,15 @@ export default function Register() {
             <input type="checkbox" checked={consents.confidentialite} onChange={() => toggle("confidentialite")}
               style={{ marginTop:3, width:18, height:18, cursor:"pointer", flexShrink:0 }} />
             <div>
-              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>
-                🔒 J'accepte la politique de confidentialité <span style={{ color:"#ef9a9a" }}>*</span>
+              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}><T texte={"🔒 J'accepte la politique de confidentialité <0>*</0>"} balises={[<span style={{ color:"#ef9a9a" }} />]} />
               </div>
-              <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}>
-                J'ai lu la{" "}
-                <span onClick={() => navigate("/confidentialite")} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer" }}>
-                  Politique de confidentialité
-                </span>{" "}
-                et j'accepte le traitement de mes données pour la fourniture du service Mongazon360<sup style={{ fontSize:8 }}>®</sup>.
-              </div>
+              <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}><T texte={"J'ai lu la <0>Politique de confidentialité</0> et j'accepte le traitement de mes données pour la fourniture du service Mongazon360<1>®</1>."} balises={[<span onClick={() => navigate("/confidentialite")} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer" }} />, <sup style={{ fontSize:8 }} />]} /></div>
             </div>
           </label>
         </div>
 
         {/* Séparateur visuel obligatoires / optionnels */}
-        <div style={{ fontSize:10, fontWeight:800, color:"#66BB6A", letterSpacing:1, marginTop:16, marginBottom:8, textAlign:"center" }}>
-          ─── CONSENTEMENTS OPTIONNELS ───
-        </div>
+        <div style={{ fontSize:10, fontWeight:800, color:"#66BB6A", letterSpacing:1, marginTop:16, marginBottom:8, textAlign:"center" }}>{t("─── CONSENTEMENTS OPTIONNELS ───")}</div>
 
         {/* ════════════════════════════════════════════════════════════════ */}
         {/* OPTIONNEL — NOTIFICATIONS PUSH                                   */}
@@ -228,12 +207,9 @@ export default function Register() {
             <input type="checkbox" checked={consents.notifications} onChange={() => toggle("notifications")}
               style={{ marginTop:3, width:18, height:18, cursor:"pointer", flexShrink:0 }} />
             <div>
-              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>
-                🔔 Recevoir les conseils de Bob pour mon gazon <span style={{ color:"#f9a825", fontSize:11 }}>(recommandé)</span>
+              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}><T texte={"🔔 Recevoir les conseils de Bob pour mon gazon <0>(recommandé)</0>"} balises={[<span style={{ color:"#f9a825", fontSize:11 }} />]} />
               </div>
-              <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}>
-                Le bon moment pour tondre, arroser, nourrir ; alertes gel ou canicule. Jusqu'à 2 par jour, par email ou par notification (Bob te proposera de les activer après ta première aide). <strong style={{ color:"#a5d6a7" }}>Sans cela, l'app ne peut pas te prévenir au bon moment.</strong> Désactivable à tout moment dans Paramètres ou depuis chaque email.
-              </div>
+              <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}><T texte={"Le bon moment pour tondre, arroser, nourrir ; alertes gel ou canicule. Jusqu'à 2 par jour, par email ou par notification (Bob te proposera de les activer après ta première aide). <0>Sans cela, l'app ne peut pas te prévenir au bon moment.</0> Désactivable à tout moment dans Paramètres ou depuis chaque email."} balises={[<strong style={{ color:"#a5d6a7" }} />]} /></div>
             </div>
           </label>
         </div>
@@ -246,14 +222,9 @@ export default function Register() {
             <input type="checkbox" checked={consents.dataResale} onChange={() => toggle("dataResale")}
               style={{ marginTop:3, width:18, height:18, cursor:"pointer", flexShrink:0 }} />
             <div>
-              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>
-                📊 Partager mes données anonymisées <span style={{ color:"#81c784", fontSize:11 }}>(optionnel)</span>
+              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}><T texte={"📊 Partager mes données anonymisées <0>(optionnel)</0>"} balises={[<span style={{ color:"#81c784", fontSize:11 }} />]} />
               </div>
-              <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}>
-                J'accepte que Mongazon360<sup style={{ fontSize:8 }}>®</sup> partage mes données d'utilisation <strong>anonymisées</strong> (type de gazon, historique d'entretien, zone géographique approximative) avec des partenaires du secteur jardinage, à des fins d'études de marché.{" "}
-                <strong style={{ color:"#f9a825" }}>Ces données ne contiennent jamais mon nom ni mon email.</strong>{" "}
-                Je peux retirer ce consentement à tout moment dans Paramètres.
-              </div>
+              <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}><T texte={"J'accepte que Mongazon360<0>®</0> partage mes données d'utilisation <1>anonymisées</1> (type de gazon, historique d'entretien, zone géographique approximative) avec des partenaires du secteur jardinage, à des fins d'études de marché. <2>Ces données ne contiennent jamais mon nom ni mon email.</2> Je peux retirer ce consentement à tout moment dans Paramètres."} balises={[<sup style={{ fontSize:8 }} />, <strong />, <strong style={{ color:"#f9a825" }} />]} /></div>
             </div>
           </label>
         </div>
@@ -266,11 +237,10 @@ export default function Register() {
             <input type="checkbox" checked={consents.marketing} onChange={() => toggle("marketing")}
               style={{ marginTop:3, width:18, height:18, cursor:"pointer", flexShrink:0 }} />
             <div>
-              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>
-                📧 Recevoir des emails de prospection commerciale Mongazon360<sup style={{ fontSize:8 }}>®</sup> <span style={{ color:"#81c784", fontSize:11 }}>(optionnel)</span>
+              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}><T texte={"📧 Recevoir des emails de prospection commerciale Mongazon360<0>®</0> <1>(optionnel)</1>"} balises={[<sup style={{ fontSize:8 }} />, <span style={{ color:"#81c784", fontSize:11 }} />]} />
               </div>
               <div style={{ fontSize:11, color:"#81c784", marginTop:4, lineHeight:1.5 }}>
-                Conseils saisonniers, nouveautés et offres de partenaires jardinage. <strong style={{ color:"#a5d6a7" }}>En l'absence de consentement, Mongazon360<sup style={{ fontSize:8 }}>®</sup> ne peut pas vous solliciter à des fins commerciales.</strong> Vous pouvez retirer ce consentement à tout moment dans Paramètres.
+                {t("Conseils saisonniers, nouveautés et offres de partenaires jardinage.")} <strong style={{ color:"#a5d6a7" }}><T texte={"En l'absence de consentement, Mongazon360<0>®</0> ne peut pas vous solliciter à des fins commerciales."} balises={[<sup style={{ fontSize:8 }} />]} /></strong> {t("Vous pouvez retirer ce consentement à tout moment dans Paramètres.")}
               </div>
             </div>
           </label>
@@ -280,13 +250,12 @@ export default function Register() {
         {/* CODE DE PARRAINAGE OU CRÉATEUR (facultatif)                     */}
         {/* ════════════════════════════════════════════════════════════════ */}
         <div style={{ ...card(), marginBottom:16 }}>
-          <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9", marginBottom:6 }}>
-            🎁 Code de parrainage ou créateur <span style={{ color:"#81c784", fontSize:11 }}>(facultatif)</span>
+          <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9", marginBottom:6 }}><T texte={"🎁 Code de parrainage ou créateur <0>(facultatif)</0>"} balises={[<span style={{ color:"#81c784", fontSize:11 }} />]} />
           </div>
-          <input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="Ex. DRGAZON" maxLength={16}
+          <input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder={t("Ex. DRGAZON")} maxLength={16}
             style={{ width:"100%", boxSizing:"border-box", background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)", borderRadius:10,
               padding:"10px 12px", color:"#e8f5e9", fontSize:14, fontFamily:"inherit", letterSpacing:1 }} />
-          <div style={{ fontSize:11, color:"#81c784", marginTop:6, lineHeight:1.5 }}>Avec un code : 1 mois de Premium offert.</div>
+          <div style={{ fontSize:11, color:"#81c784", marginTop:6, lineHeight:1.5 }}>{t("Avec un code : 1 mois de Premium offert.")}</div>
         </div>
 
         {/* ── Erreur affichée ─────────────────────────────────────────────── */}
@@ -297,8 +266,7 @@ export default function Register() {
         )}
 
         <div style={{ fontSize:11, color:"#81c784", textAlign:"center", marginBottom:12 }}>
-          <span style={{ color:"#ef9a9a" }}>*</span> Champs obligatoires
-        </div>
+          <T texte={"<0>*</0> Champs obligatoires"} balises={[<span style={{ color:"#ef9a9a" }} />]} /></div>
 
         {/* ── Bouton de validation ────────────────────────────────────────── */}
         <button
@@ -307,20 +275,15 @@ export default function Register() {
           style={{ ...btn.primary, fontSize:14, padding:"14px", opacity: loading ? 0.7 : 1 }}
         >
           {loading
-            ? "⏳ Enregistrement..."
-            : <>✅ Commencer avec Mongazon360<sup style={{ fontSize:8 }}>®</sup></>
+            ? t("⏳ Enregistrement...")
+            : <T texte={"✅ Commencer avec Mongazon360<0>®</0>"} balises={[<sup style={{ fontSize:8 }} />]} />
           }
         </button>
 
-        <div style={{ fontSize:10, color:"#4a7c5c", textAlign:"center", marginTop:12, lineHeight:1.5 }}>
-          Vous pouvez modifier vos consentements à tout moment dans Paramètres → Mes consentements
-        </div>
+        <div style={{ fontSize:10, color:"#4a7c5c", textAlign:"center", marginTop:12, lineHeight:1.5 }}>{t("Vous pouvez modifier vos consentements à tout moment dans Paramètres → Mes consentements")}</div>
 
         {/* ── Mention marque déposée EUIPO (cohérence avec reste de l'app) ─ */}
-        <div style={{ fontSize:9, color:"#3a5c44", textAlign:"center", marginTop:18, lineHeight:1.6 }}>
-          © {new Date().getFullYear()} Mongazon360<sup style={{ fontSize:7 }}>®</sup> — Marque déposée et enregistrée à l'EUIPO<br/>
-          Édité par un auto-entrepreneur immatriculé en France
-        </div>
+        <div style={{ fontSize:9, color:"#3a5c44", textAlign:"center", marginTop:18, lineHeight:1.6 }}><T texte={"© {annee} Mongazon360<0>®</0> — Marque déposée et enregistrée à l'EUIPO<1/>Édité par un auto-entrepreneur immatriculé en France"} vars={{ annee: new Date().getFullYear() }} balises={[<sup style={{ fontSize:7 }} />, <br/>]} /></div>
 
       </div>
     </div>

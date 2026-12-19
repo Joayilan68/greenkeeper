@@ -144,7 +144,11 @@
   français reste : le français ne change jamais. Une donnée gardée en base (libellé d'une action de l'historique…) reste en
   français et n'est traduite qu'à l'affichage. Langues et ouverture en production : `src/lib/langues.json` (production :
   français seul tant que Jordan n'a pas donné son go). Écrans traduits sur STA (17/12/2026) : accueil connecté,
-  Aujourd'hui, Mon gazon, Diagnostic, Paramètres ; la ligue d'hiver (France seulement) reste en français.
+  Aujourd'hui, Mon gazon, Diagnostic, Paramètres ; la ligue d'hiver (France seulement) reste en français. Parcours visiteur
+  traduit sur STA (19/12/2026) : accueil visiteur, diagnostic d'essai, inscription, profil, fenêtre d'accueil d'un nouveau
+  compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps ; dans une autre langue, l'accueil visiteur
+  cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste en français partout. Restent
+  en français pour l'instant : articles, réponses de Bob et résultat d'un diagnostic, catalogue des produits Amazon.
 - Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français ; choix en bas des pages de
   connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
   les emails) ; formulaires de Clerk dans la même langue (`src/lib/traductionsClerk.js`, « du » pour les textes principaux).

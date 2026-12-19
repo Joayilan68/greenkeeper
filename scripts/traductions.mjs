@@ -36,6 +36,10 @@ const JSON_A_TRADUIRE = {
   "src/lib/niveaux.json": (j) => Object.values(j).flatMap((n) => [n.nom, n.sousTitre, n.intro, ...(n.avantages || [])]),
   "src/lib/experienceJardinier.json": (j) => j.niveaux.flatMap((n) => [n.label, n.desc]),
   "src/lib/preferencesNotifs.json": (j) => [...j.themes, ...j.rythmes, ...j.heures].flatMap((x) => [x.label, x.desc]),
+  "src/lib/conseilsBob.json": (j) => j.flatMap((c) => [c.title, c.body]),
+  "src/lib/argumentsApp.json": (j) => j.themes.flatMap((th) => [th.court, th.ligne]),
+  "src/lib/diagnosticExemple.json": ({ analysis: a }) => [a.resume, ...a.problemes.flatMap((p) => [p.nom, p.description, p.solution]),
+    ...a.points_positifs, ...a.observations],
 };
 for (const [fichier, extraire] of Object.entries(JSON_A_TRADUIRE)) {
   for (const texte of extraire(JSON.parse(readFileSync(join(RACINE, fichier), "utf8"))).filter(Boolean)) {
