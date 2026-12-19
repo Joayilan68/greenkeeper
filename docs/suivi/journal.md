@@ -2155,3 +2155,14 @@ du premier onglet).
   Seul changement en français : « 1 problème repéré » au singulier dans le diagnostic d'essai (« 1 problèmes » avant).
   Contrôles de Claude en local : français identique avant/après dans 13 situations, aucun plantage sur 30 pages (3 langues).
   Recette : lignes 11 à 14 de docs/recette/Recette_langues.xlsx (11 et 12 à tester par Jordan).
+- 19/12/2026 — Fait par Jordan : fiche « Sécurité des données » publiée dans la Play Console après la validation de Google
+  (action close sur sa page d'actions).
+- 19/12/2026 — Test des langues par Jordan sur STA (lot 2) : accueil visiteur, choix de la langue et photo d'exemple OK en
+  anglais. Avec un compte de test : (1) écrans en français alors qu'« English » était choisi : traduction automatique de
+  Chrome (libellés « Anglais » et « Ma pelouse » qui n'existent pas dans l'app) ; correctif sur STA : la page refuse la
+  traduction du navigateur quand l'app est dans la langue voulue (80f8985). (2) Page Diagnostic en erreur
+  (« reading 'enBase' ») pour tout compte en essai Premium de 7 jours : défaut présent en PROD depuis le 22/11 (aucun cas
+  enregistré en PROD) ; corrigé sur STA (3835714), correctif PROD prêt, en attente du go de Jordan. (3) Écrans connectés pas
+  encore traduits (Bob, Mes équipements, Parcours semis, Produits, Bilan, Plan annuel, lecture des articles) : lot 3.
+  Demandes de Jordan : Bob qui répond en anglais et en allemand (sinon le désactiver dans ces langues) ; articles en anglais
+  et en allemand.
