@@ -2086,3 +2086,12 @@ du premier onglet).
   import Pinterest ajoutés à la page d'actions de Jordan. La liste des vendredis validée le 20/11 est terminée : suite
   proposée à Jordan (la série des mois, de juin à novembre). À aligner un mardi : quand-tondre-pelouse donne 6-7 cm en mai,
   alors que l'app et l'onglet « Tonte Précise » gardent la hauteur de printemps (5-6 cm) jusqu'à fin mai.
+- 19/12/2026 — Lot de comm du 27/12 au 2/01 préparé, à valider dans Pilotage → Réseaux : vidéo du quiz de la ligue semaine 9
+  (dimanche 27/12 à 8 h, Reel avec la voix de Bob, thème « Objectif 2027 », question 1 sans la réponse ; document
+  quiz-semaine-9 de la page « Voix de Bob »), « En janvier, ta pelouse se repose » (lundi 28/12 : ni tonte ni engrais, 3
+  gestes du mois ; lien vers pelouse-en-janvier ; photo des perce-neige de sa vignette), vidéo de Bob « Neige sur la pelouse :
+  le bon réflexe » (mercredi 30/12, ia ; tirée de gel-pelouse ; décor : photo CC0 notée dans photos-libres.md), « Bonne année
+  2027 : embarque un ami jardinier » (vendredi 1/01 : parrainage, mêmes mots que la carte « Nouveautés » de l'app). Voix : une
+  phrase de la vidéo « neige » refaite (« abîme » mal prononcé), deux autres prises changées à la main (« fondre » et
+  « fusariose » mieux prononcés que dans les prises choisies par le script). Rien des quiz des semaines 9 et 10 en dehors de
+  la question 1 du dimanche. Visuels du lot du 22/11 et vidéos du lot du 13/12 retirés de main.
