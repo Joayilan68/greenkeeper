@@ -2311,3 +2311,8 @@ du premier onglet).
   vérifié, règles du serveur acceptées), en nouveau message dans le salon #chat de l'API v2 plutôt que dans le fil
   d'octobre, que personne ne voit plus ; mention d'un membre qui répond aux développeurs ajoutée en réponse. Les 4
   relances d'accès aux API sont parties ; réponses à regarder le 6/01 (action de Jordan).
+- 20/12/2026 — Statistiques des réseaux en prod : 1re lecture automatique (passage de pg_cron de 21 h) contrôlée : complète,
+  aucune mesure refusée, 10 autorisations de la clé (publication comprise) ; 18 publications des 30 derniers jours relues,
+  personnes touchées sur Facebook pour les 12 images, aucune à 0 (25 pour celle du 18/12) ; abonnés : page Facebook 110,
+  Instagram 122 ; médianes par publication : image 78 vues et 46 personnes touchées, vidéo 231 vues ; aucune erreur.
+  Recette n° 139 complétée.
