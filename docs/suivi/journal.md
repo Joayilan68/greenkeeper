@@ -2265,3 +2265,7 @@ du premier onglet).
   main fusionné dans Staging sans conflit. 1re lecture automatique en prod par le passage de pg_cron après 21 h : contrôle
   par Claude ce soir (autorisations de la clé de la prod, dont la publication, personnes touchées des images, mesures
   refusées). Test de la connexion Meta en prod et relecture sur STA pas encore faits par Jordan au moment du go.
+- 20/12/2026 — Jordan : test de la connexion Meta en prod vert avec la nouvelle clé (page Mongazon360, @mongazon360, Reel
+  du 23/12 accepté par Facebook, rien publié) ; relecture sur STA à 19 h 25 : personnes touchées Facebook de l'image du
+  18/12 = 23, comme Business Suite (Meta renvoie la mesure pour le jour et pour la durée de vie : correctif confirmé).
+  Statistiques déjà en prod (6cdb69d) ; 1re lecture automatique en prod ce soir après 21 h, contrôlée par Claude.
