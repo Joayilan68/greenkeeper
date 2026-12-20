@@ -2291,3 +2291,9 @@ du premier onglet).
   réussi, textes vérifiés dans le code en ligne), en français (Jordan a demandé pourquoi : la prod n'a pas encore les
   langues ; les traductions déjà écrites passeront avec le lancement des langues) ; main fusionné dans Staging (versions
   traduites de STA gardées). Ligne « Premium — nouvel argumentaire » du fichier de suivi : faite.
+- 20/12/2026 — Registre des traitements V8 envoyé à Jordan (fichier hors du dépôt) : Jordan n'avait pas téléchargé la V7 du
+  19/12 ; V8 faite à partir de la copie de travail de la V7 : traitement « Avis sur l'application — question de
+  satisfaction » (ligne 32 : intérêt légitime, réponse facultative, 2 ans, supprimé avec le compte, Supabase, Vercel,
+  Clerk) ; « Suivi des modifications », section du 20/12 (date, nouveau traitement, points 10 : statistiques des réseaux sans
+  donnée personnelle, pas de traitement à inscrire ; 11 : avis jamais publiés sans consentement exprès). Action de Jordan :
+  télécharger et ranger la V8. Détail du contrôle du score de Bob redonné (diagnostic photo de moins de 7 jours nécessaire).

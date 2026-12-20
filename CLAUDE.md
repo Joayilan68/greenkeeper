@@ -88,9 +88,10 @@
   politique de sécurité du site depuis le 26/09. À remettre, réparé (`Content-Security-Policy` de `vercel.json` :
   connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app ; dernier état : commit `b3754e8`.
   La colonne `user_consents.cookies` garde les choix passés.
-- Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V7 du
-  19/12/2026 envoyée à Jordan (onglets « Registre RT » et « Suivi des modifications », ajouts notés « [MàJ JJ/MM/AAAA] » ;
-  pas de copie gardée : demander la dernière version à Jordan pour la suivante).
+- Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V8 du
+  20/12/2026 envoyée à Jordan (avis sur l'application ; faite à partir de la V7 du 19/12, jamais téléchargée par Jordan) ;
+  onglets « Registre RT » et « Suivi des modifications », ajouts notés « [MàJ JJ/MM/AAAA] » ; pas de copie gardée dans le
+  dépôt : demander la dernière version à Jordan pour la suivante.
   À mettre à jour, avec la politique de confidentialité, à chaque nouveau traitement, sous-traitant, donnée ou durée.
 - Durées ajoutées le 16/11/2026 (décision de Jordan, alignées sur les règles existantes ; en prod depuis le 22/11/2026, tâche créée sur les deux projets) : diagnostic d'essai
   sans compte (photo, résultat, identifiant de l'appareil) 90 jours comme les photos, adresse IP de l'anti-abus 48 h (la
@@ -528,7 +529,7 @@
   (tâche du matin), compris dans l'export et la suppression du compte ; Pilotage → Activité, carte « Avis des utilisateurs »
   (moyenne sans les comptes de test, Premium et gratuit, commentaires ; jamais d'email ni de nom). Politique de
   confidentialité 5.1, 5.2, 5.3 et 5.8 complétée (en prod le 20/12/2026, texte validé par Jordan) ; registre des traitements
-  V8 à faire (V7 à demander à Jordan). En prod, carte en français seul (pas encore de langues), version traduite sur STA.
+  V8 du 20/12/2026 (ligne 32). En prod, carte en français seul (pas encore de langues), version traduite sur STA.
 - Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
   (go de Jordan du 10/12/2026, en prod depuis le 14/12/2026, texte daté de ce jour).
 
