@@ -2252,3 +2252,12 @@ du premier onglet).
   faite par Jordan (autorisations actuelles relevées : business_management, instagram_basic, instagram_content_publish,
   pages_manage_posts, pages_read_engagement, pages_show_list, public_profile) ; chemins exacts donnés (Business Suite,
   Vercel) ; lien developers.facebook.com sans connexion : page d'erreur (étape seulement si une autorisation manque).
+- 20/12/2026 — Clé Meta : nouvelle clé de l'utilisateur système générée par Jordan avec les 3 autorisations des statistiques
+  (read_insights, pages_read_user_content, instagram_manage_insights ; public_profile absente de la liste, normal) et mise
+  dans Vercel Production ; ligne Preview (clé du 18/10) laissée telle quelle : elle a reçu les mêmes autorisations (Meta les
+  attache à l'utilisateur système et à l'app, pas à chaque clé), constaté sur STA (10 autorisations, aucune mesure refusée).
+  Test de Jordan sur STA (« Relire les résultats », 20/12 19:12) : abonnés, vues, réactions et partages lus. Défaut vu :
+  personnes touchées à 0 sur Facebook pour les images (Business Suite : 23 pour la publication du 18/12) ; correctif sur STA
+  (la valeur « durée de vie » d'une mesure l'emporte sur celle du jour ; mesures reçues notées pour le diagnostic). Reels
+  Facebook : Meta ne donne plus de mesure de personnes touchées (vues seulement). Test de la connexion Meta en prod à faire
+  par Jordan (bouton déjà en prod, en bas de Pilotage → Réseaux).
