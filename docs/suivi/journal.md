@@ -2205,3 +2205,7 @@ du premier onglet).
 - 20/12/2026 — Go de Jordan (« Go correctif score Bob ») : correctif du score de Bob en prod (main c638d70, déploiement
   réussi, accueil en ligne), main fusionné dans Staging. Vérification de Jordan attendue : après un diagnostic photo de
   moins de 7 jours, même score dans l'en-tête de Bob qu'à l'accueil (recette n° 138).
+- 20/12/2026 — Fait par Jordan : proposition de collaboration envoyée à Ecowitt (dans le fil de leur accord du 8/12), mais
+  avec un mauvais fichier joint ; action proposée : réponse dans le même fil avec la présentation « Mongazon360 × Ecowitt
+  (EN) » exportée en PDF (texte d'excuse court ; demande de suppression si le fichier était interne). Réponse d'Ecowitt
+  attendue (relance le 8/01 sans réponse).
