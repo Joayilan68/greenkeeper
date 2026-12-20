@@ -2172,3 +2172,11 @@ du premier onglet).
   article écrit dans les 3 langues, pour gagner du temps ; traductions des articles terminées avant celles de Bob ; il a le
   domaine mongazon360.com (pages publiques en /en et /de, comme prévu dans le plan des langues). Règles notées dans
   CLAUDE.md (« Articles en anglais et en allemand ») ; tâche « Articles d'hiver » mise à jour (3 langues).
+- 20/12/2026 — Jordan : retest des langues sur STA fait (après les correctifs du 19/12), aucun problème signalé (recette
+  lignes 11 et 12 : OK). Go pour la tâche de nuit des traductions, lancée automatiquement sans sa validation, avec la
+  demande de laisser assez de crédits Claude pour qu'elle aille au bout.
+- 20/12/2026 — Articles traduits : « Pelouse en février » en anglais (Irlande) et en allemand (Allemagne, Autriche, Suisse,
+  Luxembourg), modèle des traductions (main f2c2c63) ; script de contrôle et ordre des traductions sur STA
+  (scripts/articles-traduits.mjs). Tâche programmée « Traduction des articles (nuit) » créée : chaque nuit à 2 h 13, 3
+  articles, un commit par article (rien n'est perdu si une nuit s'arrête faute de crédits : la suivante reprend), environ
+  18 nuits pour les 53 restants ; elle se désactive seule à la fin.
