@@ -202,6 +202,7 @@ export function Confidentialite() {
             • <strong>Partage de données anonymisées avec partenaires jardinage</strong> — Base légale : consentement<br/>
             • <strong>Mesure d'audience anonyme</strong> (Vercel Web Analytics et compteurs internes, sans cookie ; identifiant de visite effacé à la fermeture de l'onglet) — Base légale : intérêt légitime<br/>
             • <strong>Mesure de l'efficacité de nos messages</strong> (ouverture des notifications et clics sur les liens de nos emails, rattachés au compte, pour améliorer leur contenu et leur fréquence) — Base légale : intérêt légitime<br/>
+            • <strong>Avis sur l'application</strong> (question facultative posée dans l'application, article 5.8) — Base légale : intérêt légitime<br/>
             • <strong>Gestion des demandes RGPD</strong> (accès, rectification, suppression) — Base légale : obligation légale<br/>
             • <strong>Lutte contre la fraude et sécurité</strong> — Base légale : intérêt légitime
           </SubSection>
@@ -209,7 +210,7 @@ export function Confidentialite() {
           <SubSection title="5.2 Données personnelles collectées">
             <strong>Données d'identification :</strong> nom, prénom, adresse email, mot de passe chiffré (via Clerk).<br/><br/>
             <strong>Données de profil gazon :</strong> type de gazon, surface, type de sol, exposition, ville, objectifs d'entretien, budget, expérience au jardin (débutant, j'ai les bases, passionné) et préférences de notification (thèmes reçus, rythme, heure des conseils du matin).<br/><br/>
-            <strong>Données d'activité :</strong> historique des interventions, GreenPoints, streak, classement, défis faits et réponses au quiz de la Ligue d'hiver, photos de diagnostic, messages envoyés (notifications et emails) avec leur ouverture ou le clic sur leur lien.<br/><br/>
+            <strong>Données d'activité :</strong> historique des interventions, GreenPoints, streak, classement, défis faits et réponses au quiz de la Ligue d'hiver, photos de diagnostic, messages envoyés (notifications et emails) avec leur ouverture ou le clic sur leur lien, et votre avis sur l'application si vous répondez à la question qu'elle vous pose (article 5.8).<br/><br/>
             <strong>Données techniques :</strong> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), langue.<br/><br/>
             <strong>Données de paiement :</strong> en cas d'abonnement Premium, les données de paiement sont traitées directement par Stripe — Mongazon360 n'a pas accès aux numéros de carte bancaire.<br/><br/>
             <strong>Données de géolocalisation :</strong> coordonnées GPS approximatives (avec votre consentement uniquement).<br/><br/>
@@ -231,6 +232,7 @@ export function Confidentialite() {
             • <strong>Parrainage :</strong> tant que le compte est actif (supprimé avec le compte)<br/>
             • <strong>Équipements connectés :</strong> jusqu'à leur déconnexion ou la suppression du compte ; seule la dernière mesure est conservée (chaque relevé remplace le précédent)<br/>
             • <strong>Email « Le conseil de la semaine » :</strong> jusqu'à la désinscription, et 3 ans au plus après la confirmation ; demande non confirmée : 30 jours ; après la désinscription, adresse effacée au bout de 30 jours (article 5.7)<br/>
+            • <strong>Avis sur l'application :</strong> 2 ans après la réponse, puis suppression automatique ; supprimé avec le compte (article 5.8)<br/>
             • <strong>Statistiques de mesure d'audience (anonymes) :</strong> 25 mois
           </SubSection>
 
@@ -259,6 +261,13 @@ export function Confidentialite() {
             <strong>Désinscription :</strong> à tout moment, en un clic, par le lien présent dans chaque email ou par le bouton de désinscription de votre messagerie, ou en écrivant à contact@mongazon360.fr. Les visites du site venues de ces emails sont comptées sans être rattachées à votre adresse.<br/><br/>
             <strong>Conservation :</strong> demande non confirmée : 30 jours, puis suppression automatique ; abonnement : jusqu'à la désinscription, et 3 ans au plus après la confirmation (une nouvelle inscription reste possible) ; après la désinscription, l'adresse est effacée au bout de 30 jours, et seules restent des dates et la page d'inscription, sans donnée permettant de vous identifier.<br/><br/>
             <strong>Destinataires :</strong> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Votre adresse n'est jamais vendue ni transmise à un partenaire.
+          </SubSection>
+
+          <SubSection title="5.8 Avis sur l'application">
+            Après deux semaines d'utilisation, l'application vous demande si elle vous aide (note de 1 à 5) et ce qui vous y manque (commentaire facultatif). Répondre est facultatif : « Plus tard » repose la question un mois après, trois fois au plus. Si vous répondez, nous enregistrons votre note, votre commentaire, la date, la langue de l'application, l'ancienneté de votre compte, si vous aviez alors accès à Premium et l'identifiant de votre compte (pour ne poser la question qu'une fois et supprimer votre avis avec votre compte).<br/><br/>
+            <strong>Finalité :</strong> améliorer l'application et ses offres, à partir de chiffres globaux et de la lecture des commentaires par l'équipe, sans votre nom ni votre email — Base légale : intérêt légitime. N'écrivez pas d'informations personnelles dans le commentaire.<br/><br/>
+            <strong>Conservation :</strong> 2 ans après la réponse, puis suppression automatique ; votre avis est supprimé avec votre compte.<br/><br/>
+            <strong>Destinataires :</strong> l'équipe Mongazon360 uniquement, avec son prestataire technique Supabase (base de données). Votre avis n'est jamais publié.
           </SubSection>
         </Section>
 

@@ -16,7 +16,9 @@
   ensuite fusionné dans `Staging`. Accord permanent de Jordan (10/10/2026) : pas de nouvelle confirmation pour ces
   publications, mais Jordan est informé à chaque fois du contenu des articles publiés.
 - Toute modification de schéma Supabase s'applique aux **deux** projets. Depuis le 30/10/2026, une nouvelle table du schéma
-  `public` n'est plus ouverte automatiquement à l'API : la migration qui la crée donne ses droits explicitement
+  `public` n'est plus ouverte automatiquement à l'API : la migration qui la crée retire les droits de `anon` et `authenticated`
+  (`revoke all on public.<table> from anon, authenticated;` : le 20/12/2026, une table créée par une migration les recevait
+  encore) et donne ses droits explicitement
   (`grant select, insert, update, delete on public.<table> to service_role;` pour une table serveur uniquement ; `anon` et
   `authenticated` seulement si l'app y accède directement, avec des politiques RLS). Les tables existantes gardent leurs droits.
 - **Google Play** : l'app Android est une TWA (`fr.mongazon360.app`) qui charge mongazon360.fr en direct
@@ -282,8 +284,13 @@
 - Publication automatique des lots (`api/reseaux.cjs`, go prod de Jordan du 18/10/2026) : lot inséré dans la table
   `publications` de la PROD (serveur uniquement, RLS sans politique ; colonne `heure` = heure de Paris), visuels JPEG poussés
   sur `main` dans `public/images/reseaux/<lot>/` (lus par Meta sur mongazon360.fr, retirés 3 semaines après) ; Jordan valide
-  dans Pilotage → Réseaux. Vidéo (demande de Jordan du 7/11/2026) : colonne `video` (MP4 1080 × 1920 au format des Reels de
-  Meta, dans le même dossier, retiré le samedi qui suit sa publication pour le stockage de Vercel), `visuel` = couverture ;
+  dans Pilotage → Réseaux. Statistiques (go de Jordan du 20/12/2026, sur STA) : avec la même clé, abonnés de la page et de
+  l'Instagram (table `social_followers`, mois en cours ; autres réseaux saisis à la main) et résultats des publications des
+  30 derniers jours (colonnes `stats` et `stats_le` de `publications` : vues, portée, clics, réactions, commentaires,
+  partages, enregistrements) lus chaque soir après 21 h par le passage de pg_cron (PROD) et par « Relire les résultats »
+  (Pilotage → Réseaux) ; état et mesures refusées par Meta dans `system_status` (`stats_reseaux`). Vidéo (demande de Jordan
+  du 7/11/2026) : colonne `video` (MP4 1080 × 1920 au format des Reels de Meta, dans le même dossier, retiré le samedi
+  qui suit sa publication pour le stockage de Vercel), `visuel` = couverture ;
   publiée en Reel sur Facebook et Instagram ; pendant le traitement de la vidéo par Meta, statut `traitement`, publication
   terminée à un passage suivant (un passage s'arrête de lui-même avant la limite de 60 s de la fonction : correctif du
   29/11/2026, après le Reel du 25/11 resté sans Instagram ; une publication restée en cours est signalée dans Pilotage →
@@ -371,7 +378,11 @@
   20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
   avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
 - Articles (décision de Jordan du 17/11/2026, tâche « Articles d'hiver ») : le mardi, un article existant amélioré (pages vues
-  mais peu cliquées dans Google d'abord, dans l'ordre des saisons) ; le vendredi, un nouvel article.
+  mais peu cliquées dans Google d'abord, dans l'ordre des saisons) ; le vendredi, un nouvel article. Veille des forums à chaque
+  passage (go de Jordan du 20/12/2026, pendant que les groupes Facebook dorment) : une recherche des questions de pelouse des
+  30 derniers jours sur les forums publics de jardinage ; seulement les sujets, jamais un nom, un pseudo ni une phrase copiée,
+  rien dans le dépôt ; sujet fréquent → article du vendredi, question couverte par la base → ajoutée le mardi, sujet non
+  couvert → signalé à Jordan.
 
 ## Email du vendredi
 - Décision de Jordan du 1/12/2026 (construit sur STA le 3/12, en prod depuis le 14/12/2026) : email gratuit
@@ -505,6 +516,13 @@
 - Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
+- Avis sur l'app (go de Jordan du 20/12/2026, sur STA) : carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours
+  d'utilisation et la question de l'expérience (`src/components/AvisApp.jsx`) : note de 1 à 5 et ce qui manque (facultatif),
+  « Plus tard » 30 jours après, 3 fois au plus (champ `avis` du profil) ; `POST /api/send?type=avis` (`api/avis.cjs`) : table
+  `avis_utilisateurs` (serveur uniquement, une réponse par compte, accès Premium, ancienneté et compte de test notés) ; 2 ans
+  (tâche du matin), compris dans l'export et la suppression du compte ; Pilotage → Activité, carte « Avis des utilisateurs »
+  (moyenne sans les comptes de test, Premium et gratuit, commentaires ; jamais d'email ni de nom). Politique de
+  confidentialité 5.1, 5.2, 5.3 et 5.8 complétée sur STA, à passer en prod avec le go de Jordan (registre des traitements V8).
 - Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
   (go de Jordan du 10/12/2026, en prod depuis le 14/12/2026, texte daté de ce jour).
 

@@ -19,6 +19,7 @@ import AvecPremium from "../components/AvecPremium";
 import CarteNouveautes from "../components/CarteNouveautes";
 import MaPelouse from "../components/MaPelouse";
 import QuestionExperience from "../components/ExperienceJardinier";
+import QuestionAvis from "../components/AvisApp";
 import { anneeDuBilan, bilanDisponible } from "../lib/bilanSaison";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
@@ -209,6 +210,9 @@ export default function Dashboard() {
 
         {/* ── SON EXPÉRIENCE AU JARDIN : question posée une fois (Bob, Aujourd'hui et notifications s'y adaptent) ── */}
         {synced && <QuestionExperience profile={profile} saveProfile={saveProfile} />}
+
+        {/* ── SON AVIS SUR L'APP : après 14 jours, une fois (« Plus tard » : 30 jours après, 3 fois au plus) ── */}
+        {synced && <QuestionAvis profile={profile} saveProfile={saveProfile} creeLe={user?.createdAt} />}
 
         {/* ── PARCOURS (Semis / Regarnissage en cours) ──────────────────── */}
         <CarteParcours parcours={parcours} />

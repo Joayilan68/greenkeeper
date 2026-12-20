@@ -2222,3 +2222,14 @@ du premier onglet).
   PRM Cleva FR (outils de jardin électriques) ; à chercher dans l'annuaire d'Awin : Husqvarna, Gardena, grandes enseignes du
   jardin et du bricolage (présence sur Awin non vérifiée). Liens dans l'app et les articles seulement après les acceptations,
   sur STA, avec les textes légaux à jour et le go de Jordan.
+- 20/12/2026 — Go de Jordan (« Ajouts : stats réseaux oui, satisfaction oui, veille forums oui ») pour les 3 ajouts proposés
+  après l'analyse de ses captures (infographie Claude et Zapier, publicité HeyGen ; Zapier et HeyGen écartés pour l'instant) :
+  1) statistiques des réseaux sur STA (commit 91ba58a) : abonnés Facebook et Instagram et résultats des publications lus
+  avec la clé Meta (Pilotage → Réseaux, « Relire les résultats » ; chaque soir en prod), recette n° 139 ; autorisations de
+  statistiques peut-être à ajouter dans Meta (à voir au premier essai de Jordan sur STA) ; 2) question de satisfaction sur
+  STA : carte « Mongazon360 t'aide-t-il ? » de l'accueil après 14 jours, table avis_utilisateurs créée sur les deux bases
+  (droits de l'app retirés : la migration les lui donnait encore, règle de CLAUDE.md précisée), carte « Avis des
+  utilisateurs » de Pilotage → Activité, export et suppression du compte, politique de confidentialité complétée sur STA
+  (5.1, 5.2, 5.3 et 5.8, datée du 20/12), recette n° 140 à 142 ; prod avec le go de Jordan, puis registre des traitements
+  V8 ; 3) veille des forums ajoutée à la tâche « Articles d'hiver » (mardi et vendredi), sans nouvelle tâche. Après la
+  prod des deux premiers : point du lundi complété (abonnés, résultats de la semaine, avis).

@@ -10,7 +10,7 @@
 
 const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, compteExclu } = require("./auth.cjs");
-const { clerkGuestActive, essaiActif } = require("./premium.cjs");
+const { accesPremiumCompte } = require("./premium.cjs");
 const L = require("../src/lib/ligueHiver.json");
 
 const JOUR = 86400000;
@@ -121,12 +121,6 @@ async function purgerSaisonsTerminees(supabase, jour) {
   if (error) throw new Error(error.message);
 }
 
-// Accès Premium constaté (abonnement, essai de 7 jours ou Premium offert) : départage du règlement en cas d'égalité
-const accesPremium = (u) => {
-  const pm = u.public_metadata || {};
-  return pm.isSubscribed === true || ["active", "trialing"].includes(pm.subscriptionStatus) || clerkGuestActive(pm) || essaiActif(u.created_at);
-};
-
 // Pilotage → Activité : participation par semaine et participants les plus assidus (1 point par défi et par quiz), dans
 // l'ordre du règlement (CGU 6 g) : points, puis accès Premium avant compte gratuit, puis compte le plus ancien ; sans les
 // comptes exclus (admins, comptes de test)
@@ -156,7 +150,7 @@ async function statsPilotage(supabase) {
     p.bonnes += r.quiz_bonnes || 0;
   }
   const classes = Object.entries(parUser)
-    .map(([id, p]) => ({ ...p, compte: comptes[id], premium: accesPremium(comptes[id]) }))
+    .map(([id, p]) => ({ ...p, compte: comptes[id], premium: accesPremiumCompte(comptes[id]) }))
     .sort((a, b) => b.points - a.points || b.premium - a.premium || a.compte.created_at - b.compte.created_at);
   const max = classes[0]?.points || 0;
   const email = (u) => u.email_addresses?.find(e => e.id === u.primary_email_address_id)?.email_address || u.email_addresses?.[0]?.email_address || "";
