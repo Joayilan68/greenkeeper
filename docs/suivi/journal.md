@@ -2303,3 +2303,7 @@ du premier onglet).
   leur support développeurs), Netatmo (réponse à son message du 4/11 à partnerships@netatmo.com ; l'email du 1/12 sur la
   limite de l'API était collectif), Davis (fil du 21/10 sur le Discord WeatherLink Developers), Segway Navimow
   (navimow-marketing@rlm.segway.com, en réponse au message du 19/10).
+- 20/12/2026 — Relances d'accès aux API envoyées par Jordan : Husqvarna Group, Netatmo et Segway Navimow. Davis bloqué :
+  le compte Discord ouvert par Jordan n'est pas enregistré et le serveur WeatherLink Developers n'accepte que les comptes à
+  l'email vérifié ; étapes données (enregistrer le compte ou se connecter au compte existant, vérifier l'email, relance
+  dans le fil du 21/10) ; action de Jordan mise à jour.
