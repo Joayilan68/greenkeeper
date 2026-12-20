@@ -2180,3 +2180,12 @@ du premier onglet).
   (scripts/articles-traduits.mjs). Tâche programmée « Traduction des articles (nuit) » créée : chaque nuit à 2 h 13, 3
   articles, un commit par article (rien n'est perdu si une nuit s'arrête faute de crédits : la suivante reprend), environ
   18 nuits pour les 53 restants ; elle se désactive seule à la fin.
+- 20/12/2026 — Demande de Jordan : liste par priorité de toutes ses tâches, roadmap relue en entier (5 onglets du fichier,
+  page « Actions de Jordan », journal, recettes). Page d'actions complétée : recette du 14/12 restante (tests 6, 7 et 9 à
+  16), relance Rachio (texte prêt), email du vendredi du 24/12, lot du 3 au 9/01, abonnés de janvier, Bitwarden,
+  influenceurs payants (11/01), Pixel Meta (mi-janvier), mode automatique (janvier), paiement Google Play (janvier),
+  gagnant de la ligue, lancement Belgique et Luxembourg, pub paysagistes, revue App Store ; questions posées : réponse de
+  Mammotion, testeurs équipés (Premium offert), Awin. À corriger dans le fichier à la mise à jour du dimanche : ligne
+  « Premium annuel — achat réel de test » (faite le 22/11) ; onglet « 🏢 Officialisation » (Open-Meteo payé depuis le
+  5/08 ; Awin noté « à faire » alors que le 1er onglet le dit fait, aucun lien Awin dans l'app : réponse de Jordan
+  attendue) ; ligne « Hors développement (actions Jordan) » de l'onglet « 🧭 Priorités dev », périmée.
