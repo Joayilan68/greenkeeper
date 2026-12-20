@@ -1194,7 +1194,8 @@ module.exports = async function handler(req, res) {
 
   // ════════════════════════════════════════════════════════════════════════
   // PUBLICATIONS — appelé toutes les 15 min par pg_cron (Supabase PROD) : publie les publications Facebook et Instagram
-  // validées dont l'heure est passée (sans effet sinon ; une publication n'est jamais publiée deux fois, reseaux.cjs)
+  // validées dont l'heure est passée (sans effet sinon ; une publication n'est jamais publiée deux fois, reseaux.cjs) ;
+  // à partir de 21 h (heure de Paris), une fois par jour, statistiques des réseaux (abonnés, résultats des publications)
   // POST /api/send?type=publications   en-tête Authorization: Bearer <secret Supabase Vault « tache_publications »>
   // ════════════════════════════════════════════════════════════════════════
   if (type === "publications") {
@@ -1217,7 +1218,15 @@ module.exports = async function handler(req, res) {
         try { emails = await require("./emailSemaine.cjs").envoyerDu(supabase, { budgetMs: reste }); }
         catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
       }
-      return res.json({ success: true, publications, notifs, emails });
+      // Statistiques des réseaux, une fois par jour à partir de 21 h (heure de Paris), dans le temps qui reste (reseaux.cjs)
+      let stats = null;
+      const resteStats = Math.min(25000, 52000 - (Date.now() - debut));
+      const heure = parseInt(new Date().toLocaleTimeString("sv-SE", { timeZone: "Europe/Paris" }), 10);
+      if (resteStats > 10000 && heure >= 21) {
+        try { stats = await require("./reseaux.cjs").statsDuJour(supabase, { budgetMs: resteStats }); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Statistiques des réseaux en échec", e, { "Déclencheur": "pg_cron" }); }
+      }
+      return res.json({ success: true, publications, notifs, emails, stats: stats ? stats.publications : null });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Publications réseaux en échec", e, { "Déclencheur": "pg_cron" });
       return res.status(500).json({ error: e.message });

@@ -281,4 +281,193 @@ async function testerMeta(supabase) {
   return { page: compte.page, instagram: compte.instagram, video };
 }
 
-module.exports = { compteMeta, publierDues, listePublications, actionPublication, testerMeta };
+// ── Statistiques (go de Jordan du 20/12/2026) ──────────────────────────────────────────────────────────────────────────
+// Chaque soir (passage pg_cron à partir de 21 h, api/send.js) et à la demande (Pilotage → Réseaux) : abonnés des pages
+// Facebook et des comptes Instagram de la clé (relevé du mois de social_followers : les autres réseaux restent saisis à la
+// main) et résultats des publications des 30 derniers jours (colonne stats de publications). Une mesure que Meta refuse
+// (autorisation absente, mesure retirée) est notée dans system_status « stats_reseaux » et affichée dans Pilotage, sans
+// bloquer les autres. Des nombres seulement, aucune donnée personnelle.
+const JOURS_STATS = 30;
+const normaliser = (s) => String(s || "").normalize("NFD").replace(/[^a-z0-9]/gi, "").toLowerCase();
+const nombre = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(+v) ? null : +v);
+const sansVide = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
+const mediane = (xs) => {
+  const v = xs.filter((x) => x !== null && Number.isFinite(x)).sort((a, b) => a - b);
+  if (!v.length) return null;
+  return v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);
+};
+
+// Pages de la clé (Mongazon360, Bob gazon…), avec leur jeton et leur compte Instagram professionnel
+async function pagesMeta() {
+  const d = await appelMeta("me/accounts", { fields: "id,name,access_token,instagram_business_account{id,username}" })
+    .catch((e) => { if (/nonexisting field/.test(e.message)) return null; throw e; });
+  if (d) return d.data || [];
+  const p = await appelMeta("me", { fields: "id,name,instagram_business_account{id,username}" });
+  return [{ ...p, access_token: process.env.META_PAGE_TOKEN }];
+}
+
+// Mesures « insights » : toutes en un appel, sinon une à une (une mesure retirée par Meta ne bloque pas les autres)
+async function mesures(chemin, noms, jeton, manquants, quoi) {
+  const lire = async (liste) => {
+    const d = await appelMeta(chemin, { metric: liste.join(",") }, "GET", jeton);
+    return Object.fromEntries((d.data || []).map((m) => [m.name, nombre(m.values?.[0]?.value ?? m.total_value?.value)]));
+  };
+  try { return await lire(noms); }
+  catch (e) {
+    // Autorisation absente : inutile d'essayer chaque mesure
+    if (/permission|\(#10\)|\(#200\)/i.test(e.message)) { manquants.set(quoi, e.message.slice(0, 200)); return {}; }
+    const res = {};
+    for (const nom of noms) {
+      try { Object.assign(res, await lire([nom])); }
+      catch (e) { manquants.set(`${quoi} : ${nom}`, e.message.slice(0, 200)); }
+    }
+    return res;
+  }
+}
+
+async function abonnes(pages, manquants) {
+  const comptes = [];
+  for (const p of pages) {
+    try {
+      const d = await appelMeta(p.id, { fields: "followers_count,fan_count" }, "GET", p.access_token);
+      comptes.push({ nom: p.name, plateforme: "facebook", followers: nombre(d.followers_count ?? d.fan_count) });
+    } catch (e) { manquants.set(`Abonnés Facebook (${p.name})`, e.message.slice(0, 200)); }
+    const ig = p.instagram_business_account;
+    if (!ig?.id) continue;
+    try {
+      const d = await appelMeta(ig.id, { fields: "followers_count,username" }, "GET", p.access_token);
+      comptes.push({ nom: d.username || ig.username, plateforme: "instagram", followers: nombre(d.followers_count) });
+    } catch (e) { manquants.set(`Abonnés Instagram (${ig.username})`, e.message.slice(0, 200)); }
+  }
+  return comptes.filter((c) => c.followers !== null);
+}
+
+// Relevé du mois en cours, sous le nom de compte déjà utilisé dans social_followers (« Bob gazon » pour la page bobgazon…)
+async function noterAbonnes(supabase, comptes) {
+  if (!comptes.length) return [];
+  const { data: anciens, error: e } = await supabase.from("social_followers").select("compte, plateforme");
+  if (e) throw e;
+  const libelle = (c) => (anciens || []).find((a) => a.plateforme === c.plateforme && normaliser(a.compte) === normaliser(c.nom))?.compte || c.nom;
+  const lignes = comptes.map((c) => ({ compte: libelle(c), plateforme: c.plateforme, mois: `${jourParis().slice(0, 7)}-01`,
+    followers: c.followers, updated_at: new Date().toISOString() }));
+  const { error } = await supabase.from("social_followers").upsert(lignes, { onConflict: "compte,plateforme,mois" });
+  if (error) throw error;
+  return lignes.map(({ compte, plateforme, followers }) => ({ compte, plateforme, followers }));
+}
+
+async function mediasInstagram(compte, manquants) {
+  if (!compte.instagramId) return [];
+  try {
+    const d = await appelMeta(`${compte.instagramId}/media`, { fields: "id,caption,timestamp,like_count,comments_count", limit: "50" }, "GET", compte.jeton);
+    return d.data || [];
+  } catch (e) { manquants.set("Instagram : liste des publications", e.message.slice(0, 200)); return []; }
+}
+
+// Publication Instagram d'un conteneur déjà publié dont l'identifiant n'a pas été noté (publierInstagram) : même jour
+// (heure de Paris) et même début de texte
+const mediaDe = (pub, medias) => medias.find((m) => jourParis(Date.parse(m.timestamp)) === pub.date_publication
+  && normaliser(m.caption).slice(0, 60) === normaliser(pub.texte_instagram).slice(0, 60))?.id || null;
+
+async function statsPublication(pub, compte, medias, manquants) {
+  const stats = {};
+  if (pub.facebook_id) {
+    const fb = {};
+    if (pub.video) {
+      try {
+        const d = await appelMeta(`${pub.facebook_id}/video_insights`, {}, "GET", compte.jeton);
+        const m = Object.fromEntries((d.data || []).map((x) => [x.name, nombre(x.values?.[0]?.value)]));
+        fb.vues = m.blue_reels_play_count ?? m.fb_reels_total_plays ?? m.total_video_views ?? null;
+        fb.portee = m.post_impressions_unique ?? m.total_video_impressions_unique ?? null;
+      } catch (e) { manquants.set("Facebook (vidéos) : vues et portée", e.message.slice(0, 200)); }
+      try {
+        const d = await appelMeta(pub.facebook_id, { fields: "reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)" }, "GET", compte.jeton);
+        fb.reactions = nombre(d.reactions?.summary?.total_count);
+        fb.commentaires = nombre(d.comments?.summary?.total_count);
+      } catch (e) { manquants.set("Facebook (vidéos) : réactions et commentaires", e.message.slice(0, 200)); }
+    } else {
+      const m = await mesures(`${pub.facebook_id}/insights`, ["post_impressions_unique", "post_clicks"], compte.jeton, manquants, "Facebook (images)");
+      fb.portee = m.post_impressions_unique ?? null;
+      fb.clics = m.post_clicks ?? null;
+      try {
+        const d = await appelMeta(pub.facebook_id, { fields: "shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)" }, "GET", compte.jeton);
+        fb.reactions = nombre(d.reactions?.summary?.total_count);
+        fb.commentaires = nombre(d.comments?.summary?.total_count);
+        fb.partages = nombre(d.shares?.count ?? 0);
+      } catch (e) { manquants.set("Facebook (images) : réactions, commentaires et partages", e.message.slice(0, 200)); }
+    }
+    stats.facebook = sansVide(fb);
+  }
+  const instagramId = pub.instagram_id || mediaDe(pub, medias);
+  if (instagramId) {
+    const media = medias.find((x) => x.id === instagramId);
+    const m = await mesures(`${instagramId}/insights`, ["reach", "views", "shares", "saved"], compte.jeton, manquants,
+      pub.video ? "Instagram (vidéos)" : "Instagram (images)");
+    stats.instagram = sansVide({ portee: m.reach ?? null, vues: m.views ?? null, likes: nombre(media?.like_count),
+      commentaires: nombre(media?.comments_count), partages: m.shares ?? null, enregistrements: m.saved ?? null });
+  }
+  return { stats, instagramId };
+}
+
+// Médianes des 30 derniers jours, images et vidéos à part (Facebook et Instagram additionnés pour chaque publication)
+async function resumeStats(supabase) {
+  const { data, error } = await supabase.from("publications").select("video, stats").eq("statut", "publiee")
+    .not("stats", "is", null).gte("date_publication", jourParis(Date.now() - JOURS_STATS * 86400000));
+  if (error) throw error;
+  const somme = (p, champ) => {
+    const a = p.stats?.facebook?.[champ], b = p.stats?.instagram?.[champ];
+    return a === undefined && b === undefined ? null : (a || 0) + (b || 0);
+  };
+  const groupe = (video) => {
+    const l = (data || []).filter((p) => !!p.video === video);
+    return { publications: l.length, portee: mediane(l.map((p) => somme(p, "portee"))), vues: mediane(l.map((p) => somme(p, "vues"))),
+      clics: mediane(l.map((p) => p.stats?.facebook?.clics ?? null)) };
+  };
+  return { images: groupe(false), videos: groupe(true) };
+}
+
+async function lireStats(supabase, { budgetMs = 25000 } = {}) {
+  const fin = Date.now() + budgetMs;
+  const manquants = new Map();
+  const alerting = require("./alerting.cjs");
+  try {
+    const pages = await pagesMeta();
+    const page = pages.find((p) => /mongazon360/i.test(p.name)) || pages[0];
+    if (!page) throw new Error("Aucune page Facebook attribuée à la clé META_PAGE_TOKEN");
+    const compte = { pageId: page.id, jeton: page.access_token, instagramId: page.instagram_business_account?.id || null };
+    const comptes = await noterAbonnes(supabase, await abonnes(pages, manquants));
+    const medias = await mediasInstagram(compte, manquants);
+    const { data: pubs, error } = await supabase.from("publications")
+      .select("id, date_publication, video, texte_instagram, facebook_id, instagram_id, stats_le").eq("statut", "publiee")
+      .gte("date_publication", jourParis(Date.now() - JOURS_STATS * 86400000)).order("stats_le", { ascending: true, nullsFirst: true });
+    if (error) throw error;
+    let lues = 0;
+    for (const pub of pubs || []) {
+      if (Date.now() > fin) break;
+      const { stats, instagramId } = await statsPublication(pub, compte, medias, manquants);
+      const maintenant = new Date().toISOString();
+      const champs = { stats, stats_le: maintenant, ...(instagramId && !pub.instagram_id ? { instagram_id: instagramId } : {}) };
+      const { error: e } = await supabase.from("publications").update(champs).eq("id", pub.id).eq("statut", "publiee");
+      if (e) throw e;
+      lues++;
+    }
+    const etat = { jour: jourParis(), lu_le: new Date().toISOString(), complet: lues === (pubs || []).length, comptes,
+      publications: lues, manquants: [...manquants].map(([quoi, message]) => ({ quoi, message })), resume: await resumeStats(supabase) };
+    await alerting.setStatus("stats_reseaux", etat);
+    return etat;
+  } catch (e) {
+    await alerting.setStatus("stats_reseaux", { jour: jourParis(), lu_le: new Date().toISOString(), erreur: e.message.slice(0, 300) });
+    throw e;
+  }
+}
+
+// Passage du soir : une lecture par jour (reprise au passage suivant si le budget n'a pas suffi ; pas de nouvel essai le jour
+// d'une erreur, déjà signalée)
+async function statsDuJour(supabase, options) {
+  const etat = (await require("./alerting.cjs").getStatus("stats_reseaux"))?.value;
+  if (etat?.jour === jourParis() && (etat.complet || etat.erreur)) return null;
+  return lireStats(supabase, options);
+}
+
+const etatStats = async () => (await require("./alerting.cjs").getStatus("stats_reseaux"))?.value || null;
+
+module.exports = { compteMeta, publierDues, listePublications, actionPublication, testerMeta, lireStats, statsDuJour, etatStats };

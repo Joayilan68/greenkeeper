@@ -133,7 +133,7 @@ async function handleSeo(req, res) {
   }
 }
 
-// ── Réseaux sociaux (followers — saisie manuelle mensuelle) ───────────────────
+// ── Réseaux sociaux (followers — relevé mensuel : Facebook et Instagram automatiques, les autres saisis à la main) ──
 const SB_URL = process.env.SUPABASE_URL;
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
 
@@ -219,7 +219,9 @@ async function handleSocial(req, res) {
       deltaPct   = prev > 0 ? Math.round((deltaTotal / prev) * 1000) / 10 : null;
     }
 
-    return res.json({ success: true, accounts, totalLatest, byMonth, deltaTotal, deltaPct, hasData: raw.length > 0 });
+    // Comptes relevés automatiquement chaque soir (api/reseaux.cjs, statistiques des réseaux) : plus à saisir à la main
+    const auto = ((await require("./reseaux.cjs").etatStats())?.comptes || []).map(c => `${c.compte}|${c.plateforme}`);
+    return res.json({ success: true, accounts, totalLatest, byMonth, deltaTotal, deltaPct, hasData: raw.length > 0, auto });
   } catch (e) {
     console.error("[MG360] stats social:", e.message);
     return res.json({ success: true, accounts: [], totalLatest: 0, byMonth: [], hasData: false });
@@ -455,19 +457,21 @@ async function handleCodes(req, res) {
 }
 
 // ── Publications Facebook et Instagram — Pilotage → Réseaux (api/reseaux.cjs) ──────────────
-// GET  : publications des 14 derniers jours et à venir
+// GET  : publications des 14 derniers jours et à venir, avec leurs statistiques et la dernière lecture (stats_reseaux)
 // POST : { action: "valider"|"refuser"|"remettre"|"reessayer", id } | { action: "valider_lot", lot } | { action: "tester" }
+//        | { action: "stats" } (relire tout de suite les abonnés et les résultats des publications)
 async function handlePublications(req, res) {
   const R  = require("./reseaux.cjs");
   const sb = createClient(SB_URL, SB_KEY);
   try {
     if (req.method === "POST") {
       try {
-        if (req.body?.action === "tester") return res.json({ success: true, compte: await R.testerMeta(sb), publications: await R.listePublications(sb) });
-        await R.actionPublication(sb, req.body || {});
-      } catch (e) { if (e.code) throw e; return res.status(400).json({ success: false, error: e.message }); }
+        if (req.body?.action === "tester") return res.json({ success: true, compte: await R.testerMeta(sb), publications: await R.listePublications(sb), stats: await R.etatStats() });
+        if (req.body?.action === "stats") await R.lireStats(sb, { budgetMs: 40000 });
+        else await R.actionPublication(sb, req.body || {});
+      } catch (e) { if (e.code) throw e; return res.status(400).json({ success: false, error: e.message, stats: await R.etatStats() }); }
     }
-    return res.json({ success: true, publications: await R.listePublications(sb) });
+    return res.json({ success: true, publications: await R.listePublications(sb), stats: await R.etatStats() });
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Pilotage — publications en échec", e);
     return res.status(500).json({ success: false, error: e.message });
