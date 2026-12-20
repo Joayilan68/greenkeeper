@@ -2214,3 +2214,6 @@ du premier onglet).
   (décision), inscription éditeur à faire par Jordan aujourd'hui (étapes sur sa page d'actions) ; liens Awin plus tard,
   après l'acceptation des programmes, avec les textes légaux et son go. Objectif donné par Jordan : faire le maximum de
   tâches avant la reprise de mars 2027. Groupes Facebook : il dira quand l'activité reprend.
+- 20/12/2026 — Fait par Jordan : inscription éditeur Awin envoyée (site https://mongazon360.fr, canal « Content »
+  seulement, secteur « Maison & Jardin ») ; demande reçue, réponse d'Awin attendue par email ; ensuite : programmes de
+  jardinage à choisir avec lui.
