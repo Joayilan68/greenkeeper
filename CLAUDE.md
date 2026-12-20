@@ -453,7 +453,7 @@
 ## Score santé
 - Calculé dans l'app (`src/lib/lawnScore.js`, seule source : accueil, Mon gazon, évolution, Bob) : entretien de la saison,
   météo du jour, nutriments, sol, puis diagnostic photo des 7 derniers jours ; plafonné à 88 sans photo récente. Bob reçoit
-  les diagnostics photo comme l'accueil (lus à son ouverture ; correctif du 20/12/2026, constat sur une capture de Jordan :
+  les diagnostics photo comme l'accueil (lus à son ouverture ; correctif en prod le 20/12/2026, go de Jordan ; constat sur une capture :
   Bob affichait 52 quand l'accueil affichait 53). Seule exception : le « score calculé » de la page Diagnostic, comparé au
   score de la photo, ne compte pas les photos.
 - Repos d'hiver (décision de Jordan du 1/12/2026, correctif en prod le jour même) : quand aucune action n'est au calendrier

@@ -2202,3 +2202,6 @@ du premier onglet).
   accueil à 53 (Bob calculait le score sans les diagnostics photo) : correctif sur STA (recette n° 138), prod avec le go de
   Jordan ; « le 1 avril » au lieu de « le 1er avril » dans les dates du jour et du mois (accueil visiteur, compte à rebours,
   plan de printemps…) : à corriger dans un prochain lot sur STA.
+- 20/12/2026 — Go de Jordan (« Go correctif score Bob ») : correctif du score de Bob en prod (main c638d70, déploiement
+  réussi, accueil en ligne), main fusionné dans Staging. Vérification de Jordan attendue : après un diagnostic photo de
+  moins de 7 jours, même score dans l'en-tête de Bob qu'à l'accueil (recette n° 138).
