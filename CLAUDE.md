@@ -328,7 +328,9 @@
   Mongazon360 » avec chaque lien, ni lien ni nom du site dans un groupe qui interdit les liens, jamais deux fois le même
   texte dans un groupe, sujets de saison d'abord ; « Copier » note la réponse comme publiée (go de Jordan du 10/11/2026 ;
   « Retirer » dans l'historique si elle n'est finalement pas publiée) ; rappel le mardi et le vendredi soir (tâche
-  « Réponses de groupe — rappel »). Catalogue de la page : `node scripts/reponses-groupe.mjs > catalogue.json`, à republier avec la page après
+  « Réponses de groupe — rappel »). Pause décidée par Jordan le 20/12/2026 : groupes presque à l'arrêt en hiver, partages
+  et réponses suspendus jusqu'à la reprise de leur activité, sauf situation exceptionnelle (il aime les publications pour
+  continuer à les voir) ; rappel suspendu, à réactiver à la reprise. Catalogue de la page : `node scripts/reponses-groupe.mjs > catalogue.json`, à republier avec la page après
   un nouvel article ou un « En bref » modifié.
 - Pinterest : une épingle par article (1000 × 1500 : photo de notre pelouse, saison, titre), fichier
   `public/images/pinterest/<slug>.jpg` lu par Pinterest : ne jamais le supprimer ni le renommer. Nouvel article : créer
@@ -450,7 +452,10 @@
 
 ## Score santé
 - Calculé dans l'app (`src/lib/lawnScore.js`, seule source : accueil, Mon gazon, évolution, Bob) : entretien de la saison,
-  météo du jour, nutriments, sol, puis diagnostic photo des 7 derniers jours ; plafonné à 88 sans photo récente.
+  météo du jour, nutriments, sol, puis diagnostic photo des 7 derniers jours ; plafonné à 88 sans photo récente. Bob reçoit
+  les diagnostics photo comme l'accueil (lus à son ouverture ; correctif du 20/12/2026, constat sur une capture de Jordan :
+  Bob affichait 52 quand l'accueil affichait 53). Seule exception : le « score calculé » de la page Diagnostic, comparé au
+  score de la photo, ne compte pas les photos.
 - Repos d'hiver (décision de Jordan du 1/12/2026, correctif en prod le jour même) : quand aucune action n'est au calendrier
   de la zone (décembre, janvier, et février au Nord et au Nord-Est), le score reste celui du 30/11, calculé sans la météo
   du jour (`finDeSaison`) ; seul un diagnostic photo l'ajuste ; mention « Repos d'hiver : score figé au 30/11 » sur
@@ -553,7 +558,10 @@
   (API v3 ; sur le site seulement, page de profil par l'icône du compte, d'après l'aide d'Ecowitt), collées dans « Mes
   équipements », chiffrées ; aucune clé de Mongazon360. Accord écrit du support Ecowitt du 8/12/2026, en réponse à notre demande sur l'usage dans une app
   payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan). Rachio : même
-  demande envoyée le 7/12/2026, réponse attendue.
+  demande envoyée le 7/12/2026, relancée le 20/12, réponse attendue.
+- Testeurs équipés (décision de Jordan du 20/12/2026) : Premium offert 12 mois (Pilotage → Finances) à qui teste un
+  équipement en conditions réelles ; appel publié par Jordan dans ses groupes (stations dès l'hiver, robots et arrosage à la
+  reprise, fin février).
 - Husqvarna (robot) : connexion OAuth, adresse de retour `https://<domaine>/api/objets` à déclarer dans l'application
   Husqvarna (PROD et alias Staging) ; variables Vercel `HUSQVARNA_CLIENT_ID` (Application key) et
   `HUSQVARNA_CLIENT_SECRET`. Mode Proposition : aucune commande envoyée au robot sans validation de l'utilisateur.
@@ -566,6 +574,7 @@
 - Robot Mammotion : usage commercial refusé par Mammotion le 13/11/2026 (produits et services réservés à l'usage
   personnel et résidentiel) ; connecteur retiré de la STA le 13/11 (go de Jordan), jamais parti en prod. Ne pas le
   remettre sans leur autorisation écrite ; son code se retrouve dans l'historique (dernier état : commit `7f8ce04`).
+  Proposition de collaboration (contenus contre un robot de test) envoyée le 8/12/2026, sans réponse : abandonnée le 20/12.
 - Hydrawise (Hunter) : pas de nouvelle connexion API commerciale acceptée (conditions d'utilisation de leur API, chat du
   17/11/2026) ; décision de Jordan du 17/11/2026 : on s'arrête là. Aucun connecteur Hydrawise sans leur autorisation écrite.
 - Arrosage : Gardena par la même connexion Husqvarna Group (l'API « GARDENA smart system » doit être rattachée à

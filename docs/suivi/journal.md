@@ -2189,3 +2189,16 @@ du premier onglet).
   « Premium annuel — achat réel de test » (faite le 22/11) ; onglet « 🏢 Officialisation » (Open-Meteo payé depuis le
   5/08 ; Awin noté « à faire » alors que le 1er onglet le dit fait, aucun lien Awin dans l'app : réponse de Jordan
   attendue) ; ligne « Hors développement (actions Jordan) » de l'onglet « 🧭 Priorités dev », périmée.
+- 20/12/2026 — Réponses de Jordan à la liste du jour : relance Rachio envoyée ; « Pelouse en mai » : indexation demandée
+  et épingle importée ; recette du 14/12 : tests 6, 7, 9 à 14 et 16 OK, notifications « 🆕 Du nouveau » et « 📖 Le conseil
+  de la semaine » reçues (recette n° 1, 6, 12, 43, 44, 58, 103, 114, 115, 117, 121 et 130 OK ; n° 10, 116 et 124 OK au
+  16/12) ; test 15 rien vu dans Pilotage → Activité : normal pour la ligne « IA » des sources (visite d'assistant IA dans
+  les 30 derniers jours seulement ; 6 au total, la dernière le 25/11), colonne « IA » et carte « Équipements demandés » à
+  revoir. Mammotion sans réponse depuis le 8/12 : on n'insiste pas. Décision : Premium offert 12 mois aux testeurs équipés
+  (appel à publier fin février, stations dès maintenant). Awin : explication demandée. Groupes Facebook presque à l'arrêt :
+  partages et réponses en pause jusqu'à la reprise, sauf situation exceptionnelle (décision) ; tâche « Réponses de groupe —
+  rappel » suspendue. Email du 25/12 à valider le jeudi 24/12 et lot du 3 au 9/01 prêt le samedi 26/12 (précisé à Jordan).
+  Pixel Meta : go déjà donné le 1/12 pour mi-janvier (action corrigée). Constat sur ses captures : en-tête de Bob à 52 et
+  accueil à 53 (Bob calculait le score sans les diagnostics photo) : correctif sur STA (recette n° 138), prod avec le go de
+  Jordan ; « le 1 avril » au lieu de « le 1er avril » dans les dates du jour et du mois (accueil visiteur, compte à rebours,
+  plan de printemps…) : à corriger dans un prochain lot sur STA.
