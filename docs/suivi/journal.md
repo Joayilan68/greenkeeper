@@ -2233,3 +2233,14 @@ du premier onglet).
   (5.1, 5.2, 5.3 et 5.8, datée du 20/12), recette n° 140 à 142 ; prod avec le go de Jordan, puis registre des traitements
   V8 ; 3) veille des forums ajoutée à la tâche « Articles d'hiver » (mardi et vendredi), sans nouvelle tâche. Après la
   prod des deux premiers : point du lundi complété (abonnés, résultats de la semaine, avis).
+- 20/12/2026 — Test de Jordan sur STA : question de satisfaction OK (carte, envoi, « Merci », réponse dans Pilotage) ;
+  texte 5.8 de la politique de confidentialité OK ; carte « Avis des utilisateurs » : « 0 réponse » trompeur avec sa
+  réponse de test, corrigé (« 0 réponse + 1 de test »). Statistiques des réseaux : abonnés lus (Facebook 110, Instagram
+  122), 6 mesures refusées par Meta : autorisations read_insights, pages_read_user_content et instagram_manage_insights
+  absentes de la clé, mesure post_impressions_unique retirée par Meta en 2026 (remplacée par post_total_media_view_unique
+  et post_media_view), champ reactions inexistant sur une vidéo ; code corrigé sur STA (réactions, commentaires et partages
+  des Reels lus dans video_insights ; autorisations de la clé affichées dans Pilotage, pour la recréer sans perdre celles de
+  la publication). Question de Jordan (saisir l'adresse de chaque compte ?) : non ; 6 comptes, Mongazon360 Facebook et
+  Instagram relevés seuls, Bob gazon Facebook et Instagram, TikTok et LinkedIn saisis à la main chaque mois (pré-remplis en
+  prod ; tableau vide sur STA, ses relevés étant sur la base de la prod) ; option : ajouter la page Bob gazon à
+  l'utilisateur système pour qu'elle soit relevée aussi.

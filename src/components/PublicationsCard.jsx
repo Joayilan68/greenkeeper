@@ -164,8 +164,13 @@ export default function PublicationsCard({ getToken }) {
                 <details>
                   <summary style={{ color:"#f9a825", cursor:"pointer" }}>⚠️ {stats.manquants.length} mesure{stats.manquants.length > 1 ? "s" : ""} refusée{stats.manquants.length > 1 ? "s" : ""} par Meta</summary>
                   {stats.manquants.map(m => <div key={m.quoi} style={{ overflowWrap:"anywhere" }}>• {m.quoi} : {m.message}</div>)}
-                  <div>Sans doute une autorisation de statistiques à ajouter sur la clé Meta : demande à Claude la marche à suivre.</div>
+                  {!stats.a_ajouter?.length && <div>Sans doute une autorisation de statistiques à ajouter sur la clé Meta : demande à Claude la marche à suivre.</div>}
                 </details>
+              )}
+              {stats.a_ajouter?.length > 0 && (
+                <div style={{ color:"#f9a825", overflowWrap:"anywhere" }}>🔑 Autorisations à ajouter à la clé Meta : <b>{stats.a_ajouter.join(", ")}</b>.
+                  {stats.autorisations && <span style={{ color:"#81c784" }}> Autorisations actuelles de la clé (à recocher sur la nouvelle) : {stats.autorisations.join(", ")}.</span>}
+                </div>
               )}
             </>}
         </div>

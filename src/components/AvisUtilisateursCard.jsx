@@ -28,7 +28,7 @@ export default function AvisUtilisateursCard({ getToken }) {
   return (
     <div style={card()}>
       <div style={cardTitle}><span>💬 Avis des utilisateurs</span>
-        <span style={{ fontSize:11, color:"#81c784" }}>{donnees ? `${donnees.total} réponse${donnees.total > 1 ? "s" : ""}` : "…"}</span></div>
+        <span style={{ fontSize:11, color:"#81c784" }}>{donnees ? `${donnees.total} réponse${donnees.total > 1 ? "s" : ""}${donnees.tests ? ` + ${donnees.tests} de test` : ""}` : "…"}</span></div>
       {erreur && <div style={{ fontSize:12, color:"#ef9a9a" }}>❌ {erreur}</div>}
       {donnees && (
         <>
@@ -48,7 +48,9 @@ export default function AvisUtilisateursCard({ getToken }) {
                 </div>
               ))}
             </>
-          ) : <div style={{ fontSize:12, color:"#a5d6a7" }}>Aucune réponse pour l'instant (question posée sur l'accueil après 14 jours d'utilisation).</div>}
+          ) : <div style={{ fontSize:12, color:"#a5d6a7" }}>{donnees.tests
+            ? `Pas encore de réponse d'utilisateur : ${donnees.tests} réponse${donnees.tests > 1 ? "s" : ""} de test seulement (comptes admins et de test, hors de la moyenne).`
+            : "Aucune réponse pour l'instant (question posée sur l'accueil après 14 jours d'utilisation)."}</div>}
           {donnees.reportes != null && <div style={{ fontSize:11, color:"#81c784", marginTop:6 }}>« Plus tard » en attente : {donnees.reportes} compte{donnees.reportes > 1 ? "s" : ""}</div>}
           {donnees.commentaires.length > 0 && <div style={{ fontSize:11, fontWeight:700, color:"#e8f5e9", margin:"10px 0 2px" }}>Ce qui manque (derniers commentaires)</div>}
           {donnees.commentaires.map((c, i) => (
