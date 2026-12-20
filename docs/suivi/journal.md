@@ -2316,3 +2316,10 @@ du premier onglet).
   personnes touchées sur Facebook pour les 12 images, aucune à 0 (25 pour celle du 18/12) ; abonnés : page Facebook 110,
   Instagram 122 ; médianes par publication : image 78 vues et 46 personnes touchées, vidéo 231 vues ; aucune erreur.
   Recette n° 139 complétée.
+- 20/12/2026 — Pub payante sur le site et dans les articles (question de Jordan) : possible, mais écartée pour l'instant
+  (décision de Jordan). 30 derniers jours : 266 visites, 258 articles lus, 1 clic Amazon, soit moins de 2 € par mois avec
+  AdSense (paiement à partir de 70 €). Alerte demandée par Jordan : ajoutée au point du lundi (préparation à 24 000
+  articles lus sur 30 jours, seuil à 30 000) et notée dans CLAUDE.md. Pistes proposées : affiliation d'abord (Amazon,
+  Awin), bannière vendue en direct à une marque au printemps. Proposé aussi, sans réponse : vérifier avant la 1re
+  commission (Amazon au Luxembourg, Google en Irlande) le numéro de TVA intracommunautaire et la déclaration européenne de
+  services.

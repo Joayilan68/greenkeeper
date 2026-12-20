@@ -381,6 +381,11 @@
   « app » (catégorie, écran) ou « bob ». Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
   20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
   avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
+- Bannières de pub payantes (AdSense ou autre régie) : écartées le 20/12/2026 (décision de Jordan : moins de 2 € par mois à
+  l'audience du moment, pour un bandeau de consentement, des pages plus lentes, des visiteurs perdus pour l'app et un usage
+  commercial interdit en Hobby par Vercel). Alerte demandée par Jordan, dans le point du lundi : préparation à 24 000
+  articles lus sur 30 jours (`conseils_vue` des pages `/conseils/…`), seuil à 30 000 ; jamais de pub dans l'app. Piste
+  proposée, sans décision : bannière vendue en direct à une marque au printemps (image chez nous, lien simple, sans cookie).
 - Articles (décision de Jordan du 17/11/2026, tâche « Articles d'hiver ») : le mardi, un article existant amélioré (pages vues
   mais peu cliquées dans Google d'abord, dans l'ordre des saisons) ; le vendredi, un nouvel article. Veille des forums à chaque
   passage (go de Jordan du 20/12/2026, pendant que les groupes Facebook dorment) : une recherche des questions de pelouse des
