@@ -167,7 +167,11 @@
   « In short » / « Kurz gesagt » (citation en tête), « Frequently asked questions » / « Häufige Fragen » ; un lien vers un
   autre article garde son adresse française (`/conseils/<slug>`), remplacée au build par la version traduite si elle existe ;
   paragraphe Mongazon360 : fonctions disponibles dans la langue. Un article français modifié : ses versions traduites dans le
-  même changement. Ordre des traductions : fin d'hiver et printemps d'abord (lancement de mars), puis été, automne, hiver.
+  même changement. Ordre des traductions (fin d'hiver et printemps d'abord, pour le lancement de mars, puis été, automne,
+  hiver) et contrôle des versions traduites : `scripts/articles-traduits.mjs` (STA ; `--suivants 3` : prochains articles).
+  Modèle : « Pelouse en février » (20/12/2026). Traduction des articles existants par la tâche programmée « Traduction des
+  articles (nuit) », 3 articles par nuit, lancée sans validation de Jordan (go du 20/12/2026), un commit par article sur
+  `main` (contenu seul), puis `main` fusionné dans `Staging` ; la tâche s'arrête seule quand tout est traduit.
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
