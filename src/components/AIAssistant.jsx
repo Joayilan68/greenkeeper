@@ -17,6 +17,7 @@ import { useWeather } from "../lib/useWeather";
 import { useSubscription } from "../lib/useSubscription";
 import { calcLawnScore } from "../lib/lawnScore";
 import { useHistory } from "../lib/useHistory";
+import { useDiagnostics } from "../lib/useDiagnostics";
 import { trackFunnel } from "../lib/funnel";
 
 // Questions suggérées selon la saison
@@ -122,6 +123,8 @@ export default function AIAssistant() {
   const { isPaid = false, isAdmin = false } = useSubscription() || {};
 
   const [open, setOpen]         = useState(false);
+  // Diagnostics photo lus à l'ouverture de Bob : même score que l'accueil et Mon gazon (src/lib/lawnScore.js)
+  const { diagnostics }         = useDiagnostics(open);
   const [input, setInput]       = useState("");
   const [loading, setLoading]   = useState(false);
   const storeKey = user?.id ? `mg360_bob_${user.id}` : null;
@@ -166,7 +169,7 @@ export default function AIAssistant() {
   const bottomRef = useRef();
   const inputRef  = useRef();
   const month     = new Date().getMonth() + 1;
-  const { score } = calcLawnScore({ weather, profile, history, month });
+  const { score } = calcLawnScore({ weather, profile, history, month, diagnostics });
 
   useEffect(() => {
     if (open) {

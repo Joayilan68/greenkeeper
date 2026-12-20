@@ -79,14 +79,15 @@ function emojiFromEtat(etat) {
 // ────────────────────────────────────────────────────────────────────────────
 // Hook principal
 // ────────────────────────────────────────────────────────────────────────────
-export function useDiagnostics() {
+// actif = false : pas de lecture en base, seulement le cache (Bob ne lit les diagnostics qu'à son ouverture).
+export function useDiagnostics(actif = true) {
   const { userId, isSignedIn } = useAuth();
   const [diagnostics, setDiagnostics] = useState(() => readCache());
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState(null);
 
   useEffect(() => {
-    if (!isSignedIn || !userId) return;
+    if (!actif || !isSignedIn || !userId) return;
 
     let cancelled = false;
     setLoading(true);
@@ -125,7 +126,7 @@ export function useDiagnostics() {
     })();
 
     return () => { cancelled = true; };
-  }, [isSignedIn, userId]);
+  }, [actif, isSignedIn, userId]);
 
   return {
     diagnostics,
