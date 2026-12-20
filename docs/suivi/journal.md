@@ -2307,3 +2307,7 @@ du premier onglet).
   le compte Discord ouvert par Jordan n'est pas enregistré et le serveur WeatherLink Developers n'accepte que les comptes à
   l'email vérifié ; étapes données (enregistrer le compte ou se connecter au compte existant, vérifier l'email, relance
   dans le fil du 21/10) ; action de Jordan mise à jour.
+- 20/12/2026 — Davis : relance postée par Jordan sur le Discord WeatherLink Developers (compte Discord enregistré et
+  vérifié, règles du serveur acceptées), en nouveau message dans le salon #chat de l'API v2 plutôt que dans le fil
+  d'octobre, que personne ne voit plus. Les 4 relances d'accès aux API sont parties ; réponses à regarder le 6/01 (action
+  de Jordan).
