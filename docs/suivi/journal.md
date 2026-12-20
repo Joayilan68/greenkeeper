@@ -2298,3 +2298,8 @@ du premier onglet).
   donnée personnelle, pas de traitement à inscrire ; 11 : avis jamais publiés sans consentement exprès). Action de Jordan :
   télécharger et ranger la V8. Détail du contrôle du score de Bob redonné (diagnostic photo de moins de 7 jours nécessaire).
 - 20/12/2026 — Jordan : score de Bob vérifié en prod, identique à celui de l'accueil (correctif c638d70 OK, recette n° 138).
+- 20/12/2026 — Jordan : registre V8 téléchargé (action faite). Relances d'accès aux API (ligne « API partenaires » de
+  décembre) : textes et canaux remis à Jordan, à envoyer d'ici le 22/12 : Husqvarna Group (réponse dans le fil d'août de
+  leur support développeurs), Netatmo (réponse à son message du 4/11 à partnerships@netatmo.com ; l'email du 1/12 sur la
+  limite de l'API était collectif), Davis (fil du 21/10 sur le Discord WeatherLink Developers), Segway Navimow
+  (navimow-marketing@rlm.segway.com, en réponse au message du 19/10).
