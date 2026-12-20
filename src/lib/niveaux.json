@@ -24,13 +24,32 @@
   "premium": {
     "nom": "Premium",
     "intro": "Tout le niveau Gratuit, plus :",
-    "avantages": [
-      "Diagnostic photo, 3 par jour, avec niveau de confiance et suivi avant / après",
-      "Ton plan annuel complet, en PDF",
-      "Météo complète et station de ton jardin",
-      "Robot, arrosage et capteurs connectés",
-      "Bob : 20 questions par jour",
-      "Parcours piloté par la température réelle du sol"
+    "accroche": "Ta pelouse suivie, saison après saison",
+    "piliers": [
+      {
+        "icone": "📸",
+        "titre": "Tes résultats, photo à l'appui",
+        "avantages": [
+          "Diagnostic photo, 3 par jour, avec niveau de confiance et suivi avant / après"
+        ]
+      },
+      {
+        "icone": "🧠",
+        "titre": "Un expert qui suit ta pelouse",
+        "avantages": [
+          "Bob : 20 questions par jour",
+          "Ton plan annuel complet, en PDF",
+          "Parcours piloté par la température réelle du sol"
+        ]
+      },
+      {
+        "icone": "⚙️",
+        "titre": "Tes équipements font le job pour toi",
+        "avantages": [
+          "Robot, arrosage et capteurs connectés",
+          "Météo complète et station de ton jardin"
+        ]
+      }
     ]
   }
 }
