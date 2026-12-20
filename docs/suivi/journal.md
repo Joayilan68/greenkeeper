@@ -2297,3 +2297,4 @@ du premier onglet).
   Clerk) ; « Suivi des modifications », section du 20/12 (date, nouveau traitement, points 10 : statistiques des réseaux sans
   donnée personnelle, pas de traitement à inscrire ; 11 : avis jamais publiés sans consentement exprès). Action de Jordan :
   télécharger et ranger la V8. Détail du contrôle du score de Bob redonné (diagnostic photo de moins de 7 jours nécessaire).
+- 20/12/2026 — Jordan : score de Bob vérifié en prod, identique à celui de l'accueil (correctif c638d70 OK, recette n° 138).
