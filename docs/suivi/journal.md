@@ -2244,3 +2244,11 @@ du premier onglet).
   Instagram relevés seuls, Bob gazon Facebook et Instagram, TikTok et LinkedIn saisis à la main chaque mois (pré-remplis en
   prod ; tableau vide sur STA, ses relevés étant sur la base de la prod) ; option : ajouter la page Bob gazon à
   l'utilisateur système pour qu'elle soit relevée aussi.
+- 20/12/2026 — Go de Jordan (« Go prod avis ») : question de satisfaction en prod (main 57adbbb, déploiement réussi ; carte,
+  carte de Pilotage et article 5.8 vérifiés dans le code livré ; adresses refusées sans compte) : carte en français seul
+  (la production n'a pas encore les langues), politique de confidentialité datée du 20/12/2026 ; main fusionné dans Staging
+  (versions traduites de STA gardées). Reste : registre des traitements V8 (V7 à demander à Jordan) et le point du lundi
+  (nombre d'avis et note moyenne, jamais le texte des commentaires dans le journal). Clé Meta des statistiques : étape 1
+  faite par Jordan (autorisations actuelles relevées : business_management, instagram_basic, instagram_content_publish,
+  pages_manage_posts, pages_read_engagement, pages_show_list, public_profile) ; chemins exacts donnés (Business Suite,
+  Vercel) ; lien developers.facebook.com sans connexion : page d'erreur (étape seulement si une autorisation manque).

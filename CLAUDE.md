@@ -516,13 +516,14 @@
 - Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
-- Avis sur l'app (go de Jordan du 20/12/2026, sur STA) : carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours
+- Avis sur l'app (go de Jordan et prod le 20/12/2026) : carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours
   d'utilisation et la question de l'expérience (`src/components/AvisApp.jsx`) : note de 1 à 5 et ce qui manque (facultatif),
   « Plus tard » 30 jours après, 3 fois au plus (champ `avis` du profil) ; `POST /api/send?type=avis` (`api/avis.cjs`) : table
   `avis_utilisateurs` (serveur uniquement, une réponse par compte, accès Premium, ancienneté et compte de test notés) ; 2 ans
   (tâche du matin), compris dans l'export et la suppression du compte ; Pilotage → Activité, carte « Avis des utilisateurs »
   (moyenne sans les comptes de test, Premium et gratuit, commentaires ; jamais d'email ni de nom). Politique de
-  confidentialité 5.1, 5.2, 5.3 et 5.8 complétée sur STA, à passer en prod avec le go de Jordan (registre des traitements V8).
+  confidentialité 5.1, 5.2, 5.3 et 5.8 complétée (en prod le 20/12/2026, texte validé par Jordan) ; registre des traitements
+  V8 à faire (V7 à demander à Jordan). En prod, carte en français seul (pas encore de langues), version traduite sur STA.
 - Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
   (go de Jordan du 10/12/2026, en prod depuis le 14/12/2026, texte daté de ce jour).
 
