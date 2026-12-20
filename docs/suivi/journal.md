@@ -2282,3 +2282,8 @@ du premier onglet).
   de collaboration, décidée après la réponse de Mammotion, désormais abandonnée ; Netatmo ; Davis ; Segway Navimow).
   Historique quotidien du robot (aucun équipement connecté en prod, rien à enregistrer ni à tester) et Capacitor
   (condition : décision App Store du 28/02) : rattachement à leur condition proposé à Jordan.
+- 20/12/2026 — Décision de Jordan (« OK rattacher ») : historique quotidien du robot (ligne « Robot — historique quotidien »)
+  construit dès qu'un premier testeur connecte son robot (appel à testeurs en janvier ; aucun équipement connecté en prod
+  au 20/12) ; préparation de l'app iPhone (ligne « Setup Capacitor ») = 1re étape d'un oui à l'App Store le 28/02/2027,
+  rien avant (pas de code inutilisé). Dates du fichier de suivi à mettre à jour dimanche : « au 1er robot de testeur » et
+  « si oui à l'App Store (28/02/2027) ».
