@@ -363,7 +363,7 @@ export default function Pilotage() {
   const [purging, setPurging]             = useState(false);
   const [purgeResult, setPurgeResult]     = useState(null);
 
-  // ── Réseaux sociaux (saisie manuelle mensuelle) ─────────────────────────────
+  // ── Réseaux sociaux (relevé mensuel : Facebook et Instagram automatiques, les autres saisis à la main) ──
   const [social, setSocial]             = useState(null);
   const [seo, setSeo]                   = useState(null);
   const [loadingSocial, setLoadingSocial] = useState(false);
@@ -386,12 +386,12 @@ export default function Pilotage() {
     setLastUpdate(new Date().toLocaleTimeString("fr-FR"));
   }
 
-  // Initialise le formulaire de saisie à partir des comptes déjà connus
+  // Initialise le formulaire de saisie à partir des comptes déjà connus, sauf ceux relevés automatiquement
   useEffect(() => {
     if (social && socialForm === null) {
       setSocialForm({
         mois: new Date().toISOString().slice(0, 7),
-        rows: (social.accounts || []).map(a => ({
+        rows: (social.accounts || []).filter(a => !(social.auto || []).includes(`${a.compte}|${a.plateforme}`)).map(a => ({
           compte: a.compte, plateforme: a.plateforme, followers: String(a.followers ?? ""),
         })),
       });
@@ -1348,7 +1348,7 @@ export default function Pilotage() {
                         <span style={{ fontSize:12, display:"flex", alignItems:"center", gap:6 }}>
                           <span>{m.icon}</span>
                           <span style={{ color:"#e8f5e9", fontWeight:600 }}>{a.compte}</span>
-                          <span style={{ fontSize:9, color:"#4a7c5c" }}>{m.label}</span>
+                          <span style={{ fontSize:9, color:"#4a7c5c" }}>{m.label}{(social.auto || []).includes(key) ? " · relevé auto" : ""}</span>
                         </span>
                         <span style={{ fontSize:12, fontWeight:700, color:m.color }}>{a.followers} <span style={{ fontSize:9, color:"#81c784" }}>({pct}%)</span></span>
                       </div>
@@ -1367,7 +1367,7 @@ export default function Pilotage() {
             <div style={{ ...card(), border:"1px solid rgba(102,187,106,0.3)" }}>
               <div style={cardTitle}><span>✍️ Saisir un relevé mensuel</span></div>
               <div style={{ fontSize:11, color:"#81c784", marginBottom:10, lineHeight:1.5 }}>
-                Une fois par mois, renseigne le nombre de followers de chaque compte. Les valeurs du dernier relevé sont pré-remplies — tu n'as qu'à les mettre à jour.
+                Une fois par mois, renseigne le nombre de followers des comptes qui ne sont pas relevés automatiquement (LinkedIn, TikTok…). Facebook et Instagram sont relevés chaque soir tout seuls. Les valeurs du dernier relevé sont pré-remplies — tu n'as qu'à les mettre à jour.
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
                 <span style={{ fontSize:12, color:"#81c784" }}>Mois :</span>
