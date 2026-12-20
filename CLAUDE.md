@@ -284,11 +284,14 @@
 - Publication automatique des lots (`api/reseaux.cjs`, go prod de Jordan du 18/10/2026) : lot inséré dans la table
   `publications` de la PROD (serveur uniquement, RLS sans politique ; colonne `heure` = heure de Paris), visuels JPEG poussés
   sur `main` dans `public/images/reseaux/<lot>/` (lus par Meta sur mongazon360.fr, retirés 3 semaines après) ; Jordan valide
-  dans Pilotage → Réseaux. Statistiques (go de Jordan du 20/12/2026, sur STA) : avec la même clé, abonnés de la page et de
+  dans Pilotage → Réseaux. Statistiques (go de Jordan et prod le 20/12/2026) : avec la même clé, abonnés de la page et de
   l'Instagram (table `social_followers`, mois en cours ; autres réseaux saisis à la main) et résultats des publications des
   30 derniers jours (colonnes `stats` et `stats_le` de `publications` : vues, portée, clics, réactions, commentaires,
   partages, enregistrements) lus chaque soir après 21 h par le passage de pg_cron (PROD) et par « Relire les résultats »
-  (Pilotage → Réseaux) ; état et mesures refusées par Meta dans `system_status` (`stats_reseaux`). Vidéo (demande de Jordan
+  (Pilotage → Réseaux) ; état, autorisations de la clé et mesures refusées par Meta dans `system_status` (`stats_reseaux`) ;
+  autorisations ajoutées par Jordan le 20/12/2026 : read_insights, pages_read_user_content, instagram_manage_insights (Meta
+  les attache à l'utilisateur système : toutes ses clés les ont) ; Reels Facebook sans mesure de personnes touchées
+  (vues seulement). Vidéo (demande de Jordan
   du 7/11/2026) : colonne `video` (MP4 1080 × 1920 au format des Reels de Meta, dans le même dossier, retiré le samedi
   qui suit sa publication pour le stockage de Vercel), `visuel` = couverture ;
   publiée en Reel sur Facebook et Instagram ; pendant le traitement de la vidéo par Meta, statut `traitement`, publication

@@ -2261,3 +2261,7 @@ du premier onglet).
   (la valeur « durée de vie » d'une mesure l'emporte sur celle du jour ; mesures reçues notées pour le diagnostic). Reels
   Facebook : Meta ne donne plus de mesure de personnes touchées (vues seulement). Test de la connexion Meta en prod à faire
   par Jordan (bouton déjà en prod, en bas de Pilotage → Réseaux).
+- 20/12/2026 — Go de Jordan (« Go prod stats ») : statistiques des réseaux en prod (main 6cdb69d, déploiement réussi),
+  main fusionné dans Staging sans conflit. 1re lecture automatique en prod par le passage de pg_cron après 21 h : contrôle
+  par Claude ce soir (autorisations de la clé de la prod, dont la publication, personnes touchées des images, mesures
+  refusées). Test de la connexion Meta en prod et relecture sur STA pas encore faits par Jordan au moment du go.
