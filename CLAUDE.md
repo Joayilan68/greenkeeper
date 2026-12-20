@@ -584,8 +584,8 @@
   payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan). Rachio : même
   demande envoyée le 7/12/2026, relancée le 20/12, réponse attendue.
 - Testeurs équipés (décision de Jordan du 20/12/2026) : Premium offert 12 mois (Pilotage → Finances) à qui teste un
-  équipement en conditions réelles ; appel publié par Jordan dans ses groupes (stations dès l'hiver, robots et arrosage à la
-  reprise, fin février).
+  équipement en conditions réelles ; appel publié par Jordan dans ses groupes en janvier (décalé le 20/12 ; stations dès
+  l'hiver, robots et arrosage à la reprise, fin février).
 - Husqvarna (robot) : connexion OAuth, adresse de retour `https://<domaine>/api/objets` à déclarer dans l'application
   Husqvarna (PROD et alias Staging) ; variables Vercel `HUSQVARNA_CLIENT_ID` (Application key) et
   `HUSQVARNA_CLIENT_SECRET`. Mode Proposition : aucune commande envoyée au robot sans validation de l'utilisateur.

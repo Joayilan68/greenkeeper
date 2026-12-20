@@ -2269,3 +2269,9 @@ du premier onglet).
   du 23/12 accepté par Facebook, rien publié) ; relecture sur STA à 19 h 25 : personnes touchées Facebook de l'image du
   18/12 = 23, comme Business Suite (Meta renvoie la mesure pour le jour et pour la durée de vie : correctif confirmé).
   Statistiques déjà en prod (6cdb69d) ; 1re lecture automatique en prod ce soir après 21 h, contrôlée par Claude.
+- 20/12/2026 — Jordan : appel à testeurs équipés décalé en janvier (action du 5/01) ; candidatures aux programmes Awin
+  lancées ce soir (détails redonnés : My Bleen FR, ManoMano FR, PRM Cleva FR, puis recherche des marques et enseignes de
+  la pelouse ; seuil de paiement à 20 €). Proposé à Jordan, en attente de sa réponse : 4 lignes de décembre du fichier de
+  suivi à décaler (argumentaire Premium → mi-janvier, historique du robot → février avec les testeurs, Capacitor → après
+  la décision App Store du 28/02, demandes d'accès aux API → réponses des marques, relance le 8/01) ; analyse de la baisse
+  de position Google (cible 10/12, en retard) programmée le mardi 22/12.
