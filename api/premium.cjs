@@ -41,4 +41,11 @@ async function isGuestUser(userId, publicMetadata) {
   }
 }
 
-module.exports = { ESSAI_MS, essaiActif, todayParis, clerkGuestActive, rowGuestActive, isGuestUser };
+// Accès Premium constaté d'un compte Clerk au format de l'API (public_metadata, created_at) : abonnement, essai de 7 jours ou
+// Premium offert (ligue d'hiver : départage du règlement ; avis des utilisateurs)
+function accesPremiumCompte(u) {
+  const pm = u.public_metadata || {};
+  return pm.isSubscribed === true || ["active", "trialing"].includes(pm.subscriptionStatus) || clerkGuestActive(pm) || essaiActif(u.created_at);
+}
+
+module.exports = { ESSAI_MS, essaiActif, todayParis, clerkGuestActive, rowGuestActive, isGuestUser, accesPremiumCompte };

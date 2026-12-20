@@ -66,6 +66,7 @@ module.exports = async function handler(req, res) {
   if (type === "emails") return handleEmails(req, res);
   if (type === "demandes_equipements") return handleDemandesEquipements(req, res);
   if (type === "trouver_un_pro") return handleTrouverUnPro(req, res);
+  if (type === "avis") return handleAvis(req, res);
   // Réseaux sociaux : lecture (GET ?type=social) + écriture (POST)
   if (type === "social" || req.method === "POST") return handleSocial(req, res);
   if (type === "revenue") return handleRevenue(req, res);
@@ -75,7 +76,7 @@ module.exports = async function handler(req, res) {
   if (type === "services") return handleServices(req, res);
   if (type === "seo")      return handleSeo(req, res);
 
-  return res.status(400).json({ error: 'Paramètre ?type=revenue|users|social|errors|services|seo|guests|codes|publications|emails|demandes_equipements|trouver_un_pro requis' });
+  return res.status(400).json({ error: 'Paramètre ?type=revenue|users|social|errors|services|seo|guests|codes|publications|emails|demandes_equipements|trouver_un_pro|avis requis' });
 };
 
 // ── Équipements que les utilisateurs aimeraient connecter (Mes équipements, anonyme) — Pilotage → Activité ──
@@ -94,6 +95,16 @@ async function handleDemandesEquipements(req, res) {
     return res.json({ success: true, total: data?.length || 0, demandes: Object.values(groupes).sort((a, b) => b.nombre - a.nombre) });
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Pilotage — équipements demandés", e);
+    return res.status(500).json({ success: false, error: e.message });
+  }
+}
+
+// ── Avis des utilisateurs (carte « Mongazon360 t'aide-t-il ? » de l'accueil : api/avis.cjs) — Pilotage → Activité ──
+async function handleAvis(req, res) {
+  try {
+    return res.json({ success: true, ...await require("./avis.cjs").synthese(createClient(SB_URL, SB_KEY)) });
+  } catch (e) {
+    await require("./alerting.cjs").reportServerError("Pilotage — avis des utilisateurs", e);
     return res.status(500).json({ success: false, error: e.message });
   }
 }

@@ -10,6 +10,7 @@ import CodesCreateursCard from "../components/CodesCreateursCard";
 import PublicationsCard from "../components/PublicationsCard";
 import EmailsSemaineCard from "../components/EmailsSemaineCard";
 import DemandesEquipementsCard from "../components/DemandesEquipementsCard";
+import AvisUtilisateursCard from "../components/AvisUtilisateursCard";
 import TrouverUnProCard from "../components/TrouverUnProCard";
 import { CHARGES_ACTIVES, CHARGES_PREVUES, STRIPE_FEES, URSSAF_RATE, montant } from "../lib/charges";
 import LigueHiverCard from "../components/LigueHiverCard";
@@ -943,6 +944,7 @@ export default function Pilotage() {
             )}
             <DemandesEquipementsCard getToken={getToken} />
             <TrouverUnProCard getToken={getToken} />
+            <AvisUtilisateursCard getToken={getToken} />
           </>
         )}
 

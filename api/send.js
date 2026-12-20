@@ -1129,6 +1129,12 @@ module.exports = async function handler(req, res) {
         catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ligue d'hiver", e); }
       }
 
+      // ── Avis sur l'app : supprimés 2 ans après la réponse (politique de confidentialité 5.8) — créneau MATIN ──
+      if (slot === "matin") {
+        try { await require("./avis.cjs").purger(supabase); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — avis des utilisateurs", e); }
+      }
+
       // ── RÉTENTION RGPD — photos de diagnostic > 90 jours — créneau MATIN ──
       let photosPurgees = 0;
       if (slot === "matin") {
@@ -1458,6 +1464,12 @@ module.exports = async function handler(req, res) {
   // POST /api/send?type=email&action=desinscrire&jeton=… — désinscription en un clic des messageries (RFC 8058)
   // ════════════════════════════════════════════════════════════════════════
   if (type === "email") return require("./emailSemaine.cjs").handler(req, res);
+
+  // ════════════════════════════════════════════════════════════════════════
+  // AVIS SUR L'APP — carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours d'utilisation : api/avis.cjs
+  // POST /api/send?type=avis { note: 1 à 5, manque, langue } — Bearer Clerk obligatoire
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "avis") return require("./avis.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
   // CUSTOMER-PORTAL — Lien Stripe Customer Portal (mention 10 avocat)

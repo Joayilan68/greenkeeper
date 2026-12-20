@@ -178,6 +178,7 @@ module.exports = async function handler(req, res) {
         parrainageRes,
         prosCompteRes,
         prosEmailRes,
+        avisRes,
       ] = await Promise.allSettled([
         supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
         supabase.from("histories").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
@@ -198,6 +199,7 @@ module.exports = async function handler(req, res) {
         supabase.from("parrainages").select("code, created_at").eq("filleul_id", userId).maybeSingle(),
         supabase.from("pros_attente").select(CHAMPS_PROS).eq("user_id", userId),
         avecEmail(email, (e) => supabase.from("pros_attente").select(CHAMPS_PROS).eq("email", e)),
+        supabase.from("avis_utilisateurs").select("note, manque, langue, premium, anciennete_jours, created_at").eq("user_id", userId),
       ]);
 
       const getData = (r) => (r.status === "fulfilled" ? r.value?.data : null);
@@ -247,6 +249,7 @@ module.exports = async function handler(req, res) {
         code_parrainage:     getData(codeRes) || null,
         inscrit_avec_le_code: getData(parrainageRes) || null,
         liste_attente_trouver_un_pro: prosAttente,
+        avis_sur_l_app:      getData(avisRes) || [],
         abonnement_push:     getData(pushSubRes) ? "Présent (détails masqués pour sécurité)" : "Aucun",
       });
     } catch (e) {
@@ -297,6 +300,7 @@ module.exports = async function handler(req, res) {
         "codes",              // ajout 05/10 — code de parrainage (ses filleuls sont détachés en cascade)
         "parrainages",         // ajout 05/10 — code utilisé à l'inscription (colonne filleul_id)
         "pros_attente",        // ajout 19/12 — liste d'attente « Trouver un pro » (ligne du compte connecté)
+        "avis_utilisateurs",   // ajout 20/12 — avis sur l'app (question de l'accueil)
       ];
 
       const tableResults = await Promise.allSettled(
