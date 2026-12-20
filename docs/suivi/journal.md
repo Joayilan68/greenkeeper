@@ -2287,3 +2287,7 @@ du premier onglet).
   au 20/12) ; préparation de l'app iPhone (ligne « Setup Capacitor ») = 1re étape d'un oui à l'App Store le 28/02/2027,
   rien avant (pas de code inutilisé). Dates du fichier de suivi à mettre à jour dimanche : « au 1er robot de testeur » et
   « si oui à l'App Store (28/02/2027) ».
+- 20/12/2026 — Go de Jordan (« Go prod Premium ») : argumentaire Premium en 3 piliers en prod (main ec1634f, déploiement
+  réussi, textes vérifiés dans le code en ligne), en français (Jordan a demandé pourquoi : la prod n'a pas encore les
+  langues ; les traductions déjà écrites passeront avec le lancement des langues) ; main fusionné dans Staging (versions
+  traduites de STA gardées). Ligne « Premium — nouvel argumentaire » du fichier de suivi : faite.
