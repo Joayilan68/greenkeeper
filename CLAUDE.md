@@ -367,8 +367,8 @@
   de saison de l'app y porte 📋, 🛒 restant aux liens Amazon), boutons « Voir sur Amazon » de l'app, liens de Bob. Chaque clic
   est compté (go de Jordan du 17/11/2026 : « on doit pouvoir tout mesurer » ; en prod depuis le 22/11/2026) : étape `amazon_clic` de
   `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics Amazon » du tableau de pilotage),
-  « app » (catégorie, écran) ou « bob ». Awin (plateforme d'affiliation d'autres marchands) : inscription éditeur par Jordan
-  (décision du 20/12/2026 : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
+  « app » (catégorie, écran) ou « bob ». Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
+  20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
   avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
 - Articles (décision de Jordan du 17/11/2026, tâche « Articles d'hiver ») : le mardi, un article existant amélioré (pages vues
   mais peu cliquées dans Google d'abord, dans l'ordre des saisons) ; le vendredi, un nouvel article.

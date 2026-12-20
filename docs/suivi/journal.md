@@ -2217,3 +2217,8 @@ du premier onglet).
 - 20/12/2026 — Fait par Jordan : inscription éditeur Awin envoyée (site https://mongazon360.fr, canal « Content »
   seulement, secteur « Maison & Jardin ») ; demande reçue, réponse d'Awin attendue par email ; ensuite : programmes de
   jardinage à choisir avec lui.
+- 20/12/2026 — Awin : compte éditeur validé (message de Jordan). Programmes proposés, vérifiés sur Awin France : My Bleen FR
+  (engrais de pelouse sur mesure, jusqu'à 20 %, cookie 30 jours), ManoMano FR (outils, tondeuses, semences, engrais),
+  PRM Cleva FR (outils de jardin électriques) ; à chercher dans l'annuaire d'Awin : Husqvarna, Gardena, grandes enseignes du
+  jardin et du bricolage (présence sur Awin non vérifiée). Liens dans l'app et les articles seulement après les acceptations,
+  sur STA, avec les textes légaux à jour et le go de Jordan.
