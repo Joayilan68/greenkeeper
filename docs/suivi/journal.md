@@ -2209,3 +2209,8 @@ du premier onglet).
   avec un mauvais fichier joint ; action proposée : réponse dans le même fil avec la présentation « Mongazon360 × Ecowitt
   (EN) » exportée en PDF (texte d'excuse court ; demande de suppression si le fichier était interne). Réponse d'Ecowitt
   attendue (relance le 8/01 sans réponse).
+- 20/12/2026 — Jordan : test 15 de la recette du 14/12 OK (colonne « IA » du tableau des visites par mois, carte
+  « Équipements demandés » ; recette n° 42 et 109 OK) ; code créateur de test désactivé. Awin : on garde la ligne
+  (décision), inscription éditeur à faire par Jordan aujourd'hui (étapes sur sa page d'actions) ; liens Awin plus tard,
+  après l'acceptation des programmes, avec les textes légaux et son go. Objectif donné par Jordan : faire le maximum de
+  tâches avant la reprise de mars 2027. Groupes Facebook : il dira quand l'activité reprend.
