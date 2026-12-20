@@ -32,7 +32,8 @@ const formules = (offre) => [
     : { price: enEuros(OFFRE.prixAnnuel), period: t("/an"), desc: t("Économisez {pourcentage} %", { pourcentage: ECONOMIE_ANNUEL }) }) },
 ];
 
-// Carte d'un niveau : nom, précision (sans compte, prix…), ce qu'il apporte (src/lib/niveaux.json, partagé avec Bob)
+// Carte d'un niveau : nom, précision (sans compte, prix…), ce qu'il apporte (src/lib/niveaux.json, partagé avec Bob) ; Premium :
+// accroche et 3 piliers (résultats, suivi, équipements : argumentaire du 20/12/2026)
 function Niveau({ niveau, precision, badge, style, couleur = "#F1F8F2", children }) {
   return (
     <div style={{ borderRadius:18, padding:16, marginBottom:12, display:"flex", flexDirection:"column", gap:6, ...style }}>
@@ -41,10 +42,18 @@ function Niveau({ niveau, precision, badge, style, couleur = "#F1F8F2", children
         <div style={{ fontSize:12, fontWeight:800, color: couleur === "#F1F8F2" ? "#a5d6a7" : couleur, textAlign:"right" }}>{precision}</div>
       </div>
       {badge && <div style={{ alignSelf:"flex-start", fontSize:11, fontWeight:800, color:"#0d2b1a", background:"#a5d6a7", borderRadius:20, padding:"2px 10px" }}>{badge}</div>}
+      {niveau.accroche && <div style={{ fontSize:15, fontWeight:800, color:couleur, lineHeight:1.35 }}>{t(niveau.accroche)}</div>}
       {niveau.intro && <div style={{ fontSize:12, color:"#a5d6a7" }}>{t(niveau.intro)}</div>}
-      <div style={{ fontSize:13, lineHeight:1.7, color:"#e8f5e9" }}>
-        {niveau.avantages.map(a => <div key={a}>✔ {t(a)}</div>)}
-      </div>
+      {niveau.piliers ? niveau.piliers.map(p => (
+        <div key={p.titre} style={{ marginTop:2 }}>
+          <div style={{ fontSize:13, fontWeight:800, color:couleur }}>{p.icone} {t(p.titre)}</div>
+          <div style={{ fontSize:13, lineHeight:1.6, color:"#e8f5e9" }}>{p.avantages.map(a => <div key={a}>✔ {t(a)}</div>)}</div>
+        </div>
+      )) : (
+        <div style={{ fontSize:13, lineHeight:1.7, color:"#e8f5e9" }}>
+          {niveau.avantages.map(a => <div key={a}>✔ {t(a)}</div>)}
+        </div>
+      )}
       {children}
     </div>
   );

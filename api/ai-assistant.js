@@ -87,7 +87,8 @@ const OFFRE = require("../src/lib/offreSaison.json");
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const jourMois = (md) => { const [m, j] = md.split("-").map(Number); return `${j === 1 ? "1er" : j} ${MOIS[m - 1]}`; };
 const texteNiveaux = () => {
-  const liste = (n) => n.avantages.map(a => a.startsWith("Bob") ? a : a.charAt(0).toLowerCase() + a.slice(1)).join(" ; ");
+  const liste = (n) => (n.avantages || n.piliers.flatMap(p => p.avantages))
+    .map(a => a.startsWith("Bob") ? a : a.charAt(0).toLowerCase() + a.slice(1)).join(" ; ");
   const periodes = OFFRE.fenetres.map(f => `du ${jourMois(f.debut)} au ${jourMois(f.fin)}`).join(" et ");
   return `- Niveaux (page « Choisir son niveau ») : Visiteur, sans compte (${liste(NIVEAUX.visiteur)}) ; Gratuit, avec un compte
   (en plus : ${liste(NIVEAUX.gratuit)}) ; Premium à ${prix(OFFRE.prixMensuel)} par mois ou ${prix(OFFRE.prixAnnuel)} par an, sans

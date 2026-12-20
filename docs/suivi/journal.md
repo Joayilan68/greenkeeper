@@ -2275,3 +2275,10 @@ du premier onglet).
   suivi à décaler (argumentaire Premium → mi-janvier, historique du robot → février avec les testeurs, Capacitor → après
   la décision App Store du 28/02, demandes d'accès aux API → réponses des marques, relance le 8/01) ; analyse de la baisse
   de position Google (cible 10/12, en retard) programmée le mardi 22/12.
+- 20/12/2026 — Jordan : Awin, candidatures envoyées à My Bleen FR, ManoMano FR et PRM Cleva FR (les autres marques et
+  enseignes cherchées n'existent pas sur Awin) ; réponses des marchands attendues par email. Lignes de décembre du fichier
+  de suivi : pas de report (« si c'est pour les repousser, c'est non ») ; faites le 20/12 : argumentaire Premium en
+  3 piliers sur STA (recette n° 143) et 4 relances d'accès aux API préparées pour Jordan (Husqvarna Group avec la proposition
+  de collaboration, décidée après la réponse de Mammotion, désormais abandonnée ; Netatmo ; Davis ; Segway Navimow).
+  Historique quotidien du robot (aucun équipement connecté en prod, rien à enregistrer ni à tester) et Capacitor
+  (condition : décision App Store du 28/02) : rattachement à leur condition proposé à Jordan.

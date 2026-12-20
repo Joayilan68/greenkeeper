@@ -33,7 +33,8 @@ const MOTIFS = [
 const textes = new Map(); // texte français → { type, pluriel, fichiers }
 // Fichiers JSON partagés avec le serveur, dont l'app affiche les textes avec t() : mêmes règles que les textes du code
 const JSON_A_TRADUIRE = {
-  "src/lib/niveaux.json": (j) => Object.values(j).flatMap((n) => [n.nom, n.sousTitre, n.intro, ...(n.avantages || [])]),
+  "src/lib/niveaux.json": (j) => Object.values(j).flatMap((n) => [n.nom, n.sousTitre, n.intro, n.accroche, ...(n.avantages || []),
+    ...(n.piliers || []).flatMap((p) => [p.titre, ...p.avantages])]),
   "src/lib/experienceJardinier.json": (j) => j.niveaux.flatMap((n) => [n.label, n.desc]),
   "src/lib/preferencesNotifs.json": (j) => [...j.themes, ...j.rythmes, ...j.heures].flatMap((x) => [x.label, x.desc]),
   "src/lib/conseilsBob.json": (j) => j.flatMap((c) => [c.title, c.body]),
