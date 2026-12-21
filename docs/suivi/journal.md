@@ -2330,3 +2330,11 @@ du premier onglet).
   vercel.json) jusqu'à la version multilingue, pour ménager le stockage des déploiements (10 Go) ; en attendant, un seul
   envoi par nuit. Pour plus tard : l'article « Sulfate de fer sur la pelouse » nomme une substance, interdit dans les
   versions traduites ; il sera à adapter (geste et produit autorisé du pays), pas à traduire tel quel.
+- 21/12/2026 — Demande de Jordan : plan de stockage et de déploiement sur 3 ans. Document « Stockage et déploiements : plan
+  sur 3 ans » (claude.ai) : mesures du jour (page de consommation de Vercel envoyée par Jordan : stockage des déploiements
+  5,06 Go sur 10, contre environ 2 Go début décembre ; CPU actif 2 h 48 sur 4 h, alors que le graphique de Greenkeeper en
+  montre 49 min, à vérifier ; 250 constructions en 30 jours ; base Supabase de la prod 27 Mo ; dépôt GitHub 101 Mo),
+  projections à 1, 2 et 3 ans (sans rien changer, avec les projets, avec les optimisations), 10 leviers, prix relevés sur les
+  sites officiels et plan année par année. Décisions attendues de Jordan (action sur sa page) : leviers 1, 2, 3, 5, 7 et 8 ;
+  conservation de la prod ramenée à 1 semaine dans Vercel ; capture de l'onglet « Projets » des cartes CPU actif et
+  Invocations ; Vercel Pro en mars 2027, avant le lancement en Allemagne.
