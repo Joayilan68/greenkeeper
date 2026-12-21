@@ -8,9 +8,9 @@ import ChoixLangue from "../components/ChoixLangue";
 import { t } from "../lib/langue";
 
 // Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite :
-// formulaire de Clerk affiché, formulaire envoyé (email ou Google), code de vérification envoyé par email. Le compte créé
-// reste l'étape signup_completed (App.jsx). Jamais rien de ce qui est saisi : seulement la méthode et le navigateur
-// intégré (Facebook, Instagram…).
+// formulaire de Clerk affiché, bouton « Continuer » ou Google cliqué, formulaire accepté par Clerk (après sa vérification
+// anti-robot), code de vérification envoyé par email. Le compte créé reste l'étape signup_completed (App.jsx). Jamais rien
+// de ce qui est saisi : seulement la méthode et le navigateur intégré (Facebook, Instagram…).
 function SuiviInscription({ inApp }) {
   const { isLoaded, signUp } = useSignUp();
   const tentative = signUp?.id;
@@ -19,6 +19,17 @@ function SuiviInscription({ inApp }) {
   useEffect(() => {
     if (isLoaded) trackFunnelOncePerSession("inscription_formulaire", { inapp: inApp });
   }, [isLoaded, inApp]);
+  useEffect(() => {
+    // Boutons du formulaire de Clerk (classes « cl- » de sa personnalisation) : avant sa vérification anti-robot
+    const surClic = (e) => {
+      const bouton = e.target.closest?.(".cl-formButtonPrimary, .cl-socialButtonsBlockButton");
+      if (!bouton) return;
+      const google = bouton.classList.contains("cl-socialButtonsBlockButton");
+      trackFunnelOncePerSession("inscription_clic", { methode: google ? "google" : "email", inapp: inApp });
+    };
+    document.addEventListener("click", surClic, true);
+    return () => document.removeEventListener("click", surClic, true);
+  }, [inApp]);
   useEffect(() => {
     if (tentative) trackFunnelOncePerSession("inscription_envoyee", { methode, inapp: inApp });
   }, [tentative, methode, inApp]);

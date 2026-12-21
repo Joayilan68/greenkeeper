@@ -647,7 +647,8 @@
   position, articles lus dans l'app (visiteurs, comptes), liste d'attente « Besoin d'un pro ? » par source, photo d'exemple
   du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine.
 - Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; sur STA le 21/12, prod avec son go) :
-  écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché (`inscription_formulaire`), envoyé
+  écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché (`inscription_formulaire`), bouton
+  « Continuer » ou Google cliqué (`inscription_clic`), formulaire accepté après la vérification anti-robot de Clerk
   (`inscription_envoyee`, méthode email ou google), code envoyé par email (`inscription_code`), compte créé
   (`signup_completed`) ; une fois par visite, jamais rien de ce qui est saisi, navigateur intégré noté (`inapp`) :
   `SuiviInscription` de `src/pages/Login.jsx` ; bloc « Étapes de l'inscription » de la carte « Parcours d'acquisition »
