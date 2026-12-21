@@ -1057,6 +1057,13 @@ module.exports = async function handler(req, res) {
         catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — reprise des robots Gardena", e); }
       }
 
+      // ── VISUELS ET VIDÉOS DES RÉSEAUX DE PLUS DE 3 SEMAINES — créneau MATIN (stockage de Supabase, api/medias.cjs) ──
+      let mediasRetires = 0;
+      if (slot === "matin") {
+        try { mediasRetires = await require("./medias.cjs").menageReseaux(supabase); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ménage des visuels des réseaux", e); }
+      }
+
       // ── FIN DES PREMIUM OFFERTS À DATE (bêta…) — créneau MATIN ─────────────
       // Date de fin dépassée → user_access repasse en "approved" et Clerk perd
       // guestAccess/guestUntil. Les accès sans date (famille) ne sont jamais touchés.
@@ -1186,8 +1193,8 @@ module.exports = async function handler(req, res) {
       }
       await alerting.setStatus(`cron_${slot}`, { date: today, at: new Date().toISOString(), pushSent, emailSent, emailFallbackSent, photosPurgees });
 
-      console.log(`[CRON ${slot}] reminders:`, remindersData?.length || 0, "pushSent:", pushSent, "emailSent:", emailSent, "emailFallbackSent:", emailFallbackSent, "skipped:", skipped, "parcoursSent:", parcoursSent, "parcoursTermines:", parcoursTermines, "trialRelances:", trialRelances, "baselineSent:", baselineSent, "premiumOffertsExpires:", premiumOffertsExpires, "offreEmails:", offreEmails, "relancesPush:", relancesPush, "relancesEmail:", relancesEmail, "relancesBob:", relancesBob, "photosPurgees:", photosPurgees, "parrainsRecompenses:", parrainsRecompenses, "robotsRelances:", robotsRelances, "publications:", publications, "emails:", emails, "differees:", differees, "differeesEnvoyees:", differeesEnvoyees);
-      return res.json({ success: true, date: today, slot, pushSent, emailSent, emailFallbackSent, skipped, parcoursSent, parcoursTermines, trialRelances, baselineSent, premiumOffertsExpires, offreEmails, relancesPush, relancesEmail, relancesBob, photosPurgees, parrainsRecompenses, robotsRelances, publications, emails, differees, differeesEnvoyees, reminders: remindersData?.length || 0 });
+      console.log(`[CRON ${slot}] reminders:`, remindersData?.length || 0, "pushSent:", pushSent, "emailSent:", emailSent, "emailFallbackSent:", emailFallbackSent, "skipped:", skipped, "parcoursSent:", parcoursSent, "parcoursTermines:", parcoursTermines, "trialRelances:", trialRelances, "baselineSent:", baselineSent, "premiumOffertsExpires:", premiumOffertsExpires, "offreEmails:", offreEmails, "relancesPush:", relancesPush, "relancesEmail:", relancesEmail, "relancesBob:", relancesBob, "photosPurgees:", photosPurgees, "parrainsRecompenses:", parrainsRecompenses, "robotsRelances:", robotsRelances, "mediasRetires:", mediasRetires, "publications:", publications, "emails:", emails, "differees:", differees, "differeesEnvoyees:", differeesEnvoyees);
+      return res.json({ success: true, date: today, slot, pushSent, emailSent, emailFallbackSent, skipped, parcoursSent, parcoursTermines, trialRelances, baselineSent, premiumOffertsExpires, offreEmails, relancesPush, relancesEmail, relancesBob, photosPurgees, parrainsRecompenses, robotsRelances, mediasRetires, publications, emails, differees, differeesEnvoyees, reminders: remindersData?.length || 0 });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Tâche planifiée en échec", e, { "Créneau": req.query.slot || "matin" });
       return res.status(500).json({ error: e.message });

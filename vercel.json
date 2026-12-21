@@ -5,7 +5,7 @@
       "claude/**": false
     }
   },
-  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':!docs' ':!CLAUDE.md' ':!.github' ':!content/en' ':!content/de' || exit 1",
+  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':!docs' ':!CLAUDE.md' ':!.github' ':!content/en' ':!content/de' ':!medias' || exit 1",
   "functions": {
     "api/ai-assistant.js": {
       "maxDuration": 30
@@ -172,6 +172,14 @@
     {
       "source": "/conseils/:slug",
       "destination": "/conseils/:slug/index.html"
+    },
+    {
+      "source": "/images/reseaux/:chemin*",
+      "destination": "https://kfagoxmwvxogciilbmze.supabase.co/storage/v1/object/public/medias/reseaux/:chemin*"
+    },
+    {
+      "source": "/images/pinterest/:fichier",
+      "destination": "https://kfagoxmwvxogciilbmze.supabase.co/storage/v1/object/public/medias/pinterest/:fichier"
     },
     {
       "source": "/((?!sw\\.js|\\.well-known).*)",
