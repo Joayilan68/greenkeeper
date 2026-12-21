@@ -2338,3 +2338,13 @@ du premier onglet).
   sites officiels et plan année par année. Décisions attendues de Jordan (action sur sa page) : leviers 1, 2, 3, 5, 7 et 8 ;
   conservation de la prod ramenée à 1 semaine dans Vercel ; capture de l'onglet « Projets » des cartes CPU actif et
   Invocations ; Vercel Pro en mars 2027, avant le lancement en Allemagne.
+- 21/12/2026 — Point KPI du lundi (semaine du 14 au 20/12) : contrôle des robots propre (44 visites, 2 directes sur
+  ordinateur soit 4,5 %, aucune rafale, 1 visite de nuit venue de Google sur Android). Alertes : 14/12 « Failed to load
+  Clerk » (test du message de secours par Claude, déjà expliqué) ; 16/12 Meta sans réponse pendant l'envoi sur Instagram de
+  la vidéo de Bob (vérifiée au passage suivant, publiée une seule fois). 44 visites (38 la semaine d'avant ; Google 30), 9
+  entrées dans l'app (5 inscription, 4 essai ; moyenne depuis le 1/11 : 9,0), 0 inscription (3 depuis le 1/11, la dernière le
+  22/11), 0 Premium. 41 lectures d'articles (34 par Google), 3 passages vers l'app, 2 vues de « Choisir son niveau »,
+  1 inscription à « Besoin d'un pro ? », 1 photo d'exemple, 0 clic Amazon, 0 partage. Avis : 0 réponse d'utilisateur.
+  Réseaux : 110 abonnés Facebook, 122 Instagram ; meilleure publication : la vidéo du quiz du dimanche (197 vues sur
+  Facebook) ; aucune mesure refusée. Seuil de la pub : 258 articles lus sur 30 jours. Action proposée : mesurer les
+  étapes de l'inscription (où les visiteurs s'arrêtent), sur STA puis en prod avec le go de Jordan.
