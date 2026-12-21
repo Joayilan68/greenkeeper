@@ -563,10 +563,17 @@
 ## Contraintes
 - Vercel Hobby : 12 fonctions maximum dans `api/` — pas de nouvel endpoint sans en libérer un.
 - Vercel Hobby : 10 Go de stockage des déploiements (plafond atteint le 2/11/2026 ; au-delà, nouveaux déploiements bloqués).
+  Plan de stockage sur 3 ans (décisions de Jordan du 21/12/2026 : https://claude.ai/artifact/HZTeJQmLS7iUq6z7s5PrUT).
   `vercel.json` : les branches `claude/…` ne sont pas déployées (`git.deploymentEnabled`) et un envoi qui ne touche que
-  `docs/`, `CLAUDE.md` ou `.github/` n'est pas construit (`ignoreCommand`, comparé au dernier déploiement réussi de la
-  branche). Conservation réglée dans Vercel par Jordan (projet → Settings → Deployment Retention Policy) : préversions
-  1 semaine, production 1 mois (retour arrière).
+  `docs/`, `CLAUDE.md`, `.github/` ou les articles traduits (`content/en`, `content/de`) n'est pas construit
+  (`ignoreCommand`, comparé au dernier déploiement réussi de la branche) ; la construction qui publiera les articles traduits
+  retire `content/en` et `content/de` de cette liste (le build échoue sinon). Conservation réglée dans Vercel par Jordan
+  (projet → Settings → Deployment Retention Policy, 21/12/2026) : préversions et production 1 semaine, annulées et en
+  erreur 1 jour ; retour arrière par Vercel sur 7 jours, au-delà revert sur `main`. Site de STA réduit (préversions,
+  `VERCEL_ENV` « preview ») : 4 articles de test (`ARTICLES_STA` de `scripts/seo-build.mjs`), sans le kit presse ; l'app de
+  STA reste identique à la prod ; sortie de prod inchangée. Contrôle après chaque mise en prod
+  (`.github/workflows/controle-prod.yml`, `scripts/controle-prod.mjs`) : pages clés, app, articles, épingles et lien de l'app
+  Android ; une adresse en erreur : alerte (Pilotage → Bugs, email) et tâche GitHub en échec.
 - Tâches planifiées : `GET /api/send` réservé aux tâches de Vercel (en-tête `Authorization: Bearer CRON_SECRET`, variable
   Vercel Sensitive, Production et Preview, saisie par Jordan ; refus d'une tâche de Vercel signalé dans Pilotage → Bugs) ;
   `POST /api/send?type=publications` réservé à la tâche pg_cron (secret Supabase Vault `tache_publications`, lu par la
