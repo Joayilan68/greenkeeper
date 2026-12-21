@@ -283,8 +283,12 @@
   moins de visites du site par publication (lien presque jamais cliqué dans un Reel) ; les publications image du lundi et du
   vendredi, avec leur lien, restent celles qui amènent les visites.
 - Publication automatique des lots (`api/reseaux.cjs`, go prod de Jordan du 18/10/2026) : lot inséré dans la table
-  `publications` de la PROD (serveur uniquement, RLS sans politique ; colonne `heure` = heure de Paris), visuels JPEG poussés
-  sur `main` dans `public/images/reseaux/<lot>/` (lus par Meta sur mongazon360.fr, retirés 3 semaines après) ; Jordan valide
+  `publications` de la PROD (serveur uniquement, RLS sans politique ; colonne `heure` = heure de Paris), visuels JPEG et
+  vidéos déposés dans le stockage de fichiers de Supabase (bucket public `medias` de la PROD, dossier `reseaux/<lot>/`,
+  `<lot>` = date du dimanche ; `scripts/medias.mjs`, sur STA depuis le 21/12/2026, prod avec le go de Jordan : levier 3 du
+  plan de stockage), servis à `https://mongazon360.fr/images/reseaux/<lot>/…` (réécriture de `vercel.json` ; adresse gardée
+  dans `publications`), lus par Meta à leur adresse directe dans le stockage (`adresseDirecte`, `api/medias.cjs`), retirés
+  par la tâche du matin 3 semaines après le lot, sauf un lot qui porte encore une publication à publier ; Jordan valide
   dans Pilotage → Réseaux. Statistiques (go de Jordan et prod le 20/12/2026) : avec la même clé, abonnés de la page et de
   l'Instagram (table `social_followers`, mois en cours ; autres réseaux saisis à la main) et résultats des publications des
   30 derniers jours (colonnes `stats` et `stats_le` de `publications` : vues, portée, clics, réactions, commentaires,
@@ -293,8 +297,8 @@
   autorisations ajoutées par Jordan le 20/12/2026 : read_insights, pages_read_user_content, instagram_manage_insights (Meta
   les attache à l'utilisateur système : toutes ses clés les ont) ; Reels Facebook sans mesure de personnes touchées
   (vues seulement). Vidéo (demande de Jordan
-  du 7/11/2026) : colonne `video` (MP4 1080 × 1920 au format des Reels de Meta, dans le même dossier, retiré le samedi
-  qui suit sa publication pour le stockage de Vercel), `visuel` = couverture ;
+  du 7/11/2026) : colonne `video` (MP4 1080 × 1920 au format des Reels de Meta, dans le dossier du lot), `visuel` =
+  couverture ;
   publiée en Reel sur Facebook et Instagram ; pendant le traitement de la vidéo par Meta, statut `traitement`, publication
   terminée à un passage suivant (un passage s'arrête de lui-même avant la limite de 60 s de la fonction : correctif du
   29/11/2026, après le Reel du 25/11 resté sans Instagram ; une publication restée en cours est signalée dans Pilotage →
@@ -327,8 +331,8 @@
   `scripts/video-bob/monter.sh` (blancs réduits, sous-titres calés mot à mot, Bob animé, format des Reels ; en bas de
   l'image, notre pelouse ou la photo qui montre le sujet : champ `decor` du texte, `scripts/video-bob/decors`, demande de
   Jordan du 14/11/2026 ; Bob devant la pelouse, pas dessus, quand la vidéo dit de ne pas y marcher : champ `bob_devant`) ;
-  vidéo et couverture poussées comme les visuels des lots (une vidéo montée en avance attend dans
-  `docs/suivi/videos-pretes`, hors du site), ligne du mercredi : `video`, `visuel`, `ia` à vrai
+  vidéo et couverture déposées comme les visuels des lots (une vidéo montée en avance est déposée tout de suite dans le
+  dossier de son lot), ligne du mercredi : `video`, `visuel`, `ia` à vrai
   (étiquette « Infos sur l'IA » de Meta), lien suivi `utm_medium=reel&utm_campaign=video-<sujet>`, « 🎙️ Voix de synthèse
   (Kyutai TTS). » à la fin du texte (licence du moteur), statut « à valider » : rien ne part sans la validation de Jordan
   dans Pilotage → Réseaux.
@@ -344,9 +348,12 @@
   continuer à les voir) ; rappel suspendu, à réactiver à la reprise. Catalogue de la page : `node scripts/reponses-groupe.mjs > catalogue.json`, à republier avec la page après
   un nouvel article ou un « En bref » modifié.
 - Pinterest : une épingle par article (1000 × 1500 : photo de notre pelouse, saison, titre), fichier
-  `public/images/pinterest/<slug>.jpg` lu par Pinterest : ne jamais le supprimer ni le renommer. Nouvel article : créer
-  son épingle au même format, puis sa vignette et sa photo d'en-tête (photo du sujet et de la saison, sinon
-  `/usr/bin/python3 scripts/vignettes-conseils.py`), et importer l'épingle dans Pinterest (fichier .csv), lien vers l'article suivi de
+  `medias/pinterest/<slug>.jpg` du dépôt (hors du site), déposé dans le stockage de Supabase (`pinterest/<slug>.jpg`,
+  `scripts/medias.mjs` ; levier 9 du plan de stockage, sur STA depuis le 21/12/2026, prod avec le go de Jordan) et servi à
+  `https://mongazon360.fr/images/pinterest/<slug>.jpg`, l'adresse lue par Pinterest : ne jamais le supprimer ni le renommer.
+  Nouvel article : créer son épingle au même format, la déposer et vérifier son adresse, puis sa vignette et sa photo
+  d'en-tête (photo du sujet et de la saison, sinon `/usr/bin/python3 scripts/vignettes-conseils.py`), et importer l'épingle
+  dans Pinterest (fichier .csv), lien vers l'article suivi de
   `?utm_source=pinterest&utm_medium=social&utm_campaign=<slug>` (source « pinterest » dans Pilotage → Activité).
 - Indexation : à chaque mise en prod qui touche `content/conseils`, `.github/workflows/indexnow.yml` signale les articles
   modifiés à Bing par IndexNow (`scripts/indexnow.mjs`, clé publique `public/<clé>.txt`) et renvoie le plan du site à Google
@@ -676,10 +683,19 @@
 ## Contraintes
 - Vercel Hobby : 12 fonctions maximum dans `api/` — pas de nouvel endpoint sans en libérer un.
 - Vercel Hobby : 10 Go de stockage des déploiements (plafond atteint le 2/11/2026 ; au-delà, nouveaux déploiements bloqués).
+  Plan de stockage sur 3 ans (décisions de Jordan du 21/12/2026 : https://claude.ai/artifact/HZTeJQmLS7iUq6z7s5PrUT).
   `vercel.json` : les branches `claude/…` ne sont pas déployées (`git.deploymentEnabled`) et un envoi qui ne touche que
-  `docs/`, `CLAUDE.md` ou `.github/` n'est pas construit (`ignoreCommand`, comparé au dernier déploiement réussi de la
-  branche). Conservation réglée dans Vercel par Jordan (projet → Settings → Deployment Retention Policy) : préversions
-  1 semaine, production 1 mois (retour arrière).
+  `docs/`, `CLAUDE.md`, `.github/`, `medias/` ou les articles traduits (`content/en`, `content/de`) n'est pas construit
+  (`ignoreCommand`, comparé au dernier déploiement réussi de la branche) ; la construction qui publiera les articles traduits
+  retire `content/en` et `content/de` de cette liste (le build échoue sinon). Conservation réglée dans Vercel par Jordan
+  (projet → Settings → Deployment Retention Policy, 21/12/2026) : préversions et production 1 semaine, annulées et en
+  erreur 1 jour ; retour arrière par Vercel sur 7 jours, au-delà revert sur `main`. Fichiers lourds hors du site : visuels et
+  vidéos des réseaux, épingles Pinterest dans le stockage de Supabase (`scripts/medias.mjs`, `api/medias.cjs`), jamais dans
+  `public/images/reseaux` ni `public/images/pinterest` (le build refuse). Site de STA réduit (préversions, `VERCEL_ENV`
+  « preview ») : 4 articles de test (`ARTICLES_STA` de `scripts/seo-build.mjs`), sans le kit presse ; l'app de STA reste
+  identique à la prod ; sortie de prod inchangée. Contrôle après chaque mise en prod (`.github/workflows/controle-prod.yml`,
+  `scripts/controle-prod.mjs`) : pages clés, app, articles, épingles et lien de l'app Android ; une adresse en erreur :
+  alerte (Pilotage → Bugs, email) et tâche GitHub en échec.
 - Tâches planifiées : `GET /api/send` réservé aux tâches de Vercel (en-tête `Authorization: Bearer CRON_SECRET`, variable
   Vercel Sensitive, Production et Preview, saisie par Jordan ; refus d'une tâche de Vercel signalé dans Pilotage → Bugs) ;
   `POST /api/send?type=publications` réservé à la tâche pg_cron (secret Supabase Vault `tache_publications`, lu par la

@@ -1,0 +1,24 @@
+# Après chaque mise en prod (déploiement de production terminé par Vercel) : contrôle des pages clés de mongazon360.fr
+# (scripts/controle-prod.mjs ; plan de stockage, levier 5, décision de Jordan du 21/12/2026). Une adresse en erreur :
+# alerte dans Pilotage → Bugs (et email), et tâche en échec (email de GitHub). Lancement à la main possible (onglet Actions,
+# « Run workflow »).
+name: Contrôle après mise en prod
+on:
+  deployment_status:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  controle:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Contrôler les pages clés
+        run: node scripts/controle-prod.mjs
+        env:
+          DEPLOIEMENT: ${{ github.event.deployment.sha || github.sha }}
