@@ -646,6 +646,12 @@
   depuis le 22/11/2026, aussi les mesures de la mise en prod (`nouveautes2211`) : clics des encarts de l'app par thème et
   position, articles lus dans l'app (visiteurs, comptes), liste d'attente « Besoin d'un pro ? » par source, photo d'exemple
   du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine.
+- Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; sur STA le 21/12, prod avec son go) :
+  écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché (`inscription_formulaire`), envoyé
+  (`inscription_envoyee`, méthode email ou google), code envoyé par email (`inscription_code`), compte créé
+  (`signup_completed`) ; une fois par visite, jamais rien de ce qui est saisi, navigateur intégré noté (`inapp`) :
+  `SuiviInscription` de `src/pages/Login.jsx` ; bloc « Étapes de l'inscription » de la carte « Parcours d'acquisition »
+  (`etapesInscription`, `api/stats.js`) et point du lundi.
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),

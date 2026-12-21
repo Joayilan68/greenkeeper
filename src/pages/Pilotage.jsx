@@ -815,6 +815,18 @@ export default function Pilotage() {
                     🧭 Vues de « Choisir son niveau » : {p.niveau.n} {p.niveau.avant != null && <span style={{ color:"#4a7c5c" }}>({p.niveau.avant} avant)</span>}<br />
                     💳 Abonnés Premium payants actifs aujourd'hui : {revenue?.totalPremium ?? "—"}{p.premium.offre > 0 && ` · ${p.premium.offre} pris avec l'offre de saison (30 j)`}
                   </div>
+                  {p.etapesInscription && (() => {
+                    // Étapes de l'inscription (30 derniers jours, une fois par visite ; demande de Jordan du 21/12/2026)
+                    const ei = p.etapesInscription;
+                    const suite = [["Écran d'inscription", ei.ecrans], ["formulaire affiché", ei.formulaires], ["formulaire envoyé", ei.envoyes], ["code envoyé par email", ei.codes], ["compte créé", ei.comptes]];
+                    return (
+                      <div style={{ fontSize:11.5, color:"#cfe8d4", lineHeight:1.7, marginTop:10, paddingTop:8, borderTop:"1px solid rgba(255,255,255,0.08)" }}>
+                        <div style={{ fontWeight:700, color:"#a5d6a7" }}>🧾 Étapes de l'inscription <span style={{ fontWeight:500, color:"#4a7c5c" }}>(mesurées depuis le {new Date(ei.depuis).toLocaleDateString("fr-FR", { day:"numeric", month:"numeric" })})</span></div>
+                        {suite.map(([label, n], i) => <span key={label}>{i > 0 && " → "}{label} <b style={{ color:"#e8f5e9" }}>{n}</b></span>)}<br />
+                        Formulaires envoyés : email {ei.email} · Google {ei.google} — affichés dans un navigateur intégré (Facebook, Instagram…) : {ei.inapp}
+                      </div>
+                    );
+                  })()}
                   {p.nouveautes && (() => {
                     // Mesures de la mise en prod du 22/11 (30 derniers jours, sans comparaison : mesurées depuis le 22/11)
                     const nv = p.nouveautes;

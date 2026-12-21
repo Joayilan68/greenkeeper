@@ -8,6 +8,9 @@
 //   • landing_view      → un prospect (non connecté) voit l'accueil visiteur
 //   • cta_click         → il clique sur un bouton d'action (avec la source)
 //   • auth_screen_view  → il arrive sur l'écran compte (inscription / connexion)
+//   • inscription_formulaire, inscription_envoyee, inscription_code → étapes de l'inscription (Login.jsx) :
+//                         formulaire de Clerk affiché, envoyé (meta.methode : email ou google), code envoyé par email ;
+//                         meta.inapp = navigateur intégré (Facebook, Instagram…)
 //   • signup_completed  → il a créé son compte (nouvel utilisateur)
 //   • page_view, tuile  → mesure d'usage des pages et des tuiles (voir mesure.js)
 //   • premium_souscrit  → abonnement payant pris (écrit par le webhook Stripe, api/webhook.js)

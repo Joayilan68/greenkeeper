@@ -1,11 +1,32 @@
 import { useEffect } from "react";
-import { SignIn, SignUp } from "@clerk/clerk-react";
+import { SignIn, SignUp, useSignUp } from "@clerk/clerk-react";
 import { appShell } from "../lib/styles";
 import { isInAppBrowser } from "../lib/inapp";
 import { trackFunnelOncePerSession } from "../lib/funnel";
 import BarreVisiteur from "../components/BarreVisiteur";
 import ChoixLangue from "../components/ChoixLangue";
 import { t } from "../lib/langue";
+
+// Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite :
+// formulaire de Clerk affiché, formulaire envoyé (email ou Google), code de vérification envoyé par email. Le compte créé
+// reste l'étape signup_completed (App.jsx). Jamais rien de ce qui est saisi : seulement la méthode et le navigateur
+// intégré (Facebook, Instagram…).
+function SuiviInscription({ inApp }) {
+  const { isLoaded, signUp } = useSignUp();
+  const tentative = signUp?.id;
+  const methode = signUp?.verifications?.externalAccount?.strategy ? "google" : "email";
+  const codeEnvoye = signUp?.verifications?.emailAddress?.status === "unverified";
+  useEffect(() => {
+    if (isLoaded) trackFunnelOncePerSession("inscription_formulaire", { inapp: inApp });
+  }, [isLoaded, inApp]);
+  useEffect(() => {
+    if (tentative) trackFunnelOncePerSession("inscription_envoyee", { methode, inapp: inApp });
+  }, [tentative, methode, inApp]);
+  useEffect(() => {
+    if (codeEnvoye) trackFunnelOncePerSession("inscription_code", { inapp: inApp });
+  }, [codeEnvoye, inApp]);
+  return null;
+}
 
 // mode = "signup" (création de compte, parcours d'acquisition par défaut)
 //      | "signin" (connexion, pour ceux qui ont déjà un compte)
@@ -103,6 +124,7 @@ export default function Login({ mode = "signin" }) {
         </div>
       )}
 
+      {isSignup && <SuiviInscription inApp={inApp} />}
       {isSignup ? (
         <SignUp
           routing="hash"
