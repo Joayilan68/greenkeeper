@@ -4,8 +4,8 @@
 // dans Pilotage → Réseaux (api/stats.js ?type=publications), publié le jour et à l'heure prévus (heure de Paris) : appel de
 // api/send.js ?type=publications toutes les 15 min par pg_cron (Supabase PROD), tâches planifiées de Vercel en secours.
 // Clé META_PAGE_TOKEN (Vercel) : jeton d'un utilisateur système du portefeuille business, sans expiration (ou jeton de la
-// page) ; le compte Instagram professionnel est celui relié à la page. Visuels JPEG et vidéos MP4 publics
-// (public/images/reseaux), lus par Meta au moment de publier.
+// page) ; le compte Instagram professionnel est celui relié à la page. Visuels JPEG et vidéos MP4 publics, rangés dans le
+// stockage de Supabase (api/medias.cjs) et lus par Meta à leur adresse directe au moment de publier.
 // Vidéo (colonne video, demande de Jordan du 7/11/2026) : publiée en Reel sur Facebook et Instagram, le visuel servant de
 // couverture. Meta traite la vidéo avant de la publier : la publication l'attend au plus ATTENTE_REEL_MS, dans la limite du
 // budget du passage (BUDGET_PASSAGE_MS), puis passe au statut « traitement » et se termine à un passage suivant de la tâche
@@ -16,6 +16,8 @@
 // pourrait la publier deux fois).
 // Voix de synthèse (colonne ia, vidéos de Bob depuis le 18/11/2026) : Meta demande que la vidéo soit déclarée, elle porte
 // alors l'étiquette « Infos sur l'IA » sur Facebook et Instagram (is_ai_generated).
+
+const { adresseDirecte } = require("./medias.cjs");
 
 const META = "https://graph.facebook.com/v26.0";
 const ENVOI_VIDEO = "https://rupload.facebook.com/video-upload/v26.0";
@@ -65,7 +67,7 @@ async function compteMeta() {
 }
 
 async function publierFacebook(compte, pub) {
-  const d = await appelMeta(`${compte.pageId}/photos`, { url: pub.visuel, caption: pub.texte_facebook }, "POST", compte.jeton);
+  const d = await appelMeta(`${compte.pageId}/photos`, { url: adresseDirecte(pub.visuel), caption: pub.texte_facebook }, "POST", compte.jeton);
   return d.post_id || d.id;
 }
 
@@ -93,8 +95,8 @@ async function conteneurTraite(compte, id, quoi, ms, pas) {
 async function creerConteneur(compte, pub) {
   if (!compte.instagramId) throw new Error("Aucun compte Instagram professionnel relié à la page Facebook");
   const media = pub.video
-    ? { media_type: "REELS", video_url: pub.video, cover_url: pub.visuel, share_to_feed: "true", ...etiquetteIA(pub) }
-    : { image_url: pub.visuel };
+    ? { media_type: "REELS", video_url: adresseDirecte(pub.video), cover_url: adresseDirecte(pub.visuel), share_to_feed: "true", ...etiquetteIA(pub) }
+    : { image_url: adresseDirecte(pub.visuel) };
   return (await appelMeta(`${compte.instagramId}/media`, { ...media, caption: pub.texte_instagram }, "POST", compte.jeton)).id;
 }
 
@@ -102,7 +104,7 @@ async function creerConteneur(compte, pub) {
 async function reelFacebook(compte, pub, etat = "PUBLISHED") {
   const { video_id } = await appelMeta(`${compte.pageId}/video_reels`, { upload_phase: "start" }, "POST", compte.jeton);
   const r = await fetch(`${ENVOI_VIDEO}/${video_id}`, {
-    method: "POST", headers: { Authorization: `OAuth ${compte.jeton}`, file_url: pub.video }, signal: AbortSignal.timeout(30000),
+    method: "POST", headers: { Authorization: `OAuth ${compte.jeton}`, file_url: adresseDirecte(pub.video) }, signal: AbortSignal.timeout(30000),
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.success) throw new Error(`Meta : vidéo refusée par Facebook (${d.debug_info?.message || d.error?.message || `erreur ${r.status}`})`);

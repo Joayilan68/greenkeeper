@@ -55,6 +55,17 @@ for (const page of pages) {
     throw new Error(`[seo] ${page.path} absent de la règle de vercel.json (rewrites)`);
   }
 }
+// Visuels et vidéos des réseaux, épingles Pinterest : dans le stockage de Supabase (src/lib/medias.json, scripts/medias.mjs),
+// servis à leur adresse habituelle par vercel.json ; jamais dans public/, qui les remettrait dans chaque version du site
+const MEDIAS = JSON.parse(readFileSync("src/lib/medias.json", "utf8"));
+for (const dossier of ["reseaux", "pinterest"]) {
+  if (!JSON.parse(vercel).rewrites.some(r => r.source.startsWith(`/images/${dossier}/`) && r.destination.startsWith(`${MEDIAS.base}/${dossier}/`)))
+    throw new Error(`[seo] vercel.json : réécriture de /images/${dossier}/ vers le stockage (${MEDIAS.base}/${dossier}/) absente`);
+  if (existsSync(`public/images/${dossier}`)) {
+    const message = `[seo] public/images/${dossier} : ces fichiers vont dans le stockage de Supabase (scripts/medias.mjs)`;
+    if (PREVERSION) console.warn(message); else throw new Error(message);
+  }
+}
 
 for (const page of pages) {
   if (page.path === "/") { writeFileSync("dist/index.html", render(page)); continue; }
