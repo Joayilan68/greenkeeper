@@ -2380,3 +2380,13 @@ du premier onglet).
   30/12, jamais publié) dans la base de STA pour « Tester la connexion Meta ». Prod après le test de Jordan et son go ; à
   la mise en prod : tâches « Lot de comm du samedi » et « Articles d'hiver » (épingle) passées au stockage. Levier 5 en
   prod : premier contrôle après mise en prod réussi.
+- 21/12/2026 — Leviers 3, 8 et 9 du plan de stockage en prod (go de Jordan du 21/12, après son test sur STA : « Tester la
+  connexion Meta » accepte la vidéo lue dans le stockage, Facebook l'a acceptée, Instagram la traitait encore ; rubrique de
+  STA à 4 articles et épingle servie par le stockage vérifiées). Commit unique sur main : visuels, vidéos et épingles servis
+  par le stockage de Supabase aux mêmes adresses (vérifié en prod, vidéo de 7 Mo comprise), Meta sur l'adresse directe,
+  ménage des lots de plus de 3 semaines par la tâche du matin (premier passage le 22/12 : lot du 29/11), canva.png retiré ;
+  une version de prod pèse 25 Mo au lieu de 68 ; contrôle automatique de la mise en prod réussi. Tâches « Lot de comm du
+  samedi » et « Articles d'hiver » (épingle du vendredi) passées au dépôt dans le stockage (scripts/medias.mjs). Ligne de
+  test de STA validée par erreur par Jordan, passée en « refusée » aussitôt (aucune tâche ne publie depuis STA). Levier 7 :
+  réponse de Jordan « on garde 1 an » ; tâche pg_cron mongazon360-retention-journal-taches (chaque nuit, 3 h 30) sur les
+  deux bases : journal d'exécution des tâches planifiées gardé 1 an, comme les erreurs.
