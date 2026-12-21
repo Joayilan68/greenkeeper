@@ -9,13 +9,19 @@
 //    (présentation du site et liste des articles pour les assistants IA, format llmstxt.org).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
 //    places des encarts, thèmes de l'app, « À lire aussi »), chargés à la demande par src/pages/ConseilsApp.jsx.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, rmSync } from "node:fs";
 import { marked } from "marked";
 import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage } from "./rubriqueConseils.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
 const SITE  = "https://mongazon360.fr";
+// Site de STA réduit (décision de Jordan du 21/12/2026, plan de stockage) : sur une préversion (STA), le site ne garde que
+// 4 articles de test, sans le kit presse ; l'app reste identique à la prod (tous les articles lus dans l'app, /conseils.json
+// lu par l'accueil et Bob). Les contrôles du build portent toujours sur tous les articles.
+const PREVERSION = process.env.VERCEL_ENV === "preview";
+const ARTICLES_STA = ["pelouse-en-fevrier", "pelouse-en-mars", "premiere-tonte-printemps", "preparer-pelouse-printemps"];
+const surLeSite = (a) => !PREVERSION || ARTICLES_STA.includes(a.slug);
 const pages = JSON.parse(readFileSync("src/lib/seoPages.json", "utf8"));
 const base  = readFileSync("dist/index.html", "utf8");
 const esc   = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -94,7 +100,7 @@ for (const a of articles) {
     if (!existsSync(`public/images/conseils/${dossier}/${a.slug}.webp`)) console.warn(`[seo] ${a.slug} : image absente (public/images/conseils/${dossier})`);
 }
 mkdirSync("dist/conseils", { recursive: true });
-writeFileSync("dist/conseils/index.html", indexPage(articles));
+writeFileSync("dist/conseils/index.html", indexPage(articles.filter(surLeSite)));
 writeFileSync("dist/conseils.json", JSON.stringify(articles.map(({ slug, title, saison }) => ({ slug, title, saison }))));
 
 // llms.txt (décision de Jordan du 8/12/2026) : présentation du site et liste des articles par saison, pour les assistants IA
@@ -133,14 +139,19 @@ writeFileSync("dist/conseils-app/index.json", JSON.stringify(articles.map(fiche)
 for (const a of articles) {
   const autres = articles.filter(o => o.slug !== a.slug)
     .sort((x, y) => proximite(a, y) - proximite(a, x) || (y.maj || y.date).localeCompare(x.maj || x.date)).slice(0, 3);
-  mkdirSync(`dist/conseils/${a.slug}`, { recursive: true });
-  writeFileSync(`dist/conseils/${a.slug}/index.html`, articlePage(a, autres, produits));
+  if (surLeSite(a)) {
+    mkdirSync(`dist/conseils/${a.slug}`, { recursive: true });
+    writeFileSync(`dist/conseils/${a.slug}/index.html`, articlePage(a, autres, produits));
+  } else {
+    for (const dossier of ["vignettes", "bandeaux"]) rmSync(`dist/images/conseils/${dossier}/${a.slug}.webp`, { force: true });
+  }
   writeFileSync(`dist/conseils-app/${a.slug}.json`, JSON.stringify({ ...fiche(a), parties: decouper(a.html),
     themes: themesArticle(a).map(t => t.id), autres: autres.map(({ slug, title, description, date }) => ({ slug, title: typo(title), description: typo(description), date })) }));
 }
 
 // « Lire l'article » des actions d'Aujourd'hui : chaque article cité doit exister
 const slugs = new Set(articles.map(a => a.slug));
+for (const s of ARTICLES_STA) if (!slugs.has(s)) throw new Error(`[seo] article de test de STA inconnu « ${s} » (ARTICLES_STA)`);
 const ARTICLES_ACTIONS = JSON.parse(readFileSync("src/lib/articlesActions.json", "utf8")).actions;
 for (const [action, r] of Object.entries(ARTICLES_ACTIONS)) for (const s of [r.article, ...Object.values(r.mois || {})]) {
   if (!slugs.has(s)) throw new Error(`[seo] src/lib/articlesActions.json : article inconnu « ${s} » (action ${action})`);
@@ -154,6 +165,7 @@ writeFileSync("dist/partenaires/index.html", partenairesPage());
 const KIT = "dist/presse/kit-presse-mongazon360.zip";
 if (!existsSync(KIT)) throw new Error("[seo] kit presse absent : public/presse/kit-presse-mongazon360.zip");
 writeFileSync("dist/presse/index.html", pressePage(articles.length, Math.round(statSync(KIT).size / 104857.6) / 10));
+if (PREVERSION) for (const f of readdirSync("dist/presse")) if (f !== "index.html") rmSync(`dist/presse/${f}`, { force: true });
 // Page /email de l'email du vendredi (confirmation, désinscription) : non indexée, hors du plan du site
 mkdirSync("dist/email", { recursive: true });
 writeFileSync("dist/email/index.html", emailPage());
@@ -170,4 +182,9 @@ const urls  = [
 ];
 writeFileSync("dist/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
-console.log(`[seo] ${pages.length} pages, ${articles.length} articles, sitemap : ${urls.length} adresses`);
+// Articles traduits (levier 1 du plan de stockage, décision de Jordan du 21/12/2026) : tant que le site ne les publie pas,
+// vercel.json ne reconstruit pas pour content/en et content/de ; la construction qui les publie doit retirer cette exclusion
+const traduitsPublies = ["dist/en", "dist/de", "dist/conseils-app/en", "dist/conseils-app/de"].filter(existsSync);
+if (traduitsPublies.length && /content\/(en|de)/.test(JSON.parse(vercel).ignoreCommand || ""))
+  throw new Error(`[seo] ${traduitsPublies.join(", ")} : retirer content/en et content/de de l'ignoreCommand de vercel.json`);
+console.log(`[seo] ${pages.length} pages, ${articles.length} articles${PREVERSION ? ` (site de STA : ${articles.filter(surLeSite).length})` : ""}, sitemap : ${urls.length} adresses`);
