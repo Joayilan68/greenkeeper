@@ -2364,3 +2364,19 @@ du premier onglet).
   sans risque de régression aux mises en prod. Levier 7 : explications demandées avant décision. Levier 10 : contre-
   proposition (visites de plus de 24 mois sorties dans un fichier puis effacées) ; constat : la base efface déjà chaque nuit
   les visites et étapes de plus de 25 mois (tâche mongazon360-retention-mesure-audience, politique de confidentialité).
+- 21/12/2026 — Réponses de Jordan sur le plan de stockage, et mise en œuvre le jour même. Levier 1 : A et B. Plus aucune
+  construction de Vercel pour les seuls articles traduits (content/en, content/de exclus de l'ignoreCommand tant que le site
+  ne les publie pas ; le build échoue si on oublie de les remettre), en prod ; tâche de nuit passée à 6 articles (fin vers le
+  30/12). Levier 2 : OK ; site de STA réduit à 4 articles de test sans le kit presse, l'app de STA reste identique (sortie de
+  prod vérifiée identique octet pour octet), en prod (sans effet sur la prod). Levier 4 : fait par Jordan (production et
+  préversions 1 semaine, annulées et en erreur 1 jour) : stockage des déploiements 5,06 → 2,85 Go le jour même. Levier 6 :
+  un seul projet (Greenkeeper), CPU actif 48 min sur 4 h ; le 2 h 48 relevé le matin ne se retrouve pas, à revoir au relevé
+  de janvier ; pic de 14 min le 20/12 à surveiller ; carte « Invocations » introuvable. Levier 10 : OK, résumé par mois des
+  visites gardé sans limite avec un export Excel, à construire avant octobre 2028 (premiers effacements à 25 mois).
+  Levier 7 : pas encore de réponse. Leviers 3 et 9 sur STA : bucket public « medias » du stockage de Supabase (2 bases),
+  dépôt pré-autorisé sans clé secrète (scripts/medias.mjs, table prive.medias_autorisations), réécritures de vercel.json
+  (adresses inchangées), Meta sur l'adresse directe, ménage des lots par la tâche du matin ; 54 épingles et 5 lots (78
+  fichiers, 42 Mo) déposés dans la prod ; une version passe de 68 à 26 Mo en prod et à 8 Mo sur STA. Ligne de test (Reel du
+  30/12, jamais publié) dans la base de STA pour « Tester la connexion Meta ». Prod après le test de Jordan et son go ; à
+  la mise en prod : tâches « Lot de comm du samedi » et « Articles d'hiver » (épingle) passées au stockage. Levier 5 en
+  prod : premier contrôle après mise en prod réussi.
