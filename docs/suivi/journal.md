@@ -2348,3 +2348,10 @@ du premier onglet).
   Réseaux : 110 abonnés Facebook, 122 Instagram ; meilleure publication : la vidéo du quiz du dimanche (197 vues sur
   Facebook) ; aucune mesure refusée. Seuil de la pub : 258 articles lus sur 30 jours. Action proposée : mesurer les
   étapes de l'inscription (où les visiteurs s'arrêtent), sur STA puis en prod avec le go de Jordan.
+- 21/12/2026 — Go de Jordan (« Go mesure inscription ») : étapes de l'inscription mesurées sur STA (écran, formulaire de
+  Clerk affiché, bouton « Continuer » ou Google cliqué, formulaire accepté après la vérification anti-robot, code envoyé,
+  compte créé ; bloc dans la carte « Parcours d'acquisition »). Test automatique sur STA : les 3 premières étapes sont
+  enregistrées sans rien de ce qui est saisi ; la suite passe la vérification anti-robot de Clerk (Cloudflare Turnstile),
+  à tester par Jordan. Constat : le formulaire de la prod (comme celui de STA) demande 3 champs obligatoires, dont un nom
+  d'utilisateur que l'app n'utilise nulle part (elle n'affiche que le prénom) : réglage de Clerk proposé à Jordan (retirer
+  le nom d'utilisateur, instance Development puis Production). Action de Jordan sur sa page ; prod de la mesure avec son go.
