@@ -2323,3 +2323,10 @@ du premier onglet).
   Awin), bannière vendue en direct à une marque au printemps. Proposé aussi, sans réponse : vérifier avant la 1re
   commission (Amazon au Luxembourg, Google en Irlande) le numéro de TVA intracommunautaire et la déclaration européenne de
   services.
+- 21/12/2026 — Traduction des articles (nuit) : « Pelouse en mars », « Première tonte de printemps » et « Préparer sa
+  pelouse au printemps » en anglais et en allemand (4 articles sur 54). Point à signaler à Jordan : chaque envoi de
+  traductions sur main déclenche une construction de la prod, puis une de STA à la fusion, alors que ces fichiers ne servent
+  pas encore au site ; proposition : ajouter content/en et content/de aux envois non construits (ignoreCommand de
+  vercel.json) jusqu'à la version multilingue, pour ménager le stockage des déploiements (10 Go) ; en attendant, un seul
+  envoi par nuit. Pour plus tard : l'article « Sulfate de fer sur la pelouse » nomme une substance, interdit dans les
+  versions traduites ; il sera à adapter (geste et produit autorisé du pays), pas à traduire tel quel.
