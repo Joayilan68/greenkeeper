@@ -2355,3 +2355,12 @@ du premier onglet).
   à tester par Jordan. Constat : le formulaire de la prod (comme celui de STA) demande 3 champs obligatoires, dont un nom
   d'utilisateur que l'app n'utilise nulle part (elle n'affiche que le prénom) : réglage de Clerk proposé à Jordan (retirer
   le nom d'utilisateur, instance Development puis Production). Action de Jordan sur sa page ; prod de la mesure avec son go.
+- 21/12/2026 — Décisions de Jordan sur le plan de stockage : leviers 3 (visuels et vidéos des réseaux hors du site), 4
+  (prod gardée 1 semaine, fait par Jordan), 5 (contrôle après chaque mise en prod), 6 (origine du CPU actif), 8 (canva.png,
+  retiré sur STA le jour même) et 9 (épingles Pinterest servies depuis le stockage à la même adresse, si aucune
+  conséquence sur nos relevés) acceptés. Levier 1 refusé : les traductions restent construites (objectif : app et site
+  100 % en 3 langues en janvier-février), optimisations demandées. Levier 2 refusé : l'app de STA reste strictement
+  identique à la prod ; le site de STA garde le strict nécessaire (4 articles au plus, en 3 langues), le reste à retirer
+  sans risque de régression aux mises en prod. Levier 7 : explications demandées avant décision. Levier 10 : contre-
+  proposition (visites de plus de 24 mois sorties dans un fichier puis effacées) ; constat : la base efface déjà chaque nuit
+  les visites et étapes de plus de 25 mois (tâche mongazon360-retention-mesure-audience, politique de confidentialité).
