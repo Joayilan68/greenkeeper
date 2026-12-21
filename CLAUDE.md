@@ -285,10 +285,10 @@
 - Publication automatique des lots (`api/reseaux.cjs`, go prod de Jordan du 18/10/2026) : lot inséré dans la table
   `publications` de la PROD (serveur uniquement, RLS sans politique ; colonne `heure` = heure de Paris), visuels JPEG et
   vidéos déposés dans le stockage de fichiers de Supabase (bucket public `medias` de la PROD, dossier `reseaux/<lot>/`,
-  `<lot>` = date du dimanche ; `scripts/medias.mjs`, sur STA depuis le 21/12/2026, prod avec le go de Jordan : levier 3 du
-  plan de stockage), servis à `https://mongazon360.fr/images/reseaux/<lot>/…` (réécriture de `vercel.json` ; adresse gardée
-  dans `publications`), lus par Meta à leur adresse directe dans le stockage (`adresseDirecte`, `api/medias.cjs`), retirés
-  par la tâche du matin 3 semaines après le lot, sauf un lot qui porte encore une publication à publier ; Jordan valide
+  `<lot>` = date du dimanche ; `scripts/medias.mjs` ; levier 3 du plan de stockage, en prod depuis le 21/12/2026), servis à
+  `https://mongazon360.fr/images/reseaux/<lot>/…` (réécriture de `vercel.json` ; adresse gardée dans `publications`), lus
+  par Meta à leur adresse directe dans le stockage (`adresseDirecte`, `api/medias.cjs`), retirés par la tâche du matin
+  3 semaines après le lot, sauf un lot qui porte encore une publication à publier ; Jordan valide
   dans Pilotage → Réseaux. Statistiques (go de Jordan et prod le 20/12/2026) : avec la même clé, abonnés de la page et de
   l'Instagram (table `social_followers`, mois en cours ; autres réseaux saisis à la main) et résultats des publications des
   30 derniers jours (colonnes `stats` et `stats_le` de `publications` : vues, portée, clics, réactions, commentaires,
@@ -349,7 +349,7 @@
   un nouvel article ou un « En bref » modifié.
 - Pinterest : une épingle par article (1000 × 1500 : photo de notre pelouse, saison, titre), fichier
   `medias/pinterest/<slug>.jpg` du dépôt (hors du site), déposé dans le stockage de Supabase (`pinterest/<slug>.jpg`,
-  `scripts/medias.mjs` ; levier 9 du plan de stockage, sur STA depuis le 21/12/2026, prod avec le go de Jordan) et servi à
+  `scripts/medias.mjs` ; levier 9 du plan de stockage, en prod depuis le 21/12/2026) et servi à
   `https://mongazon360.fr/images/pinterest/<slug>.jpg`, l'adresse lue par Pinterest : ne jamais le supprimer ni le renommer.
   Nouvel article : créer son épingle au même format, la déposer et vérifier son adresse, puis sa vignette et sa photo
   d'en-tête (photo du sujet et de la saison, sinon `/usr/bin/python3 scripts/vignettes-conseils.py`), et importer l'épingle
@@ -691,7 +691,9 @@
   (projet → Settings → Deployment Retention Policy, 21/12/2026) : préversions et production 1 semaine, annulées et en
   erreur 1 jour ; retour arrière par Vercel sur 7 jours, au-delà revert sur `main`. Fichiers lourds hors du site : visuels et
   vidéos des réseaux, épingles Pinterest dans le stockage de Supabase (`scripts/medias.mjs`, `api/medias.cjs`), jamais dans
-  `public/images/reseaux` ni `public/images/pinterest` (le build refuse). Site de STA réduit (préversions, `VERCEL_ENV`
+  `public/images/reseaux` ni `public/images/pinterest` (le build refuse). Journal des tâches pg_cron
+  (`cron.job_run_details`) gardé 1 an, comme les erreurs (tâche `mongazon360-retention-journal-taches`, levier 7, décision
+  de Jordan du 21/12/2026). Site de STA réduit (préversions, `VERCEL_ENV`
   « preview ») : 4 articles de test (`ARTICLES_STA` de `scripts/seo-build.mjs`), sans le kit presse ; l'app de STA reste
   identique à la prod ; sortie de prod inchangée. Contrôle après chaque mise en prod (`.github/workflows/controle-prod.yml`,
   `scripts/controle-prod.mjs`) : pages clés, app, articles, épingles et lien de l'app Android ; une adresse en erreur :
