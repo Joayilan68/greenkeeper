@@ -23,7 +23,7 @@ Le gazon pousse dès que le sol dépasse **8 °C**. En avril, la tonte a repris 
 
 ## La tonte d'avril
 
-- **Le rythme** : tous les 5 à 7 jours pour un gazon universel ; plus espacé pour un gazon d'ombre (10 à 12 jours) ou rustique (14 à 21 jours).
+- **Le rythme** : tous les 5 à 7 jours pour un gazon universel (voir [quand tondre la pelouse](/conseils/quand-tondre-pelouse)) ; plus espacé pour un gazon d'ombre (10 à 12 jours) ou rustique (14 à 21 jours).
 - **La hauteur de printemps** : 5-6 cm pour un gazon universel, 3,5-4,5 cm pour un gazon sport, 6-8 cm pour un gazon d'ombre, 7-10 cm pour un gazon rustique, 2,5-3,5 cm pour un gazon d'ornement (voir [la bonne hauteur de tonte](/conseils/hauteur-tonte-gazon)).
 - **La règle du tiers** : ne coupez jamais plus d'un tiers de la hauteur de l'herbe en une fois. Si elle a trop poussé, descendez en 2 tontes, à 3 jours d'intervalle.
 - **Jamais sur herbe mouillée** : pas de tonte un jour de pluie, si 2 mm de pluie ou plus sont annoncés dans la journée, ni le lendemain de plus de 10 mm de pluie.
