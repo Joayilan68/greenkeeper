@@ -2390,3 +2390,20 @@ du premier onglet).
   test de STA validée par erreur par Jordan, passée en « refusée » aussitôt (aucune tâche ne publie depuis STA). Levier 7 :
   réponse de Jordan « on garde 1 an » ; tâche pg_cron mongazon360-retention-journal-taches (chaque nuit, 3 h 30) sur les
   deux bases : journal d'exécution des tâches planifiées gardé 1 an, comme les erreurs.
+- 22/12/2026 — Plan de stockage, premiers contrôles : la publication du 21/12 à 16 h 30, la première dont le visuel est lu par
+  Meta dans le stockage de Supabase, est partie sur Facebook et Instagram sans erreur ; premier ménage par la tâche du matin
+  (22/12) : lot du 29/11 retiré, lots du 6/12 au 27/12 et 54 épingles gardés, aucune erreur.
+- 22/12/2026 — Traductions de la nuit pas lancées à 2 h 13 (session en veille), faites en fin de matinée : engrais de
+  printemps, scarifier, carottage, mousse, semer au printemps et pelouse en avril, en anglais et en allemand (10 articles
+  traduits sur 54). Adaptations : dates de l'Irlande et des 3 régions germanophones, aucun produit nommé, pas de Bob ni des
+  parcours de semis (pas encore dans ces langues). Allemagne et Autriche : la fenêtre de semis de fin d'été se ferme entre le
+  5 et le 15/09, trop tôt pour regarnir après un anti-mousse de septembre : l'article conseille de traiter au printemps.
+- 22/12/2026 — Article du mardi : « Quand tondre la pelouse ? » retravaillé (Search Console, 28 jours : 190 affichages, 0 clic,
+  position 28 ; « tonte de pelouse », « quand commencer à tondre », « jusqu'à quand tondre »). Titre « Quand tondre la
+  pelouse ? Calendrier de tonte mois par mois », description et « En bref » refaits, sections « Quand commencer à tondre au
+  printemps ? » et « Jusqu'à quand tondre en automne ? », calendrier complet mois par mois, questions « Combien de temps après
+  la pluie » et « Peut-on tondre en hiver, pendant un redoux ? » (sujet vu sur le web). Trois erreurs corrigées d'après la base :
+  hauteur de mai (5-6 cm, et non 6-7, qui commence en juin), tonte après une forte pluie (pas le lendemain : au moins deux
+  jours), hauteur à laquelle tondre pour viser 6 cm (8 cm, et non 9, qui demande deux tontes). Lien ajouté depuis « Pelouse en
+  avril » (3 langues). Page « Réponses de groupe » à jour. Prochain bon candidat : « Pelouse en janvier » (274 affichages, 0
+  clic, position 7,7 ; « peut-on semer du gazon en janvier »), le mardi 5/01 : avant, il donnerait une réponse du quiz du 27/12.
