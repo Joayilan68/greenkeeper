@@ -667,9 +667,10 @@
   passe ; bloc « Étapes de l'inscription » de la carte « Parcours d'acquisition » (`etapesInscription`, `api/stats.js`, comptées
   depuis le début de la mesure) et point du lundi.
 - Réglages d'inscription de Clerk (page « User & authentication », propres à chaque instance, à garder identiques entre
-  Development, la STA, et Production) : nom d'utilisateur retiré de l'inscription, gardé pour la connexion des comptes
-  existants (Development le 22/12/2026, Production à faire) ; code de vérification par email (« Verify at sign-up ») :
-  éteint en Production, allumé en Development au 22/12, décision de Jordan attendue.
+  Development, la STA, et Production ; décisions de Jordan du 22/12/2026) : nom d'utilisateur retiré de l'inscription, gardé
+  pour la connexion des comptes existants ; adresse vérifiée par un code envoyé par email (« Verify at sign-up »), en prod
+  comme sur STA : à allumer en Production par Jordan après la mise en prod de la mesure. Modèles d'emails de Clerk non
+  modifiables en production avec l'offre Hobby.
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),

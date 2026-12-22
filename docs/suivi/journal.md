@@ -2452,3 +2452,10 @@ du premier onglet).
   plus, email du code en anglais : modèles d'emails de Clerk non modifiables en production avec l'offre Hobby), décision
   attendue. Étape « page du code affichée » remise dans la mesure (lue sur le formulaire) et vérifiée, code faux compris.
   Test de Jordan à finir : code de test 424242 (aucun email n'est envoyé aux adresses « +clerk_test »).
+- 22/12/2026 (soir) — Test de l'inscription sur STA terminé par Jordan : formulaire sans nom d'utilisateur, code de test,
+  compte créé, compte supprimé (aucune ligne restée dans la base). Constat : formulaire validé avec la touche Entrée, pas
+  compté comme un clic ; l'étape compte maintenant l'envoi du formulaire (« Continuer » ou Entrée). Alerte « [STA] Email de
+  bienvenue en échec » du test : normale, l'adresse de test n'existe pas. Nom d'utilisateur retiré de l'inscription en
+  Production (vérifié). Décision de Jordan : adresse vérifiée par un code par email en prod aussi (à allumer dans Clerk,
+  instance Production, puis vraie inscription d'essai). Version de prod de la mesure prête et testée (7 cas), en attente
+  de son go.
