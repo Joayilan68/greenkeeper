@@ -1,9 +1,42 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { SignIn, SignUp } from "@clerk/clerk-react";
 import { appShell } from "../lib/styles";
 import { isInAppBrowser } from "../lib/inapp";
 import { trackFunnelOncePerSession } from "../lib/funnel";
 import BarreVisiteur from "../components/BarreVisiteur";
+
+// Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite, lues sur
+// le formulaire de Clerk (classes « cl- » prévues pour sa personnalisation), qui ne prévient pas l'app de ce qui s'y passe :
+// formulaire affiché, formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué, page du code envoyé par
+// email affichée, premier message d'erreur (champ en cause). Le compte créé reste l'étape signup_completed (App.jsx). Jamais
+// rien de ce qui est saisi : seulement la méthode, le champ et le navigateur intégré (Facebook, Instagram…).
+function EtapesInscription({ inApp, children }) {
+  const zone = useRef(null);
+  useEffect(() => {
+    const formulaire = zone.current;
+    const lire = () => {
+      if (formulaire.querySelector(".cl-formButtonPrimary")) trackFunnelOncePerSession("inscription_formulaire", { inapp: inApp });
+      if (formulaire.querySelector(".cl-otpCodeField")) trackFunnelOncePerSession("inscription_code", { inapp: inApp });
+      const erreur = formulaire.querySelector(".cl-formFieldErrorText, .cl-otpCodeFieldErrorText, .cl-alert");
+      if (!erreur) return;
+      const champ = erreur.matches(".cl-otpCodeFieldErrorText") ? "code" : erreur.id.replace("error-", "") || "formulaire";
+      trackFunnelOncePerSession("inscription_erreur", { champ, inapp: inApp });
+    };
+    const noterEnvoi = (methode) => trackFunnelOncePerSession("inscription_envoi", { methode, inapp: inApp });
+    const surEnvoi = () => noterEnvoi("email");
+    const surClic = (e) => { if (e.target.closest(".cl-socialButtonsBlockButton")) noterEnvoi("google"); };
+    const observateur = new MutationObserver(lire);
+    observateur.observe(formulaire, { childList: true, subtree: true });
+    formulaire.addEventListener("submit", surEnvoi, true);
+    formulaire.addEventListener("click", surClic, true);
+    return () => {
+      observateur.disconnect();
+      formulaire.removeEventListener("submit", surEnvoi, true);
+      formulaire.removeEventListener("click", surClic, true);
+    };
+  }, [inApp]);
+  return <div ref={zone} style={{ display: "contents" }}>{children}</div>;
+}
 
 // mode = "signup" (création de compte, parcours d'acquisition par défaut)
 //      | "signin" (connexion, pour ceux qui ont déjà un compte)
@@ -21,6 +54,7 @@ export default function Login({ mode = "signin" }) {
   const path = isSignup ? "/signup" : "/login";
 
   const openInRealBrowser = () => {
+    if (isSignup) trackFunnelOncePerSession("inscription_envoi", { methode: "google", inapp: inApp });
     const url = "https://mongazon360.fr" + path;
     const ua = typeof navigator !== "undefined" ? (navigator.userAgent || "") : "";
     try {
@@ -102,13 +136,15 @@ export default function Login({ mode = "signin" }) {
       )}
 
       {isSignup ? (
-        <SignUp
-          routing="hash"
-          signInUrl="/login"
-          afterSignUpUrl="/"
-          afterSignInUrl="/"
-          appearance={appearance}
-        />
+        <EtapesInscription inApp={inApp}>
+          <SignUp
+            routing="hash"
+            signInUrl="/login"
+            afterSignUpUrl="/"
+            afterSignInUrl="/"
+            appearance={appearance}
+          />
+        </EtapesInscription>
       ) : (
         <SignIn
           routing="hash"

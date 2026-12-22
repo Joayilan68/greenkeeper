@@ -551,6 +551,20 @@
   depuis le 22/11/2026, aussi les mesures de la mise en prod (`nouveautes2211`) : clics des encarts de l'app par thème et
   position, articles lus dans l'app (visiteurs, comptes), liste d'attente « Besoin d'un pro ? » par source, photo d'exemple
   du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine.
+- Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; refaites le 22/12 après son test sur STA,
+  en prod depuis le 22/12/2026) : écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché
+  (`inscription_formulaire`), formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué (`inscription_envoi`,
+  méthode email ou google), page du code envoyé par email (`inscription_code`), premier message d'erreur
+  (`inscription_erreur`, champ en cause), compte créé
+  (`signup_completed`) ; une fois par visite, jamais rien de ce qui est saisi, navigateur intégré noté (`inapp`) :
+  `EtapesInscription` de `src/pages/Login.jsx`, qui lit le formulaire affiché, car Clerk ne prévient pas l'app de ce qui s'y
+  passe ; bloc « Étapes de l'inscription » de la carte « Parcours d'acquisition » (`etapesInscription`, `api/stats.js`, comptées
+  depuis le début de la mesure) et point du lundi.
+- Réglages d'inscription de Clerk (page « User & authentication », propres à chaque instance, à garder identiques entre
+  Development, la STA, et Production ; décisions de Jordan du 22/12/2026) : nom d'utilisateur retiré de l'inscription, gardé
+  pour la connexion des comptes existants ; adresse vérifiée par un code envoyé par email (« Verify at sign-up »), en prod
+  comme sur STA : à allumer en Production par Jordan après la mise en prod de la mesure. Modèles d'emails de Clerk non
+  modifiables en production avec l'offre Hobby.
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),

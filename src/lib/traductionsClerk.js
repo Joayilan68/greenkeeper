@@ -11,7 +11,7 @@ const TU = {
   signUp: {
     start: { title: "Crée ton compte", titleCombined: "Crée ton compte", actionText: "Tu as déjà un compte ?" },
     continue: { actionText: "Tu as déjà un compte ?" },
-    emailCode: { title: "Vérifie ton e-mail", formSubtitle: "Entre le code de vérification envoyé à ton adresse e-mail" },
+    emailCode: { title: "Vérifie ton e-mail", subtitle: "Entre le code à 6 chiffres envoyé à ton adresse e-mail" },
   },
   signIn: {
     start: { actionText: "Pas encore de compte ?" },

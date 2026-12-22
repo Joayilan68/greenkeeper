@@ -718,7 +718,8 @@ async function fetchParcours() {
     const [visites, evenements, attente] = await Promise.all([
       lire(() => sb.from("site_visits").select("path, source, created_at").eq("signed_in", false).gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("funnel_events").select("step, path, meta, visite, created_at")
-        .in("step", ["page_view", "conseils_vue", "premium_souscrit", ...ETAPES_2211]).gte("created_at", depuis).order("created_at")),
+        .in("step", ["page_view", "conseils_vue", "premium_souscrit", ...ETAPES_2211, ...ETAPES_INSCRIPTION])
+        .gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("pros_attente").select("source, created_at").gte("created_at", depuis).order("created_at")),
     ]);
     return { visites, evenements, attente };
@@ -735,9 +736,14 @@ async function fetchParcours() {
 // Premium payants (premium_souscrit).
 // Une mesure née pendant la période précédente n'a pas de comparaison (« avant » vide).
 const ENTREES_APP = ["/essai", "/signup", "/demo"];
-const MESURE_DEPUIS = { entrees: "2026-10-09", niveau: "2026-10-09", premium: "2026-10-31", articles: "2026-10-31", nouveautes: "2026-11-22" };
+const MESURE_DEPUIS = { entrees: "2026-10-09", niveau: "2026-10-09", premium: "2026-10-31", articles: "2026-10-31", nouveautes: "2026-11-22",
+  inscription: "2026-12-22" };
 // Mesures de la mise en prod du 22/11 : photo d'exemple et ce qu'elle donne, partages en image, clics vers Amazon
 const ETAPES_2211 = ["anon_diag_exemple", "anon_diag_started", "signup_from_teaser", "partage_score", "partage_quiz", "amazon_clic"];
+// Étapes de l'inscription (demande de Jordan du 21/12/2026) : écran d'inscription, formulaire de Clerk affiché, formulaire
+// envoyé, page du code envoyé par email, message d'erreur affiché (src/pages/Login.jsx), compte créé (src/App.jsx)
+const ETAPES_INSCRIPTION = ["auth_screen_view", "inscription_formulaire", "inscription_envoi", "inscription_code", "inscription_erreur",
+  "signup_completed"];
 const plusFrequents = (o, n = 6) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
 function parcoursAcquisition(brut, comptes) {
   if (!brut) return null;
@@ -776,7 +782,27 @@ function parcoursAcquisition(brut, comptes) {
   for (const creeLe of comptes.values()) ajouter(inscriptions, periode(jour(creeLe)));
 
   return { debut, visites: { ...visites, sources: Object.entries(visites.sources).sort((a, b) => b[1] - a[1]).slice(0, 5) },
-    entrees, inscriptions, premium, niveau, articles, nouveautes: nouveautes2211(brut, periode, jour) };
+    entrees, inscriptions, premium, niveau, articles, nouveautes: nouveautes2211(brut, periode, jour),
+    etapesInscription: etapesInscription(brut, debut, jour) };
+}
+
+// Étapes de l'inscription sur les 30 derniers jours, depuis le début de la mesure au plus tôt (une fois par visite) : où les
+// visiteurs s'arrêtent entre l'écran d'inscription et le compte créé ; envoi par email ou avec Google, champ du premier
+// message d'erreur, formulaires affichés dans un navigateur intégré
+function etapesInscription(brut, debut, jour) {
+  const depuis = MESURE_DEPUIS.inscription > debut ? MESURE_DEPUIS.inscription : debut;
+  const e = { depuis, ecrans: 0, formulaires: 0, envois: 0, email: 0, google: 0, codes: 0, erreurs: 0, comptes: 0, inapp: 0 }, champs = {};
+  for (const ev of brut.evenements) {
+    if (jour(ev.created_at) < depuis) continue;
+    const m = ev.meta || {};
+    if (ev.step === "auth_screen_view" && m.mode === "signup") e.ecrans++;
+    else if (ev.step === "inscription_formulaire") { e.formulaires++; if (m.inapp) e.inapp++; }
+    else if (ev.step === "inscription_envoi") { e.envois++; if (m.methode === "google") e.google++; else e.email++; }
+    else if (ev.step === "inscription_code") e.codes++;
+    else if (ev.step === "inscription_erreur") { e.erreurs++; champs[m.champ] = (champs[m.champ] || 0) + 1; }
+    else if (ev.step === "signup_completed") e.comptes++;
+  }
+  return { ...e, champs: plusFrequents(champs) };
 }
 
 // Mesures nouvelles de la mise en prod du 22/11, sur les 30 derniers jours (pas encore de comparaison) : clics des encarts
