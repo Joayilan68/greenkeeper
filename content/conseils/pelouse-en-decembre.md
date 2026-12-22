@@ -42,7 +42,7 @@ Décembre est un bon mois pour observer sa pelouse :
 - là où **la mousse** s'étend, l'anti-mousse au sulfate de fer attendra mars-avril ;
 - là où **le gazon est clairsemé**, prévoyez de regarnir au printemps, quand la fenêtre de semis de votre région s'ouvre.
 
-Et pour la suite de l'hiver, voir [la pelouse en janvier](/conseils/pelouse-en-janvier).
+Et pour la suite : [la pelouse en janvier](/conseils/pelouse-en-janvier), puis toutes les étapes pour [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 
 ## Ce qu'il ne faut pas faire en décembre
 

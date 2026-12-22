@@ -61,6 +61,8 @@ L'eau qui gèle dans une canalisation augmente de volume et fait éclater tuyaux
 - **Robot** : réinstallez la station, vérifiez le câble périphérique, reprenez la tonte **à une hauteur élevée**, puis descendez progressivement.
 - **Arrosage** : remettez en eau lentement et vérifiez chaque zone (fuites, buses bouchées) **après les dernières gelées**.
 
+Et pour la pelouse elle-même, étape par étape : [préparer son gazon au printemps](/conseils/preparer-pelouse-printemps).
+
 ## Questions fréquentes
 
 ### Peut-on laisser un robot tondeuse dehors l'hiver ?

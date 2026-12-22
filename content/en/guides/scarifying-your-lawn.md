@@ -45,7 +45,7 @@ Many machines come with both a raking cylinder and a scarifying cylinder. On a s
 
 There are **two ideal times**, when the grass is growing strongly and recovers quickly:
 
-- **in spring, in March–April**, about 2 weeks after the first mow. In Ireland the first mow comes around 15 March, so scarify from late March; overseed once the sowing window opens, in early April, with soil of at least 10 °C;
+- **in spring, in March–April**, about 2 weeks after the first mow (see [getting your lawn ready for spring](/conseils/preparer-pelouse-printemps)). In Ireland the first mow comes around 15 March, so scarify from late March; overseed once the sowing window opens, in early April, with soil of at least 10 °C;
 - **in September**, often the best time, because you can overseed straight afterwards: in Ireland the autumn sowing window runs from 1 September to 15 October.
 
 Pick **mild weather (at least 10 °C) with no rain forecast**, on soil that has dried out. Leave **6 months** between two sessions (two a year at most, if the lawn is dense or prone to moss), and **never scarify on the same day as aerating**: it's one or the other.

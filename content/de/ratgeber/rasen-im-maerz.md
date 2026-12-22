@@ -73,7 +73,7 @@ Gegossen wird im März nur bei Trockenheit: Der Regen vom Vortag zählt mit dem 
 
 Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bodentemperatur bei dir ab. Vertikutiert wird etwa 2 Wochen nach dem ersten Mähen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
 
-Im April stellt sich der Rhythmus ein: regelmäßiges Mähen, Vertikutieren, Nachsäen und Unkraut entfernen (siehe [der Rasen im April](/conseils/pelouse-en-avril)).
+Im April stellt sich der Rhythmus ein: regelmäßiges Mähen, Vertikutieren, Nachsäen und Unkraut entfernen (siehe [der Rasen im April](/conseils/pelouse-en-avril)). Alle Schritte des Neustarts findest du unter [Rasenpflege im Frühjahr](/conseils/preparer-pelouse-printemps).
 
 ## Was du im März nicht tun solltest
 

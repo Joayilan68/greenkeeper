@@ -45,7 +45,7 @@ February and March are the moles' breeding season, and they are very active: new
 - **Moss is spreading**: moss is treated in March–April (see [moss in the lawn](/conseils/mousse-pelouse)).
 - **The lawn is thin**: overseed once the soil reaches 10 °C.
 
-The whole programme for next month: [the lawn in March](/conseils/pelouse-en-mars).
+The whole programme for next month: [the lawn in March](/conseils/pelouse-en-mars). And for the whole season: [getting your lawn ready for spring](/conseils/preparer-pelouse-printemps).
 
 ### 5. No watering
 

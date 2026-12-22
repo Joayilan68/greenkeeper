@@ -69,7 +69,7 @@ Watering can start again in March, only if the weather is dry: yesterday's rain 
 
 These dates are a guide: the right day depends on the weather and the soil temperature where you live.
 
-In April the routine settles in: regular mowing, scarifying, overseeding and weeding (see [the lawn in April](/conseils/pelouse-en-avril)).
+In April the routine settles in: regular mowing, scarifying, overseeding and weeding (see [the lawn in April](/conseils/pelouse-en-avril)). All the steps of the restart are in [getting your lawn ready for spring](/conseils/preparer-pelouse-printemps).
 
 ## What not to do in March
 
