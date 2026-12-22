@@ -657,8 +657,8 @@
   depuis le 22/11/2026, aussi les mesures de la mise en prod (`nouveautes2211`) : clics des encarts de l'app par thème et
   position, articles lus dans l'app (visiteurs, comptes), liste d'attente « Besoin d'un pro ? » par source, photo d'exemple
   du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine.
-- Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; sur STA, refaites le 22/12 après son
-  test, prod avec son go) : écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché
+- Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; refaites le 22/12 après son test sur STA,
+  en prod depuis le 22/12/2026) : écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché
   (`inscription_formulaire`), formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué (`inscription_envoi`,
   méthode email ou google), page du code envoyé par email (`inscription_code`), premier message d'erreur
   (`inscription_erreur`, champ en cause), compte créé

@@ -2459,3 +2459,9 @@ du premier onglet).
   Production (vérifié). Décision de Jordan : adresse vérifiée par un code par email en prod aussi (à allumer dans Clerk,
   instance Production, puis vraie inscription d'essai). Version de prod de la mesure prête et testée (7 cas), en attente
   de son go.
+- 22/12/2026, 23 h 30 — Go de Jordan (« Go prod mesure ») : étapes de l'inscription mesurées en prod (main e656892),
+  vérifiées sur la page en ligne avec des réponses simulées (6 cas : touche Entrée, code faux, mot de passe refusé,
+  navigateur intégré, compte créé, connexion ; aucun compte créé, aucune ligne ajoutée). Page du code de Clerk plus claire
+  (« Entre le code à 6 chiffres envoyé à ton adresse e-mail »). Main fusionné dans Staging. Reste à Jordan : allumer le code
+  par email en Production, puis vraie inscription d'essai (délai, indésirables, langue de l'email). Proposé, en attente :
+  masquer le champ « Nom » de l'inscription, passer la fenêtre de bienvenue au « tu ».
