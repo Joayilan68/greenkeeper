@@ -8,10 +8,9 @@
 //   • landing_view      → un prospect (non connecté) voit l'accueil visiteur
 //   • cta_click         → il clique sur un bouton d'action (avec la source)
 //   • auth_screen_view  → il arrive sur l'écran compte (inscription / connexion)
-//   • inscription_formulaire, inscription_clic, inscription_envoyee, inscription_code → étapes de l'inscription
-//                         (Login.jsx) : formulaire de Clerk affiché, bouton « Continuer » ou Google cliqué, formulaire
-//                         accepté après la vérification anti-robot (meta.methode : email ou google), code envoyé par
-//                         email ; meta.inapp = navigateur intégré (Facebook, Instagram…)
+//   • inscription_formulaire, inscription_clic, inscription_erreur → étapes de l'inscription (Login.jsx) : formulaire de
+//                         Clerk affiché, bouton « Continuer » ou Google cliqué (meta.methode : email ou google), premier
+//                         message d'erreur (meta.champ) ; meta.inapp = navigateur intégré (Facebook, Instagram…)
 //   • signup_completed  → il a créé son compte (nouvel utilisateur)
 //   • page_view, tuile  → mesure d'usage des pages et des tuiles (voir mesure.js)
 //   • premium_souscrit  → abonnement payant pris (écrit par le webhook Stripe, api/webhook.js)

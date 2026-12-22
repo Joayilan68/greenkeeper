@@ -2435,3 +2435,14 @@ du premier onglet).
   Vérifié en ligne sur téléphone et ordinateur : 6 guides, bouton du plan de printemps (bouton fixe sur téléphone), articles du
   moment et quiz inchangés, aucune erreur ; les 54 articles ne changent que par le script du quiz (même comportement à 24
   dates). Premier bilan des clics dans le point du lundi 28/12.
+- 22/12/2026 — Test de l'inscription sur STA par Jordan : bloqué sur la page « Vérifie ton e-mail » (code de test pas saisi ;
+  la page ne disait pas quoi faire). Son test a révélé un défaut de la mesure : « formulaire accepté » et « code envoyé »
+  dépendaient d'une information que Clerk ne transmet pas à l'app ; en prod, où le compte est créé dès l'envoi du
+  formulaire (pas de code par email), « formulaire accepté » serait resté à 0. Mesure refaite sur STA : formulaire affiché,
+  bouton cliqué (email ou Google, y compris le bouton Google du navigateur de Facebook ou d'Instagram), premier message
+  d'erreur (champ en cause, jamais la saisie), compte créé ; tout est compté depuis le début de la mesure (les écrans et les
+  comptes remontaient à 30 jours). Page du code : « Entre le code à 6 chiffres envoyé à ton adresse e-mail » (3 langues).
+  8 cas rejoués sur le vrai formulaire avec des réponses simulées (compte créé, code, mot de passe refusé, adresse déjà
+  utilisée, anti-robot, Google, navigateur intégré, connexion). Réglages de Clerk à faire par Jordan : nom d'utilisateur
+  retiré de l'inscription (Development, puis Production après le test), et pas de code par email en Development, comme en
+  prod (STA identique à la PROD).

@@ -12,7 +12,7 @@ const TU = {
   signUp: {
     start: { title: "Crée ton compte", titleCombined: "Crée ton compte", actionText: "Tu as déjà un compte ?" },
     continue: { actionText: "Tu as déjà un compte ?" },
-    emailCode: { title: "Vérifie ton e-mail", formSubtitle: "Entre le code de vérification envoyé à ton adresse e-mail" },
+    emailCode: { title: "Vérifie ton e-mail", subtitle: "Entre le code à 6 chiffres envoyé à ton adresse e-mail" },
   },
   signIn: {
     start: { actionText: "Pas encore de compte ?" },
@@ -39,7 +39,7 @@ const DU = {
   signUp: {
     start: { title: "Erstelle dein Konto", titleCombined: "Erstelle dein Konto", actionText: "Du hast schon ein Konto?" },
     continue: { title: "Fülle die fehlenden Felder aus", actionText: "Du hast schon ein Konto?" },
-    emailCode: { title: "Bestätige deine E-Mail", formSubtitle: "Gib den Bestätigungscode ein, der an deine E-Mail-Adresse gesendet wurde" },
+    emailCode: { title: "Bestätige deine E-Mail", subtitle: "Gib den 6-stelligen Code ein, der an deine E-Mail-Adresse gesendet wurde" },
   },
   signIn: {
     start: { actionText: "Noch kein Konto?", actionLink: "Registrieren" },
@@ -62,8 +62,12 @@ const DU = {
   },
 };
 
+const YOU = {
+  signUp: { emailCode: { subtitle: "Enter the 6-digit code sent to your email address" } },
+};
+
 const CHARGEURS = {
-  en: () => import("@clerk/localizations/en-US").then((m) => m.enUS),
+  en: () => import("@clerk/localizations/en-US").then((m) => fusion(m.enUS, YOU)),
   de: () => import("@clerk/localizations/de-DE").then((m) => fusion(m.deDE, DU)),
 };
 const chargees = { fr: fusion(frFR, TU) };
