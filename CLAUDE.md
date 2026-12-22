@@ -659,8 +659,9 @@
   du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine.
 - Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; sur STA, refaites le 22/12 après son
   test, prod avec son go) : écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché
-  (`inscription_formulaire`), bouton « Continuer » ou Google cliqué (`inscription_clic`, méthode email ou google), page du code
-  envoyé par email (`inscription_code`), premier message d'erreur (`inscription_erreur`, champ en cause), compte créé
+  (`inscription_formulaire`), formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué (`inscription_envoi`,
+  méthode email ou google), page du code envoyé par email (`inscription_code`), premier message d'erreur
+  (`inscription_erreur`, champ en cause), compte créé
   (`signup_completed`) ; une fois par visite, jamais rien de ce qui est saisi, navigateur intégré noté (`inapp`) :
   `EtapesInscription` de `src/pages/Login.jsx`, qui lit le formulaire affiché, car Clerk ne prévient pas l'app de ce qui s'y
   passe ; bloc « Étapes de l'inscription » de la carte « Parcours d'acquisition » (`etapesInscription`, `api/stats.js`, comptées

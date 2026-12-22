@@ -9,9 +9,9 @@ import { t } from "../lib/langue";
 
 // Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite, lues sur
 // le formulaire de Clerk (classes « cl- » prévues pour sa personnalisation), qui ne prévient pas l'app de ce qui s'y passe :
-// formulaire affiché, bouton « Continuer » ou Google cliqué, page du code envoyé par email affichée, premier message d'erreur
-// (champ en cause). Le compte créé reste l'étape signup_completed (App.jsx). Jamais rien de ce qui est saisi : seulement la
-// méthode, le champ et le navigateur intégré (Facebook, Instagram…).
+// formulaire affiché, formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué, page du code envoyé par
+// email affichée, premier message d'erreur (champ en cause). Le compte créé reste l'étape signup_completed (App.jsx). Jamais
+// rien de ce qui est saisi : seulement la méthode, le champ et le navigateur intégré (Facebook, Instagram…).
 function EtapesInscription({ inApp, children }) {
   const zone = useRef(null);
   useEffect(() => {
@@ -24,16 +24,18 @@ function EtapesInscription({ inApp, children }) {
       const champ = erreur.matches(".cl-otpCodeFieldErrorText") ? "code" : erreur.id.replace("error-", "") || "formulaire";
       trackFunnelOncePerSession("inscription_erreur", { champ, inapp: inApp });
     };
-    const surClic = (e) => {
-      const bouton = e.target.closest(".cl-formButtonPrimary, .cl-socialButtonsBlockButton");
-      if (!bouton) return;
-      const google = bouton.classList.contains("cl-socialButtonsBlockButton");
-      trackFunnelOncePerSession("inscription_clic", { methode: google ? "google" : "email", inapp: inApp });
-    };
+    const noterEnvoi = (methode) => trackFunnelOncePerSession("inscription_envoi", { methode, inapp: inApp });
+    const surEnvoi = () => noterEnvoi("email");
+    const surClic = (e) => { if (e.target.closest(".cl-socialButtonsBlockButton")) noterEnvoi("google"); };
     const observateur = new MutationObserver(lire);
     observateur.observe(formulaire, { childList: true, subtree: true });
+    formulaire.addEventListener("submit", surEnvoi, true);
     formulaire.addEventListener("click", surClic, true);
-    return () => { observateur.disconnect(); formulaire.removeEventListener("click", surClic, true); };
+    return () => {
+      observateur.disconnect();
+      formulaire.removeEventListener("submit", surEnvoi, true);
+      formulaire.removeEventListener("click", surClic, true);
+    };
   }, [inApp]);
   return <div ref={zone} style={{ display: "contents" }}>{children}</div>;
 }
@@ -54,7 +56,7 @@ export default function Login({ mode = "signin" }) {
   const path = isSignup ? "/signup" : "/login";
 
   const openInRealBrowser = () => {
-    if (isSignup) trackFunnelOncePerSession("inscription_clic", { methode: "google", inapp: inApp });
+    if (isSignup) trackFunnelOncePerSession("inscription_envoi", { methode: "google", inapp: inApp });
     const url = "https://mongazon360.fr" + path;
     const ua = typeof navigator !== "undefined" ? (navigator.userAgent || "") : "";
     try {
