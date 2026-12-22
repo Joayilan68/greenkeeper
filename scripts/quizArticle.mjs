@@ -11,6 +11,9 @@ const LIGUE = JSON.parse(readFileSync(new URL("../src/lib/ligueHiver.json", impo
 // Seulement le thème, la question 1 et ses choix : ni la bonne réponse ni l'explication dans la page
 const SEMAINES = LIGUE.programme.map(s => ({ t: s.theme, q: s.quiz[0].q, c: s.quiz[0].choix }));
 const DATES = { debut: LIGUE.debut, debutTest: LIGUE.debutTest, semaines: LIGUE.semaines };
+// Dans les scripts des pages (question de la semaine, rubrique) : date du jour à Paris, et semaine de la ligue (0 en dehors)
+export const SEMAINE_LIGUE = `function jourParis(){return new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"});}
+function semaineLigue(){var D=${JSON.stringify(DATES)},d=/^(www\\.)?mongazon360\\.fr$/.test(location.hostname)?D.debut:D.debutTest,n=Math.floor((Date.parse(jourParis())-Date.parse(d))/6048e5)+1;return n>=1&&n<=D.semaines?n:0;}`;
 
 export const CSS_QUIZ = `
 .quiz[hidden],.quiz [hidden],[data-avant-quiz][hidden]{display:none!important}
@@ -32,12 +35,9 @@ export function blocQuiz({ lienJouer, url, anon, page }) {
 <div class="suite" hidden><p><b>Réponse notée !</b> Bonne ou pas ? Vous le saurez en jouant le quiz complet dans l'app : 3 questions en 1 minute, et le défi de la semaine. C'est gratuit, et le plus assidu de l'hiver gagne 1 an de Premium.</p>
 <a class="btn" href="${lienJouer}">Créer mon compte et jouer</a><small>Le quiz est dans l'onglet « Quiz » de l'app. <a href="/cgu">Règlement : CGU, article 6 g</a></small></div>
 </section>
-<script>(function(){try{
-var S=${JSON.stringify(SEMAINES)},D=${JSON.stringify(DATES)};
-var deb=/^(www\\.)?mongazon360\\.fr$/.test(location.hostname)?D.debut:D.debutTest;
-var num=function(j){return Date.parse(j+"T00:00:00Z")/864e5;},j=new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"});
-var n=Math.floor((num(j)-num(deb))/7)+1,s=S[n-1],b=document.getElementById("quiz-semaine");
-if(num(j)<num(deb)||n>D.semaines||!s||!b)return;
+<script>(function(){try{${SEMAINE_LIGUE}
+var S=${JSON.stringify(SEMAINES)},n=semaineLigue(),s=S[n-1],b=document.getElementById("quiz-semaine");
+if(!s||!b)return;
 b.querySelector("[data-n]").textContent=n;b.querySelector("[data-theme]").textContent=s.t;b.querySelector(".q").textContent=s.q;
 var choix=b.querySelector(".choix");
 s.c.forEach(function(c,i){var x=document.createElement("button");x.type="button";x.textContent=String.fromCharCode(65+i)+". "+c;

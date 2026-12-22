@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, rmSync } from "node:fs";
 import { marked } from "marked";
 import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
-import { indexPage } from "./rubriqueConseils.mjs";
+import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
 const SITE  = "https://mongazon360.fr";
@@ -20,7 +20,7 @@ const SITE  = "https://mongazon360.fr";
 // 4 articles de test, sans le kit presse ; l'app reste identique à la prod (tous les articles lus dans l'app, /conseils.json
 // lu par l'accueil et Bob). Les contrôles du build portent toujours sur tous les articles.
 const PREVERSION = process.env.VERCEL_ENV === "preview";
-const ARTICLES_STA = ["pelouse-en-fevrier", "pelouse-en-mars", "premiere-tonte-printemps", "preparer-pelouse-printemps"];
+const ARTICLES_STA = ["pelouse-en-fevrier", "pelouse-en-mars", "preparer-pelouse-printemps", "scarifier-pelouse"];
 const surLeSite = (a) => !PREVERSION || ARTICLES_STA.includes(a.slug);
 const pages = JSON.parse(readFileSync("src/lib/seoPages.json", "utf8"));
 const base  = readFileSync("dist/index.html", "utf8");
@@ -162,7 +162,7 @@ for (const a of articles) {
 
 // « Lire l'article » des actions d'Aujourd'hui : chaque article cité doit exister
 const slugs = new Set(articles.map(a => a.slug));
-for (const s of ARTICLES_STA) if (!slugs.has(s)) throw new Error(`[seo] article de test de STA inconnu « ${s} » (ARTICLES_STA)`);
+for (const [liste, l] of Object.entries({ ARTICLES_STA, GUIDES_PRINTEMPS })) for (const s of l) if (!slugs.has(s)) throw new Error(`[seo] article inconnu « ${s} » (${liste})`);
 const ARTICLES_ACTIONS = JSON.parse(readFileSync("src/lib/articlesActions.json", "utf8")).actions;
 for (const [action, r] of Object.entries(ARTICLES_ACTIONS)) for (const s of [r.article, ...Object.values(r.mois || {})]) {
   if (!slugs.has(s)) throw new Error(`[seo] src/lib/articlesActions.json : article inconnu « ${s} » (action ${action})`);
