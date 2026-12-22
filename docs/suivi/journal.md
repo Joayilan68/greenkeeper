@@ -2431,3 +2431,7 @@ du premier onglet).
   calendriers de la prod et de STA : le reste de la page ne change pas. Site de STA : l'article de test « première tonte »
   remplacé par « scarifier » (sinon caché presque tout l'hiver par le calendrier de test du quiz). Prod après le go de Jordan ;
   l'outil « Le calendrier de ma pelouse » viendra s'y ajouter (semaine du 11/01).
+- 22/12/2026 — Bloc « Préparez le printemps » en prod (test de Jordan sur STA et images : « 1 ok 2 impeccable. Go prod »).
+  Vérifié en ligne sur téléphone et ordinateur : 6 guides, bouton du plan de printemps (bouton fixe sur téléphone), articles du
+  moment et quiz inchangés, aucune erreur ; les 54 articles ne changent que par le script du quiz (même comportement à 24
+  dates). Premier bilan des clics dans le point du lundi 28/12.
