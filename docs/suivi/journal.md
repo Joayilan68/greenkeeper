@@ -2446,3 +2446,9 @@ du premier onglet).
   utilisée, anti-robot, Google, navigateur intégré, connexion). Réglages de Clerk à faire par Jordan : nom d'utilisateur
   retiré de l'inscription (Development, puis Production après le test), et pas de code par email en Development, comme en
   prod (STA identique à la PROD).
+- 22/12/2026 (soir) — Jordan : nom d'utilisateur retiré de l'inscription dans Clerk (Development), vérifié : le formulaire de
+  la STA n'a plus que l'email et le mot de passe d'obligatoires. Il préfère garder la vérification de l'email en prod ; or
+  elle y est éteinte (allumée seulement en Development) : constat expliqué, avec ce que l'allumer changerait (une page de
+  plus, email du code en anglais : modèles d'emails de Clerk non modifiables en production avec l'offre Hobby), décision
+  attendue. Étape « page du code affichée » remise dans la mesure (lue sur le formulaire) et vérifiée, code faux compris.
+  Test de Jordan à finir : code de test 424242 (aucun email n'est envoyé aux adresses « +clerk_test »).

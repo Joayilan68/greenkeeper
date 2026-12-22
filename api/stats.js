@@ -741,8 +741,9 @@ const MESURE_DEPUIS = { entrees: "2026-10-09", niveau: "2026-10-09", premium: "2
 // Mesures de la mise en prod du 22/11 : photo d'exemple et ce qu'elle donne, partages en image, clics vers Amazon
 const ETAPES_2211 = ["anon_diag_exemple", "anon_diag_started", "signup_from_teaser", "partage_score", "partage_quiz", "amazon_clic"];
 // Étapes de l'inscription (demande de Jordan du 21/12/2026) : écran d'inscription, formulaire de Clerk affiché, bouton
-// cliqué, message d'erreur affiché (src/pages/Login.jsx), compte créé (src/App.jsx)
-const ETAPES_INSCRIPTION = ["auth_screen_view", "inscription_formulaire", "inscription_clic", "inscription_erreur", "signup_completed"];
+// cliqué, page du code envoyé par email, message d'erreur affiché (src/pages/Login.jsx), compte créé (src/App.jsx)
+const ETAPES_INSCRIPTION = ["auth_screen_view", "inscription_formulaire", "inscription_clic", "inscription_code", "inscription_erreur",
+  "signup_completed"];
 const plusFrequents = (o, n = 6) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
 function parcoursAcquisition(brut, comptes) {
   if (!brut) return null;
@@ -790,13 +791,14 @@ function parcoursAcquisition(brut, comptes) {
 // message d'erreur, formulaires affichés dans un navigateur intégré
 function etapesInscription(brut, debut, jour) {
   const depuis = MESURE_DEPUIS.inscription > debut ? MESURE_DEPUIS.inscription : debut;
-  const e = { depuis, ecrans: 0, formulaires: 0, clics: 0, email: 0, google: 0, erreurs: 0, comptes: 0, inapp: 0 }, champs = {};
+  const e = { depuis, ecrans: 0, formulaires: 0, clics: 0, email: 0, google: 0, codes: 0, erreurs: 0, comptes: 0, inapp: 0 }, champs = {};
   for (const ev of brut.evenements) {
     if (jour(ev.created_at) < depuis) continue;
     const m = ev.meta || {};
     if (ev.step === "auth_screen_view" && m.mode === "signup") e.ecrans++;
     else if (ev.step === "inscription_formulaire") { e.formulaires++; if (m.inapp) e.inapp++; }
     else if (ev.step === "inscription_clic") { e.clics++; if (m.methode === "google") e.google++; else e.email++; }
+    else if (ev.step === "inscription_code") e.codes++;
     else if (ev.step === "inscription_erreur") { e.erreurs++; champs[m.champ] = (champs[m.champ] || 0) + 1; }
     else if (ev.step === "signup_completed") e.comptes++;
   }

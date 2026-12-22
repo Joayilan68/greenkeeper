@@ -818,13 +818,13 @@ export default function Pilotage() {
                   {p.etapesInscription && (() => {
                     // Étapes de l'inscription (30 derniers jours, une fois par visite ; demande de Jordan du 21/12/2026)
                     const ei = p.etapesInscription;
-                    const suite = [["Écran d'inscription", ei.ecrans], ["formulaire affiché", ei.formulaires], ["bouton cliqué", ei.clics], ["compte créé", ei.comptes]];
-                    const CHAMPS = { emailAddress: "email", password: "mot de passe", username: "nom d'utilisateur", formulaire: "autre" };
+                    const suite = [["Écran d'inscription", ei.ecrans], ["formulaire affiché", ei.formulaires], ["bouton cliqué", ei.clics], ["page du code affichée", ei.codes], ["compte créé", ei.comptes]];
+                    const CHAMPS = { emailAddress: "email", password: "mot de passe", formulaire: "autre" };
                     return (
                       <div style={{ fontSize:11.5, color:"#cfe8d4", lineHeight:1.7, marginTop:10, paddingTop:8, borderTop:"1px solid rgba(255,255,255,0.08)" }}>
                         <div style={{ fontWeight:700, color:"#a5d6a7" }}>🧾 Étapes de l'inscription <span style={{ fontWeight:500, color:"#4a7c5c" }}>(mesurées depuis le {new Date(ei.depuis).toLocaleDateString("fr-FR", { day:"numeric", month:"numeric" })})</span></div>
                         {suite.map(([label, n], i) => <span key={label}>{i > 0 && " → "}{label} <b style={{ color:"#e8f5e9" }}>{n}</b></span>)}<br />
-                        Bouton cliqué : email {ei.email} · Google {ei.google} — message d'erreur affiché : {ei.erreurs}{ei.erreurs > 0 && ` (${ei.champs.map(([c, n]) => `${CHAMPS[c] || c} ${n}`).join(", ")})`} — formulaires dans un navigateur intégré (Facebook, Instagram…) : {ei.inapp}
+                        Bouton cliqué : email {ei.email} · Google (sans code) {ei.google} — message d'erreur affiché : {ei.erreurs}{ei.erreurs > 0 && ` (${ei.champs.map(([c, n]) => `${CHAMPS[c] || c} ${n}`).join(", ")})`} — formulaires dans un navigateur intégré (Facebook, Instagram…) : {ei.inapp}
                       </div>
                     );
                   })()}

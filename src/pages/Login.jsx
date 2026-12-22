@@ -9,17 +9,20 @@ import { t } from "../lib/langue";
 
 // Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite, lues sur
 // le formulaire de Clerk (classes « cl- » prévues pour sa personnalisation), qui ne prévient pas l'app de ce qui s'y passe :
-// formulaire affiché, bouton « Continuer » ou Google cliqué, premier message d'erreur (champ en cause). Le compte créé reste
-// l'étape signup_completed (App.jsx). Jamais rien de ce qui est saisi : seulement la méthode, le champ et le navigateur
-// intégré (Facebook, Instagram…).
+// formulaire affiché, bouton « Continuer » ou Google cliqué, page du code envoyé par email affichée, premier message d'erreur
+// (champ en cause). Le compte créé reste l'étape signup_completed (App.jsx). Jamais rien de ce qui est saisi : seulement la
+// méthode, le champ et le navigateur intégré (Facebook, Instagram…).
 function EtapesInscription({ inApp, children }) {
   const zone = useRef(null);
   useEffect(() => {
     const formulaire = zone.current;
     const lire = () => {
       if (formulaire.querySelector(".cl-formButtonPrimary")) trackFunnelOncePerSession("inscription_formulaire", { inapp: inApp });
-      const erreur = formulaire.querySelector(".cl-formFieldErrorText, .cl-alert");
-      if (erreur) trackFunnelOncePerSession("inscription_erreur", { champ: erreur.id.replace("error-", "") || "formulaire", inapp: inApp });
+      if (formulaire.querySelector(".cl-otpCodeField")) trackFunnelOncePerSession("inscription_code", { inapp: inApp });
+      const erreur = formulaire.querySelector(".cl-formFieldErrorText, .cl-otpCodeFieldErrorText, .cl-alert");
+      if (!erreur) return;
+      const champ = erreur.matches(".cl-otpCodeFieldErrorText") ? "code" : erreur.id.replace("error-", "") || "formulaire";
+      trackFunnelOncePerSession("inscription_erreur", { champ, inapp: inApp });
     };
     const surClic = (e) => {
       const bouton = e.target.closest(".cl-formButtonPrimary, .cl-socialButtonsBlockButton");
