@@ -79,7 +79,7 @@ L'arrosage peut reprendre en mars, seulement si le temps est sec : la pluie de l
 
 Ces dates sont indicatives : le bon jour dépend de la météo et de la température du sol chez vous. La scarification vient environ 2 semaines après la première tonte.
 
-En avril, le rythme s'installe : tontes régulières, scarification, regarnissage et désherbage (voir [la pelouse en avril](/conseils/pelouse-en-avril)).
+En avril, le rythme s'installe : tontes régulières, scarification, regarnissage et désherbage (voir [la pelouse en avril](/conseils/pelouse-en-avril)). Toutes les étapes de la reprise sont dans [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 
 ## Ce qu'il ne faut pas faire en mars
 

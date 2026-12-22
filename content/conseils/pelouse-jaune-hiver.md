@@ -44,7 +44,7 @@ Une tache jaune ronde au bord vert foncé, toujours aux mêmes endroits ? C'est 
 
 ## Quand la pelouse reverdit-elle ?
 
-Au printemps, quand le sol dépasse à nouveau 8 °C : la pousse repart, et la couleur revient avec elle. C'est le moment de la [première tonte](/conseils/premiere-tonte-printemps) et de l'[engrais de printemps](/conseils/engrais-gazon-printemps). Si une zone reste brune quand le reste de la pelouse a reverdi, regarnissez-la pendant la fenêtre de semis de votre région.
+Au printemps, quand le sol dépasse à nouveau 8 °C : la pousse repart, et la couleur revient avec elle. C'est le moment de la [première tonte](/conseils/premiere-tonte-printemps) et de l'[engrais de printemps](/conseils/engrais-gazon-printemps). Si une zone reste brune quand le reste de la pelouse a reverdi, regarnissez-la pendant la fenêtre de semis de votre région. Toutes les étapes : [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 
 ## Questions fréquentes
 

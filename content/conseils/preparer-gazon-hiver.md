@@ -66,7 +66,7 @@ Tout est détaillé dans notre article [hiverner sa tondeuse, son robot et son a
 |---|---|
 | **Octobre** | Tontes espacées · feuilles chaque semaine · engrais d'automne · aération (sol argileux ou tassé) · chaulage si pH bas · derniers regarnissages dans le sud |
 | **Novembre** | Dernière tonte (5-6 cm) · engrais d'hiver au potassium · feuilles · purge de l'arrosage · hivernage du matériel |
-| **Décembre à février** | Pas de tonte · ne pas marcher sur le gazon gelé · rien sur la pelouse · préparer le plan du printemps |
+| **Décembre à février** | Pas de tonte · ne pas marcher sur le gazon gelé · rien sur la pelouse · [préparer son gazon au printemps](/conseils/preparer-pelouse-printemps) |
 
 ## Questions fréquentes
 

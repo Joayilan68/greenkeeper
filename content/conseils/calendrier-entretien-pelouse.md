@@ -3,6 +3,7 @@ title: Calendrier d'entretien de la pelouse : que faire mois par mois
 description: Tonte, engrais, scarification, semis, mousse : le calendrier complet de l'entretien du gazon mois par mois, avec les dates adaptées à votre région.
 saison: hiver
 date: 2026-10-11
+maj: 2026-12-22
 produits: engraisAutomne, engraisStarter
 image: /images/conseils/pelouse-apres.jpg
 image_alt: Pelouse dense et bien entretenue dans un jardin, au soleil
@@ -51,7 +52,7 @@ Tout le programme du printemps, étape par étape : [préparer sa pelouse au pri
 - **Scarification**, environ 2 semaines après la première tonte, pour retirer le feutre et la mousse (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)).
 - **Aération** d'un sol tassé (voir [le carottage](/conseils/aerer-pelouse-carottage)), mais jamais le même jour que la scarification.
 - **Anti-mousse** sur une mousse active (voir [mousse dans la pelouse](/conseils/mousse-pelouse)).
-- **Engrais de démarrage** : en février-mars, en mars seulement dans le Nord et le Nord-Est, quand les maximales atteignent 10 °C (voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
+- **Engrais de démarrage** : en février-mars, en mars seulement dans le Nord et le Nord-Est, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est ; voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
 - **Regarnissage** juste après la scarification, mais jamais avant l'ouverture de la fenêtre de semis.
 - **Arrosage** : il reprend dès mars si le printemps est sec.
 

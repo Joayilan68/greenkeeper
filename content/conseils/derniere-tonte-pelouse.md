@@ -67,7 +67,7 @@ Un robot tond un peu chaque jour : il n'a pas de « dernière tonte » à propre
 - **Matériel** : hivernez la tondeuse (carburant, lame, nettoyage) et faites-la réviser environ 3 semaines avant la première tonte du printemps.
 - **Gazon gelé** : évitez d'y marcher ; les brins gelés cassent et laissent des traces brunes (voir [la pelouse et le gel](/conseils/gel-pelouse)).
 
-Tout le programme de l'hiver est détaillé dans notre article [entretien du gazon en hiver](/conseils/preparer-gazon-hiver).
+Tout le programme de l'hiver est détaillé dans notre article [entretien du gazon en hiver](/conseils/preparer-gazon-hiver), et celui de la reprise dans [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 
 ## Peut-on tondre en hiver ?
 

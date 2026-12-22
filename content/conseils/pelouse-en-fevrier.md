@@ -46,7 +46,7 @@ Février et mars sont la période de reproduction des taupes, très actives : de
 - **La mousse s'étend** : l'anti-mousse se passe en mars-avril (voir [mousse dans la pelouse](/conseils/mousse-pelouse)).
 - **Le gazon est clairsemé** : à regarnir quand le sol atteint 10 °C.
 
-Tout le programme du mois suivant : [la pelouse en mars](/conseils/pelouse-en-mars).
+Tout le programme du mois suivant : [la pelouse en mars](/conseils/pelouse-en-mars). Et celui de toute la saison : [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 
 ### 5. Dans le Sud : arroser si février est sec
 

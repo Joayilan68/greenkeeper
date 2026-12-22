@@ -46,7 +46,7 @@ De nombreux appareils combinent un rouleau défeutreur et un rouleau scarificate
 
 Il y a **deux périodes idéales**, quand le gazon pousse activement et se refait vite :
 
-- **au printemps, en mars-avril**, environ 2 semaines après la première tonte ;
+- **au printemps, en mars-avril**, environ 2 semaines après la première tonte (voir [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps)) ;
 - **en septembre**, souvent le meilleur moment, car on peut regarnir juste après.
 
 Choisissez **un temps doux (au moins 10 °C), sans pluie annoncée**, sur un sol ressuyé. Laissez **6 mois** entre deux scarifications (deux par an au plus, si le gazon est dense ou sujet à la mousse), et ne scarifiez **jamais le même jour qu'une aération** : c'est l'une ou l'autre.

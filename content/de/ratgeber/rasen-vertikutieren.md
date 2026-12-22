@@ -45,7 +45,7 @@ Viele Geräte haben eine Lüfterwalze und eine Messerwalze. Auf einer kleinen Fl
 
 Es gibt **zwei günstige Zeiten**, in denen der Rasen kräftig wächst und sich schnell erholt:
 
-- **im Frühjahr**, etwa 2 Wochen nach dem ersten Mähen;
+- **im Frühjahr**, etwa 2 Wochen nach dem ersten Mähen (siehe [Rasenpflege im Frühjahr](/conseils/preparer-pelouse-printemps));
 - **im September**, oft der bessere Zeitpunkt, weil du direkt danach nachsäen kannst. Das Aussaatfenster schließt dann aber früh: Vertikutiere gleich in den ersten Septembertagen.
 
 | Region | Vertikutieren im Frühjahr | Aussaat im Frühjahr | Aussaat im Spätsommer |

@@ -34,7 +34,7 @@ Il faut semer pendant la fenêtre de semis, avec un sol à au moins 10 °C :
 - **en septembre**, la meilleure période : sol chaud, retour des pluies, peu de mauvaises herbes qui germent ;
 - **en mars-avril**, la seconde chance, en visant le début de la fenêtre de printemps de votre région pour que le gazon soit installé avant l'été.
 
-Les dates de votre région : [quand semer le gazon](/conseils/quand-semer-gazon).
+Les dates de votre région : [quand semer le gazon](/conseils/quand-semer-gazon). Si votre pelouse sort seulement fatiguée de l'hiver, suivez plutôt les étapes pour [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 
 ## Le programme de rénovation, étape par étape
 

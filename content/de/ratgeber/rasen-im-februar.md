@@ -45,7 +45,7 @@ Februar und März sind die Paarungszeit der Maulwürfe, die dann sehr aktiv sind
 - **Das Moos breitet sich aus**: Moos wird im März und April bekämpft (siehe [Moos im Rasen](/conseils/mousse-pelouse)).
 - **Der Rasen ist lückig**: nachsäen, sobald der Boden 10 °C erreicht.
 
-Das ganze Programm für den nächsten Monat: [der Rasen im März](/conseils/pelouse-en-mars).
+Das ganze Programm für den nächsten Monat: [der Rasen im März](/conseils/pelouse-en-mars). Und für die ganze Saison: [Rasenpflege im Frühjahr](/conseils/preparer-pelouse-printemps).
 
 ### 5. Nicht gießen
 

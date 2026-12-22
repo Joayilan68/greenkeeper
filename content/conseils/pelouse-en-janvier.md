@@ -67,7 +67,7 @@ Le premier geste de l'année est **l'engrais de printemps**, en février-mars se
 | Semis et regarnissage | Mars-avril | Mars-avril | Mars-avril |
 | Désherbage | Avril | Avril | Avril |
 
-Dans chaque région, le bon jour dépend ensuite de la météo et de la température du sol (voir [la première tonte](/conseils/premiere-tonte-printemps), [scarifier sa pelouse](/conseils/scarifier-pelouse) et [semer au printemps](/conseils/semer-gazon-printemps)). Le mois suivant, en détail : [pelouse en février](/conseils/pelouse-en-fevrier).
+Dans chaque région, le bon jour dépend ensuite de la météo et de la température du sol (voir [la première tonte](/conseils/premiere-tonte-printemps), [scarifier sa pelouse](/conseils/scarifier-pelouse) et [semer au printemps](/conseils/semer-gazon-printemps)). Le mois suivant, en détail : [pelouse en février](/conseils/pelouse-en-fevrier). Et toutes les étapes de la reprise : [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 
 ## Questions fréquentes
 
