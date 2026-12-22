@@ -1,29 +1,24 @@
 ---
-title: Quand tondre la pelouse ? Mois par mois, fréquence et météo
-description: À partir de quand tondre au printemps, jusqu'à quand en automne, à quel rythme et à quelle hauteur selon le mois, et les jours où s'abstenir.
+title: Quand tondre la pelouse ? Calendrier de tonte mois par mois
+description: Quand commencer à tondre au printemps selon votre région, jusqu'à quand tondre en automne, combien de fois par semaine et à quelle hauteur, mois par mois.
 saison: printemps
 date: 2026-10-11
-maj: 2026-11-24
+maj: 2026-12-22
 produits: tonte
 ---
 
-Tondre au bon moment compte presque autant que tondre à la bonne hauteur. Une tonte sous la pluie arrache l'herbe, une tonte trop espacée oblige à couper trop d'un coup, une tonte en plein cagnard épuise le gazon. Voici quand tondre, à quel rythme, et les jours où il vaut mieux laisser la tondeuse au garage.
+Tondre au bon moment compte presque autant que tondre à la bonne hauteur. Une tonte sous la pluie arrache l'herbe, une tonte trop espacée oblige à couper trop d'un coup, une tonte en plein cagnard épuise le gazon. Voici quand commencer, à quel rythme tondre, jusqu'à quand, et les jours où il vaut mieux laisser la tondeuse au garage.
 
 > **En bref**
-> - **La saison** : de mars à novembre ; pas de tonte de décembre à février.
+> - **Quand commencer ?** Du 1er mars dans le Sud au 1er avril dans le Nord-Est, plus tôt si le sol atteint 8 °C, un jour sec avec au moins 10 °C.
+> - **Jusqu'à quand ?** Jusqu'en novembre ; pas de tonte de décembre à février.
 > - **Le rythme** : 1 à 2 fois par semaine au printemps et en automne, 2 à 3 fois de mai à août, une fois par semaine en novembre.
 > - **La règle** : ne jamais couper plus d'un tiers de la hauteur de l'herbe en une fois.
 > - **Jamais** : un jour de pluie, sur un sol détrempé, par gel, ni aux heures les plus chaudes.
 
-## Quand commencer et quand arrêter de tondre ?
+## Quand commencer à tondre au printemps ?
 
-- **La première tonte** se fait à la sortie de l'hiver, à une date qui dépend de la région (tableau ci-dessous), un jour sec avec au moins 10 °C, à 6 cm pour un gazon universel (voir [la première tonte](/conseils/premiere-tonte-printemps)).
-- **La dernière tonte** a lieu en novembre, un jour sec avec au moins 10 °C, à 5-6 cm (voir [quand arrêter de tondre la pelouse](/conseils/derniere-tonte-pelouse)).
-- **De décembre à février**, on ne tond pas : le gazon est au repos.
-
-## À partir de quand tondre au printemps ?
-
-La date de la première tonte dépend de votre région. Elle peut venir plus tôt si le sol atteint 8 °C : le gazon recommence alors à pousser.
+La première tonte se fait à la sortie de l'hiver, quand le gazon recommence à pousser. La date dépend de votre région ; elle peut venir plus tôt si le sol atteint **8 °C** :
 
 | Région | Première tonte, à partir du |
 |---|---|
@@ -34,22 +29,33 @@ La date de la première tonte dépend de votre région. Elle peut venir plus tô
 | Nord | 25 mars |
 | Nord-Est | 1er avril |
 
-Attendez un jour sec : un gazon qui sort de l'hiver gorgé d'eau se tond mal, et les roues marquent le sol.
+Choisissez **un jour sec avec au moins 10 °C** et tondez haut, à 6 cm pour un gazon universel (voir [la première tonte de printemps](/conseils/premiere-tonte-printemps)). Un gazon qui sort de l'hiver gorgé d'eau se tond mal, et les roues marquent le sol : attendez qu'il soit ressuyé.
 
-## À quelle fréquence tondre ?
-
-C'est la pousse qui commande, et la **règle du tiers** : on tond quand l'herbe a gagné la moitié de la hauteur visée. Pour tondre à 6 cm, passez quand elle atteint environ 9 cm.
+## Le calendrier de tonte, mois par mois
 
 | Mois | Tontes par semaine | Intervalle | Hauteur |
 |---|---|---|---|
-| Mars-avril | 1 à 2 | 5 jours environ | 5-6 cm |
-| Mai à août | 2 à 3 | 4 jours environ | 6-7 cm, 7-8 en canicule |
-| Septembre-octobre | 1 à 2 | 7 jours environ | 5-6 cm |
-| Novembre, jusqu'à la dernière tonte | 1 | 7 jours environ | 5-6 cm |
+| Janvier et février | Aucune | – | – |
+| Mars et avril | 1 à 2 | 5 jours environ | 5-6 cm |
+| Mai | 2 à 3 | 4 jours environ | 5-6 cm |
+| Juin, juillet et août | 2 à 3 | 4 jours environ | 6-7 cm, 7-8 cm en canicule |
+| Septembre et octobre | 1 à 2 | 7 jours environ | 5-6 cm |
+| Novembre | 1 | 7 jours environ | 5-6 cm |
+| Décembre | Aucune | – | – |
 
-Hauteurs pour un gazon universel, 6 cm à la première tonte ; pour les autres gazons, voir [la hauteur de tonte](/conseils/hauteur-tonte-gazon).
+La saison commence à la première tonte de votre région et s'arrête à la dernière, en novembre. Hauteurs pour un gazon universel, le mélange le plus courant ; pour les autres gazons, voir [la hauteur de tonte](/conseils/hauteur-tonte-gazon). La hauteur remonte d'un centimètre en juin, avec l'été, pas avant.
 
-Le type de gazon change tout : un gazon d'ornement se tond tous les 4 à 5 jours en été, un gazon d'ombre tous les 10 à 12 jours, un gazon rustique toutes les 2 à 3 semaines (voir [quel gazon choisir](/conseils/quel-gazon-choisir)).
+Le type de gazon change aussi le rythme : un gazon d'ornement se tond tous les 4 à 5 jours en été, un gazon d'ombre tous les 10 à 12 jours, un gazon rustique toutes les 2 à 3 semaines (voir [quel gazon choisir](/conseils/quel-gazon-choisir)).
+
+## La règle du tiers : c'est la pousse qui commande
+
+Le calendrier donne le rythme, la pousse décide du jour : **ne coupez jamais plus d'un tiers de la hauteur de l'herbe en une fois**. Pour tondre à 6 cm, passez quand elle atteint environ 8 cm. Au printemps, cela peut vouloir dire deux tontes la même semaine ; en pleine sécheresse, aucune.
+
+**L'herbe a trop poussé** après des vacances ou une période de pluie ? Tondez en deux fois. Par exemple, une herbe de 9 cm pour une hauteur visée de 6 cm : une première tonte à 7 cm, puis une seconde à 6 cm trois jours plus tard. Couper davantage d'un coup fait jaunir le gazon, fragilise les racines et ouvre la porte aux maladies.
+
+## Jusqu'à quand tondre en automne ?
+
+En automne, la pousse ralentit et les tontes s'espacent : une à deux par semaine en septembre et octobre, une par semaine en novembre. **La dernière tonte de l'année a lieu en novembre**, un jour sec avec au moins 10 °C, à 5-6 cm pour un gazon universel (voir [quand arrêter de tondre la pelouse](/conseils/derniere-tonte-pelouse)). De décembre à février, le gazon est au repos : on ne tond plus.
 
 ## Peut-on tondre une pelouse mouillée ?
 
@@ -74,10 +80,6 @@ Jamais. Un brin gelé est cassant comme du verre : la tondeuse le broie, et les 
 - **À éviter** : la rosée du petit matin, les heures les plus chaudes en été, et la tombée de la nuit.
 - **Pensez aux voisins** : les horaires des travaux bruyants de jardinage sont fixés par arrêté municipal ou préfectoral, souvent plus restreints le dimanche et les jours fériés. Renseignez-vous auprès de votre mairie.
 
-## L'herbe a trop poussé : comment rattraper ?
-
-Après des vacances ou une période de pluie, ne coupez pas tout d'un coup : **tondez en deux fois**. Par exemple, une herbe de 9 cm pour une hauteur visée de 6 cm : une première tonte à 7 cm, puis une seconde à 6 cm trois jours plus tard. Couper davantage d'un coup fait jaunir le gazon, fragilise les racines et ouvre la porte aux maladies.
-
 ## Questions fréquentes
 
 ### À partir de quand peut-on tondre la pelouse ?
@@ -88,17 +90,17 @@ Après des vacances ou une période de pluie, ne coupez pas tout d'un coup : **t
 
 Jusqu'en novembre : la dernière tonte se fait un jour sec avec au moins 10 °C, à 5-6 cm pour un gazon universel (voir [quand arrêter de tondre](/conseils/derniere-tonte-pelouse)).
 
-### Peut-on tondre après la pluie ?
+### Combien de temps après la pluie peut-on tondre ?
 
-Pas tout de suite : attendez que l'herbe ait séché. Après une forte pluie (plus de 10 mm), attendez le lendemain que le sol se soit ressuyé.
+Attendez que l'herbe et le sol aient séché : jamais le jour même, et pas non plus le lendemain d'une forte pluie (plus de 10 mm). Dans ce cas, comptez au moins deux jours, sans nouvelle pluie.
 
 ### Combien de fois par semaine tondre en été ?
 
 Deux à trois fois en pleine pousse, de mai à août. En sécheresse, la pousse ralentit : espacez, voire arrêtez si le gazon ne pousse plus.
 
-### Faut-il tondre en hiver ?
+### Peut-on tondre en hiver, pendant un redoux ?
 
-Non : pas de tonte de décembre à février. La dernière tonte se fait en novembre (voir [la dernière tonte avant l'hiver](/conseils/derniere-tonte-pelouse)), la première à la sortie de l'hiver.
+Non : de décembre à février, la tondeuse reste au garage, même après quelques jours doux. L'herbe pousse à peine et le sol est souvent détrempé : les roues le tasseraient. La tonte reprend à la sortie de l'hiver, quand le gazon se remet à pousser.
 
 ### Faut-il tondre avant ou après l'engrais ?
 

@@ -22,7 +22,7 @@ Gras wächst, sobald der Boden mehr als **8 °C** hat. Im April kommt das Mähen
 
 ## Mähen im April
 
-- **Wie oft**: alle 5 bis 7 Tage bei einem Universalrasen; seltener bei einem Schattenrasen (10 bis 12 Tage) oder einem robusten, pflegeleichten Rasen (14 bis 21 Tage).
+- **Wie oft**: alle 5 bis 7 Tage bei einem Universalrasen (siehe [wann man den Rasen mähen sollte](/conseils/quand-tondre-pelouse)); seltener bei einem Schattenrasen (10 bis 12 Tage) oder einem robusten, pflegeleichten Rasen (14 bis 21 Tage).
 - **Schnitthöhe im Frühjahr**: 5 bis 6 cm beim Universalrasen, 3,5 bis 4,5 cm beim Sportrasen, 6 bis 8 cm beim Schattenrasen, 7 bis 10 cm beim robusten Rasen, 2,5 bis 3,5 cm beim Zierrasen (siehe [die richtige Schnitthöhe](/conseils/hauteur-tonte-gazon)).
 - **Die Drittel-Regel**: Schneide nie mehr als ein Drittel der Halmlänge auf einmal ab. Ist das Gras zu lang geworden, mähe in 2 Schritten mit 3 Tagen Abstand.
 - **Nie bei nassem Gras**: nicht mähen an einem Regentag, wenn für den Tag 2 mm Regen oder mehr angesagt sind, und nicht am Tag nach mehr als 10 mm Regen.

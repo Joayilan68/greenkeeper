@@ -22,7 +22,7 @@ Grass grows once the soil is above **8 °C**. In April mowing is well under way 
 
 ## Mowing in April
 
-- **How often**: every 5 to 7 days for an all-purpose lawn; less often for a shade lawn (10 to 12 days) or a hard-wearing, low-maintenance one (14 to 21 days).
+- **How often**: every 5 to 7 days for an all-purpose lawn (see [when to mow the lawn](/conseils/quand-tondre-pelouse)); less often for a shade lawn (10 to 12 days) or a hard-wearing, low-maintenance one (14 to 21 days).
 - **Spring height**: 5–6 cm for an all-purpose lawn, 3.5–4.5 cm for a sports lawn, 6–8 cm for a shade lawn, 7–10 cm for a hard-wearing lawn, 2.5–3.5 cm for an ornamental lawn (see [the right mowing height](/conseils/hauteur-tonte-gazon)).
 - **The one-third rule**: never cut off more than a third of the grass height at once. If it has grown too long, come down in 2 mows, 3 days apart.
 - **Never on wet grass**: no mowing on a rainy day, if 2 mm of rain or more is forecast for the day, or the day after more than 10 mm of rain.
