@@ -2424,3 +2424,10 @@ du premier onglet).
   ma pelouse » (semaine du 11/01, sur STA, prod avec le go de Jordan). Correction au passage : le calendrier d'entretien donnait
   10 °C partout pour l'engrais de démarrage (base : 8 °C, 10 °C au Nord et au Nord-Est). Indexation de 5 articles demandée à
   Jordan (page d'actions).
+- 22/12/2026 — Jordan : indexation demandée pour les 5 articles (« 5/5 ») et go pour le bloc « Préparez le printemps » (action 3
+  de l'analyse Google), construit le jour même sur STA : en tête de la page Conseils, de décembre à février, 6 guides de
+  printemps (jamais ceux du quiz de la semaine ou de la suivante) et le lien vers le plan de printemps de l'app ; clics
+  mesurés (`conseils_recherche`, filtre bloc-printemps ; encart printemps-rubrique). Contrôlé à 24 dates du 31/10 au 1/07,
+  calendriers de la prod et de STA : le reste de la page ne change pas. Site de STA : l'article de test « première tonte »
+  remplacé par « scarifier » (sinon caché presque tout l'hiver par le calendrier de test du quiz). Prod après le go de Jordan ;
+  l'outil « Le calendrier de ma pelouse » viendra s'y ajouter (semaine du 11/01).

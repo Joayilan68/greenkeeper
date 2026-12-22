@@ -61,7 +61,7 @@ export const THEMES = ARGUMENTS.themes.filter(t => !t.fin || t.fin >= aujourdhui
 // Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026) : de décembre à février, à l'heure de Paris, le
 // bandeau des articles et le bouton fixe proposent le plan de printemps du compte gratuit (thème « printemps » du
 // catalogue, tant qu'il est en cours) ; les éléments [data-hiver] s'échangent dans la page
-const PRINTEMPS = THEMES.find(t => t.id === "printemps");
+export const PRINTEMPS = THEMES.find(t => t.id === "printemps");
 const SCRIPT_HIVER = `<script>(function(){var m=+new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}).slice(5,7);if(m===12||m<=2)document.querySelectorAll("[data-hiver]").forEach(function(e){e.hidden=!e.hidden;});})();</script>`;
 export const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
@@ -80,8 +80,8 @@ export const PLAY = "https://play.google.com/store/apps/details?id=fr.mongazon36
 //    src/lib/gesteHumain.js ; robots non déclarés exclus, décision de Jordan du 7/12/2026) ;
 // 4. clic vers Amazon de l'encadré « Le matériel conseillé » compté dans funnel_events (« amazon_clic », avec l'article
 //    et la catégorie du catalogue), mêmes exclusions ;
-// 5. clic sur un article trouvé par la recherche ou un filtre de la rubrique (« conseils_recherche » : article, filtre et
-//    nombre de résultats, jamais le texte tapé), mêmes exclusions.
+// 5. clic sur un article trouvé par la recherche, un filtre ou le bloc « Préparez le printemps » de la rubrique
+//    (« conseils_recherche » : article, filtre et nombre de résultats, jamais le texte tapé), mêmes exclusions.
 // Valeurs nettoyées : un saut de ligne en fin de variable Vercel (constaté le 3/11/2026 sur les préversions) casserait les
 // scripts des pages
 export const SUPABASE_URL  = (process.env.VITE_SUPABASE_URL || "").trim();

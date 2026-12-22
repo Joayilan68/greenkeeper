@@ -205,7 +205,11 @@
 - Page de la rubrique `/conseils` (refonte demandée par Jordan le 12/12/2026 : page d'entrée principale dans l'app, visuelle,
   avec une recherche ; en prod depuis le 14/12/2026) : `scripts/rubriqueConseils.mjs`. En-tête avec notre pelouse et Bob,
   recherche instantanée (titres, résumés, intertitres et questions fréquentes ; synonymes des visiteurs) qui ouvre l'article à
-  l'intertitre qui répond (ancres posées au build : `ancres`, `scripts/conseils-template.mjs`), puces des thèmes ; bloc
+  l'intertitre qui répond (ancres posées au build : `ancres`, `scripts/conseils-template.mjs`), puces des thèmes ; de décembre
+  à février, bloc « Préparez le printemps » en tête (go de Jordan du 22/12/2026, analyse de la position Google ; sur STA le
+  22/12, prod avec son go) : 6 guides de `GUIDES_PRINTEMPS`, jamais ceux du quiz de la semaine ou de la suivante, et lien vers
+  le plan de printemps de l'app (`encart=printemps-rubrique`), clics comptés comme ceux de la recherche (filtre
+  `bloc-printemps`) ; bloc
   « Ce que fait l'app Mongazon360 » (diagnostic d'exemple de Bob, tuiles du catalogue `argumentsApp.json`) ; « En ce moment »
   (articles du moment, jamais ceux du défi ou du quiz d'hiver de la semaine ou de la suivante) ; quiz de la semaine ; tous
   les guides, filtrables par thème et saison (adresse partageable `/conseils?q=…&theme=…&saison=…`) ; « Demandez à Bob ».
