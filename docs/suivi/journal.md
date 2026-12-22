@@ -2407,3 +2407,20 @@ du premier onglet).
   jours), hauteur à laquelle tondre pour viser 6 cm (8 cm, et non 9, qui demande deux tontes). Lien ajouté depuis « Pelouse en
   avril » (3 langues). Page « Réponses de groupe » à jour. Prochain bon candidat : « Pelouse en janvier » (274 affichages, 0
   clic, position 7,7 ; « peut-on semer du gazon en janvier »), le mardi 5/01 : avant, il donnerait une réponse du quiz du 27/12.
+- 22/12/2026 — Google, baisse de la position moyenne depuis le 17/10 : analyse terminée (Search Console, 1/10 → 20/12). Ce
+  n'est pas une tendance : du 17 au 25/10, tous les articles ont chuté en même temps (position 29 à 63, 5 fois moins
+  d'affichages), puis tout est revenu le 26/10, sans changement de notre part ce jour-là ; depuis, la position varie entre 15
+  et 22 selon les semaines. Du 22/11 au 20/12 : 17,3 (15,1 du 1er au 17/10), dont 7,7 pour les articles parus depuis et 19,6
+  pour les anciens. Deux articles tirent la moyenne vers le bas, montrés sur des recherches très larges en 4e ou 5e page (vers
+  blancs, semer au printemps : 1 445 affichages) : sans eux, 13,5. Vraies pertes, liées à la fin de la saison : « quand semer
+  du gazon » (9 → 17), « regarnir en automne » (6 → 14), « engrais d'automne » (8 → 12). Gains : chaulage (32 → 19), mousse
+  (27 → 12), gazon en plaques (34 → 16), gazon d'ombre (34 → 17). Les clics baissent avec l'hiver (72 par semaine fin octobre,
+  19 à 35 en décembre). 54 articles sur 54 indexés, mais 17 pas relus par Google depuis le 22/11, dont plusieurs de printemps.
+  Un article retravaillé remonte de 10 à 20 places en 3 à 6 semaines (mousse, chaulage). 3 actions d'ici mars : (1) articles de
+  printemps retravaillés avant leur saison, calendrier des mardis fixé jusqu'au 23/02 dans la tâche « Articles d'hiver »
+  (vers blancs, janvier, préparer au printemps, scarifier, ombre, semer au printemps, première tonte, créer, carottage) ;
+  (2) fait le jour même : « Préparer sa pelouse au printemps », la recherche de printemps où Google nous montre le plus, lié
+  depuis 14 articles au lieu de 4 ; (3) page Conseils : bloc « Préparez le printemps » en tête, avec l'outil « Le calendrier de
+  ma pelouse » (semaine du 11/01, sur STA, prod avec le go de Jordan). Correction au passage : le calendrier d'entretien donnait
+  10 °C partout pour l'engrais de démarrage (base : 8 °C, 10 °C au Nord et au Nord-Est). Indexation de 5 articles demandée à
+  Jordan (page d'actions).
