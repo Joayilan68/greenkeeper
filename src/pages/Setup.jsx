@@ -5,7 +5,7 @@ import { useProfile } from "../lib/useProfile";
 import { appShell, btn } from "../lib/styles";
 
 const OBJECTIFS_OPTIONS = [
-  { v:"gazon_parfait", label:"🏆 Gazon parfait",         desc:"Qualité visuelle maximale, suivi intensif" },
+  { v:"parfait",       label:"🏆 Gazon parfait",         desc:"Qualité visuelle maximale, suivi intensif" },
   { v:"fonctionnel",   label:"⚽ Pelouse fonctionnelle", desc:"Résistance et facilité d'entretien" },
   { v:"naturel",       label:"🌿 Gazon naturel",         desc:"Bio uniquement, biodiversité, zéro chimique" },
 ];
