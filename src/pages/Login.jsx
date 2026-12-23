@@ -40,6 +40,9 @@ function EtapesInscription({ inApp, children }) {
   return <div ref={zone} style={{ display: "contents" }}>{children}</div>;
 }
 
+// Nom de famille : l'app ne s'en sert jamais, retiré de l'inscription (décision de Jordan du 23/12/2026) ; facultatif dans Clerk
+const SANS_NOM = { formField__lastName: { display: "none" } };
+
 // mode = "signup" (création de compte, parcours d'acquisition par défaut)
 //      | "signin" (connexion, pour ceux qui ont déjà un compte)
 export default function Login({ mode = "signin" }) {
@@ -144,7 +147,7 @@ export default function Login({ mode = "signin" }) {
             signInUrl="/login"
             afterSignUpUrl="/"
             afterSignInUrl="/"
-            appearance={appearance}
+            appearance={{ ...appearance, elements: { ...appearance.elements, ...SANS_NOM } }}
           />
         </EtapesInscription>
       ) : (

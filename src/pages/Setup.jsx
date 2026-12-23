@@ -12,7 +12,7 @@ const OBJECTIFS_OPTIONS = [
 ];
 
 const STEPS = [
-  { title:aTraduire("Votre objectif principal"), field:"objectif", options: OBJECTIFS_OPTIONS },
+  { title:aTraduire("Ton objectif principal"), field:"objectif", options: OBJECTIFS_OPTIONS },
   { title:aTraduire("Usage de la pelouse (facultatif)"), field:"usages", isMulti:true, options:[
     { v:"enfants", label:aTraduire("👶 Enfants") },
     { v:"animaux", label:aTraduire("🐕 Chiens / animaux") },
