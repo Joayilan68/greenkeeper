@@ -2472,3 +2472,12 @@ du premier onglet).
   « Quand semer », « Rénover une pelouse », « Créer une pelouse » (16 sur 54). À signaler : la photo avant/après de « Rénover »
   manque dans les 2 versions, car le contrôle (`scripts/articles-traduits.mjs`) prend le nom du fichier `pelouse-avant.jpg`
   pour un mot français ; contrôle à corriger de jour (ignorer les adresses d'images), puis photo à remettre.
+- 23/12/2026 — Awin : Cleva (marques LawnMaster et Vacmaster, boutique eu.cleva.com/fr) a accepté Mongazon360 : 5 % par
+  vente, attribution 30 jours, livraison dans l'Union européenne seulement ; My Bleen et ManoMano pas encore répondu.
+  Produits comparés à la base (« Tonte Précise », gazon universel : 6 à 7 cm en été, 7 à 8 cm en canicule) : 7 des 9
+  robots LawnMaster s'arrêtent à 6 cm, à ne pas conseiller ; conformes : robots AMD18i-500 et AMD18i-800 Plus (2 à 8 cm,
+  599,99 €), tondeuses à batterie 34, 37 et 41 cm (jusqu'à 7 ou 7,2 cm, 220 à 290 €), électriques 1400 W et 1600 W
+  (jusqu'à 7 cm, 110 à 140 €). Liens sur STA avec les textes légaux, moment à décider par Jordan.
+- 23/12/2026 — Alerte « [STA] Email de bienvenue en échec » (22/12, 23 h 15) envoyée par Jordan : son test d'inscription avec
+  l'adresse example.com, refusée par Resend ; rien à corriger. À la prochaine évolution de la STA : afficher la raison donnée
+  par Resend dans l'alerte (elle dit seulement « Resend : 422 »).
