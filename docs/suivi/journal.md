@@ -2487,3 +2487,6 @@ du premier onglet).
   `api/send.js`. Testé avec de fausses réponses, avant et après (bienvenue, alerte urgente, fin d'essai, offre de saison).
   Prod après le go de Jordan. Contrôle des articles traduits : adresses des images ignorées ; photo avant/après remise dans
   « Rénover une pelouse » en anglais et en allemand.
+- 23/12/2026 — Go de Jordan (« Go correctif ») : module unique d'envoi des emails en prod (main dd78ac7), vérifié en ligne.
+  Main fusionné dans Staging. Awin : identifiant éditeur 3194680 confirmé par Jordan ; seuil de paiement pas encore visible
+  (Awin demande d'abord la validation en deux étapes, à activer sur ordinateur).
