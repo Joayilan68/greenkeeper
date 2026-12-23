@@ -669,8 +669,8 @@
 - Réglages d'inscription de Clerk (page « User & authentication », propres à chaque instance, à garder identiques entre
   Development, la STA, et Production ; décisions de Jordan du 22/12/2026) : nom d'utilisateur retiré de l'inscription, gardé
   pour la connexion des comptes existants ; adresse vérifiée par un code envoyé par email (« Verify at sign-up »), en prod
-  comme sur STA : à allumer en Production par Jordan après la mise en prod de la mesure. Modèles d'emails de Clerk non
-  modifiables en production avec l'offre Hobby.
+  comme sur STA (allumé en Production par Jordan le 22/12). Les comptes créés avant sans code se connectent toujours : Clerk
+  a réservé leur adresse. Modèles d'emails de Clerk non modifiables en production avec l'offre Hobby.
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),

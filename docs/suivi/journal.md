@@ -2465,3 +2465,10 @@ du premier onglet).
   (« Entre le code à 6 chiffres envoyé à ton adresse e-mail »). Main fusionné dans Staging. Reste à Jordan : allumer le code
   par email en Production, puis vraie inscription d'essai (délai, indésirables, langue de l'email). Proposé, en attente :
   masquer le champ « Nom » de l'inscription, passer la fenêtre de bienvenue au « tu ».
+- 22/12/2026, 23 h 45 — Code de vérification par email allumé en Production par Jordan (Clerk), pris en compte (vérifié). Les
+  comptes créés avant, sans code, se connectent toujours : leur adresse est « réservée » par Clerk (documentation de Clerk,
+  liaison des comptes). Reste : la vraie inscription d'essai de Jordan (délai, indésirables, langue de l'email).
+- 23/12/2026 (nuit) — Articles traduits en anglais et en allemand : « Quand tondre », « Hauteur de tonte », « Temps de pousse »,
+  « Quand semer », « Rénover une pelouse », « Créer une pelouse » (16 sur 54). À signaler : la photo avant/après de « Rénover »
+  manque dans les 2 versions, car le contrôle (`scripts/articles-traduits.mjs`) prend le nom du fichier `pelouse-avant.jpg`
+  pour un mot français ; contrôle à corriger de jour (ignorer les adresses d'images), puis photo à remettre.
