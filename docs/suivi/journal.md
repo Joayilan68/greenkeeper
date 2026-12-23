@@ -2512,3 +2512,22 @@ du premier onglet).
   complètes écrites pour les autres. 4 décisions groupées avec un conseil : « Nom » et « tu » à l'inscription (oui),
   connecteurs d'arrosage sur STA (go), Pixel Meta (annuler), paiement Google Play (attendre 100 téléchargements). Règle
   ajoutée à CLAUDE.md.
+- 23/12/2026 (après-midi) — Retour de Jordan : inscription d'un nouveau compte vérifiée ; emails envoyés à Navimow et à Cleva
+  (LawnMaster) ; publications validées (vérifié dans la base : du 23/12 au 1/01, toutes validées ; lot du 3 au 9/01 préparé le
+  26/12) ; appel aux testeurs repoussé à début février (rien à tester pendant le repos d'hiver). Ecowitt : accord écrit déjà reçu
+  le 8/12, email prévu inutile, retiré. Décisions : champ « Nom » masqué à l'inscription et fenêtre de bienvenue au « tu » (oui) ;
+  tous les types d'automatisation à construire sur STA (oui) ; paiement Google Play en attente tant que les téléchargements ne
+  décollent pas ; Pixel Meta : principe à lui rappeler, réponse attendue.
+- 23/12/2026 — Automatisations construites et testées sur STA (vrais appareils : en février, avec les testeurs) : arrosages
+  Ecowitt, LinkTap, Netro et OpenSprinkler, avec arrêt automatique des vannes ouvertes sans durée ; box domotiques Home Assistant
+  et Jeedom (robot, vannes, capteur de sol, caméra) ; photo de la pelouse par une caméra Ecowitt, UniFi Protect, Imou ou d'une
+  box ; email prêt pour demander à sa marque de partager les données de son robot (Data Act : 7 marques, ou autre). Bases des deux
+  projets alignées (table et tâche des arrêts d'arrosage). Shelly retiré des marques à brancher : ses conditions interdisent à
+  l'utilisateur de donner sa clé, accès à demander ; joignable par une box en attendant. À valider par Jordan, pour la base de
+  connaissances : robot lancé par l'app entre 9 h et 20 h seulement (sécurité), déjà appliqué sur STA.
+- 23/12/2026 — À passer en prod avec le go de Jordan (testé sur STA) : inscription sans « Nom » et bienvenue au « tu » ; heures
+  d'arrosage affichées selon le type de sol (« 5h–9h » était montré à tous) ; un diagnostic est toujours enregistré dans le compte
+  qui l'a fait.
+- 23/12/2026 — Question de Jordan : à quoi servent les box domotiques ? Une box réunit les appareils connectés d'une maison, quelle
+  que soit leur marque : une seule connexion donne à l'app accès à des marques fermées pour nous (Rain Bird, Ecovacs GOAT, Shelly,
+  Tuya, Reolink… par Home Assistant). Peu d'utilisateurs en ont une ; rien à payer, aucun accord de marque à obtenir.

@@ -29,6 +29,8 @@
   pluie, compte à rebours de la 1re tonte en hiver) : après le lancement de février, une fois mesuré le nombre de comptes qui
   utilisent l'app Android (avec la mesure par langue et par pays) ; code Android dans un nouveau paquet, lien sûr entre le
   widget et le compte, politique de confidentialité mise à jour ; impossible sur iPhone sans une app de l'App Store.
+  Paiement de Premium dans l'app Android (Google Play) : en attente tant que les téléchargements ne décollent pas (décision de
+  Jordan du 23/12/2026) ; nombre affiché sur la fiche publique lu dans le point du lundi (10+ le 23/12), Jordan prévenu à 100+.
 
 ## Échanges avec Jordan
 - Demande de Jordan du 12/12/2026 : toujours dire précisément ce qui est attendu de lui (quoi faire, où, ce qu'il doit voir,
@@ -135,7 +137,8 @@
   (marque `mg360_connecte` posée par l'app, ou cookie `__client_uat` de Clerk), qui garde l'écran de chargement : jamais
   d'accueil visiteur montré à un connecté (go de Jordan du 13/12/2026, en prod depuis le 14/12/2026).
 - Connexion et inscription (go de Jordan du 14/12/2026, en prod depuis le 14/12/2026) : formulaires de Clerk en français, textes
-  principaux au « tu » (`src/lib/traductionsClerk.js`, paquet `@clerk/localizations`) ; les pages réservées aux comptes renvoient
+  principaux au « tu » (`src/lib/traductionsClerk.js`, paquet `@clerk/localizations`) ; champ « Nom » masqué à l'inscription
+  (facultatif dans Clerk) et fenêtre de bienvenue au « tu » (go de Jordan du 23/12/2026, sur STA) ; les pages réservées aux comptes renvoient
   vers nos pages `/login` et `/signup`, jamais vers celles hébergées par Clerk (accounts.mongazon360.fr, en anglais :
   `signInUrl` et `signUpUrl` de `src/main.jsx`). Avec les langues étrangères, formulaires dans la langue du pays de
   l'utilisateur (demande de Jordan du 14/12/2026).
@@ -615,20 +618,43 @@
 - Ecowitt (station, capteur de sol) : « Application Key » et « API Key » créées par l'utilisateur sur son compte Ecowitt
   (API v3 ; sur le site seulement, page de profil par l'icône du compte, d'après l'aide d'Ecowitt), collées dans « Mes
   équipements », chiffrées ; aucune clé de Mongazon360. Accord écrit du support Ecowitt du 8/12/2026, en réponse à notre demande sur l'usage dans une app
-  payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan). Rachio : même
+  payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan) ; vannes et
+  caméra Ecowitt : mêmes clés, même API publique, pas de nouvelle demande à faire. Rachio : même
   demande envoyée le 7/12/2026, relancée le 20/12, réponse attendue.
 - Étude des marques du 23/12/2026 (demande de Jordan : le plus de connexions possible, quelle que soit la taille de la
-  marque) : page privée « Marques connectables » (claude.ai : état et source officielle de chaque marque, emails prêts).
-  Ouvertes avec les clés de l'utilisateur : arrosage Ecowitt (vannes WFC01 et WFC02 : commande dans l'API depuis le
-  18/09/2026, sans durée, arrêt automatique à sécuriser), LinkTap, Netro, OpenSprinkler, Shelly ; photo de la caméra Ecowitt,
-  d'Imou, d'UniFi Protect, ou envoyée par email (Reolink) ; box Home Assistant, Homey, Jeedom. Accès à demander : AL-KO,
-  Navimow, SOLEM. Robots fermés : Data Act (règlement européen 2023/2854, article 5), le propriétaire peut demander à son
-  fabricant de partager ses données avec l'app (lecture seule, images exclues ; notices de Worx, Kress, STIHL, Mammotion,
-  Navimow, Roborock, TerraMow, Honda, eufy). LawnMaster : 3 robots connectés par l'application OcuMow, sans API publique.
-  Chaque connecteur se construit sur STA après le go de Jordan, contrat développeur de la marque lu avant.
+  marque) : page privée « Marques connectables » (claude.ai : état et source officielle de chaque marque). Go de Jordan du
+  23/12 pour tous les types d'automatisation, construits sur STA le jour même (4 points suivants) ; en prod après les essais
+  des testeurs et son go, avec le registre des traitements à jour (nouveaux destinataires). Commande d'un appareil toujours
+  validée par l'utilisateur ; contrat développeur de la marque lu avant chaque connecteur. Accès à demander : Navimow et
+  LawnMaster (emails de Jordan du 23/12 ; LawnMaster : 3 robots connectés par l'application OcuMow, sans API publique), AL-KO,
+  SOLEM, Shelly (ses conditions interdisent à l'utilisateur de donner sa clé), Homey (identifiant développeur gratuit, à créer
+  par Jordan en février avec les testeurs).
+- Arrosages avec les clés de l'utilisateur (STA, 23/12/2026) : vannes Ecowitt WFC01 et WFC02, LinkTap, Netro, OpenSprinkler
+  (`src/lib/arrosages.json`, `api/arrosages.cjs`) ; une zone à la fois, passages du jour comptés par zone, arrêt possible à
+  tout moment. Vanne ouverte sans durée (Ecowitt, box domotique) : arrêt noté dans la table `arrets_arrosage` (serveur
+  uniquement, les deux bases) avant d'ouvrir l'eau, puis envoyé par la tâche pg_cron `mongazon360-arrets-arrosage`, créée à la
+  demande, lancée chaque minute et retirée quand tout est fermé (`POST /api/send?type=arrosages` ; adresse de l'app dans le
+  secret Vault `adresse_app` de chaque base) ; fermeture non confirmée au bout de 5 minutes : utilisateur prévenu, erreur
+  signalée dans Pilotage → Bugs.
+- Box domotiques Home Assistant et Jeedom (STA, 23/12/2026 ; `src/lib/boxes.json`, `api/boxes.cjs`) : adresse et clé de
+  l'utilisateur ; une ligne `equipements` par type d'appareil choisi (robot, vannes, capteur de sol, caméra), quelle que soit
+  la marque ; le planning du robot reste dans l'app de sa marque. Robot lancé de jour seulement, de 9 h à 20 h (sécurité, à
+  ajouter à la base de connaissances après validation de Jordan). Toute adresse donnée par un utilisateur ou par une marque
+  passe par `api/requete.cjs` : https, jamais une adresse privée ou locale, pas de redirection, taille et temps limités.
+- Caméras Ecowitt, UniFi Protect et Imou avec les clés de l'utilisateur, ou caméra d'une box Home Assistant (STA, 23/12/2026 ;
+  `src/lib/cameras.json`, `api/cameras.cjs`) : bouton « Photo de ma caméra » du Diagnostic ; une photo seulement quand
+  l'utilisateur la demande, montrée avant l'analyse (plein jour, personne dessus), jamais de vidéo ; analysée comme une vue
+  d'ensemble (confiance moyenne au plus, aucune maladie nommée). Avant la prod, relire les conditions d'UniFi (usage
+  personnel). Suite possible au printemps : une photo par semaine, avec l'accord de l'utilisateur.
+- Robots pas encore connectables (STA, 23/12/2026) : « Mes équipements » prépare l'email par lequel l'utilisateur demande à sa
+  marque de partager les données de son robot avec l'app (règlement européen 2023/2854, « Data Act », article 5 ; lecture
+  seule ; ni image, ni carte, ni position) : `src/lib/demandeMarque.js`, adresses des notices officielles dans
+  `src/lib/marquesSurDemande.json` (Worx, Kress, STIHL iMOW, Navimow, Roborock, TerraMow, eufy). L'app n'envoie rien ; marque
+  et modèle comptés avec les équipements demandés. Une marque qui accepte peut facturer ses coûts à l'app (article 9) : ses
+  conditions sont lues avant toute signature. Honda : demande à faire par nous, sur son portail.
 - Testeurs équipés (décision de Jordan du 20/12/2026) : Premium offert 12 mois (Pilotage → Finances) à qui teste un
-  équipement en conditions réelles ; appel publié par Jordan dans ses groupes en janvier (décalé le 20/12 ; stations dès
-  l'hiver, robots et arrosage à la reprise, fin février).
+  équipement en conditions réelles ; appel publié par Jordan dans ses groupes début février 2027 (décision du 23/12 : rien à
+  tester pendant le repos d'hiver), stations d'abord, robots et arrosage à la reprise.
 - Husqvarna (robot) : connexion OAuth, adresse de retour `https://<domaine>/api/objets` à déclarer dans l'application
   Husqvarna (PROD et alias Staging) ; variables Vercel `HUSQVARNA_CLIENT_ID` (Application key) et
   `HUSQVARNA_CLIENT_SECRET`. Mode Proposition : aucune commande envoyée au robot sans validation de l'utilisateur.
