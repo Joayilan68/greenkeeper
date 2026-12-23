@@ -2585,3 +2585,8 @@ du premier onglet).
   seconde du chargement (STA ; sans effet en prod tant que ces langues n'y sont pas ouvertes).
   Page Cookies (STA) : la commune choisie sur l'accueil ou dans le calendrier, gardée sur l'appareil, est citée dans les
   « Préférences utilisateur » (texte à valider par Jordan ; date du texte à remettre au jour de la mise en prod).
+  Décision de Jordan (23/12, 23 h 15) : toute la Champagne-Ardenne en zone Nord-Est, comme le disaient déjà la base et les
+  articles (l'app mettait Reims, Troyes, Châlons et Charleville dans le Centre). Base (« Legende », « Journal »), app, site et
+  serveur alignés sur STA ; contrôlé sur les 1 914 communes des 4 départements (1 909 en Nord-Est, 5 villages de limite
+  restés dans le Centre). Environ 130 villages voisins (Aisne, Seine-et-Marne, Yonne, Côte-d'Or, Meuse) passent aussi en
+  Nord-Est.

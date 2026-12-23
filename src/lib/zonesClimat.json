@@ -1,11 +1,17 @@
 {
-  "_source": "Base de connaissances, onglets « Legende » (zones climatiques GPS) et « Pays et zones » (validé par Jordan le 14/12/2026). France : la première règle qui convient, sinon « defaut » ; latMin, latMax, lonMin, lonMax sont des bornes comprises, latSous, latSur, lonSous, lonSur des bornes exclues. Partagé par l'app et la page « Le calendrier de ma pelouse » (src/lib/zoneClimat.mjs) et par le serveur (api/parcoursEngine.cjs). Pays, altitude : page « Le calendrier de ma pelouse ».",
+  "_source": "Base de connaissances, onglets « Legende » (zones climatiques GPS) et « Pays et zones » (validé par Jordan le 14/12/2026). France : la première règle qui convient, sinon « defaut » ; toute la Champagne-Ardenne est en Nord-Est (décision de Jordan du 23/12/2026 : pointe de Givet, puis limite ouest par tranche de latitude) ; latMin, latMax, lonMin, lonMax sont des bornes comprises, latSous, latSur, lonSous, lonSur des bornes exclues. Partagé par l'app et la page « Le calendrier de ma pelouse » (src/lib/zoneClimat.mjs) et par le serveur (api/parcoursEngine.cjs). Pays, altitude : page « Le calendrier de ma pelouse ».",
   "france": [
     { "zone": "corse", "latMin": 41.3, "latMax": 43.1, "lonMin": 8.5, "lonMax": 9.6 },
     { "zone": "sud", "latSous": 44.5, "lonSur": 2 },
     { "zone": "sud_ouest", "latSous": 44.5 },
+    { "zone": "nord_est", "latMin": 50, "latMax": 50.17, "lonMin": 4.7, "lonMax": 4.9 },
     { "zone": "nord", "latSur": 50 },
     { "zone": "nord_est", "latMin": 46.5, "latMax": 50, "lonSur": 5 },
+    { "zone": "nord_est", "latMin": 49.7, "latMax": 50, "lonMin": 4.22 },
+    { "zone": "nord_est", "latMin": 49.4, "latMax": 49.7, "lonMin": 4.06 },
+    { "zone": "nord_est", "latMin": 48.92, "latMax": 49.4, "lonMin": 3.6 },
+    { "zone": "nord_est", "latMin": 48.2, "latMax": 48.92, "lonMin": 3.4 },
+    { "zone": "nord_est", "latMin": 47.9, "latMax": 48.2, "lonMin": 3.78 },
     { "zone": "ouest", "lonSous": 0 },
     { "zone": "ouest", "lonSous": 1.5, "latSur": 46 }
   ],

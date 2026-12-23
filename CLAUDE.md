@@ -148,7 +148,8 @@
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
   ou conseil donné aux utilisateurs (app, notifications, Bob, diagnostic, articles) en vient et ne la contredit jamais.
 - Zone d'un jardin d'après sa position : règle unique `src/lib/zonesClimat.json` (onglets « Legende » et « Pays et zones »), lue
-  par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`).
+  par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`). Toute la Champagne-Ardenne
+  est en Nord-Est (décision de Jordan du 23/12/2026 ; Reims, Troyes et Charleville étaient dans le Centre ; STA).
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 
