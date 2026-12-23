@@ -85,6 +85,7 @@ const ARROSAGES = Object.values(require("../src/lib/arrosages.json").marques).fi
   .join(", ").replace(/, ([^,]*)$/, " ou $1");
 const BOXES = Object.values(require("../src/lib/boxes.json").marques).map(m => m.nom).join(" ou ");
 const CAMERAS = Object.values(require("../src/lib/cameras.json").marques).map(m => m.nom).join(", ");
+const ROBOTS_SUR_DEMANDE = Object.values(require("../src/lib/marquesSurDemande.json")).map(m => m.nom).join(", ");
 
 // Niveaux et prix (src/lib/niveaux.json, src/lib/offreSaison.json : mêmes textes que la page « Choisir son niveau »)
 const NIVEAUX = require("../src/lib/niveaux.json");
@@ -262,8 +263,10 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   ne faut pas tondre ou de lancer une tonte conseillée (son planning reste dans l'app de sa marque). Caméra ${CAMERAS}
   (clés créées par l'utilisateur) ou caméra d'une box Home Assistant : dans l'onglet Diagnostic, « Photo de ma caméra » lui
   demande une photo, analysée comme une vue d'ensemble (couleur, zones jaunes ou nues ; pour une tache ou une maladie, une
-  photo de près est meilleure) ; jamais de photo sans que l'utilisateur la demande, pas de vidéo. Autres marques sans box
-  domotique : pas encore disponibles ; avec Premium, un équipement absent de la liste se signale en bas de « Mes équipements » (« Ton
+  photo de près est meilleure) ; jamais de photo sans que l'utilisateur la demande, pas de vidéo. Robot d'une autre marque
+  (${ROBOTS_SUR_DEMANDE} ou autre) : l'app prépare un email que l'utilisateur envoie lui-même à sa marque, pour qu'elle partage les
+  données du robot (règlement européen « Data Act »), sans garantie de réponse ; si elle accepte, lecture de l'état seulement. Autres
+  marques sans box domotique : pas encore disponibles ; avec Premium, un équipement absent de la liste se signale en bas de « Mes équipements » (« Ton
   équipement n'est pas dans la liste ? », envoi anonyme) : les plus demandés seront connectés en priorité.
 - « Besoin d'un pro ? » (sous le résultat d'un diagnostic qui trouve des problèmes, et dans les articles Conseils des gros
   travaux : création, gazon en plaques, semis, scarification, arrosage automatique, robot) : liste d'attente de « Trouver un

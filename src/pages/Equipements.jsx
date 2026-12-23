@@ -12,10 +12,12 @@ import { marques as EN_ATTENTE } from "../lib/equipementsEnAttente.json";
 import { marques as ARROSAGES } from "../lib/arrosages.json";
 import { marques as BOXES } from "../lib/boxes.json";
 import { marques as CAMERAS } from "../lib/cameras.json";
+import SUR_DEMANDE from "../lib/marquesSurDemande.json";
 import { bouton, champ, explication, lien, note } from "../lib/stylesEquipements";
 import BoxDomotique from "../components/BoxDomotique";
 import ChoixMarque from "../components/ChoixMarque";
 import ConnexionParCles from "../components/ConnexionParCles";
+import DemandeMarque from "../components/DemandeMarque";
 
 const nombre = (v, u) => typeof v === "number" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${u}` : "—";
 
@@ -75,7 +77,8 @@ const NOTES_STATION = {
   ecowitt: "Ce sont tes propres clés, créées sur ton compte Ecowitt : Mongazon360 lit ta station seulement avec elles. Chiffrées, supprimables sur ecowitt.net.",
   davis: "Clés chiffrées, régénérables sur weatherlink.com.",
 };
-const MARQUES_ROBOT = [["husqvarna", "Husqvarna Automower"], ["gardena", "Gardena SILENO"], ["autre", "Autre marque"]];
+const MARQUES_ROBOT = [["husqvarna", "Husqvarna Automower"], ["gardena", "Gardena SILENO"],
+  ...Object.entries(SUR_DEMANDE).map(([id, m]) => [id, `${m.nom} (sur demande)`]), ["autre", "Autre marque (sur demande)"]];
 const NOTES_ROBOT = {
   husqvarna: "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe.",
   gardena: "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe ; si ton arrosage Gardena est sur le même compte, il est connecté en même temps.",
@@ -87,7 +90,7 @@ const PAR_BOX = `Relié à une box domotique (${Object.values(BOXES).map(b => b.
 
 // Mes équipements (depuis Mon Gazon) : station météo Netatmo, Ecowitt ou Davis, robot Husqvarna ou Gardena, arrosage
 // (marques de src/lib/arrosages.json), caméra (src/lib/cameras.json) et box domotique (src/lib/boxes.json) connectés ;
-// équipement non listé à signaler
+// demande à la marque d'un robot pas encore connectable (src/lib/marquesSurDemande.json) ; équipement non listé à signaler
 export default function Equipements() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -361,7 +364,12 @@ export default function Equipements() {
                   <button onClick={() => connexion("gardena_robot")} disabled={envoi} style={bouton}>{envoi ? "Ouverture…" : "Connecter mon robot Gardena"}</button>
                 </>
               )}
-              {marqueRobot === "autre" && <div style={explication}>{PAR_BOX}<br/>{AUTRE_MARQUE}</div>}
+              {(SUR_DEMANDE[marqueRobot] || marqueRobot === "autre") && (
+                <>
+                  <div style={explication}>{PAR_BOX}</div>
+                  <DemandeMarque key={marqueRobot} marque={marqueRobot} action={action} />
+                </>
+              )}
               {NOTES_ROBOT[marqueRobot] && <div style={note}>{NOTES_ROBOT[marqueRobot]}</div>}
             </>
           )}
