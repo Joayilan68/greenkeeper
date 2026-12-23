@@ -227,8 +227,11 @@
   (`typo`, `scripts/conseils-template.mjs` ; titres, descriptions et balises de référencement inchangés) : ne pas en saisir
   dans les articles.
   Photo d'article facultative (en-tête `image` et `image_alt`, fichier dans `public/images/conseils`, 1200 × 800, sans
-  métadonnées) ; « À lire aussi » = les articles les plus liés entre eux. Page « Qui sommes-nous » : `content/a-propos.md`,
-  générée par `scripts/seo-build.mjs` (règle dans `vercel.json`).
+  métadonnées) ; « À lire aussi » = les articles les plus liés entre eux.
+- Page « Qui sommes-nous » `/a-propos` (décision de Jordan du 12/12/2026 ; au style des articles, sur STA depuis le
+  23/12/2026) : texte dans `content/a-propos.md`, mise en page `aProposPage` (`scripts/conseils-template.mjs`), règle dans
+  `vercel.json`. Seulement des faits vrais et publics, validés par Jordan (année 2026 en dates, engagements). Liens : bas des
+  pages du site et de l'accueil visiteur, Paramètres → À propos (en français seulement).
 - Page de la rubrique `/conseils` (refonte demandée par Jordan le 12/12/2026 : page d'entrée principale dans l'app, visuelle,
   avec une recherche ; en prod depuis le 14/12/2026) : `scripts/rubriqueConseils.mjs`. En-tête avec notre pelouse et Bob,
   recherche instantanée (titres, résumés, intertitres et questions fréquentes ; synonymes des visiteurs) qui ouvre l'article à
@@ -592,7 +595,8 @@
 ## Paysagistes partenaires
 - Décision de Jordan du 31/10/2026 (prod le jour même, exception au gel) : page « Devenir partenaire » `/partenaires`, pour les
   pros, avec un lien « Paysagistes, jardiniers : devenez partenaire » en bas des pages du site (pages statiques et accueil
-  visiteur ; go de Jordan du 31/10), aucun dans l'app d'un compte connecté (`partenairesPage` de `scripts/conseils-template.mjs`, sans la mesure de l'app ; vue
+  visiteur ; go de Jordan du 31/10), aucun dans l'app d'un compte connecté (`partenairesPage` de `scripts/conseils-template.mjs`, sans la mesure de l'app ; au style
+  des articles sur STA depuis le 23/12/2026 : étapes, travaux qui se cochent dans le formulaire, questions fréquentes ; vue
   comptée dans `funnel_events`, étape `partenaires_vue`, avec la source et la campagne). Formulaire → `POST /api/send?type=partenaire`
   (`api/partenaires.cjs`, services dans `src/lib/servicesPartenaires.json`) : table `partenaires_demandes` (serveur uniquement,
   RLS sans politique ; 3 ans, sauf partenariat conclu : politique de confidentialité 5.5), email à contact@mongazon360.fr

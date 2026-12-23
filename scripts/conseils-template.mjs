@@ -169,6 +169,7 @@ const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Andro
 
 // style : CSS propre à la page. pro : page destinée aux professionnels : bouton d'en-tête vers son formulaire (#demande),
 // sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue), pour ne pas fausser la mesure de la refonte.
+// Pas de loupe de la rubrique sur une page pro : son bouton suffit.
 // noindex : page hors des moteurs de recherche (sans canonique) ; sobre : sans bouton de l'app ni mesure d'audience (page /email)
 // hub : page de la rubrique, plus large, avec la loupe de la recherche dans l'en-tête et son en-tête pleine largeur (avant)
 // au-dessus du contenu (scripts/rubriqueConseils.mjs) ; lecture : article, au même style (loupe vers la recherche de la
@@ -203,9 +204,9 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <style>${CSS}${style}</style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body${hub ? ' class="hub"' : lecture ? ' class="lecture loupe-on"' : ""}>
+<body${hub ? ' class="hub"' : lecture ? ` class="lecture${pro ? "" : " loupe-on"}"` : ""}>
 <header><div class="bar"><a class="logo" href="/"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
-  ? `<a class="loupe" href="#recherche" aria-label="Rechercher un conseil" hidden>🔍</a>` : lecture
+  ? `<a class="loupe" href="#recherche" aria-label="Rechercher un conseil" hidden>🔍</a>` : lecture && !pro
   ? `<a class="loupe" href="/conseils#recherche" aria-label="Rechercher un conseil">🔍</a>` : ""}${pro
   ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div>${lecture
   ? `<div class="avance" aria-hidden="true"><i></i></div>` : ""}</header>
@@ -440,33 +441,81 @@ ${cote}</div>${SCRIPT_LECTURE}`;
     lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") });
 }
 
-// Page « Qui sommes-nous » (content/a-propos.md) : qui édite Mongazon360 et d'où viennent ses conseils
-export function aProposPage(html) {
-  const jsonLd = { "@context": "https://schema.org", "@type": "AboutPage", name: "Qui sommes-nous", url: `${SITE}/a-propos`,
-    inLanguage: "fr", about: { "@type": "Organization", name: "Mongazon360", url: SITE, email: "contact@mongazon360.fr",
-      logo: `${SITE}/icon-512x512.png`, founder: { "@type": "Person", name: "Jordan" }, sameAs: RESEAUX.map(r => r.url) } };
-  const body = `<div class="crumb"><a href="/">Accueil</a> › Qui sommes-nous</div><article>${html}</article>${grille("a-propos")}`;
+// ── Pages « Qui sommes-nous », « Devenir partenaire » et « Presse », au style des articles ────────────────────────────
+// En-tête photo, texte en cartes et, sur ordinateur, colonne collante avec le sommaire (partie en cours surlignée)
+const CSS_CARTES = `
+.lec h1{text-wrap:balance}.lec .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.lec .actions a{padding:12px 18px;border:1px solid #43a047;border-radius:12px;color:#fff;font-size:16px;font-weight:700;line-height:1.5;text-align:center;text-decoration:none;white-space:normal}.lec .actions .sec{border-color:rgba(255,255,255,.45)}
+.fonctions{display:grid;gap:10px;margin:14px 0;padding:0;list-style:none}
+.lecture article .fonctions li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #dfe8e1;border-radius:16px;background:#fff;font-size:16.5px;line-height:1.5}
+.fonctions li span{flex:none;font-size:22px;line-height:1.2}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.carte{padding:18px;border:1px solid #dfe8e1;border-radius:18px;background:#fff}
+.lecture article .carte h3{margin:0 0 8px;font-size:20px}.lecture article .carte p{font-size:16px;line-height:1.6}.carte .lien{color:#2e7d32;font-weight:800}
+.lecture article .contact p{margin:0 0 4px;font-size:17px}
+.cote .contact-cote{padding:16px;border-radius:18px;background:#fff;border:1px solid #dfe8e1;font-size:14px;line-height:1.6}.contact-cote b{display:block;color:#1a4731}
+@media(max-width:640px){.duo{grid-template-columns:1fr}}`;
+const CSS_A_PROPOS = `
+.lecture article .frise{margin:20px 0;padding:0 0 0 6px;list-style:none}
+.lecture article .frise li{position:relative;padding:0 0 20px 28px;border-left:3px solid #cfe3d3;line-height:1.6}.lecture article .frise li:last-child{border-color:transparent;padding-bottom:0}
+.frise li::before{content:"";position:absolute;left:-10px;top:5px;width:17px;height:17px;border-radius:50%;background:#43a047;border:4px solid #f6f8f4;box-sizing:border-box}
+.frise b{display:block;font-size:13px;line-height:1.9;letter-spacing:.04em;text-transform:uppercase;color:#2e7d32}
+.lecture figure img{width:100%;border-radius:18px}.lecture figcaption{margin-top:8px;font-size:14px}`;
+const enTete = ({ id, photo, page, puces, titre, chapo, actions }) => typo(`<section class="ent lec" aria-labelledby="${id}"><img class="fond" src="${photo}" alt="" width="1200" height="750" fetchpriority="high" /><div class="in">
+<nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › ${page}</nav>
+<p class="puces-art">${puces.map(([ancre, texte]) => `<a href="#${ancre}">${texte}</a>`).join("")}</p>
+<h1 id="${id}">${titre}</h1>
+<p class="chapo">${chapo}</p>
+<p class="actions">${actions}</p></div></section>`);
+const surCettePage = (parties) => `<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>${parties.map(([id, t]) => `<li><a href="#${id}">${typo(t)}</a></li>`).join("")}</ol></nav>`;
+
+// « Qui sommes-nous » (content/a-propos.md) : qui édite Mongazon360, son année, d'où viennent ses conseils
+export function aProposPage(contenu) {
+  const html = enCartes(ancres(contenu));
+  const jsonLd = { "@context": "https://schema.org", "@graph": [
+    { "@type": "AboutPage", name: "Qui sommes-nous", url: `${SITE}/a-propos`, inLanguage: "fr",
+      about: { "@type": "Organization", name: "Mongazon360", url: SITE, email: "contact@mongazon360.fr",
+        logo: `${SITE}/icon-512x512.png`, founder: { "@type": "Person", name: "Jordan" }, sameAs: RESEAUX.map(r => r.url) } },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: "Qui sommes-nous", item: `${SITE}/a-propos` } ] } ] };
+  const parties = [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map(m => [m[1], m[2]]);
+  const partie = (motif) => { const p = parties.find(([, t]) => motif.test(t)); if (!p) throw new Error(`[seo] Qui sommes-nous : partie ${motif} introuvable`); return p[0]; };
+  const avant = enTete({ id: "titre-a-propos", photo: "/images/presse/bandeau.webp", page: "Qui sommes-nous",
+    puces: [[partie(/année/), "📅 Notre année 2026"], [partie(/conseils/), "🔬 Notre méthode"]], titre: "Qui sommes-nous ?",
+    chapo: "Mongazon360 est une application française qui aide chacun à entretenir sa pelouse : jour après jour, quoi faire et quand, selon la météo de votre commune, votre type de gazon et votre sol.",
+    actions: `<a class="btn" href="${lien("/", "app-bandeau", "a-propos")}">Ouvrir l'app gratuite</a><a class="sec" href="/conseils">Lire les conseils</a>` });
+  const cote = `<aside class="cote">${surCettePage(parties)}<div class="appcote"><span aria-hidden="true">📱</span><b>${esc(THEME.plan.court)}</b><p>${typo(esc(THEME.plan.ligne))}</p><a class="btn" href="${lien(THEME.plan.cible, "plan-sommaire", "a-propos")}">${esc(THEME.plan.bouton)}</a></div></aside>`;
+  const body = `<div class="colonnes"><div class="col"><article>${html}</article>${grille("a-propos")}</div>${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: "Qui sommes-nous ? — Mongazon360®",
     description: "Mongazon360, application française d'entretien du gazon : qui l'édite, comment sont construits ses conseils et sa base agronomique, comment nous contacter.",
-    path: "/a-propos", ogType: "website", jsonLd, body, campagne: "a-propos" });
+    path: "/a-propos", ogType: "website", jsonLd, body, campagne: "a-propos", lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_A_PROPOS });
 }
 
-// ── Page « Devenir partenaire » (paysagistes, jardiniers ; décision de Jordan du 31/10/2026) ─────────────────────────
+// ── Page « Devenir partenaire » (paysagistes, jardiniers ; décision de Jordan du 31/10/2026), au style des articles ───
+// Photo de l'en-tête : public/images/partenaires (gazon en rouleaux, docs/suivi/photos-libres.md). Jamais de tarif ici.
 // Formulaire envoyé à /api/send?type=partenaire (api/partenaires.cjs : email à contact@, accusé de réception) ; origine
 // = utm_source et utm_campaign de l'adresse (sinon origine notée par une page Conseils lue avant, sinon site d'origine) ;
 // vue de la page comptée dans funnel_events (« partenaires_vue », 1 par onglet, robots exclus).
 const SERVICES_PARTENAIRES = JSON.parse(readFileSync(new URL("../src/lib/servicesPartenaires.json", import.meta.url), "utf8"));
+const ICONES_SERVICES = { tonte: "✂️", scarification: "🧹", regarnissage: "🌱", creation: "🟩", arrosage: "💧", robot: "🤖", traitements: "🍄", jardin: "🌳" };
 const CSS_PARTENAIRES = `
-.intro{font-size:18px}.etapes{counter-reset:e;list-style:none;padding:0}
-.etapes li{position:relative;padding:0 0 14px 46px}.etapes li::before{counter-increment:e;content:counter(e);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#43a047;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
-.form{display:grid;gap:14px;background:#fff;border:1px solid #dfe8e1;border-radius:16px;padding:20px}.form label{display:grid;gap:4px;font-size:15px;font-weight:600;color:#1a4731}
+.etapes{counter-reset:e;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0;padding:0;list-style:none}
+.lecture article .etapes li{counter-increment:e;padding:16px;border:1px solid #dfe8e1;border-radius:18px;background:#fff;font-size:15.5px;line-height:1.5}
+.etapes li::before{content:counter(e);flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 0 10px;border-radius:50%;background:#43a047;color:#fff;font-weight:800}
+.etapes b{display:block;margin:0 0 4px;font-size:17px;line-height:1.3;color:#1a4731}
+.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.services a{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid #dfe8e1;border-radius:14px;background:#fff;color:#1f2d24;font-size:16px;font-weight:600;line-height:1.35;text-decoration:none}
+.services a:hover{border-color:#43a047;background:#f1f8f2}.services span{flex:none;font-size:22px;line-height:1}
+.form{display:grid;gap:14px;margin:16px 0;background:#fff;border:1px solid #dfe8e1;border-radius:20px;padding:22px;box-shadow:0 10px 28px rgba(26,71,49,.08)}.form label{display:grid;gap:4px;font-size:15px;font-weight:600;color:#1a4731}
 .form small{font-weight:400;color:#5b6f61}.form input,.form select,.form textarea{font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1px solid #c9d8cc;border-radius:10px;background:#fff;color:#1f2d24;width:100%}
 .form .duo2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form fieldset{border:1px solid #dfe8e1;border-radius:12px;padding:10px 14px;margin:0}
 .form legend{font-size:15px;font-weight:600;color:#1a4731;padding:0 4px}.form .case{display:flex;align-items:center;gap:10px;font-weight:400;color:#1f2d24;padding:3px 0}
 .form .case input{width:20px;height:20px;flex:none;margin:0}.form .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.rgpd{font-size:13px;color:#5b6f61;margin:0}.form button{border:0;cursor:pointer;font-size:16px;padding:13px 22px;justify-self:start}.form button:disabled{opacity:.6}
-.etat{margin:0;font-size:15px;color:#b3261e}.merci{padding:20px;border-radius:16px;background:#e8f5e9;border:1px solid #a5d6a7;font-size:17px}
-@media(max-width:520px){.form .duo2{grid-template-columns:1fr}}`;
+.lecture article .rgpd{font-size:13px;line-height:1.5;color:#5b6f61;margin:0}.form button{border:0;cursor:pointer;font-size:16px;padding:13px 22px;justify-self:start}.form button:disabled{opacity:.6}
+.lecture article .etat{margin:0;font-size:15px;color:#b3261e}.lecture article .etat:empty{display:none}.merci{margin:16px 0;padding:20px;border-radius:16px;background:#e8f5e9;border:1px solid #a5d6a7;font-size:17px}
+@media(max-width:640px){.etapes,.services{grid-template-columns:1fr}.lecture article .etapes li{display:flex;gap:14px}}
+@media(max-width:520px){.form{padding:18px 16px}.form .duo2{grid-template-columns:1fr}.form button{justify-self:stretch}}
+@media(max-width:380px){.bar{gap:8px;padding:14px 14px}.logo{gap:8px;font-size:16px}}`;
 
 const scriptPartenaires = () => `<script>(function(){
 var f=document.getElementById("demande-form"),etat=f.querySelector(".etat"),bouton=f.querySelector("button"),ouvert=Date.now();
@@ -480,6 +529,7 @@ ${HUMAIN}
 try{if(U&&A&&!navigator.webdriver&&!${ROBOT_UA}.test(navigator.userAgent))humain(function(){try{if(sessionStorage.getItem("mg360_partenaires_vue"))return;sessionStorage.setItem("mg360_partenaires_vue","1");
 fetch(U+"/rest/v1/funnel_events",{method:"POST",headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},
 body:JSON.stringify({step:"partenaires_vue",meta:{source:source,campagne:campagne},path:location.pathname})}).catch(function(){});}catch(e){}});}catch(e){}
+[].forEach.call(document.querySelectorAll("[data-service]"),function(a){a.addEventListener("click",function(){var c=f.querySelector('[name=services][value="'+a.getAttribute("data-service")+'"]');if(c)c.checked=true;});});
 f.addEventListener("submit",function(ev){ev.preventDefault();
 var d=new FormData(f),corps={services:d.getAll("services"),source:source,campagne:campagne,duree:Date.now()-ouvert};
 ["entreprise","siret","contact","email","telephone","code_postal","rayon_km","message","piege"].forEach(function(k){corps[k]=String(d.get(k)||"").trim();});
@@ -491,24 +541,48 @@ fetch("/api/send?type=partenaire",{method:"POST",headers:{"Content-Type":"applic
 .catch(function(e){bouton.disabled=false;etat.textContent=e.message||"L'envoi n'a pas abouti. Réessayez dans un instant ou écrivez-nous à contact@mongazon360.fr.";});
 });})();</script>`;
 
+const QUESTIONS_PARTENAIRES = [
+  ["Quand arriveront les premières demandes ?", "À l'ouverture de « Trouver un pro », au printemps 2027. D'ici là, nous étudions votre demande et vous recevez nos conditions."],
+  ["Quelles demandes vais-je recevoir ?", "Celles de votre secteur, selon votre rayon d'intervention, qui correspondent à vos services. Chaque demande précise le besoin du client et sa commune."],
+  ["Qui fait ces demandes ?", "Des particuliers qui entretiennent leur pelouse avec Mongazon360 et qui ont besoin d'un professionnel. Leurs coordonnées ne sont transmises qu'à leur demande."],
+  ["Combien ça coûte ?", "Vous payez chaque contact reçu, puis une commission sur les contrats signés avec ces clients. Nos tarifs vous sont envoyés avec notre réponse."],
+  ["Suis-je engagé en envoyant ce formulaire ?", "Non. Vous recevez d'abord nos conditions et nos tarifs, puis vous décidez."],
+];
+
 export function partenairesPage() {
   const description = "Paysagistes, jardiniers : recevez les demandes de travaux des particuliers de votre secteur avec Mongazon360. Paiement au contact reçu, puis commission au contrat signé.";
-  const jsonLd = { "@context": "https://schema.org", "@type": "WebPage", name: "Devenir partenaire Mongazon360", url: `${SITE}/partenaires`,
-    inLanguage: "fr", description, publisher: { "@type": "Organization", name: "Mongazon360", url: SITE, email: "contact@mongazon360.fr",
-      logo: `${SITE}/icon-512x512.png` } };
+  const jsonLd = { "@context": "https://schema.org", "@graph": [
+    { "@type": "WebPage", name: "Devenir partenaire Mongazon360", url: `${SITE}/partenaires`, inLanguage: "fr", description,
+      publisher: { "@type": "Organization", name: "Mongazon360", url: SITE, email: "contact@mongazon360.fr", logo: `${SITE}/icon-512x512.png` } },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: "Professionnels", item: `${SITE}/partenaires` } ] },
+    { "@type": "FAQPage", mainEntity: QUESTIONS_PARTENAIRES.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) } ] };
+  const avant = enTete({ id: "titre-partenaires", photo: "/images/partenaires/bandeau.webp", page: "Professionnels",
+    puces: [["etapes", "🤝 Comment ça marche"], ["questions", "💬 Vos questions"]],
+    titre: "Paysagistes, jardiniers : recevez des demandes de travaux près de chez vous",
+    chapo: "Au printemps 2027, l'application Mongazon360 ouvre « Trouver un pro ». Nous choisissons dès maintenant les entreprises qui recevront les demandes de leur secteur.",
+    actions: `<a class="btn" href="#demande">Présenter mon entreprise</a>` });
   const champ = (nom, libelle, attributs = "") => `<label><span>${libelle}</span><input name="${nom}" ${attributs} /></label>`;
-  const body = `<div class="crumb"><a href="/">Accueil</a> › Professionnels</div>
-<article><h1>Paysagistes, jardiniers : recevez des demandes de travaux près de chez vous</h1>
-<p class="intro">Mongazon360 est une application française qui aide les particuliers à entretenir leur pelouse : diagnostic photo, conseils selon la météo de leur commune, plan d'entretien saison par saison.</p>
-<p>Au printemps 2027, l'app ouvre <b>« Trouver un pro »</b> : quand un chantier dépasse ce qu'ils peuvent faire eux-mêmes, nos utilisateurs demandent un professionnel de leur secteur. <b>Nous choisissons dès maintenant les entreprises qui recevront ces demandes.</b></p>
-<h2>Comment ça marche</h2>
-<ol class="etapes"><li><b>Vous présentez votre entreprise</b> avec le formulaire ci-dessous : vos services, votre zone d'intervention, vos coordonnées.</li>
-<li><b>Nous vous répondons sous 2 jours ouvrés</b>, avec nos conditions et nos tarifs.</li>
-<li><b>Vous recevez les demandes de votre secteur</b> qui correspondent à vos services, avec le besoin du client et sa commune.</li></ol>
-<h2>Nos conditions</h2>
-<ul><li><b>Vous payez les contacts reçus</b> : chaque demande qui vous est transmise est facturée.</li>
-<li><b>Puis une commission sur les contrats signés</b> avec ces clients.</li>
-<li>Le détail de nos tarifs vous est envoyé avec notre réponse.</li></ul>
+  const services = Object.entries(SERVICES_PARTENAIRES);
+  const parties = [["etapes", "Comment ça marche"], ["travaux", "Les travaux concernés"], ["conditions", "Nos conditions"], ["demande", "Devenir partenaire"], ["questions", "Questions fréquentes"]];
+  const article = typo(`<article>
+<blockquote class="bref"><p><strong>En bref</strong></p><ul>
+<li>Mongazon360 aide les particuliers à entretenir leur pelouse : diagnostic photo, conseils selon la météo de leur commune, plan d'entretien saison par saison.</li>
+<li>Avec « Trouver un pro », ils demandent un professionnel de leur secteur quand un chantier dépasse ce qu'ils peuvent faire eux-mêmes.</li>
+<li>Vous payez les contacts reçus, puis une commission sur les contrats signés.</li>
+<li>Nous répondons à chaque entreprise sous 2 jours ouvrés, avec nos conditions et nos tarifs.</li></ul></blockquote>
+<h2 id="etapes">Comment ça marche</h2>
+<ol class="etapes"><li><div><b>Vous présentez votre entreprise</b>avec le formulaire de cette page : vos services, votre zone d'intervention, vos coordonnées.</div></li>
+<li><div><b>Nous vous répondons</b>sous 2 jours ouvrés, avec nos conditions et nos tarifs.</div></li>
+<li><div><b>Vous recevez les demandes</b>de votre secteur qui correspondent à vos services, avec le besoin du client et sa commune.</div></li></ol>
+<h2 id="travaux">Les travaux concernés</h2>
+<p>Choisissez les vôtres : ils seront cochés dans le formulaire.</p>
+<div class="services">${services.map(([cle, libelle]) => `<a href="#demande" data-service="${cle}"><span aria-hidden="true">${ICONES_SERVICES[cle] || "🌿"}</span>${esc(libelle)}</a>`).join("")}</div>
+<h2 id="conditions">Nos conditions</h2>
+<ul class="fonctions"><li><span aria-hidden="true">📩</span><div><b>Vous payez les contacts reçus.</b> Chaque demande qui vous est transmise est facturée.</div></li>
+<li><span aria-hidden="true">✍️</span><div><b>Puis une commission sur les contrats signés</b> avec ces clients.</div></li>
+<li><span aria-hidden="true">📋</span><div><b>Nos tarifs</b> vous sont envoyés en détail avec notre réponse.</div></li></ul>
 <h2 id="demande">Devenir partenaire</h2>
 <form id="demande-form" class="form">
 ${champ("entreprise", "Entreprise *", 'required maxlength="120" autocomplete="organization"')}
@@ -518,17 +592,21 @@ ${champ("contact", "Nom de la personne à contacter *", 'required maxlength="80"
 ${champ("telephone", "Téléphone *", 'type="tel" required minlength="10" maxlength="20" autocomplete="tel"')}</div>
 <div class="duo2">${champ("code_postal", "Code postal de l'entreprise *", 'required inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code"')}
 <label><span>Rayon d'intervention</span><select name="rayon_km"><option value="">Choisir</option>${[10, 20, 30, 50, 80, 100].map(km => `<option value="${km}">${km} km</option>`).join("")}</select></label></div>
-<fieldset><legend>Services proposés *</legend>${Object.entries(SERVICES_PARTENAIRES).map(([cle, libelle]) =>
+<fieldset><legend>Services proposés *</legend>${services.map(([cle, libelle]) =>
     `<label class="case"><input type="checkbox" name="services" value="${cle}" />${esc(libelle)}</label>`).join("")}</fieldset>
 <label><span>Votre message <small>(facultatif)</small></span><textarea name="message" rows="4" maxlength="1500" placeholder="Votre activité, votre équipe, vos disponibilités…"></textarea></label>
 <label class="piege" aria-hidden="true">Ne pas remplir<input name="piege" tabindex="-1" autocomplete="off" /></label>
 <p class="rgpd">Vos informations servent uniquement à étudier votre demande et à vous répondre. Elles sont conservées 3 ans au plus. <a href="/confidentialite">Politique de confidentialité</a></p>
 <button class="btn" type="submit">Envoyer ma demande</button><p class="etat" role="status" aria-live="polite"></p></form>
 <div id="merci" class="merci" hidden>✅ <b>Demande envoyée, merci !</b> Nous revenons vers vous sous 2 jours ouvrés avec nos conditions et nos tarifs. Une confirmation part aussi par email.</div>
-<p>Une question ? Écrivez-nous à <a href="mailto:contact@mongazon360.fr">contact@mongazon360.fr</a>.</p></article>
-${scriptPartenaires()}`;
+<h2 id="questions">Questions fréquentes</h2>
+<div class="faq">${QUESTIONS_PARTENAIRES.map(([q, r]) => `<div class="qr"><h3>${esc(q)}</h3><p>${esc(r)}</p></div>`).join("")}</div>
+<p>Une autre question ? Écrivez-nous à <a href="mailto:contact@mongazon360.fr">contact@mongazon360.fr</a>.</p></article>`);
+  const cote = `<aside class="cote"><div class="appcote"><span aria-hidden="true">🌿</span><b>Devenir partenaire</b><p>${typo("Présentez votre entreprise en quelques lignes : réponse sous 2 jours ouvrés.")}</p><a class="btn" href="#demande">Présenter mon entreprise</a></div>
+${surCettePage(parties)}</aside>`;
+  const body = `<div class="colonnes"><div class="col">${article}</div>${cote}</div>${SCRIPT_LECTURE}${scriptPartenaires()}`;
   return page({ title: "Paysagistes, jardiniers : recevez des demandes de travaux — Mongazon360®", description,
-    path: "/partenaires", ogType: "website", jsonLd, body, style: CSS_PARTENAIRES, pro: true });
+    path: "/partenaires", ogType: "website", jsonLd, body, pro: true, lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_PARTENAIRES });
 }
 
 // ── Page « Presse » (décision de Jordan du 13/12/2026) : journalistes et marques d'équipements, au style des articles ───
@@ -541,23 +619,14 @@ const EDITEUR = JSON.parse(readFileSync(new URL("../src/lib/editeur.json", impor
 const PRIX = JSON.parse(readFileSync(new URL("../src/lib/offreSaison.json", import.meta.url), "utf8"));
 const euros = n => `${n.toFixed(2).replace(".", ",")} €`;
 const CSS_PRESSE = `
-.lec .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0}.lec .actions .btn{margin:0}
-.lec .actions .sec{display:inline-block;padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:700;text-decoration:none}
 .chiffres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 6px}
 .chiffres div{padding:16px;border-radius:18px;background:#fff;border:1px solid #dfe8e1}.chiffres b{display:block;font-size:26px;line-height:1.1;color:#1a4731}
 .chiffres span{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:#5b6f61}
-.fonctions{display:grid;gap:10px;margin:14px 0;padding:0;list-style:none}
-.lecture article .fonctions li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #dfe8e1;border-radius:16px;background:#fff;font-size:16.5px;line-height:1.5}
-.fonctions li span{flex:none;font-size:22px;line-height:1.2}
 .visuels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
 .visuels .fiche img{aspect-ratio:1/1;object-fit:contain;background:#eef3ef}
 .lecture article .note{font-size:14px;color:#5b6f61}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.carte{padding:18px;border:1px solid #dfe8e1;border-radius:18px;background:#fff}
-.lecture article .carte h3{margin:0 0 8px;font-size:20px}.lecture article .carte p{font-size:16px;line-height:1.6}.carte .lien{color:#2e7d32;font-weight:800}
-.lecture article .contact p{margin:0 0 4px;font-size:17px}
-.cote .contact-cote{padding:16px;border-radius:18px;background:#fff;border:1px solid #dfe8e1;font-size:14px;line-height:1.6}.contact-cote b{display:block;color:#1a4731}
 @media(max-width:640px){.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}.visuels{grid-template-columns:repeat(2,minmax(0,1fr))}
-.visuels .fiche{flex-direction:column}.visuels .fiche img{width:100%;min-width:0;height:auto;aspect-ratio:1/1}.duo{grid-template-columns:1fr}}`;
+.visuels .fiche{flex-direction:column}.visuels .fiche img{width:100%;min-width:0;height:auto;aspect-ratio:1/1}}`;
 
 const VISUELS_PRESSE = [
   { fichier: "logo-mongazon360.png", nom: "Logo", detail: "PNG, 512 × 512" },
@@ -591,12 +660,10 @@ export function pressePage(nbArticles, tailleKitMo) {
     about: { "@type": "Organization", name: "Mongazon360", url: SITE, email: EDITEUR.email, logo: `${SITE}/icon-512x512.png`,
       founder: { "@type": "Person", name: "Jordan" }, sameAs: RESEAUX.map(r => r.url) } };
   const kit = `Télécharger le kit presse${tailleKitMo ? ` (ZIP, ${String(tailleKitMo).replace(".", ",")} Mo)` : ""}`;
-  const avant = typo(`<section class="ent lec" aria-labelledby="titre-presse"><img class="fond" src="/images/presse/bandeau.webp" alt="" width="1200" height="750" fetchpriority="high" /><div class="in">
-<nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › Presse</nav>
-<p class="puces-art"><a href="#visuels">📰 Espace presse</a><a href="#partenaires">🤝 Marques et pros</a></p>
-<h1 id="titre-presse">Mongazon360 pour la presse</h1>
-<p class="chapo">Présentation, chiffres clés, visuels à télécharger et contacts : tout pour parler de Mongazon360, l'application qui guide l'entretien du gazon.</p>
-<p class="actions"><a class="btn" href="${KIT_PRESSE}" download data-kit="kit">📦 ${kit}</a><a class="sec" href="#contact">Contact presse</a></p></div></section>`);
+  const avant = enTete({ id: "titre-presse", photo: "/images/presse/bandeau.webp", page: "Presse",
+    puces: [["visuels", "📰 Espace presse"], ["partenaires", "🤝 Marques et pros"]], titre: "Mongazon360 pour la presse",
+    chapo: "Présentation, chiffres clés, visuels à télécharger et contacts : tout pour parler de Mongazon360, l'application qui guide l'entretien du gazon.",
+    actions: `<a class="btn" href="${KIT_PRESSE}" download data-kit="kit">📦 ${kit}</a><a class="sec" href="#contact">Contact presse</a>` });
   for (const v of VISUELS_PRESSE) for (const f of [`public/presse/${v.fichier}`, `public${vignettePresse(v.fichier)}`]) {
     if (!existsSync(f)) throw new Error(`[seo] page Presse : ${f} introuvable`);
   }
@@ -635,11 +702,11 @@ export function pressePage(nbArticles, tailleKitMo) {
 <div class="carte contact"><p><b>Jordan</b>, fondateur de Mongazon360</p><p><a href="mailto:${EDITEUR.email}?subject=Presse">${EDITEUR.email}</a></p><p><a href="tel:${EDITEUR.telephone.replace(/\s/g, "")}">${EDITEUR.telephone}</a></p></div>
 </article>`);
   const cote = `<aside class="cote"><div class="appcote"><span aria-hidden="true">📦</span><b>Le kit presse</b><p>Logo, Bob, captures de l'application et photo de notre pelouse, dans un seul fichier.</p><a class="btn" href="${KIT_PRESSE}" download data-kit="kit">Télécharger</a></div>
-<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>${parties.map(([id, t]) => `<li><a href="#${id}">${typo(t)}</a></li>`).join("")}</ol></nav>
+${surCettePage(parties)}
 <div class="contact-cote"><b>Contact presse</b>${EDITEUR.email}<br />${EDITEUR.telephone}</div></aside>`;
   const body = `<div class="colonnes"><div class="col">${article}</div>${cote}</div>${SCRIPT_LECTURE}${scriptPresse()}`;
   return page({ title: "Presse — Mongazon360®", description, path: "/presse", ogType: "website", jsonLd, body, campagne: "presse",
-    lecture: true, sobre: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_PRESSE });
+    lecture: true, sobre: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_PRESSE });
 }
 
 // ── « Besoin d'un pro ? » : liste d'attente de « Trouver un pro » (go de Jordan du 31/10/2026) ─────────────────────────

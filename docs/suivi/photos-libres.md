@@ -30,6 +30,11 @@ observation au niveau « research » (identification confirmée).
 
 Repérée pour la suite (CC0, mêmes vérifications) : tapis de feuilles https://wordpress.org/photos/photo/41061f40e8/.
 
+## En-tête de la page « Devenir partenaire »
+
+23/12/2026 : `public/images/partenaires/bandeau.webp` (1200 × 750) = les rouleaux de gazon sur palette du 28/11/2026 ci-dessus
+(CC0 1.0), même cadrage que l'en-tête de l'article `gazon-en-plaques`.
+
 ## Vignettes de la page Conseils
 
 Demande de Jordan du 12/12/2026 : la vignette de chaque article montre son sujet et sa saison. Fichiers

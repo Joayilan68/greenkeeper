@@ -2573,3 +2573,11 @@ du premier onglet).
   jour »), le diagnostic photo placé avant le conseil du jour (son bouton se voit dès l'arrivée), et en bas de page les liens
   Conseils, Calendrier, Qui sommes-nous et Presse. 44 essais réussis. Corrigé pour février : Google lit les pages avec un
   navigateur en anglais ; à l'ouverture des langues, il aurait vu l'accueil français en anglais.
+- 23/12/2026 (soir) — Chantier n° 3 construit et testé sur STA, avant la date prévue (4/01) : « Qui sommes-nous » et
+  « Devenir partenaire » au style des articles (demandes de Jordan des 12 et 13/12). « Qui sommes-nous » : photo de notre pelouse
+  avant et après, année 2026 en dates, engagements en cartes, lien dans Paramètres → À propos ; corrigé au passage : toutes les
+  photos du site ne viennent pas de la pelouse de Jordan, certaines sont libres de droits. À confirmer par Jordan : la date
+  d'arrivée de l'app Android sur Google Play (« Août » dans le texte ; la fiche publique dit seulement que la version en ligne
+  date du 21/08/2026). « Devenir partenaire » : photo de gazon en rouleaux, étapes, travaux en cartes qui se cochent dans le
+  formulaire, 5 questions fréquentes nouvelles (à valider par Jordan) ; formulaire, mesure et absence de tarif inchangés. 85
+  essais réussis. Page Presse : contenu inchangé, boutons de l'en-tête alignés.

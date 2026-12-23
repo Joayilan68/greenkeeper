@@ -10,7 +10,7 @@ import { useConsents } from "../lib/useConsents";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
 import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
-import { LANGUES_OUVERTES, localeActive, T, t, tn } from "../lib/langue";
+import { langueActive, LANGUES_OUVERTES, localeActive, T, t, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 
 // Interrupteur des réglages (même dessin que les consentements)
@@ -687,6 +687,8 @@ export default function Settings() {
         {/* ── Section À PROPOS — Marque déposée Mongazon360® ── */}
         <div style={{ ...card(), background:"rgba(76,175,80,0.04)", border:"1px solid rgba(76,175,80,0.15)" }}>
           <div style={cardTitle}><span><T texte={"ℹ️ À propos de Mongazon360<0>®</0>"} balises={[<sup style={{ fontSize:8 }} />]} /></span></div>
+          {/* Page du site, en français seulement */}
+          {langueActive() === "fr" && <a href="/a-propos" style={{ display:"inline-block", marginBottom:10, fontSize:13, fontWeight:700, color:"#a5d6a7", textDecoration:"underline" }}>Qui sommes-nous : notre histoire et notre méthode</a>}
           <div style={{ fontSize:12, color:"#e8f5e9", lineHeight:1.8 }}>
             <div style={{ marginBottom:8 }}>
               <strong style={{ color:"#a5d6a7" }}>Mongazon360<sup style={{ fontSize:8 }}>®</sup></strong>{" "}{t("est une marque de l'Union européenne n° 019373252, déposée le 30 mai 2026 et enregistrée le 22 septembre 2026 à l'EUIPO (European Union Intellectual Property Office).")}
