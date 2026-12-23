@@ -40,6 +40,10 @@
   l'ordre, une étape par ligne, l'appareil (téléphone ou ordinateur), ce qui doit s'afficher à chaque étape, quoi faire si ça
   bloque (avec le contact et le texte à envoyer), et dire si ça presse. Ce qui n'est pas vérifié est dit. Même forme sur sa
   page d'actions : étapes « 1. », lignes « Si ça bloque : » et « Réponse : » (mises en forme par la page, liens cliquables).
+- Liste de Jordan réduite à l'indispensable (demande du 23/12/2026 : « Stop le travail inutile que tu me fais faire ») : ne
+  lui demander que ce que Claude ne peut ni faire ni vérifier lui-même, et seulement si quelque chose se bloque ou se perd
+  sans cela ; dire pourquoi en une phrase. Pas de réglage de confort, de contrôle de routine ni de chiffre qui ne mène à
+  aucune décision. Décisions groupées, chacune avec un conseil, pour une seule réponse.
 
 ## Propreté du code
 - Code et fichiers les plus propres possible, en PROD comme en STA : pas de code mort, de fichiers
@@ -424,6 +428,8 @@
   sans politique, les deux bases) ; durées de la politique de confidentialité (5.7), appliquées par la tâche du matin : demande
   non confirmée 30 jours, abonnement 3 ans au plus après la confirmation, adresse effacée 30 jours après la désinscription (la
   ligne reste, sans donnée personnelle, pour les chiffres).
+- En pause depuis le 23/12/2026 : le seul abonné est le test de Jordan ; la tâche du jeudi compte les abonnés et s'arrête, elle
+  reprend au 2e abonné confirmé.
 - Contenu préparé le jeudi (tâche programmée « Email du vendredi : le préparer », chaque jeudi à 10 h 34, depuis le 14/12/2026) : geste de la
   semaine tiré de la base de connaissances et des articles de saison (sans dates par région), article de la semaine, quiz
   d'hiver pendant la ligue (jamais une réponse), lien vers l'app ; ligne « à valider » de `emails_semaine` (PROD). Rien ne part

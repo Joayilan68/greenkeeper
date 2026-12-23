@@ -2503,3 +2503,12 @@ du premier onglet).
   privée, page de connexion normale, sinon assistance en direct), double validation et seuil de paiement reportés à fin
   février (aucune vente, 50 € par défaut). Page d'actions : étapes une par ligne, liens cliquables ; 7 actions de la semaine
   réécrites. Page « Marques connectables » : boutons pour copier l'adresse, l'objet et le texte. Règle ajoutée à CLAUDE.md.
+- 23/12/2026 — Demande de Jordan (« Stop le travail inutile que tu me fais faire depuis hier ») : liste de ses actions triée,
+  28 → 15. Retirées : seuil de paiement Awin (accès retrouvé ; rien à y faire avant la première commission, type
+  d'entreprise à corriger alors : entreprise individuelle, « Sole Trader »), recherche dans Resend, email du vendredi (seul
+  abonné : son test ; tâche du jeudi mise en pause jusqu'au 2e abonné), relevés des abonnés et de Vercel, Partenaires Amazon
+  (1 clic), App Store (500 inscrits demandés), mode automatique (après les premiers testeurs), localisation Android (fiche
+  publique de Google Play lue : l'app ne demande aucune autorisation de localisation). Réponses des marques regroupées. Étapes
+  complètes écrites pour les autres. 4 décisions groupées avec un conseil : « Nom » et « tu » à l'inscription (oui),
+  connecteurs d'arrosage sur STA (go), Pixel Meta (annuler), paiement Google Play (attendre 100 téléchargements). Règle
+  ajoutée à CLAUDE.md.
