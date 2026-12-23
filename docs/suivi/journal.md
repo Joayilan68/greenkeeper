@@ -2497,3 +2497,9 @@ du premier onglet).
   AMB16i-600 Plus) par l'application OcuMow, aucune API publique trouvée, question à poser à Cleva. Ordre proposé : arrosage
   (Ecowitt, LinkTap, Netro, OpenSprinkler), box domotiques, photo de la pelouse, bouton « Demander à ma marque ». 7 emails
   prêts pour Jordan. Go attendu avant de construire.
+- 23/12/2026 — Awin : Jordan bloqué (« accès refusé » après un changement de mot de passe) et mécontent d'explications
+  incomplètes : la procédure de double validation donnée le matin sautait la confirmation par email (« Send email », « It's
+  me ») et la case du code de secours. Procédures refaites d'après l'aide officielle d'Awin : retrouver l'accès (fenêtre
+  privée, page de connexion normale, sinon assistance en direct), double validation et seuil de paiement reportés à fin
+  février (aucune vente, 50 € par défaut). Page d'actions : étapes une par ligne, liens cliquables ; 7 actions de la semaine
+  réécrites. Page « Marques connectables » : boutons pour copier l'adresse, l'objet et le texte. Règle ajoutée à CLAUDE.md.

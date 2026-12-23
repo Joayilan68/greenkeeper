@@ -35,6 +35,11 @@
   quoi répondre, si possible avec un modèle de réponse à compléter) et donner le lien complet de chaque page à vérifier
   (prod : `https://mongazon360.fr/…` ; STA : lien de branche Vercel « Staging » du projet, retrouvé avec les déploiements
   GitHub de la branche, jamais écrit dans le dépôt public : il est sur sa page d'actions).
+- Marche à suivre complète (demande de Jordan du 23/12/2026, après une procédure Awin à laquelle il manquait des étapes) :
+  avant d'écrire une procédure, lire l'aide officielle du service et relever les libellés exacts ; donner tous les clics dans
+  l'ordre, une étape par ligne, l'appareil (téléphone ou ordinateur), ce qui doit s'afficher à chaque étape, quoi faire si ça
+  bloque (avec le contact et le texte à envoyer), et dire si ça presse. Ce qui n'est pas vérifié est dit. Même forme sur sa
+  page d'actions : étapes « 1. », lignes « Si ça bloque : » et « Réponse : » (mises en forme par la page, liens cliquables).
 
 ## Propreté du code
 - Code et fichiers les plus propres possible, en PROD comme en STA : pas de code mort, de fichiers
