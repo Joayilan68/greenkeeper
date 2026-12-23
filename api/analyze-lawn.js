@@ -147,8 +147,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { imageBase64, mimeType = "image/jpeg", profile = {}, weather = {}, score = 0, userId } = req.body;
-    const resolvedUserId = userId || clerkUserId;
+    const { imageBase64, mimeType = "image/jpeg", profile = {}, weather = {}, score = 0 } = req.body;
     if (!imageBase64) throw new Error("Image manquante");
 
     // ── 1. UPLOAD CLOUDINARY ──────────────────────────────────────────────
@@ -361,7 +360,7 @@ ${CONSIGNE_CONFIANCE}`;
     }
 
     // ── 3. SAUVEGARDE SUPABASE (photo exploitable uniquement) ─────────────
-    if (resolvedUserId && analysis.photo_exploitable) {
+    if (analysis.photo_exploitable) {
       try {
         const { createClient } = require("@supabase/supabase-js");
         const supabase = createClient(
@@ -369,7 +368,7 @@ ${CONSIGNE_CONFIANCE}`;
           process.env.SUPABASE_SERVICE_KEY
         );
         await supabase.from("diagnostics").insert({
-          user_id:        resolvedUserId,
+          user_id:        clerkUserId,
           image_url:      imageUrl,
           public_id:      publicId,
           etat_general:   analysis.etat_general || null,

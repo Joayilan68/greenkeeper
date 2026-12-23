@@ -118,7 +118,8 @@
   (marque `mg360_connecte` posée par l'app, ou cookie `__client_uat` de Clerk), qui garde l'écran de chargement : jamais
   d'accueil visiteur montré à un connecté (go de Jordan du 13/12/2026, en prod depuis le 14/12/2026).
 - Connexion et inscription (go de Jordan du 14/12/2026, en prod depuis le 14/12/2026) : formulaires de Clerk en français, textes
-  principaux au « tu » (`src/lib/traductionsClerk.js`, paquet `@clerk/localizations`) ; les pages réservées aux comptes renvoient
+  principaux au « tu » (`src/lib/traductionsClerk.js`, paquet `@clerk/localizations`) ; champ « Nom » retiré de l'inscription
+  (facultatif dans Clerk) et fenêtre de bienvenue au « tu » (go de Jordan du 23/12/2026, en prod le jour même) ; les pages réservées aux comptes renvoient
   vers nos pages `/login` et `/signup`, jamais vers celles hébergées par Clerk (accounts.mongazon360.fr, en anglais :
   `signInUrl` et `signUpUrl` de `src/main.jsx`). Avec les langues étrangères, formulaires dans la langue du pays de
   l'utilisateur (demande de Jordan du 14/12/2026).

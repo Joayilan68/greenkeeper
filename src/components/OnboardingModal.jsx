@@ -85,12 +85,12 @@ function ProgressBar({ step, total }) {
 }
 
 const STEP_LABELS = {
-  1: "Votre objectif",
+  1: "Ton objectif",
   2: "Type de gazon",
-  3: "Votre jardin",
+  3: "Ton jardin",
   4: "Usage",
   5: "Ce qui vous attend",
-  6: "Votre compte",
+  6: "Ton compte",
 };
 
 function StepLabel({ label, current, total }) {
@@ -219,7 +219,7 @@ export default function OnboardingModal({ onComplete }) {
         try {
           const res  = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
           const data = await res.json();
-          const city = data.address?.city || data.address?.town || data.address?.village || data.address?.county || "Votre région";
+          const city = data.address?.city || data.address?.town || data.address?.village || data.address?.county || "Ta région";
           setLocName(city); setManualCity(""); setLocStatus("success");
         } catch { setLocStatus("success"); } // coords ok même si reverse geocoding échoue
       },
@@ -402,16 +402,16 @@ export default function OnboardingModal({ onComplete }) {
               <div style={{ fontSize: 22, fontWeight: 900, color: C.lightGreen, marginBottom: 4 }}>Bienvenue sur Mongazon360 !</div>
               <div style={{ fontSize: 11, color: C.textMuted, fontStyle: "italic", marginBottom: 12 }}>Tant qu'il y a gazon, il y a match</div>
               <div style={{ fontSize: 13, color: C.textSoft, lineHeight: 1.7 }}>
-                {totalFlow} étapes rapides pour personnaliser votre expérience et calculer votre score de santé pelouse.
+                {totalFlow} étapes rapides pour personnaliser ton expérience et calculer le score santé de ta pelouse.
               </div>
             </div>
-            <SectionTitle>🎯 Quel est votre objectif principal ?</SectionTitle>
+            <SectionTitle>🎯 Quel est ton objectif principal ?</SectionTitle>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
               {OBJECTIFS.map(o => (
                 <OptionCard key={o.id} selected={objectif === o.id} onClick={() => handleObjectif(o.id)} icon={o.icon} label={o.label} desc={o.desc} />
               ))}
             </div>
-            <SectionTitle>🎓 Votre expérience au jardin <span style={{ fontWeight: 600, color: C.textMuted }}>(facultatif)</span></SectionTitle>
+            <SectionTitle>🎓 Ton expérience au jardin <span style={{ fontWeight: 600, color: C.textMuted }}>(facultatif)</span></SectionTitle>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 28 }}>
               {EXPERIENCE.niveaux.map(n => (
                 <OptionCard key={n.id} selected={experience === n.id} onClick={() => setExperience(experience === n.id ? "" : n.id)}
@@ -428,13 +428,13 @@ export default function OnboardingModal({ onComplete }) {
         {step === 3 && (
           <div>
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: 20, fontWeight: 900, color: C.lightGreen, marginBottom: 4 }}>📍 Votre jardin</div>
+              <div style={{ fontSize: 20, fontWeight: 900, color: C.lightGreen, marginBottom: 4 }}>📍 Ton jardin</div>
               <div style={{ fontSize: 12, color: C.textSoft, lineHeight: 1.6 }}>
-                Surface et localisation pour des conseils météo adaptés à votre région.
+                Surface et localisation pour des conseils météo adaptés à ta région.
               </div>
             </div>
 
-            <SectionTitle>📐 Surface de votre pelouse (m²)</SectionTitle>
+            <SectionTitle>📐 Surface de ta pelouse (m²)</SectionTitle>
             <input type="number" placeholder="Ex : 150" value={surface} onChange={e => handleSurface(e.target.value)} style={inputStyle(!!surfaceErr, surface && !surfaceErr)} />
             {surfaceErr
               ? <div style={{ color: "#ef9a9a", fontSize: 11, margin: "4px 0 12px" }}>{surfaceErr}</div>
@@ -444,7 +444,7 @@ export default function OnboardingModal({ onComplete }) {
             }
 
             <div style={{ height: 1, background: C.border, margin: "8px 0 20px" }} />
-            <SectionTitle>🗺️ Localisation de votre jardin</SectionTitle>
+            <SectionTitle>🗺️ Localisation de ton jardin</SectionTitle>
 
             {locStatus === "idle" && (
               <button onClick={detectLocation} style={{ ...btn.primary, marginBottom: 12 }}>📍 Détecter ma position automatiquement</button>
@@ -469,8 +469,8 @@ export default function OnboardingModal({ onComplete }) {
             {locStatus === "error" && (
               <div style={{ background: "rgba(198,40,40,0.12)", border: "1px solid rgba(198,40,40,0.3)", borderRadius: 12, padding: "10px 14px", marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ fontSize: 12, color: "#ef9a9a" }}>
-                  {locError === "refusé"      && "⚠️ Permission refusée — autorisez la localisation dans vos paramètres"}
-                  {locError === "timeout"     && "⏱️ Délai dépassé — GPS lent, saisissez votre ville manuellement"}
+                  {locError === "refusé"      && "⚠️ Permission refusée — autorise la localisation dans tes paramètres"}
+                  {locError === "timeout"     && "⏱️ Délai dépassé — GPS lent, saisis ta ville"}
                   {locError === "indisponible"&& "📵 Position indisponible — GPS désactivé sur l'appareil ?"}
                   {!locError                  && "⚠️ Localisation impossible"}
                 </div>
@@ -488,14 +488,14 @@ export default function OnboardingModal({ onComplete }) {
 
                 {isOffline && (
                   <div style={{ background: "rgba(244,162,97,0.1)", border: "1px solid rgba(244,162,97,0.3)", borderRadius: 10, padding: "8px 12px", marginBottom: 10, fontSize: 11, color: "#f4c88a" }}>
-                    📵 Hors connexion — saisissez votre ville, elle sera vérifiée au prochain lancement.
+                    📵 Hors connexion — saisis ta ville, elle sera vérifiée au prochain lancement.
                   </div>
                 )}
 
                 <div style={{ position: "relative" }}>
                   <input
                     type="text"
-                    placeholder="Votre ville (ex : Lyon, Bordeaux...)"
+                    placeholder="Ta ville (ex : Lyon, Bordeaux...)"
                     value={manualCity}
                     onChange={e => handleManualCity(e.target.value)}
                     style={inputStyle(false, geoSelected !== null || (isOffline && manualCity.trim().length >= 2))}
@@ -558,14 +558,14 @@ export default function OnboardingModal({ onComplete }) {
           <div>
             <div style={{ textAlign: "center", marginBottom: 28 }}>
               <div style={{ fontSize: 48, marginBottom: 10 }}>🔐</div>
-              <div style={{ fontSize: 20, fontWeight: 900, color: C.lightGreen, marginBottom: 8 }}>Sauvegardez votre profil</div>
+              <div style={{ fontSize: 20, fontWeight: 900, color: C.lightGreen, marginBottom: 8 }}>Sauvegarde ton profil</div>
               <div style={{ fontSize: 13, color: C.textSoft, lineHeight: 1.7 }}>
-                Créez votre compte pour ne pas perdre vos données et accéder à votre tableau de bord depuis n'importe quel appareil.
+                Crée ton compte pour ne pas perdre tes données et retrouver ton tableau de bord sur tous tes appareils.
               </div>
             </div>
 
             <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 16, padding: 16, marginBottom: 20 }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: C.lightGreen, marginBottom: 12 }}>📋 Votre profil en cours</div>
+              <div style={{ fontSize: 12, fontWeight: 800, color: C.lightGreen, marginBottom: 12 }}>📋 Ton profil en cours</div>
               {[
                 ["🎯 Objectif",  OBJECTIFS.find(o => o.id === objectif)?.label || "—"],
                 ["📐 Surface",   surface ? `${surface} m²` : "—"],
@@ -587,7 +587,7 @@ export default function OnboardingModal({ onComplete }) {
                 <div style={{ width: "40%", height: "100%", borderRadius: 4, background: `linear-gradient(90deg, ${C.deepGreen}, ${C.freshGreen})`, transition: "width 0.6s" }} />
               </div>
               <div style={{ fontSize: 11, color: C.textMuted, marginTop: 8, lineHeight: 1.5 }}>
-                🔓 Complétez votre profil jusqu'à 90% — le diagnostic photo Premium débloque les 10% restants.
+                🔓 Complète ton profil jusqu'à 90% — le diagnostic photo Premium débloque les 10% restants.
               </div>
             </div>
 

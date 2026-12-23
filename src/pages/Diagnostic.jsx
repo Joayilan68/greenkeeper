@@ -201,7 +201,7 @@ export default function Diagnostic() {
           "Content-Type": "application/json",
           ...(token ? { "Authorization": `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ imageBase64: imageB64, mimeType, profile: profile || {}, weather: weather || {}, score, userId: user?.id })
+        body: JSON.stringify({ imageBase64: imageB64, mimeType, profile: profile || {}, weather: weather || {}, score })
       });
 
       // Parsing défensif : Vercel peut renvoyer du texte brut (413 Request Entity

@@ -1,10 +1,14 @@
 // src/lib/arrosageConnecte.js
 // Arrosage connecté (Gardena, Rachio) : propositions du mode « Proposition », toutes issues du calcul d'arrosage du
 // jour (lawn.js calcArrosage : dose, durée, pluie déduite) et du calendrier unique. Lancement manuel seulement le
-// matin, dans les heures de la base (onglet « Arrosage Précis » : 5 h-8 h, 6 h-8 h en sol argileux ou compacté).
+// matin, dans les heures de la base pour son sol.
 import ARROSAGE from "./arrosageSol.json";
 
-const fenetreMatin = (sol) => ({ debut: ["argileux", "compacte"].includes(sol) ? 6 : 5, fin: 8 });
+// Heures d'arrosage de la base (onglet « Arrosage Précis ») selon le sol ; sol inconnu : 5 h-8 h
+export function heuresArrosage(sol) {
+  const [, debut, fin] = ARROSAGE[sol]?.match(/(\d+)h-(\d+)h/) || [null, 5, 8];
+  return { debut: Number(debut), fin: Number(fin) };
+}
 
 // eq = état de l'arrosage (api/objets.js) ; arros / arrosSkip = calcArrosage du jour ; horsSaison = hors des mois d'arrosage
 export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, heure = new Date().getHours() }) {
@@ -24,7 +28,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
     boutons: [{ commande: "suspendre", label: gardena ? "⏸️ Suspendre les programmes" : `⏸️ Suspendre 24 h${solHumide ? "" : " (pluie)"}` }],
   };
   if (!arros?.minutes) return null;
-  const { debut, fin } = fenetreMatin(sol);
+  const { debut, fin } = heuresArrosage(sol);
   // Au-delà d'une heure par zone, la dose est donnée en 2 passages (aussi la règle des sols argileux et compactés)
   const passages = arros.minutes > 60 || ["argileux", "compacte"].includes(sol) ? 2 : 1;
   const minutes = Math.min(60, Math.ceil(arros.minutes / passages));
@@ -34,7 +38,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
     boutons: [],
   };
   return {
-    message: `Besoin du jour : ${dose}${ARROSAGE[sol] ? ` (repère pour ton sol : ${ARROSAGE[sol].split(",")[0]})` : ""}. Lance une zone à la fois${passages > 1 ? ", puis relance-la une 2e fois avant 8 h" : ""}.`,
+    message: `Besoin du jour : ${dose}${ARROSAGE[sol] ? ` (repère pour ton sol : ${ARROSAGE[sol].split(",")[0]})` : ""}. Lance une zone à la fois${passages > 1 ? ", puis relance-la une 2e fois avant ${fin} h" : ""}.`,
     boutons: eq.zones.map(z => ({ commande: "arroser", zone: z.id, minutes, label: `▶️ ${z.nom} : ${minutes} min` })),
   };
 }

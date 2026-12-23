@@ -11,7 +11,7 @@ const OBJECTIFS_OPTIONS = [
 ];
 
 const STEPS = [
-  { title:"Votre objectif principal", field:"objectif", options: OBJECTIFS_OPTIONS },
+  { title:"Ton objectif principal", field:"objectif", options: OBJECTIFS_OPTIONS },
   { title:"Usage de la pelouse (facultatif)", field:"usages", isMulti:true, options:[
     { v:"enfants", label:"👶 Enfants" },
     { v:"animaux", label:"🐕 Chiens / animaux" },
