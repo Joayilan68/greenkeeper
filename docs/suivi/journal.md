@@ -2490,3 +2490,10 @@ du premier onglet).
 - 23/12/2026 — Go de Jordan (« Go correctif ») : module unique d'envoi des emails en prod (main dd78ac7), vérifié en ligne.
   Main fusionné dans Staging. Awin : identifiant éditeur 3194680 confirmé par Jordan ; seuil de paiement pas encore visible
   (Awin demande d'abord la validation en deux étapes, à activer sur ordinateur).
+- 23/12/2026 — Mission de Jordan : lister toutes les marques de robots, d'arrosage et de caméras à API ouverte, et vérifier
+  LawnMaster. Étude refaite sur les sites officiels (le fichier « Suivi API » d'octobre n'est plus disponible ici), livrée sur
+  une page privée : 47 lignes ; 4 déjà dans l'app, 12 à brancher avec les clés de l'utilisateur, 10 accès à demander, 8 robots
+  par le Data Act européen, le reste fermé pour l'instant. LawnMaster : 3 robots connectés (AMD18i-500, AMD18i-800 Plus,
+  AMB16i-600 Plus) par l'application OcuMow, aucune API publique trouvée, question à poser à Cleva. Ordre proposé : arrosage
+  (Ecowitt, LinkTap, Netro, OpenSprinkler), box domotiques, photo de la pelouse, bouton « Demander à ma marque ». 7 emails
+  prêts pour Jordan. Go attendu avant de construire.

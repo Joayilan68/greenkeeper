@@ -606,6 +606,15 @@
   équipements », chiffrées ; aucune clé de Mongazon360. Accord écrit du support Ecowitt du 8/12/2026, en réponse à notre demande sur l'usage dans une app
   payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan). Rachio : même
   demande envoyée le 7/12/2026, relancée le 20/12, réponse attendue.
+- Étude des marques du 23/12/2026 (demande de Jordan : le plus de connexions possible, quelle que soit la taille de la
+  marque) : page privée « Marques connectables » (claude.ai : état et source officielle de chaque marque, emails prêts).
+  Ouvertes avec les clés de l'utilisateur : arrosage Ecowitt (vannes WFC01 et WFC02 : commande dans l'API depuis le
+  18/09/2026, sans durée, arrêt automatique à sécuriser), LinkTap, Netro, OpenSprinkler, Shelly ; photo de la caméra Ecowitt,
+  d'Imou, d'UniFi Protect, ou envoyée par email (Reolink) ; box Home Assistant, Homey, Jeedom. Accès à demander : AL-KO,
+  Navimow, SOLEM. Robots fermés : Data Act (règlement européen 2023/2854, article 5), le propriétaire peut demander à son
+  fabricant de partager ses données avec l'app (lecture seule, images exclues ; notices de Worx, Kress, STIHL, Mammotion,
+  Navimow, Roborock, TerraMow, Honda, eufy). LawnMaster : 3 robots connectés par l'application OcuMow, sans API publique.
+  Chaque connecteur se construit sur STA après le go de Jordan, contrat développeur de la marque lu avant.
 - Testeurs équipés (décision de Jordan du 20/12/2026) : Premium offert 12 mois (Pilotage → Finances) à qui teste un
   équipement en conditions réelles ; appel publié par Jordan dans ses groupes en janvier (décalé le 20/12 ; stations dès
   l'hiver, robots et arrosage à la reprise, fin février).
