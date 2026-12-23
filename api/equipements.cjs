@@ -1,14 +1,16 @@
 // api/equipements.cjs
 // Équipements connectés (table equipements, accès serveur uniquement) : clés d'accès chiffrées,
 // connecteurs Ecowitt, Netatmo et Davis (station météo), Husqvarna Automower et Gardena SILENO (robot tondeuse), Gardena
-// (arrosage ; autres marques : api/arrosages.cjs), capteurs de sol Gardena et Ecowitt, application des mesures du jardin à
-// la météo du jour, arrêt automatique des vannes sans durée (table arrets_arrosage).
+// (arrosage ; autres marques : api/arrosages.cjs), box domotiques (api/boxes.cjs), capteurs de sol, application des mesures
+// du jardin à la météo du jour, arrêt automatique des vannes sans durée (table arrets_arrosage).
 // Utilisé par api/objets.js (écran « Mes équipements »), api/weather.js (app), api/send.js
 // (notifications) et api/bobContext.cjs (Bob). Aucune donnée n'est gardée au-delà de la dernière mesure.
 
 const crypto = require("crypto");
 const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
-const { MARQUES: CONNECTEURS_ARROSAGE, ecowitt } = require("./arrosages.cjs");
+const { MARQUES, ecowitt } = require("./arrosages.cjs");
+const { BOXES } = require("./boxes.cjs");
+const CONNECTEURS_ARROSAGE = { ...MARQUES, ...Object.fromEntries(Object.entries(BOXES).map(([id, box]) => [id, box.arrosage])) };
 
 const FRAICHEUR_MS = 10 * 60 * 1000;   // mesure relue au plus toutes les 10 minutes
 const VALIDITE_MS = 3 * 3600 * 1000;   // au-delà de 3 h, une mesure ne décrit plus la journée en cours
@@ -195,8 +197,8 @@ function appliquerStation(daily, m) {
 }
 
 // ── Capteur d'humidité du sol (base, « Température Sol & ET0 », capteurs du jardin ; seuils src/lib/capteurSol.json) ──
-// Gardena smart Sensor (dernière lecture enregistrée avec l'arrosage Gardena, sans nouvel appel : quota Gardena), sinon
-// capteur Ecowitt de la station ; une mesure de plus de 3 h est ignorée.
+// Capteur lu avec l'arrosage (Gardena smart Sensor : dernière lecture enregistrée, sans nouvel appel, quota Gardena ; box
+// domotique : relu au bout de 10 minutes), sinon capteur Ecowitt de la station ; une mesure de plus de 3 h est ignorée.
 const CAPTEUR_SOL = require("../src/lib/capteurSol.json");
 
 function etatSol(humidite, typeSol) {
@@ -207,9 +209,9 @@ function etatSol(humidite, typeSol) {
 
 async function mesureSol(supabase, userId, station) {
   const recente = (at) => at && Date.now() - Date.parse(at) < CAPTEUR_SOL.validiteHeures * 3600 * 1000;
-  const { data } = await supabase.from("equipements").select("mesures").eq("user_id", userId).eq("type", "arrosage").eq("marque", "gardena").maybeSingle();
-  const c = data?.mesures?.capteur;
-  if (typeof c?.humidite === "number" && recente(c.at)) return { humidite: c.humidite, temperature: c.temperature ?? null, at: c.at, source: "gardena" };
+  const { data } = await supabase.from("equipements").select("marque, mesures").eq("user_id", userId).eq("type", "arrosage").maybeSingle();
+  const c = (BOXES[data?.marque] && data.mesures.capteurs ? await etatArrosage(supabase, userId) : data?.mesures)?.capteur;
+  if (typeof c?.humidite === "number" && recente(c.at)) return { humidite: c.humidite, temperature: c.temperature ?? null, at: c.at, source: data.marque };
   if (typeof station?.sol_humidite === "number" && recente(station.at)) return { humidite: station.sol_humidite, temperature: null, at: station.at, source: "ecowitt" };
   return null;
 }
@@ -313,24 +315,30 @@ async function robotsHusqvarna(acces) {
   return ((await appelHusqvarna(acces, "mowers"))?.data || []).map(robotLisible);
 }
 
+// Lecture en échec, notée sur l'équipement ; une box domotique éteinte fait attendre chaque écran : pas relue avant 2 minutes
+const noterEchec = (supabase, eq, e) => supabase.from("equipements").update({ statut: "erreur", erreur: e.message.slice(0, 200),
+  ...(BOXES[eq.marque] ? { mesures_at: new Date().toISOString() } : {}) }).eq("id", eq.id);
+const boxMuette = (eq) => Boolean(BOXES[eq.marque]) && eq.statut === "erreur" && Date.now() - Date.parse(eq.mesures_at) < 2 * 60 * 1000;
+
 // Robot de l'utilisateur : état (relu s'il a plus de 5 minutes, 10 pour Gardena)
 async function etatRobot(supabase, userId) {
   const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "robot").maybeSingle();
-  if (!eq) return null;
+  if (!eq || boxMuette(eq)) return null;
   const age = eq.mesures_at ? Date.now() - Date.parse(eq.mesures_at) : Infinity;
-  if (eq.mesures && age < (eq.marque === "gardena" ? ETAT_ARROSAGE_MS : ETAT_ROBOT_MS)) return { ...eq.mesures, at: eq.mesures_at };
+  if (eq.mesures && eq.statut !== "erreur" && age < (eq.marque === "gardena" ? ETAT_ARROSAGE_MS : ETAT_ROBOT_MS)) return { ...eq.mesures, at: eq.mesures_at };
   try {
     if (eq.marque === "gardena") {
       const at = new Date().toISOString();
       return { ...(await actualiserGardena(supabase, eq, at)), at };
     }
-    const robot = (await robotsHusqvarna(await accesHusqvarna(supabase, eq))).find(r => r.id === eq.appareil);
+    const robot = BOXES[eq.marque] ? { id: eq.appareil, marque: eq.marque, nom: eq.nom, ...(await BOXES[eq.marque].robot(dechiffrer(eq.secret), eq)) }
+      : (await robotsHusqvarna(await accesHusqvarna(supabase, eq))).find(r => r.id === eq.appareil);
     if (!robot) throw new Error("Robot introuvable sur le compte Husqvarna");
     const at = new Date().toISOString();
     await supabase.from("equipements").update({ mesures: robot, mesures_at: at, statut: "connecte", erreur: null }).eq("id", eq.id);
     return { ...robot, at };
   } catch (e) {
-    await supabase.from("equipements").update({ statut: "erreur", erreur: e.message.slice(0, 200) }).eq("id", eq.id);
+    await noterEchec(supabase, eq, e);
     return null;
   }
 }
@@ -364,6 +372,12 @@ async function hauteurAutomower(supabase, eq, niveau) {
 async function commandeRobot(supabase, userId, commande, niveau) {
   const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "robot").maybeSingle();
   if (!eq) throw new Error("Aucun robot connecté");
+  if (BOXES[eq.marque]) { // box domotique : rentrer à la base ou tondre ; le planning du robot reste dans l'app de sa marque
+    if (!eq.mesures?.commandes?.includes(commande)) throw new Error("Commande indisponible pour ce robot");
+    await BOXES[eq.marque].commanderRobot(dechiffrer(eq.secret), eq, commande);
+    await supabase.from("equipements").update({ mesures_at: null }).eq("id", eq.id); // état relu au prochain affichage
+    return;
+  }
   if (!COMMANDES[commande] && commande !== "hauteur") throw new Error("Commande inconnue");
   if (commande === "hauteur") {
     await hauteurAutomower(supabase, eq, niveau);
@@ -497,7 +511,7 @@ async function reprendreRobotsGardena(supabase) {
   return n;
 }
 
-// ── Arrosage de l'utilisateur : Gardena ou une marque de api/arrosages.cjs ─────────────────────────
+// ── Arrosage de l'utilisateur : Gardena, une marque de api/arrosages.cjs ou les vannes d'une box (api/boxes.cjs) ──
 // Gardena : service VALVE_CONTROL, même forme que les autres marques
 function connecteurGardena(acces, eq) {
   const vanne = (id, attributes) => appelGardena(acces, `command/${id}`, { data: { id: crypto.randomUUID(), type: "VALVE_CONTROL", attributes } });
@@ -541,8 +555,11 @@ async function etatArrosage(supabase, userId) {
   if (!eq) return null;
   const vannes_ouvertes = ARROSAGES[eq.marque]?.arretAuto ? await couperArrosages(supabase, { equipement: eq }) : [];
   const etat = (mesures, at) => ({ ...mesures, ...suiviArrosage(mesures), marque: eq.marque, at, vannes_ouvertes });
+  // Arrosage en route ou vanne à vérifier : toujours affichés, même sans réponse de la marque, pour pouvoir envoyer l'arrêt
+  const sansReponse = () => { const e = etat(eq.mesures, eq.mesures_at); return e.en_cours || vannes_ouvertes.length ? e : null; };
+  if (boxMuette(eq)) return sansReponse();
   const age = eq.mesures_at ? Date.now() - Date.parse(eq.mesures_at) : Infinity;
-  if (eq.mesures && age < ETAT_ARROSAGE_MS) return etat(eq.mesures, eq.mesures_at);
+  if (eq.mesures && eq.statut !== "erreur" && age < ETAT_ARROSAGE_MS) return etat(eq.mesures, eq.mesures_at);
   try {
     const at = new Date().toISOString();
     if (eq.marque === "gardena") return etat(await actualiserGardena(supabase, eq, at), at);
@@ -552,10 +569,8 @@ async function etatArrosage(supabase, userId) {
     await supabase.from("equipements").update({ mesures, mesures_at: at, statut: "connecte", erreur: null }).eq("id", eq.id);
     return etat(mesures, at);
   } catch (e) {
-    await supabase.from("equipements").update({ statut: "erreur", erreur: e.message.slice(0, 200) }).eq("id", eq.id);
-    // Arrosage en route ou vanne à vérifier : toujours affichés, pour pouvoir envoyer l'arrêt
-    const dernier = etat(eq.mesures, eq.mesures_at);
-    return dernier.en_cours || vannes_ouvertes.length ? dernier : null;
+    await noterEchec(supabase, eq, e);
+    return sansReponse();
   }
 }
 
@@ -611,7 +626,7 @@ async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
   }).eq("id", eq.id);
 }
 
-// ── Arrêt automatique des vannes ouvertes sans durée (Ecowitt) ───────────────────────────────────
+// ── Arrêt automatique des vannes ouvertes sans durée (Ecowitt, box domotiques) ─────────────────────
 // L'arrêt est enregistré avant l'ouverture de la vanne (fonction programmer_arret_arrosage de la base), qui lance une tâche
 // pg_cron chaque minute, retirée d'elle-même quand plus rien n'est en attente (POST /api/send?type=arrosages). À chaque
 // passage : arrêt envoyé, puis fermeture vérifiée sur les mesures de la vanne. Fermeture pas confirmée au bout de
@@ -701,7 +716,22 @@ async function fermerAvantRetrait(supabase, userId) {
   }
 }
 
+// ── Caméra de l'utilisateur : photo prise à sa demande (Diagnostic), transmise à son téléphone sans être gardée ici ──
+async function photoCamera(supabase, userId) {
+  const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "camera").maybeSingle();
+  if (!eq) throw new Error("Aucune caméra connectée");
+  try {
+    const photo = await BOXES[eq.marque].photo(dechiffrer(eq.secret), eq.appareil);
+    await supabase.from("equipements").update({ statut: "connecte", erreur: null }).eq("id", eq.id);
+    return photo;
+  } catch (e) {
+    await noterEchec(supabase, eq, e);
+    throw e;
+  }
+}
+
 module.exports = {
+  photoCamera,
   chiffrer, dechiffrer, stationsEcowitt, mesuresEcowitt, mesuresStation, appliquerStation, etatSol, mesureSol, appliquerSol,
   urlConnexionNetatmo, jetonsNetatmo, stationsNetatmo, stationsDavis, mesuresDavis,
   urlConnexionHusqvarna, verifierEtat, jetonsHusqvarna, robotsHusqvarna, etatRobot, commandeRobot, revoquerHusqvarna,

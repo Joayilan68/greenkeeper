@@ -23,6 +23,7 @@ function cmAutomower(robot) {
 const ARROSAGE = require("../src/lib/arrosageSol.json");
 const { mesuresStation, etatRobot, etatArrosage, mesureSol, etatSol } = require("./equipements.cjs");
 const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
+const { marques: BOXES } = require("../src/lib/boxes.json");
 const CAPTEUR_SOL = require("../src/lib/capteurSol.json");
 
 const DIAG_MAX_JOURS = 60; // un diagnostic plus ancien ne décrit plus l'état actuel
@@ -141,7 +142,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   l.push(m?.length ? `Météo des 5 prochains jours : ${m.join(" | ")}` : "Météo : non disponible.");
   const [st, robot] = await Promise.all([mesuresStation(supabase, userId).catch(() => null), etatRobot(supabase, userId).catch(() => null)]);
   const arrosage = await etatArrosage(supabase, userId).catch(() => null); // après le robot : un jardin Gardena commun n'est relu qu'une fois
-  if (arrosage) {
+  if (arrosage?.zones.length) {
     const { nom: marque, commandes } = ARROSAGES[arrosage.marque];
     const enCours = arrosage.en_cours && `${arrosage.zones.find(z => z.id === arrosage.en_cours.zone)?.nom} en train d'arroser, arrêt prévu à `
       + new Date(arrosage.en_cours.fin).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
@@ -152,10 +153,12 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   }
   if (robot) {
     const ACT = { mowing: "en train de tondre", going_home: "rentre à sa base", charging: "en charge", leaving: "part tondre",
-      parked_in_cs: "garé à sa base", stopped_in_garden: "arrêté sur la pelouse" };
-    l.push(`Robot tondeuse ${robot.marque === "gardena" ? "Gardena" : "Husqvarna"} connecté (${robot.nom}${robot.modele ? `, ${robot.modele}` : ""}) : ${robot.erreur ? `en erreur (code ${robot.erreur})` : ACT[robot.activite] || robot.etat || "état inconnu"}`
+      parked_in_cs: "garé à sa base", stopped_in_garden: "arrêté sur la pelouse", hors_base: "hors de sa base" };
+    const ETATS = { error: "en erreur", paused: "en pause" };
+    const box = BOXES[robot.marque]?.nom;
+    l.push(`Robot tondeuse ${box ? `relié à ${box}` : robot.marque === "gardena" ? "Gardena" : "Husqvarna"} connecté (${robot.nom}${robot.modele ? `, ${robot.modele}` : ""}) : ${robot.erreur ? `en erreur (code ${robot.erreur})` : ETATS[robot.etat] || ACT[robot.activite] || robot.etat || "état inconnu"}`
       + `${robot.force === "force_park" || robot.restriction === "park_override" ? ", mis au repos" : ""}${typeof robot.hauteur === "number" ? `, hauteur de coupe au niveau ${robot.hauteur} sur 9${cmAutomower(robot) !== null ? ` (${String(cmAutomower(robot)).replace(".", ",")} cm)` : ""}` : ""}`
-      + " — pour le mettre au repos ou le relancer, l'utilisateur valide la proposition dans « Aujourd'hui »");
+      + ` — pour ${box ? "le renvoyer à sa base ou lancer une tonte" : "le mettre au repos ou le relancer"}, l'utilisateur valide la proposition dans « Aujourd'hui »${box ? " ; son planning reste dans l'app de sa marque" : ""}`);
   }
   if (st) {
     const v = (x, u) => typeof x === "number" ? `${String(x).replace(".", ",")} ${u}` : null;
@@ -169,7 +172,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
     const seuils = CAPTEUR_SOL.seuils[sol] || CAPTEUR_SOL.seuils[CAPTEUR_SOL.defaut];
     const VERDICTS = { humide: "sol encore humide : pas d'arrosage aujourd'hui", sec: "sol sec : arrosage conseillé le matin, sans attendre l'intervalle habituel",
       normal: "humidité normale : arrosage selon le calcul habituel" };
-    l.push(`Capteur d'humidité du sol ${capteur.source === "gardena" ? "Gardena" : "Ecowitt"} : ${String(capteur.humidite).replace(".", ",")} %`
+    l.push(`Capteur d'humidité du sol ${ARROSAGES[capteur.source].nom} : ${String(capteur.humidite).replace(".", ",")} %`
       + `${typeof capteur.temperature === "number" ? `, sol à ${String(capteur.temperature).replace(".", ",")} °C` : ""} — ${VERDICTS[etatSol(capteur.humidite, sol)]}`
       + ` (pour son sol : arroser sous ${seuils.sec} %, humide dès ${seuils.humide} % ; capteur ignoré pendant un semis ou un regarnissage)`);
   }

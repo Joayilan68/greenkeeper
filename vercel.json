@@ -13,6 +13,9 @@
     "api/analyze-lawn.js": {
       "maxDuration": 30
     },
+    "api/objets.js": {
+      "maxDuration": 30
+    },
     "api/send.js": {
       "maxDuration": 60
     },

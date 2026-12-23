@@ -3,6 +3,7 @@ import { card } from "../lib/styles";
 import { marques as MARQUES } from "../lib/arrosages.json";
 import { localeActive, t, tn } from "../lib/langue";
 
+const nombre = (v) => v.toLocaleString(localeActive(), { maximumFractionDigits: 1 });
 const heure = (date) => new Date(date).toLocaleTimeString(localeActive(), { hour:"2-digit", minute:"2-digit" });
 
 // Arrosage connecté : zones, arrosage en route (arrêt possible) et, dans « Aujourd'hui », les propositions à valider.
@@ -25,15 +26,15 @@ export default function CarteArrosage({ arrosage, proposition, onCommande, onFin
 
   return (
     <div style={{ ...card(), border:"1px solid rgba(100,181,246,0.3)" }}>
-      <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2" }}>💧 {arrosage.nom}</div>
+      <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2" }}>{arrosage.zones.length ? "💧" : "🌱"} {arrosage.nom}</div>
       <div style={{ fontSize:12, color:"#90caf9", margin:"4px 0 6px" }}>
-        {MARQUES[arrosage.marque].nom} · {tn("{n} zone", "{n} zones", arrosage.zones.length)}
+        {MARQUES[arrosage.marque].nom}{arrosage.zones.length > 0 && <> · {tn("{n} zone", "{n} zones", arrosage.zones.length)}</>}
         {arrosage.suspendu === "veille" ? t(" · en veille") : arrosage.suspendu ? t(" · programmes suspendus") : ""}
         {arrosage.enLigne === false ? t(" · hors ligne") : ""}
       </div>
       {typeof arrosage.capteur?.humidite === "number" && (
         <div style={{ fontSize:11, color:"#90caf9", marginBottom:6 }}>
-          {t("🌱 Capteur : sol à {humidite} % d'humidité", { humidite: arrosage.capteur.humidite })}{typeof arrosage.capteur.temperature === "number" ? `, ${String(arrosage.capteur.temperature).replace(".", ",")} °C` : ""}
+          {t("🌱 Capteur : sol à {humidite} % d'humidité", { humidite: nombre(arrosage.capteur.humidite) })}{typeof arrosage.capteur.temperature === "number" ? `, ${nombre(arrosage.capteur.temperature)} °C` : ""}
           {" "}{t("(relevé à {heure})", { heure: heure(arrosage.capteur.at) })}
         </div>
       )}

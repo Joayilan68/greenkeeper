@@ -449,10 +449,11 @@ module.exports = async function handler(req, res) {
 
       // Cache météo par zone arrondie (1 fetch/zone/exécution → protège le quota)
       const weatherCache = {}; // séries Open-Meteo par coordonnées (partagées entre utilisateurs)
-      // Utilisateurs ayant une station météo ou un arrosage Gardena (capteur de sol) : mesures du jardin appliquées au jour 0
+      // Utilisateurs ayant une station météo ou un capteur de sol lu avec l'arrosage : mesures du jardin appliquées au jour 0
       const { data: stationsData } = await supabase.from("equipements").select("user_id, type, marque").in("type", ["station", "arrosage"]);
       const avecStation = new Set((stationsData || []).filter(e => e.type === "station").map(e => e.user_id));
-      const avecGardena = new Set((stationsData || []).filter(e => e.marque === "gardena").map(e => e.user_id));
+      const { BOXES } = require("./boxes.cjs");
+      const avecCapteur = new Set((stationsData || []).filter(e => ["gardena", ...Object.keys(BOXES)].includes(e.marque)).map(e => e.user_id));
       const { mesuresStation, appliquerStation, mesureSol, appliquerSol, etatSol } = require("./equipements.cjs");
       async function getWeatherForUser(profile, userId) {
         const lat = profile && profile.lat;
@@ -476,7 +477,7 @@ module.exports = async function handler(req, res) {
           m = await mesuresStation(supabase, userId).catch(() => null);
           if (m) d = appliquerStation(d, m);
         }
-        if (m || avecGardena.has(userId)) {
+        if (m || avecCapteur.has(userId)) {
           sol = await mesureSol(supabase, userId, m).catch(() => null);
           d = appliquerSol(d, sol);
         }

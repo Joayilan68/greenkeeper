@@ -1,0 +1,27 @@
+{
+  "_source": "Box domotiques connectables, liste unique partagée par « Mes équipements », Bob et le serveur (api/boxes.cjs). Une connexion (adresse de la box et clé créée par l'utilisateur, chiffrées) donne accès au robot, aux vannes, au capteur de sol et à la caméra choisis, quelle que soit leur marque. exemple = forme de l'adresse ; cle = nom de la clé chez la box.",
+  "marques": {
+    "homeassistant": {
+      "nom": "Home Assistant",
+      "exemple": "https://…ui.nabu.casa",
+      "cle": "Jeton d'accès longue durée",
+      "aide": [
+        "1. L'adresse : celle qui ouvre ta box depuis l'extérieur, en https (Home Assistant Link de Nabu Casa, ou ton propre nom de domaine). Elle est dans Paramètres → Système → Réseau, sous « URL de Home Assistant », ligne « Internet ».",
+        "2. Le jeton : touche ton nom en bas du menu, puis « Sécurité ». Tout en bas, sous « Jetons d'accès longue durée », touche « Créer un jeton », nomme-le Mongazon360 et copie-le : il ne s'affiche qu'une fois.",
+        "3. Colle les deux ci-dessous."
+      ],
+      "note": "Ce jeton permet de commander tout ce que ton utilisateur commande chez toi : crée-le de préférence avec un utilisateur sans droits d'administrateur. L'app n'utilise que les appareils que tu choisis ici. Jeton chiffré, supprimable au même endroit dans Home Assistant."
+    },
+    "jeedom": {
+      "nom": "Jeedom",
+      "exemple": "https://…",
+      "cle": "Clef API",
+      "aide": [
+        "1. L'adresse : celle qui ouvre ta box depuis l'extérieur, en https (DNS Jeedom de ton service pack, ou ton propre nom de domaine), avec son complément s'il y en a un (/jeedom).",
+        "2. La clé : dans Réglages → Système → Utilisateurs, crée un utilisateur pour Mongazon360 et copie sa « Clef API ». Dans Réglages → Système → Configuration → API, l'API JSON-RPC doit être sur « Activé ».",
+        "3. Colle les deux ci-dessous."
+      ],
+      "note": "Cette clé permet de commander tout ce que cet utilisateur commande chez toi. L'app n'utilise que les appareils que tu choisis ici. Clé chiffrée, à régénérer dans Jeedom pour couper l'accès."
+    }
+  }
+}

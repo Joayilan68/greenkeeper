@@ -1,6 +1,7 @@
 // api/objets.js
 // Équipements connectés de l'utilisateur connecté (écran « Mes équipements », robot dans « Aujourd'hui ») :
 //   GET                                       → équipements (sans les clés), mesures de la station, état du robot
+//   GET ?liste=1                              → équipements seulement, sans interroger leur marque (Diagnostic : caméra)
 //   GET ?code=…&state=…                       → retour d'une connexion Husqvarna Group ou Netatmo (adresse déclarée chez eux)
 //   POST { action: "stations", applicationKey, apiKey }        → stations du compte Ecowitt
 //   POST { action: "ajouter", applicationKey, apiKey, mac, nom } → connexion de la station (clés chiffrées)
@@ -9,12 +10,16 @@
 //   POST { action: "davis", apiKey, apiSecret, station, nom }     → connexion de la station Davis (clés chiffrées)
 //   POST { action: "husqvarna" }              → adresse de connexion au compte Husqvarna
 //   POST { action: "robot", commande, niveau } → commande validée par l'utilisateur (repos_journee, repos_long, reprendre ;
-//                                               hauteur avec niveau 1-9 pour un Automower)
+//                                               hauteur avec niveau 1-9 pour un Automower ; rentrer et tondre par une box)
 //   POST { action: "gardena" }                → adresse de connexion au compte Husqvarna Group pour l'arrosage Gardena
 //   POST { action: "gardena_robot" }          → idem pour le robot Gardena SILENO
 //   POST { action: "programmateurs", marque, cles }   → programmateurs du compte (marques de src/lib/arrosages.json) et jeton
 //   POST { action: "programmateur", jeton, id }       → connexion du programmateur choisi (accès chiffrés)
 //   POST { action: "arrosage", commande, zone, minutes } → commande validée (arroser, arreter, suspendre, veille, reprendre)
+//   POST { action: "box", marque, adresse, cle }      → appareils utilisables d'une box domotique (src/lib/boxes.json) et
+//                                                       jeton ; sans adresse ni clé : box déjà connectée, avec ses choix
+//   POST { action: "box_choix", jeton, robot, vannes, capteur, temperature, camera } → connexion des appareils choisis
+//   POST { action: "photo" }                  → photo de la caméra connectée (image)
 //   POST { action: "retirer", id }            → déconnexion (clés effacées)
 //   POST { action: "demande_equipement", type, marque, modele } → équipement que l'utilisateur aimerait connecter (anonyme)
 
@@ -22,6 +27,7 @@ const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, getAuthUser, ADMIN_EMAILS } = require("./auth.cjs");
 const { essaiActif, isGuestUser } = require("./premium.cjs");
 const E = require("./equipements.cjs");
+const { BOXES } = require("./boxes.cjs");
 const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 
 const COLONNES = "id, type, marque, nom, statut, erreur, mesures, mesures_at, created_at";
@@ -70,6 +76,34 @@ async function connexionNetatmo(supabase, userId, code, redirectUri) {
   return "ok";
 }
 
+// Box domotique : un équipement par type choisi (robot, vannes et capteur de sol, caméra), tous avec le même accès. Un type
+// déjà connecté chez sa marque garde sa place ; un appareil de la box qui n'est plus choisi est retiré.
+const VANNES_MAX = 12;
+async function connexionBox(supabase, userId, { marque, acces, contenu }, choix) {
+  const appareil = (quoi, id) => contenu[quoi].find(x => x.id === id);
+  const robot = appareil("robots", choix.robot), camera = appareil("cameras", choix.camera);
+  const vannes = [...contenu.vannes, ...contenu.interrupteurs].filter(v => Array.isArray(choix.vannes) && choix.vannes.includes(v.id));
+  const humidite = appareil("capteurs", choix.capteur), temperature = appareil("temperatures", choix.temperature);
+  if (vannes.length > VANNES_MAX) throw new Error(`Choisis ${VANNES_MAX} vannes au plus`);
+  const lignes = [
+    robot && { type: "robot", appareil: robot.id, nom: robot.nom, mesures: { cmds: robot.cmds } },
+    (vannes.length || humidite) && { type: "arrosage", appareil: marque, nom: vannes.length > 1 ? "Mon arrosage" : (vannes[0] || humidite).nom,
+      mesures: { zones: vannes, capteurs: humidite ? { humidite: humidite.id, temperature: temperature?.id || null } : null } },
+    camera && { type: "camera", appareil: camera.id, nom: camera.nom, mesures: null },
+  ].filter(Boolean);
+  if (!lignes.length) throw new Error("Choisis au moins un appareil");
+  const echec = (error) => { if (error) throw Object.assign(new Error("Connexion impossible, réessaie plus tard"), { aSignaler: error.message }); };
+  const { data: actuels, error } = await supabase.from("equipements").select("id, type, marque").eq("user_id", userId);
+  echec(error);
+  if (actuels.some(e => !BOXES[e.marque] && lignes.some(l => l.type === e.type))) throw new Error("Un appareil de ce type est déjà connecté : déconnecte-le d'abord");
+  if (actuels.some(e => e.type === "arrosage" && BOXES[e.marque])) await E.fermerAvantRetrait(supabase, userId);
+  const retires = actuels.filter(e => BOXES[e.marque] && !lignes.some(l => l.type === e.type)).map(e => e.id);
+  if (retires.length) echec((await supabase.from("equipements").delete().eq("user_id", userId).in("id", retires)).error);
+  echec((await supabase.from("equipements").upsert(lignes.map(l => ({
+    user_id: userId, marque, ...l, nom: l.nom.slice(0, 60), secret: E.chiffrer(acces), statut: "connecte", erreur: null, mesures_at: null,
+  })), { onConflict: "user_id,type" })).error);
+}
+
 // Marques en attente de leur accord écrit pour une app payante (src/lib/equipementsEnAttente.json, choix B de Jordan du
 // 12/12/2026) : connexions refusées en production, toujours testables sur STA
 const EN_ATTENTE = require("../src/lib/equipementsEnAttente.json").marques;
@@ -116,7 +150,7 @@ async function retourConnexion(req, res, supabase) {
 // Connexions et commandes réservées à Premium (niveaux.json : station, robot, arrosage et capteurs connectés) : abonnement,
 // essai de 7 jours, Premium offert ou admin ; la liste, la déconnexion et la demande d'un équipement restent ouvertes à tous
 const ACTIONS_PREMIUM = new Set(["stations", "ajouter", "netatmo", "davis_stations", "davis", "husqvarna", "gardena", "gardena_robot",
-  "programmateurs", "programmateur", "arrosage", "robot"]);
+  "programmateurs", "programmateur", "arrosage", "robot", "box", "box_choix", "photo"]);
 async function accesPremium(req, userId) {
   const u = await getAuthUser(req);
   if (!u) return false;
@@ -135,6 +169,9 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === "GET") {
+      const { data: liste, error: lecture } = req.query.liste ? await supabase.from("equipements").select(COLONNES).eq("user_id", userId) : {};
+      if (lecture) throw lecture;
+      if (liste) return res.json({ equipements: liste });
       const [station, robot] = await Promise.all([E.mesuresStation(supabase, userId), E.etatRobot(supabase, userId)]); // relus si besoin
       const arrosage = await E.etatArrosage(supabase, userId); // après le robot : un jardin Gardena commun n'est relu qu'une fois
       const { data, error } = await supabase.from("equipements").select(COLONNES).eq("user_id", userId);
@@ -210,13 +247,22 @@ module.exports = async function handler(req, res) {
     }
 
     // Erreur d'une marque : montrée à l'utilisateur, signalée aussi (Pilotage → Bugs) quand elle demande un correctif
-    const erreurArrosage = async (e) => {
-      if (e.aSignaler) await require("./alerting.cjs").reportServerError("Arrosage connecté", new Error(e.aSignaler), { "Action": action });
+    const erreurMarque = async (e) => {
+      if (e instanceof TypeError) throw e; // réponse d'une forme inattendue : erreur de l'app
+      if (e.aSignaler) await require("./alerting.cjs").reportServerError("Équipement connecté", new Error(e.aSignaler), { "Action": action });
       return res.status(400).json({ error: e.message });
     };
-
     // Recherche puis connexion : le jeton (chiffré, 15 minutes) garde les accès saisis et la liste reçue, demandée une seule
     // fois à la marque (LinkTap : une fois toutes les 5 minutes)
+    const ecrireJeton = (recherche) => E.chiffrer({ ...recherche, userId, fin: Date.now() + 15 * 60000 });
+    const lireJeton = () => {
+      try {
+        const j = E.dechiffrer(req.body.jeton);
+        return j.userId === userId && j.fin > Date.now() ? j : null;
+      } catch { return null; } // jeton illisible
+    };
+    const EXPIRE = "La recherche a expiré, recommence.";
+
     if (action === "programmateurs") {
       const { marque } = req.body, champs = ARROSAGES[marque]?.champs;
       if (!champs) return res.status(400).json({ error: "Marque inconnue" });
@@ -226,16 +272,14 @@ module.exports = async function handler(req, res) {
       try {
         const { cles, programmateurs } = await E.programmateursArrosage(marque, saisie);
         return res.json({ programmateurs: programmateurs.map(p => ({ id: p.id, nom: p.nom, zones: p.zones.length })),
-          jeton: E.chiffrer({ userId, marque, cles, programmateurs, fin: Date.now() + 15 * 60000 }) });
-      } catch (e) { return erreurArrosage(e); }
+          jeton: ecrireJeton({ marque, cles, programmateurs }) });
+      } catch (e) { return erreurMarque(e); }
     }
 
     if (action === "programmateur") {
-      let choix = null;
-      try { choix = E.dechiffrer(req.body.jeton); } catch { /* jeton illisible : recherche à refaire */ }
-      const p = choix?.userId === userId && choix.fin > Date.now() && choix.programmateurs.find(x => x.id === id);
-      if (!p) return res.status(400).json({ error: "La recherche a expiré, recommence." });
-      try { await E.fermerAvantRetrait(supabase, userId); } catch (e) { return erreurArrosage(e); }
+      const choix = lireJeton(), p = choix?.programmateurs?.find(x => x.id === id);
+      if (!p) return res.status(400).json({ error: EXPIRE });
+      try { await E.fermerAvantRetrait(supabase, userId); } catch (e) { return erreurMarque(e); }
       const { error } = await supabase.from("equipements").upsert({
         user_id: userId, type: "arrosage", marque: choix.marque, appareil: p.id, nom: p.nom.slice(0, 60),
         secret: E.chiffrer(choix.cles), statut: "connecte", erreur: null, mesures: p, mesures_at: new Date().toISOString(),
@@ -244,10 +288,43 @@ module.exports = async function handler(req, res) {
       return res.json({ ok: true });
     }
 
+    if (action === "box") {
+      const { marque, adresse, cle } = req.body, box = Object.hasOwn(BOXES, marque) && BOXES[marque];
+      if (!box) return res.status(400).json({ error: "Box inconnue" });
+      const saisie = { adresse: String(adresse || "").trim(), cle: String(cle || "").trim() };
+      try {
+        const { data: siens } = await supabase.from("equipements").select("type, appareil, secret, mesures").eq("user_id", userId).eq("marque", marque);
+        const acces = saisie.adresse && saisie.cle ? box.acces(saisie) : siens?.length ? E.dechiffrer(siens[0].secret) : null;
+        if (!acces) return res.status(400).json({ error: "À remplir : l'adresse de ta box et ta clé" });
+        const contenu = await box.contenu(acces);
+        const visible = Object.fromEntries(Object.entries(contenu).map(([quoi, liste]) => [quoi, liste.map(x => ({ id: x.id, nom: x.nom }))]));
+        const choisi = (type) => siens?.find(e => e.type === type), arrosage = choisi("arrosage")?.mesures;
+        return res.json({ contenu: visible, jeton: ecrireJeton({ marque, acces, contenu }), choix: { robot: choisi("robot")?.appareil || "",
+          vannes: (arrosage?.zones || []).map(z => z.id), capteur: arrosage?.capteurs?.humidite || "", temperature: arrosage?.capteurs?.temperature || "",
+          camera: choisi("camera")?.appareil || "" } });
+      } catch (e) { return erreurMarque(e); }
+    }
+
+    if (action === "box_choix") {
+      const recherche = lireJeton();
+      if (!recherche?.contenu) return res.status(400).json({ error: EXPIRE });
+      try { await connexionBox(supabase, userId, recherche, req.body); } catch (e) { return erreurMarque(e); }
+      return res.json({ ok: true });
+    }
+
+    if (action === "photo") {
+      try {
+        const { type, octets } = await E.photoCamera(supabase, userId);
+        res.setHeader("Content-Type", type);
+        res.setHeader("Cache-Control", "no-store");
+        return res.send(octets);
+      } catch (e) { return erreurMarque(e); }
+    }
+
     if (action === "arrosage") {
       try {
         await E.commandeArrosage(supabase, userId, { commande, zone, minutes: Number(minutes) });
-      } catch (e) { return erreurArrosage(e); }
+      } catch (e) { return erreurMarque(e); }
       return res.json({ arrosage: await E.etatArrosage(supabase, userId) });
     }
 

@@ -81,8 +81,9 @@ const STATIONS = [
   .join(", ").replace(/, ([^,]*)$/, " ou $1");
 
 // Arrosages connectables (Mes équipements, src/lib/arrosages.json)
-const ARROSAGES = Object.values(require("../src/lib/arrosages.json").marques).map(m => m.nom + (m.modeles ? ` (${m.modeles})` : ""))
+const ARROSAGES = Object.values(require("../src/lib/arrosages.json").marques).filter(m => !m.box).map(m => m.nom + (m.modeles ? ` (${m.modeles})` : ""))
   .join(", ").replace(/, ([^,]*)$/, " ou $1");
+const BOXES = Object.values(require("../src/lib/boxes.json").marques).map(m => m.nom).join(" ou ");
 
 // Niveaux et prix (src/lib/niveaux.json, src/lib/offreSaison.json : mêmes textes que la page « Choisir son niveau »)
 const NIVEAUX = require("../src/lib/niveaux.json");
@@ -253,9 +254,12 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   conseillé le matin ; seuils selon le type de sol ; ignoré pendant un semis ou un regarnissage ; la température du sol
   mesurée sert aussi à la fenêtre de semis. Connexion d'un arrosage ${ARROSAGES} : dans « Aujourd'hui »,
   proposition d'arroser chaque zone à la dose du jour (le matin seulement, une zone à la fois, arrêt possible à tout moment),
-  de suspendre les programmes quand la pluie suffit ou de mettre en veille l'hiver (sauf vannes Ecowitt, sans programmes ; l'app
-  programme leur arrêt avant d'ouvrir l'eau), envoyée seulement si l'utilisateur valide. Autres marques et caméras : pas
-  encore disponibles ; avec Premium, un équipement absent de la liste se signale en bas de « Mes équipements » (« Ton
+  de suspendre les programmes quand la pluie suffit ou de mettre en veille l'hiver (sauf vannes Ecowitt ou d'une box, sans
+  programmes ; l'app programme leur arrêt avant d'ouvrir l'eau), envoyée seulement si l'utilisateur valide. Box domotique
+  ${BOXES} (adresse et clé créées par l'utilisateur, carte « Box domotique ») : l'app utilise le robot, les vannes
+  et le capteur de sol qu'il y choisit, quelle que soit leur marque ; pour ce robot, proposition de le renvoyer à sa base quand il
+  ne faut pas tondre ou de lancer une tonte conseillée (son planning reste dans l'app de sa marque). Autres marques sans box
+  domotique : pas encore disponibles ; avec Premium, un équipement absent de la liste se signale en bas de « Mes équipements » (« Ton
   équipement n'est pas dans la liste ? », envoi anonyme) : les plus demandés seront connectés en priorité.
 - « Besoin d'un pro ? » (sous le résultat d'un diagnostic qui trouve des problèmes, et dans les articles Conseils des gros
   travaux : création, gazon en plaques, semis, scarification, arrosage automatique, robot) : liste d'attente de « Trouver un
@@ -299,8 +303,8 @@ ${texteNiveaux()}
   nouveautés et bilans), rythme (chaque jour, 3 fois par semaine au plus, alertes seulement) et heure des conseils du matin
   (7 h, 9 h ou midi ; les alertes urgentes partent toujours tôt), le suivi d'un semis partant toujours ; « Mes consentements » ; pour un abonné Premium, « Gérer ou résilier mon abonnement » (portail sécurisé de
   Stripe ; résiliation sans préavis, effective à la fin de la période déjà payée, confirmée par email).
-L'app ne permet PAS de planifier des actions futures, de piloter un programmateur ou un robot, ni de commander
-des produits.
+L'app ne permet PAS de planifier des actions futures, de commander un robot ou un arrosage sans que l'utilisateur valide
+chaque proposition, ni d'acheter des produits.
 
 ARTICLES « CONSEILS GAZON » DE MONGAZON360 :
 ${articlesProches(articles, recents).map(a => `- ${a.title} — https://mongazon360.fr/conseils/${a.slug}`).join("\n") || "- (aucun article ne correspond à cette question)"}

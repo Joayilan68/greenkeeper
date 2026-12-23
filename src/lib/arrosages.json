@@ -1,5 +1,5 @@
 {
-  "_source": "Arrosages connectables, liste unique partagée par « Mes équipements », « Aujourd'hui », Bob et le serveur (api/equipements.cjs, api/arrosages.cjs). commandes = ce que la marque accepte ; pause = fin d'une suspension décidée par la marque (« 24 h », « jour »), sans pause : jusqu'à la reprise ; arretAuto = vanne ouverte sans durée par la marque : l'app programme l'arrêt avant d'ouvrir (table arrets_arrosage) ; champs = accès créés par l'utilisateur chez sa marque, chiffrés ; {lien} dans l'aide = adresse du site de la marque.",
+  "_source": "Arrosages connectables, liste unique partagée par « Mes équipements », « Aujourd'hui », Bob et le serveur (api/equipements.cjs, api/arrosages.cjs). commandes = ce que la marque accepte ; pause = fin d'une suspension décidée par la marque (« 24 h », « jour »), sans pause : jusqu'à la reprise ; arretAuto = vanne ouverte sans durée par la marque : l'app programme l'arrêt avant d'ouvrir (table arrets_arrosage) ; champs = accès créés par l'utilisateur chez sa marque, chiffrés ; {lien} dans l'aide = adresse du site de la marque ; box = vannes d'une box domotique, choisies dans la carte de la box (src/lib/boxes.json).",
   "marques": {
     "gardena": {
       "nom": "Gardena",
@@ -61,6 +61,8 @@
       ],
       "champs": [{ "id": "jeton", "nom": "Jeton OTC (32 caractères)" }, { "id": "motDePasse", "nom": "Mot de passe du programmateur" }],
       "note": "Jeton chiffré ; ton mot de passe n'est pas gardé, seulement son empreinte, chiffrée elle aussi. Jeton supprimable sur opensprinkler.com."
-    }
+    },
+    "homeassistant": { "nom": "Home Assistant", "box": true, "commandes": ["arroser", "arreter"], "arretAuto": true },
+    "jeedom": { "nom": "Jeedom", "box": true, "commandes": ["arroser", "arreter"], "arretAuto": true }
   }
 }

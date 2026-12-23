@@ -10,10 +10,12 @@ import { useSubscription } from "../lib/useSubscription";
 import { isAndroidTWA, enProduction } from "../lib/platform";
 import { marques as EN_ATTENTE } from "../lib/equipementsEnAttente.json";
 import { marques as ARROSAGES } from "../lib/arrosages.json";
+import { marques as BOXES } from "../lib/boxes.json";
+import { bouton, champ, explication, lien, note } from "../lib/stylesEquipements";
+import BoxDomotique from "../components/BoxDomotique";
+import ChoixMarque from "../components/ChoixMarque";
 
 const nombre = (v, u) => typeof v === "number" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${u}` : "—";
-const champ = { width:"100%", boxSizing:"border-box", background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)", borderRadius:8, padding:"9px 10px", color:"#e8f5e9", fontSize:12, marginTop:4 };
-const bouton = { background:"linear-gradient(135deg,#43a047,#2e7d32)", color:"#fff", border:"none", borderRadius:10, padding:"10px 16px", fontSize:13, fontWeight:800, cursor:"pointer" };
 
 // Retours des connexions chez le fabricant (api/objets.js → /equipements?husqvarna=…, ?gardena=…, ?netatmo=…)
 const EXPIRE = "La connexion a pris trop de temps, recommence.";
@@ -55,8 +57,9 @@ const AVEC_PREMIUM = [
   ["🌡️", "Station météo : la pluie réellement tombée et la température de ton jardin remplacent les prévisions pour arroser, tondre ou protéger ton gazon du gel."],
   ["🤖", "Robot tondeuse : l'app te propose de le mettre au repos ou de le relancer, rien n'est envoyé sans ta validation."],
   ["💧", "Arrosage : la bonne dose le matin, et les programmes suspendus quand il pleut."],
+  ["🏠", "Box domotique (Home Assistant, Jeedom) : le robot, les vannes et le capteur de sol qu'elle connaît, quelle que soit leur marque."],
 ];
-const TYPES_EQUIPEMENT = { station:"Station météo", robot:"Robot tondeuse", arrosage:"Arrosage" };
+const TYPES_EQUIPEMENT = { station:"Station météo", robot:"Robot tondeuse", arrosage:"Arrosage", camera:"Caméra" };
 
 const A_VENIR = [
   { icone:"📷", titre:"Caméra", texte:"Une photo de ta pelouse chaque semaine, analysée comme un diagnostic." },
@@ -64,9 +67,6 @@ const A_VENIR = [
 const TYPES_DEMANDE = [["robot", "Robot tondeuse"], ["arrosage", "Arrosage"], ["station", "Station météo"], ["capteur", "Capteur de sol"], ["autre", "Autre"]];
 const NOMS_STATION = { netatmo:"Netatmo", ecowitt:"Ecowitt", davis:"Davis" };
 const NOMS_ROBOT = { husqvarna:"Husqvarna Automower", gardena:"Gardena SILENO" };
-const lien = { background:"none", border:"none", padding:0, color:"#81c784", fontSize:11, cursor:"pointer", textDecoration:"underline" };
-const explication = { fontSize:11, color:"#81c784", lineHeight:1.6, margin:"0 0 10px" };
-const note = { fontSize:10, color:"#81c784", lineHeight:1.5, marginTop:10 };
 // Stations en attente de l'accord écrit de leur marque (src/lib/equipementsEnAttente.json) : cachées en production
 const MARQUES_STATION = [["netatmo", "Netatmo"], ["ecowitt", "Ecowitt"], ["davis", "Davis"], ["autre", "Autre marque"]]
   .filter(([m]) => !(enProduction() && EN_ATTENTE.includes(m)));
@@ -80,21 +80,9 @@ const NOTES_ROBOT = {
   husqvarna: "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe.",
   gardena: "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe ; si ton arrosage Gardena est sur le même compte, il est connecté en même temps.",
 };
-const MARQUES_ARROSAGE = [...Object.entries(ARROSAGES).map(([id, m]) => [id, m.modeles ? `${m.nom} (${m.modeles})` : m.nom]), ["autre", "Autre marque"]];
+const MARQUES_ARROSAGE = [...Object.entries(ARROSAGES).filter(([, m]) => !m.box).map(([id, m]) => [id, m.modeles ? `${m.nom} (${m.modeles})` : m.nom]), ["autre", "Autre marque"]];
 const AUTRE_MARQUE = "Ta marque n'est pas encore connectable : indique-la avec ton modèle tout en bas de cette page, dans « Ton équipement n'est pas dans la liste ? ». Nous ajoutons en priorité les marques les plus demandées.";
-
-// Marque de l'équipement à connecter (liste déroulante) : seuls les éléments de la marque choisie s'affichent
-function ChoixMarque({ question, marques, choix, onChoix }) {
-  return (
-    <label style={{ display:"block", fontSize:12, fontWeight:700, color:"#e8f5e9", marginBottom:12 }}>{question}
-      <select value={choix || ""} onChange={e => onChoix(e.target.value || null)}
-        style={{ ...champ, fontSize:13, marginTop:8, background:"#163524", colorScheme:"dark", cursor:"pointer" }}>
-        <option value="">Choisis la marque…</option>
-        {marques.map(([id, nom]) => <option key={id} value={id}>{nom}</option>)}
-      </select>
-    </label>
-  );
-}
+const PAR_BOX = `Relié à une box domotique (${Object.values(BOXES).map(b => b.nom).join(", ")}) ? Connecte-la dans la carte « Box domotique », plus bas : elle marche avec toutes les marques.`;
 
 // Connexion d'un arrosage avec les accès créés par l'utilisateur chez sa marque (src/lib/arrosages.json) : recherche des
 // programmateurs du compte, puis choix de celui à connecter
@@ -144,8 +132,8 @@ function ConnexionArrosage({ marque, action, envoi, setErreur, onConnecte }) {
   );
 }
 
-// Mes équipements (depuis Mon Gazon) : station météo Netatmo, Ecowitt ou Davis, robot Husqvarna ou Gardena et arrosage
-// (marques de src/lib/arrosages.json) connectés ; équipement non listé à signaler ; caméras à venir
+// Mes équipements (depuis Mon Gazon) : station météo Netatmo, Ecowitt ou Davis, robot Husqvarna ou Gardena, arrosage
+// (marques de src/lib/arrosages.json) et box domotique (src/lib/boxes.json) connectés ; équipement non listé à signaler
 export default function Equipements() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -201,7 +189,7 @@ export default function Equipements() {
     if (!profile) return;
     if (robot && !hasRobotTondeuse(profile)) {
       saveProfile({ ...profile, tondeuse: [...(profile.tondeuse || []).filter(t => t !== "aucun"), "robot"] });
-    } else if (arrosage && !hasArrosageAuto(profile)) {
+    } else if (arrosage?.zones.length && !hasArrosageAuto(profile)) {
       saveProfile({ ...profile, arrosage: "automatique" });
     }
   }, [robot, arrosage, profile]); // eslint-disable-line
@@ -382,17 +370,19 @@ export default function Equipements() {
           {eqRobot ? (
             <>
               <div style={{ fontSize:12, color: eqRobot.statut === "erreur" ? "#f9a825" : "#a5d6a7", margin:"6px 0 8px" }}>
-                {eqRobot.nom} · {NOMS_ROBOT[eqRobot.marque]} · {eqRobot.statut === "erreur" ? `⚠️ ${eqRobot.erreur}` : "✓ connecté"}
+                {eqRobot.nom} · {NOMS_ROBOT[eqRobot.marque] || BOXES[eqRobot.marque].nom} · {eqRobot.statut === "erreur" ? `⚠️ ${eqRobot.erreur}` : "✓ connecté"}
               </div>
               <div style={{ fontSize:11, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>
-                Dans « Aujourd'hui », l'app te propose de mettre ton robot au repos (pluie, gel, vent, semis en cours, hors saison) ou de relancer son planning : rien n'est envoyé au robot sans ta validation.
+                {BOXES[eqRobot.marque]
+                  ? "Dans « Aujourd'hui », l'app te propose de renvoyer ton robot à sa base quand il ne faut pas tondre (pluie, gel, vent, semis en cours, hors saison), ou de lancer une tonte quand elle est conseillée : rien n'est envoyé au robot sans ta validation. Son planning reste dans l'app de sa marque."
+                  : "Dans « Aujourd'hui », l'app te propose de mettre ton robot au repos (pluie, gel, vent, semis en cours, hors saison) ou de relancer son planning : rien n'est envoyé au robot sans ta validation."}
               </div>
-              {eqRobot.statut === "erreur" && (
+              {eqRobot.statut === "erreur" && !BOXES[eqRobot.marque] && (
                 <button onClick={() => connexion(eqRobot.marque === "gardena" ? "gardena_robot" : "husqvarna")} disabled={envoi} style={{ ...bouton, marginBottom:10 }}>Reconnecter mon robot</button>
               )}
               <div>
                 <button onClick={() => retirer(eqRobot.id)} disabled={envoi} style={lien}>
-                  Déconnecter le robot (l'accès est révoqué)
+                  {BOXES[eqRobot.marque] ? "Déconnecter le robot" : "Déconnecter le robot (l'accès est révoqué)"}
                 </button>
               </div>
             </>
@@ -414,7 +404,7 @@ export default function Equipements() {
                   <button onClick={() => connexion("gardena_robot")} disabled={envoi} style={bouton}>{envoi ? "Ouverture…" : "Connecter mon robot Gardena"}</button>
                 </>
               )}
-              {marqueRobot === "autre" && <div style={explication}>{AUTRE_MARQUE}</div>}
+              {marqueRobot === "autre" && <div style={explication}>{PAR_BOX}<br/>{AUTRE_MARQUE}</div>}
               {NOTES_ROBOT[marqueRobot] && <div style={note}>{NOTES_ROBOT[marqueRobot]}</div>}
             </>
           )}
@@ -432,7 +422,8 @@ export default function Equipements() {
                 {eqArrosage.nom} · {ARROSAGES[eqArrosage.marque].nom} · {eqArrosage.statut === "erreur" ? `⚠️ ${eqArrosage.erreur}` : "✓ connecté"}
               </div>
               <div style={{ fontSize:11, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>
-                {ARROSAGES[eqArrosage.marque].commandes.includes("suspendre")
+                {arrosage && !arrosage.zones.length ? "L'humidité mesurée dans ta pelouse guide l'arrosage conseillé : sol encore humide, pas d'arrosage ; sol sec, arrosage le matin."
+                  : ARROSAGES[eqArrosage.marque].commandes.includes("suspendre")
                   ? "Dans « Aujourd'hui », l'app te propose d'arroser chaque zone à la dose du jour (le matin seulement), de suspendre les programmes quand la pluie suffit, ou de mettre l'arrosage en veille l'hiver : rien n'est envoyé sans ta validation."
                   : "Dans « Aujourd'hui », l'app te propose d'arroser chaque zone à la dose du jour (le matin seulement), et te dit quand la pluie suffit : rien n'est ouvert sans ta validation, et l'arrêt est programmé avant d'ouvrir l'eau."}
               </div>
@@ -440,7 +431,7 @@ export default function Equipements() {
                 <button onClick={() => connexion("gardena")} disabled={envoi} style={{ ...bouton, marginBottom:10 }}>Reconnecter Gardena</button>
               )}
               <button onClick={() => retirer(eqArrosage.id)} disabled={envoi} style={lien}>
-                Déconnecter l'arrosage (l'accès est effacé)
+                {BOXES[eqArrosage.marque] ? "Déconnecter l'arrosage" : "Déconnecter l'arrosage (l'accès est effacé)"}
               </button>
             </>
           ) : donnees && (
@@ -458,11 +449,13 @@ export default function Equipements() {
               {ARROSAGES[marqueArrosage]?.champs && (
                 <ConnexionArrosage key={marqueArrosage} marque={marqueArrosage} action={action} envoi={envoi} setErreur={setErreur} onConnecte={charger} />
               )}
-              {marqueArrosage === "autre" && <div style={explication}>{AUTRE_MARQUE}</div>}
+              {marqueArrosage === "autre" && <div style={explication}>{PAR_BOX}<br/>{AUTRE_MARQUE}</div>}
               {ARROSAGES[marqueArrosage] && <div style={note}>{ARROSAGES[marqueArrosage].note}</div>}
             </>
           )}
         </div>
+
+        {donnees && <BoxDomotique equipements={donnees.equipements} action={action} envoi={envoi} onChange={charger} />}
 
         <div style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>🔜 En préparation</div>
