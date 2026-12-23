@@ -1,6 +1,8 @@
 // scripts/seo-build.mjs — exécuté après « vite build »
 // 1. Pages publiques de l'app (src/lib/seoPages.json) : dist/<page>/index.html avec leur titre,
-//    description, adresse canonique et balises de partage (lues sans JavaScript).
+//    description, adresse canonique et balises de partage (lues sans JavaScript). Accueil (dist/index.html) : l'écran des
+//    visiteurs y est écrit en entier (scripts/accueilStatique.mjs). dist/app.html : la page de l'app sans contenu, pour toutes
+//    les autres adresses (règle générale de vercel.json).
 // 2. Rubrique « Conseils gazon » : articles Markdown de content/conseils → pages HTML statiques,
 //    page « Qui sommes-nous » (content/a-propos.md → dist/a-propos/index.html), page « Devenir partenaire » des
 //    professionnels (dist/partenaires/index.html), page « Presse » (dist/presse/index.html), outil « Le calendrier de ma
@@ -15,6 +17,7 @@ import { marked } from "marked";
 import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
 import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
+import { accueilStatique } from "./accueilStatique.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
 const SITE  = "https://mongazon360.fr";
@@ -70,7 +73,7 @@ for (const dossier of ["reseaux", "pinterest"]) {
 }
 
 for (const page of pages) {
-  if (page.path === "/") { writeFileSync("dist/index.html", render(page)); continue; }
+  if (page.path === "/") { writeFileSync("dist/app.html", render(page)); continue; }
   mkdirSync(`dist${page.path}`, { recursive: true });
   writeFileSync(`dist${page.path}/index.html`, render(page));
 }
@@ -114,7 +117,9 @@ for (const a of articles) {
 }
 mkdirSync("dist/conseils", { recursive: true });
 writeFileSync("dist/conseils/index.html", indexPage(articles.filter(surLeSite)));
-writeFileSync("dist/conseils.json", JSON.stringify(articles.map(({ slug, title, saison }) => ({ slug, title, saison }))));
+const listeConseils = articles.map(({ slug, title, saison }) => ({ slug, title, saison }));
+writeFileSync("dist/conseils.json", JSON.stringify(listeConseils));
+writeFileSync("dist/index.html", await accueilStatique(readFileSync("dist/app.html", "utf8"), listeConseils));
 
 // llms.txt (décision de Jordan du 8/12/2026) : présentation du site et liste des articles par saison, pour les assistants IA
 // qui le lisent ; texte public seulement, refait à chaque build (rien à tenir à la main)

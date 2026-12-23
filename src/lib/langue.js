@@ -6,7 +6,7 @@
 import { cloneElement, createElement, Fragment, useSyncExternalStore } from "react";
 import LANGUES from "./langues.json";
 import { traduire, traduirePluriel } from "./traduire.mjs";
-import { enProduction } from "./platform";
+import { enProduction, ROBOT_UA } from "./platform";
 import { chargerTraductionClerk } from "./traductionsClerk";
 
 const CLE = "mg360_langue";
@@ -20,8 +20,10 @@ let langue = "fr";
 let dico = null;
 const abonnes = new Set();
 
+// Google et les autres robots déclarés lisent les pages avec un navigateur en anglais : ce site reste en français pour eux
 export function langueDuTelephone() {
-  const preferees = typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
+  if (typeof navigator === "undefined" || ROBOT_UA.test(navigator.userAgent || "")) return "fr";
+  const preferees = navigator.languages?.length ? navigator.languages : [navigator.language];
   return preferees.map((p) => String(p || "").slice(0, 2).toLowerCase()).find(ouverte) || "fr";
 }
 

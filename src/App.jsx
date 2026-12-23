@@ -37,6 +37,7 @@ import { trackFunnel }     from "./lib/funnel";          // ✅ suivi d'entonnoi
 import { useMesureUsage }  from "./lib/mesure";          // mesure anonyme des pages et des tuiles (refonte)
 import { deviceInfo, isRobot } from "./lib/platform";
 import { apresGeste }            from "./lib/gesteHumain";
+import { connecteProbable }      from "./lib/connecteProbable";
 import { usePageMeta }     from "./lib/usePageMeta";      // titre / description / canonique par page
 import { isAnonPending, getAnonIdIfAny, setAnonPending } from "./lib/anonId"; // ✅ rattachement diagnostic anonyme
 
@@ -75,14 +76,10 @@ const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|men
 // ── Pages visiteur affichées sans attendre le module de connexion (go de Jordan du 13/12/2026) ─────────────────────
 // Accueil, lecture des conseils, diagnostic d'essai et textes légaux n'ont pas besoin de Clerk : ils s'affichent tout de
 // suite, même si le module est lent ou bloqué. Un appareil où un compte est connecté garde l'écran de chargement, pour
-// ne jamais montrer l'accueil visiteur à un connecté : marque posée par l'app, ou cookie __client_uat que Clerk pose
-// sur notre domaine (0 = déconnecté).
+// ne jamais montrer l'accueil visiteur à un connecté (src/lib/connecteProbable.js : marque posée par l'app, ou cookie de
+// Clerk). L'accueil est aussi écrit dans la page au build (scripts/accueilStatique.mjs), l'app le remplace en se chargeant.
 const MARQUE_CONNECTE = "mg360_connecte";
 const PAGES_VISITEUR = /^\/(lire(\/[^/]*)?|essai|mentions-legales|confidentialite|cgu|cgv|cookies)?\/?$/;
-function connecteProbable() {
-  try { if (localStorage.getItem(MARQUE_CONNECTE) === "1") return true; } catch { /* stockage indisponible */ }
-  try { return /(?:^|;\s*)__client_uat(?:_[\w-]+)?=[1-9]/.test(document.cookie); } catch { return false; }
-}
 
 function pingVisit() {
   if (isRobot() || PAGES_NON_COMPTEES.test(location.pathname)) return;

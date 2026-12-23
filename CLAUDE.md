@@ -171,7 +171,8 @@
   compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps ; dans une autre langue, l'accueil visiteur
   cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste en français partout. Restent
   en français pour l'instant : articles, réponses de Bob et résultat d'un diagnostic, catalogue des produits Amazon.
-- Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français ; choix en bas des pages de
+- Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français (toujours le français pour un robot
+  déclaré : Google lit les pages avec un navigateur en anglais) ; choix en bas des pages de
   connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
   les emails) ; formulaires de Clerk dans la même langue (`src/lib/traductionsClerk.js`, « du » pour les textes principaux).
   Traduction automatique du navigateur refusée (`translate="no"`, `choisirLangue`) quand l'app est dans une autre langue
@@ -212,6 +213,13 @@
 - Pages publiques (titre, description, canonique) : `src/lib/seoPages.json`, pré-générées au build par
   `scripts/seo-build.mjs` (+ `sitemap.xml`). Toute nouvelle page publique : l'ajouter au JSON **et** à la règle
   dédiée de `vercel.json` (le build échoue sinon).
+- Accueil lisible par Google sans attendre l'app (décision de Jordan du 13/12/2026 ; sur STA depuis le 23/12/2026) :
+  `scripts/accueilStatique.mjs` écrit au build l'écran des visiteurs (`src/pages/AccueilVisiteur.jsx`, rendu tel quel, en
+  français et sans commune : aucun texte en double) dans `dist/index.html` ; l'app le remplace en se chargeant, aux mêmes
+  places. Jamais montré à un compte connecté (`src/lib/connecteProbable.js`, règle commune avec l'app) ni sur un appareil réglé
+  dans une autre langue. Toutes les autres adresses de l'app reçoivent `dist/app.html`, la page sans contenu (règle générale de
+  `vercel.json`). Dans cet écran et la barre du visiteur : de vrais liens (`src/components/Lien.jsx`), les articles vers
+  `/conseils` pour Google et vers `/lire` dans l'app ; rien de propre au navigateur en dehors des effets et des clics.
 - Rubrique « Conseils gazon » : un article = un fichier `content/conseils/<slug>.md` (en-tête title, description,
   saison, date). Les paragraphes « Mongazon360 » ne citent que des fonctions qui existent réellement dans l'app.
   La liste des articles est publiée dans `/conseils.json` : Bob (api/ai-assistant.js) y renvoie automatiquement.

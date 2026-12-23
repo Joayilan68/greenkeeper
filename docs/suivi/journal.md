@@ -2565,3 +2565,11 @@ du premier onglet).
   dans le Nord-Est les jardins à l'est de la longitude 3,9 et au nord de la latitude 47,9 ; base et règle corrigées ensemble.
 - 23/12/2026 (soir) — L'outil donne des dates que le quiz de la ligue d'hiver demande les semaines du 3/01 et du 24/01 (comme
   l'accueil visiteur et les articles) : sa bande est cachée sur la page Conseils les semaines du 27/12 au 9/01 et du 17 au 30/01.
+- 23/12/2026 (soir) — Chantier n° 2 construit et testé sur STA, 3 semaines avant la date prévue : l'accueil lisible par Google sans
+  attendre l'app (décision de Jordan du 13/12). L'écran des visiteurs est écrit en entier dans la page : lisible au bout de
+  0,5 s au lieu de 2,9 s sur un téléphone moyen en 4G lente, et ses liens mènent Google aux articles (avant, il ne voyait
+  qu'une page vide sans exécuter l'app, et des liens vers les versions non indexées). Jamais montré à un compte connecté.
+  Changements visibles, à valider par Jordan : un titre et une phrase de présentation en haut (« Une belle pelouse, jour après
+  jour »), le diagnostic photo placé avant le conseil du jour (son bouton se voit dès l'arrivée), et en bas de page les liens
+  Conseils, Calendrier, Qui sommes-nous et Presse. 44 essais réussis. Corrigé pour février : Google lit les pages avec un
+  navigateur en anglais ; à l'ouverture des langues, il aurait vu l'accueil français en anglais.

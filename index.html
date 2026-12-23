@@ -17,11 +17,19 @@
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://mongazon360.fr" />
 
-    <!-- ── Données structurées (fiche application dans les résultats Google) ─ -->
+    <!-- ── Données structurées (Google) : nom du site, éditeur, fiche de l'application ─ -->
+    <!-- Marque verbale Mongazon360 — EUTM n° 019373252 : déposée le 30/05/2026, enregistrée le 22/09/2026 — Classes 9, 42, 44 -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Mongazon360",
+          "alternateName": "Mongazon360®",
+          "url": "https://mongazon360.fr/",
+          "inLanguage": "fr"
+        },
         {
           "@type": "Organization",
           "name": "Mongazon360",
@@ -39,12 +47,14 @@
         {
           "@type": "SoftwareApplication",
           "name": "Mongazon360",
+          "alternateName": "Mongazon360®",
           "url": "https://mongazon360.fr",
           "image": "https://mongazon360.fr/og-image.jpg",
           "applicationCategory": "LifestyleApplication",
           "operatingSystem": "Android, Web",
           "inLanguage": "fr",
           "description": "Application d'entretien de gazon : diagnostic photo par Bob, arrosage calculé selon la météo, plan d'entretien personnalisé et alertes.",
+          "brand": { "@type": "Brand", "name": "Mongazon360", "slogan": "Tant qu'il y a gazon, il y a match" },
           "offers": [
             { "@type": "Offer", "name": "Gratuit", "price": "0", "priceCurrency": "EUR" },
             { "@type": "Offer", "name": "Premium mensuel", "price": "2.99", "priceCurrency": "EUR" },
@@ -84,38 +94,6 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
-
-    <!-- ── Données structurées JSON-LD (Google) ───────────────────────────── -->
-    <!-- ✅ Marque verbale Mongazon360 — EUTM n° 019373252 : déposée le 30/05/2026, enregistrée le 22/09/2026 — Classes 9, 42, 44 -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Mongazon360",
-      "alternateName": "Mongazon360®",
-      "description": "Mongazon360® — application d'entretien du gazon — météo temps réel, conseils agronomiques, planning personnalisé, diagnostic photo.",
-      "url": "https://mongazon360.fr",
-      "applicationCategory": "LifestyleApplication",
-      "operatingSystem": "Web, iOS, Android",
-      "offers": {
-        "@type": "Offer",
-        "price": "2.99",
-        "priceCurrency": "EUR",
-        "priceValidUntil": "2027-12-31"
-      },
-      "author": {
-        "@type": "Organization",
-        "name": "Mongazon360",
-        "url": "https://mongazon360.fr",
-        "email": "contact@mongazon360.fr"
-      },
-      "brand": {
-        "@type": "Brand",
-        "name": "Mongazon360",
-        "slogan": "Tant qu'il y a gazon, il y a match"
-      }
-    }
-    </script>
 
     <!-- ── Font ───────────────────────────────────────────────────────────── -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

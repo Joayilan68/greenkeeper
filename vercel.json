@@ -186,7 +186,7 @@
     },
     {
       "source": "/((?!sw\\.js|\\.well-known).*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ]
 }
