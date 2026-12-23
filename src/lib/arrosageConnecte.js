@@ -4,6 +4,8 @@
 // matin, dans les heures de la base pour son sol, une zone à la fois ; une zone déjà arrosée n'est plus proposée de la journée.
 import ARROSAGE from "./arrosageSol.json";
 import { marques as MARQUES } from "./arrosages.json";
+import { arroser as MATIN } from "./heuresAppareils.json";
+import { heureJardin } from "./heureJardin";
 import { localeActive, t } from "./langue";
 
 // Mesure ou dose à afficher, avec la virgule ou le point de la langue de l'app
@@ -11,12 +13,12 @@ export const nombre = (v) => Number(v).toLocaleString(localeActive(), { maximumF
 
 // Heures d'arrosage de la base (onglet « Arrosage Précis ») selon le sol ; sol inconnu : 5 h-8 h
 export function heuresArrosage(sol) {
-  const [, debut, fin] = ARROSAGE[sol]?.match(/(\d+)h-(\d+)h/) || [null, 5, 8];
+  const [, debut, fin] = ARROSAGE[sol]?.match(/(\d+)h-(\d+)h/) || [null, MATIN.debut, MATIN.fin];
   return { debut: Number(debut), fin: Number(fin) };
 }
 
 // eq = état de l'arrosage (api/objets.js) ; arros / arrosSkip = calcArrosage du jour ; horsSaison = hors des mois d'arrosage
-export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, heure = new Date().getHours() }) {
+export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, heure = heureJardin() }) {
   if (!eq?.zones?.length || eq.en_cours || eq.vannes_ouvertes?.length) return null; // arrêt proposé par la carte
   const { commandes, pause, arretAuto } = MARQUES[eq.marque];
   const programmes = commandes.includes("suspendre"); // programmes de la marque pilotables par l'app

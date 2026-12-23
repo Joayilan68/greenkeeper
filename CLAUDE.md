@@ -97,7 +97,8 @@
   la fin de la période de facturation), ou quand l'abonnement est arrêté tout de suite à sa demande.
 - Meta Pixel et bandeau cookies retirés (décision de Jordan du 16/11/2026, en prod depuis le 22/11/2026) : le script était bloqué par la
   politique de sécurité du site depuis le 26/09. À remettre, réparé (`Content-Security-Policy` de `vercel.json` :
-  connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app ; dernier état : commit `b3754e8`.
+  connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app
+  (remise en place de janvier 2027 annulée : décision de Jordan du 23/12/2026) ; dernier état : commit `b3754e8`.
   La colonne `user_consents.cookies` garde les choix passés.
 - Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V8 du
   20/12/2026 envoyée à Jordan (avis sur l'application ; faite à partir de la V7 du 19/12, jamais téléchargée par Jordan) ;
@@ -137,8 +138,8 @@
   (marque `mg360_connecte` posée par l'app, ou cookie `__client_uat` de Clerk), qui garde l'écran de chargement : jamais
   d'accueil visiteur montré à un connecté (go de Jordan du 13/12/2026, en prod depuis le 14/12/2026).
 - Connexion et inscription (go de Jordan du 14/12/2026, en prod depuis le 14/12/2026) : formulaires de Clerk en français, textes
-  principaux au « tu » (`src/lib/traductionsClerk.js`, paquet `@clerk/localizations`) ; champ « Nom » masqué à l'inscription
-  (facultatif dans Clerk) et fenêtre de bienvenue au « tu » (go de Jordan du 23/12/2026, sur STA) ; les pages réservées aux comptes renvoient
+  principaux au « tu » (`src/lib/traductionsClerk.js`, paquet `@clerk/localizations`) ; champ « Nom » retiré de l'inscription
+  (facultatif dans Clerk) et fenêtre de bienvenue au « tu » (go de Jordan du 23/12/2026, en prod le jour même) ; les pages réservées aux comptes renvoient
   vers nos pages `/login` et `/signup`, jamais vers celles hébergées par Clerk (accounts.mongazon360.fr, en anglais :
   `signInUrl` et `signUpUrl` de `src/main.jsx`). Avec les langues étrangères, formulaires dans la langue du pays de
   l'utilisateur (demande de Jordan du 14/12/2026).
@@ -638,8 +639,8 @@
   signalée dans Pilotage → Bugs.
 - Box domotiques Home Assistant et Jeedom (STA, 23/12/2026 ; `src/lib/boxes.json`, `api/boxes.cjs`) : adresse et clé de
   l'utilisateur ; une ligne `equipements` par type d'appareil choisi (robot, vannes, capteur de sol, caméra), quelle que soit
-  la marque ; le planning du robot reste dans l'app de sa marque. Robot lancé de jour seulement, de 9 h à 20 h (sécurité, à
-  ajouter à la base de connaissances après validation de Jordan). Toute adresse donnée par un utilisateur ou par une marque
+  la marque ; le planning du robot reste dans l'app de sa marque. Robot lancé de jour seulement, de 9 h à 20 h (base,
+  « Règles complémentaires » n° 21, go de Jordan du 23/12/2026). Toute adresse donnée par un utilisateur ou par une marque
   passe par `api/requete.cjs` : https, jamais une adresse privée ou locale, pas de redirection, taille et temps limités.
 - Caméras Ecowitt, UniFi Protect et Imou avec les clés de l'utilisateur, ou caméra d'une box Home Assistant (STA, 23/12/2026 ;
   `src/lib/cameras.json`, `api/cameras.cjs`) : bouton « Photo de ma caméra » du Diagnostic ; une photo seulement quand
@@ -673,6 +674,10 @@
 - Arrosage : Gardena par la même connexion Husqvarna Group (l'API « GARDENA smart system » doit être rattachée à
   l'application Husqvarna ; 700 requêtes/semaine pour toute l'app : lecture au plus toutes les 10 min) ; Rachio par la clé
   API de l'utilisateur. Lancement d'une zone seulement le matin (heures de la base, src/lib/arrosageConnecte.js).
+- Heures de lancement (STA, 23/12/2026) : tonte de 9 h à 20 h, arrosage de 5 h à 8 h, à l'heure du jardin (Paris ; en Irlande,
+  une heure de moins : à régler avec son ouverture) et non du téléphone ; source unique `src/lib/heuresAppareils.json`, lue par
+  l'app (`heureJardin`, `src/lib/heureJardin.js`) et par le serveur, qui refuse un lancement en dehors (`verifierHeure`,
+  `api/equipements.cjs`). Arrêt et retour à la base : à toute heure.
 - Capteurs de sol : Gardena smart Sensor (lu avec l'arrosage Gardena) ou capteur Ecowitt de la station ; règle de la base
   (« Température Sol & ET0 ») et seuils par type de sol dans `src/lib/capteurSol.json`, partagés par l'app (calcul
   d'arrosage) et le serveur (notification du soir, Bob). Sol humide → pas d'arrosage, sol sec → arrosage conseillé,

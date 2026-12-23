@@ -260,7 +260,8 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   programmes ; l'app programme leur arrêt avant d'ouvrir l'eau), envoyée seulement si l'utilisateur valide. Box domotique
   ${BOXES} (adresse et clé créées par l'utilisateur, carte « Box domotique ») : l'app utilise le robot, les vannes
   et le capteur de sol qu'il y choisit, quelle que soit leur marque ; pour ce robot, proposition de le renvoyer à sa base quand il
-  ne faut pas tondre ou de lancer une tonte conseillée (son planning reste dans l'app de sa marque). Caméra ${CAMERAS}
+  ne faut pas tondre ou de lancer une tonte conseillée, entre 9 h et 20 h seulement, jamais la nuit (hérissons) ; son planning
+  reste dans l'app de sa marque, à régler en journée aussi. Caméra ${CAMERAS}
   (clés créées par l'utilisateur) ou caméra d'une box Home Assistant : dans l'onglet Diagnostic, « Photo de ma caméra » lui
   demande une photo, analysée comme une vue d'ensemble (couleur, zones jaunes ou nues ; pour une tache ou une maladie, une
   photo de près est meilleure) ; jamais de photo sans que l'utilisateur la demande, pas de vidéo. Robot d'une autre marque

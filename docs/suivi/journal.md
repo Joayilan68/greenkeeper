@@ -2531,3 +2531,13 @@ du premier onglet).
 - 23/12/2026 — Question de Jordan : à quoi servent les box domotiques ? Une box réunit les appareils connectés d'une maison, quelle
   que soit leur marque : une seule connexion donne à l'app accès à des marques fermées pour nous (Rain Bird, Ecovacs GOAT, Shelly,
   Tuya, Reolink… par Home Assistant). Peu d'utilisateurs en ont une ; rien à payer, aucun accord de marque à obtenir.
+- 23/12/2026 (soir) — Trois décisions de Jordan (« 1. OUI 2.OUI 3.OUI »).
+  1. Pixel Meta : remise en place de janvier annulée ; à refaire, réparé, quand une publicité Meta mènera vers l'app. Pas de
+  bandeau cookies d'ici là ; la question est posée dans la préparation des publicités de mars.
+  2. En prod (main 993574e, en ligne à 19 h 03, vérifié sur le site) : inscription sans « Nom » et fenêtre de bienvenue au « tu » ;
+  heures d'arrosage selon le type de sol ; un diagnostic est toujours enregistré dans le compte qui l'a fait.
+  3. Base de connaissances, « Règles complémentaires » n° 21 : l'app ne lance un robot qu'entre 9 h et 20 h, jamais la nuit
+  (hérissons, personne pour surveiller), seulement si la tonte est conseillée ce jour-là et si l'utilisateur valide.
+- 23/12/2026 (soir) — Sur STA, avec cette règle : le serveur refuse maintenant tout lancement de robot ou d'arrosage hors des heures
+  de la base, à l'heure du jardin (une page restée ouverte après 20 h, ou un téléphone à l'étranger, passait encore). Arrêt et
+  retour à la base possibles à toute heure. Passera en prod avec les nouvelles connexions, après les testeurs.

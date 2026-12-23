@@ -344,6 +344,16 @@ async function etatRobot(supabase, userId) {
   }
 }
 
+// Lancement refusé hors des heures de la base, à l'heure du jardin (page restée ouverte, téléphone en voyage)
+const HEURES = require("../src/lib/heuresAppareils.json");
+function verifierHeure(commande) {
+  const h = parseInt(new Date().toLocaleTimeString("sv-SE", { timeZone: "Europe/Paris" }), 10);
+  const { debut, fin } = HEURES[commande] || {};
+  if (debut === undefined || (h >= debut && h < fin)) return;
+  throw new Error(commande === "tondre" ? `L'app ne lance un robot qu'entre ${debut} h et ${fin} h, jamais la nuit`
+    : `L'app ne lance un arrosage que le matin, entre ${debut} h et ${fin} h`);
+}
+
 // Minutes jusqu'à demain 7 h (heure de Paris) : repos du robot pour le reste de la journée
 function minutesJusquaDemain7h(now = new Date()) {
   const paris = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Paris" }));
@@ -375,6 +385,7 @@ async function commandeRobot(supabase, userId, commande, niveau) {
   if (!eq) throw new Error("Aucun robot connecté");
   if (BOXES[eq.marque]) { // box domotique : rentrer à la base ou tondre ; le planning du robot reste dans l'app de sa marque
     if (!eq.mesures?.commandes?.includes(commande)) throw new Error("Commande indisponible pour ce robot");
+    verifierHeure(commande);
     await BOXES[eq.marque].commanderRobot(dechiffrer(eq.secret), eq, commande);
     await supabase.from("equipements").update({ mesures_at: null }).eq("id", eq.id); // état relu au prochain affichage
     return;
@@ -591,6 +602,7 @@ async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
   if (commande === "arroser") {
     if (!(minutes > 0)) throw new Error("Durée invalide");
     if (suivi.en_cours) throw new Error("Une zone est déjà en route : attends sa fin ou arrête-la"); // une à la fois : pression entière
+    verifierHeure(commande);
     const duree = Math.min(60, Math.max(1, Math.round(minutes)));
     const fin = new Date(maintenant + duree * 60000).toISOString();
     const c = await connecteurArrosage(supabase, eq);

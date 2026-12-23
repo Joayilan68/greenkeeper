@@ -5,6 +5,8 @@
 // zone, parcours de semis) : le robot n'est jamais invité à tondre quand l'app le déconseille. Les jours où il peut
 // tondre, l'app propose d'ajuster sa hauteur de coupe à celle de la saison (base, « Tonte Précise »).
 import HAUTEURS from "./automowerHauteurs.json";
+import { tondre as JOUR } from "./heuresAppareils.json";
+import { heureJardin } from "./heureJardin";
 import { hauteurSaison } from "./planEntretien";
 
 const ACTIVITES = {
@@ -55,8 +57,8 @@ function propositionHauteur(r, profile, month) {
 }
 
 // Robot d'une box domotique (r.commandes) : retour à la base quand la tonte est déconseillée, tonte lancée quand elle est
-// conseillée, de jour seulement ; son planning n'est pas accessible, il reste dans l'app de sa marque
-const JOUR = { debut: 9, fin: 20 };
+// conseillée, de jour seulement (base, « Règles complémentaires » n° 21) ; son planning n'est pas accessible, il reste dans
+// l'app de sa marque
 function propositionBox(r, tonte, interdite, heure) {
   const dehors = r.etat === "paused" || ["mowing", "stopped_in_garden", "hors_base"].includes(r.activite);
   if (interdite) return dehors && r.commandes.includes("rentrer") ? {
@@ -72,7 +74,7 @@ function propositionBox(r, tonte, interdite, heure) {
 
 // tonte = statut de l'action « tonte » de buildActions (après adaptation au parcours dans Today) ;
 // repos ou relance d'abord, sinon réglage de la hauteur de coupe
-export function propositionRobot(r, tonte, { profile, month, heure = new Date().getHours() } = {}) {
+export function propositionRobot(r, tonte, { profile, month, heure = heureJardin() } = {}) {
   if (!r || !tonte || !r.connecte || r.erreur || ["off", "error"].includes(r.etat)) return null;
   const interdite = tonte.status === "off_season" || tonte.status === "blocked";
   if (r.commandes) return propositionBox(r, tonte, interdite, heure);
