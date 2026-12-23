@@ -32,7 +32,7 @@ import { localeActive, T, t, tn } from "../lib/langue";
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useUser();
-  const { weather, station, location, locationName, alerts = [], loading, locLoading, refreshLocation } = useWeather() || {};
+  const { weather, station, locationName, alerts = [], loading, locLoading, refreshLocation, enAttente } = useWeather() || {};
   const { profile, saveProfile, synced } = useProfile();
   const { history = [] } = useHistory();
   const { isPaid = false, isAdmin = false, isTrial = false, isLoading: subLoading = true } = useSubscription() || {};
@@ -218,7 +218,7 @@ export default function Dashboard() {
         <CarteParcours parcours={parcours} />
 
         {/* ── COMPTE À REBOURS DU PRINTEMPS (1er novembre → 1re tonte) ──────── */}
-        <CompteARebours profile={profile} soilTemp={weather?.soil_temp} isPaid={isPaid} />
+        <CompteARebours profile={profile} weather={weather} history={history} enAttente={enAttente} isPaid={isPaid} />
 
         {/* ── LIGNE 1 : SCORE + MÉTÉO ────────────────────────────────────── */}
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:4, alignItems:"stretch" }}>

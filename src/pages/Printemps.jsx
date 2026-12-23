@@ -1,29 +1,33 @@
 import { useNavigate } from "react-router-dom";
 import { useProfile } from "../lib/useProfile";
 import { useSubscription } from "../lib/useSubscription";
+import { useWeather } from "../lib/useWeather";
+import { useHistory } from "../lib/useHistory";
 import { trackAmazonClick } from "../lib/useAmazonProducts";
 import { getBudgetTier } from "../lib/selectionProduits";
 import { planPrintemps, faitsPlan, marquerPlan } from "../lib/printemps";
 import { ajouterAchat, retirerAchat, totalAnnee, plafondBudget, euros } from "../lib/depenses";
 import { card, scroll } from "../lib/styles";
-import { localeActive, T, t } from "../lib/langue";
+import { jourMois, localeActive, T, t } from "../lib/langue";
 
 // Nom du mois (1 à 12) dans la langue choisie : « janvier » en français
 const nomMois = (m) => new Date(2000, m - 1, 1).toLocaleDateString(localeActive(), { month: "long" });
 const quand = (e) => e.date
-  ? t("vers le {date}", { date: e.date.toLocaleDateString(localeActive(), { day: "numeric", month: "short" }) })
+  ? t("vers le {date}", { date: jourMois(e.date, "short") })
   : e.mois.length > 1 ? `${nomMois(e.mois[0])}-${nomMois(e.mois[e.mois.length - 1])}` : t("en {mois}", { mois: nomMois(e.mois[0]) });
 
-// Plan de printemps : calendrier de la zone et liste d'achats (liens partenaires Amazon), du tableau de bord
+// Plan de printemps : calendrier et liste d'achats (liens partenaires Amazon), du tableau de bord
 // (compte à rebours), de l'onglet Produits en hiver et de la notification de fin d'hiver
 export default function Printemps() {
   const navigate = useNavigate();
   const { isPaid } = useSubscription();
   const { profile, saveProfile } = useProfile();
+  const { weather } = useWeather();
+  const { history } = useHistory();
   if (!profile) return null;
 
   const tier = isPaid ? getBudgetTier(profile.budget) : "standard";
-  const plan = planPrintemps(profile, tier);
+  const plan = planPrintemps(profile, tier, weather, history);
   const faits = faitsPlan(profile, plan.annee);
   const aAcheter = plan.achats.filter(a => !faits[a.cle]);
   const reste = Math.round(aAcheter.reduce((s, a) => s + a.prix, 0) * 100) / 100;
@@ -53,7 +57,13 @@ export default function Printemps() {
       <div style={scroll}>
         <div style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>{t("📅 Le calendrier")}</div>
-          <div style={{ fontSize:11, color:"#81c784", marginBottom:8, lineHeight:1.5 }}>{t("Dates indicatives de ta zone : le jour venu, « Aujourd'hui » te dit si la météo s'y prête.")}</div>
+          <div style={{ fontSize:11, color:"#81c784", marginBottom:8, lineHeight:1.5 }}>
+            {plan.faite ? t("Dates calculées à partir de ta 1re tonte, notée le {date}.", { date: jourMois(plan.tonte) })
+              : plan.ecart === null
+              ? t("Dates d'une année normale dans ta zone. À partir du 1er février, la 1re tonte et les gestes qui en dépendent s'ajustent à la météo de ton jardin.")
+              : t("La 1re tonte et les gestes qui en dépendent sont ajustés chaque jour à la météo de ton jardin.")}
+            {" "}{t("Le jour venu, « Aujourd'hui » te dit si le temps s'y prête.")}
+          </div>
           {plan.etapes.map(e => (
             <div key={e.cle} style={{ display:"flex", gap:10, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.06)", opacity: e.passee ? 0.45 : 1 }}>
               <span style={{ fontSize:18 }}>{e.icone}</span>

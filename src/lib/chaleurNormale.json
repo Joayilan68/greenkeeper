@@ -1,0 +1,15 @@
+{
+  "_source": "Chaleur reçue depuis le 1er février une année normale, tous les 10 jours à partir du 1er février : somme des moyennes du jour, (mini + maxi) / 2, comptées de 0 à 18 °C. Moyenne de 35 stations de Météo-France, 1997-2026 (données climatologiques quotidiennes, data.gouv.fr, Licence Ouverte 2.0). Règle : base de connaissances, « Règles complémentaires » n° 22 ; calcul : api/premiereTonte.cjs.",
+  "pas": 10,
+  "chaleurMax": 18,
+  "auPlusTot": [3, 1],
+  "zones": {
+    "nord_est": [4, 48, 94, 151, 216, 294, 382, 477, 581, 705, 842, 983],
+    "nord": [5, 59, 115, 176, 247, 328, 420, 514, 618, 736, 865, 1000],
+    "ouest": [7, 76, 150, 227, 313, 409, 512, 617, 732, 858, 994, 1136],
+    "centre": [5, 60, 120, 189, 268, 358, 457, 564, 677, 807, 949, 1096],
+    "sud_ouest": [7, 78, 159, 244, 341, 450, 565, 687, 817, 959, 1112, 1269],
+    "sud": [8, 89, 177, 273, 379, 498, 622, 756, 896, 1052, 1217, 1389],
+    "corse": [10, 106, 203, 306, 414, 530, 651, 780, 918, 1070, 1233, 1403]
+  }
+}

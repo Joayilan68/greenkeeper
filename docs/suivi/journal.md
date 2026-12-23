@@ -2590,3 +2590,20 @@ du premier onglet).
   serveur alignés sur STA ; contrôlé sur les 1 914 communes des 4 départements (1 909 en Nord-Est, 5 villages de limite
   restés dans le Centre). Environ 130 villages voisins (Aisne, Seine-et-Marne, Yonne, Côte-d'Or, Meuse) passent aussi en
   Nord-Est.
+- 23/12/2026 (nuit) — Demande de Jordan (23 h 15) : la zone climatique est la base du calcul, jamais une date figée. Construit et
+  testé sur STA : la date de la 1re tonte part de celle de la zone (année normale) et, du 1er février au 30 avril, avance ou
+  recule selon la chaleur reçue au jardin depuis le 1er février (mesurée, puis prévue à 7 jours) ; la même date pour l'app, les
+  notifications, Bob et l'accueil visiteur, et pour la suite (révision, scarification et verticut, regarnissage). La première
+  tonte que l'utilisateur note remplace l'estimation (nouveau bouton « J'ai déjà tondu » dans « Aujourd'hui »). Base :
+  « Règles complémentaires » n° 22.
+  Calé sur les mesures de Météo-France (35 stations, 1997-2026). Dans deux années sur trois, la date reste à une semaine de celle
+  de la zone ; à Reims : 23/04 en 2013, 13/04 en 2018, 17/03 en 2024, 2/04 en 2025, 17/03 en 2026. Estimation faite le 1er mars
+  dans le Nord-Est : 3 jours d'erreur en moyenne, contre 7 pour la date fixe.
+  Avant (prod actuelle) : date fixe pour les comptes gratuits, avancée seulement par une journée de sol à 8 °C en Premium, jamais
+  reculée ; « Aujourd'hui » proposait la scarification dès le 1er mars et le regarnissage hors des fenêtres de semis.
+  Change aussi : un compte qui a seulement tapé sa commune reçoit enfin la météo dans l'app (« Météo indisponible » avant).
+  Constats corrigés sur STA : les tâches du matin et du soir ne lisaient pas les actions notées dans l'app, donc « Ta dernière
+  tonte remonte à… » n'est jamais parti (en prod depuis le 14/12, sans effet en hiver : rappels hors saison).
+  Contrôles : 3 200 calculs, 1 050 printemps réels de notifications, 87 essais de l'app, des notifications et de Bob, 19 écrans
+  (français, anglais, allemand), et les essais du calendrier, de l'accueil et des pages. À passer en prod en même temps que la page
+  calendrier, qui annonce cette date ajustée. Visible à partir du 1er février.

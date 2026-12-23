@@ -52,6 +52,7 @@ const euros = (n) => { const v = Math.round(n * 100) / 100; return `${Number.isI
 const lisible = (v) => Array.isArray(v) ? v.map(lisible).filter(Boolean).join(", ")
   : v ? (LIBELLES[v] || String(v).replace(/_/g, " ")) : "";
 
+// Météo des 5 prochains jours dans son jardin, et date de la 1re tonte qu'elle ajuste (api/premiereTonte.cjs)
 async function meteo(profile, premium) {
   const { lat, lon } = profile || {};
   if (typeof lat !== "number" || typeof lon !== "number") return null;
@@ -61,7 +62,7 @@ async function meteo(profile, premium) {
       { signal: AbortSignal.timeout(4000) });
     if (!r.ok) return null;
     const d = (await r.json()).daily || {};
-    return (d.time || []).slice(0, 5).map((jour, i) => {
+    const jours = (d.time || []).slice(0, 5).map((jour, i) => {
       const val = (k, n = 0) => typeof d[k]?.[i] === "number" ? Number(d[k][i].toFixed(n)) : null;
       const parts = [`${jour.slice(8, 10)}/${jour.slice(5, 7)}`, `${val("temperature_2m_min")}/${val("temperature_2m_max")}°C`,
         `pluie ${val("precipitation_sum", 1)} mm`, `vent ${val("windspeed_10m_max")} km/h`];
@@ -69,6 +70,7 @@ async function meteo(profile, premium) {
       if (premium && val("et0", 1) !== null) parts.push(`évaporation ${val("et0", 1)} mm`);
       return parts.join(", ");
     });
+    return { jours, premiereTonte: d.premiere_tonte };
   } catch { return null; }
 }
 
@@ -83,6 +85,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
       .eq("user_id", userId).in("statut", ["actif", "en_attente_fenetre"]).limit(1),
   ]);
   const p = prof?.data || clientProfile || {};
+  const m = await meteo(p, premium);
   const MOIS = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const l = [];
 
@@ -91,7 +94,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   if (typeof p.lat === "number" && typeof p.lon === "number") {
     const cle = zoneFromLatLon(p.lat, p.lon);
     l.push(`Zone climatique ${ZONES[cle].label} : ${CLIMATS[cle]}`);
-    l.push(calendrierDuMois(cle, p, month, today));
+    l.push(calendrierDuMois(cle, p, month, today, m?.premiereTonte, hist));
   }
   const sol = String(p.sol || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (ARROSAGE[sol]) l.push(`Arrosage pour son sol (${lisible(p.sol)}) : ${ARROSAGE[sol]}`);
@@ -138,8 +141,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
     l.push(`Parcours ${pc.type} prévu, en attente de la bonne fenêtre de semis${pc.date_prevue ? ` (date visée ${pc.date_prevue})` : ""}.`);
   }
 
-  const m = await meteo(p, premium);
-  l.push(m?.length ? `Météo des 5 prochains jours : ${m.join(" | ")}` : "Météo : non disponible.");
+  l.push(m?.jours.length ? `Météo des 5 prochains jours : ${m.jours.join(" | ")}` : "Météo : non disponible.");
   const [st, robot] = await Promise.all([mesuresStation(supabase, userId).catch(() => null), etatRobot(supabase, userId).catch(() => null)]);
   const arrosage = await etatArrosage(supabase, userId).catch(() => null); // après le robot : un jardin Gardena commun n'est relu qu'une fois
   if (arrosage?.zones.length) {
@@ -189,22 +191,29 @@ const CAL = require("../src/lib/calendrierActions.json");
 const NOMS_MOIS = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const mois = (liste) => liste.map(m => NOMS_MOIS[m]).join(", ").replace(/, ([^,]*)$/, " ou $1");
 
-// Calendrier de sa zone ce mois-ci (src/lib/calendrierActions.json, base : onglet « Zones x Mois ») et date indicative de la
-// 1re tonte du printemps (src/lib/zonesGazon.json, règle complémentaire 1 : plus tôt si le sol atteint 8 °C), de l'arrêt de la
-// tonte à cette date : Bob ne propose jamais une action hors calendrier et n'invente pas de date de reprise.
+// Calendrier de sa zone ce mois-ci (src/lib/calendrierActions.json, base : onglet « Zones x Mois ») et date de la 1re tonte du
+// printemps (base, « Règles complémentaires » n° 1 et 22 : date de la zone une année normale, ajustée à la météo de son jardin
+// à partir du 1er février), de l'arrêt de la tonte à 3 semaines après cette date : Bob ne propose jamais une action hors
+// calendrier, n'invente pas de date de reprise et ne présente jamais la date comme obligatoire.
 const NOMS_ACTIONS = { tonte: "tonte", arrosage: "arrosage", engrais_starter: "engrais de démarrage", engrais_ete: "engrais d'été",
   engrais_automne: "engrais d'automne", engrais_hiver: "engrais d'hiver", verticut: "verticut", aeration: "aération",
   scarification: "scarification", desherbage: "désherbage", antimousse: "anti-mousse", biostimulant: "biostimulant",
   regarnissage: "regarnissage (semis)" };
-function calendrierDuMois(cle, profile, month, today) {
+function calendrierDuMois(cle, profile, month, today, ajustee, actions) {
   const au = Object.keys(NOMS_ACTIONS).filter(id => moisCalendrier(id, cle, profile).includes(month)).map(id => NOMS_ACTIONS[id]);
-  const [m, j] = ZONES[cle].premiereTonte;
   const an = Number(today.slice(0, 4));
-  const date = (a) => `${a}-${String(m).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
-  const prochaine = date(an) >= today ? date(an) : date(an + 1);
-  const jours = (Date.parse(prochaine) - Date.parse(today)) / 86400000;
-  const tonte = jours <= 150 && (!au.includes("tonte") || jours <= 60)
-    ? ` 1re tonte du printemps vers le ${j === 1 ? "1er" : j} ${NOMS_MOIS[m]} dans sa zone (date indicative ; plus tôt si le sol atteint 8 °C, reprise de la pousse).`
+  const iso = (a, [m, j]) => `${a}-${String(m).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
+  const repere = (a) => iso(a, ZONES[cle].premiereTonte);
+  const date = ajustee?.date || (repere(an) >= today ? repere(an) : repere(an + 1));
+  const lettres = (d) => `${Number(d.slice(8)) === 1 ? "1er" : Number(d.slice(8))} ${NOMS_MOIS[Number(d.slice(5, 7))]}`;
+  const jours = (Date.parse(date) - Date.parse(today)) / 86400000;
+  const origine = !ajustee ? "date de sa zone une année normale, que l'app ajuste à la météo de son jardin à partir du 1er février"
+    : `ajustée à la météo de son jardin : ${ajustee.ecart ? `${Math.abs(ajustee.ecart)} j plus ${ajustee.ecart < 0 ? "tôt" : "tard"} qu'une année normale dans sa zone, le ${lettres(repere(an))}` : "comme une année normale dans sa zone"}`;
+  // Une tonte déjà notée ce printemps : l'herbe a repris, la date estimée n'a plus d'objet
+  const tondu = (actions || []).some(a => /tonte/i.test(a.action || "") && new RegExp(`/0[2-5]/${date.slice(0, 4)}$`).test(a.date || ""));
+  const scarif = moisCalendrier("scarification", cle, profile).length ? "scarification si besoin environ 2 semaines après la 1re tonte (en mars ou en avril), puis " : "";
+  const tonte = !tondu && jours >= -21 && jours <= 150 && (!au.includes("tonte") || jours <= 60)
+    ? ` 1re tonte du printemps ${jours < 0 ? "possible depuis" : "vers"} le ${lettres(date)} (${origine}). C'est un repère, jamais une date obligatoire : on tond dès que l'herbe a nettement poussé, un jour sec, sans gel, avec au moins 10 °C. Ensuite, ${scarif}regarnissage à partir du ${lettres(iso(an, ZONES[cle].printemps.debutOptimal))} (fenêtre de semis de sa zone).`
     : "";
   return au.length
     ? `Calendrier de sa zone en ${NOMS_MOIS[month]} (calendrier unique de l'app) : ${au.join(", ")} ; toute autre action est hors calendrier ce mois-ci.${tonte}`

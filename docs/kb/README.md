@@ -12,7 +12,7 @@ Onglets les plus utilisés par le code :
 | Onglet | Utilisé par |
 |---|---|
 | Zones x Mois | `src/lib/planEntretien.js` (mois des actions), `src/lib/kitSaison.js` |
-| Fenêtres Semis par Zone | `api/parcoursEngine.cjs` (via `src/lib/zonesGazon.json`), `api/bobContext.cjs` |
+| Fenêtres Semis par Zone | `api/parcoursEngine.cjs` et `src/lib/planEntretien.js` (via `src/lib/zonesGazon.json`), `api/bobContext.cjs` |
 | Tonte Précise, Arrosage Précis | `api/bobContext.cjs`, articles Conseils, `src/lib/arrosageSol.json` et `src/lib/heuresAppareils.json` (heures d'arrosage) |
 | Gazons Spécifiques, Objectifs Profil, Règles Objectifs | plan d'entretien, recommandations, diagnostic photo |
 | Maladies & Nuisibles | `api/notificationEngine.cjs` (risques de maladie), diagnostic photo |
@@ -20,8 +20,8 @@ Onglets les plus utilisés par le code :
 | Règles Notifications | `api/notificationEngine.cjs` (dont la ligue d'hiver) |
 | Badges & Objectifs | `src/lib/useBadges.js`, badge de la ligue d'hiver (`src/lib/ligueHiver.json`) |
 | Parcours Semis | `api/parcoursEngine.cjs`, `src/pages/Parcours.jsx` |
-| Température Sol & ET0 | `src/lib/zonesGazon.json` (semis 10 °C, pousse 8 °C), `api/parcoursEngine.cjs`, `src/lib/capteurSol.json` (capteurs de sol du jardin) |
-| Règles complémentaires | 1re tonte, reprise du printemps, notifications d'hiver, kits, relances, anti-fatigue, diagnostic de suivi (`src/lib/suiviDiagnostic.json`), robot lancé de jour seulement (`src/lib/heuresAppareils.json`) |
+| Température Sol & ET0 | `src/lib/zonesGazon.json` (semis 10 °C, pousse 8 °C), `api/parcoursEngine.cjs`, `src/lib/capteurSol.json` (capteurs de sol du jardin), `src/lib/tonteGazon.json` (herbe au repos sous 5 °C) |
+| Règles complémentaires | 1re tonte ajustée à la météo du jardin (`api/premiereTonte.cjs`, `src/lib/chaleurNormale.json`), reprise du printemps (`repriseDuPrintemps`, `src/lib/planEntretien.js`), notifications d'hiver, kits, relances, anti-fatigue, diagnostic de suivi (`src/lib/suiviDiagnostic.json`), robot lancé de jour seulement (`src/lib/heuresAppareils.json`) |
 | Sujets complémentaires | articles Conseils et Bob : champignons et ronds de sorcière, gazon en plaques, mulching, délais de germination par graminée |
 | Pays et zones | langues (à venir) : zone de chaque pays, zone « Continental », altitude, pays non couvert, produits et liens Amazon par pays |
 

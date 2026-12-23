@@ -47,8 +47,19 @@ function loadLocal() {
   } catch { return null; }
 }
 
+// Profil gardé sur l'appareil enregistré ou retiré : la météo relit la commune du jardin (WeatherContext)
+export const PROFIL_CHANGE = "mg360:profil";
+const signalerProfil = () => window.dispatchEvent(new Event(PROFIL_CHANGE));
+
 function saveLocal(p) {
   try { localStorage.setItem(KEY_NEW, JSON.stringify(purgerResidus(p))); } catch {}
+  signalerProfil();
+}
+
+// Lieu du jardin : commune du profil
+export function lieuDuJardin() {
+  const p = loadLocal();
+  return p?.lat && p?.lon ? { lat: p.lat, lon: p.lon, nom: String(p.ville || "").split(",")[0] } : null;
 }
 
 // ── Géocodage silencieux ──────────────────────────────────────────────────────
@@ -110,6 +121,7 @@ export function useProfile() {
              "mg360_location_name","mg360_lat","mg360_lon","mg360_profile_owner"
             ].forEach(k => localStorage.removeItem(k));
           } catch {}
+          signalerProfil();
         };
 
         if (!error && data?.data && Object.keys(data.data).length > 0) {

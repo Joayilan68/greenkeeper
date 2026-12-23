@@ -71,6 +71,11 @@ export const aTraduire = (texte) => texte;
 // Format des dates et des nombres de la langue (toLocaleDateString, toLocaleString)
 const FORMATS = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
 export const localeActive = () => FORMATS[langue] || "fr-FR";
+// Jour et mois dans la langue choisie : « 24 mars », et « 1er avril » en français (l'ordinal manque aux dates du navigateur)
+export const jourMois = (date, mois = "long") => {
+  const texte = date.toLocaleDateString(localeActive(), { day: "numeric", month: mois });
+  return langue === "fr" ? texte.replace(/^1 /, "1er ") : texte;
+};
 
 // Texte avec balises : « <0>…</0> » prend l'élément balises[0] avec ce texte dedans, « <1/> » l'élément balises[1] seul ;
 // une balise peut en contenir d'autres (« <0>Mongazon360<1>®</1> Premium</0> »)

@@ -17,7 +17,7 @@ import CONSEILS_BOB from "../lib/conseilsBob.json";
 import ARGUMENTS from "../lib/argumentsApp.json";
 import BarreVisiteur from "../components/BarreVisiteur";
 import Lien from "../components/Lien";
-import { aTraduire, langueActive, localeActive, T, t } from "../lib/langue";
+import { aTraduire, jourMois, langueActive, T, t } from "../lib/langue";
 
 const G = {
   bg:     "linear-gradient(165deg,#0F2F1F 0%,#164a2b 45%,#0d2519 100%)",
@@ -84,7 +84,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
     if (!commune) return;
     setMeteo(null);
     fetch(`/api/weather?lat=${commune.lat}&lon=${commune.lon}&premium=false`).then(r => r.json())
-      .then(d => setMeteo({ code: d.daily.weathercode[0], max: d.daily.temperature_2m_max[0], min: d.daily.temperature_2m_min[0] }))
+      .then(({ daily }) => setMeteo({ code: daily.weathercode[0], max: daily.temperature_2m_max[0], min: daily.temperature_2m_min[0], premiere_tonte: daily.premiere_tonte }))
       .catch(() => setEtat("erreur"));
   }, [commune]);
 
@@ -123,9 +123,10 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   const versSignup = (source) => ({ vers: "/signup", onClick: () => trackFunnel("cta_click", { source, dest: "signup" }) });
   const versSignin = (source) => ({ vers: "/login", onClick: () => trackFunnel("cta_click", { source, dest: "signin" }) });
   const wmo = meteo ? getWMO(meteo.code) : null;
-  // Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026) : date de la 1re tonte de la zone de la commune
-  // (compte à rebours du printemps de l'app, du 1er novembre à la 1re tonte) et le plan de printemps du compte gratuit
-  const printemps = commune ? compteARebours({ lat: commune.lat, lon: commune.lon }) : null;
+  // Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026) : date de la 1re tonte dans la commune (compte à
+  // rebours du printemps de l'app, du 1er novembre à la 1re tonte), une fois sa météo reçue, qui l'ajuste, et le plan de
+  // printemps du compte gratuit
+  const printemps = commune && (meteo || etat === "erreur") ? compteARebours({ lat: commune.lat, lon: commune.lon }, meteo) : null;
 
   return (
     <div style={{ background:G.bg, minHeight:"100vh", color:G.text, fontFamily:"'Nunito','Segoe UI',sans-serif" }}>
@@ -206,8 +207,8 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
           {printemps?.jours > 0 && (
             <Lien {...versSignup("visiteur-printemps")} style={{ display:"block", marginTop:12, background:"rgba(67,160,71,0.18)",
               border:"1px solid rgba(129,199,132,0.35)", borderRadius:12, padding:"10px 12px", color:G.text, fontSize:13, lineHeight:1.5 }}>
-              <T texte={"🌱 À {nom}, 1re tonte vers le {date}. <0>Ton plan de printemps</0> (dates de ta région et liste d'achats) avec un compte gratuit ›"}
-                vars={{ nom: commune.nom, date: printemps.tonte.toLocaleDateString(localeActive(), { day: "numeric", month: "long" }) }} balises={[<b />]} />
+              <T texte={"🌱 À {nom}, 1re tonte vers le {date}. <0>Ton plan de printemps</0> (dates qui s'ajustent à ta météo, et liste d'achats) avec un compte gratuit ›"}
+                vars={{ nom: commune.nom, date: jourMois(printemps.tonte) }} balises={[<b />]} />
             </Lien>
           )}
         </div>

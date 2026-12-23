@@ -150,6 +150,16 @@
 - Zone d'un jardin d'après sa position : règle unique `src/lib/zonesClimat.json` (onglets « Legende » et « Pays et zones »), lue
   par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`). Toute la Champagne-Ardenne
   est en Nord-Est (décision de Jordan du 23/12/2026 ; Reims, Troyes et Charleville étaient dans le Centre ; STA).
+- 1re tonte (demande de Jordan du 23/12/2026 : le zonage est la base du calcul, jamais une date figée ; base, « Règles
+  complémentaires » n° 22 ; STA) : la date de la zone (`src/lib/zonesGazon.json`) est celle d'une année normale. Du 1er février
+  au 30 avril, `api/premiereTonte.cjs` l'avance ou la recule selon la chaleur reçue au jardin depuis le 1er février, comparée à
+  celle d'une année normale dans sa zone (`src/lib/chaleurNormale.json`, 35 stations de Météo-France, 1997-2026) ; jardin = la
+  commune du profil. Calculée une fois par jour et par lieu et servie avec la météo (`daily.premiere_tonte`) : la même date pour
+  l'app, les notifications, Bob et l'accueil visiteur. La première tonte notée par l'utilisateur la remplace (son herbe a
+  repris) : bouton « J'ai déjà tondu » d'Aujourd'hui. Tout ce qui en dépend (révision, scarification et verticut 2 semaines
+  après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps` (`src/lib/planEntretien.js`). Sol mesuré
+  sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale, en le disant. Une nouvelle zone
+  (« Continental ») doit avoir sa courbe de chaleur normale.
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 
@@ -579,6 +589,9 @@
   retardées ni comptées dans le rythme ; suivi du semis toujours envoyé. Heure plus tardive : la tâche du matin met la
   notification de côté (`reminders.notif_log.attente`), le passage de pg_cron des publications l'envoie à son heure, la tâche du
   soir en secours ; réservée avant l'envoi (jamais deux fois) ; celle d'un jour passé n'est plus envoyée.
+- Actions notées dans l'app (table `histories`, 7 derniers mois) lues par les tâches du matin et du soir (STA, 23/12/2026 ; en
+  prod, elles ne sont pas lues : les rappels ne citent jamais la dernière action) : rappel seulement quand l'intervalle est
+  écoulé depuis la dernière action notée, et qui la cite.
 - Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.

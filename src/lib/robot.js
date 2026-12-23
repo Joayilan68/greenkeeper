@@ -79,7 +79,7 @@ export function propositionRobot(r, tonte, { profile, month, heure = heureJardin
   const interdite = tonte.status === "off_season" || tonte.status === "blocked";
   if (r.commandes) return propositionBox(r, tonte, interdite, heure);
   if (interdite && !auRepos(r)) {
-    const long = tonte.status === "off_season" || tonte.parcoursBloque || String(tonte.blockedReason || "").startsWith("Trop tôt");
+    const long = tonte.status === "off_season" || tonte.parcoursBloque || tonte.tropTot;
     return {
       commande: long ? "repos_long" : "repos_journee",
       bouton: long ? "⏸️ Mettre au repos jusqu'à nouvel ordre" : `⏸️ Mettre au repos jusqu'à demain ${r.marque === "gardena" ? "matin" : "7 h"}`,
