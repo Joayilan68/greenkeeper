@@ -22,7 +22,7 @@ First of all, it's a question of **growth**:
 - **the soil has warmed up**: below 5 °C the grass is dormant, and it starts again once the soil temperature stays above 8 °C;
 - **the hard frosts are over**.
 
-In Ireland the first mow usually comes around **15 March**. Earlier if the soil reaches 8 °C and the grass is already growing; later in the hills and after a long winter.
+In Ireland the first mow comes around **15 March** in a normal year. It's a guide, **never a fixed date**: a mild winter brings it forward and a cold spring pushes it back, by a few days to two weeks depending on the year, and later still in the hills. If the grass has already clearly grown, mow on a dry day, even before then.
 
 > **The right test**: if the grass has clearly grown since the last mow of autumn and you can walk on the lawn without leaving wet footprints, it's time.
 
@@ -83,7 +83,7 @@ Put it back into service **at the same time**, first set to **a high cutting hei
 
 ### When should you do the first mow of the year?
 
-When the grass starts growing again: in Ireland around 15 March, earlier if the soil reaches 8 °C, on a dry day of at least 10 °C.
+When the grass starts growing again: around 15 March in Ireland in a normal year, earlier after a mild winter, later after a cold spring. The right sign: the grass has clearly grown. Mow on a dry day of at least 10 °C.
 
 ### How high should the first mow be?
 
