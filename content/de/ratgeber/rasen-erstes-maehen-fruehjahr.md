@@ -22,7 +22,7 @@ Zuerst ist es eine Frage des **Wachstums**:
 - **der Boden hat sich erwärmt**: Unter 5 °C ruht der Rasen, und er wächst wieder, sobald die Bodentemperatur dauerhaft über 8 °C liegt;
 - **die starken Fröste sind vorbei**.
 
-Die Richttermine nach Regionen:
+Die Richttermine nach Regionen in einem normalen Jahr:
 
 | Region | Erstes Mähen |
 |---|---|
@@ -32,7 +32,7 @@ Die Richttermine nach Regionen:
 
 **Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen.
 
-Früher, wenn der Boden 8 °C erreicht und das Gras schon wächst; später nach einem langen Winter. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+Das sind Anhaltspunkte, **keine festen Termine**: Ein milder Winter zieht sie vor, ein kalter Frühling verschiebt sie nach hinten, je nach Jahr um einige Tage bis zwei Wochen. Ist das Gras schon deutlich gewachsen, mähe an einem trockenen Tag, auch vor dem Termin deiner Region. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
 
 > **Der richtige Test**: Wenn das Gras seit dem letzten Mähen im Herbst deutlich gewachsen ist und du über den Rasen gehen kannst, ohne nasse Spuren zu hinterlassen, ist es so weit.
 
@@ -93,7 +93,7 @@ Nimm ihn **zur gleichen Zeit** wieder in Betrieb, zuerst auf **eine hohe Schnitt
 
 ### Wann mäht man den Rasen zum ersten Mal im Jahr?
 
-Wenn das Gras wieder wächst: je nach Region zwischen dem 25. März und etwa dem 10. April, früher, wenn der Boden 8 °C erreicht, an einem trockenen Tag mit mindestens 10 °C.
+Wenn das Gras wieder wächst: in einem normalen Jahr je nach Region zwischen dem 25. März und etwa dem 10. April, früher nach einem milden Winter, später nach einem kalten Frühling. Das richtige Zeichen: Das Gras ist deutlich gewachsen. Mähe an einem trockenen Tag mit mindestens 10 °C.
 
 ### Wie hoch mäht man beim ersten Mal?
 

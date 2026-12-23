@@ -3,7 +3,7 @@ title: Première tonte de printemps : quand et à quelle hauteur ?
 description: Trop tôt, trop court, sur herbe mouillée : la première tonte conditionne la saison. Le bon moment selon votre région, la bonne hauteur et les bons gestes.
 saison: printemps
 date: 2026-09-25
-maj: 2026-12-11
+maj: 2026-12-24
 produits: engraisStarter
 ---
 
@@ -23,7 +23,7 @@ C'est d'abord une question de **pousse** :
 - **le sol s'est réchauffé** : sous 5 °C le gazon dort, et il repart quand la température du sol dépasse durablement 8 °C ;
 - **les fortes gelées sont passées**.
 
-Les dates indicatives selon les régions :
+Les dates indicatives selon les régions, une année normale :
 
 | Zone | Première tonte |
 |---|---|
@@ -34,7 +34,7 @@ Les dates indicatives selon les régions :
 | Nord | 25 mars |
 | Nord-Est | 1er avril |
 
-Plus tôt si le sol atteint 8 °C et que l'herbe pousse déjà ; plus tard en montagne et après un hiver long.
+Ce sont des repères, **jamais des dates obligatoires** : un hiver doux les avance, un printemps froid les retarde, de quelques jours à deux semaines selon les années, davantage en montagne. Si l'herbe a déjà nettement poussé, tondez un jour sec, même avant la date de votre région.
 
 > **Le bon test** : si l'herbe a nettement poussé depuis la dernière tonte d'automne et que vous pouvez marcher sur la pelouse sans laisser de traces humides, il est temps.
 
@@ -95,7 +95,7 @@ Remettez-le en service **au même moment**, réglé d'abord **sur une hauteur ha
 
 ### Quand faire la première tonte de l'année ?
 
-À la reprise de la pousse : du 1er mars dans le Sud et en Corse au 1er avril dans le Nord-Est, plus tôt si le sol atteint 8 °C, un jour sec avec au moins 10 °C.
+À la reprise de la pousse : une année normale, du 1er mars dans le Sud et en Corse au 1er avril dans le Nord-Est ; plus tôt après un hiver doux, plus tard après un printemps froid. Le bon signe : l'herbe a nettement poussé. Tondez un jour sec, avec au moins 10 °C.
 
 ### À quelle hauteur faire la première tonte ?
 
