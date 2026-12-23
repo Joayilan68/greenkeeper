@@ -2481,3 +2481,9 @@ du premier onglet).
 - 23/12/2026 — Alerte « [STA] Email de bienvenue en échec » (22/12, 23 h 15) envoyée par Jordan : son test d'inscription avec
   l'adresse example.com, refusée par Resend ; rien à corriger. À la prochaine évolution de la STA : afficher la raison donnée
   par Resend dans l'alerte (elle dit seulement « Resend : 422 »).
+- 23/12/2026 — Emails, sur STA : un seul module d'envoi (`api/resend.cjs`) pour tous les emails du serveur. L'alerte donne la
+  raison d'un refus (« Resend 422 : Invalid `to` field… ») ; une alerte de gel refusée n'est plus notée comme envoyée, et un
+  email de fin d'essai refusé est signalé (il ne l'était pas). Deux anciens types d'appel que l'app n'utilisait plus retirés de
+  `api/send.js`. Testé avec de fausses réponses, avant et après (bienvenue, alerte urgente, fin d'essai, offre de saison).
+  Prod après le go de Jordan. Contrôle des articles traduits : adresses des images ignorées ; photo avant/après remise dans
+  « Rénover une pelouse » en anglais et en allemand.

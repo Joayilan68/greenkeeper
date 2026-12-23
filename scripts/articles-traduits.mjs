@@ -73,7 +73,8 @@ for (const [code, langue] of Object.entries(LANGUES)) {
     if (!faq || !/^### /m.test(faq.split(/^## /m)[0])) erreurs.push(`${nom} : section « ## ${langue.faq} » avec des questions « ### » manquante`);
     for (const [, cible] of md.matchAll(/\]\(\/conseils\/([a-z0-9-]+)[^)]*\)/g))
       if (!francais[cible]) erreurs.push(`${nom} : lien vers un article inconnu « /conseils/${cible} »`);
-    const texte = [meta.title, meta.description, meta.image_alt || "", md].join("\n").replace(/\]\([^)]*\)/g, "]");
+    const texte = [meta.title, meta.description, meta.image_alt || "", md].join("\n")
+      .replace(/\]\([^)]*\)/g, "]").replace(/ src="[^"]*"/g, ""); // adresses des liens et des images : françaises, comme les fichiers
     const ligne = texte.split("\n").find(l => FRANCAIS[code].test(l));
     if (ligne) erreurs.push(`${nom} : mot français oublié ? « ${ligne.trim().slice(0, 90)} »`);
   }

@@ -106,6 +106,10 @@
 - Côté serveur : dans chaque `catch` critique d'une fonction `api/`, appeler `reportServerError(kind, err, details)`
   plutôt qu'un simple `console.error`.
 - Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `ErrorBoundary`).
+- Emails : toujours envoyés par `envoyerEmail` (`api/resend.cjs`), qui lève une erreur avec la raison donnée par Resend quand
+  un envoi est refusé ; elle est signalée (`reportServerError`), et un email n'est noté « envoyé » qu'une fois accepté
+  (23/12/2026, sur STA). Tout point d'entrée de `api/` vérifie qui l'appelle (jeton Clerk, admin, secret d'une tâche) ; un
+  formulaire public a ses anti-robots et son plafond par heure.
 - Décision de Jordan du 3/12/2026 : aucune alerte filtrée en plus, même une erreur probablement fausse (robot à l'identité
   falsifiée, par exemple) : Jordan veut tout voir, et être consulté ou informé à chaque fois.
 - Diagnostic automatique (go de Jordan du 13/12/2026, en prod depuis le 14/12/2026) : une alerte de l'app venue d'un navigateur

@@ -96,20 +96,15 @@ async function prevenirParrain(u, message) {
   const email = u.primaryEmailAddress?.emailAddress || u.emailAddresses?.[0]?.emailAddress;
   if (!email) return;
   try {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-      body: JSON.stringify({
-        from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
-        subject: "🎁 Ton parrainage t'a fait gagner 1 mois",
-        html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1b3a24">
-          <h2 style="color:#2e7d32">Merci ${u.firstName || ""} !</h2>
-          <p>Un ami que tu as parrainé utilise maintenant Mongazon360 : ${message}</p>
-          <p>Continue de partager ton lien depuis Mon Gazon → « Parraine tes amis » (12 mois offerts par an au plus).</p>
-          <p><a href="https://mongazon360.fr/my-lawn" style="background:#2e7d32;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Ouvrir Mongazon360</a></p></div>`,
-      }),
+    await require("./resend.cjs").envoyerEmail({
+      from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
+      subject: "🎁 Ton parrainage t'a fait gagner 1 mois",
+      html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1b3a24">
+        <h2 style="color:#2e7d32">Merci ${u.firstName || ""} !</h2>
+        <p>Un ami que tu as parrainé utilise maintenant Mongazon360 : ${message}</p>
+        <p>Continue de partager ton lien depuis Mon Gazon → « Parraine tes amis » (12 mois offerts par an au plus).</p>
+        <p><a href="https://mongazon360.fr/my-lawn" style="background:#2e7d32;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Ouvrir Mongazon360</a></p></div>`,
     });
-    if (!r.ok) throw new Error(`Resend ${r.status}`);
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Parrainage — email au parrain non envoyé", e, { "Parrain": u.id });
   }

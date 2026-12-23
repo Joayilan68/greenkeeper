@@ -7,7 +7,8 @@
 // ou envoi moins de 2 s après l'ouverture du formulaire (« duree », ms) → « ok » sans rien enregistrer ; 50 inscriptions
 // par heure au plus.
 const { reportServerError } = require("./alerting.cjs");
-const { envoyerEmail, SERVICES } = require("./partenaires.cjs");
+const { envoyerEmail } = require("./resend.cjs");
+const { SERVICES } = require("./partenaires.cjs");
 const { ouverture } = require("../src/lib/trouverUnPro.json");
 
 const MAX_PAR_HEURE = 50;

@@ -12,7 +12,7 @@
 // après la confirmation ; adresse effacée 30 jours après la désinscription (la ligne reste, sans donnée personnelle, pour
 // les chiffres) : entretien() de la tâche du matin.
 const { reportServerError } = require("./alerting.cjs");
-const { envoyerEmail } = require("./partenaires.cjs");
+const { envoyerEmail } = require("./resend.cjs");
 const TEXTES = require("../src/lib/emailSemaine.json");
 const EDITEUR = require("../src/lib/editeur.json");
 
@@ -239,15 +239,6 @@ Mongazon360® · ${esc(EDITEUR.nom)} · <a href="${SITE}/mentions-legales" style
   };
 }
 
-async function envoyerPaquet(emails) {
-  const r = await fetch("https://api.resend.com/emails/batch", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-    body: JSON.stringify(emails),
-  });
-  if (!r.ok) throw new Error(`Resend ${r.status} : ${(await r.text()).slice(0, 200)}`);
-}
-
 // Envoie l'email validé du jour dont l'heure (heure de Paris) est passée, aux abonnés qui ne l'ont pas encore reçu.
 // Appelé toutes les 15 min avec les publications (pg_cron, PROD) et par les tâches de Vercel en secours ; hors production,
 // au moment de la validation (id de l'email validé, forcer : sans condition de jour ni d'heure). Un seul passage à la fois (statut « en_cours ») ;
@@ -278,7 +269,7 @@ async function envoyerDu(sb, { base = SITE, id = null, forcer = false, budgetMs 
         .not("email", "is", null).or(`dernier_envoi.is.null,dernier_envoi.lt.${e.date_envoi}`).order("id").limit(PAQUET);
       if (errLot) throw errLot;
       if (!lot.length) break;
-      await envoyerPaquet(lot.map(a => rendreEmail(e, a, base)));
+      await envoyerEmail(lot.map(a => rendreEmail(e, a, base)));
       // Sans cette marque, le paquet repartirait au tour suivant : une erreur arrête l'envoi
       const { error: errMarque } = await sb.from("email_abonnes").update({ dernier_envoi: e.date_envoi }).in("id", lot.map(a => a.id));
       if (errMarque) throw errMarque;
