@@ -107,4 +107,4 @@ Don't walk on it at all during germination, and use it as little as possible unt
 
 ## Mongazon360 gives you the dates
 
-Mongazon360 follows the calendar for your zone and the weather in your town. Once your new lawn has settled in, add it to your profile: "Today" shows you the right job each day, with the mowing height for the season, and your spring plan gives you the dates for the following year.
+Mongazon360 follows the calendar for your zone and the weather in your town. Once your new lawn has settled in, enter its type and size in your profile: "Today" shows you the right job each day, with the mowing height for the season, and your spring plan gives you the dates for the following year.

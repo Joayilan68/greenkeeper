@@ -6,7 +6,7 @@ date: 2026-12-23
 fr: creer-pelouse
 ---
 
-Ein Neubau, ein umgegrabenes Grundstück, ein alter Rasen, der komplett neu muss: **Einen Rasen aus Samen anzulegen**, schafft jeder, und es ist viel günstiger als Rollrasen. Ob er gelingt, entscheidet sich aber, bevor du die Tüte mit den Samen überhaupt öffnest: **Die Bodenvorbereitung macht den Rasen**. Hier ist die komplette Anleitung, vom nackten Boden bis zum ersten Mähen. Es soll schneller gehen? Mit [Rollrasen](/conseils/gazon-en-plaques) hast du an einem Tag eine grüne Fläche, aber zu deutlich höheren Kosten.
+Ein Neubau, ein umgegrabenes Grundstück, ein alter Rasen, der komplett neu muss: **Einen Rasen aus Samen anlegen** kann jeder, und es ist viel günstiger als Rollrasen. Ob er gelingt, entscheidet sich aber, bevor du die Tüte mit den Samen überhaupt öffnest: **Die Bodenvorbereitung macht den Rasen**. Hier ist die komplette Anleitung, vom nackten Boden bis zum ersten Mähen. Es soll schneller gehen? Mit [Rollrasen](/conseils/gazon-en-plaques) hast du an einem Tag eine grüne Fläche, aber zu deutlich höheren Kosten.
 
 > **Kurz gesagt**
 > - **Wann?** Im Aussaatfenster deiner Region, im Frühjahr oder, noch besser, im Spätsommer, bei einem Boden mit mindestens 10 °C.
@@ -107,4 +107,4 @@ Während der Keimung gar nicht. Danach nutzt du ihn so wenig wie möglich, bis e
 
 ## Mongazon360 nennt dir die Termine
 
-Mongazon360 folgt dem Kalender deiner Zone und dem Wetter an deinem Ort. Sobald dein neuer Rasen eingewachsen ist, trägst du ihn in dein Profil ein: Unter „Heute“ siehst du jeden Tag die passende Arbeit, mit der Schnitthöhe für die Saison, und dein Frühjahrsplan zeigt dir die Termine für das nächste Jahr.
+Mongazon360 folgt dem Kalender deiner Zone und dem Wetter an deinem Ort. Sobald dein neuer Rasen eingewachsen ist, trägst du Rasentyp und Fläche in dein Profil ein: Unter „Heute“ siehst du jeden Tag die passende Arbeit, mit der Schnitthöhe für die Saison, und dein Frühjahrsplan zeigt dir die Termine für das nächste Jahr.

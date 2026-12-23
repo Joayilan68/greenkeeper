@@ -6,7 +6,7 @@ date: 2026-12-23
 fr: temps-pousse-gazon
 ---
 
-Die Samen sind ausgesät, gegossen wird auch … und nichts passiert. Musst du dir Sorgen machen? Meistens nicht: **Rasen lässt sich Zeit**, und jede Grasart hat ihr eigenes Tempo. Hier sind die normalen Zeiten vom Samen bis zum dichten Rasen, was sie verlängern kann und warum eine Aussaat vom Spätsommer im November langsamer wird.
+Die Samen sind ausgesät, gegossen wird auch … und nichts passiert. Musst du dir Sorgen machen? Meistens nicht: **Rasen lässt sich Zeit**, und jede Grasart hat ihr eigenes Tempo. Hier sind die normalen Zeiten vom Samen bis zum dichten Rasen, was sie verlängern kann und warum ein im Spätsommer gesäter Rasen im November langsamer wächst.
 
 > **Kurz gesagt**
 > - **Keimung**: 7 bis 10 Tage bei Weidelgras, bis zu 3 Wochen bei Schwingel und Wiesenrispe.

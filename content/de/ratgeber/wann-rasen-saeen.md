@@ -7,7 +7,7 @@ fr: quand-semer-gazon
 app: semis, printemps, plan
 ---
 
-Rasensamen gehen nicht zu jeder Zeit auf. Zu früh gesät, liegen sie im kalten Boden, wo Vögel sie fressen oder sie verfaulen. Zu spät gesät, haben die jungen Halme keine Zeit, sich vor der Hitze oder dem Frost zu verwurzeln. **Der Aussaattermin entscheidet mehr als alles andere darüber, ob ein Rasen gelingt.** Hier sind die richtigen Zeiten, nach Region und nach Monat.
+Rasensamen gehen nicht zu jeder Zeit auf. Zu früh gesät, liegen sie im kalten Boden, wo Vögel sie fressen oder sie verfaulen. Säst du zu spät, haben die jungen Halme keine Zeit, sich vor der Hitze oder dem Frost zu verwurzeln. **Der Aussaattermin entscheidet mehr als alles andere darüber, ob ein Rasen gelingt.** Hier sind die richtigen Zeiten, nach Region und nach Monat.
 
 > **Kurz gesagt**
 > - **Zwei Zeiten zum Säen**: das Frühjahr und der Spätsommer; der Spätsommer ist die bessere.
