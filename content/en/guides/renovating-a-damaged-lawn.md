@@ -16,6 +16,8 @@ A tired lawn, full of moss, bare patches and weeds, doesn't necessarily have to 
 > - **The first weeks**: no summer fertiliser for 60 days, no short mowing for 45 days.
 > - **The result**: a much denser lawn in 2 to 3 months.
 
+<figure class="duo"><img src="/images/conseils/pelouse-avant.jpg" alt="Thin, uneven lawn before the renovation" width="1200" height="800" loading="lazy" /><img src="/images/conseils/pelouse-apres.jpg" alt="The same lawn afterwards, dense and even" width="1200" height="800" loading="lazy" /><figcaption>Before and after: our own lawn, thin and uneven, then dense and even. Photos: Mongazon360.</figcaption></figure>
+
 ## Renovate or start again?
 
 | Your lawn | The answer |

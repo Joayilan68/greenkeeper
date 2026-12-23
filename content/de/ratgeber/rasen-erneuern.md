@@ -16,6 +16,8 @@ Ein müder Rasen voller Moos, kahler Stellen und Unkraut muss nicht unbedingt ko
 > - **Die ersten Wochen**: 60 Tage kein Sommerdünger, 45 Tage nicht kurz mähen.
 > - **Das Ergebnis**: ein deutlich dichterer Rasen nach 2 bis 3 Monaten.
 
+<figure class="duo"><img src="/images/conseils/pelouse-avant.jpg" alt="Lückiger, ungleichmäßiger Rasen vor dem Erneuern" width="1200" height="800" loading="lazy" /><img src="/images/conseils/pelouse-apres.jpg" alt="Derselbe Rasen danach, dicht und gleichmäßig" width="1200" height="800" loading="lazy" /><figcaption>Vorher und nachher: unser eigener Rasen, erst lückig und ungleichmäßig, dann dicht und gleichmäßig. Fotos: Mongazon360.</figcaption></figure>
+
 ## Erneuern oder ganz neu anlegen?
 
 | Dein Rasen | Die Lösung |
