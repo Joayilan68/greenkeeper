@@ -22,6 +22,8 @@ function purgerResidus(p) {
   CHAMPS_RESIDUELS.forEach(k => delete clean[k]);
   // Si pelouse = "synthetique" → réinitialiser (gazon non supporté)
   if (clean.pelouse === "synthetique") delete clean.pelouse;
+  // Ancienne valeur de la page Profil, inconnue du reste de l'app
+  if (clean.objectif === "gazon_parfait") clean.objectif = "parfait";
   // Si gazons[] contient "synthetique" → le retirer
   if (Array.isArray(clean.gazons)) {
     clean.gazons = clean.gazons.filter(g => g !== "synthetique");

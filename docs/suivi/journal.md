@@ -2541,3 +2541,6 @@ du premier onglet).
 - 23/12/2026 (soir) — Sur STA, avec cette règle : le serveur refuse maintenant tout lancement de robot ou d'arrosage hors des heures
   de la base, à l'heure du jardin (une page restée ouverte après 20 h, ou un téléphone à l'étranger, passait encore). Arrêt et
   retour à la base possibles à toute heure. Passera en prod avec les nouvelles connexions, après les testeurs.
+- 23/12/2026 (soir) — À passer en prod avec le go de Jordan (testé sur STA) : objectif « Gazon parfait ». Choisi dans le Profil, il
+  s'affichait « gazon_parfait » sur Mon gazon ; choisi dans la fenêtre de bienvenue, il n'était pas coché dans le Profil. Affichage
+  seulement, aucun conseil faux ; les profils déjà enregistrés se corrigent seuls à la prochaine ouverture de l'app.

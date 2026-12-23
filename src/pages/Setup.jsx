@@ -6,7 +6,7 @@ import { appShell, btn } from "../lib/styles";
 import { aTraduire, t } from "../lib/langue";
 
 const OBJECTIFS_OPTIONS = [
-  { v:"gazon_parfait", label:aTraduire("🏆 Gazon parfait"),         desc:aTraduire("Qualité visuelle maximale, suivi intensif") },
+  { v:"parfait",       label:aTraduire("🏆 Gazon parfait"),         desc:aTraduire("Qualité visuelle maximale, suivi intensif") },
   { v:"fonctionnel",   label:aTraduire("⚽ Pelouse fonctionnelle"), desc:aTraduire("Résistance et facilité d'entretien") },
   { v:"naturel",       label:aTraduire("🌿 Gazon naturel"),         desc:aTraduire("Bio uniquement, biodiversité, zéro chimique") },
 ];
