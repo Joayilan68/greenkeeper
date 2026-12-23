@@ -66,7 +66,7 @@ const NOMS_STATION = { netatmo:"Netatmo", ecowitt:"Ecowitt", davis:"Davis" };
 const NOMS_ROBOT = { husqvarna:"Husqvarna Automower", gardena:"Gardena SILENO" };
 const lien = { background:"none", border:"none", padding:0, color:"#81c784", fontSize:11, cursor:"pointer", textDecoration:"underline" };
 const explication = { fontSize:11, color:"#81c784", lineHeight:1.6, margin:"0 0 10px" };
-const note = { fontSize:10, color:"#4a7c5c", lineHeight:1.5, marginTop:10 };
+const note = { fontSize:10, color:"#81c784", lineHeight:1.5, marginTop:10 };
 // Stations en attente de l'accord écrit de leur marque (src/lib/equipementsEnAttente.json) : cachées en production
 const MARQUES_STATION = [["netatmo", "Netatmo"], ["ecowitt", "Ecowitt"], ["davis", "Davis"], ["autre", "Autre marque"]]
   .filter(([m]) => !(enProduction() && EN_ATTENTE.includes(m)));

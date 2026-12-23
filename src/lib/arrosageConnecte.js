@@ -1,13 +1,16 @@
 // src/lib/arrosageConnecte.js
 // Arrosage connecté (marques de arrosages.json) : propositions du mode « Proposition », toutes issues du calcul d'arrosage
 // du jour (lawn.js calcArrosage : dose, durée, pluie déduite) et du calendrier unique. Lancement manuel seulement le
-// matin, dans les heures de la base (onglet « Arrosage Précis » : 5 h-8 h, 6 h-8 h en sol argileux ou compacté), une zone à
-// la fois ; une zone déjà arrosée n'est plus proposée de la journée.
+// matin, dans les heures de la base pour son sol, une zone à la fois ; une zone déjà arrosée n'est plus proposée de la journée.
 import ARROSAGE from "./arrosageSol.json";
 import { marques as MARQUES } from "./arrosages.json";
 import { localeActive, t } from "./langue";
 
-const fenetreMatin = (sol) => ({ debut: ["argileux", "compacte"].includes(sol) ? 6 : 5, fin: 8 });
+// Heures d'arrosage de la base (onglet « Arrosage Précis ») selon le sol ; sol inconnu : 5 h-8 h
+export function heuresArrosage(sol) {
+  const [, debut, fin] = ARROSAGE[sol]?.match(/(\d+)h-(\d+)h/) || [null, 5, 8];
+  return { debut: Number(debut), fin: Number(fin) };
+}
 
 // eq = état de l'arrosage (api/objets.js) ; arros / arrosSkip = calcArrosage du jour ; horsSaison = hors des mois d'arrosage
 export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, heure = new Date().getHours() }) {
@@ -32,7 +35,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
     };
   }
   if (!arros?.minutes) return null;
-  const { debut, fin } = fenetreMatin(sol);
+  const { debut, fin } = heuresArrosage(sol);
   // Au-delà d'une heure par zone, la dose est donnée en 2 passages (aussi la règle des sols argileux et compactés)
   const passages = arros.minutes > 60 || ["argileux", "compacte"].includes(sol) ? 2 : 1;
   const minutes = Math.min(60, Math.ceil(arros.minutes / passages));
@@ -49,7 +52,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
   return {
     message: [
       ARROSAGE[sol] ? t("Besoin du jour : {dose} (repère pour ton sol : {repere}).", { dose, repere: t(ARROSAGE[sol].split(",")[0]) }) : t("Besoin du jour : {dose}.", { dose }),
-      passages > 1 ? t("Lance une zone à la fois, puis relance-la une 2e fois avant 8 h.") : t("Lance une zone à la fois."),
+      passages > 1 ? t("Lance une zone à la fois, puis relance-la une 2e fois avant {fin} h.", { fin }) : t("Lance une zone à la fois."),
       arretAuto && t("Cette vanne s'ouvre sans durée : l'app programme son arrêt avant d'ouvrir l'eau et te prévient si elle ne confirme pas sa fermeture."),
     ].filter(Boolean).join(" "),
     boutons: aArroser.map(z => ({ commande: "arroser", zone: z.id, minutes,

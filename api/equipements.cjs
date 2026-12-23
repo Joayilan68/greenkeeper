@@ -582,15 +582,22 @@ async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
       await c.arroser(zone, duree);
     } catch (e) {
       // Commande refusée : rien n'est ouvert ; sans réponse, elle est peut-être passée : vanne fermée dès le prochain passage
-      if (marque.arretAuto) await (e.incertain ? programmerArret(supabase, eq, zone, new Date(maintenant).toISOString())
+      if (marque.arretAuto) await (e.incertain ? arretImmediat(supabase, eq, zone)
         : supabase.from("arrets_arrosage").delete().eq("equipement_id", eq.id).eq("zone", zone));
       throw e;
     }
     suivi.en_cours = { zone, fin };
     compter(1);
   } else if (commande === "arreter") {
-    if (marque.arretAuto) await programmerArret(supabase, eq, zone, new Date(maintenant).toISOString()); // fermeture vérifiée ensuite
-    await (await connecteurArrosage(supabase, eq)).arreter(zone);
+    const c = await connecteurArrosage(supabase, eq);
+    try {
+      await c.arreter(zone);
+      if (marque.arretAuto) await arretImmediat(supabase, eq, zone, new Date(maintenant).toISOString()); // fermeture vérifiée ensuite
+    } catch (e) {
+      if (!marque.arretAuto) throw e;
+      await arretImmediat(supabase, eq, zone);
+      throw new Error("Ta vanne ne répond pas : l'app lui renvoie l'arrêt chaque minute. Si l'eau coule encore, ferme le robinet.");
+    }
     if (suivi.en_cours?.zone === zone) { suivi.en_cours = null; compter(-1); }
   } else {
     await (await connecteurArrosage(supabase, eq))[commande]();
@@ -607,27 +614,34 @@ async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
 // ── Arrêt automatique des vannes ouvertes sans durée (Ecowitt) ───────────────────────────────────
 // L'arrêt est enregistré avant l'ouverture de la vanne (fonction programmer_arret_arrosage de la base), qui lance une tâche
 // pg_cron chaque minute, retirée d'elle-même quand plus rien n'est en attente (POST /api/send?type=arrosages). À chaque
-// passage : arrêt envoyé, puis fermeture vérifiée sur les mesures relevées depuis. Fermeture pas confirmée au bout de
+// passage : arrêt envoyé, puis fermeture vérifiée sur les mesures de la vanne. Fermeture pas confirmée au bout de
 // 5 minutes : utilisateur prévenu, arrêt renvoyé chaque minute, puis tous les quarts d'heure, jusqu'à 24 h.
 const ALERTE_MS = 5 * 60 * 1000;
+const OUVERTURE_MS = 3 * 60 * 1000; // passé ce délai, une vanne ouverte se dit ouverte : si elle se dit fermée, elle l'est (fermée à la main)
 
 async function programmerArret(supabase, eq, zone, fin) {
   const { error } = await supabase.rpc("programmer_arret_arrosage", { p_equipement: eq.id, p_zone: zone, p_fin: fin });
   if (error) throw Object.assign(new Error("Arrêt automatique impossible à programmer : rien n'est lancé, réessaie plus tard"), { aSignaler: error.message });
 }
 
+// Arrêt en attente ramené à maintenant : demandé par l'utilisateur (arret_envoye : ordre accepté), ou ouverture sans réponse
+async function arretImmediat(supabase, eq, zone, arret_envoye = null) {
+  const iso = new Date().toISOString();
+  await supabase.from("arrets_arrosage").update({ fin: iso, prochain: iso, arret_envoye }).eq("equipement_id", eq.id).eq("zone", zone);
+}
+
 // Un arrêt ; renvoie la vanne si elle n'a pas confirmé sa fermeture à temps, sinon null
 async function couper(supabase, eq, arret, prevenir) {
   const maintenant = Date.now(), iso = new Date(maintenant).toISOString();
   const vanne = { zone: arret.zone, nom: eq.mesures?.zones?.find(z => z.id === arret.zone)?.nom || "Vanne" };
-  const tropTard = (depuis) => maintenant - Date.parse(depuis) > ALERTE_MS;
-  if (Date.parse(arret.prochain) > maintenant + 30000) return tropTard(arret.arret_envoye || arret.fin) ? vanne : null; // prochain essai plus tard
+  const aVerifier = (depuis) => Boolean(arret.alerte_le) || maintenant - Date.parse(depuis) > ALERTE_MS;
+  if (Date.parse(arret.prochain) > maintenant + 30000) return aVerifier(arret.arret_envoye || arret.fin) ? vanne : null; // prochain essai plus tard
   const cetArret = (requete) => requete.eq("id", arret.id).eq("fin", arret.fin); // zone relancée entre-temps : nouvel arrêt gardé
   const { reportServerError } = require("./alerting.cjs");
   let arret_envoye = arret.arret_envoye, erreur = null;
   try {
     const c = await connecteurArrosage(supabase, eq);
-    if (arret_envoye && await c.ferme(arret.zone, Date.parse(arret_envoye)).catch(() => null)) {
+    if (arret_envoye && await c.ferme(arret.zone, Math.min(Date.parse(arret_envoye), Date.parse(arret.debut) + OUVERTURE_MS)).catch(() => null)) {
       await cetArret(supabase.from("arrets_arrosage").delete());
       if (arret.alerte_le && prevenir) await prevenir(eq, vanne, true);
       return null;
@@ -641,7 +655,7 @@ async function couper(supabase, eq, arret, prevenir) {
     await reportServerError("Arrosage — arrêt abandonné après 24 h", erreur || new Error("fermeture jamais confirmée"), { "Marque": eq.marque });
     return vanne;
   }
-  const ouverte = tropTard(arret_envoye || arret.fin);
+  const ouverte = aVerifier(arret_envoye || arret.fin);
   const alerter = ouverte && !arret.alerte_le && prevenir;
   await cetArret(supabase.from("arrets_arrosage").update({
     arret_envoye, ...(alerter ? { alerte_le: iso } : {}),

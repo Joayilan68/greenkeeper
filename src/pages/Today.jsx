@@ -14,7 +14,7 @@ import { useEquipements } from "../lib/useEquipements";
 import { propositionRobot } from "../lib/robot";
 import CarteRobot from "../components/CarteRobot";
 import CarteArrosage from "../components/CarteArrosage";
-import { propositionsArrosage } from "../lib/arrosageConnecte";
+import { heuresArrosage, propositionsArrosage } from "../lib/arrosageConnecte";
 import AlertBanner from "../components/AlertBanner";
 import { CarteLigueHiver } from "../components/LigueHiver";
 import ProductCard from "../components/ProductCard";
@@ -557,6 +557,7 @@ export default function Today() {
         {isPaid && arros && !(phaseP && phaseP.phase < 5) && (() => {
           const arrosageAFaire = recommended.some(a => a.action.id === "arrosage");
           const arrosageFait   = actionStatuses.some(a => a.action.id === "arrosage" && a.status === "done_today");
+          const heures = heuresArrosage(profile?.sol);
           return (
             <div data-tuile="aujourdhui-arrosage" style={{...card(),background:"rgba(25,118,210,0.1)",border:`1px solid ${timerDone ? "rgba(74,222,128,0.4)" : timerActive ? "rgba(100,181,246,0.5)" : "rgba(100,181,246,0.25)"}`}}>
               <div style={cardTitle}>
@@ -565,7 +566,7 @@ export default function Today() {
                   {t("{freq}x/semaine", { freq: arros.freq })}</span>
               </div>
               <div style={{display:"flex",gap:8}}>
-                {[{val:`${arros.mm}mm`,label:"mm/session"},{val:`${arros.minutes}min`,label:"min/session"},{val:"5h–9h",label:t("Horaire")}].map(({val,label}) => (
+                {[{val:`${arros.mm}mm`,label:"mm/session"},{val:`${arros.minutes}min`,label:"min/session"},{val:t("{debut}h–{fin}h", heures),label:t("Horaire")}].map(({val,label}) => (
                   <div key={label} style={{flex:1,background:"rgba(255,255,255,0.06)",borderRadius:12,padding:"10px 6px",textAlign:"center"}}>
                     <div style={{fontSize:18,fontWeight:800,color:"#64b5f6"}}>{val}</div>
                     <div style={{fontSize:10,color:"#81c784"}}>{label}</div>

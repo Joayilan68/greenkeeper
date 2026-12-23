@@ -22,6 +22,7 @@ function cmAutomower(robot) {
 // Onglet « Arrosage Précis » (src/lib/arrosageSol.json, partagé avec le plan annuel) : volume, fréquence et heure selon le sol
 const ARROSAGE = require("../src/lib/arrosageSol.json");
 const { mesuresStation, etatRobot, etatArrosage, mesureSol, etatSol } = require("./equipements.cjs");
+const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 const CAPTEUR_SOL = require("../src/lib/capteurSol.json");
 
 const DIAG_MAX_JOURS = 60; // un diagnostic plus ancien ne décrit plus l'état actuel
@@ -140,8 +141,15 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   l.push(m?.length ? `Météo des 5 prochains jours : ${m.join(" | ")}` : "Météo : non disponible.");
   const [st, robot] = await Promise.all([mesuresStation(supabase, userId).catch(() => null), etatRobot(supabase, userId).catch(() => null)]);
   const arrosage = await etatArrosage(supabase, userId).catch(() => null); // après le robot : un jardin Gardena commun n'est relu qu'une fois
-  if (arrosage) l.push(`Arrosage connecté ${arrosage.marque === "gardena" ? "Gardena" : "Rachio"} (${arrosage.nom}, zones : ${arrosage.zones.map(z => z.nom).join(", ")})`
-    + `${arrosage.suspendu === "veille" ? ", en veille" : arrosage.suspendu ? ", programmes suspendus" : ""} — pour lancer une zone ou suspendre, l'utilisateur valide la proposition dans « Aujourd'hui »`);
+  if (arrosage) {
+    const { nom: marque, commandes } = ARROSAGES[arrosage.marque];
+    const enCours = arrosage.en_cours && `${arrosage.zones.find(z => z.id === arrosage.en_cours.zone)?.nom} en train d'arroser, arrêt prévu à `
+      + new Date(arrosage.en_cours.fin).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+    l.push(`Arrosage connecté ${marque} (${arrosage.nom}, zones : ${arrosage.zones.map(z => z.nom).join(", ")})`
+      + `${arrosage.suspendu === "veille" ? ", en veille" : arrosage.suspendu ? ", programmes suspendus" : ""}${enCours ? `, ${enCours}` : ""}`
+      + ` — pour ${commandes.includes("suspendre") ? "lancer ou arrêter une zone, ou suspendre les programmes" : "ouvrir ou fermer une vanne"}, l'utilisateur valide la proposition dans « Aujourd'hui »`);
+    for (const v of arrosage.vannes_ouvertes) l.push(`⚠️ La vanne « ${v.nom} » n'a pas confirmé sa fermeture : vérifier qu'elle est fermée, sinon fermer le robinet (l'app continue de lui envoyer l'arrêt)`);
+  }
   if (robot) {
     const ACT = { mowing: "en train de tondre", going_home: "rentre à sa base", charging: "en charge", leaving: "part tondre",
       parked_in_cs: "garé à sa base", stopped_in_garden: "arrêté sur la pelouse" };

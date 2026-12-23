@@ -11,13 +11,13 @@ const empreinte = (texte) => crypto.createHash("sha256").update(texte).digest("h
 
 // Requête à un service : { statut, corps }, avec les erreurs communes à toutes les marques. « incertain » : la commande est
 // peut-être passée malgré l'erreur (pas de réponse)
-async function appel(nom, url, { json, forme, entetes = {}, methode } = {}) {
+async function appel(nom, url, { json, entetes = {}, methode } = {}) {
   let r;
   try {
     r = await fetch(url, {
-      method: methode || (json || forme ? "POST" : "GET"), signal: AbortSignal.timeout(8000), redirect: "error",
+      method: methode || (json ? "POST" : "GET"), signal: AbortSignal.timeout(8000), redirect: "error",
       headers: { Accept: "application/json", ...(json ? { "Content-Type": "application/json" } : {}), ...entetes },
-      ...(json ? { body: JSON.stringify(json) } : forme ? { body: new URLSearchParams(forme) } : {}),
+      ...(json ? { body: JSON.stringify(json) } : {}),
     });
   } catch { throw Object.assign(new Error(`${nom} ne répond pas, réessaie dans quelques minutes`), { incertain: true }); }
   if (r.status === 429) throw new Error(`Trop de demandes envoyées à ${nom}, réessaie plus tard`);
@@ -155,7 +155,7 @@ const MARQUES = {
     },
     arroser: (cles, eq, zone) => ecowitt(cles, "switch_control", { device_id: zone, switch: "1" }),
     arreter: (cles, eq, zone) => ecowitt(cles, "switch_control", { device_id: zone, switch: "0" }),
-    // Mesures relevées depuis l'ordre d'arrêt : débit encore mesuré = ouverte, status 0 = fermée, aucune mesure = inconnu
+    // Mesures relevées depuis « depuis » : débit encore mesuré = ouverte, status 0 = fermée, aucune mesure = inconnu
     async ferme(cles, eq, zone, depuis) {
       const titre = eq.mesures?.zones?.find((z) => z.id === zone)?.titre;
       if (!titre) return null;

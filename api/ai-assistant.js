@@ -80,6 +80,10 @@ const STATIONS = [
 ].filter(([m]) => process.env.VERCEL_ENV !== "production" || !EN_ATTENTE.includes(m)).map(([, t]) => t)
   .join(", ").replace(/, ([^,]*)$/, " ou $1");
 
+// Arrosages connectables (Mes équipements, src/lib/arrosages.json)
+const ARROSAGES = Object.values(require("../src/lib/arrosages.json").marques).map(m => m.nom + (m.modeles ? ` (${m.modeles})` : ""))
+  .join(", ").replace(/, ([^,]*)$/, " ou $1");
+
 // Niveaux et prix (src/lib/niveaux.json, src/lib/offreSaison.json : mêmes textes que la page « Choisir son niveau »)
 const NIVEAUX = require("../src/lib/niveaux.json");
 const OFFRE = require("../src/lib/offreSaison.json");
@@ -247,9 +251,10 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   au robot seulement si l'utilisateur valide. Capteur d'humidité du sol (Gardena smart Sensor lu avec l'arrosage
   Gardena, ou capteur de la station Ecowitt) : sol encore humide → pas d'arrosage ce jour-là ; sol sec → arrosage
   conseillé le matin ; seuils selon le type de sol ; ignoré pendant un semis ou un regarnissage ; la température du sol
-  mesurée sert aussi à la fenêtre de semis. Connexion d'un arrosage Gardena ou Rachio : dans « Aujourd'hui »,
-  proposition d'arroser chaque zone à la dose du jour (le matin seulement), de suspendre les programmes quand la pluie
-  suffit ou de mettre en veille l'hiver, envoyée seulement si l'utilisateur valide. Autres marques et caméras : pas
+  mesurée sert aussi à la fenêtre de semis. Connexion d'un arrosage ${ARROSAGES} : dans « Aujourd'hui »,
+  proposition d'arroser chaque zone à la dose du jour (le matin seulement, une zone à la fois, arrêt possible à tout moment),
+  de suspendre les programmes quand la pluie suffit ou de mettre en veille l'hiver (sauf vannes Ecowitt, sans programmes ; l'app
+  programme leur arrêt avant d'ouvrir l'eau), envoyée seulement si l'utilisateur valide. Autres marques et caméras : pas
   encore disponibles ; avec Premium, un équipement absent de la liste se signale en bas de « Mes équipements » (« Ton
   équipement n'est pas dans la liste ? », envoi anonyme) : les plus demandés seront connectés en priorité.
 - « Besoin d'un pro ? » (sous le résultat d'un diagnostic qui trouve des problèmes, et dans les articles Conseils des gros
