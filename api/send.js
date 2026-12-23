@@ -64,7 +64,8 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":
 
 // Email « Conseil du jour » : relais des notifications quotidiennes pour les comptes
 // qui ont consenti aux conseils mais n'ont pas (ou plus) d'abonnement push actif.
-function buildConseilEmailHtml(prenom, title, body, url = "/today") {
+// raison : message de service (alerte d'un équipement) et non conseil quotidien, avec ce qui l'a déclenché
+function buildConseilEmailHtml(prenom, title, body, url = "/today", raison = "") {
   const year = new Date().getFullYear();
   return `<!DOCTYPE html><html><head><meta charset="utf-8"/></head>
 <body style="font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:20px;">
@@ -74,7 +75,7 @@ function buildConseilEmailHtml(prenom, title, body, url = "/today") {
     <div style="color:#4a7c5c;font-size:11px;font-style:italic;">Tant qu'il y a gazon, il y a match</div>
   </div>
   <div style="padding:24px 28px;">
-    <div style="font-size:13px;color:#888;margin-bottom:8px;">Bonjour ${esc(prenom)}, voici le conseil de Bob :</div>
+    <div style="font-size:13px;color:#888;margin-bottom:8px;">Bonjour ${esc(prenom)},${raison ? "" : " voici le conseil de Bob :"}</div>
     <div style="padding:16px;background:#f9fbe7;border-radius:12px;border-left:4px solid #43a047;margin-bottom:24px;">
       <div style="font-size:17px;font-weight:800;color:#1a4731;margin-bottom:6px;">${esc(title)}</div>
       <div style="font-size:14px;color:#555;line-height:1.6;">${esc(body)}</div>
@@ -82,10 +83,10 @@ function buildConseilEmailHtml(prenom, title, body, url = "/today") {
     <div style="text-align:center;margin-bottom:20px;">
       <a href="https://mongazon360.fr${esc(url)}" style="background:#1a4731;color:#fff;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:14px;font-weight:800;display:inline-block;">🌿 Ouvrir Mongazon360 →</a>
     </div>
-    <div style="font-size:12px;color:#888;line-height:1.6;">📱 Astuce : autorise les notifications de l'app sur ton téléphone pour recevoir ces conseils en direct plutôt que par email.</div>
+    <div style="font-size:12px;color:#888;line-height:1.6;">📱 Astuce : autorise les notifications de l'app sur ton téléphone pour recevoir ces ${raison ? "alertes" : "conseils"} en direct plutôt que par email.</div>
   </div>
   <div style="background:#f9fbe7;padding:14px 28px;border-top:1px solid #e8f5e9;text-align:center;">
-    <div style="color:#4a7c5c;font-size:10px;">Tu reçois cet email car tu as activé les conseils quotidiens (2 maximum par jour). <a href="https://mongazon360.fr/parametres" style="color:#52b788;">Ne plus les recevoir</a></div>
+    <div style="color:#4a7c5c;font-size:10px;">Tu reçois cet email car ${raison ? esc(raison) : `tu as activé les conseils quotidiens (2 maximum par jour). <a href="https://mongazon360.fr/parametres" style="color:#52b788;">Ne plus les recevoir</a>`}</div>
     <div style="color:#81c784;font-size:9px;margin-top:4px;">© ${year} Mongazon360<sup style="font-size:7px;">®</sup> — Marque déposée et enregistrée à l'EUIPO · <a href="https://mongazon360.fr/mentions-legales" style="color:#52b788;">Mentions légales</a> · <a href="https://mongazon360.fr/confidentialite" style="color:#52b788;">Confidentialité</a></div>
   </div>
 </div></body></html>`;
@@ -166,14 +167,14 @@ async function supprimerAbonnementMort(supabase, err, uid) {
   }
 }
 
-// Conseil par email (relais d'une notification pour un compte sans abonnement push)
-async function envoyerConseilEmail(to, prenom, title, body, url) {
+// Conseil par email (relais d'une notification pour un compte sans abonnement push) ; raison : message de service
+async function envoyerConseilEmail(to, prenom, title, body, url, raison = "") {
   await envoyerEmail({
     from:    "Bob de Mongazon360 <bonjour@mongazon360.fr>",
     to:      [to],
     subject: title,
-    html:    buildConseilEmailHtml(prenom, title, body, url),
-    headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
+    html:    buildConseilEmailHtml(prenom, title, body, url, raison),
+    ...(raison ? {} : { headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" } }),
   });
 }
 
@@ -194,6 +195,42 @@ function initWebpush() {
 // (attente retirée sous condition) avant l'envoi : jamais envoyée deux fois.
 const PREFS_NOTIFS = require("../src/lib/preferencesNotifs.json");
 const { heureParis, instantParis } = require("./notificationEngine.cjs");
+
+// Email et prénom d'un compte (Clerk), pour un message envoyé par email faute de notification
+async function contactDuCompte(userId) {
+  const u = await (await fetch(`https://api.clerk.com/v1/users/${userId}`,
+    { headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } })).json();
+  const email = u?.email_addresses?.find(e => e.id === u.primary_email_address_id)?.email_address || u?.email_addresses?.[0]?.email_address;
+  return { email, prenom: u?.first_name || "jardinier" };
+}
+
+// Vanne ouverte par l'app qui ne confirme pas sa fermeture, puis la confirme (api/equipements.cjs) : utilisateur prévenu
+// tout de suite, par notification, sinon par email, quelles que soient ses préférences de conseils
+async function alerterVanne(supabase, userId, nom, fermee) {
+  const title = fermee ? "✅ Vanne fermée" : "⚠️ Vérifie ta vanne d'arrosage";
+  const body = fermee ? `« ${nom} » a confirmé sa fermeture : tout est rentré dans l'ordre.`
+    : `« ${nom} » n'a pas confirmé sa fermeture après l'arrosage : vérifie qu'elle est fermée, sinon ferme le robinet. L'app continue de lui envoyer l'arrêt.`;
+  try {
+    const { data: sub } = await supabase.from("push_subscriptions").select("subscription").eq("user_id", userId).maybeSingle();
+    if (sub?.subscription) {
+      try {
+        return await initWebpush().sendNotification(sub.subscription, JSON.stringify({ title, body, icon: "/icon-192.png", tag: "vanne-arrosage",
+          url: "/today", actionRoute: "/today" }), { urgency: "high" });
+      } catch (e) { await supprimerAbonnementMort(supabase, e, userId); } // notification impossible : email
+    }
+    const { email, prenom } = await contactDuCompte(userId);
+    if (email) await envoyerConseilEmail(email, prenom, title, body, "/today", "tu as lancé un arrosage depuis Mongazon360.");
+  } catch (e) {
+    await require("./alerting.cjs").reportServerError("Arrosage — alerte de la vanne non envoyée", e, { "Utilisateur": userId });
+  }
+}
+
+// Appel d'une tâche pg_cron de la base : secret de Supabase Vault « tache_publications » dans l'en-tête Authorization
+async function tacheDeLaBase(req, supabase) {
+  const { data: secret, error } = await supabase.rpc("secret_tache_publications");
+  if (error) throw error;
+  return secretValide(req.headers.authorization, secret);
+}
 
 async function envoyerNotifsEnAttente(supabase, { tout = false } = {}) {
   const { data: rows, error } = await supabase.from("reminders").select("user_id, notif_log, preferences")
@@ -228,11 +265,9 @@ async function envoyerNotifsEnAttente(supabase, { tout = false } = {}) {
           url: d.url, actionRoute: d.url, t: jeton }));
         canal = "push";
       } else {
-        const u = await (await fetch(`https://api.clerk.com/v1/users/${r.user_id}`,
-          { headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } })).json();
-        const email = u?.email_addresses?.find(e => e.id === u.primary_email_address_id)?.email_address || u?.email_addresses?.[0]?.email_address;
+        const { email, prenom } = await contactDuCompte(r.user_id);
         if (email) {
-          await envoyerConseilEmail(email, u.first_name || "jardinier", d.title, d.body, avecMesure(d.url || "/today", jeton));
+          await envoyerConseilEmail(email, prenom, d.title, d.body, avecMesure(d.url || "/today", jeton));
           canal = "email";
         }
       }
@@ -1173,9 +1208,7 @@ module.exports = async function handler(req, res) {
     try {
       const { createClient } = require("@supabase/supabase-js");
       const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
-      const { data: secret, error } = await supabase.rpc("secret_tache_publications");
-      if (error) throw error;
-      if (!secretValide(req.headers.authorization, secret)) return res.status(401).json({ error: "Non autorisé" });
+      if (!await tacheDeLaBase(req, supabase)) return res.status(401).json({ error: "Non autorisé" });
       const debut = Date.now();
       const publications = await require("./reseaux.cjs").publierDues(supabase);
       // Notifications du matin à l'heure choisie dont l'heure est venue
@@ -1200,6 +1233,25 @@ module.exports = async function handler(req, res) {
       return res.json({ success: true, publications, notifs, emails, stats: stats ? stats.publications : null });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Publications réseaux en échec", e, { "Déclencheur": "pg_cron" });
+      return res.status(500).json({ error: e.message });
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // ARROSAGES — appelé chaque minute par pg_cron, seulement tant qu'une vanne ouverte par l'app attend son arrêt (vannes
+  // sans durée : api/equipements.cjs, couperArrosages) : arrêts dus envoyés, fermetures vérifiées, utilisateur prévenu
+  // POST /api/send?type=arrosages   en-tête Authorization: Bearer <secret Supabase Vault « tache_publications »>
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "arrosages") {
+    try {
+      const { createClient } = require("@supabase/supabase-js");
+      const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+      if (!await tacheDeLaBase(req, supabase)) return res.status(401).json({ error: "Non autorisé" });
+      const ouvertes = await require("./equipements.cjs").couperArrosages(supabase,
+        { prevenir: (eq, vanne, fermee) => alerterVanne(supabase, eq.user_id, vanne.nom, fermee) });
+      return res.json({ success: true, a_verifier: ouvertes.length });
+    } catch (e) {
+      await require("./alerting.cjs").reportServerError("Arrosage — arrêt automatique des vannes en échec", e, { "Déclencheur": "pg_cron" });
       return res.status(500).json({ error: e.message });
     }
   }

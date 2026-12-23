@@ -18,6 +18,7 @@
 const { createClient } = require("@supabase/supabase-js");
 const crypto = require("crypto");
 const { verifiedUserId } = require("./auth.cjs");
+const { fermerAvantRetrait } = require("./equipements.cjs");
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -262,6 +263,10 @@ module.exports = async function handler(req, res) {
   // DELETE — Suppression RGPD Article 17 (Effacement / Droit à l'oubli)
   // ══════════════════════════════════════════════════════════════════════════
   if (req.method === "DELETE") {
+    // Vanne d'arrosage encore ouverte par l'app : fermée d'abord, l'accès étant effacé avec le compte
+    try { await fermerAvantRetrait(supabase, userId); }
+    catch (e) { return res.status(400).json({ error: e.message }); }
+
     const report = {
       success:           true,
       timestamp:         new Date().toISOString(),

@@ -9,6 +9,7 @@ import CarteArrosage from "../components/CarteArrosage";
 import { useSubscription } from "../lib/useSubscription";
 import { isAndroidTWA, enProduction } from "../lib/platform";
 import { marques as EN_ATTENTE } from "../lib/equipementsEnAttente.json";
+import { marques as ARROSAGES } from "../lib/arrosages.json";
 
 const nombre = (v, u) => typeof v === "number" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${u}` : "—";
 const champ = { width:"100%", boxSizing:"border-box", background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)", borderRadius:8, padding:"9px 10px", color:"#e8f5e9", fontSize:12, marginTop:4 };
@@ -79,12 +80,8 @@ const NOTES_ROBOT = {
   husqvarna: "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe.",
   gardena: "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe ; si ton arrosage Gardena est sur le même compte, il est connecté en même temps.",
 };
-const MARQUES_ARROSAGE = [["gardena", "Gardena"], ["rachio", "Rachio"], ["autre", "Autre marque"]];
+const MARQUES_ARROSAGE = [...Object.entries(ARROSAGES).map(([id, m]) => [id, m.modeles ? `${m.nom} (${m.modeles})` : m.nom]), ["autre", "Autre marque"]];
 const AUTRE_MARQUE = "Ta marque n'est pas encore connectable : indique-la avec ton modèle tout en bas de cette page, dans « Ton équipement n'est pas dans la liste ? ». Nous ajoutons en priorité les marques les plus demandées.";
-const NOTES_ARROSAGE = {
-  gardena: "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe.",
-  rachio: "Clé chiffrée, révocable sur app.rach.io.",
-};
 
 // Marque de l'équipement à connecter (liste déroulante) : seuls les éléments de la marque choisie s'affichent
 function ChoixMarque({ question, marques, choix, onChoix }) {
@@ -99,8 +96,56 @@ function ChoixMarque({ question, marques, choix, onChoix }) {
   );
 }
 
-// Mes équipements (depuis Mon Gazon) : station météo Netatmo, Ecowitt ou Davis, robot Husqvarna ou Gardena
-// et arrosage Gardena ou Rachio connectés ; équipement non listé à signaler ; caméras à venir
+// Connexion d'un arrosage avec les accès créés par l'utilisateur chez sa marque (src/lib/arrosages.json) : recherche des
+// programmateurs du compte, puis choix de celui à connecter
+function ConnexionArrosage({ marque, action, envoi, setErreur, onConnecte }) {
+  const { nom, lien: site, aide, champs } = ARROSAGES[marque];
+  const [acces, setAcces] = useState({});
+  const [trouves, setTrouves] = useState(null); // { programmateurs, jeton }
+  const complet = champs.every(c => acces[c.id]?.trim());
+  const chercher = async () => {
+    const d = await action({ action:"programmateurs", marque, cles: acces });
+    if (!d) return;
+    setTrouves(d);
+    if (!d.programmateurs.length) setErreur(`Aucun programmateur ni vanne sur ce compte ${nom}.`);
+  };
+  const connecter = async (id) => {
+    if (await action({ action:"programmateur", jeton: trouves.jeton, id })) onConnecte();
+    else setTrouves(null);
+  };
+  return (
+    <>
+      <div style={explication}>
+        {aide.map((texte, i) => {
+          const [avant, apres] = texte.split("{lien}");
+          return <div key={i}>{avant}{apres !== undefined && <a href={site.url} target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7" }}>{site.nom}</a>}{apres}</div>;
+        })}
+      </div>
+      {champs.map(c => (
+        <label key={c.id} style={{ display:"block", fontSize:11, color:"#81c784", marginBottom:8 }}>{c.nom}
+          <input value={acces[c.id] || ""} onChange={e => { setAcces({ ...acces, [c.id]: e.target.value }); setTrouves(null); }} autoComplete="off" autoCapitalize="off" spellCheck={false} style={champ} />
+        </label>
+      ))}
+      {!trouves?.programmateurs.length ? (
+        <button onClick={chercher} disabled={envoi || !complet} style={{ ...bouton, marginTop:4, opacity: complet ? 1 : 0.5 }}>
+          {envoi ? "Recherche…" : "Trouver mon arrosage"}
+        </button>
+      ) : (
+        <div style={{ marginTop:4 }}>
+          <div style={{ fontSize:11, color:"#81c784", marginBottom:6 }}>À connecter :</div>
+          {trouves.programmateurs.map(p => (
+            <button key={p.id} onClick={() => connecter(p.id)} disabled={envoi} style={{ ...bouton, display:"block", width:"100%", marginBottom:6 }}>
+              {envoi ? "Connexion…" : `💧 ${p.nom} (${p.zones} zone${p.zones > 1 ? "s" : ""})`}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+// Mes équipements (depuis Mon Gazon) : station météo Netatmo, Ecowitt ou Davis, robot Husqvarna ou Gardena et arrosage
+// (marques de src/lib/arrosages.json) connectés ; équipement non listé à signaler ; caméras à venir
 export default function Equipements() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -115,11 +160,9 @@ export default function Equipements() {
   const [demandeEnvoyee, setDemandeEnvoyee] = useState(false);
   const retourHq = RETOURS_HUSQVARNA[params.get("husqvarna")] || RETOURS_GARDENA[params.get("gardena")]
     || RETOURS_GARDENA_ROBOT[params.get("gardena_robot")] || RETOURS_NETATMO[params.get("netatmo")];
-  const [cleRachio, setCleRachio] = useState("");
   const [marqueStation, setMarqueStation] = useState(params.get("netatmo") ? "netatmo" : null);
   const [marqueRobot, setMarqueRobot] = useState(params.get("husqvarna") ? "husqvarna" : params.get("gardena_robot") ? "gardena" : null);
   const [marqueArrosage, setMarqueArrosage] = useState(params.get("gardena") ? "gardena" : null);
-  const [programmateurs, setProgrammateurs] = useState(null);
 
   const chercher = async () => {
     const d = await action({ action:"stations", ...cles });
@@ -136,16 +179,6 @@ export default function Equipements() {
   const connexion = async (objet) => {
     const d = await action({ action: objet });
     if (d?.url) window.location.href = d.url;
-  };
-  const chercherRachio = async () => {
-    const d = await action({ action:"rachio_programmateurs", apiKey: cleRachio });
-    if (!d) return;
-    setProgrammateurs(d.programmateurs);
-    if (!d.programmateurs.length) setErreur("Aucun programmateur sur ce compte Rachio.");
-  };
-  const connecterRachio = async (p) => {
-    if (!await action({ action:"rachio", apiKey: cleRachio, programmateur: p.id })) return;
-    setCleRachio(""); setProgrammateurs(null); charger();
   };
   const chercherDavis = async () => {
     const d = await action({ action:"davis_stations", ...clesDavis });
@@ -387,16 +420,21 @@ export default function Equipements() {
           )}
         </div>
 
-        {eqArrosage && arrosage && <CarteArrosage arrosage={arrosage} />}
+        {eqArrosage && arrosage && (
+          <CarteArrosage arrosage={arrosage} envoi={envoi} onFin={charger}
+            onCommande={async ({ commande, zone }) => { if (await action({ action:"arrosage", commande, zone })) charger(); }} />
+        )}
         <div style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2" }}>💧 Arrosage connecté</div>
           {eqArrosage ? (
             <>
               <div style={{ fontSize:12, color: eqArrosage.statut === "erreur" ? "#f9a825" : "#a5d6a7", margin:"6px 0 8px" }}>
-                {eqArrosage.nom} · {eqArrosage.marque === "gardena" ? "Gardena" : "Rachio"} · {eqArrosage.statut === "erreur" ? `⚠️ ${eqArrosage.erreur}` : "✓ connecté"}
+                {eqArrosage.nom} · {ARROSAGES[eqArrosage.marque].nom} · {eqArrosage.statut === "erreur" ? `⚠️ ${eqArrosage.erreur}` : "✓ connecté"}
               </div>
               <div style={{ fontSize:11, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>
-                Dans « Aujourd'hui », l'app te propose d'arroser chaque zone à la dose du jour (le matin seulement), de suspendre les programmes quand la pluie suffit, ou de mettre l'arrosage en veille l'hiver : rien n'est envoyé sans ta validation.
+                {ARROSAGES[eqArrosage.marque].commandes.includes("suspendre")
+                  ? "Dans « Aujourd'hui », l'app te propose d'arroser chaque zone à la dose du jour (le matin seulement), de suspendre les programmes quand la pluie suffit, ou de mettre l'arrosage en veille l'hiver : rien n'est envoyé sans ta validation."
+                  : "Dans « Aujourd'hui », l'app te propose d'arroser chaque zone à la dose du jour (le matin seulement), et te dit quand la pluie suffit : rien n'est ouvert sans ta validation, et l'arrêt est programmé avant d'ouvrir l'eau."}
               </div>
               {eqArrosage.statut === "erreur" && eqArrosage.marque === "gardena" && (
                 <button onClick={() => connexion("gardena")} disabled={envoi} style={{ ...bouton, marginBottom:10 }}>Reconnecter Gardena</button>
@@ -417,21 +455,11 @@ export default function Equipements() {
                   <button onClick={() => connexion("gardena")} disabled={envoi} style={bouton}>{envoi ? "Ouverture…" : "Connecter mon arrosage Gardena"}</button>
                 </>
               )}
-              {marqueArrosage === "rachio" && (
-                <>
-                  <div style={{ ...explication, margin:0 }}>
-                    Sur <a href="https://app.rach.io" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7" }}>app.rach.io</a>, ouvre les réglages de ton compte et copie ta clé API (« Get API Key »).
-                  </div>
-                  <input value={cleRachio} onChange={e => setCleRachio(e.target.value)} autoComplete="off" placeholder="Clé API Rachio" style={champ} />
-                  {!programmateurs?.length ? (
-                    <button onClick={chercherRachio} disabled={envoi || !cleRachio} style={{ ...bouton, marginTop:10, opacity: cleRachio ? 1 : 0.5 }}>Trouver mon programmateur</button>
-                  ) : programmateurs.map(p => (
-                    <button key={p.id} onClick={() => connecterRachio(p)} disabled={envoi} style={{ ...bouton, display:"block", width:"100%", marginTop:8 }}>💧 {p.nom}</button>
-                  ))}
-                </>
+              {ARROSAGES[marqueArrosage]?.champs && (
+                <ConnexionArrosage key={marqueArrosage} marque={marqueArrosage} action={action} envoi={envoi} setErreur={setErreur} onConnecte={charger} />
               )}
               {marqueArrosage === "autre" && <div style={explication}>{AUTRE_MARQUE}</div>}
-              {NOTES_ARROSAGE[marqueArrosage] && <div style={note}>{NOTES_ARROSAGE[marqueArrosage]}</div>}
+              {ARROSAGES[marqueArrosage] && <div style={note}>{ARROSAGES[marqueArrosage].note}</div>}
             </>
           )}
         </div>

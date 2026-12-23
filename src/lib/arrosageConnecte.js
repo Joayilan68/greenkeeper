@@ -1,40 +1,58 @@
 // src/lib/arrosageConnecte.js
-// Arrosage connecté (Gardena, Rachio) : propositions du mode « Proposition », toutes issues du calcul d'arrosage du
-// jour (lawn.js calcArrosage : dose, durée, pluie déduite) et du calendrier unique. Lancement manuel seulement le
-// matin, dans les heures de la base (onglet « Arrosage Précis » : 5 h-8 h, 6 h-8 h en sol argileux ou compacté).
+// Arrosage connecté (marques de arrosages.json) : propositions du mode « Proposition », toutes issues du calcul d'arrosage
+// du jour (lawn.js calcArrosage : dose, durée, pluie déduite) et du calendrier unique. Lancement manuel seulement le
+// matin, dans les heures de la base (onglet « Arrosage Précis » : 5 h-8 h, 6 h-8 h en sol argileux ou compacté), une zone à
+// la fois ; une zone déjà arrosée n'est plus proposée de la journée.
 import ARROSAGE from "./arrosageSol.json";
+import { marques as MARQUES } from "./arrosages.json";
+import { localeActive, t } from "./langue";
 
 const fenetreMatin = (sol) => ({ debut: ["argileux", "compacte"].includes(sol) ? 6 : 5, fin: 8 });
 
 // eq = état de l'arrosage (api/objets.js) ; arros / arrosSkip = calcArrosage du jour ; horsSaison = hors des mois d'arrosage
 export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, heure = new Date().getHours() }) {
-  if (!eq || !eq.zones?.length) return null;
-  const gardena = eq.marque === "gardena";
+  if (!eq?.zones?.length || eq.en_cours || eq.vannes_ouvertes?.length) return null; // arrêt proposé par la carte
+  const { commandes, pause, arretAuto } = MARQUES[eq.marque];
+  const programmes = commandes.includes("suspendre"); // programmes de la marque pilotables par l'app
   const pluie = ["precip", "precip_partial"].includes(arrosSkip?.reason);
   const solHumide = arrosSkip?.reason === "sol_humide"; // capteur de sol (base, « Température Sol & ET0 »)
-  if (horsSaison) return eq.suspendu === "veille" ? null
-    : { message: "Hors saison d'arrosage dans ta zone.", boutons: [{ commande: "veille", label: "💤 Mettre l'arrosage en veille pour l'hiver" }] };
-  if (eq.suspendu === "veille" || (gardena && eq.suspendu && !pluie && !solHumide)) return {
-    message: eq.suspendu === "veille" ? "La saison d'arrosage a repris." : "Plus rien ne justifie la pause : les programmes peuvent reprendre.",
-    boutons: [{ commande: "reprendre", label: "▶️ Reprendre les programmes" }],
+  if (horsSaison) return !programmes || eq.suspendu === "veille" ? null
+    : { message: t("Hors saison d'arrosage dans ta zone."), boutons: [{ commande: "veille", label: t("💤 Mettre l'arrosage en veille pour l'hiver") }] };
+  if (eq.suspendu === "veille" || (eq.suspendu && !eq.pause_fin && !pluie && !solHumide)) return {
+    message: eq.suspendu === "veille" ? t("La saison d'arrosage a repris.") : t("Plus rien ne justifie la pause : les programmes peuvent reprendre."),
+    boutons: [{ commande: "reprendre", label: t("▶️ Reprendre les programmes") }],
   };
-  if (pluie || solHumide) return eq.suspendu ? null : {
-    message: solHumide ? `Sol encore humide (${arrosSkip.capteur.humidite} % mesurés) : inutile que les programmes arrosent aujourd'hui.`
-      : "La pluie suffit aujourd'hui : inutile que les programmes arrosent.",
-    boutons: [{ commande: "suspendre", label: gardena ? "⏸️ Suspendre les programmes" : `⏸️ Suspendre 24 h${solHumide ? "" : " (pluie)"}` }],
-  };
+  if (pluie || solHumide) {
+    if (eq.suspendu) return null;
+    const raison = solHumide ? t("Sol encore humide ({humidite} % mesurés)", { humidite: arrosSkip.capteur.humidite }) : t("La pluie suffit aujourd'hui");
+    if (!programmes) return { message: t("{raison} : inutile d'arroser.", { raison }), boutons: [] };
+    return {
+      message: t("{raison} : inutile que les programmes arrosent.", { raison }),
+      boutons: [{ commande: "suspendre", label: pause === "24 h" ? t("⏸️ Suspendre 24 h") : pause === "jour" ? t("⏸️ Suspendre pour aujourd'hui") : t("⏸️ Suspendre les programmes") }],
+    };
+  }
   if (!arros?.minutes) return null;
   const { debut, fin } = fenetreMatin(sol);
   // Au-delà d'une heure par zone, la dose est donnée en 2 passages (aussi la règle des sols argileux et compactés)
   const passages = arros.minutes > 60 || ["argileux", "compacte"].includes(sol) ? 2 : 1;
   const minutes = Math.min(60, Math.ceil(arros.minutes / passages));
-  const dose = `${String(arros.mm).replace(".", ",")} mm, soit ${passages > 1 ? `2 passages de ${minutes} min` : `${minutes} min`} par zone`;
+  const mm = Number(arros.mm).toLocaleString(localeActive(), { maximumFractionDigits: 1 });
+  const dose = passages > 1 ? t("{mm} mm, soit 2 passages de {minutes} min par zone", { mm, minutes }) : t("{mm} mm, soit {minutes} min par zone", { mm, minutes });
+  const lances = (z) => eq.lances?.zones?.[z.id] || 0;
+  const aArroser = eq.zones.filter(z => lances(z) < passages);
+  if (!aArroser.length) return { message: t("Arrosage du jour fait sur toutes tes zones : note-le dans « Journaliser » pour que l'app en tienne compte."), boutons: [] };
   if (heure < debut || heure >= fin) return {
-    message: `Arrosage conseillé demain matin entre ${debut} h et ${fin} h : ${dose}. Ton programmateur peut s'en charger, ou valide-le ici à ce moment-là.`,
+    message: programmes ? t("Arrosage conseillé demain matin entre {debut} h et {fin} h : {dose}. Ton programmateur peut s'en charger, ou valide-le ici à ce moment-là.", { debut, fin, dose })
+      : t("Arrosage conseillé demain matin entre {debut} h et {fin} h : {dose}. Valide-le ici à ce moment-là.", { debut, fin, dose }),
     boutons: [],
   };
   return {
-    message: `Besoin du jour : ${dose}${ARROSAGE[sol] ? ` (repère pour ton sol : ${ARROSAGE[sol].split(",")[0]})` : ""}. Lance une zone à la fois${passages > 1 ? ", puis relance-la une 2e fois avant 8 h" : ""}.`,
-    boutons: eq.zones.map(z => ({ commande: "arroser", zone: z.id, minutes, label: `▶️ ${z.nom} : ${minutes} min` })),
+    message: [
+      ARROSAGE[sol] ? t("Besoin du jour : {dose} (repère pour ton sol : {repere}).", { dose, repere: t(ARROSAGE[sol].split(",")[0]) }) : t("Besoin du jour : {dose}.", { dose }),
+      passages > 1 ? t("Lance une zone à la fois, puis relance-la une 2e fois avant 8 h.") : t("Lance une zone à la fois."),
+      arretAuto && t("Cette vanne s'ouvre sans durée : l'app programme son arrêt avant d'ouvrir l'eau et te prévient si elle ne confirme pas sa fermeture."),
+    ].filter(Boolean).join(" "),
+    boutons: aArroser.map(z => ({ commande: "arroser", zone: z.id, minutes,
+      label: lances(z) ? t("▶️ {zone} : {minutes} min (2e passage)", { zone: z.nom, minutes }) : t("▶️ {zone} : {minutes} min", { zone: z.nom, minutes }) })),
   };
 }

@@ -637,6 +637,7 @@ export default function Today() {
           <CarteArrosage arrosage={robotEq.donnees.arrosage} envoi={robotEq.envoi}
             proposition={propositionsArrosage(robotEq.donnees.arrosage, {
               arros, arrosSkip, sol: profile?.sol, horsSaison: !moisCalendrier("arrosage", zone, profile).includes(month) })}
+            onFin={robotEq.charger}
             onCommande={async ({ commande, zone: z, minutes }) => {
               const d = await robotEq.action({ action:"arrosage", commande, zone: z, minutes });
               if (d) robotEq.charger();

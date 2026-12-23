@@ -261,6 +261,11 @@ export default function Settings() {
       });
 
       const report = await res.json();
+      if (report.error) { // refusée avant de commencer (jeton, vanne d'arrosage à fermer d'abord) : le compte reste tel quel
+        setDeleteReport({ success: false, errors: [], message: report.error });
+        setAccountDeleteLoading(false);
+        return;
+      }
       setDeleteReport(report);
 
       // 2. Vider le localStorage côté client

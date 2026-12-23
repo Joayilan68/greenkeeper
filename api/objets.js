@@ -12,9 +12,9 @@
 //                                               hauteur avec niveau 1-9 pour un Automower)
 //   POST { action: "gardena" }                → adresse de connexion au compte Husqvarna Group pour l'arrosage Gardena
 //   POST { action: "gardena_robot" }          → idem pour le robot Gardena SILENO
-//   POST { action: "rachio_programmateurs", apiKey } → programmateurs du compte Rachio
-//   POST { action: "rachio", apiKey, programmateur }  → connexion du programmateur Rachio (clé chiffrée)
-//   POST { action: "arrosage", commande, zone, minutes } → commande validée (arroser, suspendre, veille, reprendre)
+//   POST { action: "programmateurs", marque, cles }   → programmateurs du compte (marques de src/lib/arrosages.json) et jeton
+//   POST { action: "programmateur", jeton, id }       → connexion du programmateur choisi (accès chiffrés)
+//   POST { action: "arrosage", commande, zone, minutes } → commande validée (arroser, arreter, suspendre, veille, reprendre)
 //   POST { action: "retirer", id }            → déconnexion (clés effacées)
 //   POST { action: "demande_equipement", type, marque, modele } → équipement que l'utilisateur aimerait connecter (anonyme)
 
@@ -22,6 +22,7 @@ const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, getAuthUser, ADMIN_EMAILS } = require("./auth.cjs");
 const { essaiActif, isGuestUser } = require("./premium.cjs");
 const E = require("./equipements.cjs");
+const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 
 const COLONNES = "id, type, marque, nom, statut, erreur, mesures, mesures_at, created_at";
 const adresseRetour = (req) => `https://${req.headers["x-forwarded-host"] || req.headers.host}/api/objets`;
@@ -39,12 +40,13 @@ async function connexionGardena(supabase, userId, jetons, objet) {
   const lignes = [];
   if (avecZones && libre("arrosage")) {
     const { id, nom, zones, capteur } = avecZones;
-    lignes.push({ type: "arrosage", appareil: id, nom, mesures: { id, nom, zones, capteur, suspendu: null } });
+    lignes.push({ type: "arrosage", appareil: id, nom, mesures: { id, nom, zones, capteur } });
   }
   if (avecRobot && libre("robot")) {
     const r = avecRobot.robots[0];
     lignes.push({ type: "robot", appareil: r.id, nom: r.nom, mesures: r });
   }
+  if (lignes.some(l => l.type === "arrosage")) await E.fermerAvantRetrait(supabase, userId);
   const at = new Date().toISOString();
   const { error } = await supabase.from("equipements").upsert(lignes.map(l => ({
     user_id: userId, marque: "gardena", ...l, nom: String(l.nom).slice(0, 60),
@@ -114,7 +116,7 @@ async function retourConnexion(req, res, supabase) {
 // Connexions et commandes réservées à Premium (niveaux.json : station, robot, arrosage et capteurs connectés) : abonnement,
 // essai de 7 jours, Premium offert ou admin ; la liste, la déconnexion et la demande d'un équipement restent ouvertes à tous
 const ACTIONS_PREMIUM = new Set(["stations", "ajouter", "netatmo", "davis_stations", "davis", "husqvarna", "gardena", "gardena_robot",
-  "rachio_programmateurs", "rachio", "arrosage", "robot"]);
+  "programmateurs", "programmateur", "arrosage", "robot"]);
 async function accesPremium(req, userId) {
   const u = await getAuthUser(req);
   if (!u) return false;
@@ -140,7 +142,7 @@ module.exports = async function handler(req, res) {
       return res.json({ equipements: data || [], station, robot, arrosage });
     }
 
-    const { action, applicationKey, apiKey, apiSecret, mac, station, nom, id, commande, programmateur, zone, minutes, niveau } = req.body || {};
+    const { action, applicationKey, apiKey, apiSecret, mac, station, nom, id, commande, zone, minutes, niveau } = req.body || {};
     const cles = { applicationKey: String(applicationKey || "").trim(), apiKey: String(apiKey || "").trim() };
     if (ACTIONS_PREMIUM.has(action) && !await accesPremium(req, userId))
       return res.status(403).json({ error: "Les équipements connectés sont inclus dans Premium." });
@@ -207,19 +209,36 @@ module.exports = async function handler(req, res) {
       return res.json({ ok: true });
     }
 
-    if (action === "rachio_programmateurs" || action === "rachio") {
-      const cle = String(apiKey || "").trim();
-      if (!cle) return res.status(400).json({ error: "Clé API Rachio requise" });
-      let liste;
+    // Erreur d'une marque : montrée à l'utilisateur, signalée aussi (Pilotage → Bugs) quand elle demande un correctif
+    const erreurArrosage = async (e) => {
+      if (e.aSignaler) await require("./alerting.cjs").reportServerError("Arrosage connecté", new Error(e.aSignaler), { "Action": action });
+      return res.status(400).json({ error: e.message });
+    };
+
+    // Recherche puis connexion : le jeton (chiffré, 15 minutes) garde les accès saisis et la liste reçue, demandée une seule
+    // fois à la marque (LinkTap : une fois toutes les 5 minutes)
+    if (action === "programmateurs") {
+      const { marque } = req.body, champs = ARROSAGES[marque]?.champs;
+      if (!champs) return res.status(400).json({ error: "Marque inconnue" });
+      const saisie = Object.fromEntries(champs.map(c => [c.id, String(req.body.cles?.[c.id] || "").trim().slice(0, 200)]));
+      const manque = champs.find(c => !saisie[c.id]);
+      if (manque) return res.status(400).json({ error: `À remplir : ${manque.nom}` });
       try {
-        liste = await E.programmateursRachio(cle);
-      } catch (e) { return res.status(400).json({ error: e.message }); }
-      if (action === "rachio_programmateurs") return res.json({ programmateurs: liste.map(({ id, nom }) => ({ id, nom })) });
-      const d = liste.find(x => x.id === programmateur);
-      if (!d) return res.status(400).json({ error: "Programmateur introuvable" });
+        const { cles, programmateurs } = await E.programmateursArrosage(marque, saisie);
+        return res.json({ programmateurs: programmateurs.map(p => ({ id: p.id, nom: p.nom, zones: p.zones.length })),
+          jeton: E.chiffrer({ userId, marque, cles, programmateurs, fin: Date.now() + 15 * 60000 }) });
+      } catch (e) { return erreurArrosage(e); }
+    }
+
+    if (action === "programmateur") {
+      let choix = null;
+      try { choix = E.dechiffrer(req.body.jeton); } catch { /* jeton illisible : recherche à refaire */ }
+      const p = choix?.userId === userId && choix.fin > Date.now() && choix.programmateurs.find(x => x.id === id);
+      if (!p) return res.status(400).json({ error: "La recherche a expiré, recommence." });
+      try { await E.fermerAvantRetrait(supabase, userId); } catch (e) { return erreurArrosage(e); }
       const { error } = await supabase.from("equipements").upsert({
-        user_id: userId, type: "arrosage", marque: "rachio", appareil: d.id, nom: d.nom.slice(0, 60),
-        secret: E.chiffrer({ apiKey: cle }), statut: "connecte", erreur: null, mesures: { ...d, suspendu: null }, mesures_at: new Date().toISOString(),
+        user_id: userId, type: "arrosage", marque: choix.marque, appareil: p.id, nom: p.nom.slice(0, 60),
+        secret: E.chiffrer(choix.cles), statut: "connecte", erreur: null, mesures: p, mesures_at: new Date().toISOString(),
       }, { onConflict: "user_id,type" });
       if (error) throw error;
       return res.json({ ok: true });
@@ -228,7 +247,7 @@ module.exports = async function handler(req, res) {
     if (action === "arrosage") {
       try {
         await E.commandeArrosage(supabase, userId, { commande, zone, minutes: Number(minutes) });
-      } catch (e) { return res.status(400).json({ error: e.message }); }
+      } catch (e) { return erreurArrosage(e); }
       return res.json({ arrosage: await E.etatArrosage(supabase, userId) });
     }
 
@@ -240,7 +259,8 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === "retirer") {
-      const { data: eq } = await supabase.from("equipements").select("id, user_id, marque, secret").eq("user_id", userId).eq("id", id).maybeSingle();
+      const { data: eq } = await supabase.from("equipements").select("id, user_id, type, marque, secret").eq("user_id", userId).eq("id", id).maybeSingle();
+      if (eq?.type === "arrosage") try { await E.fermerAvantRetrait(supabase, userId); } catch (e) { return res.status(400).json({ error: e.message }); }
       if (eq?.marque === "husqvarna" || eq?.marque === "gardena") await E.revoquerHusqvarna(supabase, eq);
       const { error } = await supabase.from("equipements").delete().eq("user_id", userId).eq("id", id);
       if (error) throw error;

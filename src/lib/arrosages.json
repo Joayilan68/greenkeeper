@@ -1,0 +1,66 @@
+{
+  "_source": "Arrosages connectables, liste unique partagée par « Mes équipements », « Aujourd'hui », Bob et le serveur (api/equipements.cjs, api/arrosages.cjs). commandes = ce que la marque accepte ; pause = fin d'une suspension décidée par la marque (« 24 h », « jour »), sans pause : jusqu'à la reprise ; arretAuto = vanne ouverte sans durée par la marque : l'app programme l'arrêt avant d'ouvrir (table arrets_arrosage) ; champs = accès créés par l'utilisateur chez sa marque, chiffrés ; {lien} dans l'aide = adresse du site de la marque.",
+  "marques": {
+    "gardena": {
+      "nom": "Gardena",
+      "commandes": ["arroser", "arreter", "suspendre", "veille", "reprendre"],
+      "note": "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe."
+    },
+    "rachio": {
+      "nom": "Rachio",
+      "commandes": ["arroser", "arreter", "suspendre", "veille", "reprendre"],
+      "pause": "24 h",
+      "lien": { "nom": "app.rach.io", "url": "https://app.rach.io" },
+      "aide": ["Sur {lien}, ouvre les réglages de ton compte et copie ta clé API (« Get API Key »)."],
+      "champs": [{ "id": "apiKey", "nom": "Clé API Rachio" }],
+      "note": "Clé chiffrée, révocable sur app.rach.io."
+    },
+    "ecowitt": {
+      "nom": "Ecowitt",
+      "modeles": "vannes WFC01 et WFC02",
+      "commandes": ["arroser", "arreter"],
+      "arretAuto": true,
+      "lien": { "nom": "ecowitt.net", "url": "https://www.ecowitt.net/home/user" },
+      "aide": [
+        "Vanne WittFlow WFC01 ou WFC02, reliée à une passerelle Ecowitt et à ton compte ecowitt.net.",
+        "1. Sur {lien} (le site : l'app Ecowitt ne le permet pas), connecte-toi, puis touche l'icône de ton compte en haut à droite : sur ta page de profil, crée tes deux clés, une Application Key et une API Key.",
+        "2. Colle-les ci-dessous, puis choisis ta passerelle."
+      ],
+      "champs": [{ "id": "applicationKey", "nom": "Application Key" }, { "id": "apiKey", "nom": "API Key" }],
+      "note": "Ecowitt ouvre la vanne sans durée : l'app programme l'arrêt avant d'ouvrir l'eau, vérifie la fermeture et te prévient si la vanne ne la confirme pas. Ce sont tes propres clés, chiffrées, supprimables sur ecowitt.net."
+    },
+    "linktap": {
+      "nom": "LinkTap",
+      "commandes": ["arroser", "arreter", "suspendre", "veille", "reprendre"],
+      "pause": "24 h",
+      "lien": { "nom": "link-tap.com", "url": "https://www.link-tap.com/#!/api-for-developers" },
+      "aide": [
+        "1. Sur {lien}, saisis ton identifiant et ton mot de passe LinkTap, choisis « Create a new key » (ou « Retrieve the existing key » si tu en as déjà une), puis « Submit » : ta clé s'affiche.",
+        "2. Colle-la ci-dessous, avec ton identifiant LinkTap (le nom d'utilisateur, pas l'adresse email)."
+      ],
+      "champs": [{ "id": "username", "nom": "Identifiant LinkTap" }, { "id": "apiKey", "nom": "Clé API LinkTap" }],
+      "note": "Mongazon360 ne voit jamais ton mot de passe. Clé chiffrée, remplaçable sur link-tap.com."
+    },
+    "netro": {
+      "nom": "Netro",
+      "commandes": ["arroser", "arreter", "suspendre", "veille", "reprendre"],
+      "pause": "jour",
+      "aide": ["Programmateur Netro : dans l'app Netro, ouvre « Settings », choisis ton programmateur et copie son « Serial Number ». C'est la clé de son accès."],
+      "champs": [{ "id": "cle", "nom": "Numéro de série (Serial Number)" }],
+      "note": "Numéro chiffré : garde-le pour toi, il suffit à commander ton programmateur."
+    },
+    "opensprinkler": {
+      "nom": "OpenSprinkler",
+      "commandes": ["arroser", "arreter", "suspendre", "veille", "reprendre"],
+      "pause": "24 h",
+      "lien": { "nom": "opensprinkler.com", "url": "https://opensprinkler.com/my-account/" },
+      "aide": [
+        "1. Sur {lien} (My Account → My OTC Tokens), ajoute ton appareil (« Add new device ») et copie son jeton de 32 caractères.",
+        "2. Sur la page de ton programmateur (Edit Options → Integration), active OTC, colle le jeton, valide et redémarre-le.",
+        "3. Colle le même jeton ci-dessous, avec le mot de passe de ton programmateur."
+      ],
+      "champs": [{ "id": "jeton", "nom": "Jeton OTC (32 caractères)" }, { "id": "motDePasse", "nom": "Mot de passe du programmateur" }],
+      "note": "Jeton chiffré ; ton mot de passe n'est pas gardé, seulement son empreinte, chiffrée elle aussi. Jeton supprimable sur opensprinkler.com."
+    }
+  }
+}

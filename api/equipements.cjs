@@ -1,11 +1,14 @@
 // api/equipements.cjs
 // Équipements connectés (table equipements, accès serveur uniquement) : clés d'accès chiffrées,
 // connecteurs Ecowitt, Netatmo et Davis (station météo), Husqvarna Automower et Gardena SILENO (robot tondeuse), Gardena
-// et Rachio (arrosage), capteurs de sol Gardena et Ecowitt, application des mesures du jardin à la météo du jour.
+// (arrosage ; autres marques : api/arrosages.cjs), capteurs de sol Gardena et Ecowitt, application des mesures du jardin à
+// la météo du jour, arrêt automatique des vannes sans durée (table arrets_arrosage).
 // Utilisé par api/objets.js (écran « Mes équipements »), api/weather.js (app), api/send.js
 // (notifications) et api/bobContext.cjs (Bob). Aucune donnée n'est gardée au-delà de la dernière mesure.
 
 const crypto = require("crypto");
+const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
+const { MARQUES: CONNECTEURS_ARROSAGE, ecowitt } = require("./arrosages.cjs");
 
 const FRAICHEUR_MS = 10 * 60 * 1000;   // mesure relue au plus toutes les 10 minutes
 const VALIDITE_MS = 3 * 3600 * 1000;   // au-delà de 3 h, une mesure ne décrit plus la journée en cours
@@ -32,31 +35,13 @@ function dechiffrer(texte) {
 }
 
 // ── Ecowitt (API v3, doc.ecowitt.net) : clés créées par le propriétaire de la station ─────────
-const ECOWITT = "https://api.ecowitt.net/api/v3/device";
-const ERREURS_ECOWITT = {
-  40010: "Application Key invalide", 40011: "API Key invalide", 40012: "Station introuvable sur ce compte",
-  45001: "Limite de requêtes Ecowitt atteinte, réessaie dans quelques minutes", 48001: "Accès refusé par Ecowitt",
-};
-
-async function appelEcowitt(chemin, params) {
-  const r = await fetch(`${ECOWITT}/${chemin}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(8000) });
-  const d = await r.json().catch(() => null);
-  if (!d) throw new Error("Réponse Ecowitt illisible");
-  if (d.code !== 0) throw new Error(ERREURS_ECOWITT[d.code] || `Ecowitt : ${d.msg || "erreur"}`);
-  return d.data;
-}
-
 // Stations météo du compte Ecowitt (type 1 ; les caméras Ecowitt sont de type 2)
-async function stationsEcowitt({ applicationKey, apiKey }) {
-  const data = await appelEcowitt("list", { application_key: applicationKey, api_key: apiKey, limit: 50 });
-  return (data?.list || []).filter(s => s.type === 1 && s.mac).map(s => ({ mac: s.mac, nom: s.name || s.mac }));
+async function stationsEcowitt(cles) {
+  return ((await ecowitt(cles, "list", { limit: 50 }))?.list || []).filter(s => s.type === 1 && s.mac).map(s => ({ mac: s.mac, nom: s.name || s.mac }));
 }
 
-async function mesuresEcowitt({ applicationKey, apiKey, mac }) {
-  const d = await appelEcowitt("real_time", {
-    application_key: applicationKey, api_key: apiKey, mac, call_back: "all",
-    temp_unitid: 1, rainfall_unitid: 12, wind_speed_unitid: 7, // °C, mm, km/h
-  });
+async function mesuresEcowitt({ mac, ...cles }) {
+  const d = await ecowitt(cles, "real_time", { mac, call_back: "all", temp_unitid: 1, rainfall_unitid: 12, wind_speed_unitid: 7 }); // °C, mm, km/h
   const val = (o) => { const v = parseFloat(o?.value); return Number.isFinite(v) ? v : null; };
   const pluie = d?.rainfall ? d.rainfall : d?.rainfall_piezo; // pluviomètre à auget, sinon piézo
   const m = {
@@ -407,12 +392,11 @@ async function revoquerHusqvarna(supabase, eq) {
   } catch { /* la suppression des jetons chez nous suffit */ }
 }
 
-// ── Gardena smart system (compte Husqvarna Group) : arrosage et robots SILENO ; arrosage Rachio (clé API) ──
+// ── Gardena smart system (compte Husqvarna Group) : arrosage et robots SILENO ───────────────────
 // Lecture à l'affichage, au plus toutes les 10 min et en une requête pour l'arrosage et le robot du même jardin
 // (Gardena limite à 700 requêtes par semaine pour toute l'application) ; commandes envoyées seulement après
 // validation de l'utilisateur (mode Proposition).
 const GARDENA = "https://api.smart.gardena.dev/v2";
-const RACHIO = "https://api.rach.io/1/public";
 const ETAT_ARROSAGE_MS = 10 * 60 * 1000; // aussi pour le robot Gardena
 
 async function appelGardena(acces, chemin, corps) {
@@ -479,7 +463,7 @@ async function actualiserGardena(supabase, eq, at) {
   let lu = null;
   for (const e of lies || []) {
     let mesures = null;
-    if (e.type === "arrosage" && e.appareil === jardin) mesures = { ...arrosage, nom: e.mesures?.nom || arrosage.nom, suspendu: e.mesures?.suspendu || null };
+    if (e.type === "arrosage" && e.appareil === jardin) mesures = { ...arrosage, nom: e.mesures?.nom || arrosage.nom, ...suiviArrosage(e.mesures) };
     const robot = e.type === "robot" && e.mesures?.jardin === jardin && robots.find(r => r.id === e.appareil);
     if (robot) mesures = { ...robot, reprise: e.mesures?.reprise || null };
     if (!mesures) continue;
@@ -513,86 +497,200 @@ async function reprendreRobotsGardena(supabase) {
   return n;
 }
 
-async function appelRachio(apiKey, chemin, corps) {
-  const r = await fetch(`${RACHIO}/${chemin}`, {
-    method: corps ? "PUT" : "GET", signal: AbortSignal.timeout(8000),
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    ...(corps ? { body: JSON.stringify(corps) } : {}),
-  });
-  if (r.status === 401 || r.status === 403) throw new Error("Clé API Rachio refusée");
-  if (r.status === 429) throw new Error("Trop de demandes envoyées à Rachio, réessaie plus tard");
-  if (!r.ok) throw new Error(`Rachio : erreur ${r.status}`);
-  return r.status === 204 ? null : r.json().catch(() => null);
+// ── Arrosage de l'utilisateur : Gardena ou une marque de api/arrosages.cjs ─────────────────────────
+// Gardena : service VALVE_CONTROL, même forme que les autres marques
+function connecteurGardena(acces, eq) {
+  const vanne = (id, attributes) => appelGardena(acces, `command/${id}`, { data: { id: crypto.randomUUID(), type: "VALVE_CONTROL", attributes } });
+  const toutes = async (command) => { for (const z of eq.mesures?.zones || []) await vanne(z.id, { command }); };
+  return {
+    arroser: (zone, minutes) => vanne(zone, { command: "START_SECONDS_TO_OVERRIDE", seconds: minutes * 60 }),
+    arreter: (zone) => vanne(zone, { command: "STOP_UNTIL_NEXT_TASK" }),
+    suspendre: () => toutes("PAUSE"), veille: () => toutes("PAUSE"), reprendre: () => toutes("UNPAUSE"),
+  };
 }
 
-// Programmateurs Rachio du compte et leurs zones actives
-async function programmateursRachio(apiKey) {
-  const { id } = await appelRachio(apiKey, "person/info");
-  return ((await appelRachio(apiKey, `person/${id}`))?.devices || []).map(d => ({
-    id: d.id, nom: d.name || "Rachio", enLigne: d.status === "ONLINE",
-    zones: (d.zones || []).filter(z => z.enabled).sort((a, b) => a.zoneNumber - b.zoneNumber).map(z => ({ id: z.id, nom: z.name || `Zone ${z.zoneNumber}` })),
-  }));
+async function connecteurArrosage(supabase, eq) {
+  if (eq.marque === "gardena") return connecteurGardena(await accesHusqvarna(supabase, eq), eq);
+  const cles = dechiffrer(eq.secret);
+  return Object.fromEntries(Object.entries(CONNECTEURS_ARROSAGE[eq.marque] || {}).map(([nom, f]) => [nom, (...a) => f(cles, eq, ...a)]));
 }
 
-// Arrosage de l'utilisateur : zones (relues si elles ont plus de 10 minutes) ; « suspendu » = pause envoyée par l'app
+// Programmateurs et zones d'un compte, avec les clés saisies ; clés gardées telles que la marque les attend
+async function programmateursArrosage(marque, saisie) {
+  const m = CONNECTEURS_ARROSAGE[marque];
+  const cles = m.preparer ? m.preparer(saisie) : saisie;
+  return { cles, programmateurs: await m.programmateurs(cles) };
+}
+
+// Suivi de l'app, gardé à chaque relecture : programmes suspendus (pause_fin quand la marque les reprend seule), zone en
+// route (fin prévue) et nombre de passages lancés aujourd'hui par zone
+function suiviArrosage(m, maintenant = Date.now()) {
+  const passe = (date) => Boolean(date) && Date.parse(date) <= maintenant;
+  const enPause = m?.suspendu && !passe(m.pause_fin);
+  return {
+    suspendu: enPause ? m.suspendu : null, pause_fin: enPause ? m.pause_fin || null : null,
+    en_cours: m?.en_cours && !passe(m.en_cours.fin) ? m.en_cours : null,
+    lances: m?.lances?.jour === jourParis(maintenant) ? m.lances : null,
+  };
+}
+
+// État de l'arrosage (zones relues si elles ont plus de 10 minutes) ; vannes_ouvertes : vannes sans durée qui n'ont pas
+// confirmé leur fermeture
 async function etatArrosage(supabase, userId) {
   const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "arrosage").maybeSingle();
   if (!eq) return null;
+  const vannes_ouvertes = ARROSAGES[eq.marque]?.arretAuto ? await couperArrosages(supabase, { equipement: eq }) : [];
+  const etat = (mesures, at) => ({ ...mesures, ...suiviArrosage(mesures), marque: eq.marque, at, vannes_ouvertes });
   const age = eq.mesures_at ? Date.now() - Date.parse(eq.mesures_at) : Infinity;
-  if (eq.mesures && age < ETAT_ARROSAGE_MS) return { ...eq.mesures, marque: eq.marque, at: eq.mesures_at };
+  if (eq.mesures && age < ETAT_ARROSAGE_MS) return etat(eq.mesures, eq.mesures_at);
   try {
     const at = new Date().toISOString();
-    if (eq.marque === "gardena") return { ...(await actualiserGardena(supabase, eq, at)), marque: eq.marque, at };
-    const lu = (await programmateursRachio(dechiffrer(eq.secret).apiKey)).find(d => d.id === eq.appareil);
+    if (eq.marque === "gardena") return etat(await actualiserGardena(supabase, eq, at), at);
+    const lu = (await (await connecteurArrosage(supabase, eq)).programmateurs()).find(d => d.id === eq.appareil);
     if (!lu) throw new Error("Programmateur introuvable sur le compte");
-    const mesures = { ...lu, suspendu: eq.mesures?.suspendu || null };
+    const mesures = { ...lu, ...suiviArrosage(eq.mesures) };
     await supabase.from("equipements").update({ mesures, mesures_at: at, statut: "connecte", erreur: null }).eq("id", eq.id);
-    return { ...mesures, marque: eq.marque, at };
+    return etat(mesures, at);
   } catch (e) {
     await supabase.from("equipements").update({ statut: "erreur", erreur: e.message.slice(0, 200) }).eq("id", eq.id);
-    return null;
+    // Arrosage en route ou vanne à vérifier : toujours affichés, pour pouvoir envoyer l'arrêt
+    const dernier = etat(eq.mesures, eq.mesures_at);
+    return dernier.en_cours || vannes_ouvertes.length ? dernier : null;
   }
 }
 
-// Commandes validées par l'utilisateur : arroser une zone (minutes), suspendre (pluie), veille (hors saison), reprendre
+// Commandes validées par l'utilisateur : arroser une zone (minutes), arreter, suspendre (pluie), veille (hors saison), reprendre
 async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
   const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "arrosage").maybeSingle();
   if (!eq) throw new Error("Aucun arrosage connecté");
-  const zones = eq.mesures?.zones || [];
-  let suspendu = eq.mesures?.suspendu || null;
-  if (eq.marque === "gardena") {
-    const acces = await accesHusqvarna(supabase, eq);
-    const valve = (id, attributes) => appelGardena(acces, `command/${id}`, { data: { id: crypto.randomUUID(), type: "VALVE_CONTROL", attributes } });
-    if (commande === "arroser") {
-      if (!zones.some(z => z.id === zone)) throw new Error("Zone inconnue");
-      await valve(zone, { command: "START_SECONDS_TO_OVERRIDE", seconds: Math.min(60, Math.max(1, Math.round(minutes))) * 60 });
-    } else if (commande === "suspendre" || commande === "veille") {
-      for (const z of zones) await valve(z.id, { command: "PAUSE" });
-      suspendu = commande;
-    } else if (commande === "reprendre") {
-      for (const z of zones) await valve(z.id, { command: "UNPAUSE" });
-      suspendu = null;
-    } else throw new Error("Commande inconnue");
+  const marque = ARROSAGES[eq.marque];
+  if (!marque?.commandes.includes(commande)) throw new Error("Commande indisponible pour cet arrosage");
+  if (["arroser", "arreter"].includes(commande) && !(eq.mesures?.zones || []).some(z => z.id === zone)) throw new Error("Zone inconnue");
+  const maintenant = Date.now(), suivi = suiviArrosage(eq.mesures, maintenant);
+  const compter = (n) => {
+    const zones = suivi.lances?.zones || {};
+    suivi.lances = { jour: jourParis(maintenant), zones: { ...zones, [zone]: Math.max(0, (zones[zone] || 0) + n) } };
+  };
+  if (commande === "arroser") {
+    if (!(minutes > 0)) throw new Error("Durée invalide");
+    if (suivi.en_cours) throw new Error("Une zone est déjà en route : attends sa fin ou arrête-la"); // une à la fois : pression entière
+    const duree = Math.min(60, Math.max(1, Math.round(minutes)));
+    const fin = new Date(maintenant + duree * 60000).toISOString();
+    const c = await connecteurArrosage(supabase, eq);
+    if (marque.arretAuto) await programmerArret(supabase, eq, zone, fin); // toujours avant d'ouvrir l'eau
+    try {
+      await c.arroser(zone, duree);
+    } catch (e) {
+      // Commande refusée : rien n'est ouvert ; sans réponse, elle est peut-être passée : vanne fermée dès le prochain passage
+      if (marque.arretAuto) await (e.incertain ? programmerArret(supabase, eq, zone, new Date(maintenant).toISOString())
+        : supabase.from("arrets_arrosage").delete().eq("equipement_id", eq.id).eq("zone", zone));
+      throw e;
+    }
+    suivi.en_cours = { zone, fin };
+    compter(1);
+  } else if (commande === "arreter") {
+    if (marque.arretAuto) await programmerArret(supabase, eq, zone, new Date(maintenant).toISOString()); // fermeture vérifiée ensuite
+    await (await connecteurArrosage(supabase, eq)).arreter(zone);
+    if (suivi.en_cours?.zone === zone) { suivi.en_cours = null; compter(-1); }
   } else {
-    const apiKey = dechiffrer(eq.secret).apiKey;
-    if (commande === "arroser") {
-      if (!zones.some(z => z.id === zone)) throw new Error("Zone inconnue");
-      await appelRachio(apiKey, "zone/start", { id: zone, duration: Math.min(60, Math.max(1, Math.round(minutes))) * 60 });
-    } else if (commande === "suspendre") {
-      await appelRachio(apiKey, "device/rain_delay", { id: eq.appareil, duration: 86400 }); // reprise automatique après 24 h
-    } else if (commande === "veille") {
-      await appelRachio(apiKey, "device/off", { id: eq.appareil }); suspendu = "veille";
-    } else if (commande === "reprendre") {
-      await appelRachio(apiKey, "device/on", { id: eq.appareil }); suspendu = null;
-    } else throw new Error("Commande inconnue");
+    await (await connecteurArrosage(supabase, eq))[commande]();
+    suivi.suspendu = commande === "reprendre" ? null : commande;
+    const dureePause = { "24 h": 86400000, jour: (minutesJusquaDemain7h() - 7 * 60) * 60000 }[marque.pause];
+    suivi.pause_fin = commande === "suspendre" && dureePause ? new Date(maintenant + dureePause).toISOString() : null;
   }
-  await supabase.from("equipements").update({ mesures: { ...eq.mesures, suspendu }, mesures_at: null }).eq("id", eq.id);
+  await supabase.from("equipements").update({
+    mesures: { ...eq.mesures, ...suivi },
+    ...(eq.marque === "gardena" ? { mesures_at: null } : {}), // état des vannes relu au prochain affichage
+  }).eq("id", eq.id);
+}
+
+// ── Arrêt automatique des vannes ouvertes sans durée (Ecowitt) ───────────────────────────────────
+// L'arrêt est enregistré avant l'ouverture de la vanne (fonction programmer_arret_arrosage de la base), qui lance une tâche
+// pg_cron chaque minute, retirée d'elle-même quand plus rien n'est en attente (POST /api/send?type=arrosages). À chaque
+// passage : arrêt envoyé, puis fermeture vérifiée sur les mesures relevées depuis. Fermeture pas confirmée au bout de
+// 5 minutes : utilisateur prévenu, arrêt renvoyé chaque minute, puis tous les quarts d'heure, jusqu'à 24 h.
+const ALERTE_MS = 5 * 60 * 1000;
+
+async function programmerArret(supabase, eq, zone, fin) {
+  const { error } = await supabase.rpc("programmer_arret_arrosage", { p_equipement: eq.id, p_zone: zone, p_fin: fin });
+  if (error) throw Object.assign(new Error("Arrêt automatique impossible à programmer : rien n'est lancé, réessaie plus tard"), { aSignaler: error.message });
+}
+
+// Un arrêt ; renvoie la vanne si elle n'a pas confirmé sa fermeture à temps, sinon null
+async function couper(supabase, eq, arret, prevenir) {
+  const maintenant = Date.now(), iso = new Date(maintenant).toISOString();
+  const vanne = { zone: arret.zone, nom: eq.mesures?.zones?.find(z => z.id === arret.zone)?.nom || "Vanne" };
+  const tropTard = (depuis) => maintenant - Date.parse(depuis) > ALERTE_MS;
+  if (Date.parse(arret.prochain) > maintenant + 30000) return tropTard(arret.arret_envoye || arret.fin) ? vanne : null; // prochain essai plus tard
+  const cetArret = (requete) => requete.eq("id", arret.id).eq("fin", arret.fin); // zone relancée entre-temps : nouvel arrêt gardé
+  const { reportServerError } = require("./alerting.cjs");
+  let arret_envoye = arret.arret_envoye, erreur = null;
+  try {
+    const c = await connecteurArrosage(supabase, eq);
+    if (arret_envoye && await c.ferme(arret.zone, Date.parse(arret_envoye)).catch(() => null)) {
+      await cetArret(supabase.from("arrets_arrosage").delete());
+      if (arret.alerte_le && prevenir) await prevenir(eq, vanne, true);
+      return null;
+    }
+    await c.arreter(arret.zone);
+    arret_envoye = arret_envoye || iso;
+  } catch (e) { erreur = e; }
+  const retard = maintenant - Date.parse(arret.fin);
+  if (retard > 86400000) {
+    await cetArret(supabase.from("arrets_arrosage").delete());
+    await reportServerError("Arrosage — arrêt abandonné après 24 h", erreur || new Error("fermeture jamais confirmée"), { "Marque": eq.marque });
+    return vanne;
+  }
+  const ouverte = tropTard(arret_envoye || arret.fin);
+  const alerter = ouverte && !arret.alerte_le && prevenir;
+  await cetArret(supabase.from("arrets_arrosage").update({
+    arret_envoye, ...(alerter ? { alerte_le: iso } : {}),
+    ...(retard > 30 * 60000 ? { prochain: new Date(maintenant + 15 * 60000).toISOString() } : {}),
+  }));
+  if (alerter) {
+    await reportServerError("Arrosage — fermeture de la vanne pas confirmée", erreur || new Error("aucune mesure de la vanne ne confirme l'arrêt"), { "Marque": eq.marque });
+    await prevenir(eq, vanne, false);
+  }
+  return ouverte ? vanne : null;
+}
+
+// Arrêts dus de tous les comptes (tâche chaque minute, prevenir : alerte à l'utilisateur) ou d'un équipement (ouverture de
+// l'app) ; renvoie les vannes qui n'ont pas confirmé leur fermeture
+async function couperArrosages(supabase, { equipement = null, prevenir = null } = {}) {
+  const limite = new Date(Date.now() + 30000).toISOString();
+  const { data: arrets, error } = await (equipement
+    ? supabase.from("arrets_arrosage").select("*").eq("equipement_id", equipement.id).lte("fin", limite)
+    : supabase.from("arrets_arrosage").select("*").lte("prochain", limite));
+  if (error) throw new Error(error.message);
+  if (!arrets.length) return [];
+  const { data: eqs } = equipement ? { data: [equipement] }
+    : await supabase.from("equipements").select("*").in("id", [...new Set(arrets.map(a => a.equipement_id))]);
+  // Équipements en parallèle, vannes d'un même équipement l'une après l'autre (une requête par seconde chez Ecowitt)
+  const parEquipement = await Promise.all((eqs || []).map(async (eq) => {
+    const ouvertes = [];
+    for (const arret of arrets.filter(a => a.equipement_id === eq.id)) ouvertes.push(await couper(supabase, eq, arret, prevenir));
+    return ouvertes;
+  }));
+  return parEquipement.flat().filter(Boolean);
+}
+
+// Avant de déconnecter ou de remplacer l'arrosage, ou de supprimer le compte : vanne encore ouverte par l'app fermée
+async function fermerAvantRetrait(supabase, userId) {
+  const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "arrosage").maybeSingle();
+  if (!eq || !ARROSAGES[eq.marque]?.arretAuto) return;
+  const { data: arrets, error } = await supabase.from("arrets_arrosage").select("id, zone").eq("equipement_id", eq.id);
+  if (error) throw new Error(error.message);
+  for (const { id, zone } of arrets) {
+    try { await (await connecteurArrosage(supabase, eq)).arreter(zone); }
+    catch { throw new Error("Ta vanne ne répond pas : ferme le robinet à la main, puis réessaie dans quelques minutes"); }
+    await supabase.from("arrets_arrosage").delete().eq("id", id);
+  }
 }
 
 module.exports = {
   chiffrer, dechiffrer, stationsEcowitt, mesuresEcowitt, mesuresStation, appliquerStation, etatSol, mesureSol, appliquerSol,
   urlConnexionNetatmo, jetonsNetatmo, stationsNetatmo, stationsDavis, mesuresDavis,
   urlConnexionHusqvarna, verifierEtat, jetonsHusqvarna, robotsHusqvarna, etatRobot, commandeRobot, revoquerHusqvarna,
-  jardinsGardena, reprendreRobotsGardena, programmateursRachio, etatArrosage, commandeArrosage,
+  jardinsGardena, reprendreRobotsGardena, programmateursArrosage, etatArrosage, commandeArrosage, couperArrosages, fermerAvantRetrait,
   minutesJusquaDemain7h,
 };
