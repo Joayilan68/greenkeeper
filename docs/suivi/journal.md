@@ -2581,3 +2581,5 @@ du premier onglet).
   date du 21/08/2026). « Devenir partenaire » : photo de gazon en rouleaux, étapes, travaux en cartes qui se cochent dans le
   formulaire, 5 questions fréquentes nouvelles (à valider par Jordan) ; formulaire, mesure et absence de tarif inchangés. 85
   essais réussis. Page Presse : contenu inchangé, boutons de l'en-tête alignés.
+  Accueil du chantier n° 2 : un visiteur au téléphone en anglais ou en allemand ne voit plus l'accueil français pendant la
+  seconde du chargement (STA ; sans effet en prod tant que ces langues n'y sont pas ouvertes).

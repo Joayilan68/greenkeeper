@@ -1,12 +1,13 @@
 // scripts/accueilStatique.mjs — accueil des visiteurs écrit dans la page au build (décision de Jordan du 13/12/2026), appelé
 // par scripts/seo-build.mjs : lu par Google et les assistants IA sans exécuter l'app, et affiché tout de suite sur un
 // téléphone lent. C'est l'écran de l'app lui-même (src/pages/AccueilVisiteur.jsx), rendu en français et sans commune : aucun
-// texte écrit en double ; l'app le remplace en se chargeant. Un appareil où un compte est connecté, ou réglé dans une autre
-// langue, ne le voit pas (décidé dans l'en-tête, avant tout affichage).
+// texte écrit en double ; l'app le remplace en se chargeant. Un appareil où un compte est connecté, ou qui verra l'app dans
+// une autre langue, ne le voit pas (décidé dans l'en-tête, avant tout affichage, par les règles de l'app).
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server.js";
 import { createServer } from "vite";
+import { enProduction, ROBOT_UA } from "../src/lib/platform.js";
 
 const remplacer = (html, repere, texte) => {
   if (html.split(repere).length !== 2) throw new Error(`[accueil] repère absent ou en double dans index.html : ${repere}`);
@@ -18,12 +19,14 @@ export async function accueilStatique(html, articles) {
   const vite = await createServer({ mode: "production", appType: "custom", logLevel: "error", optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
   try {
-    const [{ default: AccueilVisiteur }, { articlesVisiteur }, { connecteProbable }] = await Promise.all(
-      ["/src/pages/AccueilVisiteur.jsx", "/src/lib/conseilsApp.js", "/src/lib/connecteProbable.js"].map((m) => vite.ssrLoadModule(m)));
+    const [{ default: AccueilVisiteur }, { articlesVisiteur }, { connecteProbable }, { langueAppareil }, { default: { langues } }] = await Promise.all(
+      ["/src/pages/AccueilVisiteur.jsx", "/src/lib/conseilsApp.js", "/src/lib/connecteProbable.js", "/src/lib/langue.js", "/src/lib/langues.json"].map((m) => vite.ssrLoadModule(m)));
+    const codes = (liste) => JSON.stringify(liste.map((l) => l.code));
     const articlesDuMoment = articlesVisiteur(articles);
     const accueil = renderToStaticMarkup(createElement(StaticRouter, { location: "/" }, createElement(AccueilVisiteur, { articlesDuMoment })));
-    const cache = `<script>(function(){${connecteProbable};var l;try{l=localStorage.getItem("mg360_langue")}catch{}`
-      + `if(connecteProbable()||(l&&l!=="fr"))document.documentElement.classList.add("sans-accueil")})()</script>`
+    const cache = `<script>(function(){${connecteProbable};${langueAppareil};var enProduction=${enProduction};`
+      + `if(connecteProbable()||langueAppareil(enProduction()?${codes(langues.filter((l) => l.production))}:${codes(langues)},${ROBOT_UA})!=="fr")`
+      + `document.documentElement.classList.add("sans-accueil")})()</script>`
       + "<style>.sans-accueil #accueil{display:none}</style>";
     return remplacer(remplacer(html, "</head>", `${cache}\n  </head>`), '<div id="root"></div>',
       `<div id="root"><div id="accueil">${accueil}</div></div>\n    `

@@ -20,11 +20,15 @@ let langue = "fr";
 let dico = null;
 const abonnes = new Set();
 
-// Google et les autres robots déclarés lisent les pages avec un navigateur en anglais : ce site reste en français pour eux
-export function langueDuTelephone() {
-  if (typeof navigator === "undefined" || ROBOT_UA.test(navigator.userAgent || "")) return "fr";
+// Langue de cet appareil : celle qui y a été choisie (Paramètres, pages de connexion), sinon la première du téléphone parmi
+// les langues ouvertes, sinon le français. Google et les autres robots déclarés lisent les pages avec un navigateur en
+// anglais : ce site reste en français pour eux. Copiée telle quelle dans l'accueil écrit dans la page au build
+// (scripts/accueilStatique.mjs) : ni import, ni constante du module.
+export function langueAppareil(ouvertes, robots) {
+  try { const choisie = localStorage.getItem("mg360_langue"); if (ouvertes.includes(choisie)) return choisie; } catch { /* stockage indisponible */ }
+  if (robots.test(navigator.userAgent || "")) return "fr";
   const preferees = navigator.languages?.length ? navigator.languages : [navigator.language];
-  return preferees.map((p) => String(p || "").slice(0, 2).toLowerCase()).find(ouverte) || "fr";
+  return preferees.map((p) => String(p || "").slice(0, 2).toLowerCase()).find((code) => ouvertes.includes(code)) || "fr";
 }
 
 export async function choisirLangue(code, { garder = true } = {}) {
@@ -50,9 +54,9 @@ export function langueChoisieSurAppareil() {
   try { const gardee = localStorage.getItem(CLE); return ouverte(gardee) ? gardee : null; } catch { return null; }
 }
 
-// Au démarrage (src/main.jsx, avant le premier affichage) : langue choisie sur l'appareil, sinon celle du téléphone
+// Au démarrage (src/main.jsx, avant le premier affichage)
 export function demarrerLangue() {
-  return choisirLangue(langueChoisieSurAppareil() || langueDuTelephone(), { garder: false }).catch(() => {});
+  return choisirLangue(langueAppareil(LANGUES_OUVERTES.map((l) => l.code), ROBOT_UA), { garder: false }).catch(() => {});
 }
 
 const abonner = (f) => { abonnes.add(f); return () => abonnes.delete(f); };

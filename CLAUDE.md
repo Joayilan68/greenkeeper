@@ -216,9 +216,9 @@
 - Accueil lisible par Google sans attendre l'app (décision de Jordan du 13/12/2026 ; sur STA depuis le 23/12/2026) :
   `scripts/accueilStatique.mjs` écrit au build l'écran des visiteurs (`src/pages/AccueilVisiteur.jsx`, rendu tel quel, en
   français et sans commune : aucun texte en double) dans `dist/index.html` ; l'app le remplace en se chargeant, aux mêmes
-  places. Jamais montré à un compte connecté (`src/lib/connecteProbable.js`, règle commune avec l'app) ni sur un appareil réglé
-  dans une autre langue. Toutes les autres adresses de l'app reçoivent `dist/app.html`, la page sans contenu (règle générale de
-  `vercel.json`). Dans cet écran et la barre du visiteur : de vrais liens (`src/components/Lien.jsx`), les articles vers
+  places. Jamais montré à un compte connecté (`src/lib/connecteProbable.js`, règle commune avec l'app) ni sur un appareil qui
+  verra l'app dans une autre langue (règle commune : `langueAppareil`, `src/lib/langue.js`). Toutes les autres adresses de
+  l'app reçoivent `dist/app.html`, la page sans contenu (règle générale de `vercel.json`). Dans cet écran et la barre du visiteur : de vrais liens (`src/components/Lien.jsx`), les articles vers
   `/conseils` pour Google et vers `/lire` dans l'app ; rien de propre au navigateur en dehors des effets et des clics.
 - Rubrique « Conseils gazon » : un article = un fichier `content/conseils/<slug>.md` (en-tête title, description,
   saison, date). Les paragraphes « Mongazon360 » ne citent que des fonctions qui existent réellement dans l'app.
