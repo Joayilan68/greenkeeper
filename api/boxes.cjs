@@ -6,71 +6,15 @@
 // Utilisé par api/equipements.cjs ; notices officielles relues le 23/12/2026. Rien n'est envoyé sans la validation de
 // l'utilisateur, et une vanne n'est jamais ouverte avant que son arrêt soit programmé (equipements.cjs).
 
-const https = require("https");
-const dns = require("dns");
-const net = require("net");
-const zlib = require("zlib");
-const { pipeline } = require("stream");
+const { requete, adresseLocale, lireJson, PHOTO_MAX, lirePhoto } = require("./requete.cjs");
 
-// ── Requête à une adresse saisie par l'utilisateur ──────────────────────────────────────────────
-// En https seulement, jamais vers une adresse privée ou locale (vérifiée à la connexion : un nom de domaine peut changer
-// d'adresse), sans suivre de redirection, réponse limitée en taille et en temps.
-const PRIVEES = new net.BlockList();
-for (const [ip, taille] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16],
-  ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 3]]) PRIVEES.addSubnet(ip, taille, "ipv4");
-const INTERNET_V6 = new net.BlockList();
-INTERNET_V6.addSubnet("2000::", 3, "ipv6");
-const TUNNELS_V6 = new net.BlockList(); // Teredo et 6to4 : une adresse IPv4 y est cachée
-TUNNELS_V6.addSubnet("2001::", 32, "ipv6");
-TUNNELS_V6.addSubnet("2002::", 16, "ipv6");
-const publique = (ip) => net.isIPv4(ip) ? !PRIVEES.check(ip, "ipv4") : INTERNET_V6.check(ip, "ipv6") && !TUNNELS_V6.check(ip, "ipv6");
-
-function resoudre(hote, options, suite) {
-  dns.lookup(hote, { ...options, all: true }, (e, adresses) => {
-    if (e) return suite(e);
-    const sures = adresses.filter((a) => publique(a.address));
-    if (!sures.length) return suite(Object.assign(new Error("adresse privée"), { code: "ADRESSE_LOCALE" }));
-    return options.all ? suite(null, sures) : suite(null, sures[0].address, sures[0].family);
-  });
-}
-
-// Adresse IP écrite telle quelle : jamais résolue, donc vérifiée ici
-function adresseLocale(url) {
-  const hote = url.hostname.replace(/^\[|\]$/g, "");
-  return Boolean(net.isIP(hote)) && !publique(hote);
-}
-
-const LOCALE = "Cette adresse ne marche que chez toi : il faut celle qui ouvre ta box depuis l'extérieur (essaie-la sur ton téléphone, Wi-Fi coupé)";
-
-// { statut, type, octets } ; « incertain » : la commande est peut-être passée malgré l'erreur (pas de réponse)
-async function requete(nom, adresse, { json, entetes = {}, max = 8e6, delai = 5000 } = {}) {
-  const url = new URL(adresse);
-  if (url.protocol !== "https:" || adresseLocale(url)) throw new Error(LOCALE);
-  const corps = json && JSON.stringify(json);
-  try {
-    const r = await new Promise((suite, echec) => {
-      https.request(url, {
-        method: corps ? "POST" : "GET", lookup: resoudre, signal: AbortSignal.timeout(delai),
-        headers: { "Accept-Encoding": "gzip", ...(corps ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(corps) } : {}), ...entetes },
-      }, suite).on("error", echec).end(corps);
-    });
-    const morceaux = [];
-    let taille = 0;
-    for await (const m of r.headers["content-encoding"] === "gzip" ? pipeline(r, zlib.createGunzip(), () => {}) : r) {
-      taille += m.length;
-      if (taille > max) throw Object.assign(new Error("réponse trop longue"), { code: "TROP_LONGUE" });
-      morceaux.push(m);
-    }
-    return { statut: r.statusCode, type: String(r.headers["content-type"] || ""), octets: Buffer.concat(morceaux) };
-  } catch (e) {
-    const code = String(e.code || "");
-    if (code === "ADRESSE_LOCALE") throw new Error(LOCALE);
-    if (code === "ENOTFOUND") throw new Error("Adresse introuvable : vérifie l'adresse de ta box");
-    if (code === "TROP_LONGUE") throw new Error(`Réponse de ${nom} trop lourde`);
-    if (/CERT|SIGNATURE|SSL|EPROTO/.test(code)) throw new Error("Connexion sécurisée refusée : l'adresse doit être en https, avec un certificat valide");
-    throw Object.assign(new Error(`${nom} ne répond pas : vérifie que ta box est allumée et joignable, puis réessaie`), { incertain: true });
-  }
-}
+const MESSAGES = {
+  locale: () => "Cette adresse ne marche que chez toi : il faut celle qui ouvre ta box depuis l'extérieur (essaie-la sur ton téléphone, Wi-Fi coupé)",
+  introuvable: () => "Adresse introuvable : vérifie l'adresse de ta box",
+  certificat: () => "Connexion sécurisée refusée : l'adresse doit être en https, avec un certificat valide",
+  muet: (nom) => `${nom} ne répond pas : vérifie que ta box est allumée et joignable, puis réessaie`,
+};
+const requeteBox = (nom, adresse, options) => requete(nom, adresse, { ...options, messages: MESSAGES });
 
 // Adresse saisie → adresse de la box, sans page ni paramètre (dossier : complément de l'adresse, chez Jeedom)
 function adresseBox(texte, dossier = false) {
@@ -78,12 +22,11 @@ function adresseBox(texte, dossier = false) {
   let u = null;
   try { u = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(brut) ? brut : `https://${brut}`); } catch { /* illisible */ }
   if (!u || !/[.:]/.test(u.hostname)) throw new Error("Adresse de la box illisible : copie-la en entier, elle commence par https://");
-  if (/\.(local|lan|home|internal|localdomain)$/i.test(u.hostname) || adresseLocale(u)) throw new Error(LOCALE);
+  if (/\.(local|lan|home|internal|localdomain)$/i.test(u.hostname) || adresseLocale(u)) throw new Error(MESSAGES.locale());
   if (u.protocol !== "https:") throw new Error("L'adresse doit commencer par https:// : en http, ta clé circulerait sans protection");
   return u.origin + (dossier ? u.pathname.replace(/\/(index\.php|core\/).*$/i, "").replace(/\/+$/, "") : "");
 }
 
-const lireJson = (octets) => { try { return JSON.parse(octets.toString("utf8")); } catch { return null; } };
 const sansAccent = (texte) => String(texte ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const SOL = /\b(soil|sol|terre|pelouse|gazon|lawn|moisture)\b/; // capteur planté dans la pelouse, d'après son nom sans accent
 const MUET_MS = 24 * 3600 * 1000; // un capteur qui n'envoie plus rien depuis 24 h ne compte plus
@@ -96,18 +39,15 @@ function nommer(liste) {
 }
 
 // ── Home Assistant (developers.home-assistant.io, « REST API ») : jeton d'accès longue durée de l'utilisateur ─────────
-const PHOTO_MAX = 4e6; // une réponse de l'app ne dépasse pas 4,5 Mo (Vercel)
-
 async function homeassistant({ adresse, cle }, chemin, { photo = false, ...options } = {}) {
-  const { statut, type, octets } = await requete("Home Assistant", `${adresse}/api/${chemin}`,
+  const { statut, octets } = await requeteBox("Home Assistant", `${adresse}/api/${chemin}`,
     { ...options, ...(photo ? { max: PHOTO_MAX, delai: 15000 } : {}), entetes: { Authorization: `Bearer ${cle}` } });
   if (statut === 401 || statut === 403) throw new Error("Home Assistant refuse ce jeton : crées-en un nouveau, puis reconnecte ta box");
   if (statut >= 500) throw Object.assign(new Error(`Home Assistant : erreur ${statut}, réessaie dans quelques minutes`), { incertain: true });
   if (statut === 400 && options.json) throw new Error("Home Assistant a refusé cette commande : essaie-la d'abord dans Home Assistant");
   if (statut === 404 && chemin !== "states") throw new Error("Appareil introuvable dans Home Assistant : choisis-le à nouveau dans « Mes équipements »");
-  if (photo && statut === 200 && type.startsWith("image/")) return { type, octets };
-  const d = !photo && statut < 300 ? lireJson(octets) : null;
-  if (!d) throw new Error("Cette adresse ne répond pas comme Home Assistant : vérifie-la");
+  const d = statut >= 300 ? null : photo ? lirePhoto(octets) : lireJson(octets);
+  if (!d) throw new Error(photo ? "Ta caméra n'a pas donné de photo : vérifie-la dans Home Assistant" : "Cette adresse ne répond pas comme Home Assistant : vérifie-la");
   return d;
 }
 
@@ -118,7 +58,7 @@ const FERMEE_HA = { closed: true, off: true, open: false, on: false, opening: fa
 
 // ── Jeedom (doc.jeedom.com, « API JSON-RPC ») : clé de l'utilisateur ; équipements et commandes, sans caméra ──────────
 async function jeedom({ adresse, cle }, method, params = {}, delai) {
-  const { statut, octets } = await requete("Jeedom", `${adresse}/core/api/jeeApi.php`,
+  const { statut, octets } = await requeteBox("Jeedom", `${adresse}/core/api/jeeApi.php`,
     { delai, json: { jsonrpc: "2.0", id: "1", method, params: { apikey: cle, ...params } } });
   if (statut >= 500) throw Object.assign(new Error(`Jeedom : erreur ${statut}, réessaie dans quelques minutes`), { incertain: true });
   const d = statut < 300 ? lireJson(octets) : null;

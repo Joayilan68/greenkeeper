@@ -13,8 +13,10 @@
 //                                               hauteur avec niveau 1-9 pour un Automower ; rentrer et tondre par une box)
 //   POST { action: "gardena" }                → adresse de connexion au compte Husqvarna Group pour l'arrosage Gardena
 //   POST { action: "gardena_robot" }          → idem pour le robot Gardena SILENO
-//   POST { action: "programmateurs", marque, cles }   → programmateurs du compte (marques de src/lib/arrosages.json) et jeton
-//   POST { action: "programmateur", jeton, id }       → connexion du programmateur choisi (accès chiffrés)
+//   POST { action: "appareils", type, marque, cles }  → appareils du compte (arrosage : src/lib/arrosages.json, camera :
+//                                                       src/lib/cameras.json) et jeton ; sans clé : celles déjà enregistrées
+//                                                       pour un autre équipement de la marque
+//   POST { action: "appareil", jeton, id }            → connexion de l'appareil choisi (accès chiffrés)
 //   POST { action: "arrosage", commande, zone, minutes } → commande validée (arroser, arreter, suspendre, veille, reprendre)
 //   POST { action: "box", marque, adresse, cle }      → appareils utilisables d'une box domotique (src/lib/boxes.json) et
 //                                                       jeton ; sans adresse ni clé : box déjà connectée, avec ses choix
@@ -29,6 +31,7 @@ const { essaiActif, isGuestUser } = require("./premium.cjs");
 const E = require("./equipements.cjs");
 const { BOXES } = require("./boxes.cjs");
 const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
+const { marques: CAMERAS } = require("../src/lib/cameras.json");
 
 const COLONNES = "id, type, marque, nom, statut, erreur, mesures, mesures_at, created_at";
 const adresseRetour = (req) => `https://${req.headers["x-forwarded-host"] || req.headers.host}/api/objets`;
@@ -104,6 +107,16 @@ async function connexionBox(supabase, userId, { marque, acces, contenu }, choix)
   })), { onConflict: "user_id,type" })).error);
 }
 
+// Équipements connectés avec des clés créées par l'utilisateur chez sa marque
+const PAR_CLES = { arrosage: ARROSAGES, camera: CAMERAS };
+
+// Clés déjà données pour un autre équipement de la même marque (Ecowitt : station, vannes et caméra), à ne pas ressaisir
+async function clesEnregistrees(supabase, userId, marque, champs) {
+  const { data } = await supabase.from("equipements").select("secret").eq("user_id", userId).eq("marque", marque);
+  const acces = (data || []).map(e => E.dechiffrer(e.secret)).find(s => champs.every(c => s[c.id]));
+  return acces && Object.fromEntries(champs.map(c => [c.id, acces[c.id]]));
+}
+
 // Marques en attente de leur accord écrit pour une app payante (src/lib/equipementsEnAttente.json, choix B de Jordan du
 // 12/12/2026) : connexions refusées en production, toujours testables sur STA
 const EN_ATTENTE = require("../src/lib/equipementsEnAttente.json").marques;
@@ -150,7 +163,7 @@ async function retourConnexion(req, res, supabase) {
 // Connexions et commandes réservées à Premium (niveaux.json : station, robot, arrosage et capteurs connectés) : abonnement,
 // essai de 7 jours, Premium offert ou admin ; la liste, la déconnexion et la demande d'un équipement restent ouvertes à tous
 const ACTIONS_PREMIUM = new Set(["stations", "ajouter", "netatmo", "davis_stations", "davis", "husqvarna", "gardena", "gardena_robot",
-  "programmateurs", "programmateur", "arrosage", "robot", "box", "box_choix", "photo"]);
+  "appareils", "appareil", "arrosage", "robot", "box", "box_choix", "photo"]);
 async function accesPremium(req, userId) {
   const u = await getAuthUser(req);
   if (!u) return false;
@@ -263,26 +276,28 @@ module.exports = async function handler(req, res) {
     };
     const EXPIRE = "La recherche a expiré, recommence.";
 
-    if (action === "programmateurs") {
-      const { marque } = req.body, champs = ARROSAGES[marque]?.champs;
+    if (action === "appareils") {
+      const { type, marque } = req.body, marques = Object.hasOwn(PAR_CLES, type) ? PAR_CLES[type] : {};
+      const champs = Object.hasOwn(marques, marque) && marques[marque].champs;
       if (!champs) return res.status(400).json({ error: "Marque inconnue" });
       const saisie = Object.fromEntries(champs.map(c => [c.id, String(req.body.cles?.[c.id] || "").trim().slice(0, 200)]));
       const manque = champs.find(c => !saisie[c.id]);
-      if (manque) return res.status(400).json({ error: `À remplir : ${manque.nom}` });
       try {
-        const { cles, programmateurs } = await E.programmateursArrosage(marque, saisie);
-        return res.json({ programmateurs: programmateurs.map(p => ({ id: p.id, nom: p.nom, zones: p.zones.length })),
-          jeton: ecrireJeton({ marque, cles, programmateurs }) });
+        const acces = !manque ? saisie : champs.every(c => !saisie[c.id]) && await clesEnregistrees(supabase, userId, marque, champs);
+        if (!acces) return res.status(400).json({ error: `À remplir : ${manque.nom}` });
+        const { cles, appareils } = await E.appareilsDuCompte(type, marque, acces);
+        return res.json({ appareils: appareils.map(a => ({ id: a.id, nom: a.nom, zones: a.zones?.length })), jeton: ecrireJeton({ type, marque, cles, appareils }) });
       } catch (e) { return erreurMarque(e); }
     }
 
-    if (action === "programmateur") {
-      const choix = lireJeton(), p = choix?.programmateurs?.find(x => x.id === id);
-      if (!p) return res.status(400).json({ error: EXPIRE });
-      try { await E.fermerAvantRetrait(supabase, userId); } catch (e) { return erreurMarque(e); }
+    if (action === "appareil") {
+      const choix = lireJeton(), a = choix?.appareils?.find(x => x.id === id);
+      if (!a) return res.status(400).json({ error: EXPIRE });
+      const arrosage = choix.type === "arrosage";
+      if (arrosage) try { await E.fermerAvantRetrait(supabase, userId); } catch (e) { return erreurMarque(e); }
       const { error } = await supabase.from("equipements").upsert({
-        user_id: userId, type: "arrosage", marque: choix.marque, appareil: p.id, nom: p.nom.slice(0, 60),
-        secret: E.chiffrer(choix.cles), statut: "connecte", erreur: null, mesures: p, mesures_at: new Date().toISOString(),
+        user_id: userId, type: choix.type, marque: choix.marque, appareil: a.id, nom: a.nom.slice(0, 60), secret: E.chiffrer(choix.cles),
+        statut: "connecte", erreur: null, mesures: arrosage ? a : null, mesures_at: arrosage ? new Date().toISOString() : null,
       }, { onConflict: "user_id,type" });
       if (error) throw error;
       return res.json({ ok: true });
@@ -314,8 +329,9 @@ module.exports = async function handler(req, res) {
 
     if (action === "photo") {
       try {
-        const { type, octets } = await E.photoCamera(supabase, userId);
+        const { type, octets, prise } = await E.photoCamera(supabase, userId);
         res.setHeader("Content-Type", type);
+        if (prise) res.setHeader("Last-Modified", new Date(prise).toUTCString());
         res.setHeader("Cache-Control", "no-store");
         return res.send(octets);
       } catch (e) { return erreurMarque(e); }

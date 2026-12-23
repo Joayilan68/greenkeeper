@@ -1,0 +1,42 @@
+{
+  "_source": "Caméras connectables avec les accès de l'utilisateur, liste unique partagée par « Mes équipements », Bob et le serveur (api/cameras.cjs). Une photo est prise seulement quand l'utilisateur la demande, dans Diagnostic, et n'est gardée que s'il lance l'analyse. champs = accès créés par l'utilisateur chez sa marque, chiffrés ; {lien} dans l'aide = adresse du site de la marque ; aucune = message quand le compte n'a pas de caméra. La caméra d'une box domotique se choisit dans la carte de la box (src/lib/boxes.json). observation = ajoutée au diagnostic d'une photo de caméra (api/analyze-lawn.js).",
+  "observation": "Vue d'ensemble prise par ta caméra",
+  "marques": {
+    "ecowitt": {
+      "nom": "Ecowitt",
+      "lien": { "nom": "ecowitt.net", "url": "https://www.ecowitt.net/home/user" },
+      "aide": [
+        "Caméra Ecowitt reliée à ton compte ecowitt.net : l'app reprend sa dernière photo (moins de 24 h).",
+        "1. Sur {lien} (le site : l'app Ecowitt ne le permet pas), connecte-toi, puis touche l'icône de ton compte en haut à droite : sur ta page de profil, crée tes deux clés, une Application Key et une API Key.",
+        "2. Colle-les ci-dessous, puis choisis ta caméra."
+      ],
+      "champs": [{ "id": "applicationKey", "nom": "Application Key" }, { "id": "apiKey", "nom": "API Key" }],
+      "aucune": "Aucune caméra sur ce compte Ecowitt.",
+      "note": "Ce sont tes propres clés, chiffrées, supprimables sur ecowitt.net."
+    },
+    "unifi": {
+      "nom": "UniFi Protect",
+      "lien": { "nom": "unifi.ui.com", "url": "https://unifi.ui.com/settings/api-keys" },
+      "aide": [
+        "Caméra UniFi Protect, sur une console reliée à ton compte UniFi et à jour (version 5.0.3 ou plus récente).",
+        "1. Sur {lien}, connecte-toi : Settings → API Keys → « Create New API Key ». Garde l'accès « Read Only » (lecture seule).",
+        "2. Copie la clé, elle ne s'affiche qu'une fois, et colle-la ci-dessous. Puis choisis ta caméra."
+      ],
+      "champs": [{ "id": "cle", "nom": "Clé API UniFi" }],
+      "aucune": "Aucune caméra trouvée : ta console UniFi doit être allumée, reliée à ton compte et à jour (version 5.0.3 ou plus récente).",
+      "note": "Cette clé permet de lire toutes tes consoles UniFi : l'app ne lit que la liste de tes caméras et la photo que tu demandes. Clé chiffrée, supprimable sur unifi.ui.com."
+    },
+    "imou": {
+      "nom": "Imou",
+      "lien": { "nom": "open.imoulife.com", "url": "https://open.imoulife.com" },
+      "aide": [
+        "Caméra Imou reliée à ton compte Imou européen.",
+        "1. Sur {lien}, connecte-toi avec ton compte Imou et ouvre la console (« Control Board »). Dans « My App », crée une application (type « Web »), puis ouvre « App Information » : ton AppId et ton AppSecret s'y trouvent.",
+        "2. Colle-les ci-dessous, puis choisis ta caméra."
+      ],
+      "champs": [{ "id": "appId", "nom": "AppId" }, { "id": "appSecret", "nom": "AppSecret" }],
+      "aucune": "Aucune caméra sur ce compte Imou.",
+      "note": "Ces clés donnent accès à tes appareils Imou : l'app ne lit que la liste de tes caméras et la photo que tu demandes. Clés chiffrées ; Imou offre 30 000 demandes par mois, une photo en utilise 2."
+    }
+  }
+}

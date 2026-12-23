@@ -1306,5 +1306,12 @@
  "8-12 mm en 2 passages tous les 4-5 jours": "8-12 mm in 2 runs every 4-5 days",
  "10-14 mm tous les 3-4 jours": "10-14 mm every 3-4 days",
  "8-10 mm tous les 4-5 jours": "8-10 mm every 4-5 days",
- "6-8 mm en 2 passages tous les 3-4 jours après aération": "6-8 mm in 2 runs every 3-4 days after aeration"
+ "6-8 mm en 2 passages tous les 3-4 jours après aération": "6-8 mm in 2 runs every 3-4 days after aeration",
+ "Ta caméra prend la photo…": "Your camera is taking the photo…",
+ "📹 Photo de ma caméra": "📹 Photo from my camera",
+ "Vue d'ensemble de ta pelouse, en plein jour. Pour une tache ou une maladie, une photo de près avec ton téléphone reste meilleure.": "An overview of your lawn, in daylight. For a patch or a disease, a close-up with your phone is still better.",
+ "Pour la photo de suivi, garde le même point de vue que la photo d'avant.": "For the follow-up photo, keep the same viewpoint as the earlier photo.",
+ "Photo de ta caméra, prise le {quand}.": "Photo from your camera, taken on {quand}.",
+ "On voit bien ta pelouse, en plein jour, et personne n'apparaît sur la photo ?": "Is your lawn clearly visible, in daylight, with nobody in the photo?",
+ "Vue d'ensemble prise par ta caméra": "Overview taken by your camera"
 }

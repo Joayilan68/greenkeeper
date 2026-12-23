@@ -15,6 +15,10 @@ const CHAMPS_CONFIANCE = `"confiance":"elevee|moyenne|faible","observations":[".
 const CONSIGNE_CONFIANCE = `CONFIANCE : "confiance" = "elevee" si la photo est nette et les signes caractéristiques bien visibles, "moyenne" s'il reste un doute entre deux causes ou qu'un détail est peu visible, "faible" si la photo est floue, sombre, lointaine ou les signes peu caractéristiques. "observations" : 2 à 4 éléments réellement visibles sur la photo qui fondent ton diagnostic (couleur, densité, taches et leur taille, mousse, feuilles, terre nue…).
 Si la photo ne permet pas de diagnostiquer (pas de gazon, trop floue, trop sombre, trop lointaine, zone trop petite) : "photo_exploitable": false, explique pourquoi dans resume et, dans "conseil_photo", comment la reprendre en une phrase (en plein jour sans ombre portée, à 50 cm - 1 m du sol, zone concernée au centre, photo nette). Sinon "photo_exploitable": true ; "conseil_photo" seulement si la confiance est faible.`;
 
+// Photo d'une caméra connectée (« Mes équipements ») : vue d'ensemble, jugée sur ce qui se voit de loin
+const CONSIGNE_CAMERA = `PHOTO D'UNE CAMÉRA FIXE, vue d'ensemble prise de loin : la distance seule ne la rend pas inexploitable, il suffit que la pelouse se voie nettement et en couleurs. Juge seulement ce qui se voit de loin (couleur, homogénéité, zones jaunes, nues ou clairsemées, feuilles, neige, eau qui stagne), sans nommer de maladie, de carence ni de ravageur : pour une zone qui pose question, la solution commence par une photo de près. "confiance" : "moyenne" au plus.`;
+const { observation: VUE_CAMERA } = require("../src/lib/cameras.json");
+
 // Confiance et observations normalisées ; photo inexploitable → aucun score (ni affiché, ni enregistré, ni comparé)
 function normaliserAnalyse(a) {
   const confiance = String(a.confiance || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -147,8 +151,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { imageBase64, mimeType = "image/jpeg", profile = {}, weather = {}, score = 0, userId } = req.body;
-    const resolvedUserId = userId || clerkUserId;
+    const { imageBase64, mimeType = "image/jpeg", profile = {}, weather = {}, score = 0, camera = false } = req.body;
     if (!imageBase64) throw new Error("Image manquante");
 
     // ── 1. UPLOAD CLOUDINARY ──────────────────────────────────────────────
@@ -230,6 +233,7 @@ module.exports = async function handler(req, res) {
       ? `Temp: ${Math.round(weather.temp_max)}°C/${Math.round(weather.temp_min||0)}°C, Pluie: ${weather.precip||0}mm, Humidité: ${weather.humidity||0}%`
       : "Météo indisponible";
 
+    const consignesPhoto = camera ? `${CONSIGNE_CONFIANCE}\n${CONSIGNE_CAMERA}` : CONSIGNE_CONFIANCE;
     const prompt = isSynth
       ? `Tu es un expert gazon synthétique pour Mongazon360.
 Analyse cette photo de gazon synthétique.
@@ -249,7 +253,7 @@ Réponds UNIQUEMENT avec ce JSON valide (sans balises markdown) :
   ${CHAMPS_CONFIANCE}
 }
 Problèmes synthétique à détecter : granulats tassés, drainage obstrué, décoloration UV, saleté, moisissures, dégradation fibres.
-${CONSIGNE_CONFIANCE}`
+${consignesPhoto}`
       : `Expert agronome gazon pour Mongazon360. Analyse cette photo et fournis un diagnostic.
 Contexte: ${profileCtx}. ${weatherCtx}. Score actuel: ${score}/100.
 ${reglesProfil ? `RÈGLES KB OBLIGATOIRES: ${reglesProfil}` : ""}
@@ -259,7 +263,7 @@ CALIBRAGE OBLIGATOIRE : (1) note ≥80 = RARE ; un beau gazon vert et dense "nor
 Réponds UNIQUEMENT en JSON valide (sans markdown, sans texte autour), 3 problèmes MAXIMUM, descriptions courtes :
 {"etat_general":"excellent|bon|moyen|mauvais|critique","score_visuel":<0-100>,"emoji":"😊|😐|😟|😰|💀","resume":"2 phrases max adaptées au type et objectif","problemes":[{"id":"slug","nom":"Nom","description":"courte","severite":"faible|moyenne|elevee|critique","impact_score":<-30 à 0>,"solution":"action concrète adaptée au profil (bio si objectif naturel)"}],"points_positifs":["..."],"actions_urgentes":["..."],"actions_prochaines":["..."],${CHAMPS_CONFIANCE}}
 Problèmes à détecter selon le type : Universel/Sport/Ornement = oïdium, helminthosporiose, fusariose, anthracnose, mousse, mauvaises herbes, zones mortes, manque eau, brûlures azote, sol compacté, tallage excessif, tonte incorrecte · Ombre = oïdium (prioritaire), mousse, tallage faible · Rustique = espèces indésirables, zones sèches · Bermuda = dormance vs maladie, pythium en été.
-${CONSIGNE_CONFIANCE}`;
+${consignesPhoto}`;
 
     const groqBody = JSON.stringify({
       model:       require("./aiModels.cjs").VISION_MODEL, // qwen3.8 depuis le 14/09 (qwen3.6 décommissionné) — multimodal, params reasoning/JSON
@@ -359,9 +363,13 @@ ${CONSIGNE_CONFIANCE}`;
       await require("./alerting.cjs").reportServerError("Diagnostic photo — analyse illisible", e, { "Réponse": rawText.slice(0, 300) });
       analysis = normaliserAnalyse(ANALYSE_ILLISIBLE);
     }
+    if (camera && analysis.photo_exploitable) {
+      if (analysis.confiance === "elevee") analysis.confiance = "moyenne";
+      analysis.observations.unshift(VUE_CAMERA);
+    }
 
     // ── 3. SAUVEGARDE SUPABASE (photo exploitable uniquement) ─────────────
-    if (resolvedUserId && analysis.photo_exploitable) {
+    if (analysis.photo_exploitable) {
       try {
         const { createClient } = require("@supabase/supabase-js");
         const supabase = createClient(
@@ -369,7 +377,7 @@ ${CONSIGNE_CONFIANCE}`;
           process.env.SUPABASE_SERVICE_KEY
         );
         await supabase.from("diagnostics").insert({
-          user_id:        resolvedUserId,
+          user_id:        clerkUserId,
           image_url:      imageUrl,
           public_id:      publicId,
           etat_general:   analysis.etat_general || null,

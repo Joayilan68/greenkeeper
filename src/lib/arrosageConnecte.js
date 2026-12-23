@@ -6,6 +6,9 @@ import ARROSAGE from "./arrosageSol.json";
 import { marques as MARQUES } from "./arrosages.json";
 import { localeActive, t } from "./langue";
 
+// Mesure ou dose à afficher, avec la virgule ou le point de la langue de l'app
+export const nombre = (v) => Number(v).toLocaleString(localeActive(), { maximumFractionDigits: 1 });
+
 // Heures d'arrosage de la base (onglet « Arrosage Précis ») selon le sol ; sol inconnu : 5 h-8 h
 export function heuresArrosage(sol) {
   const [, debut, fin] = ARROSAGE[sol]?.match(/(\d+)h-(\d+)h/) || [null, 5, 8];
@@ -27,7 +30,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
   };
   if (pluie || solHumide) {
     if (eq.suspendu) return null;
-    const raison = solHumide ? t("Sol encore humide ({humidite} % mesurés)", { humidite: arrosSkip.capteur.humidite }) : t("La pluie suffit aujourd'hui");
+    const raison = solHumide ? t("Sol encore humide ({humidite} % mesurés)", { humidite: nombre(arrosSkip.capteur.humidite) }) : t("La pluie suffit aujourd'hui");
     if (!programmes) return { message: t("{raison} : inutile d'arroser.", { raison }), boutons: [] };
     return {
       message: t("{raison} : inutile que les programmes arrosent.", { raison }),
@@ -39,7 +42,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
   // Au-delà d'une heure par zone, la dose est donnée en 2 passages (aussi la règle des sols argileux et compactés)
   const passages = arros.minutes > 60 || ["argileux", "compacte"].includes(sol) ? 2 : 1;
   const minutes = Math.min(60, Math.ceil(arros.minutes / passages));
-  const mm = Number(arros.mm).toLocaleString(localeActive(), { maximumFractionDigits: 1 });
+  const mm = nombre(arros.mm);
   const dose = passages > 1 ? t("{mm} mm, soit 2 passages de {minutes} min par zone", { mm, minutes }) : t("{mm} mm, soit {minutes} min par zone", { mm, minutes });
   const lances = (z) => eq.lances?.zones?.[z.id] || 0;
   const aArroser = eq.zones.filter(z => lances(z) < passages);

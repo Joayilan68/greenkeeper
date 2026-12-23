@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { card } from "../lib/styles";
 import { marques as MARQUES } from "../lib/arrosages.json";
+import { nombre } from "../lib/arrosageConnecte";
 import { localeActive, t, tn } from "../lib/langue";
 
-const nombre = (v) => v.toLocaleString(localeActive(), { maximumFractionDigits: 1 });
 const heure = (date) => new Date(date).toLocaleTimeString(localeActive(), { hour:"2-digit", minute:"2-digit" });
 
 // Arrosage connecté : zones, arrosage en route (arrêt possible) et, dans « Aujourd'hui », les propositions à valider.

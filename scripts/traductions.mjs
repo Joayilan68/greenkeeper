@@ -40,6 +40,7 @@ const JSON_A_TRADUIRE = {
   "src/lib/conseilsBob.json": (j) => j.flatMap((c) => [c.title, c.body]),
   "src/lib/argumentsApp.json": (j) => j.themes.flatMap((th) => [th.court, th.ligne]),
   "src/lib/arrosageSol.json": ({ _source, ...sols }) => Object.values(sols).map((repere) => repere.split(",")[0]), // arrosageConnecte.js
+  "src/lib/cameras.json": (j) => [j.observation],
   "src/lib/diagnosticExemple.json": ({ analysis: a }) => [a.resume, ...a.problemes.flatMap((p) => [p.nom, p.description, p.solution]),
     ...a.points_positifs, ...a.observations],
 };

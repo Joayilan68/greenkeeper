@@ -16,6 +16,7 @@ import ProposerNotifications from "../components/ProposerNotifications";
 import BesoinPro from "../components/BesoinPro";
 import { suiviAProposer, comparaisonSuivi, travauxDuDernier } from "../lib/suiviDiagnostic";
 import { useParcours } from "../lib/useParcours";
+import { useCamera } from "../lib/useCamera";
 import { moisCalendrier, zoneClimatique } from "../lib/planEntretien";
 import { localeActive, T, t, tn } from "../lib/langue";
 
@@ -92,6 +93,8 @@ export default function Diagnostic() {
   const [preview, setPreview]   = useState(null);
   const [imageB64, setImageB64] = useState(null);
   const [mimeType, setMimeType] = useState("image/jpeg");
+  const [camera, setCamera]     = useState(null);   // photo venue de la caméra connectée : { prise }
+  const [demande, setDemande]   = useState(false);  // photo demandée à la caméra, réponse attendue
   const [result, setResult]     = useState(null);
   const [selected, setSelected] = useState(null);
   const [histoSupabase, setHistoSupabase] = useState([]);
@@ -116,6 +119,7 @@ export default function Diagnostic() {
 
   const { score } = calcLawnScore({ weather, profile, history, month: new Date().getMonth()+1 });
   const canUse = isPaid || isAdmin;
+  const demanderPhoto = useCamera(canUse);
 
   // Diagnostics enregistrés (Supabase) + ceux de cet appareil pas encore remontés (même photo = même diagnostic)
   const allDiags = useMemo(() => {
@@ -188,7 +192,17 @@ export default function Diagnostic() {
     }
   };
 
-  const handleInputChange = (e) => { handleFile(e.target.files[0]); e.target.value = ""; };
+  const handleInputChange = (e) => { setCamera(null); handleFile(e.target.files[0]); e.target.value = ""; };
+
+  const photoDeCamera = async () => {
+    setError(""); setDemande(true);
+    try {
+      const { photo, prise } = await demanderPhoto();
+      setCamera({ prise });
+      await handleFile(photo);
+    } catch (e) { setError(e.message); }
+    finally { setDemande(false); }
+  };
 
   const analyze = async () => {
     if (!imageB64) return;
@@ -202,7 +216,7 @@ export default function Diagnostic() {
           "Content-Type": "application/json",
           ...(token ? { "Authorization": `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ imageBase64: imageB64, mimeType, profile: profile || {}, weather: weather || {}, score, userId: user?.id })
+        body: JSON.stringify({ imageBase64: imageB64, mimeType, profile: profile || {}, weather: weather || {}, score, camera: Boolean(camera) })
       });
 
       // Parsing défensif : Vercel peut renvoyer du texte brut (413 Request Entity
@@ -257,6 +271,18 @@ export default function Diagnostic() {
     <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
       <button onClick={() => fileRef.current.click()}    style={{ ...btn.primary, fontSize:14, padding:"14px" }}>{label1}</button>
       <button onClick={() => galleryRef.current.click()} style={{ ...btn.ghost,   fontSize:14, padding:"14px" }}>{label2}</button>
+      {demanderPhoto && (
+        <>
+          <button onClick={photoDeCamera} disabled={demande} style={{ ...btn.ghost, fontSize:14, padding:"14px" }}>
+            {demande ? t("Ta caméra prend la photo…") : t("📹 Photo de ma caméra")}
+          </button>
+          <div style={{ fontSize:11, color:"#81c784", lineHeight:1.5 }}>
+            {t("Vue d'ensemble de ta pelouse, en plein jour. Pour une tache ou une maladie, une photo de près avec ton téléphone reste meilleure.")}
+            {suivi && ` ${t("Pour la photo de suivi, garde le même point de vue que la photo d'avant.")}`}
+          </div>
+        </>
+      )}
+      {error && <div style={{ fontSize:12, color:"#ef9a9a", lineHeight:1.5 }}>⚠️ {error}</div>}
     </div>
   );
 
@@ -429,7 +455,10 @@ export default function Diagnostic() {
           </div>
         )}
         <div style={{ ...card(), textAlign:"center", padding:16 }}>
-          <div style={{ fontSize:13, color:"#81c784", marginBottom:16, lineHeight:1.6 }}>{t("La photo est-elle nette et bien exposée ?")}</div>
+          <div style={{ fontSize:13, color:"#81c784", marginBottom:16, lineHeight:1.6 }}>
+            {camera?.prise && <div>{t("Photo de ta caméra, prise le {quand}.", { quand: new Date(camera.prise).toLocaleString(localeActive(), { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" }) })}</div>}
+            {camera ? t("On voit bien ta pelouse, en plein jour, et personne n'apparaît sur la photo ?") : t("La photo est-elle nette et bien exposée ?")}
+          </div>
           <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
             <button onClick={analyze} disabled={loading} style={{ ...btn.primary, fontSize:14, padding:"14px", opacity: loading ? 0.7 : 1 }}>
               {loading ? t("🔍 Analyse en cours...") : t("🔬 Lancer le diagnostic de Bob")}

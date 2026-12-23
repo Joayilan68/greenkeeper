@@ -1,8 +1,8 @@
 // api/equipements.cjs
 // Équipements connectés (table equipements, accès serveur uniquement) : clés d'accès chiffrées,
 // connecteurs Ecowitt, Netatmo et Davis (station météo), Husqvarna Automower et Gardena SILENO (robot tondeuse), Gardena
-// (arrosage ; autres marques : api/arrosages.cjs), box domotiques (api/boxes.cjs), capteurs de sol, application des mesures
-// du jardin à la météo du jour, arrêt automatique des vannes sans durée (table arrets_arrosage).
+// (arrosage ; autres marques : api/arrosages.cjs), box domotiques (api/boxes.cjs), caméras (api/cameras.cjs), capteurs de sol,
+// application des mesures du jardin à la météo du jour, arrêt automatique des vannes sans durée (table arrets_arrosage).
 // Utilisé par api/objets.js (écran « Mes équipements »), api/weather.js (app), api/send.js
 // (notifications) et api/bobContext.cjs (Bob). Aucune donnée n'est gardée au-delà de la dernière mesure.
 
@@ -10,6 +10,7 @@ const crypto = require("crypto");
 const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 const { MARQUES, ecowitt } = require("./arrosages.cjs");
 const { BOXES } = require("./boxes.cjs");
+const { CAMERAS } = require("./cameras.cjs");
 const CONNECTEURS_ARROSAGE = { ...MARQUES, ...Object.fromEntries(Object.entries(BOXES).map(([id, box]) => [id, box.arrosage])) };
 
 const FRAICHEUR_MS = 10 * 60 * 1000;   // mesure relue au plus toutes les 10 minutes
@@ -529,11 +530,12 @@ async function connecteurArrosage(supabase, eq) {
   return Object.fromEntries(Object.entries(CONNECTEURS_ARROSAGE[eq.marque] || {}).map(([nom, f]) => [nom, (...a) => f(cles, eq, ...a)]));
 }
 
-// Programmateurs et zones d'un compte, avec les clés saisies ; clés gardées telles que la marque les attend
-async function programmateursArrosage(marque, saisie) {
+// Appareils d'un compte (programmateurs et leurs zones, caméras) ; clés gardées telles que la marque les attend
+async function appareilsDuCompte(type, marque, saisie) {
+  if (type === "camera") return { cles: saisie, appareils: await CAMERAS[marque].cameras(saisie) };
   const m = CONNECTEURS_ARROSAGE[marque];
   const cles = m.preparer ? m.preparer(saisie) : saisie;
-  return { cles, programmateurs: await m.programmateurs(cles) };
+  return { cles, appareils: await m.programmateurs(cles) };
 }
 
 // Suivi de l'app, gardé à chaque relecture : programmes suspendus (pause_fin quand la marque les reprend seule), zone en
@@ -721,7 +723,7 @@ async function photoCamera(supabase, userId) {
   const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "camera").maybeSingle();
   if (!eq) throw new Error("Aucune caméra connectée");
   try {
-    const photo = await BOXES[eq.marque].photo(dechiffrer(eq.secret), eq.appareil);
+    const photo = await (CAMERAS[eq.marque] || BOXES[eq.marque]).photo(dechiffrer(eq.secret), eq.appareil);
     await supabase.from("equipements").update({ statut: "connecte", erreur: null }).eq("id", eq.id);
     return photo;
   } catch (e) {
@@ -735,6 +737,6 @@ module.exports = {
   chiffrer, dechiffrer, stationsEcowitt, mesuresEcowitt, mesuresStation, appliquerStation, etatSol, mesureSol, appliquerSol,
   urlConnexionNetatmo, jetonsNetatmo, stationsNetatmo, stationsDavis, mesuresDavis,
   urlConnexionHusqvarna, verifierEtat, jetonsHusqvarna, robotsHusqvarna, etatRobot, commandeRobot, revoquerHusqvarna,
-  jardinsGardena, reprendreRobotsGardena, programmateursArrosage, etatArrosage, commandeArrosage, couperArrosages, fermerAvantRetrait,
+  jardinsGardena, reprendreRobotsGardena, appareilsDuCompte, etatArrosage, commandeArrosage, couperArrosages, fermerAvantRetrait,
   minutesJusquaDemain7h,
 };

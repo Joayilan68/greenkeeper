@@ -11,9 +11,11 @@ import { isAndroidTWA, enProduction } from "../lib/platform";
 import { marques as EN_ATTENTE } from "../lib/equipementsEnAttente.json";
 import { marques as ARROSAGES } from "../lib/arrosages.json";
 import { marques as BOXES } from "../lib/boxes.json";
+import { marques as CAMERAS } from "../lib/cameras.json";
 import { bouton, champ, explication, lien, note } from "../lib/stylesEquipements";
 import BoxDomotique from "../components/BoxDomotique";
 import ChoixMarque from "../components/ChoixMarque";
+import ConnexionParCles from "../components/ConnexionParCles";
 
 const nombre = (v, u) => typeof v === "number" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${u}` : "—";
 
@@ -57,14 +59,12 @@ const AVEC_PREMIUM = [
   ["🌡️", "Station météo : la pluie réellement tombée et la température de ton jardin remplacent les prévisions pour arroser, tondre ou protéger ton gazon du gel."],
   ["🤖", "Robot tondeuse : l'app te propose de le mettre au repos ou de le relancer, rien n'est envoyé sans ta validation."],
   ["💧", "Arrosage : la bonne dose le matin, et les programmes suspendus quand il pleut."],
-  ["🏠", "Box domotique (Home Assistant, Jeedom) : le robot, les vannes et le capteur de sol qu'elle connaît, quelle que soit leur marque."],
+  ["📷", "Caméra : quand tu le demandes, une photo de ta pelouse prise par ta caméra, analysée par Bob."],
+  ["🏠", "Box domotique (Home Assistant, Jeedom) : les appareils du jardin qu'elle connaît, quelle que soit leur marque."],
 ];
 const TYPES_EQUIPEMENT = { station:"Station météo", robot:"Robot tondeuse", arrosage:"Arrosage", camera:"Caméra" };
 
-const A_VENIR = [
-  { icone:"📷", titre:"Caméra", texte:"Une photo de ta pelouse chaque semaine, analysée comme un diagnostic." },
-];
-const TYPES_DEMANDE = [["robot", "Robot tondeuse"], ["arrosage", "Arrosage"], ["station", "Station météo"], ["capteur", "Capteur de sol"], ["autre", "Autre"]];
+const TYPES_DEMANDE = [["robot", "Robot tondeuse"], ["arrosage", "Arrosage"], ["station", "Station météo"], ["capteur", "Capteur de sol"], ["autre", "Caméra ou autre"]];
 const NOMS_STATION = { netatmo:"Netatmo", ecowitt:"Ecowitt", davis:"Davis" };
 const NOMS_ROBOT = { husqvarna:"Husqvarna Automower", gardena:"Gardena SILENO" };
 // Stations en attente de l'accord écrit de leur marque (src/lib/equipementsEnAttente.json) : cachées en production
@@ -81,59 +81,13 @@ const NOTES_ROBOT = {
   gardena: "Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe ; si ton arrosage Gardena est sur le même compte, il est connecté en même temps.",
 };
 const MARQUES_ARROSAGE = [...Object.entries(ARROSAGES).filter(([, m]) => !m.box).map(([id, m]) => [id, m.modeles ? `${m.nom} (${m.modeles})` : m.nom]), ["autre", "Autre marque"]];
+const MARQUES_CAMERA = [...Object.entries(CAMERAS).map(([id, m]) => [id, m.nom]), ["autre", "Autre marque"]];
 const AUTRE_MARQUE = "Ta marque n'est pas encore connectable : indique-la avec ton modèle tout en bas de cette page, dans « Ton équipement n'est pas dans la liste ? ». Nous ajoutons en priorité les marques les plus demandées.";
 const PAR_BOX = `Relié à une box domotique (${Object.values(BOXES).map(b => b.nom).join(", ")}) ? Connecte-la dans la carte « Box domotique », plus bas : elle marche avec toutes les marques.`;
 
-// Connexion d'un arrosage avec les accès créés par l'utilisateur chez sa marque (src/lib/arrosages.json) : recherche des
-// programmateurs du compte, puis choix de celui à connecter
-function ConnexionArrosage({ marque, action, envoi, setErreur, onConnecte }) {
-  const { nom, lien: site, aide, champs } = ARROSAGES[marque];
-  const [acces, setAcces] = useState({});
-  const [trouves, setTrouves] = useState(null); // { programmateurs, jeton }
-  const complet = champs.every(c => acces[c.id]?.trim());
-  const chercher = async () => {
-    const d = await action({ action:"programmateurs", marque, cles: acces });
-    if (!d) return;
-    setTrouves(d);
-    if (!d.programmateurs.length) setErreur(`Aucun programmateur ni vanne sur ce compte ${nom}.`);
-  };
-  const connecter = async (id) => {
-    if (await action({ action:"programmateur", jeton: trouves.jeton, id })) onConnecte();
-    else setTrouves(null);
-  };
-  return (
-    <>
-      <div style={explication}>
-        {aide.map((texte, i) => {
-          const [avant, apres] = texte.split("{lien}");
-          return <div key={i}>{avant}{apres !== undefined && <a href={site.url} target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7" }}>{site.nom}</a>}{apres}</div>;
-        })}
-      </div>
-      {champs.map(c => (
-        <label key={c.id} style={{ display:"block", fontSize:11, color:"#81c784", marginBottom:8 }}>{c.nom}
-          <input value={acces[c.id] || ""} onChange={e => { setAcces({ ...acces, [c.id]: e.target.value }); setTrouves(null); }} autoComplete="off" autoCapitalize="off" spellCheck={false} style={champ} />
-        </label>
-      ))}
-      {!trouves?.programmateurs.length ? (
-        <button onClick={chercher} disabled={envoi || !complet} style={{ ...bouton, marginTop:4, opacity: complet ? 1 : 0.5 }}>
-          {envoi ? "Recherche…" : "Trouver mon arrosage"}
-        </button>
-      ) : (
-        <div style={{ marginTop:4 }}>
-          <div style={{ fontSize:11, color:"#81c784", marginBottom:6 }}>À connecter :</div>
-          {trouves.programmateurs.map(p => (
-            <button key={p.id} onClick={() => connecter(p.id)} disabled={envoi} style={{ ...bouton, display:"block", width:"100%", marginBottom:6 }}>
-              {envoi ? "Connexion…" : `💧 ${p.nom} (${p.zones} zone${p.zones > 1 ? "s" : ""})`}
-            </button>
-          ))}
-        </div>
-      )}
-    </>
-  );
-}
-
 // Mes équipements (depuis Mon Gazon) : station météo Netatmo, Ecowitt ou Davis, robot Husqvarna ou Gardena, arrosage
-// (marques de src/lib/arrosages.json) et box domotique (src/lib/boxes.json) connectés ; équipement non listé à signaler
+// (marques de src/lib/arrosages.json), caméra (src/lib/cameras.json) et box domotique (src/lib/boxes.json) connectés ;
+// équipement non listé à signaler
 export default function Equipements() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -151,6 +105,7 @@ export default function Equipements() {
   const [marqueStation, setMarqueStation] = useState(params.get("netatmo") ? "netatmo" : null);
   const [marqueRobot, setMarqueRobot] = useState(params.get("husqvarna") ? "husqvarna" : params.get("gardena_robot") ? "gardena" : null);
   const [marqueArrosage, setMarqueArrosage] = useState(params.get("gardena") ? "gardena" : null);
+  const [marqueCamera, setMarqueCamera] = useState(null);
 
   const chercher = async () => {
     const d = await action({ action:"stations", ...cles });
@@ -197,7 +152,9 @@ export default function Equipements() {
   const eq = donnees?.equipements?.find(e => e.type === "station");
   const eqRobot = donnees?.equipements?.find(e => e.type === "robot");
   const eqArrosage = donnees?.equipements?.find(e => e.type === "arrosage");
+  const eqCamera = donnees?.equipements?.find(e => e.type === "camera");
   const m = donnees?.station || eq?.mesures;
+  const parCles = (marque) => ({ marque, action, envoi, setErreur, onConnecte: charger, dejaEnregistrees: donnees?.equipements?.some(e => e.marque === marque) });
 
   // Compte gratuit : les équipements connectés sont inclus dans Premium (niveaux.json), connexions et commandes refusées
   // par le serveur ; un équipement déjà connecté (essai, abonnement terminé) reste visible pour être déconnecté ; pas de
@@ -447,7 +404,8 @@ export default function Equipements() {
                 </>
               )}
               {ARROSAGES[marqueArrosage]?.champs && (
-                <ConnexionArrosage key={marqueArrosage} marque={marqueArrosage} action={action} envoi={envoi} setErreur={setErreur} onConnecte={charger} />
+                <ConnexionParCles key={marqueArrosage} type="arrosage" icone="💧" chercherQuoi="Trouver mon arrosage" fiche={ARROSAGES[marqueArrosage]}
+                  rien={`Aucun programmateur ni vanne sur ce compte ${ARROSAGES[marqueArrosage].nom}.`} {...parCles(marqueArrosage)} />
               )}
               {marqueArrosage === "autre" && <div style={explication}>{PAR_BOX}<br/>{AUTRE_MARQUE}</div>}
               {ARROSAGES[marqueArrosage] && <div style={note}>{ARROSAGES[marqueArrosage].note}</div>}
@@ -455,24 +413,44 @@ export default function Equipements() {
           )}
         </div>
 
-        {donnees && <BoxDomotique equipements={donnees.equipements} action={action} envoi={envoi} onChange={charger} />}
-
-        <div style={card()}>
-          <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>🔜 En préparation</div>
-          {A_VENIR.map(a => (
-            <div key={a.titre} style={{ display:"flex", gap:10, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
-              <span style={{ fontSize:18 }}>{a.icone}</span>
-              <div>
-                <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>{a.titre}</div>
-                <div style={{ fontSize:11, color:"#81c784", lineHeight:1.5 }}>{a.texte}</div>
+        <div data-tuile="equipements-camera" style={card()}>
+          <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2" }}>📷 Caméra</div>
+          {eqCamera ? (
+            <>
+              <div style={{ fontSize:12, color: eqCamera.statut === "erreur" ? "#f9a825" : "#a5d6a7", margin:"6px 0 8px" }}>
+                {eqCamera.nom} · {(CAMERAS[eqCamera.marque] || BOXES[eqCamera.marque]).nom} · {eqCamera.statut === "erreur" ? `⚠️ ${eqCamera.erreur}` : "✓ connectée"}
               </div>
-            </div>
-          ))}
-          <div style={{ fontSize:11, color:"#a5d6a7", lineHeight:1.6, marginTop:8 }}>
-            En attendant, indique ton équipement dans ton profil : l'app adapte déjà ses conseils.{" "}
-            <span onClick={() => navigate("/setup")} style={{ textDecoration:"underline", cursor:"pointer" }}>Mon profil →</span>
-          </div>
+              <div style={{ fontSize:11, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>
+                Dans « Diagnostic », touche « Photo de ma caméra » : Bob analyse ta pelouse vue de ta caméra. L'app ne prend une photo que quand tu la demandes.
+              </div>
+              <button onClick={() => navigate("/diagnostic")} style={{ ...bouton, marginBottom:10 }}>Ouvrir le diagnostic</button>
+              <div>
+                <button onClick={() => retirer(eqCamera.id)} disabled={envoi} style={lien}>
+                  {BOXES[eqCamera.marque] ? "Déconnecter la caméra" : "Déconnecter la caméra (l'accès est effacé)"}
+                </button>
+              </div>
+            </>
+          ) : donnees && (
+            <>
+              <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.6, margin:"6px 0 10px" }}>
+                Une caméra voit ta pelouse ? Connecte-la : dans « Diagnostic », tu lui demandes une photo et Bob l'analyse. L'app ne prend une photo que quand tu la demandes.
+              </div>
+              <ChoixMarque question="Quelle est la marque de ta caméra ?" marques={MARQUES_CAMERA} choix={marqueCamera} onChoix={setMarqueCamera} />
+              {CAMERAS[marqueCamera] && (
+                <>
+                  <ConnexionParCles key={marqueCamera} type="camera" icone="📷" chercherQuoi="Trouver ma caméra" fiche={CAMERAS[marqueCamera]}
+                    rien={CAMERAS[marqueCamera].aucune} {...parCles(marqueCamera)} />
+                  <div style={note}>{CAMERAS[marqueCamera].note}</div>
+                </>
+              )}
+              {marqueCamera === "autre" && (
+                <div style={explication}>Ta caméra est dans Home Assistant ? Connecte-le dans la carte « Box domotique », plus bas : l'app utilise la caméra que tu choisis, quelle que soit sa marque.<br/>{AUTRE_MARQUE}</div>
+              )}
+            </>
+          )}
         </div>
+
+        {donnees && <BoxDomotique equipements={donnees.equipements} action={action} envoi={envoi} onChange={charger} />}
 
         <div style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>🙋 Ton équipement n'est pas dans la liste ?</div>
@@ -481,7 +459,8 @@ export default function Equipements() {
           ) : (
             <>
               <div style={{ fontSize:11, color:"#a5d6a7", lineHeight:1.6, marginBottom:8 }}>
-                Dis-nous lequel : les équipements les plus demandés seront connectés en priorité. Envoi anonyme.
+                Dis-nous lequel : les équipements les plus demandés seront connectés en priorité. Envoi anonyme. En attendant, indique-le dans{" "}
+                <span onClick={() => navigate("/setup")} style={{ textDecoration:"underline", cursor:"pointer" }}>ton profil</span> : l'app adapte déjà ses conseils.
               </div>
               <label style={{ fontSize:11, color:"#81c784" }}>Type
                 <select value={demande.type} onChange={e => setDemande({ ...demande, type: e.target.value })} style={champ}>
