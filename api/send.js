@@ -1,15 +1,8 @@
 // api/send.js
-// POST /api/send?type=alert|alert-test|notification-test|notif-open|reminder|save-sub|save-reminders
+// POST /api/send?type=… → un bloc par type après la tâche planifiée (publications, bienvenue, ligue, email, alert…)
 // GET  /api/send → cron quotidien 8h00 (Vercel cron, en-tête Authorization: Bearer CRON_SECRET obligatoire)
 
-const REMINDER_LABELS = {
-  tonte:     { icon:"✂️", label:"Tonte",               desc:"Fréquence de tonte recommandée" },
-  arrosage:  { icon:"💧", label:"Arrosage",             desc:"Rappel d'arrosage régulier" },
-  engrais:   { icon:"🌱", label:"Engrais",              desc:"Application d'engrais" },
-  fongicide: { icon:"🦠", label:"Prévention maladies", desc:"Surveillance des maladies fongiques" },
-  aeration:  { icon:"🌀", label:"Aération",             desc:"Aération du sol" },
-  desherbage:{ icon:"🪴", label:"Désherbage",           desc:"Élimination des mauvaises herbes" },
-};
+const { envoyerEmail } = require("./resend.cjs");
 
 function buildReminderHtml(reminders, userName, profile) {
   const year = new Date().getFullYear();
@@ -175,19 +168,13 @@ async function supprimerAbonnementMort(supabase, err, uid) {
 
 // Conseil par email (relais d'une notification pour un compte sans abonnement push)
 async function envoyerConseilEmail(to, prenom, title, body, url) {
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-    body: JSON.stringify({
-      from:    "Bob de Mongazon360 <bonjour@mongazon360.fr>",
-      to:      [to],
-      subject: title,
-      html:    buildConseilEmailHtml(prenom, title, body, url),
-      headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
-    }),
+  await envoyerEmail({
+    from:    "Bob de Mongazon360 <bonjour@mongazon360.fr>",
+    to:      [to],
+    subject: title,
+    html:    buildConseilEmailHtml(prenom, title, body, url),
+    headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
   });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || d.error) throw new Error("Resend : " + (d.error?.message || r.status));
 }
 
 function initWebpush() {
@@ -559,19 +546,13 @@ module.exports = async function handler(req, res) {
                 }
                 relancesPush++;
               } else {
-                const r = await fetch("https://api.resend.com/emails", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-                  body: JSON.stringify({
-                    from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email], subject: msg.title,
-                    html: buildOffreEmailHtml(u.first_name || "jardinier", msg.title, [esc(msg.body)],
-                      msg.bouton || (profilComplet ? "Ouvrir Mongazon360" : "Créer mon plan"),
-                      `https://mongazon360.fr${avecMesure(msg.url, jetonOuverture(u.id, today, typeMsg))}`),
-                    headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
-                  }),
+                await envoyerEmail({
+                  from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email], subject: msg.title,
+                  html: buildOffreEmailHtml(u.first_name || "jardinier", msg.title, [esc(msg.body)],
+                    msg.bouton || (profilComplet ? "Ouvrir Mongazon360" : "Créer mon plan"),
+                    `https://mongazon360.fr${avecMesure(msg.url, jetonOuverture(u.id, today, typeMsg))}`),
+                  headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
                 });
-                const d = await r.json().catch(() => ({}));
-                if (!r.ok || d.error) throw new Error("Resend : " + (d.error?.message || r.status));
                 if (remMap[u.id]) { // trace de l'email (Pilotage : envois et retours des messages de démarrage et des relances)
                   await supabase.from("reminders").update({
                     notif_log: appendNotifLog(remMap[u.id].notif_log, { date: today, priority: 5, type: typeMsg, slot, channel: "email" }),
@@ -701,27 +682,20 @@ module.exports = async function handler(req, res) {
             : false;
           if (!alreadyEmailedToday) {
             try {
-              const emailRes = await fetch("https://api.resend.com/emails", {
-                method: "POST",
-                headers: { "Content-Type":"application/json", "Authorization":`Bearer ${process.env.RESEND_API_KEY}` },
-                body: JSON.stringify({
-                  from:    "Mongazon360 <bonjour@mongazon360.fr>",
-                  to:      [email],
-                  subject: `🌿 [Mongazon360®] ${decision.title}`,
-                  html:    buildReminderHtml(
-                             [{ icon: "⚠️", label: decision.title, desc: decision.body }],
-                             "Jardinier", profile
-                           ),
-                }),
+              await envoyerEmail({
+                from:    "Mongazon360 <bonjour@mongazon360.fr>",
+                to:      [email],
+                subject: `🌿 [Mongazon360®] ${decision.title}`,
+                html:    buildReminderHtml(
+                           [{ icon: "⚠️", label: decision.title, desc: decision.body }],
+                           "Jardinier", profile
+                         ),
               });
-              const d = await emailRes.json();
-              if (!d.error) {
-                logUpdated = appendNotifLog(logUpdated, {
-                  date: today, priority: 1, type: decision.type, slot, channel: "email",
-                });
-                emailSent++;
-              }
-            } catch (e) { console.error("cron email:", e.message); }
+              logUpdated = appendNotifLog(logUpdated, {
+                date: today, priority: 1, type: decision.type, slot, channel: "email",
+              });
+              emailSent++;
+            } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — alerte urgente par email", e, { user: user_id }); }
           }
         }
 
@@ -886,17 +860,13 @@ module.exports = async function handler(req, res) {
             }
             if (email) {
               try {
-                await fetch("https://api.resend.com/emails", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-                  body: JSON.stringify({
-                    from: "Mongazon360 <bonjour@mongazon360.fr>",
-                    to: [email],
-                    subject: `⭐ Ton essai Premium Mongazon360 se termine ${when}`,
-                    html: buildTrialEmailHtml(prenom, when),
-                  }),
+                await envoyerEmail({
+                  from: "Mongazon360 <bonjour@mongazon360.fr>",
+                  to: [email],
+                  subject: `⭐ Ton essai Premium Mongazon360 se termine ${when}`,
+                  html: buildTrialEmailHtml(prenom, when),
                 });
-              } catch (e) { console.error("cron trial email:", e.message); }
+              } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — email de fin d'essai", e, { user: u.id }); }
             }
             try {
               await fetch(`https://api.clerk.com/v1/users/${u.id}/metadata`, {
@@ -921,14 +891,8 @@ module.exports = async function handler(req, res) {
           const { OFFRE, offreEnCours } = require("./offreSaison.cjs");
           const euros = (n) => `${String(n).replace(".", ",")} €`;
           const sendOffre = async (to, subject, html) => {
-            const r = await fetch("https://api.resend.com/emails", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-              body: JSON.stringify({ from: "Mongazon360 <bonjour@mongazon360.fr>", to: [to], subject, html,
-                headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" } }),
-            });
-            const d = await r.json().catch(() => ({}));
-            if (!r.ok || d.error) throw new Error("Resend : " + (d.error?.message || r.status));
+            await envoyerEmail({ from: "Mongazon360 <bonjour@mongazon360.fr>", to: [to], subject, html,
+              headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" } });
             offreEmails++;
           };
           const offre = offreEnCours();
@@ -1013,25 +977,19 @@ module.exports = async function handler(req, res) {
             const email = primaryEmail(u);
             if (!email) continue;
 
-            const r = await fetch("https://api.resend.com/emails", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-              body: JSON.stringify({
-                from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
-                subject: "🤖 Tu as posé tes 3 questions à Bob ce mois-ci",
-                headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
-                html: buildOffreEmailHtml(u.first_name || "jardinier", "Bob a encore plein de conseils pour toi 🌿", [
-                  `Tu as utilisé tes 3 questions gratuites à Bob ce mois-ci. Elles reviennent le 1er ${moisSuivant}.`,
-                  "Avec <b>Premium</b>, Bob répond à <b>20 questions par jour</b>, analyse tes photos de pelouse (diagnostic photo) et calcule l'arrosage au millimètre selon la météo de ta commune.",
-                  offre
-                    ? `Jusqu'au <b>${offre.finLabel}</b> : <b>Premium 1 an à ${euros(OFFRE.prixOffre)}</b> au lieu de ${euros(OFFRE.prixAnnuel)}, sur le site.`
-                    : `Premium : ${euros(OFFRE.prixMensuel)} par mois sans engagement, ou ${euros(OFFRE.prixAnnuel)} par an.`,
-                  "🎁 Autre possibilité : <b>parraine un ami</b> depuis Mon Gazon → « Parraine tes amis ». Il a 1 mois de Premium offert, et toi aussi dès qu'il utilise l'app.",
-                ], offre ? `Premium 1 an à ${euros(OFFRE.prixOffre)}` : "Passer Premium"),
-              }),
+            await envoyerEmail({
+              from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
+              subject: "🤖 Tu as posé tes 3 questions à Bob ce mois-ci",
+              headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
+              html: buildOffreEmailHtml(u.first_name || "jardinier", "Bob a encore plein de conseils pour toi 🌿", [
+                `Tu as utilisé tes 3 questions gratuites à Bob ce mois-ci. Elles reviennent le 1er ${moisSuivant}.`,
+                "Avec <b>Premium</b>, Bob répond à <b>20 questions par jour</b>, analyse tes photos de pelouse (diagnostic photo) et calcule l'arrosage au millimètre selon la météo de ta commune.",
+                offre
+                  ? `Jusqu'au <b>${offre.finLabel}</b> : <b>Premium 1 an à ${euros(OFFRE.prixOffre)}</b> au lieu de ${euros(OFFRE.prixAnnuel)}, sur le site.`
+                  : `Premium : ${euros(OFFRE.prixMensuel)} par mois sans engagement, ou ${euros(OFFRE.prixAnnuel)} par an.`,
+                "🎁 Autre possibilité : <b>parraine un ami</b> depuis Mon Gazon → « Parraine tes amis ». Il a 1 mois de Premium offert, et toi aussi dès qu'il utilise l'app.",
+              ], offre ? `Premium 1 an à ${euros(OFFRE.prixOffre)}` : "Passer Premium"),
             });
-            const d = await r.json().catch(() => ({}));
-            if (!r.ok || d.error) throw new Error("Resend : " + (d.error?.message || r.status));
             const m = await fetch(`https://api.clerk.com/v1/users/${u.id}/metadata`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` },
@@ -1421,25 +1379,19 @@ module.exports = async function handler(req, res) {
       const today = new Date().toISOString().slice(0, 10);
       const jeton = require("./notifOpen.cjs").jetonOuverture(userId, today, "bienvenue");
       const lien = (chemin, texte) => `<a href="https://mongazon360.fr${avecMesure(chemin, jeton)}" style="color:#2e7d32;font-weight:700;">${texte}</a>`;
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-        body: JSON.stringify({
-          from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
-          subject: "Bienvenue sur Mongazon360 🌿 voici comment bien démarrer",
-          html: buildOffreEmailHtml(u.firstName || "jardinier", "Bienvenue sur Mongazon360 !", [
-            "Je suis Bob, ton coach gazon. Voici ce que tu peux faire dès maintenant :",
-            `📅 ${lien("/today", "Aujourd'hui")} : chaque jour, ce qu'il faut faire (ou ne pas faire) pour ton gazon, selon la météo chez toi.`,
-            `🔬 ${lien("/diagnostic", "Diagnostic")} : une photo de ton gazon, et je te dis ce qui ne va pas et comment le soigner.`,
-            `🌿 ${lien("/my-lawn", "Mon Gazon")} : complète ton profil (sol, type de gazon, matériel). Plus il est précis, plus mes conseils le sont.`,
-            "🤖 Une question ? Appuie sur le petit robot en bas à droite de l'écran, je te réponds.",
-            `🔔 Pour être prévenu au bon moment (tonte, arrosage, gel), autorise les notifications : bouton « Activer » sur l'${lien("/", "accueil")}.`,
-            "À très vite au jardin,<br/>Bob",
-          ], "Voir ce que je fais aujourd'hui", `https://mongazon360.fr${avecMesure("/today", jeton)}`),
-        }),
+      await envoyerEmail({
+        from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
+        subject: "Bienvenue sur Mongazon360 🌿 voici comment bien démarrer",
+        html: buildOffreEmailHtml(u.firstName || "jardinier", "Bienvenue sur Mongazon360 !", [
+          "Je suis Bob, ton coach gazon. Voici ce que tu peux faire dès maintenant :",
+          `📅 ${lien("/today", "Aujourd'hui")} : chaque jour, ce qu'il faut faire (ou ne pas faire) pour ton gazon, selon la météo chez toi.`,
+          `🔬 ${lien("/diagnostic", "Diagnostic")} : une photo de ton gazon, et je te dis ce qui ne va pas et comment le soigner.`,
+          `🌿 ${lien("/my-lawn", "Mon Gazon")} : complète ton profil (sol, type de gazon, matériel). Plus il est précis, plus mes conseils le sont.`,
+          "🤖 Une question ? Appuie sur le petit robot en bas à droite de l'écran, je te réponds.",
+          `🔔 Pour être prévenu au bon moment (tonte, arrosage, gel), autorise les notifications : bouton « Activer » sur l'${lien("/", "accueil")}.`,
+          "À très vite au jardin,<br/>Bob",
+        ], "Voir ce que je fais aujourd'hui", `https://mongazon360.fr${avecMesure("/today", jeton)}`),
       });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok || d.error) throw new Error("Resend : " + (d.error?.message || r.status));
       try { // trace de l'envoi pour la mesure des clics (ligne de rappels créée à la première connexion)
         const { createClient } = require("@supabase/supabase-js");
         const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -1556,24 +1508,6 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  // ── SAVE-REMINDERS (préférences rappels → Supabase) ───────────────────────
-  if (type === "save-reminders") {
-    try {
-      const { userId, email, preferences, consents } = req.body;
-      if (!userId) throw new Error("userId manquant");
-      const { createClient } = require("@supabase/supabase-js");
-      const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
-      await supabase.from("reminders").upsert(
-        { user_id: userId, email: email || null, preferences, consents, updated_at: new Date().toISOString() },
-        { onConflict: "user_id" }
-      );
-      return res.json({ success: true });
-    } catch (e) {
-      console.error("save-reminders:", e.message);
-      return res.status(500).json({ error: e.message });
-    }
-  }
-
   // ── ALERT — erreur remontée par l'application (usePilotage / ErrorBoundary) ──
   // Stockage error_events + email dédoublonné côté serveur (api/alerting.cjs).
   if (type === "alert") {
@@ -1651,33 +1585,6 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  // ── REMINDER (email) ──────────────────────────────────────────────────────
-  if (type === "reminder") {
-    try {
-      const { reminders, userEmail, userName = "Jardinier", profile = {} } = req.body;
-      if (!reminders?.length || !userEmail) throw new Error("Données manquantes");
-
-      const emailRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${process.env.RESEND_API_KEY}` },
-        body: JSON.stringify({
-          from:    "Mongazon360 <bonjour@mongazon360.fr>",
-          to:      [userEmail],
-          subject: `🌿 [Mongazon360®] Rappel : ${reminders.map(r => r.label).join(", ")}`,
-          html:    buildReminderHtml(reminders, userName, profile),
-        }),
-      });
-
-      const data = await emailRes.json();
-      if (data.error) throw new Error("Resend: " + data.error.message);
-      return res.json({ success: true, emailId: data.id });
-
-    } catch (e) {
-      console.error("send reminder:", e.message);
-      return res.status(500).json({ error: e.message });
-    }
-  }
-
   // ── PARCOURS (Création / Regarnissage) — expose le moteur au front ────────
   // ?type=parcours-cansow : analyse de fenêtre (canSow) — lecture seule, aucun écrit
   if (type === "parcours-cansow") {
@@ -1718,5 +1625,5 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  return res.status(400).json({ error: "Type requis : ?type=alert|notification-test|reminder|parcours-cansow|parcours-schedule|parcours-current" });
+  return res.status(400).json({ error: "Type inconnu" });
 };

@@ -5,6 +5,7 @@
 // 6 h, 20 emails/heure maximum, et plus aucun stockage au-delà de 300 événements/heure (anti-flood).
 
 const crypto = require("crypto");
+const { envoyerEmail } = require("./resend.cjs");
 
 const ALERT_TO         = "mongazon360@gmail.com";
 const EMAIL_DEDUP_H    = 6;
@@ -115,19 +116,12 @@ function buildAlertHtml({ kind, message, severity, source, details, count }) {
 
 async function sendAlertEmail(event, count = 1) {
   const emoji = { error:"🔴", warning:"🟠", info:"🔵" }[event.severity] || "🔴";
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${process.env.RESEND_API_KEY}` },
-    body: JSON.stringify({
-      from:    "Mongazon360 Pilotage <bonjour@mongazon360.fr>",
-      to:      [ALERT_TO],
-      subject: `${emoji} [MG360]${STA ? " [STA]" : ""} ${event.kind}${event.details?.Diagnostic ? " · 🤖 robot très probable" : ""}`.slice(0, 150),
-      html:    buildAlertHtml({ ...event, count }),
-    }),
+  await envoyerEmail({
+    from:    "Mongazon360 Pilotage <bonjour@mongazon360.fr>",
+    to:      [ALERT_TO],
+    subject: `${emoji} [MG360]${STA ? " [STA]" : ""} ${event.kind}${event.details?.Diagnostic ? " · 🤖 robot très probable" : ""}`.slice(0, 150),
+    html:    buildAlertHtml({ ...event, count }),
   });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok || data.error) throw new Error("Resend : " + (data.error?.message || r.status));
-  return data.id;
 }
 
 // Enregistre un événement et envoie l'email si nécessaire. Ne lève jamais d'exception.

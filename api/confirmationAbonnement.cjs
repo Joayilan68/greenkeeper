@@ -7,6 +7,7 @@
 // Identité de l'éditeur : src/lib/editeur.json. Un échec ne bloque jamais l'abonnement : il est signalé dans Pilotage →
 // Bugs pour un envoi à la main.
 
+const { envoyerEmail } = require("./resend.cjs");
 const EDITEUR = require("../src/lib/editeur.json");
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -78,16 +79,10 @@ ${effets}
 <p style="margin-top:20px">Merci d'avoir choisi Premium,<br/>L'équipe Mongazon360</p>`);
 }
 
-// Envoi par Resend ; la clé d'idempotence évite un 2e email si Stripe renvoie le même événement
+// La clé d'idempotence évite un 2e email si Stripe renvoie le même événement
 async function envoyer(m, cle) {
   if (!m) throw new Error("adresse email du client absente chez Stripe");
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": cle },
-    body: JSON.stringify(m),
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || d.error) throw new Error("Resend : " + (d.error?.message || d.message || r.status));
+  await envoyerEmail(m, { cle });
 }
 
 async function envoyerConfirmation(stripe, session, prenom) {

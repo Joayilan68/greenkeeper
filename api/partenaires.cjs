@@ -8,6 +8,7 @@
 // → réponse « ok » sans rien enregistrer ; 20 demandes par heure au plus (l'accusé de réception ne doit pas servir à
 // envoyer des emails en masse).
 const { reportServerError } = require("./alerting.cjs");
+const { envoyerEmail } = require("./resend.cjs");
 const SERVICES = require("../src/lib/servicesPartenaires.json");
 
 const BOITE = "contact@mongazon360.fr";
@@ -40,15 +41,6 @@ function verifier(b) {
   if (d.rayon_km !== null && (d.rayon_km < 1 || d.rayon_km > 300)) return { erreur: "Le rayon d'intervention doit être compris entre 1 et 300 km." };
   if (!d.services.length) return { erreur: "Cochez au moins un service." };
   return { demande: { ...d, siret: d.siret || null } };
-}
-
-async function envoyerEmail(corps) {
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-    body: JSON.stringify(corps),
-  });
-  if (!r.ok) throw new Error(`Resend ${r.status} : ${(await r.text()).slice(0, 200)}`);
 }
 
 const ligne = (titre, valeur) => `<tr><td style="padding:6px 12px 6px 0;color:#5b6f61;white-space:nowrap;vertical-align:top">${titre}</td><td style="padding:6px 0">${valeur}</td></tr>`;
@@ -135,4 +127,4 @@ async function handler(req, res) {
   }
 }
 
-module.exports = { handler, verifier, envoyerEmail, SERVICES };
+module.exports = { handler, verifier, SERVICES };
