@@ -748,7 +748,7 @@ export function Cookies() {
           <SubSection title="🔒 Technologies strictement nécessaires (sans consentement)">
             Ces technologies sont indispensables au fonctionnement de l'application ou au service que vous demandez, et ne nécessitent pas votre consentement :<br/><br/>
             • <strong>Authentification (Clerk)</strong> : cookies de session permettant de vous maintenir connecté à votre compte ;<br/>
-            • <strong>Préférences utilisateur</strong> : mémorisation de votre profil gazon, des consentements acceptés et de la complétion de l'onboarding ;<br/>
+            • <strong>Préférences utilisateur</strong> : mémorisation de votre profil gazon, de la commune choisie sur l'accueil ou dans le calendrier de votre pelouse, des consentements acceptés et de la complétion de l'onboarding ;<br/>
             • <strong>Suivi technique</strong> : capture de la source d'arrivée (UTM, referer) pour mesurer la performance des campagnes (anonymisé).
           </SubSection>
 

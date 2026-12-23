@@ -2583,3 +2583,5 @@ du premier onglet).
   essais réussis. Page Presse : contenu inchangé, boutons de l'en-tête alignés.
   Accueil du chantier n° 2 : un visiteur au téléphone en anglais ou en allemand ne voit plus l'accueil français pendant la
   seconde du chargement (STA ; sans effet en prod tant que ces langues n'y sont pas ouvertes).
+  Page Cookies (STA) : la commune choisie sur l'accueil ou dans le calendrier, gardée sur l'appareil, est citée dans les
+  « Préférences utilisateur » (texte à valider par Jordan ; date du texte à remettre au jour de la mise en prod).
