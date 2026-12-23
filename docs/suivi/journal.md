@@ -2544,3 +2544,12 @@ du premier onglet).
 - 23/12/2026 (soir) — En prod (go de Jordan, main 281bf74, en ligne à 19 h 20) : objectif « Gazon parfait ». Choisi dans le Profil, il
   s'affichait « gazon_parfait » sur Mon gazon ; choisi dans la fenêtre de bienvenue, il n'était pas coché dans le Profil. Affichage
   seulement, aucun conseil faux ; les profils déjà enregistrés se corrigent seuls à la prochaine ouverture de l'app.
+- 23/12/2026 (soir) — Demande de Jordan : tant qu'on est en avance, avancer les chantiers déjà prévus, pour arriver à la reprise de
+  mars prêts et se concentrer sur l'acquisition. Constat : environ 2 semaines d'avance sur les chantiers de janvier, mais en retard
+  sur les visites (44 la semaine du 14 au 20/12 ; objectif du plan « trafic ×10 » : 500 par semaine au 1/03). Ordre retenu, d'abord
+  ce qui amène des visiteurs et demande du temps à Google : 1) outil « Le calendrier de ma pelouse » ; 2) accueil lisible par
+  Google ; 3) « Qui sommes-nous » et page des paysagistes ; 4) calendrier 2027 à imprimer (1 à 4 visés sur STA d'ici le 31/12, au
+  lieu du 29/01) ; 5) Belgique et Luxembourg : zones, pays non couverts, mesure par pays, compteur des ventes UE ; 6) liens Cleva
+  et textes légaux (mi-janvier) ; 7) app complète en anglais et en allemand, articles publiés sur mongazon360.com ; 8) rapport
+  mensuel de Bob « Ce qui a changé » ; 9) altitude (fin janvier). Février : essais avec les testeurs, publicités et presse
+  préparées ; mars : acquisition. Chaque mise en prod avec le go de Jordan.
