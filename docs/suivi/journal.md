@@ -2553,3 +2553,15 @@ du premier onglet).
   et textes légaux (mi-janvier) ; 7) app complète en anglais et en allemand, articles publiés sur mongazon360.com ; 8) rapport
   mensuel de Bob « Ce qui a changé » ; 9) altitude (fin janvier). Février : essais avec les testeurs, publicités et presse
   préparées ; mars : acquisition. Chaque mise en prod avec le go de Jordan.
+- 23/12/2026 (soir) — Chantier n° 1 construit et testé sur STA, 3 semaines avant la date prévue : l'outil « Le calendrier de ma
+  pelouse » (`/calendrier-pelouse`). Le visiteur tape sa commune : date de la première tonte, semis, scarification, engrais,
+  année d'un coup d'œil et gestes mois par mois, tirés de la base ; lien vers la création de compte, partage, mesure dans
+  Pilotage. 98 essais réussis (téléphone, ordinateur, sans JavaScript, Belgique, Luxembourg, Suisse, montagne, panne de la
+  recherche). La règle qui donne la zone d'un jardin, écrite 3 fois dans l'app et le serveur, est maintenant unique (116 901
+  points comparés, aucun écart).
+- 23/12/2026 (soir) — À décider par Jordan : la Champagne. La base et les articles la mettent dans le Nord-Est (première tonte le
+  1er avril), mais la règle de calcul de la base (longitude au-dessus de 5) place Reims, Troyes, Châlons-en-Champagne, Épernay,
+  Charleville-Mézières et Saint-Dizier dans le Centre (20 mars) ; seul Chaumont est bien placé. Proposition : compter aussi
+  dans le Nord-Est les jardins à l'est de la longitude 3,9 et au nord de la latitude 47,9 ; base et règle corrigées ensemble.
+- 23/12/2026 (soir) — L'outil donne des dates que le quiz de la ligue d'hiver demande les semaines du 3/01 et du 24/01 (comme
+  l'accueil visiteur et les articles) : sa bande est cachée sur la page Conseils les semaines du 27/12 au 9/01 et du 17 au 30/01.

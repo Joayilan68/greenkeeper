@@ -9,6 +9,8 @@ import { MONTHLY_PLAN, pluieUtile, solSecSansPluie } from "./lawn";
 import CALENDRIER from "./calendrierActions.json";
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
+import CLIMAT from "./zonesClimat.json";
+import { zoneDe } from "./zoneClimat.mjs";
 import { aTraduire } from "./langue";
 
 // ── Équipement déclaré (profil) — adapte les recommandations ─────────────────
@@ -20,8 +22,7 @@ export const hasArrosageAuto = (p) =>
   p?.arrosage === "automatique" ||
   (Array.isArray(p?.materiel) && p.materiel.includes("arroseur"));
 
-// ── Zone climatique (GPS → zone) ──────────────────────────────────────────────
-// Identique à useRecommandations.js — centralisé ici comme référence unique
+// ── Zone climatique (GPS → zone) : règles de src/lib/zonesClimat.json ─────────
 export function zoneClimatique(profile) {
   // 1. Coordonnées depuis le profil (vérifiées par useProfile)
   let lat = profile?.lat;
@@ -34,21 +35,7 @@ export function zoneClimatique(profile) {
       if (loc?.lat && loc?.lon) { lat = loc.lat; lon = loc.lon; }
     } catch {}
   }
-  if (!lat || !lon) return "centre"; // défaut sans GPS
-
-  // Corse
-  if (lat >= 41.3 && lat <= 43.1 && lon >= 8.5 && lon <= 9.6) return "corse";
-  // Sud méditerranéen (Provence, Languedoc, PACA)
-  if (lat < 44.5 && lon > 2)  return "sud";
-  // Sud-Ouest (Occitanie, Nouvelle-Aquitaine sud)
-  if (lat < 44.5 && lon <= 2) return "sud_ouest";
-  // Nord (Nord-Pas-de-Calais)
-  if (lat > 50) return "nord";
-  // Nord-Est continental (Alsace, Lorraine, Champagne)
-  if (lon > 5 && lat >= 46.5 && lat <= 50) return "nord_est";
-  // Ouest océanique (Bretagne, Normandie, Pays de Loire)
-  if (lon < 0 || (lon < 1.5 && lat > 46)) return "ouest";
-  return "centre";
+  return lat && lon ? zoneDe(CLIMAT, lat, lon) : CLIMAT.defaut;
 }
 
 // ── Label zone pour affichage ─────────────────────────────────────────────────

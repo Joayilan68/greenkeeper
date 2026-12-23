@@ -5,32 +5,27 @@
 // CommonJS pur : aucun import ESM, aucun appel réseau, aucun effet de bord.
 // 100% testable. Le front et le cron l'appellent ; eux gèrent la base et la météo.
 //
-// ⚠️ COHÉRENCE : la logique zone est calquée sur src/lib/planEntretien.js
-//    (fonction zoneClimatique). Si le mapping lat/lon→zone change là-bas,
-//    répercuter ici. Les fenêtres de semis viennent de la KB "Fenêtres Semis par Zone".
+// Zones : mêmes règles que l'app (src/lib/zonesClimat.json, lu par src/lib/zoneClimat.mjs).
+// Les fenêtres de semis viennent de la KB "Fenêtres Semis par Zone".
 //
 // P-1 couvre : mapping lat/lon → zone + canSow (3 vérifications KB).
 // P-2 (échéancier) et P-3 (phase courante) viendront ensuite.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// ── Données des 8 zones (KB "Fenêtres Semis par Zone") ───────────────────────
-// soilMin/soilMax = fourchette de température sol (6 cm) pour germination.
+const CLIMAT = require("../src/lib/zonesClimat.json");
 
+// Zone climatique : première règle qui convient (une borne absente n'écarte aucun lieu), centre sans GPS
 function zoneFromLatLon(lat, lon) {
-  if (typeof lat !== "number" || typeof lon !== "number") return "centre"; // défaut sans GPS
-  if (lat >= 41.3 && lat <= 43.1 && lon >= 8.5 && lon <= 9.6) return "corse";
-  if (lat < 44.5 && lon > 2)  return "sud";
-  if (lat < 44.5 && lon <= 2) return "sud_ouest";
-  if (lat > 50) return "nord";
-  if (lon > 5 && lat >= 46.5 && lat <= 50) return "nord_est";
-  if (lon < 0 || (lon < 1.5 && lat > 46)) return "ouest";
-  return "centre";
+  if (typeof lat !== "number" || typeof lon !== "number") return CLIMAT.defaut;
+  const regle = CLIMAT.france.find((r) => !(lat < r.latMin || lat > r.latMax || lat >= r.latSous || lat <= r.latSur
+    || lon < r.lonMin || lon > r.lonMax || lon >= r.lonSous || lon <= r.lonSur));
+  return regle ? regle.zone : CLIMAT.defaut;
 }
 
 // ── Prochaine fenêtre indicative (texte) selon la zone et le mois courant ────
 // Sert au message de blocage. Les mois sont INDICATIFS (la vraie décision = sol réel).
 
-// ── Données des 8 zones : fenêtres de semis en DATES FINES + temp. sol ────────
+// ── Données des 7 zones : fenêtres de semis en DATES FINES + temp. sol ────────
 // Chaque fenêtre = { debutPossible, debutOptimal, finOptimal } en [mois, jour].
 // Verdict : avant debutPossible → bloqué (trop tôt) ; entre debutPossible et
 // debutOptimal → avertissement ; dans [debutOptimal, finOptimal] → feu vert ;

@@ -718,7 +718,7 @@ async function fetchParcours() {
     const [visites, evenements, attente] = await Promise.all([
       lire(() => sb.from("site_visits").select("path, source, created_at").eq("signed_in", false).gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("funnel_events").select("step, path, meta, visite, created_at")
-        .in("step", ["page_view", "conseils_vue", "premium_souscrit", ...ETAPES_2211, ...ETAPES_INSCRIPTION])
+        .in("step", ["page_view", "conseils_vue", "premium_souscrit", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER])
         .gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("pros_attente").select("source, created_at").gte("created_at", depuis).order("created_at")),
     ]);
@@ -744,6 +744,8 @@ const ETAPES_2211 = ["anon_diag_exemple", "anon_diag_started", "signup_from_teas
 // envoyé, page du code envoyé par email, message d'erreur affiché (src/pages/Login.jsx), compte créé (src/App.jsx)
 const ETAPES_INSCRIPTION = ["auth_screen_view", "inscription_formulaire", "inscription_envoi", "inscription_code", "inscription_erreur",
   "signup_completed"];
+// Outil « Le calendrier de ma pelouse » (page /calendrier-pelouse, scripts/calendrierPelouse.mjs)
+const ETAPES_CALENDRIER = ["calendrier_pelouse", "partage_calendrier"];
 const plusFrequents = (o, n = 6) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
 function parcoursAcquisition(brut, comptes) {
   if (!brut) return null;
@@ -783,7 +785,23 @@ function parcoursAcquisition(brut, comptes) {
 
   return { debut, visites: { ...visites, sources: Object.entries(visites.sources).sort((a, b) => b[1] - a[1]).slice(0, 5) },
     entrees, inscriptions, premium, niveau, articles, nouveautes: nouveautes2211(brut, periode, jour),
-    etapesInscription: etapesInscription(brut, debut, jour) };
+    etapesInscription: etapesInscription(brut, debut, jour), calendrier: calendrierPelouse(brut, periode, jour, entreesParVisite) };
+}
+
+// Outil « Le calendrier de ma pelouse » sur les 30 derniers jours : visites où un calendrier a été affiché, celles qui entrent
+// ensuite dans l'app, zones et moyens d'accès (une fois par zone et par onglet), pays autres que la France, partages
+function calendrierPelouse(brut, periode, jour, entreesParVisite) {
+  const visites = new Map(), zones = {}, acces = {}, pays = {};
+  let partages = 0;
+  for (const e of brut.evenements) {
+    if (!ETAPES_CALENDRIER.includes(e.step) || periode(jour(e.created_at)) !== "n") continue;
+    if (e.step === "partage_calendrier") { partages++; continue; }
+    const m = e.meta || {};
+    for (const [o, v] of [[zones, m.zone], [acces, m.acces], [pays, m.pays !== "FR" && m.pays]]) if (v) o[v] = (o[v] || 0) + 1;
+    if (e.visite && !visites.has(e.visite)) visites.set(e.visite, e.created_at);
+  }
+  return { visites: visites.size, versApp: [...visites].filter(([v, t]) => entreesParVisite.get(v) >= t).length, partages,
+    zones: plusFrequents(zones, 8), acces: plusFrequents(acces), pays: plusFrequents(pays) };
 }
 
 // Étapes de l'inscription sur les 30 derniers jours, depuis le début de la mesure au plus tôt (une fois par visite) : où les

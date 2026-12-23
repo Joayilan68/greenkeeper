@@ -3,8 +3,9 @@
 //    description, adresse canonique et balises de partage (lues sans JavaScript).
 // 2. Rubrique « Conseils gazon » : articles Markdown de content/conseils → pages HTML statiques,
 //    page « Qui sommes-nous » (content/a-propos.md → dist/a-propos/index.html), page « Devenir partenaire » des
-//    professionnels (dist/partenaires/index.html), page « Presse » (dist/presse/index.html) et page /email de l'email du
-//    vendredi (non indexée).
+//    professionnels (dist/partenaires/index.html), page « Presse » (dist/presse/index.html), outil « Le calendrier de ma
+//    pelouse » (dist/calendrier-pelouse/index.html : scripts/calendrierPelouse.mjs) et page /email de l'email du vendredi
+//    (non indexée).
 // 3. dist/sitemap.xml, dist/conseils.json et dist/produits.json (articles et catalogue Amazon lus par Bob), et dist/llms.txt
 //    (présentation du site et liste des articles pour les assistants IA, format llmstxt.org).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
@@ -13,6 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSy
 import { marked } from "marked";
 import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
+import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
 const SITE  = "https://mongazon360.fr";
@@ -124,6 +126,10 @@ writeFileSync("dist/llms.txt", [
   "> Application française d'entretien de la pelouse : chaque jour, le bon geste selon la région, la saison, la météo et le sol (tonte, arrosage, engrais, semis), avec un diagnostic photo et Bob, l'assistant gazon. Les conseils viennent d'une base de connaissances agronomique.",
   "",
   `Guides pratiques gratuits, en français, pour les pelouses de France : ${SITE}/conseils`,
+  "",
+  "## Outil gratuit",
+  "",
+  `- [Le calendrier de ma pelouse](${SITE}/calendrier-pelouse): dates de la première tonte, des semis, de la scarification et des engrais dans chaque région de France, et gestes mois par mois ; recherche par commune, sans inscription`,
   ...SAISONS.flatMap(([cle, nom]) => {
     const liste = articles.filter(a => a.saison === cle);
     return liste.length ? ["", `## Conseils gazon : ${nom}`, "", ...liste.map(a => `- [${a.title}](${SITE}/conseils/${a.slug}): ${a.description}`)] : [];
@@ -162,7 +168,7 @@ for (const a of articles) {
 
 // « Lire l'article » des actions d'Aujourd'hui : chaque article cité doit exister
 const slugs = new Set(articles.map(a => a.slug));
-for (const [liste, l] of Object.entries({ ARTICLES_STA, GUIDES_PRINTEMPS })) for (const s of l) if (!slugs.has(s)) throw new Error(`[seo] article inconnu « ${s} » (${liste})`);
+for (const [liste, l] of Object.entries({ ARTICLES_STA, GUIDES_PRINTEMPS, GUIDES_CALENDRIER })) for (const s of l) if (!slugs.has(s)) throw new Error(`[seo] article inconnu « ${s} » (${liste})`);
 const ARTICLES_ACTIONS = JSON.parse(readFileSync("src/lib/articlesActions.json", "utf8")).actions;
 for (const [action, r] of Object.entries(ARTICLES_ACTIONS)) for (const s of [r.article, ...Object.values(r.mois || {})]) {
   if (!slugs.has(s)) throw new Error(`[seo] src/lib/articlesActions.json : article inconnu « ${s} » (action ${action})`);
@@ -170,6 +176,8 @@ for (const [action, r] of Object.entries(ARTICLES_ACTIONS)) for (const s of [r.a
 
 mkdirSync("dist/a-propos", { recursive: true });
 writeFileSync("dist/a-propos/index.html", aProposPage(typo(marked.parse(readFileSync("content/a-propos.md", "utf8")))));
+mkdirSync("dist/calendrier-pelouse", { recursive: true });
+writeFileSync("dist/calendrier-pelouse/index.html", calendrierPage(articles.filter(surLeSite)));
 mkdirSync("dist/partenaires", { recursive: true });
 writeFileSync("dist/partenaires/index.html", partenairesPage());
 // Page « Presse » : nombre d'articles et poids du kit (public/presse, copié dans dist par Vite) écrits au build
@@ -186,6 +194,7 @@ const urls  = [
   ...pages.filter(p => !p.noindex).map(p =>
     `  <url><loc>${SITE}${p.path === "/" ? "/" : p.path}</loc><lastmod>${today}</lastmod><priority>${p.priority}</priority></url>`),
   `  <url><loc>${SITE}/conseils</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
+  `  <url><loc>${SITE}/calendrier-pelouse</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
   `  <url><loc>${SITE}/a-propos</loc><lastmod>${today}</lastmod><priority>0.5</priority></url>`,
   `  <url><loc>${SITE}/partenaires</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
   `  <url><loc>${SITE}/presse</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,

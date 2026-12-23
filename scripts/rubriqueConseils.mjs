@@ -3,7 +3,8 @@
 // JavaScript (tous les articles y sont, pour Google) ; le script de la page ajoute la recherche instantanée (titres,
 // résumés, intertitres et questions fréquentes, synonymes des visiteurs : src/lib/themesConseils.json), les filtres par
 // thème et par saison (adresse /conseils?q=…&theme=…&saison=…), les articles du moment et le badge « Nouveau ».
-// De décembre à février, bloc « Préparez le printemps » en tête : GUIDES_PRINTEMPS, ci-dessous.
+// De décembre à février, bloc « Préparez le printemps » en tête : GUIDES_PRINTEMPS, ci-dessous. Dessous, toute l'année, l'outil
+// « Le calendrier de ma pelouse » (scripts/calendrierPelouse.mjs).
 // Vignette de chaque article : public/images/conseils/vignettes/<slug>.webp (480 × 300, photo de son sujet et de sa saison),
 // sinon l'icône de son thème. Styles communs avec les articles (en-tête, cartes) : CSS_MAGAZINE, scripts/conseils-template.mjs.
 import { readFileSync } from "node:fs";
@@ -28,7 +29,9 @@ const ARTICLES_QUIZ = LIGUE.programme.map(s => [s.defi?.article, ...(s.quiz || [
 export const GUIDES_PRINTEMPS = ["preparer-pelouse-printemps", "premiere-tonte-printemps", "engrais-gazon-printemps", "semer-gazon-printemps",
   "scarifier-pelouse", "aerer-pelouse-carottage", "pelouse-en-mars", "pelouse-en-avril", "renover-pelouse"];
 const GUIDES_MONTRES = 6;
-const semainesCachees = (slug) => ARTICLES_QUIZ.flatMap((l, i) => l.includes(slug) ? [i, i + 1] : []).filter(Boolean).join(" ");
+const semainesCachees = (...slugs) => [...new Set(ARTICLES_QUIZ.flatMap((l, i) => l.some(s => slugs.includes(s)) ? [i, i + 1] : []))].filter(Boolean).join(" ");
+// L'outil du calendrier donne les dates de ces guides : caché aux mêmes semaines qu'eux
+const DATES_OUTIL = ["premiere-tonte-printemps", "semer-gazon-printemps", "engrais-gazon-printemps"];
 
 // Intertitres d'un article (ancres posées par ancres(), scripts/conseils-template.mjs), sans ceux qui ne disent rien du sujet
 const texte = (html) => html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
@@ -67,6 +70,10 @@ const CSS_RUBRIQUE = `
 .guide{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:16px;background:#fff;border:1px solid #d3e6d5;color:#1a4731;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .guide:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(26,71,49,.12)}
 .guide img,.guide .vignette{flex:none;width:112px;height:76px;border-radius:11px;object-fit:cover;font-size:28px}.guide b{font-size:15px;line-height:1.35}
+.outil{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;margin:18px 0 0;padding:20px 28px;border-radius:24px;background:#fff;border:1px solid #c5e1c9}
+.outil h2{margin:0 0 4px;font-size:22px;line-height:1.25}.outil p{margin:0;font-size:16px;line-height:1.5;color:#3b4d41}
+.outil form{flex:none;display:flex;gap:6px;margin:0;padding:5px 5px 5px 14px;border-radius:14px;background:#f6f8f4;border:1px solid #b9d3bd}.outil form:focus-within{border-color:#2e7d32;outline:2px solid #a5d6a7}
+.outil input{width:170px;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:#1f2d24}.outil .btn{border:none;cursor:pointer;font:inherit;font-size:15px;font-weight:700;padding:11px 15px;border-radius:10px;white-space:nowrap}
 .appli{margin:26px 0 8px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#1a4731 0%,#0f2e1f 100%);color:#e8f5e9}
 .appli .haut{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:30px 30px 18px}
 .appli .sur{margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a5d6a7}
@@ -102,11 +109,11 @@ const CSS_RUBRIQUE = `
 .vide{margin:6px 0 0;padding:18px;border-radius:16px;background:#fff;border:1px dashed #b9d3bd;font-size:16px}.vide p{margin:0 0 12px}
 .bobfin{display:flex;align-items:center;gap:22px;margin:44px 0 8px;padding:24px 26px;border-radius:22px;background:#e8f5e9;border:1px solid #c5e1c9}
 .bobfin img{flex:none;width:118px;height:auto}.bobfin h2{margin:0 0 6px;font-size:23px}.bobfin p{margin:0 0 14px;font-size:16px;color:#3b4d41}
-@media(max-width:900px){.reprise .tete{flex-direction:column;align-items:flex-start;gap:14px}.guides{grid-template-columns:repeat(2,1fr)}.appli .haut{grid-template-columns:1fr}.tel{width:240px}.une .cartes,.liste{grid-template-columns:repeat(2,1fr)}.ent .bob{width:150px}}
+@media(max-width:900px){.outil{flex-direction:column;align-items:stretch}.outil input{flex:1}.reprise .tete{flex-direction:column;align-items:flex-start;gap:14px}.guides{grid-template-columns:repeat(2,1fr)}.appli .haut{grid-template-columns:1fr}.tel{width:240px}.une .cartes,.liste{grid-template-columns:repeat(2,1fr)}.ent .bob{width:150px}}
 @media(max-width:640px){
 .ent .bob{display:none}
 .puces{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}.puces::-webkit-scrollbar{display:none}
-.reprise{padding:20px 0 16px 16px;border-radius:20px}.reprise .tete{margin-bottom:14px;padding-right:16px}.reprise h2{font-size:24px}
+.outil{padding:18px 16px;border-radius:20px}.reprise{padding:20px 0 16px 16px;border-radius:20px}.reprise .tete{margin-bottom:14px;padding-right:16px}.reprise h2{font-size:24px}
 .guides{grid-template-columns:none;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:88%;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-right:16px;scrollbar-width:none}.guides::-webkit-scrollbar{display:none}
 .guide{scroll-snap-align:start}.guide img,.guide .vignette{width:92px;height:64px}
 .appli{border-radius:20px}.appli .haut{padding:22px 18px 12px;gap:20px}.appli h2{font-size:24px}.tuiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:44%;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 18px 22px;gap:8px;scrollbar-width:none}.tuiles::-webkit-scrollbar{display:none}.tuile{scroll-snap-align:start}
@@ -135,18 +142,23 @@ export function indexPage(articles) {
     : `<span class="vignette" aria-hidden="true">${iconeTheme(x.h)}</span>`;
   const carte = (x, classe) => `<a class="${classe}" href="/conseils/${x.u}" data-slug="${x.u}">${image(x)}<span class="c"><span class="et">${etiquette(x.h, x.s)}</span><b>${typo(esc(x.t))}</b><span class="d">${typo(esc(x.d))}</span></span></a>`;
 
-  // Préparez le printemps : guides et saison choisis par le script qui suit le bloc, avant son affichage (rien ne bouge) ;
+  // Préparez le printemps : guides et saison choisis par le script qui suit l'outil, avant leur affichage (rien ne bouge) ;
   // clics comptés comme ceux de la recherche (filtre « bloc-printemps »)
   const guides = GUIDES_PRINTEMPS.map(s => parSlug[s]).filter(Boolean);
   const guide = (x, i) => `<a class="guide"${i < GUIDES_MONTRES ? "" : " hidden"} href="/conseils/${x.u}" data-slug="${x.u}" data-quiz="${semainesCachees(x.u)}" data-recherche="bloc-printemps" data-n="${GUIDES_MONTRES}">${image(x)}<b>${typo(esc(x.t))}</b></a>`;
   const reprise = PRINTEMPS ? `<section class="reprise"${saison === "hiver" ? "" : " hidden"} aria-labelledby="titre-reprise"><div class="tete"><div>
 <h2 id="titre-reprise">🌱 Préparez le printemps</h2><p>${typo("Tonte, engrais, semis, scarification : les guides à lire maintenant pour bien préparer votre pelouse au printemps.")}</p></div>
 <div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(PRINTEMPS.bouton)}</a><small>${typo(`${esc(PRINTEMPS.ligne)}, avec un compte gratuit`)}</small></div></div>
-<div class="guides">${guides.map(guide).join("")}</div></section>
+<div class="guides">${guides.map(guide).join("")}</div></section>` : "";
+  // Outil « Le calendrier de ma pelouse » : la commune passe dans le fragment de l'adresse, jamais envoyé au serveur
+  const outil = `<section class="outil" data-quiz="${semainesCachees(...DATES_OUTIL)}" aria-labelledby="titre-outil"><div><h2 id="titre-outil">📅 Le calendrier de ma pelouse</h2>
+<p>${typo("Première tonte, semis, engrais, scarification : les dates de votre commune.")}</p></div>
+<form action="/calendrier-pelouse#regions" method="get"><label class="sr" for="ville">Votre commune ou votre code postal</label><input id="ville" type="search" placeholder="Votre commune" autocomplete="off" enterkeyhint="go" required minlength="2" maxlength="80" /><button class="btn" type="submit">Voir mes dates</button></form></section>
 <script>(function(){${SEMAINE_LIGUE}
-var s=document.querySelector(".reprise"),m=+jourParis().slice(5,7),n=String(semaineLigue()),k=0;
-[].forEach.call(s.querySelectorAll(".guide"),function(g){g.hidden=k>=${GUIDES_MONTRES}||g.getAttribute("data-quiz").split(" ").indexOf(n)>=0;if(!g.hidden)k++;});
-s.hidden=!k||(m>2&&m<12);})();</script>` : "";
+var s=document.querySelector(".reprise"),o=document.querySelector(".outil"),m=+jourParis().slice(5,7),n=String(semaineLigue()),k=0;
+function quiz(e){return e.getAttribute("data-quiz").split(" ").indexOf(n)>=0;}
+if(s){[].forEach.call(s.querySelectorAll(".guide"),function(g){g.hidden=k>=${GUIDES_MONTRES}||quiz(g);if(!g.hidden)k++;});s.hidden=!k||(m>2&&m<12);}
+o.hidden=quiz(o);o.querySelector("form").addEventListener("submit",function(e){e.preventDefault();location.href="/calendrier-pelouse#commune="+encodeURIComponent(this.querySelector("input").value.trim());});})();</script>`;
 
   const bob = lien(THEME.bob.cible, "bob-rubrique", CAMPAGNE);
   const probleme = (p) => `<li>⚠️ ${esc(p.nom)}</li>`;
@@ -275,5 +287,5 @@ if(location.hash==="#recherche")setTimeout(function(){champ.focus();},200);})();
   return page({ title: "Conseils gazon : entretien de la pelouse saison par saison — Mongazon360®",
     description: "Guides pratiques pour une belle pelouse toute l'année : regarnissage, scarification, mousse, engrais, tonte et arrosage, saison par saison.",
     path: "/conseils", ogType: "website", jsonLd, campagne: CAMPAGNE, hub: true, avant,
-    body: `${reprise}${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE + CSS_QUIZ });
+    body: `${reprise}${outil}${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE + CSS_QUIZ });
 }
