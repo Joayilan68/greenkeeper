@@ -2657,3 +2657,10 @@ du premier onglet).
   Contrôles : une année de notifications simulée dans 7 jardins de 5 pays, 39 recherches de communes, 11 essais de l'accueil
   visiteur, 25 de l'app (commune changée, service en panne, anciens comptes, ligue), 17 écrans d'un compte français comparés
   avant et après à 3 dates, et tous les essais du site, de l'accueil, du calendrier, des emails et du moteur relancés.
+- 24/12/2026 (midi) — Correctif testé sur STA : sur Android, une page ouverte depuis Gmail ou l'app Google était prise pour l'app du
+  Play Store (toute page d'origine « android-app://… » était reconnue, sans regarder le nom de l'app). L'achat de Premium y était
+  donc caché : l'accueil perdait l'offre d'hiver et la page des offres répondait « Rendez-vous sur mongazon360.fr depuis votre
+  navigateur », y compris à une personne qui venait de toucher le lien de l'offre dans son email. Seule notre app
+  (`fr.mongazon360.app`) est maintenant reconnue ; même règle pour le bouton Google Play des pages du site. Défaut reproduit, puis
+  corrigé, avec une page d'origine simulée ; pas essayé sur un vrai téléphone. Présent en prod : part avec la prochaine mise en
+  prod (go de Jordan).

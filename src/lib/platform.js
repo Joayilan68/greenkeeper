@@ -11,13 +11,18 @@
 // L'abonnement reste disponible sur le web (navigateur classique).
 // ════════════════════════════════════════════════════════════════════════════
 
+// Page d'origine donnée par Chrome à la page quand notre app du Google Play l'ouvre. Même règle dans
+// scripts/conseils-template.mjs (bouton Google Play des pages du site).
+const APP_PLAY = "android-app://fr.mongazon360.app";
+
 /**
  * Détecte si l'application s'exécute dans le TWA Android (packagée pour le
  * Google Play Store), par opposition à un navigateur web classique.
  *
  * Deux signaux combinés :
- *  1. document.referrer commence par "android-app://" — c'est la signature
- *     laissée par un TWA lançant le contenu web.
+ *  1. document.referrer porte le nom de NOTRE app (APP_PLAY). Un autre
+ *     « android-app://… » vient d'un lien touché dans une autre app (Gmail, app
+ *     Google…) : c'est un navigateur, où Premium peut s'acheter.
  *  2. Mode "standalone" (app installée / plein écran) + user-agent Android,
  *     comme filet de sécurité.
  *
@@ -28,9 +33,8 @@ export function isAndroidTWA() {
     return false;
   }
 
-  // Signal principal : le TWA laisse "android-app://<package>" dans le referrer.
-  const ref = document.referrer || "";
-  const isTWAReferrer = ref.startsWith("android-app://");
+  // Signal principal : le TWA laisse le nom de notre app dans le referrer.
+  const isTWAReferrer = (document.referrer || "").startsWith(APP_PLAY);
 
   // Filet de sécurité : app installée (standalone) sur Android.
   const isAndroidUA = /Android/i.test(navigator.userAgent || "");
@@ -69,12 +73,12 @@ export function isRobot() {
   return navigator.webdriver === true || ROBOT_UA.test(navigator.userAgent || "");
 }
 
+// Site de production (mongazon360.fr) : hors production (STA, préversions), certaines fonctions se testent en avance
+export const enProduction = () => typeof location !== "undefined" && ["mongazon360.fr", "www.mongazon360.fr"].includes(location.hostname);
+
 // Premier geste d'une personne sur la page (molette, doigt, clic, touche) : les mesures d'audience ne partent qu'après
 // lui (src/lib/gesteHumain.js ; pages Conseils : scripts/conseils-template.mjs). Des robots qui exécutent les pages sans se
 // déclarer ne font aucun de ces gestes (relevés du 30/11 au 7/12/2026 ; décision de Jordan du 7/12/2026). Pas le simple
 // mouvement de souris : le navigateur en envoie un de lui-même au chargement de la page, robot compris.
-// Site de production (mongazon360.fr) : hors production (STA, préversions), certaines fonctions se testent en avance
-export const enProduction = () => typeof location !== "undefined" && ["mongazon360.fr", "www.mongazon360.fr"].includes(location.hostname);
-
 export const GESTES_HUMAINS = ["wheel", "touchstart", "pointerdown", "keydown"];
 export const CLE_HUMAIN = "mg360_humain"; // geste déjà fait dans l'onglet (sessionStorage, partagé avec les pages Conseils)

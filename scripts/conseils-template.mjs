@@ -67,7 +67,8 @@ export const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
 export const lien = (cible, encart, campagne) =>
   `${cible}?encart=${encart}&amp;utm_source=conseils&amp;utm_medium=article&amp;utm_campaign=${campagne}`;
-export const PLAY = "https://play.google.com/store/apps/details?id=fr.mongazon360.app";
+const PAQUET_ANDROID = "fr.mongazon360.app";
+export const PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`;
 
 // Mesure d'audience des pages Conseils (même logique que l'app, sans cookie ni donnée personnelle) :
 // 1. origine du visiteur conservée jusqu'à l'inscription : même clé sessionStorage que useUTMCapture
@@ -165,7 +166,7 @@ export const CSS_MAGAZINE = `
 const IMAGE_SITE = { src: "/og-image.jpg", largeur: 1200, hauteur: 630 };
 
 // Bouton Google Play montré seulement dans le navigateur d'un téléphone Android (pas dans l'app installée)
-const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Android/i.test(u)&&!matchMedia("(display-mode: standalone)").matches&&(document.referrer||"").indexOf("android-app://")!==0)document.querySelectorAll(".play").forEach(function(e){e.hidden=false;});})();</script>`;
+const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Android/i.test(u)&&!matchMedia("(display-mode: standalone)").matches&&(document.referrer||"").indexOf("android-app://${PAQUET_ANDROID}")!==0)document.querySelectorAll(".play").forEach(function(e){e.hidden=false;});})();</script>`;
 
 // style : CSS propre à la page. pro : page destinée aux professionnels : bouton d'en-tête vers son formulaire (#demande),
 // sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue), pour ne pas fausser la mesure de la refonte.
