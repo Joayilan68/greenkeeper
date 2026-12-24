@@ -33,7 +33,8 @@ async function compterAbonnement(session) {
     const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY);
     const { error } = await sb.from("funnel_events").insert({
       step: "premium_souscrit",
-      meta: { formule: session.metadata?.plan === "yearly" ? "annuel" : "mensuel", offre: session.metadata?.offre || null },
+      meta: { formule: session.metadata?.plan === "yearly" ? "annuel" : "mensuel", offre: session.metadata?.offre || null,
+        pays: session.customer_details?.address?.country || null, langue: session.metadata?.langue || "fr" },
     });
     if (error) throw error;
   } catch (e) {

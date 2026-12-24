@@ -1,0 +1,48 @@
+{
+  "_source": "Origine d'une visite, règles uniques de l'app (src/lib/useUTMCapture.js), des pages du site (scripts/conseils-template.mjs) et de Pilotage (api/stats.js) ; fonctions : src/lib/origineVisite.mjs. etiquettes : valeurs de utm_source réunies sous une même source ; les assistants IA comptent comme une seule source « ia » (décision de Jordan du 8/12/2026). sites : site ou app Android d'où vient le visiteur, la première règle qui convient ; notre app du Google Play et les messageries avant Google (mail.google.com, com.google.android.gm). fuseaux : pays du visiteur d'après le fuseau horaire de son appareil, OM pour l'outre-mer ; un fuseau absent de la liste donne « autre ». Ni la page d'origine, ni le fuseau ne sont enregistrés.",
+  "etiquettes": {
+    "instagram": ["ig", "insta"],
+    "facebook": ["fb", "meta"],
+    "tiktok": ["tt"],
+    "youtube": ["yt"],
+    "twitter": ["x", "tw"],
+    "linkedin": ["li"],
+    "ia": ["chatgpt.com", "chatgpt", "openai", "perplexity", "perplexity.ai", "copilot", "gemini", "claude", "claude.ai", "mistral"]
+  },
+  "sites": [
+    ["google play", "^android-app://fr\\.mongazon360\\."],
+    ["ia", "chatgpt|openai\\.|perplexity|copilot|gemini\\.google|apps\\.bard|claude\\.ai|anthropic\\.|mistral\\."],
+    ["email", "mail|messagerie|zimbra|outlook|android\\.gm\\b"],
+    ["instagram", "instagram"],
+    ["tiktok", "tiktok|musically"],
+    ["facebook", "facebook|\\bfb\\.(com|me)\\b|messenger"],
+    ["twitter", "twitter|//(www\\.)?(x\\.com|t\\.co)\\b"],
+    ["youtube", "youtube|youtu\\.be"],
+    ["pinterest", "pinterest|\\bpin\\.it\\b"],
+    ["linkedin", "linkedin|lnkd\\.in"],
+    ["google", "^https?://([^/]+\\.)?(google|bing)\\.|googlequicksearchbox|duckduckgo|search\\.yahoo\\."]
+  ],
+  "fuseaux": {
+    "Europe/Paris": "FR",
+    "Europe/Monaco": "MC",
+    "Europe/Brussels": "BE",
+    "Europe/Luxembourg": "LU",
+    "Europe/Zurich": "CH",
+    "Europe/Berlin": "DE",
+    "Europe/Busingen": "DE",
+    "Europe/Vienna": "AT",
+    "Europe/Dublin": "IE",
+    "Europe/Amsterdam": "NL",
+    "Europe/London": "GB",
+    "America/Guadeloupe": "OM",
+    "America/Martinique": "OM",
+    "America/Cayenne": "OM",
+    "America/Miquelon": "OM",
+    "America/St_Barthelemy": "OM",
+    "America/Marigot": "OM",
+    "Indian/Reunion": "OM",
+    "Indian/Mayotte": "OM",
+    "Pacific/Noumea": "OM",
+    "Pacific/Tahiti": "OM"
+  }
+}

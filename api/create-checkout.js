@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-    const { plan, email, cgv_accepted_at, retractation_waived_at } = req.body;
+    const { plan, email, langue, cgv_accepted_at, retractation_waived_at } = req.body;
 
     // Preuve du consentement (CGV, articles 5 et 8) : les deux cases de « Choisir son niveau » (CGV acceptées ; fourniture
     // immédiate demandée, avec renonciation au droit de rétractation) sont cochées avant le paiement. Sans elles, pas de
@@ -56,10 +56,11 @@ module.exports = async function handler(req, res) {
       line_items: [{ price: priceId, quantity: 1 }],
       ...(discounts ? { discounts } : {}),
       customer_email: email,
-      // ✅ userId Clerk dans les metadata — utilisé par le webhook pour activer Premium
+      // ✅ userId Clerk dans les metadata — utilisé par le webhook pour activer Premium ; langue de l'app pour la mesure
       metadata: {
         userId: userId || "",
         plan,
+        langue: /^[a-z]{2}$/.test(langue) ? langue : "fr",
         ...(offre ? { offre: `saison-${offre.nom}` } : {}),
         ...preuve,
       },

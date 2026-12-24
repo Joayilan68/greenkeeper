@@ -8,7 +8,7 @@ import { useProfile } from "../lib/useProfile";
 import NoteJardin from "../components/NoteJardin";
 import NIVEAUX from "../lib/niveaux.json";
 import { OFFRE, offreEnCours, enEuros } from "../lib/offreSaison";
-import { T, t, tn } from "../lib/langue";
+import { T, t, tn, langueActive } from "../lib/langue";
 
 // ════════════════════════════════════════════════════════════════════════════
 // CHOISIR SON NIVEAU — les 3 niveaux (refonte, décision de Jordan du 26/10/2026), puis la souscription Premium
@@ -103,6 +103,7 @@ export default function Subscribe() {
         body: JSON.stringify({
           plan:  selected,
           email: user?.primaryEmailAddress?.emailAddress,
+          langue: langueActive(),
           // Les deux cases cochées : le serveur refuse le paiement sans elles, puis garde leur date et la version des
           // CGV avec l'abonnement dans Stripe (api/create-checkout.js)
           cgv_accepted_at:           new Date().toISOString(),

@@ -1,16 +1,15 @@
 // scripts/conseils-template.mjs — gabarit HTML statique de la rubrique « Conseils gazon »
 // (pages complètes sans JavaScript : lisibles par Google et par les aperçus de partage).
 import { readFileSync, existsSync } from "node:fs";
-import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN } from "../src/lib/platform.js";
+import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID } from "../src/lib/platform.js";
+import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
 const SITE = "https://mongazon360.fr";
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
-// Assistants IA comptés comme une seule source « ia » (src/lib/sourcesIA.json, partagé avec l'app et Pilotage) : valeurs
-// de utm_source, et adresse d'où vient le visiteur (gemini.google.com testé avant Google)
-const SOURCES_IA = JSON.parse(readFileSync(new URL("../src/lib/sourcesIA.json", import.meta.url), "utf8"));
-const IA_UTM = JSON.stringify(SOURCES_IA.utm);
-const IA_SITES = new RegExp(`^https?://([^/]*\\.)?(${SOURCES_IA.sites.map(s => s.replace(/\./g, "\\.")).join("|")})(/|:|$)`, "i");
+// Règles de l'app (src/lib/origineVisite.json) écrites dans les pages : source d'une visite, pays et langue du visiteur
+const { etiquettes, sites, fuseaux } = JSON.parse(readFileSync(new URL("../src/lib/origineVisite.json", import.meta.url), "utf8"));
+const SOURCES = JSON.stringify({ etiquettes, sites });
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Typographie française du texte affiché : espace insécable avant ? ! : ; » et après «, et entre un nombre et son unité,
@@ -67,7 +66,6 @@ export const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
 export const lien = (cible, encart, campagne) =>
   `${cible}?encart=${encart}&amp;utm_source=conseils&amp;utm_medium=article&amp;utm_campaign=${campagne}`;
-const PAQUET_ANDROID = "fr.mongazon360.app";
 export const PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`;
 
 // Mesure d'audience des pages Conseils (même logique que l'app, sans cookie ni donnée personnelle) :
@@ -76,7 +74,7 @@ export const PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDR
 // 2. page lue comptée dans funnel_events (« conseils_vue », 1 par page et par onglet) avec l'identifiant de visite de l'app
 //    (sessionStorage « mg360_visite ») : relie la lecture d'un article à l'entrée dans l'app au cours de la même visite ;
 // 3. visite comptée dans site_visits (1 par appareil et par jour, clé partagée avec l'app, comptes
-//    connectés et robots exclus) si l'URL et la clé publique Supabase sont fournies au build ;
+//    connectés et robots exclus), avec le pays et la langue, si l'URL et la clé publique Supabase sont fournies au build ;
 //    lecture et visite comptées au premier geste d'une personne sur la page (HUMAIN, même règle que l'app :
 //    src/lib/gesteHumain.js ; robots non déclarés exclus, décision de Jordan du 7/12/2026) ;
 // 4. clic vers Amazon de l'encadré « Le matériel conseillé » compté dans funnel_events (« amazon_clic », avec l'article
@@ -97,12 +95,10 @@ function go(){if(fait)return;fait=true;G.forEach(function(g){removeEventListener
 G.forEach(function(g){addEventListener(g,go,{capture:true,passive:true});});}`;
 
 const suivi = (campagne) => `<script>(function(){try{
-var p=new URLSearchParams(location.search),ref=document.referrer||"",K="mg360_utm_capture",src=(p.get("utm_source")||"").toLowerCase().trim();
-if(${IA_UTM}.indexOf(src)>=0)src="ia";
-if(!src){src="direct";var m=[[${IA_SITES},"ia"],[/instagram\\./i,"instagram"],[/tiktok\\./i,"tiktok"],[/facebook\\.|fb\\.com/i,"facebook"],[/(twitter|x)\\.com/i,"twitter"],[/youtube\\.|youtu\\.be/i,"youtube"],[/pinterest|pin\\.it/i,"pinterest"],[/linkedin\\./i,"linkedin"],[/google\\.|bing\\.|duckduckgo\\./i,"google"],[/mail\\.|gmail|outlook|yahoo/i,"email"]];
-if(ref&&!/mongazon360\\./i.test(ref)){src="autre";for(var i=0;i<m.length;i++)if(m[i][0].test(ref)){src=m[i][1];break;}}}
-var cap=null;try{cap=JSON.parse(sessionStorage.getItem(K));}catch(e){}
-if(!cap){cap={source:src,medium:p.get("utm_medium")||"conseils",campaign:p.get("utm_campaign")||"${campagne}",referer:ref,landingPath:location.pathname+location.search,capturedAt:new Date().toISOString()};sessionStorage.setItem(K,JSON.stringify(cap));}
+${sourceVisite}
+${lieuVisiteur}
+var p=new URLSearchParams(location.search),ref=document.referrer||"",K="mg360_utm_capture",cap=null;try{cap=JSON.parse(sessionStorage.getItem(K));}catch(e){}
+if(!cap){cap={source:sourceVisite(${SOURCES},p.get("utm_source"),ref),medium:p.get("utm_medium")||"conseils",campaign:p.get("utm_campaign")||"${campagne}",referer:ref,landingPath:location.pathname+location.search,capturedAt:new Date().toISOString()};sessionStorage.setItem(K,JSON.stringify(cap));}
 var U="${SUPABASE_URL}",A="${SUPABASE_ANON}",d=new Date().toLocaleDateString("fr-CA"),V="mg360_visit_"+d;
 if(!U||!A||/__client_uat=[1-9]/.test(document.cookie)||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent))return;
 var H={apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},vis=null,L="mg360_conseils_"+location.pathname;
@@ -115,9 +111,9 @@ if(!sessionStorage.getItem(L)){sessionStorage.setItem(L,"1");
 fetch(U+"/rest/v1/funnel_events",{method:"POST",headers:H,body:JSON.stringify({step:"conseils_vue",meta:{page:"${campagne}",source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});}}catch(e){}
 if(localStorage.getItem(V))return;
 localStorage.setItem(V,"1");
-var ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+var ua=navigator.userAgent||"",lieu=lieuVisiteur({fuseaux:${JSON.stringify(fuseaux)}}),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
 fetch(U+"/rest/v1/site_visits",{method:"POST",headers:H,
-body:JSON.stringify({path:location.pathname,os:ios?"ios":/Android/i.test(ua)?"android":"ordinateur",installed:matchMedia("(display-mode: standalone)").matches,source:String(cap.source).slice(0,40),campaign:cap.campaign?String(cap.campaign).slice(0,80):null})}).catch(function(){});
+body:JSON.stringify({path:location.pathname,os:ios?"ios":/Android/i.test(ua)?"android":"ordinateur",installed:matchMedia("(display-mode: standalone)").matches,pays:lieu.pays,langue:lieu.langue,source:String(cap.source).slice(0,40),campaign:cap.campaign?String(cap.campaign).slice(0,80):null})}).catch(function(){});
 });
 }catch(e){}})();</script>`;
 
@@ -523,8 +519,8 @@ const scriptPartenaires = () => `<script>(function(){
 var f=document.getElementById("demande-form"),etat=f.querySelector(".etat"),bouton=f.querySelector("button"),ouvert=Date.now();
 var p=new URLSearchParams(location.search),ref=document.referrer||"",cap=null;
 try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-var source=String(p.get("utm_source")||(cap&&cap.source)||(${IA_SITES}.test(ref)?"ia":/facebook\\.|fb\\.com/i.test(ref)?"facebook":/google\\.|bing\\.|duckduckgo\\./i.test(ref)?"google":ref&&!/mongazon360\\./i.test(ref)?"autre":"direct")).toLowerCase().slice(0,40);
-if(${IA_UTM}.indexOf(source)>=0)source="ia";
+${sourceVisite}
+var source=(!p.get("utm_source")&&cap&&cap.source||sourceVisite(${SOURCES},p.get("utm_source"),ref)).slice(0,40);
 var campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
 var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
 ${HUMAIN}
@@ -644,8 +640,8 @@ const vignettePresse = f => `/images/presse/vignettes/${f.replace(/\.\w+$/, ".we
 const scriptPresse = () => `<script>(function(){
 var p=new URLSearchParams(location.search),ref=document.referrer||"",cap=null;
 try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-var source=String(p.get("utm_source")||(cap&&cap.source)||(${IA_SITES}.test(ref)?"ia":/facebook\\.|fb\\.com/i.test(ref)?"facebook":/google\\.|bing\\.|duckduckgo\\./i.test(ref)?"google":ref&&!/mongazon360\\./i.test(ref)?"autre":"direct")).toLowerCase().slice(0,40);
-if(${IA_UTM}.indexOf(source)>=0)source="ia";
+${sourceVisite}
+var source=(!p.get("utm_source")&&cap&&cap.source||sourceVisite(${SOURCES},p.get("utm_source"),ref)).slice(0,40);
 var campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
 var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
 ${HUMAIN}

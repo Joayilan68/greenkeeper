@@ -2666,3 +2666,12 @@ du premier onglet).
   prod (go de Jordan).
   Second constat, même correctif : le bouton « Télécharger sur Google Play » ne s'affichait plus dans les 54 articles depuis leur
   nouveau style (prod du 14/12) ; seule la page Conseils le montrait. Il revient sur les téléphones Android, hors de notre app.
+- 24/12/2026 (après-midi) — Suite du chantier n° 5, sur STA : la mesure par pays, par langue et par app, pour suivre l'ouverture de
+  la Belgique et du Luxembourg en février. Chaque visite garde le pays (d'après le fuseau horaire de l'appareil, qui n'est pas
+  enregistré) et la langue de la page ; Pilotage → Activité montre visites, entrées, inscriptions et abonnements par pays et par
+  langue, et le nombre de comptes qui ouvrent l'app du Google Play (chiffre attendu pour décider du widget).
+  Constat corrigé au passage : les visites venues de Gmail étaient comptées avec Google, celles du moteur Yahoo avec les emails, et
+  celles de notre app du Google Play sous « autre » ou « direct ». Une seule règle sert maintenant à l'app, aux pages du site et à
+  Pilotage (il y en avait quatre). Les visites passées ne peuvent pas être corrigées : la page d'origine n'est pas enregistrée.
+  Textes complétés (à valider par Jordan avant la prod) : page Cookies, « Compteurs internes », et politique de confidentialité,
+  5.2 ; à noter dans la version V9 du registre des traitements.

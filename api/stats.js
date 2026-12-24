@@ -21,14 +21,15 @@ const { createClerkClient } = require("@clerk/backend");
 const { createClient }      = require("@supabase/supabase-js");
 const { statsRelances }     = require("./relances.cjs");
 const { cleDisponible, positionsParMois } = require("./searchConsole.cjs");
-const SOURCES_IA = require("../src/lib/sourcesIA.json");
+const ORIGINE = require("../src/lib/origineVisite.json");
+const { outreMer } = require("../src/lib/zonesClimat.json");
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
-// Source d'une visite ou d'une inscription, les assistants IA réunis sous « ia » (src/lib/sourcesIA.json), y compris les
-// visites enregistrées avant cette règle (« chatgpt.com », « perplexity » : décision de Jordan du 8/12/2026)
+// Source d'une visite ou d'une inscription, ses autres noms réunis (assistants IA sous « ia »… : src/lib/origineVisite.json),
+// y compris pour les visites enregistrées avant cette règle (décision de Jordan du 8/12/2026)
 const sourceLue = (s) => {
   const v = String(s || "direct").toLowerCase();
-  return SOURCES_IA.utm.includes(v) ? "ia" : v;
+  return Object.keys(ORIGINE.etiquettes).find(nom => ORIGINE.etiquettes[nom].includes(v)) || v;
 };
 
 // Jour (AAAA-MM-JJ) à l'heure de Paris : une inscription ou une visite à 0 h 30 compte pour le jour même
@@ -418,7 +419,7 @@ async function handleUsers(req, res) {
     const acquisition = acquisitionStats(sourceVisits, allUsers);
     const relances = statsRelances(allUsers);
     const retention = presence && retentionCohortes(allUsers, presence);
-    const parcours = parcoursAcquisition(parcoursBrut, new Map(allUsers.map(u => [u.id, u.created_at])));
+    const parcours = parcoursAcquisition(parcoursBrut, new Map(allUsers.map(u => [u.id, u.created_at])), new Map(geoRows.map(r => [r.user_id, r.data || {}])));
 
     res.json({
       success: true,
@@ -625,7 +626,7 @@ function aggregateClerkSources(clerkUsers) {
   const counts = {
     direct: 0, instagram: 0, tiktok: 0, facebook: 0,
     twitter: 0, youtube: 0, pinterest: 0, google: 0, email: 0,
-    linkedin: 0, conseils: 0, bilan: 0, ia: 0, autre: 0,
+    linkedin: 0, conseils: 0, bilan: 0, ia: 0, "google play": 0, autre: 0,
   };
 
   clerkUsers.forEach(u => {
@@ -716,7 +717,7 @@ async function fetchParcours() {
       }
     };
     const [visites, evenements, attente] = await Promise.all([
-      lire(() => sb.from("site_visits").select("path, source, created_at").eq("signed_in", false).gte("created_at", depuis).order("created_at")),
+      lire(() => sb.from("site_visits").select("path, source, pays, langue, created_at").eq("signed_in", false).gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("funnel_events").select("step, path, meta, visite, created_at")
         .in("step", ["page_view", "conseils_vue", "premium_souscrit", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER])
         .gte("created_at", depuis).order("created_at")),
@@ -747,7 +748,8 @@ const ETAPES_INSCRIPTION = ["auth_screen_view", "inscription_formulaire", "inscr
 // Outil « Le calendrier de ma pelouse » (page /calendrier-pelouse, scripts/calendrierPelouse.mjs)
 const ETAPES_CALENDRIER = ["calendrier_pelouse", "partage_calendrier"];
 const plusFrequents = (o, n = 6) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
-function parcoursAcquisition(brut, comptes) {
+// comptes : identifiant → date de création ; profils : identifiant → données du profil
+function parcoursAcquisition(brut, comptes, profils) {
   if (!brut) return null;
   const jour = (t) => new Date(t).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
   const debut = jour(Date.now() - 29 * 864e5), debutAvant = jour(Date.now() - 59 * 864e5);
@@ -785,7 +787,32 @@ function parcoursAcquisition(brut, comptes) {
 
   return { debut, visites: { ...visites, sources: Object.entries(visites.sources).sort((a, b) => b[1] - a[1]).slice(0, 5) },
     entrees, inscriptions, premium, niveau, articles, nouveautes: nouveautes2211(brut, periode, jour),
+    lieux: parcoursParLieu(brut, comptes, profils, debut, jour),
     etapesInscription: etapesInscription(brut, debut, jour), calendrier: calendrierPelouse(brut, periode, jour, entreesParVisite) };
+}
+
+// Mêmes étapes par pays et par langue (plan des langues), sur les 30 derniers jours, au plus tôt depuis la première visite qui
+// porte un pays : visites et entrées d'après l'appareil (src/lib/origineVisite.mjs), comptes d'après leur profil (pays du
+// jardin, langue choisie), abonnements d'après l'adresse de paiement. Clés : code du pays, « OM » (outre-mer), « autre »,
+// « ? » (inconnu)
+const PAYS_MESURES = Object.values(ORIGINE.fuseaux);
+function parcoursParLieu(brut, comptes, profils, debut, jour) {
+  const premiere = brut.visites.find(v => v.pays && jour(v.created_at) >= debut);
+  if (!premiere) return null;
+  const depuis = Date.parse(premiere.created_at), pays = {}, langues = {};
+  const compter = (etape, date, p, langue) => {
+    if (new Date(date) < depuis) return;
+    const cles = [[pays, !p ? "?" : outreMer.includes(p) ? "OM" : PAYS_MESURES.includes(p) ? p : "autre"], [langues, langue || "?"]];
+    for (const [table, cle] of cles) (table[cle] ||= { visites: 0, entrees: 0, inscriptions: 0, premium: 0 })[etape]++;
+  };
+  for (const v of brut.visites) compter("visites", v.created_at, v.pays, v.langue);
+  for (const { step, path, meta, created_at } of brut.evenements) {
+    if (step === "page_view" && meta?.niveau === "visiteur" && ENTREES_APP.includes(path)) compter("entrees", created_at, meta.pays, meta.langue);
+    if (step === "premium_souscrit") compter("premium", created_at, meta?.pays, meta?.langue);
+  }
+  for (const [id, creeLe] of comptes) compter("inscriptions", creeLe, profils.get(id)?.pays, profils.get(id)?.langue || "fr");
+  const lignes = (table) => Object.entries(table).map(([cle, n]) => ({ cle, ...n })).sort((a, b) => b.visites - a.visites || b.inscriptions - a.inscriptions);
+  return { depuis: jour(depuis), pays: lignes(pays), langues: lignes(langues) };
 }
 
 // Outil « Le calendrier de ma pelouse » sur les 30 derniers jours : visites où un calendrier a été affiché, celles qui entrent
@@ -1025,7 +1052,8 @@ function acquisitionStats(visits, users) {
 
 // ── Helper : appareils (étude Apple) — actifs connectés et visiteurs ──────────
 // Depuis le début de la mesure (référence de la décision App Store) et sur 30 jours.
-// Actifs : dernier appareil connu par utilisateur. Visiteurs : 1 par appareil/jour.
+// Actifs : dernier appareil connu par utilisateur, et comptes qui ont ouvert l'app du Google Play dans la période (mesurée
+// depuis playDepuis). Visiteurs : 1 par appareil/jour.
 async function fetchDevices() {
   const count = (rows) => {
     const c = { total: rows.length, ios: 0, iosInstalled: 0, android: 0, androidInstalled: 0, ordinateur: 0 };
@@ -1038,17 +1066,21 @@ async function fetchDevices() {
   try {
     const sb = createClient(SB_URL, SB_KEY);
     const [dau, visits] = await Promise.all([
-      selectAll(sb, "daily_active_users", "user_id, day, os, installed", "os"),
+      selectAll(sb, "daily_active_users", "user_id, day, os, installed, play", "os"),
       selectAll(sb, "site_visits", "day, os, installed", "os"),
     ]);
     const periode = (since) => {
-      const latest = new Map();
-      for (const r of dau) if (r.day >= since && !latest.has(r.user_id)) latest.set(r.user_id, r);
-      return { actifs: count([...latest.values()]), visiteurs: count(visits.filter(r => r.day >= since)) };
+      const latest = new Map(), play = new Set();
+      for (const r of dau) if (r.day >= since) {
+        if (!latest.has(r.user_id)) latest.set(r.user_id, r);
+        if (r.play) play.add(r.user_id);
+      }
+      return { actifs: { ...count([...latest.values()]), play: play.size }, visiteurs: count(visits.filter(r => r.day >= since)) };
     };
     const days = [...dau, ...visits].map(r => r.day).sort();
     return {
       debut:  days[0] || null,
+      playDepuis: dau.filter(r => r.play !== null).at(-1)?.day || null,
       depuis: periode(""),
       j30:    periode(new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10)),
     };

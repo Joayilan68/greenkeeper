@@ -36,7 +36,9 @@ import { capturerCode } from "./lib/codeParrainage";
 import { useUTMInjection } from "./lib/useUTMInjection"; // ✅ Bloc 1 — injection Clerk metadata first-touch
 import { trackFunnel }     from "./lib/funnel";          // ✅ suivi d'entonnoir (conversion)
 import { useMesureUsage }  from "./lib/mesure";          // mesure anonyme des pages et des tuiles (refonte)
-import { deviceInfo, isRobot } from "./lib/platform";
+import { deviceInfo, isRobot, estAppPlay } from "./lib/platform";
+import ORIGINE from "./lib/origineVisite.json";
+import { lieuVisiteur } from "./lib/origineVisite.mjs";
 import { apresGeste }            from "./lib/gesteHumain";
 import { connecteProbable }      from "./lib/connecteProbable";
 import { usePageMeta }     from "./lib/usePageMeta";      // titre / description / canonique par page
@@ -48,9 +50,11 @@ const ADMIN_EMAILS = ["mongazon360@gmail.com", "jordankrebs1@gmail.com"];
 // ── Présence quotidienne (DAU) ───────────────────────────────────────────────
 // Enregistre 1 ligne par utilisateur par jour dans daily_active_users.
 // Idempotent (clé composite user_id+day) + garde localStorage : 1 écriture/jour/appareil.
-// Hors admin (appelé uniquement pour les non-admins). Non bloquant.
+// Hors admin (appelé uniquement pour les non-admins). Non bloquant. « play » : app du Google Play (l'app installée depuis le
+// navigateur porte elle aussi « installed »).
 async function pingPresence(userId) {
   if (!userId) return;
+  const play = estAppPlay(); // à chaque ouverture : c'est là que l'appareil s'en souvient
   try {
     const today = new Date().toLocaleDateString("fr-CA"); // YYYY-MM-DD
     const key   = `mg360_dau_ping_${today}`;
@@ -58,7 +62,7 @@ async function pingPresence(userId) {
     const { supabase } = await import("./lib/supabase");
     const { error } = await supabase
       .from("daily_active_users")
-      .upsert({ user_id: userId, day: today, ...deviceInfo() }, { onConflict: "user_id,day", ignoreDuplicates: true });
+      .upsert({ user_id: userId, day: today, ...deviceInfo(), play }, { onConflict: "user_id,day", ignoreDuplicates: true });
     if (!error) localStorage.setItem(key, "1");
   } catch { /* non bloquant */ }
 }
@@ -71,7 +75,7 @@ async function pingPresence(userId) {
 // légale ouverte en arrivant (vérifications automatiques de Google Play, Meta…) : robots relevés le 6/11/2026 ; la visite
 // est comptée sur la page suivante du site, s'il y en a une.
 // Visite comptée au premier geste d'une personne sur la page (gesteHumain.js : robots non déclarés exclus, décision de
-// Jordan du 7/12/2026), avec la page d'arrivée.
+// Jordan du 7/12/2026), avec la page d'arrivée, la source, le pays et la langue (src/lib/origineVisite.mjs).
 const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|mentions-legales)\/?$/i;
 
 // ── Pages visiteur affichées sans attendre le module de connexion (go de Jordan du 13/12/2026) ─────────────────────
@@ -98,6 +102,7 @@ function pingVisit() {
           .insert({
             path,
             ...deviceInfo(),
+            ...lieuVisiteur(ORIGINE),
             source:   String(utm.source || "direct").slice(0, 40),
             campaign: utm.campaign ? String(utm.campaign).slice(0, 80) : null,
           })

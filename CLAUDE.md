@@ -434,7 +434,7 @@
   `scripts/conseils-template.mjs` : le texte de la page, rien d'autre) ; `/llms.txt` (présentation du site et articles par
   saison, format llmstxt.org) est refait à chaque build par `scripts/seo-build.mjs`, rien à tenir à la main. Visites et
   inscriptions venues d'un assistant IA (ChatGPT, Perplexity, Copilot, Gemini, Claude, Mistral) réunies sous la source
-  « ia » : liste unique `src/lib/sourcesIA.json` (app, pages Conseils et Partenaires, Pilotage ; visites passées comprises).
+  « ia » : liste unique `src/lib/origineVisite.json` (app, pages du site, Pilotage ; visites passées comprises).
 - Stats Google : `scripts/gsc-stats.mjs` lit la Search Console, clics et positions, ou état d'indexation des pages avec
   `index` (compte de service `mongazon360-stats`, autorisation « Complète » pour l'envoi du plan du site) ; jeton et position
   moyenne par mois dans `api/searchConsole.cjs`, aussi utilisé par Pilotage → Activité (`/api/stats?type=seo`). Sa clé est
@@ -790,6 +790,13 @@
   comme sur STA (allumé en Production par Jordan le 22/12). Les comptes créés avant sans code se connectent toujours : Clerk
   a réservé leur adresse. Modèles d'emails de Clerk non modifiables en production avec l'offre Hobby.
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
+- Origine, pays et langue des visites (STA, 24/12/2026) : règles uniques `src/lib/origineVisite.json` et `origineVisite.mjs`,
+  écrites aussi dans les pages du site. Source : lien suivi, sinon site ou app Android d'origine (messageries, Gmail compris :
+  « email » ; notre app : « google play »). Pays : fuseau horaire de l'appareil, jamais enregistré ; langue : celle de la page.
+  Gardés dans `site_visits` (`pays`, `langue`), dans `funnel_events` pour les pages vues d'un visiteur et les abonnements (pays de
+  l'adresse de paiement) ; `play` de `daily_active_users` : app du Google Play. Pilotage → Activité : visites, entrées,
+  inscriptions (pays du jardin) et Premium par pays et par langue (`parcoursParLieu`, `api/stats.js`), comptes qui ouvrent l'app
+  du Google Play (chiffre attendu pour décider du widget).
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),
   Google, Facebook, assistants IA et autres origines (`fetchVisitesParMois`, `api/stats.js`).

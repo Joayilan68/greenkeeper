@@ -11,18 +11,17 @@
 // L'abonnement reste disponible sur le web (navigateur classique).
 // ════════════════════════════════════════════════════════════════════════════
 
-// Page d'origine donnée par Chrome à la page quand notre app du Google Play l'ouvre. Même règle dans
-// scripts/conseils-template.mjs (bouton Google Play des pages du site).
-const APP_PLAY = "android-app://fr.mongazon360.app";
+// Paquet Android de notre app (Google Play) : page d'origine (« android-app://… ») des pages qu'elle ouvre. Un autre paquet
+// (Gmail, app Google…) est celui d'une app où un lien a été touché : c'est un navigateur, où Premium peut s'acheter.
+export const PAQUET_ANDROID = "fr.mongazon360.app";
+const ouverteParNotreApp = () => (document.referrer || "").startsWith(`android-app://${PAQUET_ANDROID}`);
 
 /**
  * Détecte si l'application s'exécute dans le TWA Android (packagée pour le
  * Google Play Store), par opposition à un navigateur web classique.
  *
  * Deux signaux combinés :
- *  1. document.referrer porte le nom de NOTRE app (APP_PLAY). Un autre
- *     « android-app://… » vient d'un lien touché dans une autre app (Gmail, app
- *     Google…) : c'est un navigateur, où Premium peut s'acheter.
+ *  1. Page ouverte par notre app (ouverteParNotreApp).
  *  2. Mode "standalone" (app installée / plein écran) + user-agent Android,
  *     comme filet de sécurité.
  *
@@ -33,13 +32,20 @@ export function isAndroidTWA() {
     return false;
   }
 
-  // Signal principal : le TWA laisse le nom de notre app dans le referrer.
-  const isTWAReferrer = (document.referrer || "").startsWith(APP_PLAY);
-
   // Filet de sécurité : app installée (standalone) sur Android.
   const isAndroidUA = /Android/i.test(navigator.userAgent || "");
 
-  return isTWAReferrer || (isStandalone() && isAndroidUA);
+  return ouverteParNotreApp() || (isStandalone() && isAndroidUA);
+}
+
+// App du Google Play, à distinguer de l'app installée depuis le navigateur. Chrome ne donne la page d'origine qu'à l'ouverture
+// par l'icône (ni après un rechargement, ni depuis une notification) : l'appareil s'en souvient.
+export function estAppPlay() {
+  const ouverte = ouverteParNotreApp();
+  try {
+    if (ouverte) localStorage.setItem("mg360_app_play", "1");
+    return ouverte || (isStandalone() && localStorage.getItem("mg360_app_play") === "1");
+  } catch { return ouverte; }
 }
 
 // App lancée depuis l'écran d'accueil (PWA installée, TWA) plutôt que dans un onglet
