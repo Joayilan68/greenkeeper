@@ -2636,3 +2636,24 @@ du premier onglet).
   jour même, avec l'accord de Jordan (accès à leur API, données et commandes ouvertes, usage dans une app payante) ; envoi
   confirmé par leur site, réponse attendue sur l'adresse de contact. L'email que l'app prépare pour un propriétaire garde
   l'adresse de leur notice Data Act, qui répond.
+- 24/12/2026 (midi) — Chantier n° 5 construit et testé sur STA : la Belgique et le Luxembourg (ouverture prévue en février). Le
+  jardin a maintenant un pays : Ardennes belges, Luxembourg et Suisse en zone Nord-Est, reste de la Belgique en zone Nord (base,
+  « Pays et zones »), partout pareil : app, notifications, Bob, diagnostic, accueil visiteur et page calendrier.
+  Avant (prod actuelle) : la zone venait de la seule position ; Bastogne et le Luxembourg recevaient les dates du Nord, Genève
+  celles du Centre, et un jardin à Montréal ou à La Réunion recevait sans le savoir un calendrier faux. Sur STA, un pays non
+  couvert et l'outre-mer reçoivent un message clair (Bob, diagnostic, guides et alertes météo restent), et un jardin au-dessus de
+  800 m est prévenu que les dates ne sont pas faites pour lui.
+  Commune : cherchée par son nom ou son code postal, la même recherche dans l'app, sur l'accueil et sur la page calendrier ; elle
+  passe par notre serveur et notre abonnement Open-Meteo (l'accès direct est réservé aux usages non commerciaux). Elle se change
+  dans Paramètres (« La commune de mon jardin ») ; les anciens comptes sont complétés tout seuls.
+  Selon le pays : anti-mousse retiré au Luxembourg et en Suisse (registres officiels consultés : autorisé aux particuliers en
+  Belgique, absent du registre suisse, texte luxembourgeois plus strict), pas de lien Amazon en Suisse, « Besoin d'un pro ? » et
+  ligue d'hiver en France seulement (règlement de la ligue).
+  Constats corrigés au passage : conseils affichés après une action et recommandation du jour alignés sur la base (« dernière
+  tonte à 4-5 cm », anti-mousse conseillé hors saison) ; produits d'« Aujourd'hui » choisis selon le budget, comme la page
+  Produits ; « soufre anti-mousse » retiré du diagnostic ; profil enregistré dans la base à chaque changement.
+  Politique de confidentialité, 5.2 et sous-traitants : pays, département et altitude de la commune, recherche de commune par
+  Open-Meteo (texte à valider par Jordan avant la prod) ; à noter dans la version V9 du registre des traitements.
+  Contrôles : une année de notifications simulée dans 7 jardins de 5 pays, 39 recherches de communes, 11 essais de l'accueil
+  visiteur, 25 de l'app (commune changée, service en panne, anciens comptes, ligue), 17 écrans d'un compte français comparés
+  avant et après à 3 dates, et tous les essais du site, de l'accueil, du calendrier, des emails et du moteur relancés.

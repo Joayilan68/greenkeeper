@@ -13,7 +13,7 @@ import { articlesVisiteur, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
 import { enFrance, paysCouvert, zoneMeteo } from "../lib/planEntretien";
-import { chercherCommunes, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
+import { chercherCommunes, communeEvidente, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
 import ARGUMENTS from "../lib/argumentsApp.json";
@@ -106,7 +106,8 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
       const trouvees = await chercherCommunes(saisie);
       if (!trouvees.length) return setEtat("introuvable");
       setEtat("");
-      if (trouvees.length === 1) choisir(trouvees[0]); else setSuggestions(trouvees);
+      const evidente = communeEvidente(saisie, trouvees);
+      if (evidente) choisir(evidente); else setSuggestions(trouvees);
     } catch { setEtat("erreur"); }
   };
 

@@ -3,12 +3,22 @@
 // champs gardés dans le profil. Une commune : { nom, detail, lat, lon, alt (mètres), pays (2 lettres), departement } ; pays,
 // département et altitude décident de sa zone et de ses dates (src/lib/zonesClimat.json).
 import { langueActive, t } from "./langue";
+import { paysCouvert } from "./planEntretien";
 
 // Communes trouvées, la meilleure en tête ; lève une erreur quand le service ne répond pas
 export async function chercherCommunes(texte) {
   const r = await fetch(`/api/weather?commune=${encodeURIComponent(texte.trim())}&langue=${langueActive()}`);
   if (!r.ok) throw new Error(`Recherche de commune : HTTP ${r.status}`);
   return r.json();
+}
+
+// Commune voulue sans hésitation : la seule trouvée, ou la seule à porter ce nom dans un pays couvert (« Nantes », pas
+// « Nantes-en-Ratier ») ; null s'il faut choisir. Même règle que la page « Le calendrier de ma pelouse »
+const simple = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+export function communeEvidente(saisie, trouvees) {
+  const nom = simple(saisie).replace(/^.*\d{4,5} /, "");
+  const memes = trouvees.length === 1 ? trouvees : trouvees.filter((c) => paysCouvert(c) && simple(c.nom) === nom);
+  return memes.length === 1 ? memes[0] : null;
 }
 
 // Commune de ce nom la plus proche d'un point, à 30 km au plus

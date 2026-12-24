@@ -147,8 +147,8 @@
 ## Base de connaissances (agronomie)
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
   ou conseil donné aux utilisateurs (app, notifications, Bob, diagnostic, articles) en vient et ne la contredit jamais.
-- Zone d'un jardin d'après sa position : règle unique `src/lib/zonesClimat.json` (onglets « Legende » et « Pays et zones »), lue
-  par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`). Toute la Champagne-Ardenne
+- Zone d'un jardin d'après sa position et son pays : règle unique `src/lib/zonesClimat.json` (onglets « Legende » et « Pays et
+  zones »), lue par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`). Toute la Champagne-Ardenne
   est en Nord-Est (décision de Jordan du 23/12/2026 ; Reims, Troyes et Charleville étaient dans le Centre ; STA).
 - 1re tonte (demande de Jordan du 23/12/2026 : le zonage est la base du calcul, jamais une date figée ; base, « Règles
   complémentaires » n° 22 ; STA) : la date de la zone (`src/lib/zonesGazon.json`) est celle d'une année normale. Du 1er février
@@ -210,10 +210,19 @@
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
   `node scripts/traductions.mjs --manquants <code>`.
-- Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026) ; un pays non
-  couvert reçoit un message, sans calendrier ; au-dessus de 800 m, l'app prévient que ses dates ne sont pas faites pour la
-  montagne (France comprise). Restent en France seulement : « Trouver un pro », les paysagistes partenaires et la ligue
-  d'hiver 2026-2027. Pilotage reste en français.
+- Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
+  (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (STA, 24/12/2026). Pays non couvert et
+  outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent
+  Bob, le diagnostic, les guides et les alertes météo. Au-dessus de 800 m, l'app prévient que ses dates ne sont pas faites
+  pour la montagne (France comprise). Commune du jardin choisie dans la fenêtre d'accueil ou dans Paramètres
+  (`ChoixCommune.jsx`), par son nom ou son code postal ; recherche unique de l'app, de l'accueil visiteur et de la page
+  calendrier : `GET /api/weather?commune=…` (`api/communes.cjs`, Open-Meteo avec notre abonnement, son accès gratuit étant
+  réservé aux usages non commerciaux). Le profil garde le pays, le département ou la province et l'altitude, jamais la
+  zone ; les anciens comptes sont complétés tout seuls (`useProfile.js`). Selon le pays : anti-mousse seulement là où il
+  est autorisé aux particuliers (`calendrierActions.json` ; registres officiels contrôlés le 24/12/2026 : Belgique oui,
+  Suisse non, Luxembourg à ne pas citer) et liens Amazon.fr (`zonesClimat.json` : ni Suisse, ni Irlande). Restent en
+  France seulement : « Trouver un pro », les paysagistes partenaires et la ligue d'hiver 2026-2027, cachée pour un jardin
+  dans un autre pays. Pilotage reste en français.
 - TVA (décision de Jordan du 12/12/2026, sans comptable) : sous 10 000 € par an de ventes aux particuliers des autres pays de
   l'UE (tous pays confondus, année civile en cours et précédente), rien ne change (franchise de l'article 293 B) ; compteur de
   ces ventes (pays du client de chaque paiement Stripe) dans Pilotage → Finances, alerte à 8 000 € (carte et point du lundi),
@@ -269,14 +278,15 @@
   questions fréquentes en cartes, texte inchangé ; barre de progression de la lecture ; « À lire aussi » en cartes avec
   vignettes ; loupe de l'en-tête vers la recherche de la rubrique (`/conseils#recherche`).
 - Outil « Le calendrier de ma pelouse » `/calendrier-pelouse` (décision de Jordan du 12/12/2026 ; sur STA depuis le 23/12/2026) :
-  `scripts/calendrierPelouse.mjs`, page statique gratuite, sans compte ni fonction serveur. Le visiteur tape sa commune ou son
+  `scripts/calendrierPelouse.mjs`, page statique gratuite, sans compte. Le visiteur tape sa commune ou son
   code postal (sinon sa position ou sa région) : dates de sa zone (révision, première tonte, scarification, semis), année d'un
   coup d'œil, gestes mois par mois, invitation au plan de printemps (de décembre à février) ou au plan jour par jour. Les 7
   calendriers sont dans la page (lisibles sans JavaScript, par Google). Aucune règle propre à la page : dates et besoins en eau
   (`zonesGazon.json`), mois des actions (`calendrierActions.json`), hauteurs (`tonteGazon.json`) ; seuls les textes des gestes
-  (`gestes`) sont à relire quand une règle change. Belgique, Luxembourg et Suisse couverts (onglet « Pays et zones »), message
-  au-dessus de 800 m et pour un autre pays. La commune reste sur l'appareil (même clé que l'accueil visiteur) : jamais reçue par
-  notre serveur ni par la mesure (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
+  (`gestes`) sont à relire quand une règle change. Belgique, Luxembourg et Suisse couverts (section « Langues », « Pays »),
+  message au-dessus de 800 m et pour un autre pays, anti-mousse retiré là où il n'est pas autorisé. La commune reste sur
+  l'appareil (même clé que l'accueil visiteur) : notre serveur la cherche (`api/communes.cjs`) sans l'enregistrer, la mesure ne la
+  reçoit jamais (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
   vendredi »). Lien en bas des pages du site et bande de la page Conseils, cachée les semaines du quiz d'hiver sur ces dates
   (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
