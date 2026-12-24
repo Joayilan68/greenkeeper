@@ -768,10 +768,8 @@ export default function Today() {
           {/* PRÉVOIR */}
           {prevoyez.length > 0 && (
             <div data-tuile="aujourdhui-prevoir" style={{ marginBottom:10 }}>
-              <div style={{ fontSize:10, fontWeight:800, color:"#a5d6a7", letterSpacing:1, marginBottom:8 }}>
-                PRÉVOIR
-              </div>
-              {prevoyez.map(({ action, status, daysLeft, blockedReason }) => {
+              <div style={{ fontSize:10, fontWeight:800, color:"#a5d6a7", letterSpacing:1, marginBottom:8 }}>PRÉVOIR</div>
+              {prevoyez.map(({ action, status, daysLeft, blockedReason, tropTot }) => {
                 const amazonKey  = ACTION_TO_AMAZON[action.id];
                 const badgeStyle = status === "done_today"
                   ? { color:"#4ade80", bg:"rgba(74,222,128,0.15)", border:"rgba(74,222,128,0.3)" }
@@ -798,6 +796,10 @@ export default function Today() {
                     </div>
                     {explication && (
                       <div style={{ fontSize:11, color:"#a5d6a7", lineHeight:1.45 }}>{explication.charAt(0).toUpperCase() + explication.slice(1)}</div>
+                    )}
+                    {/* Herbe repartie avant la date estimée : la 1re tonte notée ouvre la saison (repriseDuPrintemps) */}
+                    {tropTot && !hasRobotTondeuse(profile) && (
+                      <button onClick={() => log(action)} style={{ alignSelf:"flex-start", background:"rgba(102,187,106,0.2)", border:"1px solid rgba(102,187,106,0.5)", borderRadius:9, padding:"6px 12px", color:"#a5d6a7", fontSize:12, fontWeight:700, cursor:"pointer" }}>✓ J'ai déjà tondu : le noter</button>
                     )}
                     <LireArticle actionId={action.id} month={month} debutant={experience === "debutant"} />
                     {/* ── Bouton Amazon inline si l'action a un produit ── */}

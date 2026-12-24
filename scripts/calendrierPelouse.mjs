@@ -108,9 +108,9 @@ function gestes(cle, m) {
   if (m === 12) geste("❄️", "Repos", "Ni tonte, ni engrais, ni semis. Évitez de marcher sur l'herbe gelée : elle casse et laisse des traces brunes.");
   if (m === 1) geste("❄️", "Repos", "Toujours ni tonte, ni engrais, ni semis, et pas de passage sur l'herbe gelée.");
   if (m === 1) geste("🔎", "Flaques et taupinières", "Notez où l'eau stagne : il faudra aérer ces zones au printemps. Étalez les taupinières au râteau et laissez fondre la neige sans la tasser.");
-  if (m === 2 && !premier(d.tonte)) geste("❄️", "Pas encore de tonte", `La première attend le ${jour(d.tonte)}, ou un sol à ${ZONES[cle].solPousse} °C.`);
+  if (m === 2 && !premier(d.tonte)) geste("❄️", "Pas encore de tonte", `La première se fait vers le ${jour(d.tonte)} une année normale, plus tôt après un hiver doux.`);
   if (premier(d.revision)) geste("🔧", `Révision de la tondeuse, vers le ${jour(d.revision)}`, "Lame affûtée, vidange, filtre : 3 semaines avant la première tonte.");
-  if (premier(d.tonte)) geste("✂️", `Première tonte, vers le ${jour(d.tonte)}`, `Quand l'herbe repousse (sol à ${ZONES[cle].solPousse} °C), à 6 cm, sans couper plus d'un tiers de la hauteur.`);
+  if (premier(d.tonte)) geste("✂️", `Première tonte, vers le ${jour(d.tonte)}`, "C'est la date d'une année normale : tondez dès que l'herbe a nettement poussé, un jour sec, à 6 cm, sans couper plus d'un tiers de la hauteur.");
   else if (m === 11) geste("✂️", "Dernière tonte", `Un jour sec, avec au moins 10 °C, ${entre(TONTE.automne)}.`);
   else if (a("tonte") && m > d.tonte[0]) geste("✂️", "Tonte", m >= 6 && m <= 8
     ? `2 à 3 fois par semaine, plus haut : ${cm(TONTE.ete)}, et ${cm(TONTE.canicule)} en canicule.`
@@ -150,12 +150,12 @@ const blocMois = (cle) => `<h3>Les gestes, mois par mois</h3><div class="mois">$
 // ── Questions fréquentes (texte brut, repris tel quel dans les données structurées FAQPage) ───────────────────────────────
 const jours = (cle) => jour(DATES[cle].tonte);
 const FAQ = [
-  ["Quand faire la première tonte au printemps ?", `Du ${jours("sud")} dans le Sud et en Corse au ${jours("nord_est")} dans le Nord-Est : ${ORDRE.slice(2, -1).map((c) => `le ${jours(c)} ${OU[c][0].toLowerCase()}${OU[c].slice(1)}`).join(", ")}. Plus tôt si le sol atteint 8 °C : l'herbe repousse. Tondez à 6 cm un gazon universel, sur une herbe sèche, sans couper plus d'un tiers de la hauteur.`],
+  ["Quand faire la première tonte au printemps ?", `Du ${jours("sud")} dans le Sud et en Corse au ${jours("nord_est")} dans le Nord-Est : ${ORDRE.slice(2, -1).map((c) => `le ${jours(c)} ${OU[c][0].toLowerCase()}${OU[c].slice(1)}`).join(", ")}. Ce sont les dates d'une année normale : un hiver doux les avance, un printemps froid les retarde, de quelques jours à deux semaines. L'herbe repart quand le sol atteint 8 °C : tondez dès qu'elle a nettement poussé, sur une herbe sèche, à 6 cm pour un gazon universel, sans couper plus d'un tiers de la hauteur.`],
   ["Quand semer ou regarnir sa pelouse ?", `Quand le sol dépasse 10 °C, au printemps ou à l'automne. Dans le Centre et en Île-de-France : ${periode(DATES.centre.printemps)}, puis ${periode(DATES.centre.automne)}. Dans le Sud : ${periode(DATES.sud.printemps)}, puis ${periode(DATES.sud.automne)}. Jamais en plein été ni en hiver.`],
   ["Quand scarifier le gazon ?", "Environ 2 semaines après la première tonte, ou en septembre, seulement s'il y a de la mousse ou du feutre. Laissez au moins 6 mois entre deux scarifications, et ne scarifiez pas un gazon d'ombre : aérez-le."],
   ["Quels engrais mettre, et quand ?", "Quatre apports au plus dans l'année : démarrage en février ou en mars (en mars dans le Nord et le Nord-Est), été en mai ou en juin, automne en septembre ou en octobre, hiver en novembre. Il faut au moins 90 jours entre deux apports, sauf pour l'engrais d'hiver : 45 jours après celui d'automne. Après un semis, attendez 45 à 60 jours."],
   ["Ces dates valent-elles pour tous les gazons ?", `Oui pour les gazons courants ; c'est la hauteur de coupe qui change. Au printemps : ${cm(TONTE.printemps)} pour un gazon universel, ${cm(GAZONS.sport.printemps)} pour un gazon de sport, ${cm(GAZONS.ombre.printemps)} à l'ombre, ${cm(GAZONS.rustique.printemps)} pour un gazon rustique. Un gazon de climat chaud, comme le bermuda, dort de novembre à mars.`],
-  ["Et en montagne ?", `Au-dessus de ${CLIMAT.altitudeMax} m, le printemps arrive plus tard : ces dates ne conviennent pas. Fiez-vous au sol : 8 °C pour la première tonte, 10 °C pour semer.`],
+  ["Et en montagne ?", `Au-dessus de ${CLIMAT.altitudeMax} m, le printemps arrive plus tard : ces dates ne conviennent pas. Fiez-vous au sol : à 8 °C, l'herbe repart ; à 10 °C, vous pouvez semer.`],
 ];
 
 const CSS_CALENDRIER = `
@@ -249,7 +249,7 @@ q(".suite",res).hidden=!zone;q(".zone-nom",res).hidden=!zone;q("#montagne").hidd
 if(!zone){titre.textContent="Pas encore de calendrier pour "+lieu.nom;}
 else{placer(zone);var l=q(".dates",res),t=q("[data-id=tonte]",l),avant=mois>10||T0<=date(t.getAttribute("data-du"),an),k=avant?t:q(".proche",l);
 titre.textContent=(lieu.nom?a(lieu.nom):Z[zone].ou)+", "+k.getAttribute("data-phrase");
-q(".zone-nom",res).textContent=lieu.pays&&lieu.pays!=="FR"?"Mêmes dates que notre zone "+Z[zone].l+" ("+Z[zone].r+").":"Zone "+Z[zone].l+" : "+Z[zone].r+".";
+q(".zone-nom",res).textContent=(lieu.pays&&lieu.pays!=="FR"?"Mêmes dates que notre zone "+Z[zone].l+" ("+Z[zone].r+").":"Zone "+Z[zone].l+" : "+Z[zone].r+".")+" Dates d'une année normale\\u00a0: un hiver doux les avance, un printemps froid les retarde.";
 if(lieu.alt>=${CLIMAT.altitudeMax})q("#montagne").textContent="⛰️ "+lieu.nom+" est à "+Math.round(lieu.alt)+"\\u00a0m d'altitude\\u00a0: ces dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attendez un sol à 8\\u00a0°C pour la première tonte, à 10\\u00a0°C pour semer.";}
 res.hidden=false;if(lieu.nom){champ.value=lieu.nom;if(lieu.lat)try{localStorage.setItem(K,JSON.stringify(lieu));}catch(e){}}
 if(acces!=="memoire"){res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});titre.focus({preventScroll:true});}
@@ -342,7 +342,7 @@ export function calendrierPage(articles) {
 ${typo(tableau)}
 <h2 id="calendriers">Le calendrier de chaque région</h2><div class="zones">${ORDRE.map((c) => typo(zone(c))).join("")}</div>
 <h2 id="sources">D'où viennent ces dates ?</h2>
-<p>${typo("De la base agronomique de Mongazon360, la même que celle de l'application. Ce sont des repères pour un gazon universel sur un sol ordinaire : la météo de l'année les avance ou les retarde. Le vrai signal est la température du sol : à 8 °C, l'herbe repousse ; à 10 °C, les graines germent.")}</p>
+<p>${typo("De la base agronomique de Mongazon360, la même que celle de l'application. Ce sont des repères pour un gazon universel sur un sol ordinaire : la météo de l'année les avance ou les retarde. Le vrai signal est la température du sol : à 8 °C, l'herbe repousse ; à 10 °C, les graines germent. Dans l'application, la date de la première tonte est ajustée chaque jour à la météo de votre jardin, du 1er février au 30 avril.")}</p>
 <h2 id="questions-frequentes">Questions fréquentes</h2><div class="faq">${faq.map((x) => `<div class="qr"><h3>${typo(esc(x.question))}</h3><p>${typo(esc(x.reponse))}</p></div>`).join("")}</div>
 ${encartEmail(CAMPAGNE)}</article>
 <section class="lies"><h2>À lire aussi</h2><div class="cartes-lies">${lies}</div></section>${script()}${SCRIPT_LECTURE}`;

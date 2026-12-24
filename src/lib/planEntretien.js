@@ -98,14 +98,76 @@ export function daysSince(history, keywords) {
 // Alignées sur la matrice Excel v4 "Zones x Mois"
 // ══════════════════════════════════════════════════════════════════════════════
 
-// Avant la 1re tonte de la zone (3 jours de marge, comme la notification), on ne tond pas,
-// sauf si la température réelle du sol (Premium) montre que l'herbe repart plus tôt
-export function avantPremiereTonte(w, zone, today = new Date()) {
+// Jour et mois : « 24 mars », « 1er avril » (l'ordinal manque aux dates du navigateur)
+export const jourMois = (date, mois = "long") => date.toLocaleDateString("fr-FR", { day: "numeric", month: mois }).replace(/^1 /, "1er ");
+
+// Première tonte notée cette année dans l'app, de février à mai : l'herbe a repris dans ce jardin
+function tonteNotee(history, an) {
+  const dates = (history || []).filter(h => h.action?.toLowerCase().includes("tonte") && h.date?.endsWith(`/${an}`))
+    .map(h => { const [j, m] = h.date.split("/").map(Number); return new Date(an, m - 1, j); })
+    .filter(d => d.getMonth() >= 1 && d.getMonth() <= 4);
+  return dates.length ? new Date(Math.min(...dates)) : null;
+}
+
+// Reprise du printemps (base, « Règles complémentaires » n° 1, 3 et 22) : la 1re tonte et les gestes qui en dépendent.
+// 1re tonte : celle que l'utilisateur a notée ; sinon la date ajustée à la météo du jardin, servie avec la météo du 1er février
+// au 30 avril (api/premiereTonte.cjs) ; sinon la date de la zone, celle d'une année normale.
+// ecart : jours par rapport à la date de la zone (négatif = en avance), null si la date n'est pas ajustée.
+export function repriseDuPrintemps(zone, w, an, history) {
   const z = ZONES[zone] || ZONES.centre;
-  const [m, j] = z.premiereTonte;
-  if (today.getMonth() >= 5 || today >= new Date(today.getFullYear(), m - 1, j - 3)) return null;
-  if (typeof w?.soil_temp === "number" && w.soil_temp >= z.solPousse) return null;
-  return new Date(2000, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  const le = ([m, j]) => new Date(an, m - 1, j);
+  const notee = tonteNotee(history, an);
+  const a = w?.premiere_tonte;
+  const ajustee = !notee && a?.zone === zone && a.date.startsWith(`${an}-`);
+  const tonte = notee || (ajustee ? new Date(`${a.date}T00:00:00`) : le(z.premiereTonte));
+  const apres = (d, jours) => new Date(an, d.getMonth(), d.getDate() + jours);
+  // Scarification 2 semaines après la 1re tonte, en mars ou en avril (calendrier des actions)
+  const scarif = new Date(Math.min(Math.max(apres(tonte, 14), le([3, 1])), le([4, 30])));
+  // Regarnissage juste après, jamais avant l'ouverture de la fenêtre de semis
+  const regarnissage = new Date(Math.max(le(z.printemps.debutOptimal), apres(scarif, 2)));
+  return { faite: Boolean(notee), ecart: ajustee ? a.ecart : null, revision: apres(tonte, -21), tonte, scarif, regarnissage };
+}
+
+// Au printemps, pas encore de tonte : plus de 3 jours avant la 1re tonte (même marge que la notification), ou herbe encore
+// au repos (sol mesuré sous 5 °C, Premium) ; sinon null
+export function avantPremiereTonte(w, zone, history, today = new Date()) {
+  if (today.getMonth() >= 5) return null;
+  const r = repriseDuPrintemps(zone, w, today.getFullYear(), history);
+  if (!r.faite && today < new Date(today.getFullYear(), r.tonte.getMonth(), r.tonte.getDate() - 3)) return r;
+  return typeof w?.soil_temp === "number" && w.soil_temp < TONTE.solRepos ? { ...r, sol: w.soil_temp } : null;
+}
+
+// Au printemps, scarification et verticut attendent 2 semaines après la 1re tonte : leur date, sinon null
+export function avantScarification(w, zone, history, today = new Date()) {
+  if (today.getMonth() >= 5) return null;
+  const { scarif } = repriseDuPrintemps(zone, w, today.getFullYear(), history);
+  return today < scarif ? scarif : null;
+}
+function attendreScarification(w, zone, history) {
+  const date = avantScarification(w, zone, history);
+  return date && { blocked: true, raison: `Pas encore — Environ 2 semaines après la 1re tonte : vers le ${jourMois(date)} dans ton jardin` };
+}
+
+// Semis et regarnissage (base, « Fenêtres Semis par Zone ») : dans une fenêtre de la zone, sur un sol assez chaud s'il est mesuré ;
+// même règle que les parcours guidés (canSow, api/parcoursEngine.cjs)
+function attendreSemis(w, zone, today = new Date()) {
+  const z = ZONES[zone] || ZONES.centre, an = today.getFullYear();
+  const le = ([m, j], a = an) => new Date(a, m - 1, j);
+  const jour = new Date(an, today.getMonth(), today.getDate());
+  const fenetres = [z.printemps, z.automne];
+  if (!fenetres.some(f => jour >= le(f.debutPossible) && jour <= le(f.finOptimal))) {
+    const prochaine = [...fenetres.map(f => le(f.debutPossible)), le(z.printemps.debutPossible, an + 1)].find(d => d > jour);
+    return { blocked: true, raison: `Pas encore — Fenêtre de semis de ta zone : à partir du ${jourMois(prochaine)}` };
+  }
+  return typeof w?.soil_temp === "number" && w.soil_temp < z.soilMin
+    && { blocked: true, raison: `Pas encore — Sol à ${Math.floor(w.soil_temp)} °C : il faut au moins ${z.soilMin} °C pour que les graines lèvent` };
+}
+
+// La date n'est jamais une obligation : une herbe qui a nettement poussé se tond, un jour sec
+function attendrePremiereTonte({ tonte, ecart, sol }) {
+  if (sol !== undefined) return `Pas encore — Sol à ${Math.floor(sol)} °C : sous ${TONTE.solRepos} °C, l'herbe ne pousse pas`;
+  const quand = ecart <= -3 ? `, ${-ecart} jours plus tôt qu'une année normale` : ecart >= 3 ? `, ${ecart} jours plus tard qu'une année normale` : " dans ton jardin";
+  return `Pas encore — 1re tonte vers le ${jourMois(tonte)}${quand}. Si l'herbe a déjà nettement poussé, tonds un jour sec`;
 }
 
 // Hauteur de tonte du type de gazon et de la saison (« 5-6 ») : base de connaissances, onglet « Tonte Précise »
@@ -135,13 +197,13 @@ export const ACTIONS_PLAN = [
     id:    "tonte",
     label: "Tonte ✂️",
     gp:    "tonte",
-    // Mars → novembre, jamais en février (base) ; pas avant la 1re tonte de la zone
+    // Mars → novembre, jamais en février (base) ; pas avant la 1re tonte de l'année
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("tonte", zone, profile, sol),
     // Intervalle : printemps=5j, été=4j, automne=7j
     getInterval: (month) => month >= 6 && month <= 8 ? 4 : month >= 3 && month <= 5 ? 5 : 7,
-    getBlocked: (w, profile, zone) => {
-      const premiere = avantPremiereTonte(w, zone);
-      if (premiere) return { blocked: true, raison: `Trop tôt — 1re tonte vers le ${premiere} dans ta zone, quand l'herbe repart` };
+    getBlocked: (w, profile, zone, score, history) => {
+      const premiere = avantPremiereTonte(w, zone, history);
+      if (premiere) return { blocked: true, tropTot: true, raison: attendrePremiereTonte(premiere) };
       const mouillee = tonteMouillee(w);
       if (mouillee) return { blocked: true, raison: mouillee };
       if (ventFort(w))       return { blocked: true, raison: "Vents forts (≥40km/h) — reporter" };
@@ -282,7 +344,9 @@ export const ACTIONS_PLAN = [
     gp:    "verticut",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("verticut", zone, profile, sol),
     getInterval: () => 180,
-    getBlocked: (w) => {
+    getBlocked: (w, profile, zone, score, history) => {
+      const attendre = attendreScarification(w, zone, history);
+      if (attendre) return attendre;
       if (pluiePrevue(w, 3)) return { blocked: true, raison: "Pluie prévue — reporter" };
       if (tropFroid(w, 10))  return { blocked: true, raison: "Trop froid — gazon en dormance" };
       return { blocked: false };
@@ -331,7 +395,9 @@ export const ACTIONS_PLAN = [
     gp:    "scarification",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("scarification", zone, profile, sol),
     getInterval: () => 180,
-    getBlocked: (w, profile) => {
+    getBlocked: (w, profile, zone, score, history) => {
+      const attendre = attendreScarification(w, zone, history);
+      if (attendre) return attendre;
       if (pluiePrevue(w, 3)) return { blocked: true, raison: "Pluie prévue — reporter" };
       if (tropFroid(w, 10))  return { blocked: true, raison: "Trop froid (<10°C)" };
       return { blocked: false };
@@ -438,6 +504,8 @@ export const ACTIONS_PLAN = [
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("regarnissage", zone, profile, sol),
     getInterval: () => 60,
     getBlocked: (w, profile, zone, score) => {
+      const attendre = attendreSemis(w, zone);
+      if (attendre) return attendre;
       if ((w?.temp_max || 0) > 28) return { blocked: true, raison: "Trop chaud (>28°C) — germination compromise" };
       if (gelPossible(w))          return { blocked: true, raison: "Gel possible — semences ne germent pas" };
       // Juin : conditions strictes même pour Créer
@@ -560,13 +628,14 @@ export function buildActions(profile, weather, history, score, month, arros) {
     }
 
     // ── 7. Blocage météo / profil ─────────────────────────────────────────
-    const blockResult = action.getBlocked(weather || {}, profile, zone, sc);
+    const blockResult = action.getBlocked(weather || {}, profile, zone, sc, history);
     if (blockResult.blocked) {
       return {
         ...base,
         status: "blocked",
         daysLeft: null,
         blockedReason: blockResult.raison,
+        tropTot: blockResult.tropTot,
         alternative: blockResult.alternative || null,
       };
     }

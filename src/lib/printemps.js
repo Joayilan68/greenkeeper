@@ -1,42 +1,36 @@
 // src/lib/printemps.js
 // Printemps : compte à rebours (tableau de bord, du 1er novembre à la 1re tonte) et plan de printemps
-// (page /printemps : calendrier de la zone et liste d'achats). Dates indicatives de la zone climatique
-// (src/lib/zonesGazon.json, partagé avec le moteur des parcours), mois des actions du plan d'entretien
-// (alignés sur la matrice « Zones x Mois » de la base de connaissances), hauteurs de tonte de l'onglet
-// « Tonte Précise » (src/lib/tonteGazon.json) ; la température réelle du sol (Premium) permet de voir si
-// la pousse repart plus tôt.
+// (page /printemps : calendrier et liste d'achats). Point de départ : les dates de la zone climatique, celles d'une année
+// normale (src/lib/zonesGazon.json, partagé avec le moteur des parcours) ; du 1er février au 30 avril, la 1re tonte et les
+// gestes qui en dépendent suivent la météo du jardin (repriseDuPrintemps, planEntretien.js ; base, « Règles
+// complémentaires » n° 22). Mois des actions du plan d'entretien (alignés sur la matrice « Zones x Mois » de la base de connaissances),
+// hauteurs de tonte de l'onglet « Tonte Précise » (src/lib/tonteGazon.json).
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import AMAZON_PRODUCTS from "./amazonProducts";
-import { ACTIONS_PLAN, zoneClimatique, hasRobotTondeuse } from "./planEntretien";
+import { ACTIONS_PLAN, zoneClimatique, hasRobotTondeuse, repriseDuPrintemps } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
 
 const JOUR = 86400000;
 const minuit = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
-// Dates indicatives du printemps à venir : celui de l'année en cours jusqu'en mai, sinon le suivant
-function datesPrintemps(profile, today) {
+// Dates du printemps à venir : celui de l'année en cours jusqu'en mai, sinon le suivant
+function datesPrintemps(profile, weather, history, today) {
   const cle = ZONES[zoneClimatique(profile)] ? zoneClimatique(profile) : "centre";
-  const z = ZONES[cle];
   const an = today.getMonth() >= 5 ? today.getFullYear() + 1 : today.getFullYear();
-  const date = ([m, j], decalage = 0) => new Date(an, m - 1, j + decalage);
-  const tonte = date(z.premiereTonte);
-  const scarif = date(z.premiereTonte, 14);
-  // Regarnir juste après la scarification, jamais avant l'ouverture de la fenêtre de semis
-  const regarnissage = new Date(Math.max(date(z.printemps.debutOptimal), scarif.getTime() + 2 * JOUR));
-  return { cle, z, an, revision: date(z.premiereTonte, -21), tonte, scarif, regarnissage };
+  return { cle, z: ZONES[cle], an, ...repriseDuPrintemps(cle, weather, an, history) };
 }
 
 // Mois de printemps (février → mai) d'une action du plan d'entretien pour ce profil
 const moisAction = (id, zone, profile) =>
   (ACTIONS_PLAN.find(a => a.id === id)?.getMois(zone, profile?.sol, false, profile) || []).filter(m => m >= 2 && m <= 5);
 
-export function compteARebours(profile, today = new Date()) {
+export function compteARebours(profile, weather, history, today = new Date()) {
   const mois = today.getMonth() + 1;
   if (mois >= 6 && mois <= 10) return null; // saison en cours : le plan d'entretien suffit
-  const d = datesPrintemps(profile, today);
+  const d = datesPrintemps(profile, weather, history, today);
   const jours = Math.round((d.tonte - minuit(today)) / JOUR);
-  if (jours < -7) return null; // printemps lancé : le plan d'entretien prend le relais
+  if (d.faite || jours < -7) return null; // printemps lancé : le plan d'entretien prend le relais
 
   const jalons = [
     { icone: "🔧", label: "Révision de la tondeuse, lame affûtée", date: d.revision },
@@ -47,7 +41,7 @@ export function compteARebours(profile, today = new Date()) {
 
   const debut = new Date(d.an - 1, 10, 1); // 1er novembre
   const progression = Math.min(1, Math.max(0, (today - debut) / (d.tonte - debut)));
-  return { zone: d.z.label, solPousse: d.z.solPousse, jours, tonte: d.tonte, jalons, progression };
+  return { zone: d.z.label, solPousse: d.z.solPousse, jours, tonte: d.tonte, ecart: d.ecart, jalons, progression };
 }
 
 // ─── Plan de printemps ─────────────────────────────────────────────────────────
@@ -67,8 +61,8 @@ function accessoire(cle, label, produit, options) {
   return produit ? { cle, label, produit, quantite: 1, zones: false, materiel: true, ...options, prix: produit.prix || 0 } : null;
 }
 
-export function planPrintemps(profile, tier, today = new Date()) {
-  const d = datesPrintemps(profile, today);
+export function planPrintemps(profile, tier, weather, history, today = new Date()) {
+  const d = datesPrintemps(profile, weather, history, today);
   const mois = (id) => moisAction(id, d.cle, profile);
   const naturel = profile?.objectif === "naturel";
   const robot = hasRobotTondeuse(profile);
@@ -120,7 +114,7 @@ export function planPrintemps(profile, tier, today = new Date()) {
     desherbage.length && ligneAchat("desherbage", profile, tier, surface, { materiel: true }),
   ].filter(Boolean);
 
-  return { annee: d.an, zone: d.z.label, surface, etapes, achats };
+  return { annee: d.an, zone: d.z.label, tonte: d.tonte, faite: d.faite, ecart: d.ecart, surface, etapes, achats };
 }
 
 // Suivi de la liste d'achats (profile.planPrintemps) : { annee, faits: { cle: { statut: "achete" | "deja", achat? } } }

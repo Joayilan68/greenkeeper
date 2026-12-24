@@ -35,7 +35,7 @@ export function planAnnuel(profile, annee) {
     if (revision.getMonth() + 1 === m) ajoute(robot ? "🤖" : "🔧", robot ? "Remise en route du robot" : "Révision de la tondeuse",
       `Vers le ${revision.getDate() === 1 ? "1er" : revision.getDate()} ${MOIS[m - 1]} : ${robot ? "nettoyage, lames neuves, hauteur de coupe haute" : "lame affûtée, tondeuse révisée"}.`);
     if (mois("tonte").includes(m) && m >= z.premiereTonte[0]) { // jamais avant le mois de la 1re tonte de la zone
-      if (m === z.premiereTonte[0]) ajoute("✂️", "1re tonte de l'année", `Vers le ${jourMois(z.premiereTonte)} selon la reprise de la pousse, en haut de la fourchette (${hauteur(m)}), jamais plus d'un tiers.`);
+      if (m === z.premiereTonte[0]) ajoute("✂️", "1re tonte de l'année", `Vers le ${jourMois(z.premiereTonte)} une année normale : à partir du 1er février, l'accueil ajuste cette date à la météo de ton jardin. En haut de la fourchette (${hauteur(m)}), jamais plus d'un tiers.`);
       else if (m === 11) ajoute("✂️", "Dernière tonte de l'année", `Par temps sec et doux, à ${hauteur(m)}.`);
       else ajoute("✂️", robot ? "Tonte par le robot" : "Tonte", `Hauteur ${hauteur(m)}, jamais plus d'un tiers de la hauteur.${robot ? " Vérifie que le robot tond bien (lame, hauteur)." : ""}`);
     }

@@ -3,7 +3,7 @@
 // Les diagnostics sont désormais passés en paramètre depuis le hook useDiagnostics
 // qui les charge depuis Supabase (source de vérité unique multi-device).
 // ─────────────────────────────────────────────────────────────────────────────
-import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, avantPremiereTonte } from "./planEntretien";
+import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, avantPremiereTonte, avantScarification } from "./planEntretien";
 
 const DIAG_MAX_AGE = 7;
 
@@ -80,8 +80,9 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
 
   // ── 1. TONTE — rythme d'« Aujourd'hui » : printemps=5j, été=4j, automne=7j ──
   // Robot tondeuse déclaré → tonte gérée automatiquement : on ne pénalise pas.
-  if (!deSaison("tonte") || avantPremiereTonte(weather, zone, new Date(ref))) {
-    // hors saison de tonte ou avant la 1re tonte de la zone : rien à juger
+  // Avant la date de la 1re tonte, rien à juger non plus, même si une tonte plus précoce a été notée.
+  if (!deSaison("tonte") || avantPremiereTonte(weather, zone, null, new Date(ref))) {
+    // hors saison de tonte
   } else if (!hasRobotTondeuse(profile)) {
     const tonteFreq     = ACTIONS_PLAN.find(a => a.id === "tonte").getInterval(month);
     const derniereTonte = lastAction(history, "tonte", ref);
@@ -109,8 +110,8 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
     else                            { strengths.push({ icon:"🌀", label:"Aération effectuée ✓" }); }
   }
 
-  // ── 4. VERTICUT — KB v4 ──────────────────────────────────────────────────
-  if (deSaison("verticut")) {
+  // ── 4. VERTICUT — KB v4, pas avant les 2 semaines qui suivent la 1re tonte ─
+  if (deSaison("verticut") && !avantScarification(weather, zone, history, new Date(ref))) {
     const dernierVerticut = lastAction(history, "verticut", ref);
     if (dernierVerticut > 120)      { deductEntretien += 7; issues.push({ icon:"🔧", label:"Verticut recommandé ce mois", impact:-7 }); }
     else if (dernierVerticut > 90)  { deductEntretien += 3; issues.push({ icon:"🔧", label:"Verticut à prévoir", impact:-3 }); }

@@ -15,9 +15,12 @@
 // Station météo connectée (api/equipements.cjs) : ses mesures corrigent le jour 0 pour l'utilisateur
 // connecté qui en a une ; la réponse porte alors aussi « station » (dernière mesure). Capteur de sol (Gardena
 // ou Ecowitt) : « sol » (humidité, température) et température du sol mesurée au jour 0.
+// Du 1er février au 30 avril, daily.premiere_tonte : date de la 1re tonte ajustée à la météo du jardin (api/premiereTonte.cjs) ;
+// « jardin=lat,lon » : commune du profil, quand la météo demandée est celle de la position du téléphone.
 
 const { verifiedUserId } = require("./auth.cjs");
 const { mesuresStation, appliquerStation, mesureSol, appliquerSol } = require("./equipements.cjs");
+const { premiereTonte } = require("./premiereTonte.cjs");
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // sécurité : borne max même si fenêtre longue
 
@@ -171,6 +174,13 @@ module.exports = async function handler(req, res) {
 
   const cacheKey = buildCacheKey(lat, lon, isPremium);
   const supabase = getSupabase();
+  const [jardinLat, jardinLon] = String(req.query.jardin || `${lat},${lon}`).split(",").map(Number);
+  const tonte = premiereTonte({ supabase, lat: jardinLat, lon: jardinLon, apiKey });
+  const repondre = async (data, cached) => {
+    const premiere_tonte = await tonte;
+    const complet = premiere_tonte && data?.daily ? { ...data, daily: { ...data.daily, premiere_tonte } } : data;
+    return res.status(200).json({ ...(await avecStation(req, supabase, complet)), cached });
+  };
 
   // ── 1. Tentative de lecture du cache (best-effort, jamais bloquant) ────────
   if (supabase) {
@@ -182,7 +192,7 @@ module.exports = async function handler(req, res) {
         .maybeSingle();
 
       if (row && row.expires_at && new Date(row.expires_at) > new Date() && row.data) {
-        return res.status(200).json({ ...(await avecStation(req, supabase, row.data)), cached: true });
+        return await repondre(row.data, true);
       }
     } catch (e) {
       console.error("weather.js cache read:", e.message);
@@ -245,7 +255,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    return res.status(200).json({ ...(await avecStation(req, supabase, data)), cached: false });
+    return await repondre(data, false);
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Météo en échec", e);
     return res.status(500).json({ error: e.message });

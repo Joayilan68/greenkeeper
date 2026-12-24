@@ -80,4 +80,4 @@ async function bilansDuMois(supabase, jour) {
   return bilans;
 }
 
-module.exports = { bilansDuMois, texteBilan, periode };
+module.exports = { bilansDuMois, texteBilan, periode, toutes };

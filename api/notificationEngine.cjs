@@ -10,7 +10,7 @@
 // Itération 2b : type de gazon (synthétique, bermuda en dormance, rustique), risques
 // de maladie, astuces de saison, anti-fatigue selon les jours sans visite.
 // Travaux d'hiver : feuilles, dernière tonte, purge de l'arrosage, pH (automne, onglet pH de la base), révision et 1re tonte
-// aux dates de la zone climatique (src/lib/zonesGazon.json, comme le compte à rebours du printemps).
+// à la date ajustée à la météo du jardin (api/premiereTonte.cjs), sinon à celle de la zone, comme le compte à rebours de l'app.
 // Ligue d'hiver (api/ligueHiver.cjs) : quiz de la semaine avant toute autre notification du matin, alerte urgente comprise,
 // défi de la semaine avant les conseils de saison (décision de Jordan du 7/11/2026), tous deux aussi aux comptes inactifs
 // (pas d'anti-fatigue : décision de Jordan du 13/12/2026 pour le défi), astuces « Le savais-tu ? » tirées des quiz passés
@@ -24,7 +24,7 @@
 // (src/lib/experienceJardinier.json) : le pourquoi pour un débutant, les mesures du jour pour un passionné.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const { zoneFromLatLon, ZONES } = require("./parcoursEngine.cjs");
+const { zoneFromLatLon, ZONES, canSow } = require("./parcoursEngine.cjs");
 const CALENDRIER = require("../src/lib/calendrierActions.json");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const PLUIE_TONTE = TONTE_GAZON.pluie;
@@ -85,14 +85,23 @@ function permisParPreferences(type, profile, notifLog, today) {
   return true;
 }
 
-// Avant la 1re tonte de la zone (3 jours de marge), pas de tonte, sauf sol déjà réchauffé (même règle que l'app)
-function avantPremiereTonte(profile, weather, today) {
-  const z = ZONES[zoneFromLatLon(profile?.lat, profile?.lon)] || ZONES.centre;
-  const t = new Date(Date.parse(today || new Date().toISOString().slice(0, 10)));
-  const [m, j] = z.premiereTonte;
-  if (t.getUTCMonth() >= 5 || t >= new Date(Date.UTC(t.getUTCFullYear(), m - 1, j - 3))) return false;
-  return !(typeof weather?.soil_temp === "number" && weather.soil_temp >= z.solPousse);
+// 1re tonte de l'année (« AAAA-MM-JJ ») : date ajustée à la météo du jardin, servie avec la météo, sinon date de la zone
+function datePremiereTonte(profile, weather, today) {
+  const [m, j] = (ZONES[zoneFromLatLon(profile?.lat, profile?.lon)] || ZONES.centre).premiereTonte;
+  return weather?.premiere_tonte?.date || `${today.slice(0, 4)}-${String(m).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
 }
+const joursEntre = (de, a) => Math.round((Date.parse(a) - Date.parse(de)) / 86400000);
+
+// 1re tonte de l'année déjà notée dans l'app (de février à mai) : l'herbe a repris dans ce jardin
+const tonteNotee = (history, an) => (history || []).some(h => /tonte/i.test(h.action || "") && new RegExp(`/0[2-5]/${an}$`).test(h.date || ""));
+
+// Au printemps, pas encore de tonte : plus de 3 jours avant la 1re tonte (sauf si une tonte est déjà notée), ou herbe encore
+// au repos (sol mesuré sous 5 °C) ; même règle que l'app (avantPremiereTonte, src/lib/planEntretien.js)
+function avantPremiereTonte(profile, weather, history, today) {
+  return Number(today.slice(5, 7)) < 6 && (solAuRepos(weather)
+    || (joursEntre(datePremiereTonte(profile, weather, today), today) < -3 && !tonteNotee(history, today.slice(0, 4))));
+}
+const solAuRepos = (weather) => typeof weather?.soil_temp === "number" && weather.soil_temp < TONTE_GAZON.solRepos;
 
 // Herbe ou sol mouillés : pas de tonte (même règle que l'app, base « Pluie et tonte »)
 const tonteMouillee = (w) => (typeof w?.code === "number" && w.code >= PLUIE_TONTE.codeMeteoMin)
@@ -124,11 +133,12 @@ const CORPS = {
   desherbage: "Arrache pissenlits et plantains avec leur racine, sur sol souple, puis regarnis les trous.",
 };
 // Rappel qui parle de son entretien : sa dernière action notée dans l'app (mot cherché dans l'historique, comme le score
-// santé) et le geste à faire
+// santé) et le geste à faire ; pas de rappel tant que l'intervalle n'est pas écoulé depuis cette action
 const RAPPEL = {
   tonte: { mot: "tonte", derniere: "Ta dernière tonte", geste: "tondre" },
   engrais: { mot: "engrais", derniere: "Ton dernier engrais", geste: "nourrir ton gazon" },
   aeration: { mot: "aération", derniere: "Ta dernière aération", geste: "aérer ton gazon" },
+  desherbage: { mot: "désherbage", derniere: "Ton dernier désherbage", geste: "désherber" },
 };
 
 // ── Type de gazon (profil) ─────────────────────────────────────────────────────
@@ -375,16 +385,16 @@ function checkEntretienDu(profile, reminderPrefs, history, month, weather, today
     if (id === "arrosage") continue;
     // Gazon rustique : trèfle et fleurs font partie du gazon → pas de désherbage
     if (id === "desherbage" && isGazonRustique(profile)) continue;
-    // Hors saison dans sa zone (calendrier de l'app), ou tonte avant la 1re tonte de la zone : pas de rappel
+    // Hors saison dans sa zone (calendrier de l'app), ou tonte avant la 1re tonte de l'année : pas de rappel
     if (id === "fongicide" ? !MOIS_MALADIES.includes(month) : !SAISON_RAPPEL[id] || !deSaison(SAISON_RAPPEL[id], profile, month)) continue;
-    if (id === "tonte" && (avantPremiereTonte(profile, weather, today) || tonteMouillee(weather))) continue;
+    if (id === "tonte" && (avantPremiereTonte(profile, weather, history, today) || tonteMouillee(weather))) continue;
     // Robot déclaré → on ne rappelle pas "tondez" mais une SUPERVISION espacée (14j) :
     // filet de sécurité si le robot ne tond pas (panne / débranché / non connecté).
     const robotTonte = id === "tonte" && hasRobotTondeuse(profile);
     const lastSent = r.lastSent ? new Date(r.lastSent) : null;
     const daysSince = lastSent ? Math.floor((Date.now() - lastSent.getTime()) / 86400000) : 999;
     const interval = robotTonte ? 14 : (INTERVALLES[id] || 7);
-    if (daysSince >= interval) {
+    if (daysSince >= interval && (!RAPPEL[id] || lastActionDays(history, RAPPEL[id].mot) >= interval)) {
       const info = robotTonte
         ? { id, icon: "🤖", label: "Vérifier le robot", supervision: true }
         : { id, ...(LABELS[id] || { icon: "🌿", label: id }) };
@@ -417,7 +427,7 @@ function checkEntretienDu(profile, reminderPrefs, history, month, weather, today
 // ─────────────────────────────────────────────────────────────────────────────
 // NIVEAU 4 — Conseil météo du jour. Matin. (pertinent seulement si météo dispo)
 // ─────────────────────────────────────────────────────────────────────────────
-function checkConseilMeteo(weather, profile, month) {
+function checkConseilMeteo(weather, profile, month, today) {
   if (!weather) return null;
   const { temp_max, soil_temp } = weather;
   if (typeof temp_max === "number" && temp_max >= 26) {
@@ -425,7 +435,8 @@ function checkConseilMeteo(weather, profile, month) {
       title: `☀️ ${nombre(temp_max)}${NBSP}°C aujourd'hui${ici(profile)}`,
       body: "Arrose tôt le matin, jamais en plein soleil : moins d'évaporation, et le soir favorise les maladies." };
   }
-  if (typeof soil_temp === "number" && soil_temp >= 10 && soil_temp <= 14 && deSaison(["regarnissage"], profile, month)) {
+  if (typeof soil_temp === "number" && soil_temp >= 10 && soil_temp <= 14 && deSaison(["regarnissage"], profile, month)
+    && canSow({ lat: profile?.lat, lon: profile?.lon, dateSemis: today }).verdict === "feu_vert") {
     return { priority: 4, type: "conseil_sol_semis",
       title: `🌱 Sol favorable au semis${ici(profile)}`,
       body: `Sol à ~${soil_temp.toFixed(0)}${NBSP}°C : conditions idéales pour semer ou regarnir.` };
@@ -512,19 +523,22 @@ function checkMaladie(weather, profile, month, notifLog, today) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // NIVEAU 4 bis — Travaux d'hiver et reprise du printemps (octobre → avril). Matin.
-// Chaque travail repart au plus tous les 14 jours (journal notif_log) ; les fenêtres courtes
-// (pH, hivernage du matériel, plan de printemps, révision, 1re tonte) ne le déclenchent donc qu'une fois par saison.
+// Chaque travail repart au plus tous les 14 jours (journal notif_log) ; les fenêtres courtes (pH, hivernage du matériel) ne
+// le déclenchent donc qu'une fois par saison. Reprise du printemps (plan prêt, révision, 1re tonte) : une fois par saison,
+// même quand la météo déplace la date de la 1re tonte.
 // ─────────────────────────────────────────────────────────────────────────────
-function checkTravauxHiver(profile, weather, month, notifLog, today) {
+function checkTravauxHiver(profile, weather, history, month, notifLog, today) {
   if (!weather || !today) return null;
   const { temp_min, temp_max, precip, wind } = weather;
   const sec = (precip || 0) < 1 && (wind || 0) < 30;
   const robot = hasRobotTondeuse(profile);
   const t = Date.parse(today);
-  const z = ZONES[zoneFromLatLon(profile?.lat, profile?.lon)];
-  const an = new Date(t).getUTCFullYear();
-  const ecart = ([m, j]) => Math.round((t - Date.UTC(an, m - 1, j)) / 86400000); // jours depuis la date de la zone
-  const dateTonte = `${z.premiereTonte[1]} ${["", "janvier", "février", "mars", "avril"][z.premiereTonte[0]]}`;
+  const tonte = datePremiereTonte(profile, weather, today);
+  const jours = joursEntre(tonte, today); // jours depuis la 1re tonte (négatif : avant)
+  const ecart = weather.premiere_tonte?.ecart || 0;
+  const tondu = tonteNotee(history, today.slice(0, 4));
+  const dateTonte = new Date(tonte).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" }).replace(/^1 /, "1er ")
+    + (Math.abs(ecart) >= 3 ? `, ${Math.abs(ecart)} jours plus ${ecart < 0 ? "tôt" : "tard"} qu'une année normale` : "");
 
   const travaux = [
     [10, 11, 12].includes(month) && typeof temp_min === "number" && temp_min > 2 && temp_min <= 5 && {
@@ -550,26 +564,26 @@ function checkTravauxHiver(profile, weather, month, notifLog, today) {
       type: "hiver_ph", title: "🧪 Mesure le pH de ton sol",
       body: "Sous pH 6, le sol est acide : l'automne est le moment de chauler (chaux, ou chaux dolomitique entre 5 et 6). Un test de jardinerie suffit.",
       url: "/conseils/chaulage-ph-pelouse" },
-    ecart(z.premiereTonte) >= -35 && ecart(z.premiereTonte) <= -22 && {
+    jours >= -35 && jours <= -22 && {
       type: "printemps_liste", title: "🌱 Ton plan de printemps est prêt",
-      body: "Le calendrier de ta zone et ta liste d'achats (engrais, semences, matériel) calculée pour ta surface.",
+      body: "Tes dates, que l'app ajuste à la météo de ton jardin, et ta liste d'achats (engrais, semences, matériel) pour ta surface.",
       url: "/printemps" },
-    ecart(z.premiereTonte) >= -21 && ecart(z.premiereTonte) <= -14 && {
+    jours >= -21 && jours <= -14 && !tondu && {
       type: "printemps_revision", title: robot ? "🤖 Prépare ton robot tondeuse" : "🔧 Révise ta tondeuse",
       body: robot
         ? `Remise en route vers le ${dateTonte} : nettoyage, lames neuves, mise à jour et hauteur haute.`
         : `1re tonte vers le ${dateTonte} : fais affûter la lame et réviser la tondeuse avant le rush du printemps.` },
-    ecart(z.premiereTonte) >= -3 && ecart(z.premiereTonte) <= 7 && sec && (temp_max || 0) >= 10 && {
+    jours >= -3 && jours <= 7 && !tondu && sec && (temp_max || 0) >= 10 && !solAuRepos(weather) && {
       type: "printemps_premiere_tonte", title: robot ? "🤖 Remets ton robot en route" : "✂️ C'est le moment de la 1re tonte",
       body: robot
         ? "L'herbe repart : relance le robot avec une hauteur de coupe haute, puis descends par paliers."
-        : "Herbe sèche et douceur : 1re tonte en haut de la fourchette de printemps (6 cm pour un gazon universel), sans couper plus d'un tiers.",
+        : "Temps sec et doux : si ton gazon a nettement poussé, 1re tonte en haut de la fourchette de printemps (6 cm pour un gazon universel), sans couper plus d'un tiers.",
       url: "/conseils/premiere-tonte-printemps" },
   ].filter(Boolean);
 
   const h = (notifLog && Array.isArray(notifLog.history)) ? notifLog.history : [];
-  const quinzaine = new Date(t - 14 * 86400000).toISOString().slice(0, 10);
-  const travail = travaux.find(x => !h.some(e => e.type === x.type && e.date > quinzaine));
+  const depuis = (jours) => new Date(t - jours * 86400000).toISOString().slice(0, 10);
+  const travail = travaux.find(x => !h.some(e => e.type === x.type && e.date > depuis(x.type.startsWith("printemps_") ? 90 : 14)));
   return travail ? { priority: 4, ...travail } : null;
 }
 
@@ -738,9 +752,9 @@ function choisirNotification(ctx) {
     checkAnnonce(annonce, notifLog),                  // 4 (annonce aux utilisateurs, une seule fois)
     checkBilanSaison(month, today, notifLog),         // 4 (bilan de saison, novembre)
     checkBilanMois(bilanMois, notifLog, today),       // 4 (bilan du mois, du 1er au 3)
-    checkTravauxHiver(profile, weather, month, notifLog, today), // 4 (travaux d'hiver)
+    checkTravauxHiver(profile, weather, history, month, notifLog, today), // 4 (travaux d'hiver)
     checkArticleSemaine(article, notifLog, today),    // 4 (le conseil de la semaine, une fois par semaine)
-    checkConseilMeteo(weather, profile, month),       // 4
+    checkConseilMeteo(weather, profile, month, today), // 4
     ...(fatigue ? [] : [
       checkGamification(gami, notifLog, today),       // 5
       checkEducatif(today, month, ligue?.astuces),    // 6 (toujours dispo = filet ultime)

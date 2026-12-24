@@ -348,6 +348,15 @@ module.exports = async function handler(req, res) {
       (consentsData || []).forEach(c => { consentMap[c.user_id] = c; });
       const profileMap = {};
       (profilesData || []).forEach(p => { profileMap[p.user_id] = p.data || {}; });
+      // Actions notées dans l'app depuis 7 mois, par compte : dernière tonte, dernier engrais, dernière aération, et 1re tonte de
+      // l'année, qui ouvre la saison dans ce jardin
+      const actionsNotees = {};
+      try {
+        const depuis = new Date(Date.now() - 210 * 86400000).toISOString();
+        const lignes = await require("./bilanMois.cjs").toutes(() => supabase.from("histories").select("user_id, action, date")
+          .gte("created_at", depuis).order("created_at"));
+        for (const a of lignes) (actionsNotees[a.user_id] ||= []).push(a);
+      } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — actions notées", e); }
       // ← nouveau : parcours actif par user (un seul actif possible, cf. règle useParcours.js)
       const parcoursMap = {};
       (parcoursActifsData || []).forEach(p => { parcoursMap[p.user_id] = p; });
@@ -456,6 +465,7 @@ module.exports = async function handler(req, res) {
           humidity: d.relative_humidity_2m_mean ? d.relative_humidity_2m_mean[0] : null,
           soil_temp: d.soil_temp ? d.soil_temp[0] : null,
           et0:      d.et0 ? d.et0[0] : null,
+          premiere_tonte: d.premiere_tonte || null,
           sol:      sol ? { humidite: sol.humidite, etat: etatSol(sol.humidite, profile?.sol) } : null,
         };
       }
@@ -513,7 +523,7 @@ module.exports = async function handler(req, res) {
             const action = profilComplet && decideNotification({
               profile, weather: await getWeatherForUser(profile, u.id),
               reminderPrefs: remMap[u.id]?.preferences || {},
-              history: Array.isArray(profile.history) ? profile.history : [],
+              history: actionsNotees[u.id],
               notifLog: remMap[u.id]?.notif_log, month, slot, today,
               gami: null, parcours: parcoursState?.termine ? null : parcoursState,
               joursInactif: 7, // sans gamification ni astuce : l'action la plus utile
@@ -608,7 +618,7 @@ module.exports = async function handler(req, res) {
         const decision = decideNotification({
           profile, weather,
           reminderPrefs: prefs,
-          history: Array.isArray(profile.history) ? profile.history : [],
+          history: actionsNotees[user_id],
           notifLog: notif_log,
           month, slot, today,
           gami: profile.gamification || null,
