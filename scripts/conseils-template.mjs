@@ -457,7 +457,12 @@ const CSS_A_PROPOS = `
 .lecture article .frise li{position:relative;padding:0 0 20px 28px;border-left:3px solid #cfe3d3;line-height:1.6}.lecture article .frise li:last-child{border-color:transparent;padding-bottom:0}
 .frise li::before{content:"";position:absolute;left:-10px;top:5px;width:17px;height:17px;border-radius:50%;background:#43a047;border:4px solid #f6f8f4;box-sizing:border-box}
 .frise b{display:block;font-size:13px;line-height:1.9;letter-spacing:.04em;text-transform:uppercase;color:#2e7d32}
-.lecture figure img{width:100%;border-radius:18px}.lecture figcaption{margin-top:8px;font-size:14px}`;
+.lecture figure img{width:100%;border-radius:18px}.lecture figcaption{margin-top:8px;font-size:14px}
+.lecture article .ecran{margin:20px 0}.ecran>div{display:grid;gap:12px;align-items:center;padding:14px;border-radius:24px;background:linear-gradient(135deg,#1a4731,#0d2b1a);box-shadow:0 14px 34px rgba(26,71,49,.2)}
+.lecture .ecran img{display:block;height:auto;border-radius:20px}.lecture .ecran figcaption{text-align:center}
+.bientot{display:inline-block;padding:1px 10px;border-radius:99px;background:#fff3cd;color:#6b4e00;font-size:13px;font-style:normal;font-weight:700}
+.lecture article .actions a{display:inline-block;padding:13px 24px;border-radius:12px;color:#fff;font-size:16px;line-height:1.4}
+@media(min-width:640px){.ecran>div{grid-template-columns:1fr 1fr}.fonctions.auto{grid-template-columns:1fr 1fr}.auto li:nth-child(3){grid-column:1/-1}}`;
 const enTete = ({ id, photo, page, puces, titre, chapo, actions }) => typo(`<section class="ent lec" aria-labelledby="${id}"><img class="fond" src="${photo}" alt="" width="1200" height="750" fetchpriority="high" /><div class="in">
 <nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › ${page}</nav>
 <p class="puces-art">${puces.map(([ancre, texte]) => `<a href="#${ancre}">${texte}</a>`).join("")}</p>
@@ -479,13 +484,13 @@ export function aProposPage(contenu) {
   const parties = [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map(m => [m[1], m[2]]);
   const partie = (motif) => { const p = parties.find(([, t]) => motif.test(t)); if (!p) throw new Error(`[seo] Qui sommes-nous : partie ${motif} introuvable`); return p[0]; };
   const avant = enTete({ id: "titre-a-propos", photo: "/images/presse/bandeau.webp", page: "Qui sommes-nous",
-    puces: [[partie(/année/), "📅 Notre année 2026"], [partie(/conseils/), "🔬 Notre méthode"]], titre: "Qui sommes-nous ?",
-    chapo: "Mongazon360 est une application française qui aide chacun à entretenir sa pelouse : jour après jour, quoi faire et quand, selon la météo de votre commune, votre type de gazon et votre sol.",
+    puces: [[partie(/travail/), "🤖 Vos équipements connectés"], [partie(/année/), "📅 Notre année 2026"], [partie(/conseils/), "🔬 Notre méthode"]], titre: "Qui sommes-nous ?",
+    chapo: "Mongazon360 est une application française qui aide chacun à entretenir sa pelouse : jour après jour, quoi faire et quand, selon la météo de votre commune, votre type de gazon et votre sol. Et vos équipements connectés font le travail à votre place.",
     actions: `<a class="btn" href="${lien("/", "app-bandeau", "a-propos")}">Ouvrir l'app gratuite</a><a class="sec" href="/conseils">Lire les conseils</a>` });
   const cote = `<aside class="cote">${surCettePage(parties)}<div class="appcote"><span aria-hidden="true">📱</span><b>${esc(THEME.plan.court)}</b><p>${typo(esc(THEME.plan.ligne))}</p><a class="btn" href="${lien(THEME.plan.cible, "plan-sommaire", "a-propos")}">${esc(THEME.plan.bouton)}</a></div></aside>`;
   const body = `<div class="colonnes"><div class="col"><article>${html}</article>${grille("a-propos")}</div>${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: "Qui sommes-nous ? — Mongazon360®",
-    description: "Mongazon360, application française d'entretien du gazon : qui l'édite, comment sont construits ses conseils et sa base agronomique, comment nous contacter.",
+    description: "Mongazon360, application française d'entretien du gazon : qui l'édite, vos robots et arrosages connectés, la base agronomique de ses conseils, nous contacter.",
     path: "/a-propos", ogType: "website", jsonLd, body, campagne: "a-propos", lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_A_PROPOS });
 }
 

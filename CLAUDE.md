@@ -255,7 +255,11 @@
 - Page « Qui sommes-nous » `/a-propos` (décision de Jordan du 12/12/2026 ; au style des articles, sur STA depuis le
   23/12/2026) : texte dans `content/a-propos.md`, mise en page `aProposPage` (`scripts/conseils-template.mjs`), règle dans
   `vercel.json`. Seulement des faits vrais et publics, validés par Jordan (année 2026 en dates, engagements). Liens : bas des
-  pages du site et de l'accueil visiteur, Paramètres → À propos (en français seulement).
+  pages du site et de l'accueil visiteur, Paramètres → À propos (en français seulement). Partie « L'app fait le travail à votre
+  place » (demande de Jordan du 24/12/2026 : mettre en avant la connexion des équipements, sur un ton vendeur ; même ton pour
+  l'argument `equipements` d'`argumentsApp.json`) : marques citées = celles qui se connectent en prod ; caméras et box annoncées
+  « Au printemps 2027 » (étiquettes et ligne de l'année à revoir à leur mise en prod) ; vraies images de l'app dans
+  `public/images/app`, à refaire si les cartes robot ou arrosage changent.
 - Page de la rubrique `/conseils` (refonte demandée par Jordan le 12/12/2026 : page d'entrée principale dans l'app, visuelle,
   avec une recherche ; en prod depuis le 14/12/2026) : `scripts/rubriqueConseils.mjs`. En-tête avec notre pelouse et Bob,
   recherche instantanée (titres, résumés, intertitres et questions fréquentes ; synonymes des visiteurs) qui ouvre l'article à
