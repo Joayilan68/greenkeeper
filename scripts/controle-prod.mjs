@@ -10,8 +10,8 @@ const json = (t) => { try { return !!JSON.parse(t); } catch { return false; } };
 
 const ADRESSES = [
   ["/", "text/html", (t) => html(t) && /<div id="root"/.test(t)],
-  ...["/conseils", "/presse", "/partenaires", "/a-propos", "/login", "/signup", "/essai", "/lire", "/mentions-legales",
-    "/confidentialite", "/cgu", "/cgv", "/cookies"].map((p) => [p, "text/html", html]),
+  ...["/conseils", "/calendrier-pelouse", "/presse", "/partenaires", "/a-propos", "/login", "/signup", "/essai", "/lire",
+    "/mentions-legales", "/confidentialite", "/cgu", "/cgv", "/cookies"].map((p) => [p, "text/html", html]),
   ["/sitemap.xml", "xml", (t) => /<urlset/.test(t)],
   ["/llms.txt", "text/plain", (t) => /Mongazon360/.test(t)],
   ...["/conseils.json", "/produits.json", "/manifest.json", "/.well-known/assetlinks.json"].map((p) => [p, "json", json]),

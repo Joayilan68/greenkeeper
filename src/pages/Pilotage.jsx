@@ -812,6 +812,7 @@ export default function Pilotage() {
                   </div>
                   <div style={{ fontSize:11.5, color:"#cfe8d4", lineHeight:1.7, marginTop:10 }}>
                     📖 Articles qui mènent à l'app : {p.articles.versApp} sur {p.articles.lecteurs} visite{p.articles.lecteurs > 1 ? "s" : ""} avec un article lu ({taux(p.articles.versApp, p.articles.lecteurs)}, mesuré depuis le 31/10)<br />
+                    {p.calendrier?.visites > 0 && <>📅 Le calendrier de ma pelouse : {p.calendrier.visites} visite{p.calendrier.visites > 1 ? "s" : ""}, dont {p.calendrier.versApp} vers l'app · {p.calendrier.partages} partage{p.calendrier.partages > 1 ? "s" : ""} — {[p.calendrier.zones, p.calendrier.acces, p.calendrier.pays].filter(l => l.length).map(l => l.map(([k, v]) => `${k} ${v}`).join(", ")).join(" — ")}<br /></>}
                     🧭 Vues de « Choisir son niveau » : {p.niveau.n} {p.niveau.avant != null && <span style={{ color:"#4a7c5c" }}>({p.niveau.avant} avant)</span>}<br />
                     💳 Abonnés Premium payants actifs aujourd'hui : {revenue?.totalPremium ?? "—"}{p.premium.offre > 0 && ` · ${p.premium.offre} pris avec l'offre de saison (30 j)`}
                   </div>

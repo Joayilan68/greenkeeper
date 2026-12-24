@@ -1,0 +1,21 @@
+{
+  "_source": "Base de connaissances, onglets « Legende » (zones climatiques GPS) et « Pays et zones » (validé par Jordan le 14/12/2026). France : la première règle qui convient, sinon « defaut » ; latMin, latMax, lonMin, lonMax sont des bornes comprises, latSous, latSur, lonSous, lonSur des bornes exclues. Partagé par l'app et la page « Le calendrier de ma pelouse » (src/lib/zoneClimat.mjs) et par le serveur (api/parcoursEngine.cjs). Pays, altitude : page « Le calendrier de ma pelouse ».",
+  "france": [
+    { "zone": "corse", "latMin": 41.3, "latMax": 43.1, "lonMin": 8.5, "lonMax": 9.6 },
+    { "zone": "sud", "latSous": 44.5, "lonSur": 2 },
+    { "zone": "sud_ouest", "latSous": 44.5 },
+    { "zone": "nord", "latSur": 50 },
+    { "zone": "nord_est", "latMin": 46.5, "latMax": 50, "lonSur": 5 },
+    { "zone": "ouest", "lonSous": 0 },
+    { "zone": "ouest", "lonSous": 1.5, "latSur": 46 }
+  ],
+  "defaut": "centre",
+  "pays": {
+    "FR": { "nom": "France" },
+    "MC": { "nom": "Monaco" },
+    "BE": { "nom": "Belgique", "zone": "nord", "ardennes": { "zone": "nord_est", "provinces": { "Luxembourg": 90, "Namur": 50.2, "Liège": 50.5 } } },
+    "LU": { "nom": "Luxembourg", "zone": "nord_est" },
+    "CH": { "nom": "Suisse", "zone": "nord_est" }
+  },
+  "altitudeMax": 800
+}

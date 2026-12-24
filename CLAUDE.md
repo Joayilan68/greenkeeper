@@ -127,6 +127,8 @@
 ## Base de connaissances (agronomie)
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
   ou conseil donné aux utilisateurs (app, notifications, Bob, diagnostic, articles) en vient et ne la contredit jamais.
+- Zone d'un jardin d'après sa position : règle unique `src/lib/zonesClimat.json` (onglets « Legende » et « Pays et zones »), lue
+  par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`).
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 
@@ -168,6 +170,17 @@
   partie en cours surlignée et la carte de l'app ; sur téléphone, replié après « En bref ») ; « En bref », tableaux et
   questions fréquentes en cartes, texte inchangé ; barre de progression de la lecture ; « À lire aussi » en cartes avec
   vignettes ; loupe de l'en-tête vers la recherche de la rubrique (`/conseils#recherche`).
+- Outil « Le calendrier de ma pelouse » `/calendrier-pelouse` (décision de Jordan du 12/12/2026 ; sur STA depuis le 23/12/2026) :
+  `scripts/calendrierPelouse.mjs`, page statique gratuite, sans compte ni fonction serveur. Le visiteur tape sa commune ou son
+  code postal (sinon sa position ou sa région) : dates de sa zone (révision, première tonte, scarification, semis), année d'un
+  coup d'œil, gestes mois par mois, invitation au plan de printemps (de décembre à février) ou au plan jour par jour. Les 7
+  calendriers sont dans la page (lisibles sans JavaScript, par Google). Aucune règle propre à la page : dates et besoins en eau
+  (`zonesGazon.json`), mois des actions (`calendrierActions.json`), hauteurs (`tonteGazon.json`) ; seuls les textes des gestes
+  (`gestes`) sont à relire quand une règle change. Belgique, Luxembourg et Suisse couverts (onglet « Pays et zones »), message
+  au-dessus de 800 m et pour un autre pays. La commune reste sur l'appareil (même clé que l'accueil visiteur) : jamais reçue par
+  notre serveur ni par la mesure (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
+  `partage_calendrier`, dans la carte « Parcours d'acquisition ». Lien en bas des pages du site et bande de la page Conseils,
+  cachée les semaines du quiz d'hiver sur ces dates (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
 - Page « Presse » `/presse` (demande de Jordan du 13/12/2026, au style des articles, en prod depuis le 14/12/2026 ; une
   seule page : les pros ont déjà `/partenaires`) : `pressePage` de `scripts/conseils-template.mjs`, écrite par `scripts/seo-build.mjs` (règle dans
   `vercel.json`, lien « Presse » en bas des pages du site). Pour les journalistes et les marques d'équipements : chiffres,

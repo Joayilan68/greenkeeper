@@ -162,7 +162,7 @@
       "destination": "/sw.js"
     },
     {
-      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|partenaires|presse|email)",
+      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|calendrier-pelouse|partenaires|presse|email)",
       "destination": "/:page/index.html"
     },
     {

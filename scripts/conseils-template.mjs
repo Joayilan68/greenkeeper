@@ -90,7 +90,7 @@ if (!SUPABASE_URL || !SUPABASE_ANON) console.warn("[seo] Supabase non configuré
 
 // Mesure envoyée au premier geste d'une personne sur la page, ou tout de suite si l'onglet en a déjà fait un
 // (src/lib/gesteHumain.js : mêmes gestes, même clé de sessionStorage)
-const HUMAIN = `function humain(f){var G=${JSON.stringify(GESTES_HUMAINS)},C="${CLE_HUMAIN}",fait=false;
+export const HUMAIN = `function humain(f){var G=${JSON.stringify(GESTES_HUMAINS)},C="${CLE_HUMAIN}",fait=false;
 try{if(sessionStorage.getItem(C)==="1")return f();}catch(e){}
 function go(){if(fait)return;fait=true;G.forEach(function(g){removeEventListener(g,go,true);});try{sessionStorage.setItem(C,"1");}catch(e){}f();}
 G.forEach(function(g){addEventListener(g,go,{capture:true,passive:true});});}`;
@@ -213,7 +213,7 @@ ${avant}<main>${body}</main>
 ${pro || sobre ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>${PRINTEMPS
   ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(PRINTEMPS.bouton)}</a>${SCRIPT_HIVER}` : ""}
 ${body.includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
-<footer><div><a href="/conseils">Conseils gazon</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
+<footer><div><a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
 </body>
 </html>
 `;
@@ -326,7 +326,7 @@ export function faqArticle(md) {
 // filtrée, titre, résumé, date et temps de lecture, bandeau de l'app), puis le texte et, sur ordinateur, une colonne
 // collante : sommaire (intertitres de l'article, partie en cours surlignée) et l'app ; sur téléphone, le sommaire suit
 // « En bref ». Encarts, quiz, encadrés et mesures inchangés (mêmes places, mêmes liens balisés).
-const CSS_LECTURE = `
+export const CSS_LECTURE = `
 .lecture main{max-width:1120px;padding:30px 20px 48px}
 .avance{height:3px;background:rgba(255,255,255,.1)}.avance i{display:block;width:100%;height:100%;background:#a5d6a7;transform:scaleX(0);transform-origin:0 50%}
 .lec .in{padding:28px 20px 32px}.lec .crumb{margin:0 0 14px;font-size:13px;color:#cfe3d3}.lec .crumb a{color:#cfe3d3}
@@ -380,7 +380,7 @@ blockquote.bref li::before{content:"✓";position:absolute;left:0;top:2px;displa
 .cartes-lies{grid-template-columns:1fr;gap:10px}.lecture .app .ico{width:44px;height:44px;font-size:22px}}`;
 
 // Barre de progression de la lecture et partie en cours dans le sommaire (sans JavaScript : sommaire simple, sans barre)
-const SCRIPT_LECTURE = `<script>(function(){var art=document.querySelector("article"),barre=document.querySelector(".avance i");if(!art||!barre)return;
+export const SCRIPT_LECTURE = `<script>(function(){var art=document.querySelector("article"),barre=document.querySelector(".avance i");if(!art||!barre)return;
 var liens={};[].forEach.call(document.querySelectorAll(".cote .sommaire a"),function(a){liens[a.getAttribute("href").slice(1)]=a;});
 var titres=[].filter.call(art.querySelectorAll("h2[id]"),function(h){return liens[h.id];}),attente=false;
 function maj(){attente=false;var r=art.getBoundingClientRect(),reste=r.height-innerHeight;barre.style.transform="scaleX("+(reste>0?Math.min(1,Math.max(0,-r.top/reste)):1)+")";
@@ -688,7 +688,7 @@ fetch("/api/send?type=pro-attente",{method:"POST",headers:{"Content-Type":"appli
 // d'accord non cochée → /api/send?type=email (api/emailSemaine.cjs), puis confirmation par email ; page /email (non
 // indexée) : confirmation, désinscription en un clic, réinscription. Pas de mesure d'audience sur la page /email.
 const EMAIL_SEMAINE = JSON.parse(readFileSync(new URL("../src/lib/emailSemaine.json", import.meta.url), "utf8")).encart;
-const CSS_EMAIL = `
+export const CSS_EMAIL = `
 .email{margin:28px 0;padding:18px;border-radius:16px;background:#f1f8f2;border:1px solid #c5e1c8;border-left:5px solid #43a047}
 .email strong{display:block;font-size:18px;line-height:1.35;color:#1a4731}.email p{margin:6px 0 12px;font-size:15px;color:#2f4a38}
 .email form>input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #b9d3bd;border-radius:10px;width:100%;background:#fff;color:#1f2d24}
@@ -699,7 +699,7 @@ const CSS_EMAIL = `
 .email small{display:block;margin-top:10px;font-size:12px;line-height:1.5;color:#5b6f61}.email small a{color:#5b6f61}
 .email .email-merci{margin:8px 0 0;font-weight:700;color:#2e7d32}@media(max-width:520px){.email button{width:100%}}`;
 
-function encartEmail(page) {
+export function encartEmail(page) {
   const t = EMAIL_SEMAINE;
   return `<aside class="email" data-page="${esc(page)}"><strong>📬 ${typo(esc(t.titre))}</strong><p>${typo(esc(t.texte))}</p>
 <form><input type="email" name="email" placeholder="${esc(t.champ)}" aria-label="${esc(t.champ)}" required maxlength="120" autocomplete="email" />

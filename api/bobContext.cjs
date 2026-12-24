@@ -172,9 +172,6 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
 // Repères semis et regarnissage de la base de connaissances, joints au message de Bob quand la conversation parle de
 // semis (api/ai-assistant.js) : fenêtres optimales par zone (src/lib/zonesGazon.json, comme les parcours guidés),
 // méthode, arrosage de germination, première tonte et engrais. Bob ne doit jamais inventer une période ou une dose.
-const REGIONS_ZONE = { nord: "Nord-Pas-de-Calais", nord_est: "Alsace, Lorraine, Champagne, Franche-Comté",
-  ouest: "Bretagne, Normandie, Pays de la Loire, côte atlantique", centre: "Île-de-France, Centre, Bourgogne, Auvergne-Rhône-Alpes",
-  sud_ouest: "Toulouse, Gers, Landes, Pays basque", sud: "Provence, Languedoc, Côte d'Azur" };
 const jourMois = ([m, j]) => `${String(j).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
 // Mois de scarification et d'aération du calendrier unique (src/lib/calendrierActions.json)
 const CAL = require("../src/lib/calendrierActions.json");
@@ -206,7 +203,7 @@ const REPERES_SEMIS = `REPÈRES SEMIS ET REGARNISSAGE (base de connaissances Mon
 - Germination : sol d'au moins 10 °C ; au-delà de 25 à 28 °C selon la zone, il fait trop chaud. Jamais de semis en hiver
   ni sur un sol froid ou gelé : les graines pourrissent ou sont mangées par les oiseaux.
 - Fenêtres de semis optimales par zone (si l'utilisateur parle d'un autre lieu que son jardin, prends la zone de ce lieu) :
-${Object.entries(ZONES).map(([cle, z]) => `  ${z.label}${REGIONS_ZONE[cle] ? ` (${REGIONS_ZONE[cle]})` : ""} : printemps ${jourMois(z.printemps.debutOptimal)} → `
+${Object.values(ZONES).map((z) => `  ${z.label}${z.regions ? ` (${z.regions})` : ""} : printemps ${jourMois(z.printemps.debutOptimal)} → `
   + `${jourMois(z.printemps.finOptimal)}, automne ${jourMois(z.automne.debutOptimal)} → ${jourMois(z.automne.finOptimal)}`).join("\n")}
   Après la fin de la fenêtre d'automne, il est trop tard pour semer : on attend le début de la fenêtre de printemps, et c'est
   juste avant ce semis qu'on griffe ou scarifie les zones abîmées. D'ici là : ramasser les feuilles, garder la hauteur de
