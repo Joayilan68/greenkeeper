@@ -1,5 +1,5 @@
 import CAPTEUR_SOL from "./capteurSol.json";
-import { aTraduire, t } from "./langue";
+import { aTraduire, decimales, t } from "./langue";
 
 // arrosage_base = besoin HEBDOMADAIRE total en mm (agronomique)
 // arrosage_freq = nombre de sessions d'arrosage par semaine recommandées
@@ -20,6 +20,16 @@ export const MONTHLY_PLAN = {
 
 // Libellés traduits par t() à l'affichage
 export const MONTHS_FR = ["",aTraduire("Janvier"),aTraduire("Février"),aTraduire("Mars"),aTraduire("Avril"),aTraduire("Mai"),aTraduire("Juin"),aTraduire("Juillet"),aTraduire("Août"),aTraduire("Septembre"),aTraduire("Octobre"),aTraduire("Novembre"),aTraduire("Décembre")];
+
+// Types de gazon du profil, puis ceux d'anciens profils
+export const TYPES_GAZON = ["universel", "sport", "ombre", "sec", "ornemental", "chaud", "inconnu"];
+export const GAZON_LABELS = {
+  sport: aTraduire("Sport / résistant"), ombre: aTraduire("Ombre / mi-ombre"), sec: aTraduire("Sec / méditerranéen"),
+  ornemental: aTraduire("Ornemental"), universel: aTraduire("Universel / mélange"), chaud: aTraduire("Gazon chaud"),
+  synthetique: aTraduire("Gazon synthétique"), inconnu: aTraduire("Non défini"),
+  "ray-grass": aTraduire("Ray-grass"), fetuque: aTraduire("Fétuque"), kikuyu: "Kikuyu",
+  bermuda: "Bermuda", paturin: aTraduire("Pâturin"), zoysia: "Zoysia", mixte: aTraduire("Mélange"),
+};
 
 export const SOIL_COEFF = {
   argileux: 0.8,
@@ -217,7 +227,7 @@ export const DOSE_SEMIS = { creation: 35, regarnissage: 25 }; // g/m²
 function formatMasseSemis(grammes) {
   if (grammes < 1000) return `${Math.round(grammes)} g`;
   const kg = grammes / 1000;
-  return `${(Math.round(kg * 10) / 10).toString().replace(".", ",")} kg`;
+  return decimales(`${(Math.round(kg * 10) / 10).toString().replace(".", ",")} kg`);
 }
 
 export function calcSemences(surface, type = "creation") {

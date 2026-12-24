@@ -5,7 +5,7 @@ import { garderSurAppareil, useProfile } from "../lib/useProfile";
 import { useParcours, phaseParcours } from "../lib/useParcours";
 import { useHistory } from "../lib/useHistory";
 import { useSubscription } from "../lib/useSubscription";
-import { MONTHLY_PLAN, MONTHS_FR, getWMO } from "../lib/lawn";
+import { GAZON_LABELS, MONTHLY_PLAN, MONTHS_FR, getWMO } from "../lib/lawn";
 import { calcLawnScore } from "../lib/lawnScore";
 import { isIOS, isStandalone, isAndroidTWA } from "../lib/platform";
 import { OFFRE, enEuros, offreEnCours } from "../lib/offreSaison";
@@ -78,15 +78,7 @@ export default function Dashboard() {
     }
   }, [profile, synced]);
 
-  const GAZON_LABELS = {
-    sport: t("Sport / résistant"), ombre: t("Ombre / mi-ombre"), sec: t("Sec / méditerranéen"),
-    ornemental: t("Ornemental"), universel: t("Universel / mélange"), chaud: t("Gazon chaud"),
-    synthetique: t("Gazon synthétique"), inconnu: t("Non défini"),
-    "ray-grass": t("Ray-grass"), fetuque: t("Fétuque"), kikuyu: "Kikuyu",
-    bermuda: "Bermuda", paturin: t("Pâturin"), zoysia: "Zoysia", mixte: t("Mélange"),
-  };
-
-  const gazonDisplay = profile?.pelouse ? (GAZON_LABELS[profile.pelouse] || profile.pelouse) : null;
+  const gazonDisplay = profile?.pelouse ? t(GAZON_LABELS[profile.pelouse] || profile.pelouse) : null;
 
   const today = new Date();
   const month = today.getMonth() + 1;
@@ -443,14 +435,14 @@ function CarteParcours({ parcours }) {
   const navigate = useNavigate();
   if (!parcours) return null;
 
-  const typeLabel = parcours.type === "regarnissage" ? "regarnissage" : "semis";
+  const regarnissage = parcours.type === "regarnissage";
 
   if (parcours.statut === "en_attente_fenetre") {
     return (
       <div data-tuile="accueil-parcours" style={{ background:"linear-gradient(135deg,rgba(255,193,7,0.15),rgba(13,43,26,0.6))", border:"1px solid rgba(255,193,7,0.35)", borderRadius:14, padding:"14px 16px", marginBottom:4, display:"flex", alignItems:"center", gap:12 }}>
         <span style={{ fontSize:24, flexShrink:0 }}>⏳</span>
         <div style={{ flex:1 }}>
-          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>{t("Projet de {typeLabel} enregistré", { typeLabel })}</div>
+          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>{regarnissage ? t("Projet de regarnissage enregistré") : t("Projet de semis enregistré")}</div>
           <div style={{ fontSize:12, color:"#ffe082", lineHeight:1.5 }}>{t("On surveille la météo de votre zone. Vous serez prévenu dès l'ouverture de la fenêtre.")}</div>
         </div>
         <div role="button" onClick={() => navigate("/parcours")}
@@ -464,7 +456,7 @@ function CarteParcours({ parcours }) {
       <div data-tuile="accueil-parcours" style={{ background:"linear-gradient(135deg,rgba(76,175,80,0.25),rgba(13,43,26,0.6))", border:"1px solid rgba(102,187,106,0.4)", borderRadius:14, padding:"14px 16px", marginBottom:4, display:"flex", alignItems:"center", gap:12 }}>
         <span style={{ fontSize:24, flexShrink:0 }}>🌱</span>
         <div style={{ flex:1 }}>
-          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>{t("Parcours de {typeLabel} en cours", { typeLabel })}</div>
+          <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginBottom:3 }}>{regarnissage ? t("Parcours de regarnissage en cours") : t("Parcours de semis en cours")}</div>
           <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.5 }}>{t("Suivez votre programme jour par jour.")}</div>
         </div>
         <div role="button" onClick={() => navigate("/parcours")}

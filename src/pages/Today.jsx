@@ -505,13 +505,13 @@ export default function Today() {
           <div data-tuile="aujourdhui-arrosage-parcours" style={{...card(), background:"rgba(25,118,210,0.1)", border:"1px solid rgba(100,181,246,0.25)"}}>
             <div style={cardTitle}>
               <span>{t("💧 Arrosage recommandé")}</span>
-              <span style={{ fontSize:11, color:"#64b5f6", background:"rgba(100,181,246,0.15)", borderRadius:20, padding:"2px 8px" }}>{t("Parcours · {nom}", { nom: phaseP.nom })}
+              <span style={{ fontSize:11, color:"#64b5f6", background:"rgba(100,181,246,0.15)", borderRadius:20, padding:"2px 8px" }}>{t("Parcours · {nom}", { nom: t(phaseP.nom) })}
               </span>
             </div>
             <div style={{ display:"flex", alignItems:"flex-start", gap:10, marginTop:6 }}>
               <span style={{ fontSize:22, flexShrink:0 }}>🌱</span>
               <div style={{ fontSize:13, color:"#a5d6a7", lineHeight:1.5 }}>
-                {phaseP.arrosage}
+                {t(phaseP.arrosage)}
               </div>
             </div>
 
@@ -644,7 +644,7 @@ export default function Today() {
               <span style={{ fontSize:22, flexShrink:0 }}>{parcours?.type === "regarnissage" ? "🌾" : "🌱"}</span>
               <div style={{ flex:1 }}>
                 <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2" }}>
-                  {parcours?.type === "regarnissage" ? t("Regarnissage en cours — {nom} · Jour {jour}", { nom: phaseP.nom, jour: phaseP.jour }) : t("Semis en cours — {nom} · Jour {jour}", { nom: phaseP.nom, jour: phaseP.jour })}
+                  {parcours?.type === "regarnissage" ? t("Regarnissage en cours — {nom} · Jour {jour}", { nom: t(phaseP.nom), jour: phaseP.jour }) : t("Semis en cours — {nom} · Jour {jour}", { nom: t(phaseP.nom), jour: phaseP.jour })}
                 </div>
                 <div style={{ fontSize:11, color:"#a5d6a7", marginTop:2 }}>{t("Vos actions du jour sont adaptées à votre parcours.")}</div>
               </div>
