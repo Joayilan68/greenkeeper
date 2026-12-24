@@ -19,7 +19,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
   if (!eq?.zones?.length || eq.en_cours || eq.vannes_ouvertes?.length) return null; // arrêt proposé par la carte
   const { commandes, pause, arretAuto } = MARQUES[eq.marque];
   const programmes = commandes.includes("suspendre"); // programmes de la marque pilotables par l'app
-  const pluie = ["precip", "precip_partial"].includes(arrosSkip?.reason);
+  const pluie = ["precip", "precip_partial", "pluie_suffit"].includes(arrosSkip?.reason); // pluie du jour, ou gazon rustique
   const solHumide = arrosSkip?.reason === "sol_humide"; // capteur de sol (base, « Température Sol & ET0 »)
   if (horsSaison) return !programmes || eq.suspendu === "veille" ? null
     : { message: t("Hors saison d'arrosage dans ta zone."), boutons: [{ commande: "veille", label: t("💤 Mettre l'arrosage en veille pour l'hiver") }] };

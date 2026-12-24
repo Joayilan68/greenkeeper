@@ -8,11 +8,11 @@ const { createClerkClient } = require("@clerk/backend");
 const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
-const { permisDansLePays } = require("./notificationEngine.cjs");
+const { permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
 const { demander } = require("./groq.cjs");
 const { aTraduire, langueDe, MOTS_JUSTES, REDACTION } = require("./langue.cjs");
 const { noms: PROBLEMES } = require("../src/lib/problemesDiagnostic.json");
-const { alias: TYPES_BASE } = require("../src/lib/tonteGazon.json");
+const REGLES_GAZON = require("../src/lib/reglesGazon.json");
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
@@ -216,13 +216,8 @@ module.exports = async function handler(req, res) {
     const { imageUrl, publicId } = await deposerPhoto(imageBase64, mimeType, "mg360");
 
     // Consignes selon le gazon et la saison (base de connaissances)
-    // (types du profil → types de la base : « Gazon chaud » suit les règles du bermuda, « Sec » celles du rustique)
-    const types     = [profile?.pelouse, ...(Array.isArray(profile?.gazons) ? profile.gazons : [])].map(g => TYPES_BASE[g] || g);
+    const types     = typesGazon(profile);
     const isSynth   = profile?.isSynthetique || types.includes("synthetique");
-    const isBermuda = types.includes("bermuda");
-    const isOmbre   = types.includes("ombre");
-    const isRustiq  = types.includes("rustique");
-    const isSport   = types.includes("sport");
     const isNaturel = profile?.objectif === "naturel";
     const antiMousse = permisDansLePays("antimousse", profile); // produit autorisé aux particuliers dans le pays du jardin
 
@@ -231,10 +226,8 @@ module.exports = async function handler(req, res) {
 
     const reglesProfil = [
       isSynth   ? "GAZON SYNTHÉTIQUE : solutions uniquement mécaniques (nettoyage, brossage, granulats). Ne jamais recommander tonte, engrais, arrosage, désherbant, scarification, aération, semences." : null,
-      isBermuda && [11,12,1,2,3].includes(moisActuel) ? "BERMUDA DORMANT (hiver) : brun normal, aucune intervention. Ne pas recommander de traitement." : null,
-      isOmbre   ? "GAZON OMBRE : hauteur tonte minimum 6-8cm. Pas de scarification. Surveiller oïdium et mousse." : null,
-      isRustiq  ? "GAZON RUSTIQUE : tonte haute 7-10cm minimum. Pas de désherbant (trèfle protégé). Engrais organique uniquement." : null,
-      isSport   ? "GAZON SPORT : sensible helminthosporiose par chaleur. Hauteur tonte 3-4cm, jamais <2.5cm. Besoin eau élevé." : null,
+      types.includes("bermuda") && [11, 12, 1, 2, 3].includes(moisActuel) ? `BERMUDA ${moisActuel === 3 ? "EN REPRISE" : "DORMANT"} : brun normal en cette saison, pas de traitement.` : null,
+      ...types.map(g => REGLES_GAZON[g]),
       isNaturel ? "OBJECTIF NATUREL : recommander uniquement produits bio (engrais organique, désherbage manuel). Pas de chimique." : null,
       isNaturel && antiMousse ? "Contre la mousse, le sulfate de fer convient à l'objectif naturel." : null,
       antiMousse ? null : "MOUSSE : aucun produit anti-mousse ; scarifier, aérer, laisser entrer la lumière, corriger un sol acide.",

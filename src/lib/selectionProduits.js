@@ -2,6 +2,7 @@
 // Choix du produit du catalogue Amazon adapté au profil (gamme selon le budget, variante selon le gazon)
 // et quantité selon la surface. Partagé par la page Produits, les kits de saison et les actions d'« Aujourd'hui ».
 import AMAZON_PRODUCTS from "./amazonProducts";
+import { typesGazon } from "./lawn";
 import { zoneClimatique } from "./planEntretien";
 import { choisirTondeuse } from "./tondeuses.mjs";
 import TONTE from "./tonteGazon.json";
@@ -23,13 +24,11 @@ const calcQuantite = (surface, ratio, cond) => {
 export const selectProduit = (key, tier, profile) => {
   const cat = AMAZON_PRODUCTS[key];
   if (!cat) return null;
-  if (key === "regarnissage" && tier === "qualite") {
-    const variante =
-      profile?.pelouse === "sport" ? "sport"
-      : (profile?.exposition === "ombrage" || profile?.exposition === "mi-ombre") ? "ombre"
-      : ["sud", "sud_ouest", "corse"].includes(zoneClimatique(profile)) ? "secheresse"
-      : "universel";
-    return cat.tiers.qualite?.[variante] ?? cat.tiers.standard;
+  if (key === "regarnissage") {
+    const gazon = typesGazon(profile).find(type => type in cat.gazons);
+    if (gazon) return cat.tiers.qualite[cat.gazons[gazon]] ?? null;
+    if (tier === "qualite") return cat.tiers.qualite[["ombrage", "mi-ombre"].includes(profile?.exposition) ? "ombre"
+      : ["sud", "sud_ouest", "corse"].includes(zoneClimatique(profile)) ? "secheresse" : "universel"];
   }
   if (key === "tonte") return choisirTondeuse(cat.tiers[tier] ?? cat.tiers.standard, TONTE, { gamme: tier, profile });
   return cat.tiers[tier] ?? cat.tiers.standard ?? cat.tiers.eco;

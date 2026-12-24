@@ -13,8 +13,9 @@ Onglets les plus utilisés par le code :
 |---|---|
 | Zones x Mois | `src/lib/planEntretien.js` (mois des actions), `src/lib/kitSaison.js`, calendrier du site et calendrier à imprimer (`scripts/calendrierPelouse.mjs`, `scripts/calendrierImprimer.mjs`) |
 | Fenêtres Semis par Zone | `api/parcoursEngine.cjs` et `src/lib/planEntretien.js` (via `src/lib/zonesGazon.json`), `api/bobContext.cjs` |
-| Tonte Précise, Arrosage Précis | `api/bobContext.cjs`, articles Conseils, `src/lib/arrosageSol.json` et `src/lib/heuresAppareils.json` (heures d'arrosage) |
-| Gazons Spécifiques, Objectifs Profil, Règles Objectifs | plan d'entretien, recommandations, diagnostic photo |
+| Tonte Précise, Arrosage Précis | `src/lib/tonteGazon.json` (hauteurs, rythme, températures), `api/bobContext.cjs`, articles Conseils, `src/lib/arrosageSol.json` et `src/lib/heuresAppareils.json` (heures d'arrosage) |
+| Gazons Spécifiques | mois des actions et repos par type de gazon : `src/lib/calendrierActions.json` ; tonte : `src/lib/tonteGazon.json` ; eau : `src/lib/lawn.js` ; graines : `src/lib/amazonProducts.js` ; consignes de Bob, de la recommandation du jour et du diagnostic photo : `src/lib/reglesGazon.json` |
+| Objectifs Profil, Règles Objectifs | plan d'entretien, recommandations, diagnostic photo |
 | Maladies & Nuisibles | `api/notificationEngine.cjs` (risques de maladie), diagnostic photo |
 | pH & Amendements | notifications (pH), kits (chaulage), articles |
 | Règles Notifications | `api/notificationEngine.cjs` (dont la ligue d'hiver) |

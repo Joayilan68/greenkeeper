@@ -1,4 +1,6 @@
 import CAPTEUR_SOL from "./capteurSol.json";
+import CALENDRIER from "./calendrierActions.json";
+import TONTE from "./tonteGazon.json";
 import { aTraduire, decimales, t } from "./langue";
 
 // arrosage_base = besoin HEBDOMADAIRE total en mm (agronomique)
@@ -41,20 +43,21 @@ export const SOIL_COEFF = {
   inconnu:  1.0,
 };
 
-// ── Mis à jour pour correspondre aux nouveaux IDs de profil ──────────────────
-export const LAWN_COEFF = {
-  sport:      1.4,  // résistant au piétinement — fort besoin en eau
-  ornemental: 1.2,  // pelouse esthétique — besoin modéré-élevé
-  ombre:      0.9,  // mi-ombre — besoin réduit
-  sec:        0.7,  // résistant à la sécheresse — besoin faible
-  universel:  1.0,  // standard
-  chaud:      0.8,  // climat chaud, espèces adaptées
-  inconnu:    1.0,
-  // Rétrocompat anciens IDs
-  ornement:   1.2,
-  rustique:   0.8,
-  "ombre-semi-ombre": 0.9,
-};
+// Type de gazon du profil (plusieurs dans un ancien profil sans « pelouse »), avec les noms de la base (onglets « Gazons
+// Spécifiques » et « Tonte Précise ») : « Sec » suit les règles du rustique, « Gazon chaud » celles du bermuda, « Je ne sais pas »
+// celles de l'universel
+export const typesGazon = (profile) => (profile?.pelouse ? [profile.pelouse] : Array.isArray(profile?.gazons) ? profile.gazons : [])
+  .map(type => TONTE.alias[type] || type);
+
+// Besoin en eau par rapport à l'universel (base, « Gazons Spécifiques », en mm par semaine l'été : sport 25-30, ombre 8-10,
+// ornement 10-15, bermuda 20-25) ; rustique : en canicule seulement (pluieSuffit)
+const LAWN_COEFF = { universel: 1, sport: 1.3, ombre: 0.4, rustique: 0.7, ornement: 0.6, bermuda: 1 };
+
+// Gazon rustique : la pluie suffit, sauf en canicule (même règle que l'arrosage du soir, api/notificationEngine.cjs)
+export function pluieSuffit(profile, weather) {
+  const types = typesGazon(profile);
+  return types.length > 0 && types.every(type => CALENDRIER.arrosage.pluieSuffit.includes(type)) && !(weather?.temp_max >= CALENDRIER._canicule);
+}
 
 // ── Débit arroseur par défaut (mm/h) ─────────────────────────────────────────
 // Correspond à un arroseur oscillant résidentiel standard sur une pelouse moyenne.
@@ -90,8 +93,11 @@ export const solSecSansPluie = (w, typeSol) => etatSol(w?.sol, typeSol) === "sec
 export function calcArrosage(month, profile, weather, history = [], debitMmH = DEBIT_DEFAULT_MMH) {
   const plan = MONTHLY_PLAN[month];
   const baseHebdo = plan?.arrosage_base ?? 0;
-  const freq      = plan?.arrosage_freq ?? 0;
+  const lawn      = LAWN_COEFF[TONTE.alias[profile?.pelouse]] ?? 1;
+  // Petit besoin (ombre, ornement : 15 mm par semaine au plus) : un seul arrosage, en profondeur
+  const freq      = Math.min(plan?.arrosage_freq ?? 0, lawn < 0.7 ? 1 : 7);
   if (baseHebdo === 0 || freq === 0) return { skip: true, reason: "off_season" };
+  if (pluieSuffit(profile, weather)) return { skip: true, reason: "pluie_suffit" };
 
   const sol = etatSol(weather?.sol, profile?.sol);
   const capteur = sol ? { humidite: weather.sol.humidite, etat: sol } : null;
@@ -123,7 +129,6 @@ export function calcArrosage(month, profile, weather, history = [], debitMmH = D
 
   // ── Dose par session = besoin hebdomadaire ÷ fréquence ────────────────────
   const soil = SOIL_COEFF[profile?.sol] ?? 1;
-  const lawn = LAWN_COEFF[profile?.pelouse] ?? 1;
   let mm = (baseHebdo / freq) * soil * lawn;
 
   if (weather) {
@@ -262,7 +267,7 @@ export function computeAlerts(days) {
   if (!days?.length) return alerts;
   const d = days[0];
   if (d.temp_min <= 2)  alerts.push({ type:"danger",  msg:t("⚠️ Risque de gel cette nuit — ne pas marcher sur le gazon !") });
-  if (d.temp_max >= 33) alerts.push({ type:"warning", msg:t("🔥 Canicule — arrosage renforcé, éviter la tonte") });
+  if (d.temp_max >= CALENDRIER._canicule) alerts.push({ type:"warning", msg:t("🔥 Canicule — arrosage renforcé, éviter la tonte") });
   if (d.precip >= 8)    alerts.push({ type:"info",    msg:t("🌧️ Forte pluie prévue — arrosage inutile aujourd'hui") });
   if (d.wind >= 40)     alerts.push({ type:"warning", msg:t("💨 Vents forts — reporter la tonte") });
   const gelProchain = days.slice(1,3).some(x => x.temp_min <= 0);

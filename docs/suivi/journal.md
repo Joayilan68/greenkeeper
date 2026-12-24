@@ -2819,3 +2819,14 @@ du premier onglet).
   10 demandes par jour et par compte au plus (aucune limite avant), une demande sans réponse n'est pas comptée. Contrôles : 27 essais
   du serveur, 21 par langue à l'écran (météo lente, en panne ou absente, position refusée puis autorisée, limites, changement de
   langue), aucun reste de français. Les vraies réponses du modèle se voient seulement avec un compte sur la STA.
+- 24/12/2026 (soir) — Type de gazon : chaque type du profil suit désormais ses règles de la base partout (Aujourd'hui, notifications,
+  plan annuel, plan de printemps, kit de saison, score, Bob, recommandation du jour, diagnostic photo), sur STA. Le gazon universel ne
+  change pas. Défauts trouvés, corrigés sur STA et encore en prod : le même rythme de tonte pour tous (4 à 7 jours, quand la base dit
+  14 à 21 jours pour un gazon sec et 10 à 14 pour un gazon d'ombre) ; un gazon sec arrosé tous les quelques jours, et son score baissé
+  quand il ne l'était pas (la pluie lui suffit, sauf en canicule) ; de l'engrais chimique proposé pour un gazon sec (organique
+  seulement) ; environ deux fois trop d'eau pour un gazon d'ombre ou d'ornement ; scarification proposée au printemps pour un gazon de
+  sport ou sec (une fois par an, en septembre) ; un gazon chaud traité comme les autres de novembre à février (repos complet) ;
+  graines « universel » proposées par l'app et par Bob pour un gazon d'ombre, sec, de sport ou chaud. Comptes concernés en prod : 12
+  sur 45 profils. Point que la base ne tranche pas : à quelles saisons donner les 2 engrais par an d'un gazon sec (conseil : printemps
+  et automne). Contrôles : 18 379 comparaisons entre la base, l'app et le serveur, gazon universel inchangé, 8 écrans par langue ouverts,
+  17 suites relancées.

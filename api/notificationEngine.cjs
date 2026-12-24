@@ -33,6 +33,19 @@ const ANNONCES = require("../src/lib/annonces.json").annonces;
 const PREFS = require("../src/lib/preferencesNotifs.json");
 const ARTICLES_ACTIONS = require("../src/lib/articlesActions.json").actions;
 
+// ── Type de gazon (profil) ── Noms de la base (onglets « Gazons Spécifiques » et « Tonte Précise ») : « Sec » suit les règles du
+// rustique, « Gazon chaud » celles du bermuda (comme typesGazon de src/lib/lawn.js)
+const typesGazon = (p) => (p?.pelouse ? [p.pelouse] : Array.isArray(p?.gazons) ? p.gazons : []).map(g => TONTE_GAZON.alias[g] || g);
+const aType = (p, t) => typesGazon(p).includes(t);
+const isGazonSynth = (p) => p?.isSynthetique === true || aType(p, "synthetique");
+// Repos complet (bermuda, de novembre à février : brun normal, aucune intervention)
+const gazonAuRepos = (p, month) => typesGazon(p).some(g => CALENDRIER._repos[g]?.includes(month));
+// Gazon rustique : la pluie suffit, sauf en canicule (comme pluieSuffit de src/lib/lawn.js)
+function pluieSuffit(p, weather) {
+  const types = typesGazon(p);
+  return types.length > 0 && types.every(g => CALENDRIER.arrosage.pluieSuffit.includes(g)) && !(weather?.temp_max >= CALENDRIER._canicule);
+}
+
 // Mois où une action est proposée : même calendrier et mêmes exceptions que le plan d'entretien de l'app
 // (moisCalendrier de src/lib/planEntretien.js) — une notification ne propose jamais une action hors saison, ni un produit
 // que les particuliers ne peuvent pas utiliser dans leur pays
@@ -40,14 +53,15 @@ const permisDansLePays = (id, profile) => !CALENDRIER[id].pays || !profile?.pays
 function moisCalendrier(id, zone, profile) {
   const c = CALENDRIER[id];
   if (!c || !permisDansLePays(id, profile)) return [];
-  const gazon = Object.keys(c.gazons || {}).find(g => aType(profile, g));
-  if (gazon) return c.gazons[gazon];
-  return c.sols?.[profile?.sol] || c.zones?.[zone] || c.mois;
+  const types = typesGazon(profile);
+  const permis = (m, g) => !CALENDRIER._repos[g]?.includes(m) && (!c.gazons?.[g] || c.gazons[g].includes(m));
+  return (c.sols?.[profile?.sol] || c.zones?.[zone] || c.mois).filter(m => types.every(g => permis(m, g)));
 }
 const deSaison = (ids, profile, month) =>
   ids.some(id => moisCalendrier(id, zoneDuJardin(profile), profile).includes(month));
 
-// Repos d'hiver : aucune action au calendrier de la zone ce mois-là (décembre, janvier, et février au Nord et au Nord-Est),
+// Repos d'hiver : aucune action au calendrier de la zone ce mois-là (décembre, janvier, et février au Nord et au Nord-Est ; de
+// novembre à février pour un gazon chaud),
 // même règle que le score santé (finDeSaison, src/lib/lawnScore.js)
 const ACTIONS = Object.keys(CALENDRIER).filter(id => !id.startsWith("_"));
 const reposHiver = (profile, month) => !deSaison(ACTIONS, profile, month);
@@ -143,11 +157,6 @@ const RAPPEL = {
   desherbage: { mot: "désherbage", derniere: "Ton dernier désherbage", geste: "désherber" },
 };
 
-// ── Type de gazon (profil) ─────────────────────────────────────────────────────
-const aType = (p, t) => p?.pelouse === t || (Array.isArray(p?.gazons) && p.gazons.includes(t));
-const isGazonSynth    = (p) => p?.isSynthetique === true || aType(p, "synthetique");
-const isGazonBermuda  = (p) => aType(p, "bermuda");
-
 // ── Personnalisation (décision de Jordan du 10/12/2026) : chaque message parle de sa pelouse (sa commune, la mesure du jour,
 // son matériel, sa dernière action), toujours en « tu » ; les conseils restent ceux de la base de connaissances
 const NBSP = "\u00a0";
@@ -184,11 +193,13 @@ function articleDuRappel(id, profile, month) {
   const r = action && ARTICLES_ACTIONS[action];
   return r ? r.mois?.[month] || r.article : null;
 }
-// Hauteur de tonte de son gazon et de la saison (même règle que hauteurSaison de src/lib/planEntretien.js)
+// Tonte de son gazon selon la saison (base, « Tonte Précise ») : hauteur, jours entre deux tontes, air trop froid ou trop chaud pour
+// lui (mêmes règles que src/lib/planEntretien.js)
+const regleTonte = (profile) => TONTE_GAZON.types[TONTE_GAZON.alias[profile?.pelouse] || "universel"];
+const saisonTonte = (month) => month >= 6 && month <= 8 ? "ete" : month >= 9 ? "automne" : "printemps";
+const tonteContraire = (w, profile) => w?.temp_max < regleTonte(profile).tmaxMin || w?.temp_max > regleTonte(profile).tmaxMax;
 function hauteurTonte(profile, month) {
-  const t = TONTE_GAZON.types[TONTE_GAZON.alias[profile?.pelouse] || "universel"];
-  const h = month >= 6 && month <= 8 ? t.ete : month >= 9 ? t.automne : t.printemps;
-  return `${h}${NBSP}cm${profile?.objectif === "naturel" ? ` (+1${NBSP}cm en objectif naturel)` : ""}`;
+  return `${regleTonte(profile)[saisonTonte(month)]}${NBSP}cm${profile?.objectif === "naturel" ? ` (+1${NBSP}cm en objectif naturel)` : ""}`;
 }
 function mesuresDuJour(w) {
   const m = [
@@ -217,9 +228,6 @@ function adapterExperience(notif, { profile, weather, month }) {
   }
   return notif;
 }
-const isGazonRustique = (p) => aType(p, "rustique");
-const isGazonOmbre    = (p) => aType(p, "ombre");
-const isGazonSport    = (p) => aType(p, "sport");
 
 // ── Équipement déclaré (profil) — adapte les rappels ──────────────────────────
 // Robot tondeuse → pas de rappel tonte. Arrosage auto/programmateur → on parle
@@ -275,7 +283,7 @@ function checkUrgenceMeteo(weather, profile, parcours) {
         : hasRobotTondeuse(profile) ? "Laisse ton robot au repos et ne marche pas sur l'herbe gelée : les brins cassent. Attends le dégel."
         : "Ni tonte ni pas sur l'herbe gelée : les brins cassent. Attends le dégel." };
   }
-  if (typeof temp_max === "number" && temp_max >= 33) {
+  if (typeof temp_max === "number" && temp_max >= CALENDRIER._canicule) {
     return { priority: 1, type: "urgence_canicule",
       title: `🔥 ${nombre(temp_max)}${NBSP}°C aujourd'hui${ici(profile)}`,
       body: "Canicule : arrose davantage, tôt le matin, et évite la tonte aujourd'hui." };
@@ -390,17 +398,17 @@ function checkEntretienDu(profile, reminderPrefs, history, month, weather, today
     if (!r || typeof r !== "object" || !r.enabled) continue;
     // Ne pas rappeler l'arrosage ici (géré au créneau soir avec N10)
     if (id === "arrosage") continue;
-    // Gazon rustique : trèfle et fleurs font partie du gazon → pas de désherbage
-    if (id === "desherbage" && isGazonRustique(profile)) continue;
-    // Hors saison dans sa zone (calendrier de l'app), ou tonte avant la 1re tonte de l'année : pas de rappel
-    if (id === "fongicide" ? !MOIS_MALADIES.includes(month) : !SAISON_RAPPEL[id] || !deSaison(SAISON_RAPPEL[id], profile, month)) continue;
-    if (id === "tonte" && (avantPremiereTonte(profile, weather, history, today) || tonteMouillee(weather))) continue;
+    // Hors saison dans sa zone et pour son gazon (calendrier de l'app), ou tonte avant la 1re tonte de l'année : pas de rappel
+    if (id === "fongicide" ? !MOIS_MALADIES.includes(month) || gazonAuRepos(profile, month) : !SAISON_RAPPEL[id] || !deSaison(SAISON_RAPPEL[id], profile, month)) continue;
+    if (id === "tonte" && (avantPremiereTonte(profile, weather, history, today) || tonteMouillee(weather)
+      || tonteContraire(weather, profile))) continue;
     // Robot déclaré → on ne rappelle pas "tondez" mais une SUPERVISION espacée (14j) :
     // filet de sécurité si le robot ne tond pas (panne / débranché / non connecté).
     const robotTonte = id === "tonte" && hasRobotTondeuse(profile);
     const lastSent = r.lastSent ? new Date(r.lastSent) : null;
     const daysSince = lastSent ? Math.floor((Date.now() - lastSent.getTime()) / 86400000) : 999;
-    const interval = robotTonte ? 14 : (INTERVALLES[id] || 7);
+    const interval = robotTonte ? 14 : id === "tonte" ? Math.max(INTERVALLES.tonte, regleTonte(profile).jours[saisonTonte(month)])
+      : INTERVALLES[id] || 7;
     if (daysSince >= interval && (!RAPPEL[id] || lastActionDays(history, RAPPEL[id].mot) >= interval)) {
       const info = robotTonte
         ? { id, icon: "🤖", label: "Vérifier le robot", supervision: true }
@@ -437,7 +445,7 @@ function checkEntretienDu(profile, reminderPrefs, history, month, weather, today
 function checkConseilMeteo(weather, profile, month, today) {
   if (!weather) return null;
   const { temp_max, soil_temp } = weather;
-  if (typeof temp_max === "number" && temp_max >= 26) {
+  if (typeof temp_max === "number" && temp_max >= 26 && !pluieSuffit(profile, weather)) {
     return { priority: 4, type: "conseil_chaleur",
       title: `☀️ ${nombre(temp_max)}${NBSP}°C aujourd'hui${ici(profile)}`,
       body: "Arrose tôt le matin, jamais en plein soleil : moins d'évaporation, et le soir favorise les maladies." };
@@ -501,16 +509,17 @@ function checkMaladie(weather, profile, month, notifLog, today) {
   if (!weather) return null;
   const { temp_min, temp_max, humidity, precip } = weather;
   let m = null;
-  if (typeof temp_min === "number" && temp_min < 5 && (humidity || 0) > 85 && [10, 11, 2, 3, 4].includes(month))
+  if (typeof temp_min === "number" && temp_min < 5 && (humidity || 0) > 85 && [10, 11, 2, 3, 4].includes(month)
+    && !gazonAuRepos(profile, month))
     m = { type: "maladie_fusariose", title: `🦠 Risque de fusariose${ici(profile)}`,
       body: "Froid humide : ramasse les feuilles, évite l'engrais azoté et ne marche pas sur le gazon mouillé. Plaques rondes beige-rosé ? Fais un diagnostic photo." };
   else if ((temp_max || 0) > 30 && (precip || 0) > 3 && [6, 7, 8].includes(month))
     m = { type: "maladie_pythium", title: `🦠 Risque de pythium${ici(profile)}`,
       body: "Chaleur et pluie : n'arrose pas le soir et évite l'engrais. Taches grasses gris-vert ? Fais un diagnostic photo." };
-  else if (isGazonOmbre(profile) && (temp_max || 0) >= 18 && (temp_max || 0) <= 24 && (humidity || 0) >= 70 && [4, 5, 9, 10].includes(month))
+  else if (aType(profile, "ombre") && (temp_max || 0) >= 18 && (temp_max || 0) <= 24 && (humidity || 0) >= 70 && [4, 5, 9, 10].includes(month))
     m = { type: "maladie_oidium", title: `🦠 Risque d'oïdium${ici(profile)}`,
       body: "Temps doux et humide à l'ombre : surveille une poudre blanche sur les brins. Tonds un peu plus haut et aère." };
-  else if (isGazonSport(profile) && (temp_max || 0) > 25 && (precip || 0) < 2 && [5, 6, 7, 8, 9].includes(month))
+  else if ((aType(profile, "sport") || aType(profile, "bermuda")) && (temp_max || 0) > 25 && (precip || 0) < 2 && [5, 6, 7, 8, 9].includes(month))
     m = { type: "maladie_helmintho", title: `🦠 Risque d'helminthosporiose${ici(profile)}`,
       body: "Chaleur et sécheresse : arrose tôt le matin, en profondeur. Taches brun-noir ? Fais un diagnostic photo." };
   if (!m) return null;
@@ -549,7 +558,7 @@ function checkTravauxHiver(profile, weather, history, month, notifLog, today) {
       type: "hiver_feuilles", title: `🍂 Journée sèche${ici(profile)} : ramasse les feuilles`,
       body: "Sous un tapis de feuilles, le gazon s'asphyxie et la mousse s'installe. Tondeuse en ramassage ou râteau.",
       url: "/conseils/feuilles-mortes-pelouse" },
-    month === 11 && !robot && sec && (temp_max || 0) >= 10 && {
+    month === 11 && !robot && sec && (temp_max || 0) >= 10 && !gazonAuRepos(profile, month) && {
       type: "hiver_derniere_tonte", title: "✂️ Dernière tonte de l'année",
       body: "Temps sec et doux : une dernière tonte à 5-6 cm aide le gazon à passer l'hiver.",
       url: "/conseils/preparer-gazon-hiver" },
@@ -572,7 +581,8 @@ function checkTravauxHiver(profile, weather, history, month, notifLog, today) {
       body: robot
         ? `Remise en route vers le ${dateTonte} : nettoyage, lames neuves, mise à jour et hauteur haute.`
         : `1re tonte vers le ${dateTonte} : fais affûter la lame et réviser la tondeuse avant le rush du printemps.` },
-    jours >= -3 && jours <= 7 && !tondu && sec && (temp_max || 0) >= 10 && !solAuRepos(weather) && {
+    jours >= -3 && jours <= 7 && !tondu && sec && (temp_max || 0) >= 10 && !solAuRepos(weather)
+      && !tonteContraire(weather, profile) && {
       type: "printemps_premiere_tonte", title: robot ? "🤖 Remets ton robot en route" : "✂️ C'est le moment de la 1re tonte",
       body: robot
         ? "L'herbe repart : relance le robot avec une hauteur de coupe haute, puis descends par paliers."
@@ -687,16 +697,13 @@ function choisirNotification(ctx) {
     if (quiz) return finalize(quiz, "matin");
   }
 
-  // ── Type de gazon : synthétique (pas de tonte, d'engrais ni d'arrosage) et bermuda en
-  //    dormance hivernale (nov-mars : brun normal, aucune intervention) ─────────────────
-  const synth   = isGazonSynth(profile);
-  const dormant = isGazonBermuda(profile) && [11, 12, 1, 2, 3].includes(month);
+  // Ancien profil « gazon synthétique » (type supprimé de l'app) : ni tonte, ni engrais, ni arrosage
+  const synth = isGazonSynth(profile);
 
   // ── Plafond 2/jour (hors urgence niveau 1) ────────────────────────────────
   // L'urgence niveau 1 peut s'ajouter même si le plafond est atteint.
   let urgence = checkUrgenceMeteo(weather, profile, parcoursState);
   if (urgence && synth && urgence.type !== "urgence_canicule") urgence = null;
-  if (urgence && dormant && urgence.type === "urgence_gel") urgence = null;
   // Repos d'hiver sans parcours de semis : on ne tond pas et rien n'est à protéger, l'alerte gel repart au plus tous les
   // 7 jours (première nuit de gel d'une vague de froid, puis rappel chaque semaine s'il dure)
   if (urgence?.type === "urgence_gel" && !parcoursState && reposHiver(profile, month) && today
@@ -709,7 +716,7 @@ function choisirNotification(ctx) {
     }
   }
 
-  if (synth || dormant) return null;
+  if (synth) return null;
 
   // Pays pas encore couvert : ni calendrier ni conseil de saison, seulement les alertes météo et les annonces de l'app
   if (!paysCouvert(profile)) {
@@ -736,7 +743,7 @@ function choisirNotification(ctx) {
     const parcours = checkParcoursActif(parcoursState, weather, "soir");
     if (parcours) return finalize(parcours, "soir");
     if (fatigue) return null;
-    const ars = deSaison(["arrosage"], profile, month) ? decideArrosageSoir(weather, profile) : null;
+    const ars = deSaison(["arrosage"], profile, month) && !pluieSuffit(profile, weather) ? decideArrosageSoir(weather, profile) : null;
     const arrosage = ars && permis({ priority: 2, type: "arrosage_soir", title: ars.title, body: ars.body });
     if (arrosage) return finalize(arrosage, "soir");
     return null; // rien de pertinent le soir → on n'envoie pas pour envoyer
@@ -808,4 +815,4 @@ function appendNotifLog(notifLog, entry) {
 }
 
 module.exports = { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences,
-  heureParis, instantParis, moisCalendrier, permisDansLePays, ici, INTERVALLES, LABELS };
+  heureParis, instantParis, moisCalendrier, permisDansLePays, typesGazon, ici, INTERVALLES, LABELS };

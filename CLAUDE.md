@@ -161,6 +161,13 @@
   scarification et verticut 2 semaines après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps`
   (`src/lib/planEntretien.js`). Sol mesuré sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale,
   en le disant. Une nouvelle zone (« Continental ») doit avoir sa courbe de chaleur normale.
+- Type de gazon (STA, 24/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
+  Précise » ; « Sec » = rustique, « Gazon chaud » = bermuda, « Je ne sais pas » = universel : `alias` de `tonteGazon.json`), les
+  mêmes pour l'app, les notifications, Bob, le diagnostic et le score. Mois des actions et repos : `calendrierActions.json`
+  (`gazons`, `_repos`, `pluieSuffit`) ; rythme, hauteurs et températures de tonte : `tonteGazon.json` ; dose d'eau : `LAWN_COEFF`
+  (`src/lib/lawn.js`) ; graines : `gazons` de la catégorie `regarnissage` (`amazonProducts.js`) ; consignes données aux modèles :
+  `src/lib/reglesGazon.json`. Gazon sec : engrais organique seulement, « 2 fois par an au plus » ; les deux saisons ne sont pas dans
+  la base (à trancher par Jordan ; conseil : printemps et automne).
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 

@@ -7,7 +7,8 @@
 const { currentPhase, zoneDuJardin, zoneMeteo, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
 const { altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
 // Mois de chaque action dans le calendrier unique, avec les exceptions par pays, zone, sol et gazon (comme les notifications)
-const { moisCalendrier, permisDansLePays } = require("./notificationEngine.cjs");
+const { moisCalendrier, permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
+const REGLES_GAZON = require("../src/lib/reglesGazon.json");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const HAUTEURS_AUTOMOWER = require("../src/lib/automowerHauteurs.json");
 // Expérience au jardin (src/lib/experienceJardinier.json) : forme des réponses de Bob
@@ -109,6 +110,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   const sol = String(p.sol || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (ARROSAGE[sol]) l.push(`Arrosage pour son sol (${lisible(p.sol)}) : ${ARROSAGE[sol]}`);
   const typeTonte = TONTE_GAZON.alias[p.pelouse];
+  for (const type of typesGazon(p)) if (REGLES_GAZON[type]) l.push(REGLES_GAZON[type]);
   if (typeTonte) l.push(`Hauteurs de tonte de son gazon (${typeTonte}) — printemps / été / canicule / automne en cm : ${TONTE[typeTonte]}`);
   l.push(`Ville : ${p.ville || "?"} · objectif : ${lisible(p.objectif) || "?"} · usages : ${lisible(p.usages) || "?"}`);
   const experience = EXPERIENCE.niveaux.find(n => n.id === p.experience);
@@ -221,7 +223,7 @@ function calendrierDuMois(cle, profile, month, today, ajustee, actions) {
     : `ajustée à la météo de son jardin : ${ajustee.ecart ? `${Math.abs(ajustee.ecart)} j plus ${ajustee.ecart < 0 ? "tôt" : "tard"} qu'une année normale dans sa zone, le ${lettres(repere(an))}` : "comme une année normale dans sa zone"}`;
   // Une tonte déjà notée ce printemps : l'herbe a repris, la date estimée n'a plus d'objet
   const tondu = (actions || []).some(a => /tonte/i.test(a.action || "") && new RegExp(`/0[2-5]/${date.slice(0, 4)}$`).test(a.date || ""));
-  const scarif = moisCalendrier("scarification", cle, profile).length ? "scarification si besoin environ 2 semaines après la 1re tonte (en mars ou en avril), puis " : "";
+  const scarif = moisCalendrier("scarification", cle, profile).some(m => m <= 5) ? "scarification si besoin environ 2 semaines après la 1re tonte (en mars ou en avril), puis " : "";
   const tonte = !tondu && jours >= -21 && jours <= 150 && (!au.includes("tonte") || jours <= 60)
     ? ` 1re tonte du printemps ${jours < 0 ? "possible depuis" : "vers"} le ${lettres(date)} (${origine}). C'est un repère, jamais une date obligatoire : on tond dès que l'herbe a nettement poussé, un jour sec, sans gel, avec au moins 10 °C. Ensuite, ${scarif}regarnissage à partir du ${lettres(iso(an, ZONES[cle].printemps.debutOptimal))} (fenêtre de semis de sa zone).`
     : "";
@@ -239,7 +241,8 @@ ${Object.values(ZONES).map((z) => `  ${z.label}${z.regions ? ` (${z.regions})` :
   juste avant ce semis qu'on griffe ou scarifie les zones abîmées. D'ici là : ramasser les feuilles, garder la hauteur de
   tonte habituelle de la saison, ne pas scarifier. Situe toujours ta réponse par rapport à la date du jour de son dossier :
   fenêtre ouverte (jusqu'à quelle date), pas encore ouverte (à partir de quand) ou déjà passée (la prochaine).
-- Calendrier Mongazon360 : scarification en ${mois(CAL.scarification.mois)} seulement (jamais sur un gazon d'ombre) ;
+- Calendrier Mongazon360 : scarification en ${mois(CAL.scarification.mois)} seulement (jamais sur un gazon d'ombre ; en septembre
+  seulement sur un gazon de sport ou rustique, au printemps seulement sur un bermuda) ;
   aération en ${mois(CAL.aeration.mois)} (${mois(CAL.aeration.sols.argileux)} sur sol argileux ou compacté). La tonte courte
   (2,5 à 4 cm) se fait uniquement juste avant de semer ; le reste du temps, la hauteur de la saison de son gazon.
 - Méthode : juste avant le semis, tondre plus court que d'habitude (2,5 à 4 cm) et ramasser ; griffer ou scarifier,

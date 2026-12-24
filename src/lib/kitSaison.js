@@ -4,7 +4,7 @@
 // connaissances), dans la gamme du budget et en quantité pour la surface. Si rien n'est de saison
 // (cœur de l'hiver), le kit prépare le premier mois qui en a.
 import AMAZON_PRODUCTS from "./amazonProducts";
-import { ACTIONS_PLAN, zoneClimatique } from "./planEntretien";
+import { engraisOrganique, moisCalendrier, zoneClimatique } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
 import { aTraduire, nomMois, t } from "./langue";
 
@@ -25,9 +25,8 @@ const saisonDuMois = (m) => m >= 3 && m <= 5 ? "printemps" : m >= 6 && m <= 8 ? 
 
 function produitsDuMois(profile, zone, mois) {
   return PRODUIT_ACTION.filter(([cle, id]) => {
-    if (profile?.objectif === "naturel" && ENGRAIS_SYNTHESE.includes(cle)) return false; // base : NPK de synthèse bloqué
-    const action = ACTIONS_PLAN.find(a => a.id === id);
-    return action?.getMois(zone, profile?.sol, false, profile).includes(mois);
+    if (engraisOrganique(profile) && ENGRAIS_SYNTHESE.includes(cle)) return false; // base : NPK de synthèse bloqué
+    return moisCalendrier(id, zone, profile).includes(mois);
   }).map(([cle]) => cle)
     .filter((cle, _, liste) => !(cle === "aeration" && liste.includes("verticut"))) // base : scarification OU aération
     .slice(0, MAX_PRODUITS);

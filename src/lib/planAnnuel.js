@@ -6,8 +6,8 @@
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import ARROSAGE from "./arrosageSol.json";
-import { MONTHLY_PLAN } from "./lawn";
-import { moisCalendrier, zoneClimatique, hasRobotTondeuse, hasArrosageAuto } from "./planEntretien";
+import { MONTHLY_PLAN, pluieSuffit, typesGazon } from "./lawn";
+import { engraisOrganique, moisCalendrier, zoneClimatique, hasRobotTondeuse, hasArrosageAuto } from "./planEntretien";
 import { decimales, jourMois, langueActive, localeActive, nomMois, t } from "./langue";
 
 // Plan proposé : celui de l'année suivante à partir d'octobre
@@ -21,7 +21,9 @@ export function planAnnuel(profile, annee) {
   const cle = ZONES[zoneClimatique(profile)] ? zoneClimatique(profile) : "centre";
   const z = ZONES[cle];
   const mois = (id) => moisCalendrier(id, cle, profile);
-  const naturel = profile?.objectif === "naturel";
+  const naturel = profile?.objectif === "naturel", organique = engraisOrganique(profile);
+  // Gazon rustique : 2 engrais par an au plus (base, « Gazons Spécifiques »)
+  const parSaison = typesGazon(profile).includes("rustique") ? t("2 fois par an au plus sur ton gazon.") : t("Une application sur la période.");
   const robot = hasRobotTondeuse(profile);
   const gazon = TONTE.types[TONTE.alias[profile?.pelouse] || "universel"];
   const hauteur = (m, entreParentheses) => {
@@ -31,7 +33,7 @@ export function planAnnuel(profile, annee) {
   };
   const arrosageSol = ARROSAGE[profile?.sol];
   const revision = new Date(annee, z.premiereTonte[0] - 1, z.premiereTonte[1] - 21);
-  const scarif = mois("scarification"), aeration = mois("aeration");
+  const scarif = mois("scarification"), aeration = mois("aeration"), repos = !mois("tonte").includes(11); // bermuda, dès novembre
 
   const items = (m) => {
     const l = [];
@@ -48,17 +50,17 @@ export function planAnnuel(profile, annee) {
         robot && t("Vérifie que le robot tond bien (lame, hauteur).")].filter(Boolean).join(" "));
     }
     if (mois("arrosage").includes(m)) ajoute("💧", hasArrosageAuto(profile) ? t("Arrosage (programmateur)") : t("Arrosage selon la météo"),
-      [arrosageSol ? t("Pour ton sol : {repere}.", { repere: t(arrosageSol) }) : t("Le matin, en profondeur plutôt que souvent."),
+      [pluieSuffit(profile) ? t("La pluie suffit à ton gazon, sauf en canicule.") : arrosageSol ? t("Pour ton sol : {repere}.", { repere: t(arrosageSol) }) : t("Le matin, en profondeur plutôt que souvent."),
         t("« Aujourd'hui » calcule les besoins chaque jour, pluie déduite.")].join(" "));
-    if (mois("engrais_starter").includes(m)) ajoute("🌱", naturel ? t("Engrais organique de printemps") : t("Engrais de démarrage"),
-      t("{engrais}, par temps doux et sans gel. Une application sur la période.", { engrais: naturel ? t("Farine de corne ou guano") : npk(3) }));
-    if (mois("engrais_ete").includes(m)) ajoute("☀️", naturel ? t("Engrais organique d'été") : t("Engrais d'été"),
-      t("{engrais}, jamais sur sol détrempé. Une application sur la période.", { engrais: naturel ? t("Algues marines, acides humiques") : npk(5) }));
-    if (mois("engrais_automne").includes(m)) ajoute("🍂", naturel ? t("Engrais organique d'automne") : t("Engrais d'automne"),
-      t("{engrais}, pour préparer l'hiver. Une application sur la période.", { engrais: naturel ? t("Engrais organique riche en potassium") : npk(9) }));
-    if (mois("engrais_hiver").includes(m)) ajoute("❄️", naturel ? t("Engrais organique d'hiver") : t("Engrais d'hiver"),
-      t("{engrais}, au moins 45 jours après l'engrais d'automne. Une application sur la période.", { engrais: naturel ? t("Engrais organique riche en potassium") : npk(11) }));
-    if (m === 11 && profile?.sol !== "calcaire") ajoute("🧪", t("Chaulage si sol acide"),
+    if (mois("engrais_starter").includes(m)) ajoute("🌱", organique ? t("Engrais organique de printemps") : t("Engrais de démarrage"),
+      t("{engrais}, par temps doux et sans gel. {rythme}", { rythme: parSaison, engrais: organique ? t("Farine de corne ou guano") : npk(3) }));
+    if (mois("engrais_ete").includes(m)) ajoute("☀️", organique ? t("Engrais organique d'été") : t("Engrais d'été"),
+      t("{engrais}, jamais sur sol détrempé. {rythme}", { rythme: parSaison, engrais: organique ? t("Algues marines, acides humiques") : npk(5) }));
+    if (mois("engrais_automne").includes(m)) ajoute("🍂", organique ? t("Engrais organique d'automne") : t("Engrais d'automne"),
+      t("{engrais}, pour préparer l'hiver. {rythme}", { rythme: parSaison, engrais: organique ? t("Engrais organique riche en potassium") : npk(9) }));
+    if (mois("engrais_hiver").includes(m)) ajoute("❄️", organique ? t("Engrais organique d'hiver") : t("Engrais d'hiver"),
+      t("{engrais}, au moins 45 jours après l'engrais d'automne. {rythme}", { rythme: parSaison, engrais: organique ? t("Engrais organique riche en potassium") : npk(11) }));
+    if (m === 11 && profile?.sol !== "calcaire" && !repos) ajoute("🧪", t("Chaulage si sol acide"),
       t("Seulement si le test d'octobre donne un pH sous 6 : chaux dolomitique 40-60 g/m² entre 5 et 6, carbonate de calcium 80-100 g/m² sous 5."));
     const sc = scarif.includes(m), ae = aeration.includes(m);
     if (sc && ae) ajoute("🧹", t("Scarification ou aération"), t("L'une OU l'autre, jamais les deux en même temps : scarification si feutre ou mousse, sinon aération."));

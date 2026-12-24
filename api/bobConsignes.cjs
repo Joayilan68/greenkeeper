@@ -9,7 +9,7 @@
 // Toute nouvelle fonction de l'app est à ajouter dans FONCTIONS (une ligne) et, si besoin, dans DETAILS.
 const { REPERES_SEMIS } = require("./bobContext.cjs");
 const { liensAmazon } = require("./parcoursEngine.cjs");
-const { permisDansLePays } = require("./notificationEngine.cjs");
+const { permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
 const { dictionnaire, MOTS_JUSTES } = require("./langue.cjs");
 
 const SITE = "https://mongazon360.fr";
@@ -271,13 +271,19 @@ const CATEGORIES_PRODUIT = [
   [/biostimul|stress|reprise|recover|erhol/i, ["biostimulant"]],
 ];
 // Produits à joindre pour cette question : null si elle n'en parle pas ou si le pays du jardin n'a pas de liens Amazon,
-// sinon le choix à faire dans le catalogue (anti-mousse seulement là où il est autorisé aux particuliers)
+// sinon le choix à faire dans le catalogue (anti-mousse seulement là où il est autorisé aux particuliers ; graines du gazon en
+// place, aucune quand le catalogue n'en a pas)
 function choixProduits(question, profile) {
   if (!liensAmazon(profile)) return null;
   const permis = (cle) => cle !== "antiMousse" || permisDansLePays("antimousse", profile);
   const cles = new Set(CATEGORIES_PRODUIT.filter(([motif]) => motif.test(question)).flatMap(([, c]) => c).filter(permis));
   if (!cles.size && !PARLE_D_ACHAT.test(question)) return null;
-  return (catalogue) => Object.fromEntries(Object.entries(catalogue).filter(([cle]) => permis(cle) && (!cles.size || cles.has(cle))));
+  const pourSonGazon = (c) => {
+    const type = typesGazon(profile).find((g) => c.gazons && g in c.gazons);
+    return type ? { ...c, tiers: c.gazons[type] ? { qualite: c.gazons[type] } : {} } : c;
+  };
+  return (catalogue) => Object.fromEntries(Object.entries(catalogue).filter(([cle]) => permis(cle) && (!cles.size || cles.has(cle)))
+    .map(([cle, c]) => [cle, pourSonGazon(c)]).filter(([, c]) => Object.keys(c.tiers).length));
 }
 const texteProduits = (produits, langue) => `PRODUITS RECOMMANDABLES (catalogue partenaire Amazon — gamme : eco, standard, qualite, premium) :
 ${Object.entries(produits).map(([cle, c]) => `- ${cle} (${c.label}) : `

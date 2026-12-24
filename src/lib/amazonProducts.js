@@ -367,6 +367,9 @@ const AMAZON_PRODUCTS = {
     label: 'Semences regarnissage',
     ratioGM2: 35,
     conditionnement: 1000,
+    // Graines du gazon en place, quel que soit le budget (base de connaissances, « Gazons Spécifiques ») : variante de la gamme
+    // qualité ; aucune semence de bermuda au catalogue
+    gazons: { sport: 'sport', ombre: 'ombre', rustique: 'secheresse', bermuda: null },
     tiers: {
       eco: {
         asin: 'B0721LYLZK',

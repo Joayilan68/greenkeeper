@@ -15,12 +15,14 @@ const nombre = (n, decimales = 0) => Number(n).toLocaleString("fr-FR", { minimum
 const euros = (n) => `${nombre(n, Number.isInteger(n) ? 0 : 2)} €`;
 const reperes = (p) => `coupe de ${p.coupe.map(n => nombre(n)).join(" à ")} cm, jusqu'à ${nombre(p.surfaceMax)} m²`;
 
-// Catalogue de Bob (/produits.json) : fiches complètes, une tondeuse par gamme (pour un gazon universel), avec ses hauteurs
+// Catalogue de Bob (/produits.json) : fiches complètes, une tondeuse par gamme (pour un gazon universel), avec ses hauteurs ;
+// graines selon le gazon en place (« gazons »)
+const fiche = (p) => ({ label: p.coupe ? `${p.label} (${reperes(p)})` : p.label, marque: p.marque, prix: p.prix, url: p.url });
 export const CATALOGUE = Object.fromEntries(Object.entries(AMAZON_PRODUCTS)
   .map(([cle, cat]) => [cle, { label: cat.label, tiers: Object.fromEntries(Object.entries(cat.tiers || {})
     .map(([gamme, p]) => [gamme, Array.isArray(p) ? choisirTondeuse(p, TONTE, { gamme }) : p])
-    .filter(([, p]) => p?.label && p.prix && p.url)
-    .map(([gamme, p]) => [gamme, { label: p.coupe ? `${p.label} (${reperes(p)})` : p.label, marque: p.marque, prix: p.prix, url: p.url }])) }])
+    .filter(([, p]) => p?.label && p.prix && p.url).map(([gamme, p]) => [gamme, fiche(p)])),
+  ...(cat.gazons && { gazons: Object.fromEntries(Object.entries(cat.gazons).map(([type, v]) => [type, v && fiche(cat.tiers.qualite[v])])) }) }])
   .filter(([, cat]) => Object.keys(cat.tiers).length));
 
 // Tondeuses d'un article : la moins chère de chaque type (filaire, batterie, robot) parmi celles qui atteignent les hauteurs

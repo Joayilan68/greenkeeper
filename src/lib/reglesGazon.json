@@ -1,0 +1,8 @@
+{
+  "_source": "Base de connaissances, onglets « Gazons Spécifiques » et « Tonte Précise » : consignes données à Bob, à la recommandation du jour et au diagnostic photo selon le type de gazon (types du profil : « alias » de tonteGazon.json). Écrites pour le modèle, jamais affichées ; mêmes règles dans calendrierActions.json et tonteGazon.json.",
+  "sport": "GAZON SPORT : tonte tous les 4 à 7 jours, jamais sous 2,5 cm ni si le maximum du jour reste sous 8 °C. Arrosage 25 à 30 mm par semaine l'été. Scarification 1 fois par an, en septembre ; aération 2 fois par an. Sensible à l'helminthosporiose par chaleur.",
+  "ombre": "GAZON D'OMBRE : tonte tous les 10 à 14 jours, jamais sous 5 cm. Jamais de scarification ; aération 1 fois par an, au printemps. Arrosage modéré, 8 à 10 mm par semaine l'été. Surveiller l'oïdium et la mousse.",
+  "rustique": "GAZON RUSTIQUE (sec, méditerranéen) : tonte haute tous les 14 à 21 jours, jamais sous 6 cm. Pas de désherbage : le trèfle en fait partie. Engrais organique seulement, 2 fois par an au plus. La pluie suffit, sauf en canicule. Scarification 1 fois par an, en septembre ; aération 1 fois par an, au printemps.",
+  "ornement": "GAZON D'ORNEMENT : tonte tous les 4 à 5 jours, jamais sous 1,5 cm, ni sur sol humide, ni au-dessus de 30 °C. Arrosage 10 à 15 mm par semaine l'été, le matin seulement. Scarification et aération 2 fois par an. Sensible à la fusariose, au dollar spot et à l'oïdium.",
+  "bermuda": "GAZON CHAUD (bermuda) : brun de novembre à mars, c'est normal ; aucune intervention de novembre à février, reprise en mars ou en avril. Tonte tous les 4 à 7 jours en saison, jamais sous 12 °C. Arrosage 20 à 25 mm par semaine l'été. Scarification et aération 1 fois par an, au printemps, jamais en automne."
+}

@@ -12,9 +12,11 @@ const AGRESSIVES_PH5 = ["desherbage", "antimousse", "aeration", "scarification",
 export function actionsDuJour({ profile, weather, history, diagnostics, parcours, phaseP, month }) {
   // Débit d'arrosage : Supabase (profile.debit_arrosage_mmh) prioritaire sur localStorage
   const debitMmH = profile?.debit_arrosage_mmh || getDebitMmH();
-  // Parcours de semis avant consolidation : capteur de sol ignoré (la sonde mesure sous les graines, base)
+  // Parcours de semis avant consolidation : capteur de sol ignoré (la sonde mesure sous les graines, base), type de gazon aussi
+  // (un jeune semis de gazon rustique s'arrose)
+  const semis = phaseP && phaseP.phase < 5;
   const arrosRaw = profile && weather
-    ? calcArrosage(month, profile, phaseP && phaseP.phase < 5 ? { ...weather, sol: null } : weather, history, debitMmH)
+    ? calcArrosage(month, semis ? { ...profile, pelouse: null, gazons: null } : profile, semis ? { ...weather, sol: null } : weather, history, debitMmH)
     : null;
   const score = profile ? calcLawnScore({ weather, profile, history, month, diagnostics }).score : 70;
   const bruts = buildActions(profile, weather, history, score, month, arrosRaw) || [];

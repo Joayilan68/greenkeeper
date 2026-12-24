@@ -3,7 +3,8 @@
 // Les diagnostics sont désormais passés en paramètre depuis le hook useDiagnostics
 // qui les charge depuis Supabase (source de vérité unique multi-device).
 // ─────────────────────────────────────────────────────────────────────────────
-import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, avantPremiereTonte, avantScarification } from "./planEntretien";
+import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, joursEntreTontes, avantPremiereTonte, avantScarification } from "./planEntretien";
+import { pluieSuffit, typesGazon } from "./lawn";
 import { libelleEtat } from "./diagnosticPhoto";
 import { localeActive, t } from "./langue";
 
@@ -80,13 +81,13 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
   let deductMeteo      = 0;
   let deductSol        = 0;
 
-  // ── 1. TONTE — rythme d'« Aujourd'hui » : printemps=5j, été=4j, automne=7j ──
+  // ── 1. TONTE — rythme d'« Aujourd'hui », selon le gazon et la saison ──
   // Robot tondeuse déclaré → tonte gérée automatiquement : on ne pénalise pas.
   // Avant la date de la 1re tonte, rien à juger non plus, même si une tonte plus précoce a été notée.
   if (!deSaison("tonte") || avantPremiereTonte(weather, zone, null, new Date(ref))) {
     // hors saison de tonte
   } else if (!hasRobotTondeuse(profile)) {
-    const tonteFreq     = ACTIONS_PLAN.find(a => a.id === "tonte").getInterval(month);
+    const tonteFreq     = joursEntreTontes(profile, month);
     const derniereTonte = lastAction(history, "tonte", ref);
     if (derniereTonte > tonteFreq * 3)      { deductEntretien += 25; issues.push({ icon:"✂️", label: derniereTonte >= JAMAIS ? t("Aucune tonte enregistrée") : t("Tonte abandonnée depuis {n}j", { n: derniereTonte }), impact:-25 }); }
     else if (derniereTonte > tonteFreq * 2) { deductEntretien += 18; issues.push({ icon:"✂️", label: derniereTonte >= JAMAIS ? t("Aucune tonte enregistrée") : t("Tonte très en retard ({n}j)", { n: derniereTonte }), impact:-18 }); }
@@ -96,12 +97,13 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
     strengths.push({ icon:"🤖", label:t("Tonte gérée par robot ✓") });
   }
 
-  // ── 2. ENGRAIS — base : 90 j minimum entre deux engrais (1 par saison, 4 au plus par an) ──
+  // ── 2. ENGRAIS — base : 90 j minimum entre deux engrais (1 par saison, 4 au plus par an) ; gazon rustique : 2 par an au plus ──
   if (deSaison("engrais_starter", "engrais_ete", "engrais_automne", "engrais_hiver")) {
     const dernierEngrais = lastAction(history, "engrais", ref);
-    if (dernierEngrais > 150)     { deductNutriments += 15; issues.push({ icon:"🌱", label: dernierEngrais >= JAMAIS ? t("Aucun engrais enregistré") : t("Aucun engrais depuis {n}j", { n: dernierEngrais }), impact:-15 }); }
-    else if (dernierEngrais > 90) { deductNutriments += 8;  issues.push({ icon:"🌱", label:t("Engrais de saison à prévoir"), impact:-8 }); }
-    else                          { strengths.push({ icon:"🌱", label:t("Fertilisation à jour ✓") }); }
+    const rythme = typesGazon(profile).includes("rustique") ? 180 : 90;
+    if (dernierEngrais > rythme + 60) { deductNutriments += 15; issues.push({ icon:"🌱", label: dernierEngrais >= JAMAIS ? t("Aucun engrais enregistré") : t("Aucun engrais depuis {n}j", { n: dernierEngrais }), impact:-15 }); }
+    else if (dernierEngrais > rythme) { deductNutriments += 8; issues.push({ icon:"🌱", label:t("Engrais de saison à prévoir"), impact:-8 }); }
+    else                              { strengths.push({ icon:"🌱", label:t("Fertilisation à jour ✓") }); }
   }
 
   // ── 3. AÉRATION — KB v4 : délai min 90j ─────────────────────────────────
@@ -122,8 +124,9 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
 
   // ── 5. ARROSAGE ──────────────────────────────────────────────────────────
   // Ne pas pénaliser si l'utilisateur a déclaré ne pas arroser (choix assumé)
-  // ni s'il a un arrosage automatique/programmateur (géré par le matériel).
-  if (deSaison("arrosage")) {
+  // ni s'il a un arrosage automatique/programmateur (géré par le matériel), ni un gazon rustique quand la pluie suffit.
+  const pluieAssez = pluieSuffit(profile, weather);
+  if (deSaison("arrosage") && !pluieAssez) {
     const skipArrosage = profile?.arrosage === "aucun" || profile?.arrosage === "rarement" || hasArrosageAuto(profile);
     if (!skipArrosage) {
       const dernierArrosage = lastAction(history, "arrosage", ref);
@@ -140,7 +143,7 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
     else if (weather.temp_max >= 26) { deductMeteo += 3;  issues.push({ icon:"☀️", label:t("Chaleur modérée"), impact:-3 }); }
     if (weather.temp_min <= -2)      { deductMeteo += 12; issues.push({ icon:"❄️", label:t("Gel — stress racinaire sévère"), impact:-12 }); }
     else if (weather.temp_min <= 2)  { deductMeteo += 6;  issues.push({ icon:"🌡️", label:t("Risque de gel"), impact:-6 }); }
-    if (weather.precip < 1 && weather.temp_max > 20 && lastAction(history, "arrosage", ref) > 4 && !hasArrosageAuto(profile)) { deductMeteo += 10; issues.push({ icon:"🌵", label:t("Sécheresse sans arrosage"), impact:-10 }); }
+    if (weather.precip < 1 && weather.temp_max > 20 && lastAction(history, "arrosage", ref) > 4 && !hasArrosageAuto(profile) && !pluieAssez) { deductMeteo += 10; issues.push({ icon:"🌵", label:t("Sécheresse sans arrosage"), impact:-10 }); }
     if (weather.humidity > 80 && weather.temp_max > 18)      { deductMeteo += 10; issues.push({ icon:"🦠", label:t("Conditions fongiques critiques"), impact:-10 }); }
     else if (weather.humidity > 70 && weather.temp_max > 15) { deductMeteo += 5;  issues.push({ icon:"🦠", label:t("Risque fongique modéré"), impact:-5 }); }
     if (lastAction(history, "fongicide", ref) <= 14) strengths.push({ icon:"💊", label:t("Traitement fongicide récent ✓") });
