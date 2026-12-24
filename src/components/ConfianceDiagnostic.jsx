@@ -29,7 +29,7 @@ export default function ConfianceDiagnostic({ analysis, onReprendre }) {
         </div>
       )}
       {faible && analysis.conseil_photo && (
-        <div style={{ marginTop:10, fontSize:12, color:"#ffcc80", lineHeight:1.5 }}>📷 {analysis.conseil_photo}</div>
+        <div style={{ marginTop:10, fontSize:12, color:"#ffcc80", lineHeight:1.5 }}>📷 {t(analysis.conseil_photo)}</div>
       )}
       {faible && onReprendre && (
         <button onClick={onReprendre} style={{ marginTop:10, background:"rgba(255,255,255,0.08)", border:"1px solid rgba(165,214,167,0.35)",
@@ -48,7 +48,7 @@ export function PhotoAReprendre({ analysis, children }) {
       {analysis?.resume && <div style={{ fontSize:13, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>{t(analysis.resume)}</div>}
       {analysis?.conseil_photo && (
         <div style={{ fontSize:13, color:"#ffcc80", lineHeight:1.6, background:"rgba(255,167,38,0.1)", borderRadius:10, padding:"10px 12px" }}>
-          💡 {analysis.conseil_photo}
+          💡 {t(analysis.conseil_photo)}
         </div>
       )}
       {children}

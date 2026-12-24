@@ -1,17 +1,22 @@
 // api/analyze-lawn.js
-// Upload image sur Cloudinary puis analyse avec Groq Llama Vision
-// Gère aussi la purge manuelle des anciennes photos (action=purge, admin) — purge auto : cron send.js
+// Diagnostic photo : photo déposée sur Cloudinary, puis analysée par le modèle de vision de Groq, dans la langue de l'app.
+// Compte connecté : profil, météo et score joints, 3 par jour. Visiteur : un essai par appareil, rattaché ensuite au compte créé
+// (action=claim-anon). Purge manuelle des anciennes photos (action=purge, admin) ; purge automatique : tâche du matin (send.js).
 
 const crypto = require("crypto");
 const { createClerkClient } = require("@clerk/backend");
+const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
 const { permisDansLePays } = require("./notificationEngine.cjs");
+const { aTraduire, langueDe, MOTS_JUSTES } = require("./langue.cjs");
+const { noms: PROBLEMES } = require("../src/lib/problemesDiagnostic.json");
+const { alias: TYPES_BASE } = require("../src/lib/tonteGazon.json");
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
 // Niveau de confiance, éléments observés et photo inexploitable : demandés aux trois analyses (gazon, synthétique, sans compte)
-const CONSEIL_PHOTO = "Reprends la photo en plein jour, sans ombre portée, à 50 cm - 1 m du sol, la zone concernée au centre et bien nette.";
+const CONSEIL_PHOTO = aTraduire("Reprends la photo en plein jour, sans ombre portée, à 50 cm - 1 m du sol, la zone concernée au centre et bien nette.");
 const CHAMPS_CONFIANCE = `"confiance":"elevee|moyenne|faible","observations":["..."],"photo_exploitable":true,"conseil_photo":""`;
 const CONSIGNE_CONFIANCE = `CONFIANCE : "confiance" = "elevee" si la photo est nette et les signes caractéristiques bien visibles, "moyenne" s'il reste un doute entre deux causes ou qu'un détail est peu visible, "faible" si la photo est floue, sombre, lointaine ou les signes peu caractéristiques. "observations" : 2 à 4 éléments réellement visibles sur la photo qui fondent ton diagnostic (couleur, densité, taches et leur taille, mousse, feuilles, terre nue…).
 Si la photo ne permet pas de diagnostiquer (pas de gazon, trop floue, trop sombre, trop lointaine, zone trop petite) : "photo_exploitable": false, explique pourquoi dans resume et, dans "conseil_photo", comment la reprendre en une phrase (en plein jour sans ombre portée, à 50 cm - 1 m du sol, zone concernée au centre, photo nette). Sinon "photo_exploitable": true ; "conseil_photo" seulement si la confiance est faible.`;
@@ -20,16 +25,29 @@ Si la photo ne permet pas de diagnostiquer (pas de gazon, trop floue, trop sombr
 const CONSIGNE_CAMERA = `PHOTO D'UNE CAMÉRA FIXE, vue d'ensemble prise de loin : la distance seule ne la rend pas inexploitable, il suffit que la pelouse se voie nettement et en couleurs. Juge seulement ce qui se voit de loin (couleur, homogénéité, zones jaunes, nues ou clairsemées, feuilles, neige, eau qui stagne), sans nommer de maladie, de carence ni de ravageur : pour une zone qui pose question, la solution commence par une photo de près. "confiance" : "moyenne" au plus.`;
 const { observation: VUE_CAMERA } = require("../src/lib/cameras.json");
 
-// Confiance et observations normalisées ; photo inexploitable → aucun score (ni affiché, ni enregistré, ni comparé)
-function normaliserAnalyse(a) {
-  const confiance = String(a.confiance || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Autre langue que le français : consignes gardées en français, comme la base de connaissances ; le modèle rédige dans la langue de
+// l'app et garde en français les mots fixes, que l'app traduit (src/lib/diagnosticPhoto.js) et qui servent au suivi et aux travaux
+const REDACTION = { en: "ANGLAIS britannique (« you », ton simple et direct, « 3.5 cm »)", de: "ALLEMAND (tutoiement « du », ton simple et direct, « 3,5 cm »)" };
+const consigneLangue = (langue) => !REDACTION[langue] ? "" : `
+LANGUE : rédige en ${REDACTION[langue]} les textes de resume, nom, description, solution, points_positifs, actions_urgentes, actions_prochaines, observations et conseil_photo, même si ces consignes sont en français. Mots justes : ${MOTS_JUSTES[langue]}.
+Restent en français, exactement comme ci-dessus : les noms des champs et les valeurs de etat_general, severite et confiance. "id" : le mot français de cette liste qui correspond au problème : ${Object.keys(PROBLEMES).join(", ")}.`;
+
+// Mots fixes, confiance et observations normalisés ; photo inexploitable → aucun score (ni affiché, ni enregistré, ni comparé)
+const sansAccent = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const parmi = (valeur, mots, sinon) => { const v = sansAccent(valeur); return mots.includes(v) ? v : sinon; };
+const etatDuScore = (s) => s >= 75 ? "excellent" : s >= 60 ? "bon" : s >= 45 ? "moyen" : s >= 30 ? "mauvais" : "critique"; // barème des consignes
+function normaliserAnalyse(a, langue) {
   const conseil   = typeof a.conseil_photo === "string" ? a.conseil_photo.trim() : "";
+  const problemes = (Array.isArray(a.problemes) ? a.problemes : []).filter(Boolean);
   const analyse = {
     ...a,
-    confiance:         ["elevee", "moyenne", "faible"].includes(confiance) ? confiance : "moyenne",
+    etat_general:      parmi(a.etat_general, ["excellent", "bon", "moyen", "mauvais", "critique"], etatDuScore(Number(a.score_visuel))),
+    problemes:         problemes.map(p => ({ ...p, severite: parmi(p.severite, ["faible", "moyenne", "elevee", "critique"], "moyenne"),
+      ...(REDACTION[langue] && { langue, id: parmi(String(p.id).replace(/[_\s]+/g, "-"), Object.keys(PROBLEMES), "autre") }) })),
+    confiance:         parmi(a.confiance, ["elevee", "moyenne", "faible"], "moyenne"),
     observations:      (Array.isArray(a.observations) ? a.observations : []).filter(o => typeof o === "string" && o.trim()).slice(0, 4),
     // un score nul sans aucun problème relevé = photo sans gazon, même si le modèle ne l'a pas signalée
-    photo_exploitable: a.photo_exploitable !== false && !(Number(a.score_visuel) === 0 && !(a.problemes || []).length),
+    photo_exploitable: a.photo_exploitable !== false && !(Number(a.score_visuel) === 0 && !problemes.length),
     conseil_photo:     conseil,
   };
   if (analyse.photo_exploitable) return analyse;
@@ -38,7 +56,74 @@ function normaliserAnalyse(a) {
 }
 
 // Réponse du modèle sans JSON exploitable : le diagnostic est à relancer, sans score inventé
-const ANALYSE_ILLISIBLE = { photo_exploitable: false, resume: "Bob n'a pas réussi à analyser cette photo." };
+const ANALYSE_ILLISIBLE = { photo_exploitable: false, resume: aTraduire("Bob n'a pas réussi à analyser cette photo.") };
+
+// Messages montrés à l'utilisateur ; le détail (texte brut de Groq ou de Cloudinary) part seulement dans l'alerte
+const INDISPONIBLE = aTraduire("Bob est momentanément indisponible. Réessaie dans quelques secondes.");
+const SOLLICITES   = aTraduire("Nos serveurs d'analyse sont très sollicités en ce moment 😅 Patiente quelques secondes et relance — ce n'est pas lié à toi.");
+
+const sb = () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY);
+const alerter = (...details) => require("./alerting.cjs").reportServerError(...details);
+
+async function deposerPhoto(imageBase64, mimeType, etiquette) {
+  const champs = { folder: "mg360-diagnostics", tags: `${etiquette},diag-${new Date().toISOString().split("T")[0]}`, timestamp: Math.floor(Date.now() / 1000) };
+  const signature = crypto.createHash("sha1").update(Object.entries(champs).map(([k, v]) => `${k}=${v}`).join("&") + process.env.CLOUDINARY_API_SECRET).digest("hex");
+  const corps = new URLSearchParams({ file: `data:${mimeType};base64,${imageBase64}`, api_key: process.env.CLOUDINARY_API_KEY, signature, ...champs });
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: corps });
+  const d = await r.json();
+  if (d.error) throw new Error("Cloudinary: " + d.error.message);
+  return { imageUrl: d.secure_url, publicId: d.public_id };
+}
+
+// Analyse d'une photo déposée. L'offre gratuite de Groq compte les jetons de toute l'app (8 000 par minute) : image réduite pour
+// lui (l'originale reste affichée et gardée), réponse courte, et 3 essais au rythme qu'il indique quand la limite est atteinte,
+// dans la durée maximale de la fonction (30 s).
+async function analyserPhoto({ imageUrl, consignes, langue, titre }) {
+  const corps = JSON.stringify({
+    model:       require("./aiModels.cjs").VISION_MODEL,
+    max_tokens:  1000,
+    temperature: 0.2,
+    // modèle « thinking » : sans ces réglages, il enrobe sa réponse de raisonnement et le JSON est illisible
+    reasoning_effort: "none",
+    reasoning_format: "hidden",
+    response_format:  { type: "json_object" },
+    messages: [{ role: "user", content: [
+      { type: "image_url", image_url: { url: imageUrl.replace("/image/upload/", "/image/upload/w_768,c_limit,q_auto/") } },
+      { type: "text", text: consignes + consigneLangue(langue) },
+    ] }],
+  });
+  let r, brut;
+  for (let essai = 1; ; essai++) {
+    r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", body: corps,
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${process.env.GROQ_API_KEY}` } });
+    brut = await r.text(); // lu avant JSON.parse : une erreur HTTP de Groq peut arriver en texte
+    if (r.status !== 429 || essai === 3) break;
+    const secondes = parseFloat(brut.match(/try again in ([\d.]+)s/i)?.[1] || 3);
+    console.warn(`[MG360] Groq 429 — tentative ${essai}/3, nouvel essai dans ${secondes} s`);
+    await new Promise(suite => setTimeout(suite, Math.min(6000, Math.round(secondes * 1000) + 400)));
+  }
+
+  const refuser = async (raison, detail, code, message) => {
+    await alerter(`${titre} — ${raison}`, new Error(detail), { "Statut HTTP": r.status, "Code": code || "—" });
+    throw Object.assign(new Error(message), { affichable: true });
+  };
+  let data;
+  try { data = JSON.parse(brut); } catch { return refuser("réponse Groq illisible", brut.slice(0, 300), null, INDISPONIBLE); }
+  if (data.error) {
+    const limite = r.status === 429 || data.error.code === "rate_limit_exceeded" || /rate.?limit/i.test(data.error.message || "");
+    return refuser(limite ? "limite Groq atteinte" : "erreur Groq", data.error.message || JSON.stringify(data.error), data.error.code, limite ? SOLLICITES : INDISPONIBLE);
+  }
+
+  const texte = data.choices?.[0]?.message?.content || "";
+  try {
+    const debut = texte.indexOf("{"), fin = texte.lastIndexOf("}"); // sans les balises qui l'entourent parfois
+    if (debut === -1 || fin === -1) throw new Error("Pas de JSON trouvé");
+    return normaliserAnalyse(JSON.parse(texte.slice(debut, fin + 1)), langue);
+  } catch (e) {
+    await alerter(`${titre} — analyse illisible`, e, { "Réponse": texte.slice(0, 300) });
+    return normaliserAnalyse(ANALYSE_ILLISIBLE, langue);
+  }
+}
 
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -121,97 +206,43 @@ module.exports = async function handler(req, res) {
   const isGuest = !isAdmin && !isPremium && await isGuestUser(clerkUserId, clerkUser.publicMetadata);
 
   if (!isAdmin && !isPremium && !isGuest && !isTrial) {
-    return res.status(403).json({ error: "Fonctionnalité réservée aux membres Premium" });
+    return res.status(403).json({ error: aTraduire("Fonctionnalité réservée aux membres Premium") });
   }
 
-  // ✅ RATE LIMITING — max 3 diagnostics par jour par user
-  // Table rate_limits réelle : { user_id, endpoint, count, window_start }.
-  // On compte les lignes de la journée (une ligne = un diagnostic) puis on insère.
+  const { imageBase64, mimeType = "image/jpeg", profile = {}, weather = {}, score = 0, camera = false } = req.body;
+  if (!imageBase64) return res.status(400).json({ error: "Image manquante" });
+  const langue = langueDe(req.body.langue);
+
+  // 3 diagnostics par jour et par compte (table rate_limits : une ligne par diagnostic demandé)
   try {
-    const { createClient } = require("@supabase/supabase-js");
-    const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY);
-    const startOfDay = new Date(); startOfDay.setUTCHours(0, 0, 0, 0);
-
-    const { count } = await supabase
-      .from("rate_limits")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", clerkUserId)
-      .eq("endpoint", "diag")
-      .gte("window_start", startOfDay.toISOString());
-
+    const debutJour = new Date(); debutJour.setUTCHours(0, 0, 0, 0);
+    const { count } = await sb().from("rate_limits").select("id", { count: "exact", head: true })
+      .eq("user_id", clerkUserId).eq("endpoint", "diag").gte("window_start", debutJour.toISOString());
     if (!isAdmin && (count || 0) >= 3) {
-      return res.status(429).json({ error: "Limite atteinte — 3 diagnostics maximum par jour. Revenez demain !" });
+      return res.status(429).json({ error: aTraduire("Limite atteinte : 3 diagnostics par jour au maximum. Reviens demain !") });
     }
-
-    await supabase.from("rate_limits").insert({
-      user_id: clerkUserId, endpoint: "diag", count: 1, window_start: new Date().toISOString(),
-    });
+    await sb().from("rate_limits").insert({ user_id: clerkUserId, endpoint: "diag", count: 1, window_start: new Date().toISOString() });
   } catch (e) {
     console.warn("[MG360] rate_limit check failed (non bloquant):", e.message);
-    // Non bloquant — on continue si la table rate_limits est indisponible
   }
 
   try {
-    const { imageBase64, mimeType = "image/jpeg", profile = {}, weather = {}, score = 0, camera = false } = req.body;
-    if (!imageBase64) throw new Error("Image manquante");
+    const { imageUrl, publicId } = await deposerPhoto(imageBase64, mimeType, "mg360");
 
-    // ── 1. UPLOAD CLOUDINARY ──────────────────────────────────────────────
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-    const apiKey    = process.env.CLOUDINARY_API_KEY;
-    const apiSecret = process.env.CLOUDINARY_API_SECRET;
-    const timestamp = Math.floor(Date.now() / 1000);
-    const folder    = "mg360-diagnostics";
-    const uploadDate = new Date().toISOString().split("T")[0];
-    const tags       = `mg360,diag-${uploadDate}`;
-
-    const signString = `folder=${folder}&tags=${tags}&timestamp=${timestamp}${apiSecret}`;
-    const signature  = crypto.createHash("sha1").update(signString).digest("hex");
-
-    const formData = new URLSearchParams();
-    formData.append("file",      `data:${mimeType};base64,${imageBase64}`);
-    formData.append("api_key",   apiKey);
-    formData.append("timestamp", timestamp);
-    formData.append("signature", signature);
-    formData.append("folder",    folder);
-    formData.append("tags",      tags);
-
-    const uploadRes  = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-      method: "POST", body: formData
-    });
-    const uploadData = await uploadRes.json();
-    if (uploadData.error) throw new Error("Cloudinary: " + uploadData.error.message);
-
-    const imageUrl = uploadData.secure_url;
-    const publicId = uploadData.public_id;
-
-    // Version RÉDUITE de l'image, uniquement pour l'appel Groq : moins de pixels
-    // = moins de tokens "vision" = on reste plus facilement sous la limite Groq
-    // (8000 tokens/min) → beaucoup moins de 429. N'affecte NI le stockage NI
-    // l'affichage : l'image pleine résolution (imageUrl) reste intacte pour
-    // l'historique et le partage. c_limit ne réduit que si l'image est plus grande.
-    const groqImageUrl = imageUrl.replace(
-      "/image/upload/",
-      "/image/upload/w_768,c_limit,q_auto/"
-    );
-
-    // ── 2. ANALYSE GROQ VISION ────────────────────────────────────────────
-    const isSynth   = profile?.isSynthetique || profile?.pelouse === "synthetique" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("synthetique"));
-    const isBermuda = profile?.pelouse === "bermuda" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("bermuda"));
-    const isOmbre   = profile?.pelouse === "ombre" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("ombre"));
-    const isRustiq  = profile?.pelouse === "rustique" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("rustique"));
-    const isSport   = profile?.pelouse === "sport" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("sport"));
+    // Consignes selon le gazon et la saison (base de connaissances)
+    // (types du profil → types de la base : « Gazon chaud » suit les règles du bermuda, « Sec » celles du rustique)
+    const types     = [profile?.pelouse, ...(Array.isArray(profile?.gazons) ? profile.gazons : [])].map(g => TYPES_BASE[g] || g);
+    const isSynth   = profile?.isSynthetique || types.includes("synthetique");
+    const isBermuda = types.includes("bermuda");
+    const isOmbre   = types.includes("ombre");
+    const isRustiq  = types.includes("rustique");
+    const isSport   = types.includes("sport");
     const isNaturel = profile?.objectif === "naturel";
     const antiMousse = permisDansLePays("antimousse", profile); // produit autorisé aux particuliers dans le pays du jardin
 
     const typeGazon  = profile?.gazons?.join("+") || profile?.pelouse || "universel";
     const moisActuel = new Date().getMonth() + 1;
 
-    // Règles KB v3 injectées selon le profil
     const reglesProfil = [
       isSynth   ? "GAZON SYNTHÉTIQUE : solutions uniquement mécaniques (nettoyage, brossage, granulats). Ne jamais recommander tonte, engrais, arrosage, désherbant, scarification, aération, semences." : null,
       isBermuda && [11,12,1,2,3].includes(moisActuel) ? "BERMUDA DORMANT (hiver) : brun normal, aucune intervention. Ne pas recommander de traitement." : null,
@@ -240,7 +271,7 @@ module.exports = async function handler(req, res) {
       : "Météo indisponible";
 
     const consignesPhoto = camera ? `${CONSIGNE_CONFIANCE}\n${CONSIGNE_CAMERA}` : CONSIGNE_CONFIANCE;
-    const prompt = isSynth
+    const consignes = isSynth
       ? `Tu es un expert gazon synthétique pour Mongazon360.
 Analyse cette photo de gazon synthétique.
 RÈGLE ABSOLUE: ne jamais recommander tonte, engrais, arrosage, scarification, aération ou désherbant.
@@ -271,118 +302,16 @@ Réponds UNIQUEMENT en JSON valide (sans markdown, sans texte autour), 3 problè
 Problèmes à détecter selon le type : Universel/Sport/Ornement = oïdium, helminthosporiose, fusariose, anthracnose, mousse, mauvaises herbes, zones mortes, manque eau, brûlures azote, sol compacté, tallage excessif, tonte incorrecte · Ombre = oïdium (prioritaire), mousse, tallage faible · Rustique = espèces indésirables, zones sèches · Bermuda = dormance vs maladie, pythium en été.
 ${consignesPhoto}`;
 
-    const groqBody = JSON.stringify({
-      model:       require("./aiModels.cjs").VISION_MODEL, // qwen3.8 depuis le 14/09 (qwen3.6 décommissionné) — multimodal, params reasoning/JSON
-      max_tokens:  1000,                  // réduit de 1500 → moins de tokens de sortie (marge palier gratuit Groq)
-      temperature: 0.2,
-      // qwen est un modèle "thinking" : sans ces réglages, il enrobe sa réponse
-      // de raisonnement et le JSON.parse échoue (→ fallback "Analyse incomplète").
-      reasoning_effort: "none",                  // désactive le raisonnement (qwen3)
-      reasoning_format: "hidden",                // requis avec le JSON mode
-      response_format:  { type: "json_object" }, // force une sortie JSON valide
-      messages: [{
-        role: "user",
-        content: [
-          { type: "image_url", image_url: { url: groqImageUrl } },
-          { type: "text", text: prompt }
-        ]
-      }]
-    });
-
-    const callGroq = () => fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type":  "application/json",
-        "Authorization": `Bearer ${process.env.GROQ_API_KEY}`
-      },
-      body: groqBody
-    });
-
-    // ── Appel Groq avec ré-essais sur rate limit (429) ───────────────────
-    // Le palier Groq plafonne à 8000 tokens/minute (partagé entre TOUS les
-    // utilisateurs). Une analyse rapprochée d'une autre → 429 « try again in Xs ».
-    // On respecte le délai indiqué et on réessaie jusqu'à 3 fois, silencieusement,
-    // en restant sous la maxDuration (30s) de la fonction. L'utilisateur ne voit
-    // le message d'attente que si les 3 tentatives échouent.
-    async function callGroqWithRetry(maxAttempts = 3) {
-      let res, raw;
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        res = await callGroq();
-        raw = await res.text();
-        if (res.status !== 429) return { res, raw };
-        if (attempt === maxAttempts) break;
-        const m      = raw.match(/try again in ([\d.]+)s/i);
-        const waitMs = Math.min(6000, Math.round((m ? parseFloat(m[1]) : 3) * 1000) + 400);
-        console.warn(`[MG360] Groq 429 — tentative ${attempt}/${maxAttempts}, retry dans ${waitMs}ms`);
-        await new Promise(r => setTimeout(r, waitMs));
-      }
-      return { res, raw };
-    }
-    let { res: groqRes, raw: groqRawText } = await callGroqWithRetry();
-
-    // ── Gestion robuste de la réponse Groq ───────────────────────────────
-    // Lire le texte brut AVANT de tenter JSON.parse
-    // Évite "Unexpected token 'R'" quand Groq renvoie une erreur HTTP en texte
-    let groqData;
-    try {
-      groqData = JSON.parse(groqRawText);
-    } catch {
-      // Groq a retourné du texte brut (erreur HTTP, rate limit, etc.)
-      await require("./alerting.cjs").reportServerError("Diagnostic photo — réponse Groq illisible",
-        new Error(groqRawText.slice(0, 300)), { "Statut HTTP": groqRes.status });
-      const err = new Error("Bob est momentanément indisponible. Réessaie dans quelques secondes.");
-      err.reported = true;
-      throw err;
-    }
-
-    if (groqData.error) {
-      // On journalise le détail complet côté serveur, mais on ne montre JAMAIS
-      // le texte brut de Groq à l'utilisateur (fuite d'infos internes / facturation).
-      const isRate = groqRes.status === 429 ||
-                     groqData.error.code === "rate_limit_exceeded" ||
-                     /rate.?limit/i.test(groqData.error.message || "");
-      await require("./alerting.cjs").reportServerError(isRate ? "Diagnostic photo — limite Groq atteinte" : "Diagnostic photo — erreur Groq",
-        new Error(groqData.error.message || JSON.stringify(groqData.error)),
-        { "Statut HTTP": groqRes.status, "Code": groqData.error.code || "—" });
-      const err = new Error(isRate
-        ? "Nos serveurs d'analyse sont très sollicités en ce moment 😅 Patiente quelques secondes et relance — ce n'est pas lié à toi."
-        : "Bob est momentanément indisponible. Réessaie dans quelques secondes.");
-      err.reported = true;
-      throw err;
-    }
-
-    const rawText = groqData.choices?.[0]?.message?.content || "";
-
-    // Extraire le JSON de la réponse en nettoyant les balises markdown éventuelles
-    let analysis;
-    try {
-      const cleaned = rawText
-        .replace(/```json\s*/gi, "")
-        .replace(/```\s*/g, "")
-        .trim();
-      // Trouver le premier { et le dernier } pour isoler le JSON
-      const start = cleaned.indexOf("{");
-      const end   = cleaned.lastIndexOf("}");
-      if (start === -1 || end === -1) throw new Error("Pas de JSON trouvé");
-      analysis = normaliserAnalyse(JSON.parse(cleaned.slice(start, end + 1)));
-    } catch (e) {
-      await require("./alerting.cjs").reportServerError("Diagnostic photo — analyse illisible", e, { "Réponse": rawText.slice(0, 300) });
-      analysis = normaliserAnalyse(ANALYSE_ILLISIBLE);
-    }
+    const analysis = await analyserPhoto({ imageUrl, consignes, langue, titre: "Diagnostic photo" });
     if (camera && analysis.photo_exploitable) {
       if (analysis.confiance === "elevee") analysis.confiance = "moyenne";
       analysis.observations.unshift(VUE_CAMERA);
     }
 
-    // ── 3. SAUVEGARDE SUPABASE (photo exploitable uniquement) ─────────────
+    // Enregistrement, photo exploitable seulement ; un échec n'empêche pas d'afficher le résultat
     if (analysis.photo_exploitable) {
       try {
-        const { createClient } = require("@supabase/supabase-js");
-        const supabase = createClient(
-          process.env.SUPABASE_URL,
-          process.env.SUPABASE_SERVICE_KEY
-        );
-        await supabase.from("diagnostics").insert({
+        await sb().from("diagnostics").insert({
           user_id:        clerkUserId,
           image_url:      imageUrl,
           public_id:      publicId,
@@ -397,15 +326,14 @@ ${consignesPhoto}`;
         });
       } catch (e) {
         console.error("Supabase save diagnostic:", e.message);
-        // Non bloquant — on renvoie quand même le résultat au client
       }
     }
 
     res.json({ success: true, imageUrl, publicId, analysis, date: new Date().toISOString() });
 
   } catch (e) {
-    if (!e.reported) await require("./alerting.cjs").reportServerError("Diagnostic photo en échec", e);
-    res.status(500).json({ error: e.message });
+    if (!e.affichable) await alerter("Diagnostic photo en échec", e);
+    res.status(500).json({ error: e.affichable ? e.message : INDISPONIBLE });
   }
 };
 
@@ -415,56 +343,6 @@ ${consignesPhoto}`;
 // s'inscrit pour débloquer l'analyse complète (rattachée au compte via claim).
 // Anti-abus : 1 / appareil (anonId) + 2 / jour / IP. Stockage service_role.
 // ════════════════════════════════════════════════════════════════════════════
-const SB_URL_A = process.env.SUPABASE_URL;
-const SB_KEY_A = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
-
-function sbClientAnon() {
-  const { createClient } = require("@supabase/supabase-js");
-  return createClient(SB_URL_A, SB_KEY_A);
-}
-
-async function uploadToCloudinaryAnon(imageBase64, mimeType) {
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey    = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  const timestamp = Math.floor(Date.now() / 1000);
-  const folder    = "mg360-diagnostics";
-  const uploadDate = new Date().toISOString().split("T")[0];
-  const tags       = `mg360,anon,diag-${uploadDate}`;
-  const signString = `folder=${folder}&tags=${tags}&timestamp=${timestamp}${apiSecret}`;
-  const signature  = crypto.createHash("sha1").update(signString).digest("hex");
-  const formData = new URLSearchParams();
-  formData.append("file", `data:${mimeType};base64,${imageBase64}`);
-  formData.append("api_key", apiKey);
-  formData.append("timestamp", timestamp);
-  formData.append("signature", signature);
-  formData.append("folder", folder);
-  formData.append("tags", tags);
-  const r = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: "POST", body: formData });
-  const d = await r.json();
-  if (d.error) throw new Error("Cloudinary: " + d.error.message);
-  return { imageUrl: d.secure_url, publicId: d.public_id };
-}
-
-async function groqChatWithRetryAnon(groqBody, maxAttempts = 3) {
-  const call = () => fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${process.env.GROQ_API_KEY}` },
-    body: groqBody,
-  });
-  let res, raw;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    res = await call();
-    raw = await res.text();
-    if (res.status !== 429) return { res, raw };
-    if (attempt === maxAttempts) break;
-    const m = raw.match(/try again in ([\d.]+)s/i);
-    const waitMs = Math.min(6000, Math.round((m ? parseFloat(m[1]) : 3) * 1000) + 400);
-    await new Promise(r => setTimeout(r, waitMs));
-  }
-  return { res, raw };
-}
-
 // Consignes de saison et de conformité ajoutées aux deux analyses (avec et sans profil)
 function reglesSaison(mois) {
   const hiver = [11, 12, 1, 2].includes(mois)
@@ -477,113 +355,61 @@ function reglesSaison(mois) {
 }
 
 // Analyse générique (sans profil — le visiteur anonyme n'en a pas encore).
-async function runAnonDiagnostic({ imageBase64, mimeType = "image/jpeg", weather = {}, score = 0 }) {
-  const { imageUrl, publicId } = await uploadToCloudinaryAnon(imageBase64, mimeType);
-  const groqImageUrl = imageUrl.replace("/image/upload/", "/image/upload/w_768,c_limit,q_auto/");
-  const weatherCtx = weather && weather.temp_max
-    ? `Temp: ${Math.round(weather.temp_max)}°C, Pluie: ${weather.precip || 0}mm`
-    : "Météo indisponible";
-  const prompt = `Expert agronome gazon pour Mongazon360. Analyse cette photo et fournis un diagnostic.
-${weatherCtx}. Score de référence: ${score}/100.
+const consignesVisiteur = (weather, score) => `Expert agronome gazon pour Mongazon360. Analyse cette photo et fournis un diagnostic.
+${weather?.temp_max ? `Temp: ${Math.round(weather.temp_max)}°C, Pluie: ${weather.precip || 0}mm` : "Météo indisponible"}. Score de référence: ${score}/100.
 ${reglesSaison(new Date().getMonth() + 1)}
 BARÈME score_visuel (échelle EXIGEANTE) : 90-100 exceptionnel (green de golf, aucun défaut, TRÈS RARE) · 75-89 excellent (dense, homogène, défauts mineurs) · 60-74 bon (sain avec imperfections = un beau gazon ordinaire bien entretenu) · 45-59 moyen (zones clairsemées, jaunissements, stress) · 30-44 mauvais (zones mortes, maladie, herbes) · 0-29 critique.
 CALIBRAGE : (1) note ≥80 = RARE ; un beau gazon normal est 60-74, pas 90. (2) Ne pénalise QUE les défauts clairement visibles, n'invente rien. (3) La météo n'est PAS un défaut du gazon. (4) Exigeant mais juste.
 Réponds UNIQUEMENT en JSON valide (sans markdown), 3 problèmes MAXIMUM, descriptions courtes :
 {"etat_general":"excellent|bon|moyen|mauvais|critique","score_visuel":<0-100>,"emoji":"😊|😐|😟|😰|💀","resume":"2 phrases max","problemes":[{"id":"slug","nom":"Nom","description":"courte","severite":"faible|moyenne|elevee|critique","impact_score":<-30 à 0>,"solution":"action concrète"}],"points_positifs":["..."],"actions_urgentes":["..."],"actions_prochaines":["..."],${CHAMPS_CONFIANCE}}
 ${CONSIGNE_CONFIANCE}`;
-  const groqBody = JSON.stringify({
-    model: require("./aiModels.cjs").VISION_MODEL,
-    max_tokens: 1000,
-    temperature: 0.2,
-    reasoning_effort: "none",
-    reasoning_format: "hidden",
-    response_format: { type: "json_object" },
-    messages: [{ role: "user", content: [
-      { type: "image_url", image_url: { url: groqImageUrl } },
-      { type: "text", text: prompt },
-    ] }],
-  });
-  const { res: groqRes, raw: groqRaw } = await groqChatWithRetryAnon(groqBody);
-  let groqData;
-  try { groqData = JSON.parse(groqRaw); }
-  catch { throw new Error("Bob est momentanément indisponible. Réessaie dans quelques secondes."); }
-  if (groqData.error) {
-    const isRate = groqRes.status === 429 || /rate.?limit/i.test(groqData.error.message || "");
-    throw new Error(isRate
-      ? "Nos serveurs d'analyse sont très sollicités 😅 Patiente quelques secondes et relance."
-      : "Bob est momentanément indisponible. Réessaie dans quelques secondes.");
-  }
-  const rawText = groqData.choices?.[0]?.message?.content || "";
-  let analysis;
-  try {
-    const cleaned = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
-    const s = cleaned.indexOf("{"), e = cleaned.lastIndexOf("}");
-    if (s === -1 || e === -1) throw new Error("no json");
-    analysis = normaliserAnalyse(JSON.parse(cleaned.slice(s, e + 1)));
-  } catch (err) {
-    await require("./alerting.cjs").reportServerError("Diagnostic photo sans compte — analyse illisible", err, { "Réponse": rawText.slice(0, 300) });
-    analysis = normaliserAnalyse(ANALYSE_ILLISIBLE);
-  }
-  return { imageUrl, publicId, analysis };
-}
 
 async function handleAnonymousDiagnostic(req, res) {
-  const { imageBase64, mimeType = "image/jpeg", weather = {}, score = 0, anonId } = req.body || {};
+  const { imageBase64, mimeType = "image/jpeg", weather = {}, score = 0, anonId } = req.body;
   if (!imageBase64) return res.status(400).json({ error: "Image manquante" });
   if (!anonId || String(anonId).length < 8) return res.status(400).json({ error: "Session invalide" });
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   const startOfDay = new Date(); startOfDay.setUTCHours(0, 0, 0, 0);
 
-  // ── Anti-abus : 1 diagnostic / appareil (anonId), 2 / jour / IP ──
-  // Table rate_limits réelle : { user_id, endpoint, count, window_start }.
+  // Anti-abus (table rate_limits) : 1 diagnostic par appareil, 2 par jour et par réseau ; au-delà, l'app invite à créer un compte
   try {
-    const supabase = sbClientAnon();
-    const dev = await supabase.from("rate_limits")
-      .select("id", { count: "exact", head: true })
+    const { count: parAppareil } = await sb().from("rate_limits").select("id", { count: "exact", head: true })
       .eq("user_id", anonId).eq("endpoint", "anon_device");
-    if ((dev.count || 0) >= 1) {
-      return res.status(429).json({ error: "trial_used", message: "Tu as déjà utilisé ton diagnostic gratuit 🌱 Crée ton compte pour continuer — 7 jours Premium offerts !" });
-    }
-    const ipc = await supabase.from("rate_limits")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", ip).eq("endpoint", "anon_ip")
-      .gte("window_start", startOfDay.toISOString());
-    if ((ipc.count || 0) >= 2) {
-      return res.status(429).json({ error: "ip_limit", message: "Trop de diagnostics gratuits depuis ce réseau aujourd'hui. Crée ton compte pour continuer." });
-    }
+    if ((parAppareil || 0) >= 1) return res.status(429).json({ error: "trial_used" });
+    const { count: parReseau } = await sb().from("rate_limits").select("id", { count: "exact", head: true })
+      .eq("user_id", ip).eq("endpoint", "anon_ip").gte("window_start", startOfDay.toISOString());
+    if ((parReseau || 0) >= 2) return res.status(429).json({ error: "ip_limit" });
   } catch (e) {
     console.warn("[MG360] anon rate_limit check (non bloquant):", e.message);
   }
 
   try {
-    const { imageUrl, publicId, analysis } = await runAnonDiagnostic({ imageBase64, mimeType, weather, score });
+    const { imageUrl, publicId } = await deposerPhoto(imageBase64, mimeType, "mg360,anon");
+    const analysis = await analyserPhoto({ imageUrl, consignes: consignesVisiteur(weather, score), langue: langueDe(req.body.langue), titre: "Diagnostic photo sans compte" });
+    const date = new Date().toISOString();
     try {
-      const supabase = sbClientAnon();
       // Le diagnostic gratuit de l'appareil n'est consommé que par un diagnostic rendu ; une photo à reprendre
       // ne compte que dans la limite par réseau (2 par jour).
-      const nowIso = new Date().toISOString();
-      if (!analysis.photo_exploitable) {
-        await supabase.from("rate_limits").insert({ user_id: ip, endpoint: "anon_ip", count: 1, window_start: nowIso });
-        return res.json({ success: true, imageUrl, analysis, date: nowIso });
-      }
-      await supabase.from("rate_limits").insert([
-        { user_id: anonId, endpoint: "anon_device", count: 1, window_start: nowIso },
-        { user_id: ip,     endpoint: "anon_ip",     count: 1, window_start: nowIso },
+      await sb().from("rate_limits").insert([
+        { user_id: ip, endpoint: "anon_ip", count: 1, window_start: date },
+        ...(analysis.photo_exploitable ? [{ user_id: anonId, endpoint: "anon_device", count: 1, window_start: date }] : []),
       ]);
-      await supabase.from("diagnostics_anon").insert({
-        anon_id: anonId, image_url: imageUrl, public_id: publicId,
-        etat_general: analysis.etat_general || null, score_visuel: analysis.score_visuel || null,
-        resume: analysis.resume || null, problemes: analysis.problemes || [],
-        points_positifs: analysis.points_positifs || [], actions_urgentes: analysis.actions_urgentes || [],
-        actions_prochaines: analysis.actions_prochaines || [],
-        confiance: analysis.confiance, observations: analysis.observations,
-      });
+      if (analysis.photo_exploitable) {
+        await sb().from("diagnostics_anon").insert({
+          anon_id: anonId, image_url: imageUrl, public_id: publicId,
+          etat_general: analysis.etat_general || null, score_visuel: analysis.score_visuel || null,
+          resume: analysis.resume || null, problemes: analysis.problemes || [],
+          points_positifs: analysis.points_positifs || [], actions_urgentes: analysis.actions_urgentes || [],
+          actions_prochaines: analysis.actions_prochaines || [],
+          confiance: analysis.confiance, observations: analysis.observations,
+        });
+      }
     } catch (e) { console.error("[MG360] anon save:", e.message); }
-    return res.json({ success: true, imageUrl, analysis, date: new Date().toISOString() });
+    return res.json({ success: true, imageUrl, analysis, date });
   } catch (e) {
-    await require("./alerting.cjs").reportServerError("Diagnostic photo sans compte en échec", e);
-    return res.status(500).json({ error: e.message });
+    if (!e.affichable) await alerter("Diagnostic photo sans compte en échec", e);
+    return res.status(500).json({ error: e.affichable ? e.message : INDISPONIBLE });
   }
 }
 
@@ -602,7 +428,7 @@ async function handleClaimAnon(req, res) {
   if (!anonId) return res.status(400).json({ error: "anonId manquant" });
 
   try {
-    const supabase = sbClientAnon();
+    const supabase = sb();
     const { data: rows } = await supabase.from("diagnostics_anon")
       .select("*").eq("anon_id", anonId).order("created_at", { ascending: false }).limit(1);
     const row = rows && rows[0];

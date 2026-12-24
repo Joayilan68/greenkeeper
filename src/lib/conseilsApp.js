@@ -5,7 +5,7 @@
 // de l'accueil connecté (choix commun avec la notification de la semaine : ./conseilSemaine.mjs) et l'article de chaque
 // action du plan (« Lire l'article » d'Aujourd'hui).
 import ARTICLES_ACTIONS from "./articlesActions.json";
-import { aTraduire, localeActive } from "./langue";
+import { aTraduire, dateEcrite } from "./langue";
 import { jourParis, saisonDe, duMoment } from "./conseilSemaine.mjs";
 
 export { jourParis, saisonDe, duMoment, estNouveau, conseilDeLaSemaine, articlesDuQuiz } from "./conseilSemaine.mjs";
@@ -23,7 +23,7 @@ export const chargerListe = () => charger("/conseils-app/index.json");
 export const chargerArticle = (slug) => charger(`/conseils-app/${encodeURIComponent(slug)}.json`);
 
 export const NOMS_SAISONS = { hiver: aTraduire("Hiver"), printemps: aTraduire("Printemps"), ete: aTraduire("Été"), automne: aTraduire("Automne") };
-export const dateLongue = (jour) => new Date(`${jour}T12:00:00`).toLocaleDateString(localeActive(), { day: "numeric", month: "long", year: "numeric" });
+export const dateLongue = (jour) => dateEcrite(new Date(`${jour}T12:00:00`), { day: "numeric", month: "long", year: "numeric" });
 
 // Titre lu dans /conseils.json (texte simple) : espace insécable avant ? ! : ; » et après «, pour qu'un signe ne passe
 // pas seul à la ligne (les articles et leurs fiches la reçoivent au build : typo, scripts/conseils-template.mjs)

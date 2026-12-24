@@ -22,6 +22,7 @@ const { createClient }      = require("@supabase/supabase-js");
 const { statsRelances }     = require("./relances.cjs");
 const { cleDisponible, positionsParMois } = require("./searchConsole.cjs");
 const ORIGINE = require("../src/lib/origineVisite.json");
+const { noms: NOMS_PROBLEMES } = require("../src/lib/problemesDiagnostic.json");
 const { outreMer } = require("../src/lib/zonesClimat.json");
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
@@ -628,7 +629,8 @@ function diagnosticsStats(allRows, userIds) {
   const scores = rows.map(r => r.score_visuel).filter(v => typeof v === "number");
   const probs = {};
   for (const r of rows) for (const p of (Array.isArray(r.problemes) ? r.problemes : [])) {
-    if (p?.nom) probs[p.nom] = (probs[p.nom] || 0) + 1;
+    const nom = p?.langue ? NOMS_PROBLEMES[p.id] : p?.nom; // diagnostic dans une autre langue : nom français de la liste
+    if (nom) probs[nom] = (probs[nom] || 0) + 1;
   }
   return {
     total:  rows.length,

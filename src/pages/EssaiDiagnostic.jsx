@@ -13,44 +13,15 @@ import { periodeLigue } from "../lib/ligueHiver";
 import BarreVisiteur from "../components/BarreVisiteur";
 import ConfianceDiagnostic, { PhotoAReprendre } from "../components/ConfianceDiagnostic";
 import EXEMPLE from "../lib/diagnosticExemple.json";
-import { aTraduire, langueActive, T, t, tn } from "../lib/langue";
+import { compresserPhoto } from "../lib/compresserPhoto";
+import { couleurEtat, libelleEtat } from "../lib/diagnosticPhoto";
+import { langueActive, T, t, tMessage, tn } from "../lib/langue";
 
 const G = {
   bg:     "linear-gradient(165deg,#0F2F1F 0%,#164a2b 45%,#0d2519 100%)",
   text:   "#F1F8F2", muted:"#A5D6A7", soft:"#81C784", faint:"#4a7c5c",
   card:   "rgba(255,255,255,0.06)", border:"1px solid rgba(165,214,167,0.18)", accent:"#66BB6A",
 };
-const ETAT_COLORS = { excellent:"#43a047", bon:"#66bb6a", moyen:"#ffa726", mauvais:"#ef5350", critique:"#c62828" };
-// État général donné par l'analyse (mot français), traduit à l'affichage
-const ETAT_LIBELLES = { excellent:aTraduire("excellent"), bon:aTraduire("bon"), moyen:aTraduire("moyen"), mauvais:aTraduire("mauvais"), critique:aTraduire("critique") };
-
-// Compression image avant envoi (identique au parcours Premium).
-const compressImage = (file, maxSize = 1280, quality = 0.82) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error(t("Impossible de lire le fichier")));
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onerror = () => reject(new Error(t("Impossible de charger l'image")));
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > maxSize || height > maxSize) {
-          if (width >= height) { height = Math.round(height * (maxSize / width)); width = maxSize; }
-          else { width = Math.round(width * (maxSize / height)); height = maxSize; }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width; canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL("image/jpeg", quality);
-        resolve({ base64: dataUrl.split(",")[1], dataUrl, mimeType: "image/jpeg" });
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-
 const btnPrimary = { background:"linear-gradient(135deg,#43A047,#2E7D32)", color:"#fff", border:"none",
   borderRadius:14, padding:"15px 22px", fontSize:15, fontWeight:800, cursor:"pointer", width:"100%",
   boxShadow:"0 6px 20px rgba(46,125,50,0.4)", fontFamily:"inherit" };
@@ -60,12 +31,12 @@ const btnGhost = { background:"rgba(255,255,255,0.08)", border:"1px solid rgba(1
 
 // Score Santé d'un diagnostic (résultat de l'essai et exemple)
 function CarteScore({ a }) {
-  const etatColor = ETAT_COLORS[a.etat_general] || G.muted;
+  const etatColor = couleurEtat(a.etat_general);
   return (
     <div style={{ background:"linear-gradient(135deg,rgba(27,94,32,0.45),rgba(13,43,26,0.6))", border:`1px solid ${etatColor}55`, borderRadius:18, padding:22, textAlign:"center", marginBottom:14 }}>
       <div style={{ fontSize:50, marginBottom:6 }}>{a.emoji}</div>
       <div style={{ fontSize:38, fontWeight:900, color:etatColor, lineHeight:1 }}>{a.score_visuel}<span style={{ fontSize:18 }}>/100</span></div>
-      <div style={{ fontSize:14, fontWeight:800, color:etatColor, marginTop:4, textTransform:"capitalize" }}>{t(ETAT_LIBELLES[a.etat_general] || a.etat_general)}</div>
+      <div style={{ fontSize:14, fontWeight:800, color:etatColor, marginTop:4, textTransform:"capitalize" }}>{libelleEtat(a.etat_general)}</div>
       <div style={{ fontSize:13, color:G.soft, lineHeight:1.6, fontStyle:"italic", marginTop:10 }}>{t("« {resume} »", { resume: t(a.resume) })}</div>
     </div>
   );
@@ -93,7 +64,7 @@ export default function EssaiDiagnostic() {
     if (!file) return;
     setError("");
     try {
-      const { base64, dataUrl, mimeType: mt } = await compressImage(file);
+      const { base64, dataUrl, mimeType: mt } = await compresserPhoto(file);
       setImageB64(base64); setPreview(dataUrl); setMimeType(mt);
       setView("camera");
     } catch (e) { setError(e.message || t("Erreur lors du traitement de la photo")); }
@@ -109,7 +80,7 @@ export default function EssaiDiagnostic() {
       const res = await fetch("/api/analyze-lawn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ anon: true, anonId: getAnonId(), imageBase64: imageB64, mimeType, score: 0 }),
+        body: JSON.stringify({ anon: true, anonId: getAnonId(), imageBase64: imageB64, mimeType, score: 0, langue: langueActive() }),
       });
       const raw = await res.text();
       let data; try { data = JSON.parse(raw); } catch { throw new Error(t("Erreur serveur ({statut}).", { statut: res.status })); }
@@ -117,7 +88,7 @@ export default function EssaiDiagnostic() {
       if (res.status === 429 && (data.error === "trial_used" || data.error === "ip_limit")) {
         setError(""); setView("wall"); return;   // quota atteint → mur d'inscription
       }
-      if (!res.ok || data.error) throw new Error(data.message || data.error || t("Erreur serveur"));
+      if (!res.ok || data.error) throw new Error(data.error ? tMessage(data.error) : t("Erreur serveur"));
 
       setResult({ analysis: data.analysis, imageUrl: data.imageUrl });
       // Photo inexploitable : le diagnostic gratuit n'est pas consommé, on la fait reprendre

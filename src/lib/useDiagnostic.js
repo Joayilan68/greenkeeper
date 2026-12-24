@@ -1,38 +1,17 @@
 // src/lib/useDiagnostic.js
-import { useState, useEffect } from "react";
+// Diagnostics faits sur cet appareil (20 au plus), affichés par la page Diagnostic avec ceux de la base ; chacun porte le compte
+// qui l'a fait (absent des plus anciens) et n'est montré qu'à lui
+import { useState } from "react";
 
-const KEY = "gk_diagnostics";
-const MAX = 20; // max historique
+const CLE = "gk_diagnostics";
+const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } };
 
-export function useDiagnostic() {
-  const [diagnostics, setDiagnostics] = useState([]);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(KEY);
-      if (saved) setDiagnostics(JSON.parse(saved));
-    } catch {}
-  }, []);
-
+export function useDiagnostic(compte) {
+  const [tous, setTous] = useState(lire);
   const save = (diag) => {
-    const updated = [diag, ...diagnostics].slice(0, MAX);
-    setDiagnostics(updated);
-    try { localStorage.setItem(KEY, JSON.stringify(updated)); } catch {}
-    return updated;
+    const suite = [{ ...diag, compte }, ...tous].slice(0, 20);
+    setTous(suite);
+    try { localStorage.setItem(CLE, JSON.stringify(suite)); } catch { /* mémoire de l'appareil pleine : le diagnostic est dans la base */ }
   };
-
-  const remove = (id) => {
-    const updated = diagnostics.filter(d => d.id !== id);
-    setDiagnostics(updated);
-    try { localStorage.setItem(KEY, JSON.stringify(updated)); } catch {}
-  };
-
-  const clear = () => {
-    setDiagnostics([]);
-    try { localStorage.removeItem(KEY); } catch {}
-  };
-
-  const last = diagnostics[0] || null;
-
-  return { diagnostics, save, remove, clear, last };
+  return { diagnostics: tous.filter((d) => !d.compte || d.compte === compte), save };
 }

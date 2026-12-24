@@ -180,7 +180,7 @@
   français et n'est traduite qu'à l'affichage. Message d'erreur du serveur affiché par l'app : écrit en français dans `api/` avec
   `aTraduire` (`api/langue.cjs` : modèle et variables), affiché avec `tMessage` (`src/lib/langue.js`), qui retrouve sa traduction,
   même gardé en base (équipement en erreur). Décimale écrite dans une donnée (« 3,5-4,5 ») : `decimales` ;
-  nombre calculé : `nombre` ; rang (« 1er ») : `rang` ; mois et date : `nomMois`, `jourMois`. Langues et ouverture en production : `src/lib/langues.json`
+  nombre calculé : `nombre` ; rang (« 1er ») : `rang` ; mois et date (« 1er avril ») : `nomMois`, `jourMois`, `jourSeul`, `dateEcrite`. Langues et ouverture en production : `src/lib/langues.json`
   (production : français seul tant que Jordan n'a pas donné son go). Écrans traduits sur STA (17/12/2026) : accueil connecté,
   Aujourd'hui, Mon gazon, Diagnostic, Paramètres ; la ligue d'hiver (France seulement) reste en français. Parcours visiteur
   traduit sur STA (19/12/2026) : accueil visiteur, diagnostic d'essai, inscription, profil, fenêtre d'accueil d'un nouveau
@@ -189,8 +189,14 @@
   catalogue compris), kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, raisons des actions du jour,
   classement, badges et niveaux, image du score, activation des notifications, fenêtre de Bob et ses réponses, lecture des conseils
   dans l'app (le texte des articles reste en français), codes de parrainage et codes d'accès ; dans une autre langue, l'accueil
-  visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste en français partout. Restent
-  en français pour l'instant : articles et résultat d'un diagnostic.
+  visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste en français partout. Reste
+  en français pour l'instant : le texte des articles.
+- Résultat du diagnostic photo rédigé dans la langue de l'app (`langue` envoyée avec la photo ; STA, 24/12/2026) : consignes
+  gardées en français, une règle de langue ajoutée à la fin (`consigneLangue`, `api/analyze-lawn.js`), mots justes communs avec Bob
+  (`MOTS_JUSTES`, `api/langue.cjs`). Les mots fixes (état, gravité, confiance) restent en français et sont traduits à l'affichage ;
+  un problème trouvé dans une autre langue porte cette langue et un nom français de `src/lib/problemesDiagnostic.json` : suivi,
+  travaux conseillés, relances et statistiques marchent donc dans toutes les langues (`src/lib/diagnosticPhoto.js`). Un ancien
+  diagnostic reste dans la langue du jour où il a été fait. Travaux qu'un problème appelle : une seule liste, `travaux` du même fichier.
 - Bob répond dans la langue de l'app (`langue` envoyée avec la question ; STA, 24/12/2026) : ses consignes et le dossier de
   l'utilisateur restent en français, comme la base de connaissances ; les noms d'écrans et de boutons, écrits entre « », y sont
   remplacés par ceux que l'app affiche dans cette langue (`nommer`, `api/bobConsignes.cjs`) : les écrire exactement comme dans l'app.

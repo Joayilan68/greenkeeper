@@ -11,4 +11,10 @@ const dictionnaire = (langue) => DICTIONNAIRES[langue]?.(); // texte français �
 
 const aTraduire = (texte, vars = {}) => texte.replace(/\{(\w+)\}/g, (tout, nom) => (nom in vars ? String(vars[nom]) : tout));
 
-module.exports = { aTraduire, dictionnaire, langueDe };
+// Mots justes demandés au modèle quand il écrit dans une autre langue (Bob, diagnostic photo)
+const MOTS_JUSTES = {
+  en: "lawn, grass, overseeding (regarnissage), sowing (semis), sowing window, aerating (aération), scarifying (scarification), light scarifying (verticut), thatch (feutre), starter fertiliser, moss killer, mower, robot mower, watering",
+  de: "Rasen, Nachsaat (regarnissage), Aussaat (semis), Saatfenster, aerifizieren (aération), vertikutieren (scarification), leichtes Vertikutieren (verticut), Rasenfilz (feutre), Starterdünger, Moosvernichter, Rasenmäher, Mähroboter, Bewässerung",
+};
+
+module.exports = { aTraduire, dictionnaire, langueDe, MOTS_JUSTES };

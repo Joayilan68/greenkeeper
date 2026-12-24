@@ -9,6 +9,7 @@
 // Le dernier (J+6) à l'inscrit jamais revenu est construit sur sa situation (messageFinal).
 
 const { ici } = require("./notificationEngine.cjs");
+const PROBLEMES = require("../src/lib/problemesDiagnostic.json");
 
 const JOUR = 86400000;
 const SEUILS = [7, 21, 45];
@@ -34,8 +35,9 @@ function marquerRetours(u) {
 const jamaisRevenu = (u) => { const v = derniereVisite(u); return !v || jourDe(v) <= jourDe(u.created_at); };
 const JOUR_FINAL_DEMARRAGE = SEUILS[0] - 1; // J+6 : dernier message avant le silence (relances sur consentement seulement)
 
-// Gazon clairsemé ou sol nu : même détection que la carte « Des zones à regarnir » de Diagnostic.jsx
-const aRegarnir = (p) => !!p && /sol.?nu|clairsem|d[ée]garn|trou|pelad|mort|densit/i.test(`${p.id || ""} ${p.nom || ""}`);
+// Gazon clairsemé ou sol nu : même détection que la carte « Des zones à regarnir » de Diagnostic.jsx (src/lib/diagnosticPhoto.js)
+const MOTIF_REGARNIR = new RegExp(PROBLEMES.travaux.regarnissage, "i");
+const aRegarnir = (p) => !!p && MOTIF_REGARNIR.test(p.langue ? p.id : `${p.id || ""} ${p.nom || ""}`);
 
 // Palier dû aujourd'hui (1 à 3) ou null. Un seul message même si plusieurs seuils sont franchis.
 function palierDu(u, now = Date.now(), month = new Date(now).getMonth() + 1) {

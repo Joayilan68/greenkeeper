@@ -7,14 +7,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { card } from "../lib/styles";
 import { isAndroidTWA } from "../lib/platform";
-import { localeActive, t } from "../lib/langue";
+import { jourMois, t } from "../lib/langue";
 
 const JOURS_PHOTO = 90; // durée de conservation des photos de diagnostic (RETENTION_DAYS de api/photoRetention.cjs)
 
 // Dernier diagnostic avec une photo encore conservée
 function dernierePhoto(diagnostics) {
   const d = (diagnostics || []).find(x => x?.image_url && Date.now() - Date.parse(x.date) < JOURS_PHOTO * 86400000);
-  return d ? { url: d.image_url, date: new Date(d.date).toLocaleDateString(localeActive(), { day: "numeric", month: "long" }) } : null;
+  return d ? { url: d.image_url, date: jourMois(new Date(d.date)) } : null;
 }
 
 export default function MaPelouse({ prenom, score, label, color, diagnostics, details, isPaid }) {

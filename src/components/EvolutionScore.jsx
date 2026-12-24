@@ -8,7 +8,7 @@ import { useUser } from "@clerk/clerk-react";
 import { calcLawnScore } from "../lib/lawnScore";
 import { anneeDuBilan, bilanDisponible, compterActions, actionsDeLAnnee, TYPES_ACTIONS } from "../lib/bilanSaison";
 import { card } from "../lib/styles";
-import { localeActive, t } from "../lib/langue";
+import { jourMois, t } from "../lib/langue";
 
 export default function EvolutionScore({ weather, profile, history = [], diagnostics = [] }) {
   const navigate = useNavigate();
@@ -49,7 +49,7 @@ export default function EvolutionScore({ weather, profile, history = [], diagnos
     <div data-tuile="mongazon-evolution-score" style={{ ...card(), padding:"12px 14px" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", marginBottom:6 }}>
         <span style={{ fontWeight:700, color:"#66BB6A", fontSize:13 }}>{t("📈 Évolution du score")}</span>
-        <span style={{ fontSize:10, color:"#81c784" }}>{t("depuis le {date}", { date: scoreHistory[0].t.toLocaleDateString(localeActive(), { day:"numeric", month:"short" }) })}</span>
+        <span style={{ fontSize:10, color:"#81c784" }}>{t("depuis le {date}", { date: jourMois(scoreHistory[0].t, "short") })}</span>
       </div>
 
       {/* Courbe en coordonnées 0-100 étirées sur la largeur (les points d'une polyline n'acceptent pas les %), points et

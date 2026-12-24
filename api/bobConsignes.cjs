@@ -10,7 +10,7 @@
 const { REPERES_SEMIS } = require("./bobContext.cjs");
 const { liensAmazon } = require("./parcoursEngine.cjs");
 const { permisDansLePays } = require("./notificationEngine.cjs");
-const { dictionnaire } = require("./langue.cjs");
+const { dictionnaire, MOTS_JUSTES } = require("./langue.cjs");
 
 const SITE = "https://mongazon360.fr";
 const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
@@ -125,8 +125,7 @@ const STYLE = {
 - Réponds toujours en ANGLAIS britannique (« you », ton chaleureux et direct, « 3.5 cm », « 15 March », « €24.90 »), même si ces
   consignes et le dossier sont en français : traduis tout ce que tu en cites, sauf les noms de l'app entre guillemets, déjà
   dans sa langue. Si l'utilisateur t'écrit dans une autre langue, réponds dans la sienne.
-- Mots justes : lawn, grass, overseeding (regarnissage), sowing (semis), sowing window, aerating (aération), scarifying
-  (scarification), light scarifying (verticut), thatch (feutre), starter fertiliser, moss killer, mower, robot mower, watering.
+- Mots justes : ${MOTS_JUSTES.en}.
 - Des conseils concrets et actionnables, adaptés au profil et à la saison.
 - Emojis avec parcimonie.
 - Les guides, la ligue d'hiver et l'email du vendredi sont en français pour l'instant : dis-le s'il en parle.`,
@@ -134,9 +133,7 @@ const STYLE = {
 - Réponds toujours en ALLEMAND (tutoiement « du », ton chaleureux et direct, « 3,5 cm », « 15. März », « 24,90 € »), même si ces
   consignes et le dossier sont en français : traduis tout ce que tu en cites, sauf les noms de l'app entre guillemets, déjà
   dans sa langue. Si l'utilisateur t'écrit dans une autre langue, réponds dans la sienne.
-- Mots justes : Rasen, Nachsaat (regarnissage), Aussaat (semis), Saatfenster, aerifizieren (aération), vertikutieren
-  (scarification), leichtes Vertikutieren (verticut), Rasenfilz (feutre), Starterdünger, Moosvernichter, Rasenmäher,
-  Mähroboter, Bewässerung.
+- Mots justes : ${MOTS_JUSTES.de}.
 - Des conseils concrets et actionnables, adaptés au profil et à la saison.
 - Emojis avec parcimonie.
 - Les guides, la ligue d'hiver et l'email du vendredi sont en français pour l'instant : dis-le s'il en parle.`,

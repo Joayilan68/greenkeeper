@@ -30,7 +30,7 @@ import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
 import { useClassement } from "../lib/useClassement";
 import { useDiagnostics } from "../lib/useDiagnostics";
-import { localeActive, nombre, T, t, tn } from "../lib/langue";
+import { dateEcrite, localeActive, nombre, T, t, tn } from "../lib/langue";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -122,7 +122,7 @@ export default function Dashboard() {
             <div>
               <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2", lineHeight:1.1 }}><T texte={"Bonjour <0>{firstName}</0> 👋"} vars={{ firstName: user?.firstName || "" }} balises={[<span style={{ color:"#66BB6A" }} />]} /></div>
               <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>
-                {today.toLocaleDateString(localeActive(), { weekday:"long", day:"numeric", month:"long" })}
+                {dateEcrite(today, { weekday:"long", day:"numeric", month:"long" })}
               </div>
             </div>
           </div>

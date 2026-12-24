@@ -75,11 +75,14 @@ const FORMATS = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
 export const localeActive = () => FORMATS[langue] || "fr-FR";
 // Texte des données avec des décimales (« 3,5-4,5 ») : un point en anglais
 export const decimales = (texte) => langue === "en" ? texte.replace(/(\d),(\d)/g, "$1.$2") : texte;
-// Jour et mois dans la langue choisie : « 24 mars », et « 1er avril » en français (l'ordinal manque aux dates du navigateur)
-export const jourMois = (date, mois = "long") => {
-  const texte = date.toLocaleDateString(localeActive(), { day: "numeric", month: mois });
-  return langue === "fr" ? texte.replace(/^1 /, "1er ") : texte;
+// Date dans la langue choisie, avec « 1er » en français (l'ordinal manque aux dates du navigateur) : « jeudi 1er avril 2027 »
+export const dateEcrite = (date, options) => {
+  const texte = date.toLocaleDateString(localeActive(), options);
+  return langue === "fr" ? texte.replace(/\b1 (?=[a-zéû])/, "1er ") : texte;
 };
+export const jourMois = (date, mois = "long") => dateEcrite(date, { day: "numeric", month: mois });
+// Jour du mois sans son mois : « du 1er au 8 juin », « from 1 to 8 June », « vom 1. bis 8. Juni »
+export const jourSeul = (n) => langue === "de" ? `${n}.` : langue === "fr" && n === 1 ? "1er" : `${n}`;
 
 // Nom du mois (1 à 12) : « janvier » ; nombre avec une décimale au plus : « 1,5 » en français et en allemand, « 1.5 » en anglais
 export const nomMois = (mois) => new Date(2000, mois - 1, 1).toLocaleDateString(localeActive(), { month: "long" });

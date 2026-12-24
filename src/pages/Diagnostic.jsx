@@ -18,7 +18,9 @@ import { suiviAProposer, comparaisonSuivi, travauxDuDernier } from "../lib/suivi
 import { useParcours } from "../lib/useParcours";
 import { useCamera } from "../lib/useCamera";
 import { enFrance, moisCalendrier, paysCouvert, zoneClimatique } from "../lib/planEntretien";
-import { localeActive, T, t, tMessage, tn } from "../lib/langue";
+import { compresserPhoto } from "../lib/compresserPhoto";
+import { couleurEtat, libelleEtat, libelleSeverite, travauxDetectes } from "../lib/diagnosticPhoto";
+import { dateEcrite, langueActive, localeActive, T, t, tMessage, tn } from "../lib/langue";
 
 const SEV_COLORS = {
   faible:   { bg:"rgba(76,175,80,0.15)",   border:"rgba(76,175,80,0.4)",   text:"#a5d6a7", badge:"#2e7d32" },
@@ -26,55 +28,6 @@ const SEV_COLORS = {
   elevee:   { bg:"rgba(244,67,54,0.15)",    border:"rgba(244,67,54,0.4)",   text:"#ef9a9a", badge:"#c62828" },
   critique: { bg:"rgba(183,28,28,0.25)",    border:"rgba(229,57,53,0.6)",   text:"#ef9a9a", badge:"#b71c1c" },
 };
-
-// Problèmes détectés → travaux (parcours Regarnissage, travaux cochés dans « Besoin d'un pro ? »)
-const MOTIFS_TRAVAUX = [
-  ["regarnissage", /sol.?nu|clairsem|d[ée]garn|trou|pelad|mort|densit/i],
-  ["scarification", /mousse|feutr/i],
-  ["traitements", /maladi|champignon|fusari|rouille|fil.?rouge|o[ïi]dium|vers|larve|ravageur|insecte|tipule|hanneton/i],
-];
-const travauxDetectes = (problemes = []) =>
-  MOTIFS_TRAVAUX.filter(([, motif]) => problemes.some(p => motif.test(`${p.id} ${p.nom}`))).map(([travaux]) => travaux);
-
-const ETAT_COLORS = {
-  excellent: "#43a047", bon: "#66bb6a", moyen: "#ffa726",
-  mauvais:   "#ef5350", critique: "#c62828",
-};
-
-// ── Compression image avant envoi ──────────────────────────────────────────
-// Redimensionne la photo à max 1280px côté long et la compresse en JPEG 0.82.
-// Indispensable car Vercel limite le body des serverless functions à 4.5 MB
-// (une photo smartphone brute en base64 fait facilement 5-10 MB → bloquée).
-// Retourne { base64, mimeType, sizeKB } prêts à envoyer.
-const compressImage = (file, maxSize = 1280, quality = 0.82) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error(t("Impossible de lire le fichier")));
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onerror = () => reject(new Error(t("Impossible de charger l'image")));
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > maxSize || height > maxSize) {
-          if (width >= height) { height = Math.round(height * (maxSize / width)); width = maxSize; }
-          else                 { width  = Math.round(width  * (maxSize / height)); height = maxSize; }
-        }
-        const canvas  = document.createElement("canvas");
-        canvas.width  = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#fff"; // évite fond noir si transparence
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL("image/jpeg", quality);
-        const base64  = dataUrl.split(",")[1];
-        const sizeKB  = Math.round((base64.length * 3) / 4 / 1024);
-        resolve({ base64, dataUrl, mimeType: "image/jpeg", sizeKB });
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
 
 export default function Diagnostic() {
   const navigate   = useNavigate();
@@ -85,7 +38,7 @@ export default function Diagnostic() {
   const { weather }  = useWeather() || {};
   const { isPaid, isAdmin, isTrial, isLoading: subLoading } = useSubscription() || {};
   const { history = [] } = useHistory();
-  const { diagnostics, save } = useDiagnostic();
+  const { diagnostics, save } = useDiagnostic(user?.id);
 
   const [view, setView]         = useState("home");
   const [loading, setLoading]   = useState(false);
@@ -172,14 +125,12 @@ export default function Diagnostic() {
     if (!file) return;
     setError("");
     try {
-      // Compression systématique : redimensionne + JPEG qualité 0.82
-      // Une photo smartphone (3-6 MB) devient ~200-500 KB → passe la limite Vercel.
-      const { base64, dataUrl, mimeType: mt, sizeKB } = await compressImage(file);
+      const { base64, dataUrl, mimeType: mt, sizeKB } = await compresserPhoto(file);
       if (sizeKB > 3500) {
         // Garde-fou : si malgré la compression on dépasse 3.5 MB (image extrême),
         // on recompresse plus agressivement.
         const { base64: b2, dataUrl: d2, mimeType: m2 } =
-          await compressImage(file, 1024, 0.7);
+          await compresserPhoto(file, 1024, 0.7);
         setMimeType(m2);
         setImageB64(b2);
         setPreview(d2);
@@ -218,7 +169,7 @@ export default function Diagnostic() {
           "Content-Type": "application/json",
           ...(token ? { "Authorization": `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ imageBase64: imageB64, mimeType, profile: profile || {}, weather: weather || {}, score, camera: Boolean(camera) })
+        body: JSON.stringify({ imageBase64: imageB64, mimeType, profile: profile || {}, weather: weather || {}, score, camera: Boolean(camera), langue: langueActive() })
       });
 
       // Parsing défensif : Vercel peut renvoyer du texte brut (413 Request Entity
@@ -292,9 +243,9 @@ export default function Diagnostic() {
     <div style={card()}>
       <div style={cardTitle}><span>{t("💡 Pour un meilleur diagnostic")}</span></div>
       {[
-        ["☀️",t("Lumière naturelle"),t("Photographiez en plein jour, sans ombre portée")],
-        ["📐",t("Distance"),t("À environ 50cm-1m du sol, gazon visible en entier")],
-        ["🎯",t("Cadrage"),t("Incluez la zone problématique bien centrée")],
+        ["☀️",t("Lumière naturelle"),t("En plein jour, sans ombre portée")],
+        ["📐",t("Distance"),t("À 50 cm - 1 m du sol, la zone visible en entier")],
+        ["🎯",t("Cadrage"),t("La zone à problème bien au centre")],
         ["🔍",t("Netteté"),t("Photo nette et bien exposée — pas de flou")],
       ].map(([icon, label, tip]) => (
         <div key={icon} style={{ display:"flex", gap:10, padding:"6px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", fontSize:12 }}>
@@ -317,7 +268,7 @@ export default function Diagnostic() {
           <img src="/mg360-mascot-transparent.png" alt="MG360" style={{ width:40, height:40, objectFit:"contain" }} />
           <div>
             <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Diagnostic Photo")}</div>
-            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{t("Bob diagnostique votre gazon")}</div>
+            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{t("Bob diagnostique ton gazon")}</div>
           </div>
         </div>
       </div>
@@ -337,7 +288,7 @@ export default function Diagnostic() {
           <img src="/mg360-mascot-transparent.png" alt="MG360" style={{ width:40, height:40, objectFit:"contain" }} />
           <div>
             <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Diagnostic Photo")}</div>
-            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{t("Bob diagnostique votre gazon")}</div>
+            <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{t("Bob diagnostique ton gazon")}</div>
           </div>
         </div>
       </div>
@@ -348,7 +299,7 @@ export default function Diagnostic() {
           <div style={{ ...card(), textAlign:"center", padding:24, background:"rgba(15,47,31,0.6)", border:"1px solid rgba(102,187,106,0.2)" }}>
             <div style={{ fontSize:48, marginBottom:12 }}>🔒</div>
             <div style={{ fontSize:16, fontWeight:800, color:"#66BB6A", marginBottom:8 }}>{t("Diagnostic Photo — Premium")}</div>
-            <div style={{ fontSize:13, color:"#81c784", lineHeight:1.6, marginBottom:16 }}>{t("Prenez une photo de votre gazon et laissez Bob détecter les maladies, carences et problèmes en quelques secondes.")}</div>
+            <div style={{ fontSize:13, color:"#81c784", lineHeight:1.6, marginBottom:16 }}>{t("Prends ton gazon en photo : Bob repère les maladies, les carences et les problèmes en quelques secondes.")}</div>
 
             {/* Avant / Après floutés */}
             <div style={{ display:"flex", gap:8, marginBottom:16, borderRadius:14, overflow:"hidden" }}>
@@ -365,13 +316,13 @@ export default function Diagnostic() {
                 </div>
               </div>
             </div>
-            <div style={{ fontSize:11, color:"#4a7c5c", marginBottom:12, fontStyle:"italic" }}>{t("🔒 Résultats réels d'un utilisateur Premium — débloquez le diagnostic pour voir votre gazon évoluer")}</div>
+            <div style={{ fontSize:11, color:"#4a7c5c", marginBottom:12, fontStyle:"italic" }}>{t("🔒 Avant / après : débloque le diagnostic pour suivre les progrès de ton gazon")}</div>
 
             {/* Arguments Premium */}
             <div style={{ background:"rgba(102,187,106,0.08)", border:"1px solid rgba(102,187,106,0.2)", borderRadius:12, padding:"12px 14px", marginBottom:16, textAlign:"left" }}>
-              <div style={{ fontSize:12, fontWeight:700, color:"#66BB6A", marginBottom:8 }}>{t("🤖 Ce que Bob fait pour vous :")}</div>
+              <div style={{ fontSize:12, fontWeight:700, color:"#66BB6A", marginBottom:8 }}>{t("🤖 Ce que Bob fait pour toi :")}</div>
               {[
-                t("💡 Recommandations personnalisées selon votre gazon et météo"),
+                t("💡 Recommandations personnalisées selon ton gazon et ta météo"),
                 t("🛒 Conseils d'achat optimisés — plus de produits inutiles"),
                 t("📅 Plan d'entretien sur mesure semaine par semaine"),
                 t("💬 Assistant gazon disponible 24h/24"),
@@ -384,7 +335,7 @@ export default function Diagnostic() {
               {[
                 t("🦠 Détection maladies, carences et zones mortes"),
                 t("⚡ Résultat en quelques secondes"),
-                t("💰 Économisez sur les produits inutiles"),
+                t("💰 Économise sur les produits inutiles"),
               ].map(f => (
                 <div key={f} style={{ fontSize:12, color:"#81c784", textAlign:"left" }}>✓ {f}</div>
               ))}
@@ -396,11 +347,11 @@ export default function Diagnostic() {
             {suivi && <PropositionSuivi suivi={suivi} />}
             <div style={{ ...card(), background:"linear-gradient(135deg,rgba(15,47,31,0.7),rgba(27,94,32,0.4))", border:"1px solid rgba(102,187,106,0.25)", textAlign:"center", padding:24 }}>
               <div style={{ fontSize:52, marginBottom:12 }}>📸</div>
-              <div style={{ fontSize:16, fontWeight:800, color:"#F1F8F2", marginBottom:8 }}>{t("Photographiez votre gazon")}</div>
+              <div style={{ fontSize:16, fontWeight:800, color:"#F1F8F2", marginBottom:8 }}>{t("Prends ton gazon en photo")}</div>
               <div style={{ fontSize:12, color:"#81c784", lineHeight:1.6, marginBottom:20 }}>
-                {t("Prenez une photo en pleine lumière à environ 1m du sol pour un diagnostic précis.")}
+                {t("En pleine lumière, à environ 1 m du sol, pour un diagnostic précis.")}
                 {[11, 12, 1, 2].includes(new Date().getMonth() + 1) && (
-                  <><br />{t("❄️ En hiver, Bob repère aussi la mousse, la moisissure des neiges, les taupinières et l'eau qui stagne : photographiez les zones qui vous inquiètent.")}</>
+                  <><br />{t("❄️ En hiver, Bob repère aussi la mousse, la moisissure des neiges, les taupinières et l'eau qui stagne : photographie les zones qui t'inquiètent.")}</>
                 )}
               </div>
               {photoButtons()}
@@ -411,21 +362,21 @@ export default function Diagnostic() {
 
             {conseilsPhoto}
 
-            {diagnostics.length > 0 && (
+            {allDiags.length > 0 && (
               <div style={card()}>
                 <div style={cardTitle}>
                   <span>{t("🕐 Derniers diagnostics")}</span>
-                  <button onClick={() => setView("history")} style={{ background:"rgba(76,175,80,0.2)", border:"none", borderRadius:8, padding:"4px 10px", color:"#a5d6a7", fontSize:11, cursor:"pointer" }}>{t("Voir tout ({length})", { length: diagnostics.length })}</button>
+                  <button onClick={() => setView("history")} style={{ background:"rgba(76,175,80,0.2)", border:"none", borderRadius:8, padding:"4px 10px", color:"#a5d6a7", fontSize:11, cursor:"pointer" }}>{t("Voir tout ({length})", { length: allDiags.length })}</button>
                 </div>
-                {diagnostics.slice(0, 3).map(d => (
+                {allDiags.slice(0, 3).map(d => (
                   <div key={d.id} onClick={() => { setSelected(d); setView("history"); }}
                     style={{ display:"flex", alignItems:"center", gap:12, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", cursor:"pointer" }}>
                     <img src={d.imageUrl} alt={t("gazon")} style={{ width:44, height:44, borderRadius:8, objectFit:"cover" }} />
                     <div style={{ flex:1 }}>
-                      <div style={{ fontSize:12, fontWeight:700 }}>{d.analysis.emoji} {d.analysis.etat_general}</div>
+                      <div style={{ fontSize:12, fontWeight:700 }}>{d.analysis.emoji} {libelleEtat(d.analysis.etat_general)}</div>
                       <div style={{ fontSize:11, color:"#81c784" }}>{new Date(d.date).toLocaleDateString(localeActive())}</div>
                     </div>
-                    <div style={{ fontSize:18, fontWeight:800, color: ETAT_COLORS[d.analysis.etat_general] || "#a5d6a7" }}>
+                    <div style={{ fontSize:18, fontWeight:800, color: couleurEtat(d.analysis.etat_general) }}>
                       {d.analysis.score_visuel}
                     </div>
                   </div>
@@ -458,7 +409,7 @@ export default function Diagnostic() {
         )}
         <div style={{ ...card(), textAlign:"center", padding:16 }}>
           <div style={{ fontSize:13, color:"#81c784", marginBottom:16, lineHeight:1.6 }}>
-            {camera?.prise && <div>{t("Photo de ta caméra, prise le {quand}.", { quand: new Date(camera.prise).toLocaleString(localeActive(), { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" }) })}</div>}
+            {camera?.prise && <div>{t("Photo de ta caméra, prise le {quand}.", { quand: dateEcrite(new Date(camera.prise), { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" }) })}</div>}
             {camera ? t("On voit bien ta pelouse, en plein jour, et personne n'apparaît sur la photo ?") : t("La photo est-elle nette et bien exposée ?")}
           </div>
           <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
@@ -502,13 +453,13 @@ export default function Diagnostic() {
   if (view === "result" && result) {
     const { analysis, imageUrl, scoreAvant } = result;
     const scoreDiff = scoreAvant === null ? 0 : analysis.score_visuel - scoreAvant;
-    const etatColor = ETAT_COLORS[analysis.etat_general] || "#a5d6a7";
+    const etatColor = couleurEtat(analysis.etat_general);
     return (
       <div>
         <div style={header}>
           <div style={{ fontSize:20, fontWeight:800, color:"#a5d6a7" }}>{t("🔬 Résultat du diagnostic")}</div>
           <div style={{ fontSize:11, color:"#81c784", marginTop:4 }}>
-            {new Date(result.date).toLocaleDateString(localeActive(), { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" })}
+            {dateEcrite(new Date(result.date), { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" })}
           </div>
         </div>
         <div style={scroll}>
@@ -517,12 +468,12 @@ export default function Diagnostic() {
           <div style={{ ...card(), background:"linear-gradient(135deg,rgba(27,94,32,0.4),rgba(13,43,26,0.6))", border:`1px solid ${etatColor}44`, textAlign:"center" }}>
             <div style={{ fontSize:52, marginBottom:8 }}>{analysis.emoji}</div>
             <div style={{ fontSize:32, fontWeight:800, color:etatColor }}>{analysis.score_visuel}<span style={{ fontSize:18 }}>/100</span></div>
-            <div style={{ fontSize:14, fontWeight:700, color:etatColor, marginBottom:8, textTransform:"capitalize" }}>{analysis.etat_general}</div>
+            <div style={{ fontSize:14, fontWeight:700, color:etatColor, marginBottom:8, textTransform:"capitalize" }}>{libelleEtat(analysis.etat_general)}</div>
             {scoreDiff !== 0 && (
               <div style={{ fontSize:12, color: scoreDiff > 0 ? "#a5d6a7" : "#ef9a9a", marginBottom:8 }}>
                 {t("{scoreDiff}{scoreDiff2} pts vs score calculé ({scoreAvant}/100)", { scoreDiff: scoreDiff > 0 ? "+" : "", scoreDiff2: scoreDiff, scoreAvant })}</div>
             )}
-            <div style={{ fontSize:13, color:"#81c784", lineHeight:1.6, fontStyle:"italic" }}>"{analysis.resume}"</div>
+            <div style={{ fontSize:13, color:"#81c784", lineHeight:1.6, fontStyle:"italic" }}>{t("« {resume} »", { resume: analysis.resume })}</div>
           </div>
 
           {result.suivi && <ComparaisonSuivi comparaison={result.suivi} imageApres={imageUrl} scoreApres={analysis.score_visuel} />}
@@ -545,14 +496,14 @@ export default function Diagnostic() {
           {analysis.problemes?.length > 0 && (
             <div style={card()}>
               <div style={cardTitle}><span>{t("⚠️ Problèmes détectés ({length})", { length: analysis.problemes.length })}</span></div>
-              {analysis.problemes.map((prob) => {
+              {analysis.problemes.map((prob, i) => {
                 const c = SEV_COLORS[prob.severite] || SEV_COLORS.moyenne;
                 return (
-                  <div key={prob.id} style={{ background:c.bg, border:`1px solid ${c.border}`, borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
+                  <div key={i} style={{ background:c.bg, border:`1px solid ${c.border}`, borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
                       <div style={{ fontWeight:700, fontSize:13, color:c.text }}>{prob.nom}</div>
                       <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-                        <span style={{ background:c.badge, color:"#fff", borderRadius:20, padding:"2px 8px", fontSize:10, fontWeight:700 }}>{prob.severite}</span>
+                        <span style={{ background:c.badge, color:"#fff", borderRadius:20, padding:"2px 8px", fontSize:10, fontWeight:700, textTransform:"lowercase" }}>{libelleSeverite(prob.severite)}</span>
                         <span style={{ fontSize:11, color:"#ef9a9a", fontWeight:700 }}>{t("{impact_score} pts", { impact_score: prob.impact_score })}</span>
                       </div>
                     </div>
@@ -626,7 +577,7 @@ export default function Diagnostic() {
   if (view === "history") {
     if (selected) {
       const { analysis, imageUrl } = selected;
-      const etatColor = ETAT_COLORS[analysis.etat_general] || "#a5d6a7";
+      const etatColor = couleurEtat(analysis.etat_general);
       return (
         <div>
           <div style={{ padding:"48px 20px 16px" }}>
@@ -645,17 +596,17 @@ export default function Diagnostic() {
             <div style={{ ...card(), textAlign:"center" }}>
               <div style={{ fontSize:40 }}>{analysis.emoji}</div>
               <div style={{ fontSize:28, fontWeight:800, color:etatColor }}>{analysis.score_visuel}/100</div>
-              <div style={{ fontSize:13, color:etatColor, textTransform:"capitalize", marginBottom:6 }}>{analysis.etat_general}</div>
-              <div style={{ fontSize:12, color:"#81c784", fontStyle:"italic" }}>"{analysis.resume}"</div>
+              <div style={{ fontSize:13, color:etatColor, textTransform:"capitalize", marginBottom:6 }}>{libelleEtat(analysis.etat_general)}</div>
+              <div style={{ fontSize:12, color:"#81c784", fontStyle:"italic" }}>{t("« {resume} »", { resume: analysis.resume })}</div>
             </div>
             <ConfianceDiagnostic analysis={analysis} />
             {analysis.problemes?.length > 0 && (
               <div style={card()}>
                 <div style={cardTitle}><span>{t("Problèmes détectés")}</span></div>
-                {analysis.problemes.map(prob => {
+                {analysis.problemes.map((prob, i) => {
                   const c = SEV_COLORS[prob.severite] || SEV_COLORS.moyenne;
                   return (
-                    <div key={prob.id} style={{ background:c.bg, border:`1px solid ${c.border}`, borderRadius:10, padding:"10px 12px", marginBottom:6 }}>
+                    <div key={i} style={{ background:c.bg, border:`1px solid ${c.border}`, borderRadius:10, padding:"10px 12px", marginBottom:6 }}>
                       <div style={{ fontWeight:700, fontSize:12, color:c.text, marginBottom:4 }}>{prob.nom} <span style={{ color:"#ef9a9a" }}>{t("({impact_score} pts)", { impact_score: prob.impact_score })}</span></div>
                       <div style={{ fontSize:11, color:"#81c784" }}>{prob.description}</div>
                     </div>
@@ -676,7 +627,7 @@ export default function Diagnostic() {
             <img src="/mg360-mascot-transparent.png" alt="MG360" style={{ width:40, height:40, objectFit:"contain" }} />
             <div>
               <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Historique")}</div>
-              <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{tn("{n} diagnostic enregistré", "{n} diagnostics enregistrés", diagnostics.length)}</div>
+              <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{tn("{n} diagnostic enregistré", "{n} diagnostics enregistrés", allDiags.length)}</div>
             </div>
           </div>
         </div>
@@ -689,16 +640,16 @@ export default function Diagnostic() {
                 <div style={{ fontSize:14, color:"#81c784" }}>{t("Aucun diagnostic encore")}</div>
               </div>
             ) : allDiags.map(d => {
-              const etatColor = ETAT_COLORS[d.analysis.etat_general] || "#a5d6a7";
+              const etatColor = couleurEtat(d.analysis.etat_general);
               return (
                 <div key={d.id} onClick={() => setSelected(d)} style={{ ...card(), cursor:"pointer", display:"flex", alignItems:"center", gap:14, padding:14 }}>
                   <img src={d.imageUrl} alt={t("gazon")} style={{ width:64, height:64, borderRadius:12, objectFit:"cover", flexShrink:0 }} />
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontSize:13, fontWeight:700, marginBottom:2 }}>
-                      {d.analysis.emoji} <span style={{ textTransform:"capitalize" }}>{d.analysis.etat_general}</span>
+                      {d.analysis.emoji} <span style={{ textTransform:"capitalize" }}>{libelleEtat(d.analysis.etat_general)}</span>
                     </div>
                     <div style={{ fontSize:11, color:"#81c784", marginBottom:4 }}>
-                      {new Date(d.date).toLocaleDateString(localeActive(), { day:"numeric", month:"long", year:"numeric" })}
+                      {dateEcrite(new Date(d.date), { day:"numeric", month:"long", year:"numeric" })}
                     </div>
                     {d.analysis.problemes?.length > 0 && (
                       <div style={{ fontSize:10, color:"#ef9a9a" }}>{tn("⚠️ {n} problème", "⚠️ {n} problèmes", d.analysis.problemes.length)}

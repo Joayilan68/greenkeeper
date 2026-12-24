@@ -4,6 +4,7 @@
 // qui les charge depuis Supabase (source de vérité unique multi-device).
 // ─────────────────────────────────────────────────────────────────────────────
 import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, avantPremiereTonte, avantScarification } from "./planEntretien";
+import { libelleEtat } from "./diagnosticPhoto";
 import { localeActive, t } from "./langue";
 
 const DIAG_MAX_AGE = 7;
@@ -228,7 +229,7 @@ export function calcLawnScore({ weather, profile, history = [], month, diagnosti
     score         = scoreAvantDiag + deltaClamped;
     lastDiag.analysis.problemes?.filter(p => p.severite === "elevee" || p.severite === "critique").slice(0, 2)
       .forEach(p => issues.push({ icon:"🔬", label:t("[Photo] {nom}", { nom: p.nom }), impact: p.impact_score || -5 }));
-    if (scoreVisuel >= 70) strengths.push({ icon:"📸", label:t("Diagnostic photo : {etat} ✓", { etat: lastDiag.analysis.etat_general }) });
+    if (scoreVisuel >= 70) strengths.push({ icon:"📸", label:t("Diagnostic photo : {etat} ✓", { etat: libelleEtat(lastDiag.analysis.etat_general) }) });
   } else {
     if (score > SCORE_MAX_SANS_DIAG) score = SCORE_MAX_SANS_DIAG;
     issues.push({ icon:"📸", label:t("Diagnostic photo recommandé (+12 pts possibles)"), impact:0 });

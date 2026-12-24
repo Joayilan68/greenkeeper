@@ -3,7 +3,7 @@
   "actions": [
     { "id": "regarnissage", "nom": "Regarnissage", "jours": 30, "libelle": "ton regarnissage" },
     { "id": "scarification", "nom": "Scarification", "jours": 30, "libelle": "ta scarification" },
-    { "id": "anti-mousse", "nom": "Anti-mousse", "jours": 30, "libelle": "ton traitement anti-mousse" },
+    { "id": "anti-mousse", "nom": "Anti-mousse¦travaux", "jours": 30, "libelle": "ton traitement anti-mousse" },
     { "id": "desherbage", "nom": "Désherbage", "jours": 21, "libelle": "ton désherbage" }
   ],
   "fenetreJours": 7,

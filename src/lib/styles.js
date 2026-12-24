@@ -26,16 +26,6 @@ export const cardTitle = {
   alignItems:      "center",
 };
 
-export const pill = (bg = "rgba(76,175,80,0.2)") => ({
-  display:      "inline-block",
-  background:   bg,
-  border:       "1px solid rgba(76,175,80,0.3)",
-  borderRadius: 20,
-  padding:      "4px 12px",
-  fontSize:     12,
-  fontWeight:   600,
-});
-
 export const btn = {
   primary: {
     background:   "linear-gradient(135deg, #43A047, #2E7D32)",

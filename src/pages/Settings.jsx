@@ -12,7 +12,7 @@ import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
 import { CommuneDuJardin } from "../components/ChoixCommune";
 import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
-import { langueActive, LANGUES_OUVERTES, localeActive, T, t, tMessage, tn } from "../lib/langue";
+import { dateEcrite, langueActive, LANGUES_OUVERTES, localeActive, T, t, tMessage, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 import { enFrance } from "../lib/planEntretien";
 
@@ -296,7 +296,7 @@ export default function Settings() {
   };
 
   const dateAcceptation = consents.date
-    ? new Date(consents.date).toLocaleDateString(localeActive(), { day:"numeric", month:"long", year:"numeric" })
+    ? dateEcrite(new Date(consents.date), { day:"numeric", month:"long", year:"numeric" })
     : null;
   const versionCGU = consents.version || "1.0";
 

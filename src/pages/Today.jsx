@@ -26,7 +26,7 @@ import { useStreak } from "../lib/useStreak";
 import { conseilApresAction } from "../lib/conseilsApresAction";
 import { articleDeLAction } from "../lib/conseilsApp";
 import { experienceDe } from "../components/ExperienceJardinier";
-import { localeActive, nombre, T, t, tn } from "../lib/langue";
+import { dateEcrite, localeActive, nombre, T, t, tn } from "../lib/langue";
 
 // « Lire l'article » d'une action (src/lib/articlesActions.json), lu dans l'app (chantier du 22/11, demande de Jordan du 30/10).
 // Débutant (src/lib/experienceJardinier.json) : « L'essentiel » en plus, le bloc « En bref » de l'article, ouvert sous l'action
@@ -440,7 +440,7 @@ export default function Today() {
             <div>
               <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("Actions du jour")}</div>
               <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>
-                {today.toLocaleDateString(localeActive(),{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+                {dateEcrite(today, { weekday:"long", day:"numeric", month:"long", year:"numeric" })}
               </div>
             </div>
           </div>

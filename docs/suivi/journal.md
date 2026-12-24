@@ -2793,3 +2793,13 @@ du premier onglet).
   diagnostic photo et pour la recommandation du jour). Contrôles : 30 écrans par langue, aucun reste de français, français inchangé
   sauf deux messages, 27 essais des réponses de Bob, 30 questions dans les 3 langues pour les détails joints, suites relancées. Les
   vraies réponses du modèle se voient seulement avec un compte sur la STA.
+- 24/12/2026 (soir) — Langues, chantier 7, suite : résultat du diagnostic photo rédigé en anglais ou en allemand selon la langue de
+  l'app, sur STA, avec ou sans compte (photo à reprendre, suivi après travaux, historique et messages d'erreur compris) ; page
+  Diagnostic au « tu ». Défauts trouvés sur cette page, corrigés sur STA et encore en prod : des feuilles mortes sur la photo
+  faisaient proposer un regarnissage (et le message « c'est le moment de regarnir ») ; helminthosporiose, anthracnose, pythium et
+  dollar spot n'étaient pas reconnus comme des maladies dans « Besoin d'un pro ? » ; sur un nouveau téléphone, la page n'affichait pas
+  les derniers diagnostics du compte ; l'historique d'un appareil ne montre que les diagnostics du compte connecté ; « Sol nu »
+  pouvait être annoncé réglé et nouveau à la fois ; un gazon chaud en repos d'hiver est désormais jugé avec les règles du bermuda, un
+  gazon sec avec celles du rustique, comme le dit la base. « 1er » écrit dans toutes les dates de l'app. Contrôles : consignes
+  françaises identiques à celles d'avant (32 cas), 67 essais du serveur, 22 écrans par langue sans reste de français, rien ne
+  dépasse à 320 px, 15 suites relancées. Les vraies réponses du modèle se voient seulement avec un compte sur la STA.

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { card } from "../lib/styles";
-import { aTraduire, localeActive, T, t } from "../lib/langue";
+import { aTraduire, jourMois, T, t } from "../lib/langue";
 
 const MISE_EN_PROD = "2026-12-14";
 const CLE = "mg360_nouveautes_decembre_vues";
@@ -40,7 +40,7 @@ export default function CarteNouveautes() {
       {LIGNES.map(l => <div key={l} style={{ fontSize:12.5, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}>{t(l)}</div>)}
       <div style={{ fontSize:12.5, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}>
         <T texte={"📜 Nos <0>CGV</0> et notre <1>politique de confidentialité</1> ont été mises à jour le {date} : parrainage et email du vendredi"}
-          vars={{ date: new Date(`${MISE_EN_PROD}T12:00:00`).toLocaleDateString(localeActive(), { day: "numeric", month: "long" }) }}
+          vars={{ date: jourMois(new Date(`${MISE_EN_PROD}T12:00:00`)) }}
           balises={[<button onClick={() => navigate("/cgv")} style={lien} />, <button onClick={() => navigate("/confidentialite")} style={lien} />]} />
       </div>
       <button onClick={fermer} style={{ width:"100%", marginTop:10, background:"rgba(255,255,255,0.08)", color:"#e8f5e9", fontWeight:800, border:"1px solid rgba(144,202,249,0.35)", borderRadius:10, cursor:"pointer", padding:"10px", fontSize:12.5 }}>{t("J'ai compris")}</button>

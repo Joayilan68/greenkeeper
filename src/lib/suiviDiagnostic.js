@@ -6,6 +6,8 @@
 // Diagnostics attendus sous la forme { id, date, score, imageUrl, problemes, travaux } (score null = photo
 // inexploitable, ignorée ; travaux = { actions: [id], date: "AAAA-MM-JJ" } ou null, enregistré par api/diagnostics.js).
 import SUIVI from "./suiviDiagnostic.json";
+import { motsDuProbleme } from "./diagnosticPhoto";
+import { aTraduire, t as traduire } from "./langue";
 
 const JOUR = 86400000;
 
@@ -22,6 +24,7 @@ export const dateDuJour = (n) => new Date(n * JOUR);
 export const saisieDuJour = (n) => dateDuJour(n).toISOString().slice(0, 10);
 export const aujourdhui = (maintenant = Date.now()) => jour(maintenant);
 
+const enListe = (mots) => mots.length < 2 ? mots.join("") : traduire(aTraduire("{debut} et {fin}"), { debut: mots.slice(0, -1).join(", "), fin: mots.at(-1) });
 export const ACTIONS_SUIVIES = SUIVI.actions;
 export const AVANT_JOURS = SUIVI.avantJours;
 
@@ -33,7 +36,7 @@ export function travauxDe(d) {
   if (!t) return null;
   const jours = Math.max(...actions.map(a => a.jours));
   return { t, jours, echeance: t + jours, fin: t + jours + SUIVI.fenetreJours, pluriel: actions.length > 1,
-    libelle: actions.map(a => a.libelle).join(", ").replace(/, ([^,]*)$/, " et $1") };
+    libelle: enListe(actions.map(a => traduire(a.libelle))) };
 }
 
 const diagsDates = (diagnostics) => (diagnostics || [])
@@ -66,12 +69,18 @@ export function travauxDuDernier({ diagnostics, maintenant = Date.now() }) {
   return auj - dernier.t <= SUIVI.avantJours ? { diagnostic: dernier, travaux: null } : null;
 }
 
-// Problèmes comparés par leurs mots significatifs (racine de 6 lettres) : « Mousse » = « Présence de mousse »
+// Même problème : même nom, même id ou un mot français significatif en commun (racine de 6 lettres) : « Mousse » = « Présence de
+// mousse » ; « autre » (problème hors de la liste, dans une autre langue) n'est comparé que par son nom
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const MOTS_VIDES = new Set(["gazon", "pelouse", "zones", "presence", "probleme", "legere", "forte", "localise", "localisee"]);
-const racines = (p) => new Set(norm(`${p.nom || ""} ${p.id || ""}`).split(/[^a-z]+/)
+const cle = (p) => p.id === "autre" ? "" : norm(p.id).replace(/[^a-z]+/g, "-");
+const racines = (p) => new Set(norm(p.id === "autre" ? "" : motsDuProbleme(p)).split(/[^a-z]+/)
   .filter(m => m.length >= 5 && !MOTS_VIDES.has(m)).map(m => m.slice(0, 6)));
-const memeProbleme = (a, b) => { const ra = racines(a); return [...racines(b)].some(r => ra.has(r)); };
+const memeProbleme = (a, b) => {
+  if ((a.nom && norm(a.nom) === norm(b.nom)) || (cle(a) && cle(a) === cle(b))) return true;
+  const ra = racines(a);
+  return [...racines(b)].some(r => ra.has(r));
+};
 
 // Comparaison d'un nouveau diagnostic avec celui des derniers travaux indiqués, si la photo est prise entre
 // l'échéance moins fenetreJours et l'échéance plus apresJours ; null sinon

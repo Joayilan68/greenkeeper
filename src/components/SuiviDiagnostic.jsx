@@ -4,13 +4,13 @@
 // résultat.
 import { useState } from "react";
 import { dateDuJour, saisieDuJour, aujourdhui, ACTIONS_SUIVIES, AVANT_JOURS } from "../lib/suiviDiagnostic";
-import { localeActive, T, t } from "../lib/langue";
+import { dateEcrite, jourSeul, T, t } from "../lib/langue";
 
-const dateCourte = (n) => dateDuJour(n).toLocaleDateString(localeActive(), { day: "numeric", month: "long", timeZone: "UTC" });
+const dateCourte = (n) => dateEcrite(dateDuJour(n), { day: "numeric", month: "long", timeZone: "UTC" });
 const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // « du 18 au 25 novembre » (même mois) ou « du 28 novembre au 5 décembre »
 const periode = (a, b) => dateDuJour(a).getUTCMonth() === dateDuJour(b).getUTCMonth()
-  ? t("du {debut} au {fin}", { debut: dateDuJour(a).getUTCDate(), fin: dateCourte(b) }) : t("du {debut} au {fin}", { debut: dateCourte(a), fin: dateCourte(b) });
+  ? t("du {debut} au {fin}", { debut: jourSeul(dateDuJour(a).getUTCDate()), fin: dateCourte(b) }) : t("du {debut} au {fin}", { debut: dateCourte(a), fin: dateCourte(b) });
 const carte = { background:"linear-gradient(135deg,rgba(27,94,32,0.45),rgba(13,43,26,0.6))", border:"1px solid rgba(102,187,106,0.35)",
   borderRadius:16, padding:"16px 16px 14px", marginBottom:12 };
 
@@ -67,7 +67,7 @@ export function TravauxSuivi({ diagnostic, travaux, onEnregistrer }) {
       <div style={{ fontSize:12.5, color:"#a5d6a7", lineHeight:1.55, marginBottom:10 }}>{t("Indique-les ici : Bob te proposera une photo de suivi au bon moment pour mesurer le résultat.")}</div>
       <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:12 }}>
         {ACTIONS_SUIVIES.map(a => (
-          <button key={a.id} onClick={() => basculer(a.id)} aria-pressed={actions.includes(a.id)} style={puce(actions.includes(a.id))}>{a.nom}</button>
+          <button key={a.id} onClick={() => basculer(a.id)} aria-pressed={actions.includes(a.id)} style={puce(actions.includes(a.id))}>{t(a.nom)}</button>
         ))}
       </div>
       <label style={{ display:"flex", alignItems:"center", gap:10, fontSize:13, color:"#a5d6a7", marginBottom:12 }}><T texte={"Fait le<0/>"} balises={[<input type="date" value={date} min={saisieDuJour(diagnostic.t)} max={saisieDuJour(max)} onChange={e => setDate(e.target.value)}
