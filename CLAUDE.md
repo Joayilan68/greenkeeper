@@ -566,7 +566,9 @@
   complémentaire 19) ; « Le conseil de la semaine » une fois par semaine, à partir du mardi (niveau 4, après les travaux
   d'hiver) : même article que la carte de l'accueil (`src/lib/conseilSemaine.mjs`, liste lue sur `/conseils-app/index.json` de
   la prod), jamais un article du défi ou du quiz d'hiver de la semaine ou de la suivante, ouvert dans l'app (`/lire/<slug>`) ;
-  la série (niveau 5) jamais deux jours de suite, en alternance avec l'astuce du jour (niveau 6).
+  la série (niveau 5) jamais deux jours de suite, en alternance avec l'astuce du jour (niveau 6). Série lue dans la table
+  `streaks` par la tâche du matin (2 jours au moins, comptée jusqu'à hier ; sans objet si l'app a été ouverte avant l'heure
+  choisie) : STA, 24/12/2026 ; en prod, ce rappel ne part jamais, le moteur y lit un champ que rien ne remplit.
 
 ## Personnalisation
 - Décision de Jordan du 10/12/2026 (« Lance 1 2 3 4 5 », en prod depuis le 14/12/2026 ; refusé : « pas pour moi » sur une

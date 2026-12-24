@@ -2612,3 +2612,10 @@ du premier onglet).
   Allemagne et en Suisse, tout désherbant y est interdit : la version allemande donne seulement le balayage, le grattage, l'eau
   chaude ou la vapeur. Idée pour une amélioration de l'article français du robot : beaucoup de robots ne montent pas au-dessus de
   6 cm (fiches Husqvarna), alors qu'il conseille 6 à 7 cm en été : dire de les régler au plus haut.
+- 24/12/2026 (nuit) — Correctif construit et testé sur STA : le rappel « 🔥 Série de 6 jours ! » (décision du 10/12 : un matin
+  creux sur deux, en alternance avec l'astuce du jour) n'est jamais parti depuis sa mise en prod du 14/12 : le moteur lisait un
+  champ du profil que rien ne remplit. Il lit maintenant la série de la base (2 jours au moins, comptée jusqu'à hier). Rien pour
+  un compte qui a déjà ouvert l'app ; préférences respectées ; le quiz, le défi et les conseils de saison passent avant.
+  Contrôle : toute la tâche du matin rejouée avec une base simulée (30 essais), et le même essai sur le code de la prod, qui
+  confirme la panne. Partie jamais utilisée retirée (« 2e de ta ligue ») et base alignée (« Règles Notifications », niveau 5).
+  À passer en prod avec le go de Jordan.

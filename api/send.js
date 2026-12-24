@@ -243,9 +243,10 @@ async function envoyerNotifsEnAttente(supabase, { tout = false } = {}) {
   const { appendNotifLog } = require("./notificationEngine.cjs");
   const { jetonOuverture } = require("./notifOpen.cjs");
   const ids = dues.map(r => r.user_id);
-  const [{ data: subs }, { data: consents }] = await Promise.all([
+  const [{ data: subs }, { data: consents }, { data: seriesDuJour }] = await Promise.all([
     supabase.from("push_subscriptions").select("user_id, subscription").in("user_id", ids),
     supabase.from("user_consents").select("user_id, notifications").in("user_id", ids),
+    supabase.from("streaks").select("user_id").in("user_id", ids).eq("dernier_jour", jour),
   ]);
   let webpush = null, envoyees = 0;
   for (const r of dues) {
@@ -255,6 +256,8 @@ async function envoyerNotifsEnAttente(supabase, { tout = false } = {}) {
       .eq("user_id", r.user_id).eq("notif_log->attente->>envoi", d.envoi).select("user_id");
     if (e1) throw new Error(e1.message);
     if (!pris?.length || d.date !== jour || !consents?.find(c => c.user_id === r.user_id)?.notifications) continue;
+    // Rappel de la série : sans objet si l'app a été ouverte depuis ce matin (jour déjà compté)
+    if (d.type === "gami_streak" && seriesDuJour?.some(s => s.user_id === r.user_id)) continue;
     const sub = subs?.find(x => x.user_id === r.user_id)?.subscription;
     const jeton = jetonOuverture(r.user_id, jour, d.type);
     try {
@@ -392,6 +395,16 @@ module.exports = async function handler(req, res) {
           .gte("created_at", depuis).order("created_at"));
         for (const a of lignes) (actionsNotees[a.user_id] ||= []).push(a);
       } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — actions notées", e); }
+      // Séries de jours d'utilisation à garder, le matin : comptées jusqu'à hier, pas encore aujourd'hui (niveau 5 du moteur)
+      const serieParCompte = {};
+      if (slot === "matin") {
+        try {
+          const hier = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+          const lignes = await require("./bilanMois.cjs").toutes(() => supabase.from("streaks").select("user_id, actuel")
+            .eq("dernier_jour", hier).gte("actuel", 2).order("user_id"));
+          for (const s of lignes) serieParCompte[s.user_id] = s.actuel;
+        } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — séries", e); }
+      }
       // ← nouveau : parcours actif par user (un seul actif possible, cf. règle useParcours.js)
       const parcoursMap = {};
       (parcoursActifsData || []).forEach(p => { parcoursMap[p.user_id] = p; });
@@ -561,8 +574,8 @@ module.exports = async function handler(req, res) {
               reminderPrefs: remMap[u.id]?.preferences || {},
               history: actionsNotees[u.id],
               notifLog: remMap[u.id]?.notif_log, month, slot, today,
-              gami: null, parcours: parcoursState?.termine ? null : parcoursState,
-              joursInactif: 7, // sans gamification ni astuce : l'action la plus utile
+              parcours: parcoursState?.termine ? null : parcoursState,
+              joursInactif: 7, // sans série ni astuce : l'action la plus utile
             });
             let probleme = null;
             const premier = !!etape && !(u.private_metadata?.demarrage || []).length;
@@ -657,7 +670,7 @@ module.exports = async function handler(req, res) {
           history: actionsNotees[user_id],
           notifLog: notif_log,
           month, slot, today,
-          gami: profile.gamification || null,
+          serie: serieParCompte[user_id] || null,
           parcours: parcoursState,
           joursInactif: joursInactifMap[user_id] ?? 0,
           ligue: ligueCtx?.pour(user_id) || null,

@@ -445,23 +445,15 @@ function checkConseilMeteo(weather, profile, month, today) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NIVEAU 5 — Gamification (filet rétention jours creux). Matin. Jamais deux jours de suite : elle alterne avec l'astuce
+// NIVEAU 5 — Série de jours d'utilisation (filet rétention jours creux). Matin. serie = jours d'affilée comptés jusqu'à
+// hier, aujourd'hui pas encore (table streaks, lue par send.js). Jamais deux jours de suite : elle alterne avec l'astuce
 // du jour (niveau 6), pour que le contenu change d'un matin à l'autre (décision de Jordan du 10/12/2026).
 // ─────────────────────────────────────────────────────────────────────────────
-function checkGamification(gami, notifLog, today) {
-  if (!gami) return null;
-  if (today && ["gami_streak", "gami_league"].some(type => envoyeeDepuis(notifLog, type, today, 2))) return null;
-  if (typeof gami.streak === "number" && gami.streak >= 2) {
-    return { priority: 5, type: "gami_streak",
-      title: `🔥 Série de ${gami.streak} jours !`,
-      body: "Ouvre l'app aujourd'hui pour garder ta série." };
-  }
-  if (typeof gami.leagueRank === "number" && gami.leagueRank <= 5) {
-    return { priority: 5, type: "gami_league",
-      title: `⬆️ ${gami.leagueRank}e de ta ligue`,
-      body: "Gagne des GreenPoints pour grimper au classement." };
-  }
-  return null;
+function checkSerie(serie, notifLog, today) {
+  if (!(serie >= 2) || (today && envoyeeDepuis(notifLog, "gami_streak", today, 2))) return null;
+  return { priority: 5, type: "gami_streak",
+    title: `🔥 Série de ${serie} jours !`,
+    body: "Ouvre l'app aujourd'hui pour garder ta série." };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -676,7 +668,7 @@ function choisirNotification(ctx) {
   const {
     profile = {}, weather = null, reminderPrefs = {}, history = [],
     notifLog = null, month = null, slot = "matin", today = null,
-    gami = null, parcours: parcoursState = null, joursInactif = 0, ligue = null, annonce = null, article = null, bilanMois = null,
+    serie = null, parcours: parcoursState = null, joursInactif = 0, ligue = null, annonce = null, article = null, bilanMois = null,
   } = ctx || {};
 
   const sent = sentTodayInfo(notifLog, today);
@@ -717,7 +709,7 @@ function choisirNotification(ctx) {
   if (nonUrgentSent >= 2) return null;
 
   // ── Anti-fatigue selon les jours sans visite dans l'app (urgences, parcours et ligue d'hiver exemptés) :
-  //    ≥ 7 j → 1 notification par jour (matin), sans gamification ni astuce ;
+  //    ≥ 7 j → 1 notification par jour (matin), sans série ni astuce ;
   //    ≥ 21 j → en plus, au plus une tous les 3 jours (2 à 3 par semaine).
   const fatigue = joursInactif >= 21 ? 2 : joursInactif >= 7 ? 1 : 0;
   const recentNonUrgent = (notifLog?.history || []).some(x => x.priority !== 1 && x.priority !== 2 &&
@@ -756,7 +748,7 @@ function choisirNotification(ctx) {
     checkArticleSemaine(article, notifLog, today),    // 4 (le conseil de la semaine, une fois par semaine)
     checkConseilMeteo(weather, profile, month, today), // 4
     ...(fatigue ? [] : [
-      checkGamification(gami, notifLog, today),       // 5
+      checkSerie(serie, notifLog, today),             // 5
       checkEducatif(today, month, ligue?.astuces),    // 6 (toujours dispo = filet ultime)
     ]),
   ].filter(permis);
