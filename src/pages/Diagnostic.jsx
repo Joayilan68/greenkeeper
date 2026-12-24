@@ -17,7 +17,7 @@ import BesoinPro from "../components/BesoinPro";
 import { suiviAProposer, comparaisonSuivi, travauxDuDernier } from "../lib/suiviDiagnostic";
 import { useParcours } from "../lib/useParcours";
 import { useCamera } from "../lib/useCamera";
-import { moisCalendrier, zoneClimatique } from "../lib/planEntretien";
+import { enFrance, moisCalendrier, paysCouvert, zoneClimatique } from "../lib/planEntretien";
 import { localeActive, T, t, tn } from "../lib/langue";
 
 const SEV_COLORS = {
@@ -117,7 +117,9 @@ export default function Diagnostic() {
   const fileRef    = useRef(); // caméra (capture="environment")
   const galleryRef = useRef(); // galerie (sans capture)
 
-  const { score } = calcLawnScore({ weather, profile, history, month: new Date().getMonth()+1 });
+  // Score de l'app, comparé à celui de la photo : null dans un pays que nos calendriers ne couvrent pas
+  const couvert = paysCouvert(profile);
+  const score = couvert ? calcLawnScore({ weather, profile, history, month: new Date().getMonth()+1 }).score : null;
   const canUse = isPaid || isAdmin;
   const demanderPhoto = useCamera(canUse);
 
@@ -499,7 +501,7 @@ export default function Diagnostic() {
   // ── VUE RÉSULTAT ──────────────────────────────────────────────────────────
   if (view === "result" && result) {
     const { analysis, imageUrl, scoreAvant } = result;
-    const scoreDiff = analysis.score_visuel - scoreAvant;
+    const scoreDiff = scoreAvant === null ? 0 : analysis.score_visuel - scoreAvant;
     const etatColor = ETAT_COLORS[analysis.etat_general] || "#a5d6a7";
     return (
       <div>
@@ -563,7 +565,7 @@ export default function Diagnostic() {
           )}
 
           {/* Gazon clairsemé ou sol nu détecté → parcours Regarnissage (la page Parcours vérifie la fenêtre de semis) */}
-          {!aUnParcoursActif && travauxDetectes(analysis.problemes).includes("regarnissage") && (() => {
+          {couvert && !aUnParcoursActif && travauxDetectes(analysis.problemes).includes("regarnissage") && (() => {
             const enSaison = moisCalendrier("regarnissage", zoneClimatique(profile), profile, profile?.sol).includes(new Date().getMonth() + 1);
             return (
               <div style={{ ...card(), background:"rgba(67,160,71,0.12)", border:"1px solid rgba(102,187,106,0.4)" }}>
@@ -602,7 +604,7 @@ export default function Diagnostic() {
             </div>
           )}
 
-          {analysis.problemes?.length > 0 && <BesoinPro key={result.id} travauxDetectes={travauxDetectes(analysis.problemes)} />}
+          {analysis.problemes?.length > 0 && enFrance(profile) && <BesoinPro key={result.id} travauxDetectes={travauxDetectes(analysis.problemes)} />}
 
           <ProposerNotifications titre={t("Bob te prévient au bon moment")}
             texte={t("Active les notifications pour recevoir ses conseils même app fermée : tonte, arrosage, gel.")} />

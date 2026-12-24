@@ -3,7 +3,9 @@ import { useProfile } from "../lib/useProfile";
 import { useSubscription } from "../lib/useSubscription";
 import { useWeather } from "../lib/useWeather";
 import { useHistory } from "../lib/useHistory";
-import { trackAmazonClick } from "../lib/useAmazonProducts";
+import BoutonAmazon from "../components/BoutonAmazon";
+import { NoteJardin } from "../components/HorsCalendrier";
+import { liensAmazon } from "../lib/planEntretien";
 import { getBudgetTier } from "../lib/selectionProduits";
 import { planPrintemps, faitsPlan, marquerPlan } from "../lib/printemps";
 import { ajouterAchat, retirerAchat, totalAnnee, plafondBudget, euros } from "../lib/depenses";
@@ -64,6 +66,7 @@ export default function Printemps() {
               : t("La 1re tonte et les gestes qui en dépendent sont ajustés chaque jour à la météo de ton jardin.")}
             {" "}{t("Le jour venu, « Aujourd'hui » te dit si le temps s'y prête.")}
           </div>
+          <NoteJardin lieu={profile} />
           {plan.etapes.map(e => (
             <div key={e.cle} style={{ display:"flex", gap:10, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.06)", opacity: e.passee ? 0.45 : 1 }}>
               <span style={{ fontSize:18 }}>{e.icone}</span>
@@ -81,7 +84,7 @@ export default function Printemps() {
         <div style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>{t("🛒 Ma liste d'achats")}</div>
           <div style={{ fontSize:11, color:"#81c784", marginBottom:6, lineHeight:1.5 }}>{isPaid ? t("Quantités pour {surface} m², gamme selon ton budget. Coche ce que tu as déjà : la liste et le budget s'ajustent.", { surface: plan.surface }) : t("Quantités pour {surface} m², gamme selon le catalogue standard. Coche ce que tu as déjà : la liste et le budget s'ajustent.", { surface: plan.surface })}</div>
-          <div style={{ fontSize:10, color:"#fde68a", marginBottom:6, lineHeight:1.5 }}><T texte={"Liens partenaires Amazon : Mongazon360<0>®</0> perçoit une commission sur les achats éligibles, sans surcoût pour toi. Prix indicatifs, le prix réel est celui d'Amazon."} balises={[<sup style={{ fontSize:7 }} />]} /></div>
+          {liensAmazon(profile) && <div style={{ fontSize:10, color:"#fde68a", marginBottom:6, lineHeight:1.5 }}><T texte={"Liens partenaires Amazon : Mongazon360<0>®</0> perçoit une commission sur les achats éligibles, sans surcoût pour toi. Prix indicatifs, le prix réel est celui d'Amazon."} balises={[<sup style={{ fontSize:7 }} />]} /></div>}
           {plan.achats.map(a => {
             const fait = faits[a.cle];
             return (
@@ -96,10 +99,7 @@ export default function Printemps() {
                     {a.phyto && <div style={{ fontSize:10, color:"#ef9a9a" }}>{t("Lire l'étiquette et respecter les doses (gamme jardin EAJ)")}</div>}
                   </div>
                   <span style={{ fontSize:12, color:"#a5d6a7", fontWeight:700, whiteSpace:"nowrap" }}>~{euros(a.prix)}</span>
-                  {!fait && (
-                    <button onClick={() => { trackAmazonClick(a.cle, null, 0); window.open(a.produit.url, "_blank", "noopener,noreferrer"); }}
-                      style={{ background:"#FF9900", border:"none", borderRadius:8, padding:"7px 10px", color:"#111", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap" }}>{t("🛒 Amazon")}</button>
-                  )}
+                  {!fait && <BoutonAmazon cle={a.cle} produit={a.produit} profile={profile} />}
                 </div>
                 <div style={{ display:"flex", gap:14, marginTop:6 }}>
                   {fait ? (

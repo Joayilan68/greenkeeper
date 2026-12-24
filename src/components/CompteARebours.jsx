@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { NoteJardin } from "./HorsCalendrier";
 import { card } from "../lib/styles";
 import { compteARebours } from "../lib/printemps";
 import { jourMois, t, tn } from "../lib/langue";
@@ -32,6 +33,7 @@ export default function CompteARebours({ profile, weather, history, enAttente, i
       <div style={{ fontSize:11, fontWeight:800, color:"#81c784", letterSpacing:1, textTransform:"uppercase" }}>{t("🌱 Compte à rebours du printemps")}</div>
       <div style={{ fontSize:18, fontWeight:900, color:"#F1F8F2", margin:"6px 0 2px" }}>{titre}</div>
       <div style={{ fontSize:11, color:"#81c784", lineHeight:1.5 }}>{origine(c)}</div>
+      <NoteJardin lieu={profile} style={{ margin:"8px 0 0" }} />
       <div style={{ height:6, background:"rgba(255,255,255,0.08)", borderRadius:4, margin:"10px 0" }}>
         <div style={{ width:`${Math.round(c.progression * 100)}%`, height:"100%", borderRadius:4, background:"linear-gradient(90deg,#43a047,#a5d6a7)" }} />
       </div>

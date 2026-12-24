@@ -351,7 +351,7 @@ const AMAZON_PRODUCTS = {
         commission: 0.04,
         url: url('B0721LYLZK', 'semences gazon universel résistant'),
       },
-      // Variantes qualité selon profil — sélectionnées par useAmazonProducts
+      // Variantes qualité selon profil — sélectionnées par selectionProduits.js
       qualite: {
         sport: {
           asin: 'B06WW7CLX3',
@@ -516,7 +516,7 @@ const AMAZON_PRODUCTS = {
         url: url('B08L3SY819', 'tondeuse manuelle hélicoïdale gazon'),
         surfaceMax: 80,
       },
-      // Standard : tableau — sélection selon surface dans useAmazonProducts
+      // Standard : tableau — sélection selon surface dans selectionProduits.js
       standard: [
         {
           asin: 'B06WW7CLX3',

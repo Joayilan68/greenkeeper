@@ -76,8 +76,8 @@ export function planAnnuel(profile, annee) {
   };
 }
 
-// Version imprimable (fenêtre « Enregistrer en PDF » du navigateur)
-export function htmlPlanAnnuel(plan, prenom) {
+// Version imprimable (fenêtre « Enregistrer en PDF » du navigateur) ; note : jardin en montagne (HorsCalendrier.jsx)
+export function htmlPlanAnnuel(plan, prenom, note) {
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
   const mois = plan.mois.map(m => `<section><h2>${esc(m.nom[0].toUpperCase() + m.nom.slice(1))}</h2><ul>${m.items.map(i =>
     `<li><b>${i.icone} ${esc(i.titre)}</b><br/>${esc(i.detail)}</li>`).join("")}</ul></section>`).join("");
@@ -88,5 +88,5 @@ h2{font-size:15px;margin:4px 0}ul{margin:0;padding-left:16px}li{margin:4px 0;lin
 footer{margin-top:18px;color:#6b8f75;font-size:10px}</style></head><body>
 <h1>🌿 Mon plan gazon ${plan.annee}${prenom ? ` — ${esc(prenom)}` : ""}</h1>
 <div class="sous">Zone ${esc(plan.zone)}${plan.surface ? ` · ${plan.surface} m²` : ""} · dates indicatives : l'app ajuste chaque jour selon la météo</div>
-${mois}<footer>Mongazon360® · mongazon360.fr · plan établi selon ton profil le ${new Date().toLocaleDateString("fr-FR")}</footer></body></html>`;
+${note ? `<p>${esc(note)}</p>` : ""}${mois}<footer>Mongazon360® · mongazon360.fr · plan établi selon ton profil le ${new Date().toLocaleDateString("fr-FR")}</footer></body></html>`;
 }

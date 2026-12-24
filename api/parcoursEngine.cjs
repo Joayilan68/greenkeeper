@@ -5,7 +5,7 @@
 // CommonJS pur : aucun import ESM, aucun appel réseau, aucun effet de bord.
 // 100% testable. Le front et le cron l'appellent ; eux gèrent la base et la météo.
 //
-// Zones : mêmes règles que l'app (src/lib/zonesClimat.json, lu par src/lib/zoneClimat.mjs).
+// Zones et pays : mêmes règles que l'app (src/lib/zonesClimat.json, lu par src/lib/zoneClimat.mjs).
 // Les fenêtres de semis viennent de la KB "Fenêtres Semis par Zone".
 //
 // P-1 couvre : mapping lat/lon → zone + canSow (3 vérifications KB).
@@ -14,13 +14,23 @@
 
 const CLIMAT = require("../src/lib/zonesClimat.json");
 
-// Zone climatique : première règle qui convient (une borne absente n'écarte aucun lieu), centre sans GPS
+// Zone climatique en France : première règle qui convient (une borne absente n'écarte aucun lieu), centre sans GPS
 function zoneFromLatLon(lat, lon) {
   if (typeof lat !== "number" || typeof lon !== "number") return CLIMAT.defaut;
   const regle = CLIMAT.france.find((r) => !(lat < r.latMin || lat > r.latMax || lat >= r.latSous || lat <= r.latSur
     || lon < r.lonMin || lon > r.lonMax || lon >= r.lonSous || lon <= r.lonSur));
   return regle ? regle.zone : CLIMAT.defaut;
 }
+
+// Zone du jardin d'un compte (profil : lat, lon, pays, departement) ; pays inconnu ou non couvert : règle de la France
+function zoneDuJardin(p) {
+  const pays = CLIMAT.pays[p?.pays];
+  if (!pays?.zone) return zoneFromLatLon(p?.lat, p?.lon);
+  return pays.ardennes && p.lat < pays.ardennes.provinces[p.departement] ? pays.ardennes.zone : pays.zone;
+}
+
+// Jardin dans un pays que l'app ne couvre pas encore : ni calendrier, ni date, ni rappel de saison
+const paysCouvert = (p) => !p?.pays || p.pays in CLIMAT.pays;
 
 // ── Prochaine fenêtre indicative (texte) selon la zone et le mois courant ────
 // Sert au message de blocage. Les mois sont INDICATIFS (la vraie décision = sol réel).
@@ -369,4 +379,4 @@ const JALONS = [
   { cle: "engrais_demarr", phase: 5, phaseMin: 5, label: "Engrais de démarrage appliqué", icon: "🧪" },
 ];
 
-module.exports = { canSow, zoneFromLatLon, ZONES, buildSchedule, PHASES, currentPhase, JALONS };
+module.exports = { canSow, zoneFromLatLon, zoneDuJardin, paysCouvert, ZONES, buildSchedule, PHASES, currentPhase, JALONS };

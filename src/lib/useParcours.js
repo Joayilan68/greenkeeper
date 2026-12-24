@@ -74,12 +74,12 @@ export function useParcours() {
   useEffect(() => { reload(); }, [reload]);
 
   // ── Appel moteur : analyse de fenêtre (canSow) ─────────────────────────────
-  // profile fournit lat/lon ; soilTemp/month/dateSemis optionnels selon dispo.
-  const analyserFenetre = useCallback(async ({ lat, lon, zoneKey, soilTemp, month, dateSemis, soilTempSource }) => {
+  // zoneKey : zone du jardin (zoneClimatique) ; soilTemp, month et dateSemis optionnels selon dispo.
+  const analyserFenetre = useCallback(async ({ zoneKey, soilTemp, month, dateSemis, soilTempSource }) => {
     const res = await fetch("/api/send?type=parcours-cansow", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat, lon, zoneKey, soilTemp, month, dateSemis, soilTempSource }),
+      body: JSON.stringify({ zoneKey, soilTemp, month, dateSemis, soilTempSource }),
     });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.error || "Analyse de fenêtre impossible");

@@ -4,6 +4,7 @@ import { useUser } from "@clerk/clerk-react";
 import { useProfile } from "../lib/useProfile";
 import { isAndroidTWA } from "../lib/platform";
 import { useSubscription } from "../lib/useSubscription";
+import { NoteJardin, noteJardin } from "../components/HorsCalendrier";
 import { planAnnuel, htmlPlanAnnuel, anneePlan } from "../lib/planAnnuel";
 import { card, scroll } from "../lib/styles";
 
@@ -43,7 +44,7 @@ export default function PlanAnnuel() {
   const pdf = () => {
     const w = window.open("", "_blank");
     if (!w) return setErreur("Autorise l'ouverture de fenêtres pour enregistrer le PDF.");
-    w.document.write(htmlPlanAnnuel(plan, user?.firstName));
+    w.document.write(htmlPlanAnnuel(plan, user?.firstName, noteJardin(profile)));
     w.document.close();
     setTimeout(() => w.print(), 300);
   };
@@ -58,6 +59,7 @@ export default function PlanAnnuel() {
       </div>
       <div style={scroll}>
         {erreur && <div style={{ ...card(), color:"#ef9a9a", fontSize:12 }}>⚠️ {erreur}</div>}
+        <NoteJardin lieu={profile} />
 
         {acces ? (
           <>

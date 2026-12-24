@@ -7,6 +7,7 @@
 import { useState, useEffect } from "react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { supabase } from "./supabase";
+import { chercherCommunes, communeDuPoint, lieuDuProfil } from "./communes";
 import { choisirLangue, langueActive, langueChoisieSurAppareil, langueOuverte } from "./langue";
 
 const KEY_NEW = "mg360_profile_v1";
@@ -47,47 +48,53 @@ function loadLocal() {
   } catch { return null; }
 }
 
-// Profil gardé sur l'appareil enregistré ou retiré : la météo relit la commune du jardin (WeatherContext)
+// Profil enregistré ou retiré : toutes les lectures du profil (useProfile) et la commune de la météo (WeatherContext) suivent
 export const PROFIL_CHANGE = "mg360:profil";
-const signalerProfil = () => window.dispatchEvent(new Event(PROFIL_CHANGE));
+const signalerProfil = (p) => window.dispatchEvent(new CustomEvent(PROFIL_CHANGE, { detail: p }));
 
+// Seul, sans prévenir l'app : profil d'un nouveau compte, qui n'est envoyé dans la base qu'après les consentements (/register),
+// par la synchronisation de l'accueil
+export function garderSurAppareil(p) {
+  try { localStorage.setItem(KEY_NEW, JSON.stringify(p)); } catch {}
+}
 function saveLocal(p) {
-  try { localStorage.setItem(KEY_NEW, JSON.stringify(purgerResidus(p))); } catch {}
-  signalerProfil();
+  garderSurAppareil(p);
+  signalerProfil(p);
 }
 
 // Lieu du jardin : commune du profil
+const nomCommune = (p) => String(p.ville || "").split(",")[0].trim();
 export function lieuDuJardin() {
   const p = loadLocal();
-  return p?.lat && p?.lon ? { lat: p.lat, lon: p.lon, nom: String(p.ville || "").split(",")[0] } : null;
+  return p?.lat && p?.lon ? { lat: p.lat, lon: p.lon, nom: nomCommune(p), pays: p.pays, departement: p.departement } : null;
 }
 
-// ── Géocodage silencieux ──────────────────────────────────────────────────────
-async function verifierVilleEnLigne(profile, saveProfile) {
-  if (!profile?.ville || profile.cityVerified || !navigator.onLine) return;
+// ── Commune complétée sans rien demander, une seule recherche à la fois ───────
+// Ville tapée hors connexion : cherchée. Commune sans pays (profil d'avant leur prise en compte) : pays, département et altitude
+// ajoutés, coordonnées gardées ; pays à null s'il n'est pas trouvé (pas de nouvel essai).
+let recherche = false;
+async function completerCommune(saveProfile) {
+  const p = loadLocal();
+  const place = p?.lat && p?.lon;
+  if (recherche || !navigator.onLine || !p?.ville || (place ? p.pays !== undefined : p.cityVerified)) return;
+  recherche = true;
   try {
-    const res  = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(profile.ville)}&count=1&language=fr&format=json`
-    );
-    const data = await res.json();
-    const result = data.results?.[0];
-    if (result) {
-      const updated = {
-        ...profile,
-        ville:        `${result.name}${result.admin1 ? `, ${result.admin1}` : ""}, ${result.country}`,
-        lat:          result.latitude,
-        lon:          result.longitude,
-        cityVerified: true,
-      };
-      saveProfile(updated);
-      localStorage.setItem("mg360_location_name", updated.ville);
-      localStorage.setItem("mg360_lat",           String(result.latitude));
-      localStorage.setItem("mg360_lon",           String(result.longitude));
+    let lieu;
+    if (place) {
+      const { pays = null, departement = "", alt = null } = await communeDuPoint(nomCommune(p), p.lat, p.lon) || {};
+      lieu = { pays, departement, alt };
     } else {
-      saveProfile({ ...profile, cityVerified: false, cityNotFound: true });
+      const [commune] = await chercherCommunes(nomCommune(p));
+      lieu = commune ? lieuDuProfil(commune) : { cityVerified: false, cityNotFound: true };
     }
-  } catch {}
+    const actuel = loadLocal(); // modifié, ou retiré par une déconnexion, pendant la recherche
+    if (actuel?.ville === p.ville && actuel.lat === p.lat) saveProfile({ ...actuel, ...lieu });
+  } catch { /* service indisponible : nouvel essai à la prochaine ouverture */ }
+  recherche = false;
 }
+
+// Enregistrement en cours dans la base : la lecture suivante l'attend, pour ne jamais revenir à un profil dépassé
+let enregistrement = Promise.resolve();
 
 // ── Hook principal ────────────────────────────────────────────────────────────
 export function useProfile() {
@@ -96,12 +103,26 @@ export function useProfile() {
   const [profile, setProfile]  = useState(loadLocal); // cache instantané
   const [synced, setSynced]    = useState(false);
 
+  useEffect(() => {
+    const suivre = (e) => setProfile(e.detail);
+    window.addEventListener(PROFIL_CHANGE, suivre);
+    return () => window.removeEventListener(PROFIL_CHANGE, suivre);
+  }, []);
+
+  // Profil enregistré dans la base (Supabase n'envoie une requête que si sa réponse est attendue : then)
+  const enregistrer = (p) => {
+    enregistrement = supabase.from("profiles").upsert(
+      { user_id: userId, data: p, updated_at: new Date().toISOString() }, { onConflict: "user_id" },
+    ).then(({ error }) => { if (error) console.warn("[MG360] profil non enregistré :", error.message); });
+  };
+
   // ── Sync Supabase → local au montage ──────────────────────────────────────
   useEffect(() => {
     if (!isSignedIn || !userId) return;
 
     (async () => {
       try {
+        await enregistrement;
         const { data, error } = await supabase
           .from("profiles")
           .select("data")
@@ -121,40 +142,24 @@ export function useProfile() {
              "mg360_location_name","mg360_lat","mg360_lon","mg360_profile_owner"
             ].forEach(k => localStorage.removeItem(k));
           } catch {}
-          signalerProfil();
+          signalerProfil(null);
         };
 
         if (!error && data?.data && Object.keys(data.data).length > 0) {
           // ✅ Supabase prioritaire — purger les résidus des deux côtés
           const remote = purgerResidus(data.data);
-          // Coordonnées GPS locales conservées uniquement si le cache est bien à CE compte
-          const merged = {
-            ...remote,
-            ...(cacheMine && local?.cityVerified && local?.lat && local?.lon
-              ? { lat: local.lat, lon: local.lon, ville: local.ville, cityVerified: true }
-              : {}
-            ),
-          };
-          const clean = purgerResidus(merged);
-          setProfile(clean);
+          // Commune du compte ; celle de l'appareil ne sert que s'il n'en a pas, et si le cache est bien à CE compte
+          const lieu = !(remote.lat && remote.lon) && cacheMine && local?.lat && local?.lon
+            ? Object.fromEntries(Object.keys(lieuDuProfil({})).filter(k => k in local).map(k => [k, local[k]])) : {};
+          const clean = { ...remote, ...lieu };
           saveLocal(clean);
           claimCache();
-          if (JSON.stringify(remote) !== JSON.stringify(data.data)) {
-            supabase.from("profiles").upsert(
-              { user_id: userId, data: clean, updated_at: new Date().toISOString() },
-              { onConflict: "user_id" }
-            ).catch(() => {});
-          }
+          if (JSON.stringify(remote) !== JSON.stringify(data.data)) enregistrer(clean);
         } else if (cacheMine && local && Object.keys(local).length > 0) {
           // Supabase vide + cache À CE COMPTE (ou onboarding frais) → migration
-          const clean = purgerResidus(local);
-          setProfile(clean);
-          saveLocal(clean);
+          saveLocal(local);
           claimCache();
-          supabase.from("profiles").upsert(
-            { user_id: userId, data: clean, updated_at: new Date().toISOString() },
-            { onConflict: "user_id" }
-          ).catch(() => {});
+          enregistrer(local);
         } else {
           // Supabase vide ET (pas de cache OU cache d'un AUTRE compte)
           // → nouvel utilisateur : profil vide → l'onboarding s'affiche.
@@ -171,31 +176,22 @@ export function useProfile() {
   // ── saveProfile : local immédiat + Supabase async ─────────────────────────
   const saveProfile = (p) => {
     const clean = purgerResidus(p);
-    setProfile(clean);
     saveLocal(clean);
 
     if (isSignedIn && userId) {
       try { localStorage.setItem("mg360_profile_owner", userId); } catch {}
-      supabase.from("profiles").upsert(
-        { user_id: userId, data: clean, updated_at: new Date().toISOString() },
-        { onConflict: "user_id" }
-      ).then(({ error }) => {
-        if (error) console.warn("[MG360] profiles upsert:", error.message);
-      });
+      enregistrer(clean);
     }
   };
 
-  // Géocodage ville
+  // Commune complétée à l'ouverture, ou au retour du réseau
   useEffect(() => {
-    if (!profile || !synced) return;
-    verifierVilleEnLigne(profile, saveProfile);
+    if (!synced) return;
+    const completer = () => completerCommune(saveProfile);
+    completer();
+    window.addEventListener("online", completer);
+    return () => window.removeEventListener("online", completer);
   }, [synced]); // eslint-disable-line
-
-  useEffect(() => {
-    const handleOnline = () => verifierVilleEnLigne(profile, saveProfile);
-    window.addEventListener("online", handleOnline);
-    return () => window.removeEventListener("online", handleOnline);
-  }, [profile]); // eslint-disable-line
 
   // ── Persistance UTM (first-touch) : Clerk unsafeMetadata → profiles.data.utm ──
   // Rend l'attribution requêtable côté Supabase (le brief peut alors dire

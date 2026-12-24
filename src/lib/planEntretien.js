@@ -10,7 +10,7 @@ import CALENDRIER from "./calendrierActions.json";
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import CLIMAT from "./zonesClimat.json";
-import { zoneDe } from "./zoneClimat.mjs";
+import { zoneDe, zoneDuJardin } from "./zoneClimat.mjs";
 import { aTraduire, jourMois, t } from "./langue";
 
 // ── Équipement déclaré (profil) — adapte les recommandations ─────────────────
@@ -22,21 +22,25 @@ export const hasArrosageAuto = (p) =>
   p?.arrosage === "automatique" ||
   (Array.isArray(p?.materiel) && p.materiel.includes("arroseur"));
 
-// ── Zone climatique (GPS → zone) : règles de src/lib/zonesClimat.json ─────────
+// ── Zone climatique du jardin : règles de src/lib/zonesClimat.json ────────────
 export function zoneClimatique(profile) {
-  // 1. Coordonnées depuis le profil (vérifiées par useProfile)
-  let lat = profile?.lat;
-  let lon = profile?.lon;
-
-  // 2. Fallback : coordonnées GPS brutes depuis localStorage
-  if (!lat || !lon) {
-    try {
-      const loc = JSON.parse(localStorage.getItem("gk_location"));
-      if (loc?.lat && loc?.lon) { lat = loc.lat; lon = loc.lon; }
-    } catch {}
-  }
-  return lat && lon ? zoneDe(CLIMAT, lat, lon) : CLIMAT.defaut;
+  // 1. Commune du profil, avec son pays (src/lib/communes.js)
+  if (profile?.lat && profile?.lon) return zoneDuJardin(CLIMAT, profile);
+  // 2. Sinon, position du téléphone
+  try {
+    const loc = JSON.parse(localStorage.getItem("gk_location"));
+    if (loc?.lat && loc?.lon) return zoneDe(CLIMAT, loc.lat, loc.lon);
+  } catch {}
+  return CLIMAT.defaut;
 }
+
+// Pays du jardin (base, onglet « Pays et zones ») : hors de la liste, ni dates ni calendrier ; inconnu, comme en France
+export const paysCouvert = (lieu) => !lieu?.pays || lieu.pays in CLIMAT.pays;
+// Jardin au-dessus de 800 m : les dates de l'app ne sont pas faites pour lui
+export const enMontagne = (lieu) => paysCouvert(lieu) && lieu?.alt >= CLIMAT.altitudeMax;
+// Jardin en France, outre-mer compris (« Besoin d'un pro ? ») ; liens Amazon.fr : pas dans tous les pays couverts
+export const enFrance = (lieu) => !lieu?.pays || lieu.pays === "FR" || CLIMAT.outreMer.includes(lieu.pays);
+export const liensAmazon = (lieu) => enFrance(lieu) || Boolean(CLIMAT.pays[lieu.pays]?.amazon);
 
 // ── Label zone pour affichage ─────────────────────────────────────────────────
 export const ZONE_LABELS = {
@@ -181,10 +185,12 @@ function conseilTonte(profile, month) {
 }
 
 // Mois où une action est proposée : src/lib/calendrierActions.json (base de connaissances, onglet « Zones x Mois »),
-// partagé avec les notifications ; exception du type de gazon, sinon du sol, sinon de la zone
+// partagé avec les notifications ; exception du type de gazon, sinon du sol, sinon de la zone ; rien dans un pays où le
+// produit n'est pas autorisé aux particuliers
+export const permisDansLePays = (id, profile) => !CALENDRIER[id].pays || !profile?.pays || CALENDRIER[id].pays.includes(profile.pays);
 export function moisCalendrier(id, zone, profile, sol = profile?.sol) {
   const c = CALENDRIER[id];
-  if (!c) return [];
+  if (!c || !permisDansLePays(id, profile)) return [];
   const gazon = Object.keys(c.gazons || {}).find(g => profile?.pelouse === g || (Array.isArray(profile?.gazons) && profile.gazons.includes(g)));
   if (gazon) return c.gazons[gazon];
   return c.sols?.[sol] || c.zones?.[zone] || c.mois;

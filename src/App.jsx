@@ -27,6 +27,7 @@ import { MentionsLegales, Confidentialite, CGU, CGV, Cookies } from "./pages/Leg
 // Conseils en mode app : chargés à la demande (pas de poids en plus au premier chargement)
 const ConseilsApp = lazy(() => import("./pages/ConseilsApp"));
 import Layout from "./components/Layout";
+import { JardinCouvert } from "./components/HorsCalendrier";
 import { WeatherProvider } from "./lib/WeatherContext";
 import { usePilotage }     from "./lib/usePilotage";
 import { useSubscription } from "./lib/useSubscription"; // ✅ statut Premium → WeatherProvider (ET₀/sol)
@@ -305,16 +306,16 @@ function AppRoutes() {
       <Route path="/lire"              element={<Suspense fallback={null}><Connecte><Layout><ConseilsApp /></Layout></Connecte><Visiteur><ConseilsApp visiteur /></Visiteur></Suspense>} />
       <Route path="/lire/:slug"        element={<Suspense fallback={null}><Connecte><Layout><ConseilsApp /></Layout></Connecte><Visiteur><ConseilsApp visiteur /></Visiteur></Suspense>} />
       <Route path="/diagnostic"        element={<PrivateRoute><Layout><Diagnostic /></Layout></PrivateRoute>} />
-      <Route path="/my-lawn"           element={<PrivateRoute><Layout><MyLawn /></Layout></PrivateRoute>} />
-      <Route path="/parcours"          element={<PrivateRoute><Layout><Parcours /></Layout></PrivateRoute>} />
-      <Route path="/today"             element={<PrivateRoute><Layout><Today /></Layout></PrivateRoute>} />
-      <Route path="/products"          element={<PrivateRoute><Layout><Products /></Layout></PrivateRoute>} />
+      <Route path="/my-lawn"           element={<PrivateRoute><Layout><JardinCouvert><MyLawn /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/parcours"          element={<PrivateRoute><Layout><JardinCouvert><Parcours /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/today"             element={<PrivateRoute><Layout><JardinCouvert><Today /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/products"          element={<PrivateRoute><Layout><JardinCouvert><Products /></JardinCouvert></Layout></PrivateRoute>} />
       <Route path="/setup"             element={<PrivateRoute><Layout><Setup /></Layout></PrivateRoute>} />
       <Route path="/classement"        element={<PrivateRoute><Layout><Classement /></Layout></PrivateRoute>} />
-      <Route path="/bilan"             element={<PrivateRoute><Layout><Bilan /></Layout></PrivateRoute>} />
-      <Route path="/printemps"         element={<PrivateRoute><Layout><Printemps /></Layout></PrivateRoute>} />
+      <Route path="/bilan"             element={<PrivateRoute><Layout><JardinCouvert><Bilan /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/printemps"         element={<PrivateRoute><Layout><JardinCouvert><Printemps /></JardinCouvert></Layout></PrivateRoute>} />
       <Route path="/equipements"       element={<PrivateRoute><Layout><Equipements /></Layout></PrivateRoute>} />
-      <Route path="/plan-annuel"       element={<PrivateRoute><Layout><PlanAnnuel /></Layout></PrivateRoute>} />
+      <Route path="/plan-annuel"       element={<PrivateRoute><Layout><JardinCouvert><PlanAnnuel /></JardinCouvert></Layout></PrivateRoute>} />
       <Route path="*"                  element={<SignedOut><RedirectToSignIn /></SignedOut>} />
     </Routes>
   );

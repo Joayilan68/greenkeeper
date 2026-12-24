@@ -1,7 +1,8 @@
 // src/lib/selectionProduits.js
 // Choix du produit du catalogue Amazon adapté au profil (gamme selon le budget, variante selon le gazon)
-// et quantité selon la surface. Partagé par la page Produits et le kit de saison.
+// et quantité selon la surface. Partagé par la page Produits, les kits de saison et les actions d'« Aujourd'hui ».
 import AMAZON_PRODUCTS from "./amazonProducts";
+import { zoneClimatique } from "./planEntretien";
 
 export const getBudgetTier = (budget) => {
   if (budget === "0-50" || budget === "inconnu") return "eco";
@@ -23,7 +24,7 @@ export const selectProduit = (key, tier, profile) => {
     const variante =
       profile?.pelouse === "sport" ? "sport"
       : (profile?.exposition === "ombrage" || profile?.exposition === "mi-ombre") ? "ombre"
-      : (profile?.zone === "sud" || profile?.zone === "sud_ouest") ? "secheresse"
+      : ["sud", "sud_ouest", "corse"].includes(zoneClimatique(profile)) ? "secheresse"
       : "universel";
     return cat.tiers.qualite?.[variante] ?? cat.tiers.standard;
   }

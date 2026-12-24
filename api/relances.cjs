@@ -8,6 +8,8 @@
 // venu dans l'app la veille ni le jour même ; historique dans private_metadata.demarrage (jours envoyés).
 // Le dernier (J+6) à l'inscrit jamais revenu est construit sur sa situation (messageFinal).
 
+const { ici } = require("./notificationEngine.cjs");
+
 const JOUR = 86400000;
 const SEUILS = [7, 21, 45];
 const RETOUR_JOURS = 7; // une visite dans les 7 jours qui suivent la relance = retour
@@ -57,7 +59,7 @@ function messageRelance(palier, { ville, action, conseil, profilComplet }) {
     body: "Décris ton gazon (type, sol, commune) : Mongazon360 te prépare un plan mois par mois, calé sur ta météo.",
     url: "/setup",
   };
-  const chez = ville ? ` à ${ville}` : "";
+  const chez = ici({ ville });
   if (palier === 1) return {
     title: action ? `🌿 Cette semaine${chez} : ${sansEmoji(action.title)}` : `🌿 Ton gazon${chez} cette semaine`,
     body: `${action ? action.body : conseil.body} Ton plan d'entretien t'attend dans l'app.`,
@@ -112,7 +114,7 @@ function etapeDemarrage(u, now = Date.now()) {
 // Messages de démarrage, un thème par jour (fonctions réelles de l'app) ; repli sur l'action utile du moment.
 // Le premier message envoyé traite d'abord le profil à compléter ou le problème du dernier diagnostic.
 function messageDemarrage(jour, { ville, probleme, action, conseil, profilComplet, premier, final, semis }) {
-  const chez = ville ? ` à ${String(ville).split(",")[0].trim()}` : "";
+  const chez = ici({ ville });
   const actionSemaine = {
     title: action ? `🌿 Aujourd'hui${chez} : ${sansEmoji(action.title)}` : `🌿 Ton gazon${chez} aujourd'hui`,
     body: `${action ? action.body : conseil.body} Chaque jour, « Aujourd'hui » te dit quoi faire selon la météo.`,

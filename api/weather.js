@@ -16,11 +16,14 @@
 // connecté qui en a une ; la réponse porte alors aussi « station » (dernière mesure). Capteur de sol (Gardena
 // ou Ecowitt) : « sol » (humidité, température) et température du sol mesurée au jour 0.
 // Du 1er février au 30 avril, daily.premiere_tonte : date de la 1re tonte ajustée à la météo du jardin (api/premiereTonte.cjs) ;
-// « jardin=lat,lon » : commune du profil, quand la météo demandée est celle de la position du téléphone.
+// « jardin=lat,lon » : commune du profil, quand la météo demandée est celle de la position du téléphone ; « zone » : zone du
+// jardin d'après son pays (zoneClimatique, src/lib/planEntretien.js), sinon celle de la règle de la France.
+// « commune=… » : recherche de la commune d'un jardin (api/communes.cjs), sans météo.
 
 const { verifiedUserId } = require("./auth.cjs");
 const { mesuresStation, appliquerStation, mesureSol, appliquerSol } = require("./equipements.cjs");
 const { premiereTonte } = require("./premiereTonte.cjs");
+const { chercherCommunes } = require("./communes.cjs");
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // sécurité : borne max même si fenêtre longue
 
@@ -163,7 +166,9 @@ module.exports = async function handler(req, res) {
   // Premium piloté par le client (Option B). Par défaut : free.
   const isPremium = req.query.premium === "true" || req.query.premium === "1";
 
-  if (!lat || !lon) {
+  const commune = String(req.query.commune || "").trim().slice(0, 80);
+
+  if (!commune && (!lat || !lon)) {
     return res.status(400).json({ error: "Paramètres lat et lon requis" });
   }
 
@@ -172,10 +177,21 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: "Clé Open-Meteo non configurée" });
   }
 
+  if (commune) {
+    try {
+      const communes = commune.length > 1 ? await chercherCommunes(commune, req.query.langue, apiKey) : [];
+      res.setHeader("Cache-Control", "public, s-maxage=604800"); // la même recherche est gardée une semaine par Vercel
+      return res.status(200).json(communes);
+    } catch (e) {
+      await require("./alerting.cjs").reportServerError("Recherche de commune", e);
+      return res.status(502).json({ error: "Recherche de commune indisponible" });
+    }
+  }
+
   const cacheKey = buildCacheKey(lat, lon, isPremium);
   const supabase = getSupabase();
   const [jardinLat, jardinLon] = String(req.query.jardin || `${lat},${lon}`).split(",").map(Number);
-  const tonte = premiereTonte({ supabase, lat: jardinLat, lon: jardinLon, apiKey });
+  const tonte = premiereTonte({ supabase, lat: jardinLat, lon: jardinLon, zone: req.query.zone, apiKey });
   const repondre = async (data, cached) => {
     const premiere_tonte = await tonte;
     const complet = premiere_tonte && data?.daily ? { ...data, daily: { ...data.daily, premiere_tonte } } : data;

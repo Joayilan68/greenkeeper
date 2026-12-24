@@ -3,7 +3,8 @@ import { card } from "../lib/styles";
 import { kitDuMois } from "../lib/kitSaison";
 import { compteARebours } from "../lib/printemps";
 import { ajouterAchat, achatsAnnee, euros } from "../lib/depenses";
-import { trackAmazonClick } from "../lib/useAmazonProducts";
+import { liensAmazon } from "../lib/planEntretien";
+import BoutonAmazon from "./BoutonAmazon";
 
 // Page Produits (depuis Mon gazon) : kit de la saison en cours, calculé pour la surface et le budget de l'utilisateur ;
 // en hiver, quand rien n'est de saison, la liste d'achats du plan de printemps prend sa place
@@ -41,10 +42,7 @@ export default function KitSaison({ profile, saveProfile, tier }) {
             {i.zones && <div style={{ fontSize:10, color:"#66BB6A" }}>Pour les zones abîmées (~30 % de la pelouse)</div>}
           </div>
           <span style={{ fontSize:12, color:"#a5d6a7", fontWeight:700, whiteSpace:"nowrap" }}>~{euros(i.prix)}</span>
-          <button onClick={() => { trackAmazonClick(i.cle, null, 0); window.open(i.produit.url, "_blank", "noopener,noreferrer"); }}
-            style={{ background:"#FF9900", border:"none", borderRadius:8, padding:"7px 10px", color:"#111", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap" }}>
-            🛒 Amazon
-          </button>
+          <BoutonAmazon cle={i.cle} produit={i.produit} profile={profile} />
         </div>
       ))}
 
@@ -59,7 +57,7 @@ export default function KitSaison({ profile, saveProfile, tier }) {
         )}
       </div>
       <div style={{ fontSize:10, color:"#4a7c5c", marginTop:6, lineHeight:1.5 }}>
-        Quantités calculées pour votre surface, gamme selon votre budget. Prix indicatifs : le prix réel est celui d'Amazon ; un achat noté se retire ou se ressaisit dans « Mes dépenses ».
+        Quantités calculées pour votre surface, gamme selon votre budget. Prix indicatifs{liensAmazon(profile) ? " : le prix réel est celui d'Amazon" : ""} ; un achat noté se retire ou se ressaisit dans « Mes dépenses ».
       </div>
     </div>
   );

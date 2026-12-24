@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useUser, UserButton } from "@clerk/clerk-react";
 import { useWeather } from "../lib/useWeather";
-import { useProfile } from "../lib/useProfile";
+import { garderSurAppareil, useProfile } from "../lib/useProfile";
 import { useParcours, phaseParcours } from "../lib/useParcours";
 import { useHistory } from "../lib/useHistory";
 import { useSubscription } from "../lib/useSubscription";
@@ -15,6 +15,7 @@ import AlertBanner from "../components/AlertBanner";
 import OnboardingModal from "../components/OnboardingModal";
 import GreenScoreModal from "../components/GreenScoreModal";
 import CompteARebours from "../components/CompteARebours";
+import { PaysNonCouvert } from "../components/HorsCalendrier";
 import AvecPremium from "../components/AvecPremium";
 import CarteNouveautes from "../components/CarteNouveautes";
 import MaPelouse from "../components/MaPelouse";
@@ -22,6 +23,7 @@ import QuestionExperience from "../components/ExperienceJardinier";
 import QuestionAvis from "../components/AvisApp";
 import { anneeDuBilan, bilanDisponible } from "../lib/bilanSaison";
 import { actionsDuJour } from "../lib/actionsDuJour";
+import { paysCouvert } from "../lib/planEntretien";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
 import { useState, useEffect } from "react";
 import { useGreenPoints } from "../lib/useGreenPoints";
@@ -98,7 +100,9 @@ export default function Dashboard() {
   const { recommended, prevoyez } = actionsDuJour({ profile, weather, history, diagnostics, parcours, phaseP: phaseParcours(parcours), month });
   const prochaine = prevoyez.find(a => a.status === "too_soon");
 
-  const offre = offreEnCours();
+  // Pays que nos calendriers ne couvrent pas : ni date, ni action, ni score, ni offre Premium (faite de dates et de conseils)
+  const couvert = paysCouvert(profile);
+  const offre = couvert && offreEnCours();
 
   // iPhone dans Safari : sans installation, pas de notifications possibles → guide d'installation
   const [showIosInstall, setShowIosInstall] = useState(() => {
@@ -110,15 +114,9 @@ export default function Dashboard() {
     try { localStorage.setItem("mg360_ios_install_hidden", "1"); } catch { /* navigation privée */ }
   };
 
-  const handleOnboardingComplete = (newProfile) => {
-    saveProfile(newProfile);
-    setShowOnboarding(false);
-  };
-
-
   return (
     <div>
-      {showOnboarding && <OnboardingModal onComplete={handleOnboardingComplete} />}
+      {showOnboarding && <OnboardingModal onTermine={(profil) => { garderSurAppareil(profil); navigate("/register"); }} />}
 
       {/* ── HEADER ────────────────────────────────────────────────────────── */}
       <div style={{ padding:"52px 20px 16px" }}>
@@ -198,14 +196,14 @@ export default function Dashboard() {
             <span style={{ fontSize:22 }}>📍</span>
             <div style={{ flex:1 }}>
               <div style={{ fontSize:13, fontWeight:700, color:"#f9a825", marginBottom:2 }}>{t("Ville introuvable — météo désactivée")}</div>
-              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>{t("\"{ville}\" n'a pas pu être localisée. Corrigez votre ville.", { ville: profile.ville })}</div>
+              <div style={{ fontSize:12, color:"#81c784", lineHeight:1.5 }}>{t("« {ville} » n'a pas été trouvée. Choisis ta commune dans la liste.", { ville: profile.ville })}</div>
             </div>
-            <button onClick={() => setShowOnboarding(true)} style={{ background:"rgba(239,108,0,0.3)", border:"1px solid rgba(239,108,0,0.5)", borderRadius:10, padding:"6px 12px", color:"#f9a825", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap" }}>{t("Corriger →")}</button>
+            <button onClick={() => navigate("/parametres#commune")} style={{ background:"rgba(239,108,0,0.3)", border:"1px solid rgba(239,108,0,0.5)", borderRadius:10, padding:"6px 12px", color:"#f9a825", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap" }}>{t("Corriger →")}</button>
           </div>
         )}
 
         {/* ── SA PELOUSE : photo du dernier diagnostic, prénom et score ──────── */}
-        <MaPelouse prenom={user?.firstName} score={score} label={label} color={color} diagnostics={diagnostics} isPaid={isPaid}
+        <MaPelouse prenom={user?.firstName} score={couvert ? score : null} label={label} color={color} diagnostics={diagnostics} isPaid={isPaid}
           details={[gazonDisplay, Number(profile?.surface) > 0 && `${profile.surface} m²`, profile?.ville].filter(Boolean).join(" · ")} />
 
         {/* ── SON EXPÉRIENCE AU JARDIN : question posée une fois (Bob, Aujourd'hui et notifications s'y adaptent) ── */}
@@ -214,17 +212,19 @@ export default function Dashboard() {
         {/* ── SON AVIS SUR L'APP : après 14 jours, une fois (« Plus tard » : 30 jours après, 3 fois au plus) ── */}
         {synced && <QuestionAvis profile={profile} saveProfile={saveProfile} creeLe={user?.createdAt} />}
 
+        {!couvert && <PaysNonCouvert lieu={profile} />}
+
         {/* ── PARCOURS (Semis / Regarnissage en cours) ──────────────────── */}
-        <CarteParcours parcours={parcours} />
+        {couvert && <CarteParcours parcours={parcours} />}
 
         {/* ── COMPTE À REBOURS DU PRINTEMPS (1er novembre → 1re tonte) ──────── */}
-        <CompteARebours profile={profile} weather={weather} history={history} enAttente={enAttente} isPaid={isPaid} />
+        {couvert && <CompteARebours profile={profile} weather={weather} history={history} enAttente={enAttente} isPaid={isPaid} />}
 
         {/* ── LIGNE 1 : SCORE + MÉTÉO ────────────────────────────────────── */}
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:4, alignItems:"stretch" }}>
+        <div style={{ display:"grid", gridTemplateColumns: couvert ? "1fr 1fr" : "1fr", gap:8, marginBottom:4, alignItems:"stretch" }}>
 
           {/* Score */}
-          <div data-tuile="accueil-score" style={{ ...card(), background:"linear-gradient(135deg,rgba(27,94,32,0.4),rgba(13,43,26,0.6))", border:`1px solid ${color}44`, padding:14, display:"flex", flexDirection:"column" }}>
+          {couvert && <div data-tuile="accueil-score" style={{ ...card(), background:"linear-gradient(135deg,rgba(27,94,32,0.4),rgba(13,43,26,0.6))", border:`1px solid ${color}44`, padding:14, display:"flex", flexDirection:"column" }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:8 }}>
               <div style={{ fontSize:10, color:"#66BB6A", fontWeight:700, letterSpacing:1, textTransform:"uppercase" }}>{t("🌿 Score Santé")}</div>
               <button
@@ -283,7 +283,7 @@ export default function Dashboard() {
                 <button onClick={() => navigate("/subscribe")} style={{ background:"linear-gradient(135deg,#F59E0B,#D97706)", color:"#1a1a1a", fontWeight:800, border:"none", borderRadius:8, cursor:"pointer", padding:"6px 14px", fontSize:11 }}>⭐ Premium</button>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* Météo */}
           {isPaid ? (
@@ -291,7 +291,7 @@ export default function Dashboard() {
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
                 <div>
                   <div style={{ fontSize:10, color:"#81c784", fontWeight:700 }}>📍 {locationName || t("Localisation")}</div>
-                  <div style={{ fontSize:10, color:"#81c784", opacity:0.7 }}>{station ? t("📡 Mesures de ta station") : `${t(MONTHS_FR[month])} — ${t(plan.label)}`}</div>
+                  <div style={{ fontSize:10, color:"#81c784", opacity:0.7 }}>{station ? t("📡 Mesures de ta station") : couvert && `${t(MONTHS_FR[month])} — ${t(plan.label)}`}</div>
                 </div>
                 <button onClick={refreshLocation} style={{ background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.2)", borderRadius:8, padding:"4px 8px", color:"#e8f5e9", fontSize:11, cursor:"pointer" }}>
                   {locLoading ? "⌛" : "🔄"}
@@ -344,7 +344,7 @@ export default function Dashboard() {
         {isPaid && alerts.map((a, i) => <AlertBanner key={i} alert={a} />)}
 
         {/* ── AUJOURD'HUI (résumé ; détail, validation et produits dans l'onglet Aujourd'hui) ───── */}
-        <div data-tuile="accueil-aujourdhui" role="button" onClick={() => navigate("/today")} style={{ ...card(), padding:14, cursor:"pointer" }}>
+        {couvert && <div data-tuile="accueil-aujourdhui" role="button" onClick={() => navigate("/today")} style={{ ...card(), padding:14, cursor:"pointer" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
             <span style={{ fontWeight:700, color:"#66BB6A", fontSize:14 }}>{t("📅 Aujourd'hui")}</span>
             <span style={{ fontSize:11, color:"#81c784" }}>
@@ -364,10 +364,10 @@ export default function Dashboard() {
           <div style={{ fontSize:12, fontWeight:700, color:"#a5d6a7", textAlign:"right" }}>
             {recommended.length > 3 ? t("Voir les {n} actions →", { n: recommended.length }) : recommended.length ? t("Faire et valider →") : t("Voir ma journée →")}
           </div>
-        </div>
+        </div>}
 
         {/* ── SÉRIE ET GREENPOINTS (résumé ; classement et badges dans Mon gazon) ──────────────── */}
-        <div data-tuile="accueil-progres" role="button" onClick={() => navigate("/my-lawn#progres")} style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12, cursor:"pointer" }}>
+        {couvert && <div data-tuile="accueil-progres" role="button" onClick={() => navigate("/my-lawn#progres")} style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12, cursor:"pointer" }}>
           <div style={{ ...card(), marginBottom:0, padding:"10px 12px", display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ fontSize:22 }}>{enDanger ? "⚠️" : "🔥"}</span>
             <div>
@@ -382,10 +382,10 @@ export default function Dashboard() {
               <div style={{ fontSize:10, color:"#81c784" }}>{gpCharge ? t("GreenPoints · {palier}", { palier: t(palier.label) }) : t("GreenPoints")}</div>
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* ── BILAN DE SAISON (du 15 novembre à fin février ; toute l'année dans Mon gazon) ──────── */}
-        {bilanDisponible() && (
+        {couvert && bilanDisponible() && (
           <div data-tuile="accueil-bilan" role="button" onClick={() => navigate("/bilan")} style={{ ...card(), padding:"12px 14px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, cursor:"pointer", background:"linear-gradient(135deg,rgba(249,168,37,0.22),rgba(13,43,26,0.4))", border:"1px solid rgba(249,168,37,0.45)" }}>
             <span style={{ fontSize:13, fontWeight:700, color:"#f9a825" }}>{t("🏆 Ton bilan de saison {anneeDuBilan} est prêt", { anneeDuBilan: anneeDuBilan() })}</span>
             <span style={{ color:"#f9a825" }}>›</span>
@@ -397,8 +397,8 @@ export default function Dashboard() {
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
             {[
               { tuile:"accueil-equipements", route:"/equipements", icone:"🔌", titre:t("Mes équipements"), detail:t("Station, robot, arrosage") },
-              { tuile:"accueil-plan-annuel", route:"/plan-annuel", icone:"📅", titre:t("Mon plan annuel"), detail:t("Les 12 mois, en PDF") },
-            ].map(r => (
+              couvert && { tuile:"accueil-plan-annuel", route:"/plan-annuel", icone:"📅", titre:t("Mon plan annuel"), detail:t("Les 12 mois, en PDF") },
+            ].filter(Boolean).map(r => (
               <div key={r.tuile} data-tuile={r.tuile} role="button" onClick={() => navigate(r.route)} style={{ ...card(), marginBottom:0, padding:12, cursor:"pointer" }}>
                 <div style={{ fontSize:22 }}>{r.icone}</div>
                 <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", marginTop:4 }}>{r.titre}</div>
@@ -406,7 +406,7 @@ export default function Dashboard() {
               </div>
             ))}
           </div>
-        ) : !subLoading && !isAndroidTWA() && <AvecPremium tuile="accueil-avec-premium" />}
+        ) : couvert && !subLoading && !isAndroidTWA() && <AvecPremium tuile="accueil-avec-premium" />}
 
         {/* ── LE CONSEIL DE LA SEMAINE et tous les conseils, lus dans l'app (/lire) ─── */}
         <ConseilSemaine />

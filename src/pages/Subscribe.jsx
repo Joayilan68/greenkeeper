@@ -4,6 +4,8 @@ import { useAuth, useUser } from "@clerk/clerk-react";
 import { appShell, btn, card } from "../lib/styles";
 import { isAndroidTWA } from "../lib/platform";
 import { useSubscription } from "../lib/useSubscription";
+import { useProfile } from "../lib/useProfile";
+import { NoteJardin } from "../components/HorsCalendrier";
 import NIVEAUX from "../lib/niveaux.json";
 import { OFFRE, offreEnCours, enEuros } from "../lib/offreSaison";
 import { T, t, tn } from "../lib/langue";
@@ -63,6 +65,7 @@ export default function Subscribe() {
   const navigate = useNavigate();
   const { getToken } = useAuth();
   const { user } = useUser();
+  const { profile } = useProfile();
   const { tier, isPaid, isTrial, trialDaysLeft, isLoading } = useSubscription(); // isPaid : abonné, Premium offert ou admin
   const offre = offreEnCours(); // offre saisonnière : annuel à prix réduit la 1re année
   const [selected, setSelected] = useState(offre ? "yearly" : "monthly");
@@ -178,6 +181,8 @@ export default function Subscribe() {
       </Niveau>
 
       <div style={{ fontSize:16, fontWeight:900, color:"#ffe082", margin:"8px 0 14px" }}>{t("⭐ Passer Premium")}</div>
+      {/* Dit avant de payer : Premium est fait de dates, qui ne valent ni pour un pays non couvert ni pour la montagne */}
+      <NoteJardin lieu={profile} />
 
       {/* ── Sélecteur de plan ──────────────────────────────────────────────── */}
       {offre && (

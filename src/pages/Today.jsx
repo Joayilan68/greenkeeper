@@ -18,6 +18,8 @@ import { heuresArrosage, propositionsArrosage } from "../lib/arrosageConnecte";
 import AlertBanner from "../components/AlertBanner";
 import { CarteLigueHiver } from "../components/LigueHiver";
 import ProductCard from "../components/ProductCard";
+import { getBudgetTier } from "../lib/selectionProduits";
+import { NoteJardin } from "../components/HorsCalendrier";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
@@ -69,7 +71,7 @@ const ACTION_TO_AMAZON = {
   engrais_starter: "engraisStarter",
   engrais_ete:     "engraisEte",
   engrais_automne: "engraisAutomne",
-  anti_mousse:     "antiMousse",
+  antimousse:      "antiMousse",
   desherbage:      "desherbage",
   aeration:        "aeration",
   verticut:        "verticut",
@@ -165,6 +167,7 @@ export default function Today() {
   const { diagnostics = [] } = useDiagnostics() || {};
   const { getToken, isLoaded: clerkLoaded } = useAuth();
   const { isPaid, isAdmin, isFree } = useSubscription();
+  const tier = isPaid ? getBudgetTier(profile?.budget) : "standard"; // gamme des produits, comme la page Produits
   const [aiReco, setAiReco]       = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [justLogged, setJustLogged] = useState([]);
@@ -473,8 +476,7 @@ export default function Today() {
 
       <div style={scroll}>
         <CarteLigueHiver />
-
-
+        <NoteJardin lieu={profile} />
 
         {/* Météo — Premium complète */}
         {isPaid && weather && (()=>{ const w=getWMO(weather.code); return (
@@ -709,7 +711,7 @@ export default function Today() {
                     {/* Amazon masqué pour désherbage manuel (pas de chimique) */}
                     {amazonKey && profile && !isManuel && (
                       <div style={{ marginTop:4 }}>
-                        <ProductCard actionKey={amazonKey} profile={profile} compact />
+                        <ProductCard cle={amazonKey} tier={tier} profile={profile} />
                       </div>
                     )}
                   </div>
@@ -759,7 +761,7 @@ export default function Today() {
                     <LireArticle actionId={action.id} month={month} debutant={experience === "debutant"} />
                     {/* ── Bouton Amazon inline si l'action a un produit ── */}
                     {amazonKey && profile && status !== "done_today" && (
-                      <ProductCard actionKey={amazonKey} profile={profile} compact />
+                      <ProductCard cle={amazonKey} tier={tier} profile={profile} />
                     )}
                   </div>
                 );

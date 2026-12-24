@@ -2,6 +2,7 @@
 // Sa pelouse en tête de l'accueil (décision de Jordan du 10/12/2026, personnalisation) : la photo de son dernier diagnostic,
 // son prénom et son score santé (« La pelouse de Jordan · 72/100 »). Photo de moins de 90 jours seulement : elles sont
 // supprimées ensuite (api/photoRetention.cjs). Sans photo : son gazon, sa surface, sa commune et l'invitation au diagnostic.
+// score : null pour un pays que nos calendriers ne couvrent pas (HorsCalendrier.jsx).
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { card } from "../lib/styles";
@@ -34,10 +35,12 @@ export default function MaPelouse({ prenom, score, label, color, diagnostics, de
             <div style={{ fontSize:16, fontWeight:800, color:"#F1F8F2" }}>🌿 {titre}</div>
             <div style={{ fontSize:11, color:"#c8e6c9", marginTop:2 }}>{isPaid ? t("📸 Photo du {date} · nouvelle photo ›", { date: photo.date }) : t("📸 Photo du {date}", { date: photo.date })}</div>
           </div>
-          <div style={{ textAlign:"right", flexShrink:0 }}>
-            <div style={{ fontSize:22, fontWeight:900, color, lineHeight:1 }}>{score}<span style={{ fontSize:11, color:"#c8e6c9" }}>/100</span></div>
-            <div style={{ fontSize:10, fontWeight:700, color, marginTop:2 }}>{label}</div>
-          </div>
+          {score !== null && (
+            <div style={{ textAlign:"right", flexShrink:0 }}>
+              <div style={{ fontSize:22, fontWeight:900, color, lineHeight:1 }}>{score}<span style={{ fontSize:11, color:"#c8e6c9" }}>/100</span></div>
+              <div style={{ fontSize:10, fontWeight:700, color, marginTop:2 }}>{label}</div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -49,7 +52,7 @@ export default function MaPelouse({ prenom, score, label, color, diagnostics, de
     <div data-tuile="accueil-ma-pelouse" style={{ ...card(), display:"flex", alignItems:"center", gap:12, padding:"12px 14px", marginBottom:4 }}>
       <span style={{ fontSize:28, flexShrink:0 }}>🏡</span>
       <div style={{ flex:1, minWidth:0 }}>
-        <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2" }}>{titre} · <span style={{ color }}>{score}/100</span></div>
+        <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2" }}>{titre}{score !== null && <> · <span style={{ color }}>{score}/100</span></>}</div>
         {details && <div style={{ fontSize:11, color:"#81c784", marginTop:2 }}>{details}</div>}
         {invitation && (
           <div role="button" onClick={() => navigate(isPaid ? "/diagnostic" : "/subscribe")}

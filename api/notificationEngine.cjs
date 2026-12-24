@@ -24,7 +24,7 @@
 // (src/lib/experienceJardinier.json) : le pourquoi pour un débutant, les mesures du jour pour un passionné.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const { zoneFromLatLon, ZONES, canSow } = require("./parcoursEngine.cjs");
+const { zoneDuJardin, paysCouvert, ZONES, canSow } = require("./parcoursEngine.cjs");
 const CALENDRIER = require("../src/lib/calendrierActions.json");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const PLUIE_TONTE = TONTE_GAZON.pluie;
@@ -37,13 +37,13 @@ const ARTICLES_ACTIONS = require("../src/lib/articlesActions.json").actions;
 // (moisCalendrier de src/lib/planEntretien.js) — une notification ne propose jamais une action hors saison
 function moisCalendrier(id, zone, profile) {
   const c = CALENDRIER[id];
-  if (!c) return [];
+  if (!c || (c.pays && profile?.pays && !c.pays.includes(profile.pays))) return [];
   const gazon = Object.keys(c.gazons || {}).find(g => aType(profile, g));
   if (gazon) return c.gazons[gazon];
   return c.sols?.[profile?.sol] || c.zones?.[zone] || c.mois;
 }
 const deSaison = (ids, profile, month) =>
-  ids.some(id => moisCalendrier(id, zoneFromLatLon(profile?.lat, profile?.lon), profile).includes(month));
+  ids.some(id => moisCalendrier(id, zoneDuJardin(profile), profile).includes(month));
 
 // Repos d'hiver : aucune action au calendrier de la zone ce mois-là (décembre, janvier, et février au Nord et au Nord-Est),
 // même règle que le score santé (finDeSaison, src/lib/lawnScore.js)
@@ -87,7 +87,7 @@ function permisParPreferences(type, profile, notifLog, today) {
 
 // 1re tonte de l'année (« AAAA-MM-JJ ») : date ajustée à la météo du jardin, servie avec la météo, sinon date de la zone
 function datePremiereTonte(profile, weather, today) {
-  const [m, j] = (ZONES[zoneFromLatLon(profile?.lat, profile?.lon)] || ZONES.centre).premiereTonte;
+  const [m, j] = ZONES[zoneDuJardin(profile)].premiereTonte;
   return weather?.premiere_tonte?.date || `${today.slice(0, 4)}-${String(m).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
 }
 const joursEntre = (de, a) => Math.round((Date.parse(a) - Date.parse(de)) / 86400000);
@@ -149,7 +149,12 @@ const isGazonBermuda  = (p) => aType(p, "bermuda");
 // ── Personnalisation (décision de Jordan du 10/12/2026) : chaque message parle de sa pelouse (sa commune, la mesure du jour,
 // son matériel, sa dernière action), toujours en « tu » ; les conseils restent ceux de la base de connaissances
 const NBSP = "\u00a0";
-const ici = (p) => (p?.ville && String(p.ville).length <= 30 ? ` à ${p.ville}` : "");
+// Nom seul de sa commune (« Reims, Marne » dans le profil) : « à Reims », « au Mans », « aux Herbiers »
+function ici(p) {
+  const nom = String(p?.ville || "").split(",")[0].trim();
+  if (!nom || nom.length > 30) return "";
+  return /^Le /.test(nom) ? ` au ${nom.slice(3)}` : /^Les /.test(nom) ? ` aux ${nom.slice(4)}` : ` à ${nom}`;
+}
 const nombre = (x) => String(Math.round(x));
 const dec = (x) => x.toFixed(1).replace(".", ","); // 4,8 mm
 // Arrosage : durée avec le débit de son arroseur (mm/h, mesuré dans l'app) et volume pour sa surface (1 mm sur 1 m² = 1 L)
@@ -436,7 +441,7 @@ function checkConseilMeteo(weather, profile, month, today) {
       body: "Arrose tôt le matin, jamais en plein soleil : moins d'évaporation, et le soir favorise les maladies." };
   }
   if (typeof soil_temp === "number" && soil_temp >= 10 && soil_temp <= 14 && deSaison(["regarnissage"], profile, month)
-    && canSow({ lat: profile?.lat, lon: profile?.lon, dateSemis: today }).verdict === "feu_vert") {
+    && canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today }).verdict === "feu_vert") {
     return { priority: 4, type: "conseil_sol_semis",
       title: `🌱 Sol favorable au semis${ici(profile)}`,
       body: `Sol à ~${soil_temp.toFixed(0)}${NBSP}°C : conditions idéales pour semer ou regarnir.` };
@@ -704,6 +709,12 @@ function choisirNotification(ctx) {
 
   if (synth || dormant) return null;
 
+  // Pays pas encore couvert : ni calendrier ni conseil de saison, seulement les alertes météo et les annonces de l'app
+  if (!paysCouvert(profile)) {
+    const nouvelle = slot === "matin" && !sent.slots.includes("matin") && permis(checkAnnonce(annonce, notifLog));
+    return nouvelle ? finalize(nouvelle, "matin") : null;
+  }
+
   // Si déjà 2 notifs aujourd'hui (hors urgence) → stop
   const nonUrgentSent = sent.count - countUrgentToday(notifLog, today);
   if (nonUrgentSent >= 2) return null;
@@ -795,4 +806,4 @@ function appendNotifLog(notifLog, entry) {
 }
 
 module.exports = { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences,
-  heureParis, instantParis, moisCalendrier, INTERVALLES, LABELS };
+  heureParis, instantParis, moisCalendrier, ici, INTERVALLES, LABELS };

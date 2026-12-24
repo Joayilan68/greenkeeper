@@ -1,7 +1,7 @@
 // src/lib/zoneClimat.mjs
 // Zone climatique d'un lieu, d'après les règles de la base de connaissances (src/lib/zonesClimat.json, passé en paramètre).
 // Module sans dépendance : importé par l'app, et ses fonctions sont écrites telles quelles dans la page « Le calendrier de ma
-// pelouse » (scripts/calendrierPelouse.mjs). Le serveur applique les mêmes règles (zoneFromLatLon, api/parcoursEngine.cjs).
+// pelouse » (scripts/calendrierPelouse.mjs). Le serveur applique les mêmes règles (zoneDuJardin, api/parcoursEngine.cjs).
 
 // France : première règle qui convient (une borne absente n'écarte aucun lieu : comparer à undefined donne toujours faux)
 export function zoneDe(climat, lat, lon) {
@@ -18,3 +18,6 @@ export function zoneDuLieu(climat, lieu) {
   if (!pays.zone) return zoneDe(climat, lieu.lat, lieu.lon);
   return pays.ardennes && lieu.lat < pays.ardennes.provinces[lieu.departement] ? pays.ardennes.zone : pays.zone;
 }
+
+// Jardin d'un compte : pays inconnu (commune pas encore complétée) ou pas couvert (l'app cache alors ses dates) → règle de la France
+export const zoneDuJardin = (climat, lieu) => zoneDuLieu(climat, lieu) || zoneDe(climat, lieu.lat, lieu.lon);

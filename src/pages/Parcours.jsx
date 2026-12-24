@@ -14,10 +14,13 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useProfile } from "../lib/useProfile";
 import { useParcours } from "../lib/useParcours";
 import { calcSemences, solMesure } from "../lib/lawn";
+import { zoneClimatique } from "../lib/planEntretien";
 import { useWeather } from "../lib/WeatherContext";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { appShell, btn } from "../lib/styles";
 import ProposerNotifications from "../components/ProposerNotifications";
+import { NoteJardin } from "../components/HorsCalendrier";
+import { t } from "../lib/langue";
 
 // Température du sol mesurée aujourd'hui par le capteur du jardin : elle passe avant l'estimation saisonnière (base)
 const solDuJour = (weather) => {
@@ -61,8 +64,7 @@ export default function Parcours() {
     setBusy(true);
     try {
       const verdict = await analyserFenetre({
-        lat: profile?.lat,
-        lon: profile?.lon,
+        zoneKey: zoneClimatique(profile),
         ...(quand === "asap" ? solDuJour(weather) : { soilTempSource: "estime" }), // sinon estimation saisonnière
         month: new Date().getMonth() + 1,
         dateSemis,
@@ -198,12 +200,13 @@ export default function Parcours() {
           )}
         </div>
 
-        {/* Info localisation manquante */}
+        {/* Commune du jardin : sa zone décide de la fenêtre de semis */}
         {(!profile?.lat || !profile?.lon) && (
-          <div style={{ background: "rgba(255,193,7,0.12)", border: "1px solid rgba(255,193,7,0.35)", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 12, color: "#ffe082" }}>
-            📍 Renseignez votre localisation dans votre profil pour une analyse de fenêtre précise selon votre zone.
-          </div>
+          <button onClick={() => navigate("/parametres#commune")} style={{ display: "block", width: "100%", textAlign: "left", fontFamily: "inherit", cursor: "pointer", background: "rgba(255,193,7,0.12)", border: "1px solid rgba(255,193,7,0.35)", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 12, lineHeight: 1.5, color: "#ffe082" }}>
+            {t("📍 Choisis la commune de ton jardin : la fenêtre de semis dépend de sa zone climatique. →")}
+          </button>
         )}
+        <NoteJardin lieu={profile} />
 
         {erreur && (
           <div style={{ background: "rgba(198,40,40,0.15)", border: "1px solid rgba(198,40,40,0.4)", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 13, color: "#ef9a9a" }}>
@@ -324,7 +327,7 @@ function EnAttenteParcours({ parcours, profile, analyserFenetre, demarrerParcour
     (async () => {
       try {
         const v = await analyserFenetre({
-          lat: profile?.lat, lon: profile?.lon,
+          zoneKey: zoneClimatique(profile),
           ...solDuJour(weather),
           month: new Date().getMonth() + 1,
           dateSemis: new Date().toISOString().slice(0, 10),

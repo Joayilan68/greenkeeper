@@ -10,6 +10,7 @@ import { useConsents } from "../lib/useConsents";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
 import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
+import { CommuneDuJardin } from "../components/ChoixCommune";
 import { langueActive, LANGUES_OUVERTES, localeActive, T, t, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 
@@ -368,6 +369,9 @@ export default function Settings() {
           </div>
         )}
 
+        {/* ── COMMUNE DU JARDIN : météo, zone climatique et dates (src/lib/communes.js) ── */}
+        {profile && <CommuneDuJardin profile={profile} saveProfile={saveProfile} />}
+
         {/* ── EXPÉRIENCE AU JARDIN (src/lib/experienceJardinier.json) ── */}
         {profile && (
           <div style={card()}>
@@ -466,7 +470,7 @@ export default function Settings() {
               <div style={{ fontSize:11, color:"#81c784" }}>
                 {geoStatus === "granted"
                   ? t("Activée — {lieu}", { lieu: locationName || t("position enregistrée") })
-                  : t("Désactivée — météo et zone climatique indisponibles")}
+                  : t("Désactivée — météo de la commune de ton jardin")}
               </div>
             </div>
             {geoStatus === "granted" ? (

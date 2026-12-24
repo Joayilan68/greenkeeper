@@ -323,8 +323,8 @@ module.exports = async function handler(req, res) {
       const { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences } = require("./notificationEngine.cjs");
       const { jetonOuverture } = require("./notifOpen.cjs");
       const { clerkGuestActive, essaiActif } = require("./premium.cjs");
-      // ← nouveau : source de vérité de la phase parcours, partagée avec Today.jsx/phaseParcours()
-      const { currentPhase } = require("./parcoursEngine.cjs");
+      // Parcours (même source que Today.jsx/phaseParcours()) et zone du jardin d'après son pays
+      const { currentPhase, canSow, zoneDuJardin, paysCouvert } = require("./parcoursEngine.cjs");
 
       const pruneSub = (err, uid) => supprimerAbonnementMort(supabase, err, uid);
 
@@ -481,11 +481,12 @@ module.exports = async function handler(req, res) {
         const lat = profile && profile.lat;
         const lon = profile && profile.lon;
         if (typeof lat !== "number" || typeof lon !== "number") return null;
-        const key = `${lat.toFixed(2)}_${lon.toFixed(2)}`;
+        const zone = zoneDuJardin(profile);
+        const key = `${lat.toFixed(2)}_${lon.toFixed(2)}_${zone}`;
         if (!(key in weatherCache)) {
           try {
             const base = process.env.SELF_BASE_URL || "https://mongazon360.fr";
-            const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&premium=true`);
+            const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&premium=true&zone=${zone}`);
             weatherCache[key] = r.ok ? ((await r.json()).daily || {}) : null;
           } catch (e) {
             require("./alerting.cjs").reportServerError("Tâche planifiée — météo", e);
@@ -534,7 +535,6 @@ module.exports = async function handler(req, res) {
         try {
           const { palierDu, messageRelance, marquerRetours, ajouterRelance, etapeDemarrage, messageDemarrage,
             jamaisRevenu, aRegarnir, JOUR_FINAL_DEMARRAGE } = require("./relances.cjs");
-          const { canSow } = require("./parcoursEngine.cjs");
           const { ADMIN_EMAILS } = require("./auth.cjs");
           const remMap = {};
           (remindersData || []).forEach(r => { remMap[r.user_id] = r; });
@@ -559,6 +559,7 @@ module.exports = async function handler(req, res) {
             const email = primaryEmail(u);
             if (u.banned || ADMIN_EMAILS.includes((email || "").toLowerCase())) continue;
             if (profileMap[u.id]?.notifs?.rythme === "alertes") continue; // « Alertes seulement » (Paramètres → Mes notifications)
+            if (!paysCouvert(profileMap[u.id])) continue; // pas encore de calendrier à lui proposer
             const consent = consentMap[u.id] || {};
             // Démarrage = message de service (prise en main du compte) : par email même sans les conseils de Bob
             const canal = consent.notifications && subMap[u.id] ? "push"
@@ -586,7 +587,7 @@ module.exports = async function handler(req, res) {
               probleme = Array.isArray(diag?.problemes) ? diag.problemes[0] || null : null;
             }
             // Zones à regarnir : fenêtre de semis de sa zone aujourd'hui (base de connaissances)
-            const semis = final && aRegarnir(probleme) ? canSow({ lat: profile.lat, lon: profile.lon, dateSemis: today, soilTempSource: "estime" }) : null;
+            const semis = final && aRegarnir(probleme) ? canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today, soilTempSource: "estime" }) : null;
             const contexte = { ville: profile.ville, action, conseil: conseilDuJour(today, month), profilComplet, probleme, premier, final, semis };
             const msg = palier ? messageRelance(palier, contexte) : messageDemarrage(etape, contexte);
             const typeMsg = palier ? `relance_${palier}` : `demarrage_${etape}`;
@@ -777,7 +778,6 @@ module.exports = async function handler(req, res) {
       let parcoursSent = 0;
       if (slot === "matin") {
         try {
-          const { canSow } = require("./parcoursEngine.cjs");
           const { data: parcoursData } = await supabase
             .from("parcours")
             .select("*")
@@ -787,11 +787,10 @@ module.exports = async function handler(req, res) {
             const profile = profileMap[p.user_id] || {};
             const sub = subMap[p.user_id];
             const consent = consentMap[p.user_id] || {};
-            if (!consent.notifications || !sub) continue; // pas de push possible
+            if (!consent.notifications || !sub || !paysCouvert(profile)) continue; // pas de push possible, ou pas de calendrier
 
-            const lat = profile.lat, lon = profile.lon;
             // Verdict pour AUJOURD'HUI (date du jour = candidat de semis)
-            const verdict = canSow({ lat, lon, dateSemis: today, soilTempSource: "estime" });
+            const verdict = canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today, soilTempSource: "estime" });
 
             const ev = (p.etapes_validees && typeof p.etapes_validees === "object" && !Array.isArray(p.etapes_validees))
               ? p.etapes_validees : {};
@@ -1117,9 +1116,9 @@ module.exports = async function handler(req, res) {
       let baselineSent = 0;
       if (slot === "matin") {
         const tip = conseilDuJour(today, month, ligueCtx?.astuces);
-        // Astuce du jour : seulement si ses préférences la permettent (thème « Astuces », rythme)
+        // Astuce du jour : seulement si ses préférences la permettent (thème « Astuces », rythme), dans un pays couvert
         const logParCompte = Object.fromEntries((remindersData || []).map(x => [x.user_id, x.notif_log]));
-        const permisSocle = (uid) => permisParPreferences("conseil_jour", profileMap[uid], logParCompte[uid], today);
+        const permisSocle = (uid) => paysCouvert(profileMap[uid]) && permisParPreferences("conseil_jour", profileMap[uid], logParCompte[uid], today);
         for (const s of (subsData || [])) {
           const uid = s.user_id;
           if (pushedToday.has(uid) || (joursInactifMap[uid] ?? 0) >= 7 || !permisSocle(uid)) continue;

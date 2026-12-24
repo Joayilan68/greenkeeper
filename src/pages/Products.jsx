@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSubscription } from "../lib/useSubscription";
 import { useProfile } from "../lib/useProfile";
-import { trackAmazonClick } from "../lib/useAmazonProducts";
 import AMAZON_PRODUCTS from "../lib/amazonProducts";
 import { card, btn, scroll } from "../lib/styles";
 import { ajouterAchat, achatsAnnee } from "../lib/depenses";
 import { getBudgetTier, selectProduit, quantitePour } from "../lib/selectionProduits";
+import { liensAmazon, permisDansLePays } from "../lib/planEntretien";
+import BoutonAmazon from "../components/BoutonAmazon";
 import BudgetDepenses from "../components/BudgetDepenses";
 import KitSaison from "../components/KitSaison";
 
@@ -59,12 +60,7 @@ function ProductRow({ amazonKey, tier, profile, saveProfile }) {
             </div>
           )}
         </div>
-        <button
-          onClick={() => { trackAmazonClick(amazonKey, null, 0); window.open(produit.url, "_blank", "noopener,noreferrer"); }}
-          style={{ background:"#FF9900", border:"none", borderRadius:8, padding:"9px 14px", color:"#111", fontSize:12, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap", flexShrink:0 }}
-        >
-          🛒 Amazon →
-        </button>
+        <BoutonAmazon cle={amazonKey} produit={produit} profile={profile} />
       </div>
       {prixAchat === null ? (
         <button onClick={() => setPrixAchat(produit.prix ? String(Math.round(produit.prix * quantite * 100) / 100).replace(".", ",") : "")}
@@ -94,6 +90,9 @@ export default function Products() {
   const tier        = isPaid ? getBudgetTier(profile?.budget) : "standard";
   const cat         = CATEGORIES.find(c => c.id === activeTab) || CATEGORIES[0];
   const isPhytoCat  = cat.isPhyto === true;
+  const amazon      = liensAmazon(profile);
+  // Anti-mousse : seulement dans les pays où les particuliers peuvent l'utiliser
+  const cles        = cat.keys.filter(key => key !== "antiMousse" || permisDansLePays("antimousse", profile));
 
   return (
     <div>
@@ -103,7 +102,7 @@ export default function Products() {
           <div>
             <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>Produits</div>
             <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>
-              Mongazon360<sup style={{ fontSize:7 }}>®</sup> · Sélection adaptée · Recherche Amazon en direct
+              Mongazon360<sup style={{ fontSize:7 }}>®</sup> · Sélection adaptée{amazon && " · Recherche Amazon en direct"}
             </div>
           </div>
         </div>
@@ -114,7 +113,7 @@ export default function Products() {
         {/* ═══════════════════════════════════════════════════════════════ */}
         {/* MENTION 4 AVOCAT — BANDEAU AFFILIATION AMAZON (en haut, visible) */}
         {/* ═══════════════════════════════════════════════════════════════ */}
-        <div style={{
+        {amazon && <div style={{
           ...card(),
           background:"rgba(255,153,0,0.06)",
           border:"1px solid rgba(255,153,0,0.25)",
@@ -127,7 +126,7 @@ export default function Products() {
               En tant que Partenaire Amazon, Mongazon360<sup style={{ fontSize:7 }}>®</sup> perçoit une commission sur les achats éligibles, sans surcoût pour vous. Prix et disponibilités gérés par Amazon.
             </div>
           </div>
-        </div>
+        </div>}
 
         {isPaid && profile?.budget && (
           <div style={{ ...card(), background:"rgba(76,175,80,0.08)", border:"1px solid rgba(76,175,80,0.2)", padding:"10px 14px" }}>
@@ -215,10 +214,10 @@ export default function Products() {
         {/* ── Liste produits ── */}
         <div style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>{cat.icon} {cat.label}</div>
-          <div style={{ fontSize:11, color:"#81c784", marginBottom:12 }}>
+          {amazon && <div style={{ fontSize:11, color:"#81c784", marginBottom:12 }}>
             Résultats actualisés en temps réel sur Amazon · Prix et disponibilités gérés par Amazon
-          </div>
-          {cat.keys.map(key => (
+          </div>}
+          {cles.map(key => (
             <ProductRow key={key} amazonKey={key} tier={tier} profile={profile} saveProfile={saveProfile} />
           ))}
         </div>
@@ -226,9 +225,9 @@ export default function Products() {
         {/* ── Footer affiliation rappel + marque déposée ── */}
         <div style={{ ...card(), textAlign:"center", padding:16, background:"rgba(255,255,255,0.03)" }}>
           <div style={{ fontSize:12, color:"#81c784", marginBottom:4 }}>💡 Produits sélectionnés selon votre profil</div>
-          <div style={{ fontSize:11, color:"#81c784", opacity:0.7, lineHeight:1.5 }}>
+          {amazon && <div style={{ fontSize:11, color:"#81c784", opacity:0.7, lineHeight:1.5 }}>
             En tant que Partenaire Amazon, Mongazon360<sup style={{ fontSize:7 }}>®</sup> perçoit une commission sur les achats éligibles · Prix et disponibilités gérés par Amazon
-          </div>
+          </div>}
           <div style={{ fontSize:9, color:"#3a5c44", marginTop:10, lineHeight:1.6 }}>
             © {new Date().getFullYear()} Mongazon360<sup style={{ fontSize:7 }}>®</sup> — Marque déposée et enregistrée à l'EUIPO
           </div>

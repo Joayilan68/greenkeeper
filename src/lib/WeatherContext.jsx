@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { computeAlerts } from "./lawn";
+import { zoneClimatique } from "./planEntretien";
 import { lieuDuJardin, PROFIL_CHANGE } from "./useProfile";
 
 export const WeatherContext = createContext(null);
@@ -33,7 +34,7 @@ export function WeatherProvider({ children, isPaid }) {
   useEffect(() => {
     const relire = () => setJardin((avant) => {
       const relu = lieuDuJardin();
-      return relu?.lat === avant?.lat && relu?.lon === avant?.lon ? avant : relu;
+      return JSON.stringify(relu) === JSON.stringify(avant) ? avant : relu;
     });
     window.addEventListener(PROFIL_CHANGE, relire);
     return () => window.removeEventListener(PROFIL_CHANGE, relire);
@@ -79,7 +80,7 @@ export function WeatherProvider({ children, isPaid }) {
     try {
       // Jeton Clerk : le serveur applique les mesures de la station connectée de l'utilisateur au jour 0
       const token = await window.Clerk?.session?.getToken().catch(() => null);
-      const r = await fetch(`/api/weather?lat=${lat}&lon=${lon}&premium=${isPaid ? "true" : "false"}${jardin ? `&jardin=${jardin.lat},${jardin.lon}` : ""}`,
+      const r = await fetch(`/api/weather?lat=${lat}&lon=${lon}&premium=${isPaid ? "true" : "false"}${jardin ? `&jardin=${jardin.lat},${jardin.lon}&zone=${zoneClimatique(jardin)}` : ""}`,
         token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
       const d = await r.json();
       if (remplacee()) return;

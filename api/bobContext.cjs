@@ -4,7 +4,8 @@
 // (base de connaissances), équipement et dépenses gazon de l'année, dernières actions, dernier diagnostic photo, parcours
 // en cours, météo des 5 jours (température du sol et évaporation pour Premium). Texte compact pour limiter les jetons.
 
-const { currentPhase, zoneFromLatLon, ZONES } = require("./parcoursEngine.cjs");
+const { currentPhase, zoneDuJardin, paysCouvert, ZONES } = require("./parcoursEngine.cjs");
+const { altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
 // Mois de chaque action dans le calendrier unique, avec les exceptions par zone, sol et gazon (comme les notifications)
 const { moisCalendrier } = require("./notificationEngine.cjs");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
@@ -58,7 +59,7 @@ async function meteo(profile, premium) {
   if (typeof lat !== "number" || typeof lon !== "number") return null;
   try {
     const base = process.env.SELF_BASE_URL || "https://mongazon360.fr";
-    const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}${premium ? "&premium=true" : ""}`,
+    const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&zone=${zoneDuJardin(profile)}${premium ? "&premium=true" : ""}`,
       { signal: AbortSignal.timeout(4000) });
     if (!r.ok) return null;
     const d = (await r.json()).daily || {};
@@ -91,10 +92,15 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
 
   l.push(`Date du jour : ${today.split("-").reverse().join("/")} (${MOIS[month] || ""}) · Score de santé du gazon dans l'app : ${score}/100`);
   l.push(`Gazon : ${lisible(p.pelouse) || "non renseigné"} · sol : ${lisible(p.sol) || "?"} · surface : ${p.surface ? p.surface + " m²" : "?"} · exposition : ${lisible(p.exposition) || "?"}`);
-  if (typeof p.lat === "number" && typeof p.lon === "number") {
-    const cle = zoneFromLatLon(p.lat, p.lon);
+  if (!paysCouvert(p)) {
+    l.push("Son jardin est dans un pays que Mongazon360 ne couvre pas encore : pas de zone climatique ni de calendrier. Explique les gestes "
+      + "et leurs conditions (température du sol, hauteur, météo), sans donner ni date ni mois, et dis-le simplement s'il demande quand agir.");
+  } else if (typeof p.lat === "number" && typeof p.lon === "number") {
+    const cle = zoneDuJardin(p);
     l.push(`Zone climatique ${ZONES[cle].label} : ${CLIMATS[cle]}`);
     l.push(calendrierDuMois(cle, p, month, today, m?.premiereTonte, hist));
+    if (p.alt >= ALTITUDE_MAX) l.push(`Jardin à ${Math.round(p.alt)} m d'altitude : les dates de Mongazon360 ne sont pas faites pour la montagne, `
+      + "où le printemps arrive plus tard. Dis-le dès que tu cites une date, et fie-toi au sol : 8 °C pour la reprise de la pousse, 10 °C pour semer.");
   }
   const sol = String(p.sol || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (ARROSAGE[sol]) l.push(`Arrosage pour son sol (${lisible(p.sol)}) : ${ARROSAGE[sol]}`);

@@ -16,6 +16,7 @@ import { useProfile } from "../lib/useProfile";
 import { useWeather } from "../lib/useWeather";
 import { useSubscription } from "../lib/useSubscription";
 import { calcLawnScore } from "../lib/lawnScore";
+import { paysCouvert } from "../lib/planEntretien";
 import { useHistory } from "../lib/useHistory";
 import { useDiagnostics } from "../lib/useDiagnostics";
 import { trackFunnel } from "../lib/funnel";
@@ -169,7 +170,8 @@ export default function AIAssistant() {
   const bottomRef = useRef();
   const inputRef  = useRef();
   const month     = new Date().getMonth() + 1;
-  const { score } = calcLawnScore({ weather, profile, history, month, diagnostics });
+  // Pays que nos calendriers ne couvrent pas : pas de score, ni ici ni sur l'accueil
+  const score = paysCouvert(profile) ? calcLawnScore({ weather, profile, history, month, diagnostics }).score : null;
 
   useEffect(() => {
     if (open) {
