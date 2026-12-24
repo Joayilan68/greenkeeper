@@ -9,7 +9,7 @@ const SITE = "https://mongazon360.fr";
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
 // Règles de l'app (src/lib/origineVisite.json) écrites dans les pages : source d'une visite, pays et langue du visiteur
 const { etiquettes, sites, fuseaux } = JSON.parse(readFileSync(new URL("../src/lib/origineVisite.json", import.meta.url), "utf8"));
-const SOURCES = JSON.stringify({ etiquettes, sites });
+export const SOURCES = JSON.stringify({ etiquettes, sites });
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Typographie française du texte affiché : espace insécable avant ? ! : ; » et après «, et entre un nombre et son unité,
@@ -171,8 +171,9 @@ const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Andro
 // jeton de l'abonné) ; sobre : sans bouton de l'app ni mesure d'audience de l'app
 // hub : page de la rubrique, plus large, avec la loupe de la recherche dans l'en-tête et son en-tête pleine largeur (avant)
 // au-dessus du contenu (scripts/rubriqueConseils.mjs) ; lecture : article, au même style (loupe vers la recherche de la
-// rubrique, barre de progression de la lecture sous l'en-tête)
-export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, lecture = false, avant = "" }) {
+// rubrique, barre de progression de la lecture sous l'en-tête) ; installable : page « Télécharger l'app », que l'iPhone ajoute
+// à l'écran d'accueil comme l'app (manifeste et icône), sans le bouton fixe de l'app
+export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, lecture = false, installable = false, avant = "" }) {
   const url = SITE + path;
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -184,7 +185,11 @@ export function page({ title, description, path, ogType, jsonLd, body, campagne,
 ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="${url}" />`}
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />${installable ? `
+<link rel="manifest" href="/manifest.json" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Mongazon360" />` : ""}
 <meta property="og:type" content="${ogType}" />
 <meta property="og:url" content="${url}" />
 <meta property="og:title" content="${esc(title)}" />
@@ -209,10 +214,10 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
   ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div>${lecture
   ? `<div class="avance" aria-hidden="true"><i></i></div>` : ""}</header>
 ${avant}<main>${body}</main>
-${pro || sobre ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>${PRINTEMPS
-  ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(PRINTEMPS.bouton)}</a>${SCRIPT_HIVER}` : ""}
+${pro || sobre ? "" : `${installable ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>${PRINTEMPS
+  ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(PRINTEMPS.bouton)}</a>${SCRIPT_HIVER}` : ""}`}
 ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
-<footer><div><a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
+<footer><div><a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
 </body>
 </html>
 `;
@@ -441,7 +446,7 @@ ${cote}</div>${SCRIPT_LECTURE}`;
 
 // ── Pages « Qui sommes-nous », « Devenir partenaire » et « Presse », au style des articles ────────────────────────────
 // En-tête photo, texte en cartes et, sur ordinateur, colonne collante avec le sommaire (partie en cours surlignée)
-const CSS_CARTES = `
+export const CSS_CARTES = `
 .lec h1{text-wrap:balance}.lec .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0}
 .lec .actions a{padding:12px 18px;border:1px solid #43a047;border-radius:12px;color:#fff;font-size:16px;font-weight:700;line-height:1.5;text-align:center;text-decoration:none;white-space:normal}.lec .actions .sec{border-color:rgba(255,255,255,.45)}
 .fonctions{display:grid;gap:10px;margin:14px 0;padding:0;list-style:none}
@@ -463,7 +468,7 @@ const CSS_A_PROPOS = `
 .bientot{display:inline-block;padding:1px 10px;border-radius:99px;background:#fff3cd;color:#6b4e00;font-size:13px;font-style:normal;font-weight:700}
 .lecture article .actions a{display:inline-block;padding:13px 24px;border-radius:12px;color:#fff;font-size:16px;line-height:1.4}
 @media(min-width:640px){.ecran>div{grid-template-columns:1fr 1fr}.fonctions.auto{grid-template-columns:1fr 1fr}.auto li:nth-child(3){grid-column:1/-1}}`;
-const enTete = ({ id, photo, page, puces, titre, chapo, actions }) => typo(`<section class="ent lec" aria-labelledby="${id}"><img class="fond" src="${photo}" alt="" width="1200" height="750" fetchpriority="high" /><div class="in">
+export const enTete = ({ id, photo, page, puces, titre, chapo, actions }) => typo(`<section class="ent lec" aria-labelledby="${id}"><img class="fond" src="${photo}" alt="" width="1200" height="750" fetchpriority="high" /><div class="in">
 <nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › ${page}</nav>
 <p class="puces-art">${puces.map(([ancre, texte]) => `<a href="#${ancre}">${texte}</a>`).join("")}</p>
 <h1 id="${id}">${titre}</h1>

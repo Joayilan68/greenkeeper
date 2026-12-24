@@ -7,7 +7,8 @@
 //    page « Qui sommes-nous » (content/a-propos.md → dist/a-propos/index.html), page « Devenir partenaire » des
 //    professionnels (dist/partenaires/index.html), page « Presse » (dist/presse/index.html), outil « Le calendrier de ma
 //    pelouse » (dist/calendrier-pelouse/index.html : scripts/calendrierPelouse.mjs ; ses PDF à imprimer, public/calendrier,
-//    doivent être à jour : scripts/calendrierImprimer.mjs) et page /email de l'email du vendredi (non indexée).
+//    doivent être à jour : scripts/calendrierImprimer.mjs), page « Télécharger l'app » (dist/telecharger/index.html :
+//    scripts/telechargerApp.mjs) et page /email de l'email du vendredi (non indexée).
 // 3. dist/sitemap.xml, dist/conseils.json et dist/produits.json (articles et catalogue Amazon lus par Bob), et dist/llms.txt
 //    (présentation du site et liste des articles pour les assistants IA, format llmstxt.org).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
@@ -18,6 +19,7 @@ import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPa
 import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
 import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
 import { verifierCalendriers } from "./calendrierImprimer.mjs";
+import { telechargerPage } from "./telechargerApp.mjs";
 import { accueilStatique } from "./accueilStatique.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
@@ -143,6 +145,7 @@ writeFileSync("dist/llms.txt", [
   "",
   "## À propos",
   "",
+  `- [Télécharger l'app](${SITE}/telecharger): gratuite, sur Android avec Google Play et sur iPhone depuis le site`,
   `- [Qui sommes-nous](${SITE}/a-propos): l'application Mongazon360 et sa méthode`,
   `- [Devenir partenaire](${SITE}/partenaires): pour les paysagistes et jardiniers professionnels`,
   `- [Presse](${SITE}/presse): présentation, chiffres clés, kit presse et contacts`,
@@ -184,6 +187,8 @@ mkdirSync("dist/a-propos", { recursive: true });
 writeFileSync("dist/a-propos/index.html", aProposPage(typo(marked.parse(readFileSync("content/a-propos.md", "utf8")))));
 mkdirSync("dist/calendrier-pelouse", { recursive: true });
 writeFileSync("dist/calendrier-pelouse/index.html", calendrierPage(articles.filter(surLeSite)));
+mkdirSync("dist/telecharger", { recursive: true });
+writeFileSync("dist/telecharger/index.html", telechargerPage());
 verifierCalendriers();
 mkdirSync("dist/partenaires", { recursive: true });
 writeFileSync("dist/partenaires/index.html", partenairesPage());
@@ -202,6 +207,7 @@ const urls  = [
     `  <url><loc>${SITE}${p.path === "/" ? "/" : p.path}</loc><lastmod>${today}</lastmod><priority>${p.priority}</priority></url>`),
   `  <url><loc>${SITE}/conseils</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
   `  <url><loc>${SITE}/calendrier-pelouse</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
+  `  <url><loc>${SITE}/telecharger</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
   `  <url><loc>${SITE}/a-propos</loc><lastmod>${today}</lastmod><priority>0.5</priority></url>`,
   `  <url><loc>${SITE}/partenaires</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
   `  <url><loc>${SITE}/presse</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
