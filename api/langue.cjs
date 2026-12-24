@@ -1,12 +1,13 @@
 // api/langue.cjs
-// Langue de l'utilisateur côté serveur : envoyée par l'app ou gardée dans le profil (data.langue) ; français si elle est inconnue.
+// Langue de l'utilisateur côté serveur : envoyée par l'app ou gardée dans le profil (data.langue) ; français si elle est inconnue
+// ou pas encore ouverte en production (src/lib/langues.json), comme dans l'app.
 // 1. Messages du serveur affichés par l'app : écrits en français, traduits à l'affichage d'après leur modèle (« {nom} ne répond
 //    pas… », tMessage de src/lib/langue.js). aTraduire remplit les variables et marque le texte pour le contrôle des traductions
 //    (scripts/traductions.mjs).
 // 2. Notifications et emails, envoyés par le serveur : écrits comme dans l'app, avec t, tn et les dates de la langue, dans une
 //    fonction passée à enLangue(langue, …). Leurs traductions sont à part (src/lib/traductions/serveur/<code>.json), pour que
 //    l'app ne les télécharge pas ; un texte commun avec l'app a la même traduction qu'elle.
-const LANGUES = require("../src/lib/langues.json").langues.map((l) => l.code);
+const LANGUES = require("../src/lib/langues.json").langues.filter((l) => l.production || process.env.VERCEL_ENV !== "production").map((l) => l.code);
 const DICTIONNAIRES = { en: () => require("../src/lib/traductions/en.json"), de: () => require("../src/lib/traductions/de.json") };
 const ENVOIS = { en: () => require("../src/lib/traductions/serveur/en.json"), de: () => require("../src/lib/traductions/serveur/de.json") };
 
