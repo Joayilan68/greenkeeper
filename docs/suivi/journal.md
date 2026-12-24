@@ -2664,3 +2664,5 @@ du premier onglet).
   (`fr.mongazon360.app`) est maintenant reconnue ; même règle pour le bouton Google Play des pages du site. Défaut reproduit, puis
   corrigé, avec une page d'origine simulée ; pas essayé sur un vrai téléphone. Présent en prod : part avec la prochaine mise en
   prod (go de Jordan).
+  Second constat, même correctif : le bouton « Télécharger sur Google Play » ne s'affichait plus dans les 54 articles depuis leur
+  nouveau style (prod du 14/12) ; seule la page Conseils le montrait. Il revient sur les téléphones Android, hors de notre app.
