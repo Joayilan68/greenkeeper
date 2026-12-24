@@ -235,13 +235,15 @@ const SOURCE_META = {
   autre:     { icon: "🌐", label: "Autre",     color: "#bcaaa4" },
 };
 
-// Parcours d'acquisition par pays et, dès qu'il y en a plusieurs, par langue (plan des langues) : `parcoursParLieu`, api/stats.js
+// Nom d'un pays (« region ») ou d'une langue (« language ») d'après son code
 const AUTRES_LIEUX = { OM: "Outre-mer", autre: "Autres pays", "?": "Inconnu" };
+const nomLieu = (type, cle) => {
+  const nom = AUTRES_LIEUX[cle] || new Intl.DisplayNames("fr", { type }).of(cle);
+  return nom[0].toUpperCase() + nom.slice(1);
+};
+
+// Parcours d'acquisition par pays et, dès qu'il y en a plusieurs, par langue (plan des langues) : `parcoursParLieu`, api/stats.js
 function ParcoursParLieu({ lieux }) {
-  const nom = (type, cle) => {
-    const n = AUTRES_LIEUX[cle] || new Intl.DisplayNames("fr", { type }).of(cle);
-    return n[0].toUpperCase() + n.slice(1);
-  };
   const col = { width: 56, flexShrink: 0, textAlign: "right" };
   return [["Par pays", "region", lieux.pays], ["Par langue de l'app", "language", lieux.langues]].map(([titre, type, lignes]) => (type === "region" || lignes.length > 1) && (
     <div key={type} style={{ marginTop:12 }}>
@@ -251,12 +253,38 @@ function ParcoursParLieu({ lieux }) {
       </div>
       {lignes.map(l => (
         <div key={l.cle} style={{ display:"flex", fontSize:12, padding:"5px 0", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
-          <span style={{ flex:1, minWidth:0 }}>{nom(type, l.cle)}</span>
+          <span style={{ flex:1, minWidth:0 }}>{nomLieu(type, l.cle)}</span>
           <span style={{ ...col, fontWeight:700, color:"#4FC3F7" }}>{l.visites}</span><span style={col}>{l.entrees}</span><span style={col}>{l.inscriptions}</span><span style={col}>{l.premium}</span>
         </div>
       ))}
     </div>
   ));
+}
+
+// Ventes aux particuliers des autres pays de l'UE : seuil annuel de TVA (api/ventesUE.cjs)
+function CarteVentesUE({ plafond, alerte, annees: [annee, precedente] }) {
+  const couleur = annee.total >= plafond ? "#ef5350" : annee.total >= alerte ? "#f9a825" : "#66bb6a";
+  const parPays = (montants) => Object.entries(montants).sort((a, b) => b[1] - a[1]).map(([code, m]) => `${nomLieu("region", code)} ${eur(m)}`).join(" · ");
+  return (
+    <div style={card()}>
+      <div style={cardTitle}><span>🇪🇺 Ventes dans les autres pays de l'UE</span><span style={{ fontSize:11, color:"#81c784" }}>{annee.annee}</span></div>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline" }}>
+        <span style={{ fontSize:22, fontWeight:800, color:couleur }}>{eur(annee.total)}</span>
+        <span style={{ fontSize:11, color:"#81c784" }}>seuil {plafond.toLocaleString("fr-FR")} € par an</span>
+      </div>
+      <div style={{ background:"rgba(255,255,255,0.06)", borderRadius:8, height:10, overflow:"hidden", margin:"6px 0 8px" }}>
+        <div style={{ width:`${Math.min(100, annee.total / plafond * 100)}%`, height:"100%", background:couleur }} />
+      </div>
+      <div style={{ fontSize:12, color:"#cfe8d4", lineHeight:1.6 }}>
+        {parPays(annee.pays) || "Aucune vente cette année"}<br />
+        <span style={{ color:"#81c784" }}>{precedente.annee} : {eur(precedente.total)}{precedente.total > 0 && ` (${parPays(precedente.pays)})`}</span>
+        {Object.keys(annee.horsUE).length > 0 && <><br /><span style={{ color:"#ffcc80" }}>Hors de l'UE, hors de ce seuil : {parPays(annee.horsUE)}</span></>}
+      </div>
+      <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, lineHeight:1.5 }}>
+        Paiements encaissés, remboursements déduits, d'après le pays de l'adresse de paiement. Jusqu'à {plafond.toLocaleString("fr-FR")} € par an, tous ces pays réunis, cette année et la précédente : pas de TVA (franchise, article 293 B). Au-delà, la TVA du pays du client est due. Email d'alerte à {alerte.toLocaleString("fr-FR")} €, pour choisir à temps entre le guichet unique et le régime européen des petites entreprises. Chiffre relevé chaque matin pour le point du lundi.
+      </div>
+    </div>
+  );
 }
 
 function SourceBreakdown({ sources, title }) {
@@ -1029,6 +1057,7 @@ export default function Pilotage() {
                 <Agrandir titre="📅 Revenus — 6 mois (€)">{taille => <MiniChart data={revenue.months} valueKey="revenue" color="#e65100" unit="€" taille={taille} />}</Agrandir>
               </div>
             )}
+            {revenue?.ventesUE && <CarteVentesUE {...revenue.ventesUE} />}
             {/* ── Compte de résultat : produits − charges (mensuel / annuel) ── */}
             {(() => {
               const k      = periode === "an" ? 12 : 1;

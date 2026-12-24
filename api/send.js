@@ -1167,6 +1167,12 @@ module.exports = async function handler(req, res) {
         } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — purge photos (RGPD 90 j)", e); }
       }
 
+      // ── Ventes aux particuliers des autres pays de l'UE : seuil de TVA (ventesUE.cjs) — créneau MATIN ──
+      if (slot === "matin") {
+        try { await require("./ventesUE.cjs").relever(); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ventes dans les autres pays de l'UE", e); }
+      }
+
       // ── Contrôle Groq — créneau MATIN : les modèles utilisés existent-ils encore ? ──
       if (slot === "matin") {
         try {

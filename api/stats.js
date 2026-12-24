@@ -280,54 +280,22 @@ async function handleRevenue(req, res) {
     const arrondi = (v) => Math.round(v * 100) / 100;
     const mrr = arrondi(mensuels + annuels / 12);
 
-    // ── 2. Revenus des 6 derniers mois ────────────────────────────────────
-    const months = [];
-    for (let i = 5; i >= 0; i--) {
-      const d      = new Date();
-      d.setDate(1);
-      d.setMonth(d.getMonth() - i);
-      const start  = Math.floor(d.getTime() / 1000);
-      const end    = Math.floor(new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime() / 1000);
+    // ── 2. Revenus des 6 derniers mois et des 8 dernières semaines, remboursements déduits ; ventes hors de France ──
+    const { paiements, ventesUE } = require("./ventesUE.cjs");
+    const encaisses = await paiements(), maintenant = Date.now();
+    const revenu = (compte) => arrondi(encaisses.filter(compte).reduce((t, p) => t + p.montant, 0));
+    const [annee, mois] = jourParis(maintenant).split("-").map(Number);
+    const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(annee, mois - 6 + i, 15))).map(d => ({
+      label:   d.toLocaleDateString("fr-FR", { month:"short", year:"2-digit", timeZone:"UTC" }),
+      revenue: revenu(p => jourParis(p.date).startsWith(d.toISOString().slice(0, 7))),
+    }));
+    const semaine = 7 * 864e5;
+    const weeks = Array.from({ length: 8 }, (_, i) => 7 - i).map(i => ({
+      label:   i === 0 ? "Cette sem." : `S-${i}`,
+      revenue: revenu(p => p.date > maintenant - (i + 1) * semaine && p.date <= maintenant - i * semaine),
+    }));
 
-      const chargeRes = await fetch(
-        `https://api.stripe.com/v1/charges?created[gte]=${start}&created[lte]=${end}&limit=100`,
-        { headers: { "Authorization": `Bearer ${stripeKey}` } }
-      );
-      const chargeData = await chargeRes.json();
-      const charges    = chargeData.data || [];
-      const total      = charges
-        .filter(c => c.paid && !c.refunded)
-        .reduce((sum, c) => sum + c.amount, 0) / 100;
-
-      months.push({
-        label:   d.toLocaleDateString("fr-FR", { month:"short", year:"2-digit" }),
-        revenue: Math.round(total * 100) / 100
-      });
-    }
-
-    // ── 3. Revenus des 8 dernières semaines ───────────────────────────────
-    const now   = Math.floor(Date.now() / 1000);
-    const weeks = [];
-    for (let i = 7; i >= 0; i--) {
-      const start = now - (i + 1) * 7 * 24 * 3600;
-      const end   = now - i       * 7 * 24 * 3600;
-
-      const wRes  = await fetch(
-        `https://api.stripe.com/v1/charges?created[gte]=${start}&created[lte]=${end}&limit=100`,
-        { headers: { "Authorization": `Bearer ${stripeKey}` } }
-      );
-      const wData  = await wRes.json();
-      const wTotal = (wData.data || [])
-        .filter(c => c.paid && !c.refunded)
-        .reduce((sum, c) => sum + c.amount, 0) / 100;
-
-      weeks.push({
-        label:   i === 0 ? "Cette sem." : `S-${i}`,
-        revenue: Math.round(wTotal * 100) / 100
-      });
-    }
-
-    // ── 4. Balance Stripe ─────────────────────────────────────────────────
+    // ── 3. Balance Stripe ─────────────────────────────────────────────────
     const balRes  = await fetch("https://api.stripe.com/v1/balance", {
       headers: { "Authorization": `Bearer ${stripeKey}` }
     });
@@ -347,6 +315,7 @@ async function handleRevenue(req, res) {
       arr: arrondi(mrr * 12),
       months,
       weeks,
+      ventesUE: ventesUE(encaisses),
       balance: { available, pending }
     });
 

@@ -224,10 +224,12 @@
   France seulement : « Trouver un pro », les paysagistes partenaires et la ligue d'hiver 2026-2027, cachée pour un jardin
   dans un autre pays. Pilotage reste en français.
 - TVA (décision de Jordan du 12/12/2026, sans comptable) : sous 10 000 € par an de ventes aux particuliers des autres pays de
-  l'UE (tous pays confondus, année civile en cours et précédente), rien ne change (franchise de l'article 293 B) ; compteur de
-  ces ventes (pays du client de chaque paiement Stripe) dans Pilotage → Finances, alerte à 8 000 € (carte et point du lundi),
-  à construire avant la mise en ligne de février ; au-delà, étudier sur les sites officiels le régime européen des petites
-  entreprises et le guichet unique (OSS) avant d'atteindre le seuil.
+  l'UE (tous pays confondus, année civile en cours et précédente), rien ne change (franchise de l'article 293 B) ; au-delà,
+  étudier sur les sites officiels le régime européen des petites entreprises et le guichet unique (OSS) avant d'atteindre le
+  seuil. Compteur (`api/ventesUE.cjs` ; STA, 24/12/2026) : paiements Stripe par pays de l'adresse de paiement, remboursements
+  déduits ; carte de Pilotage → Finances ; relevé chaque matin dans `system_status` (`ventes_ue`, lu par le point du lundi) ;
+  email d'alerte à 8 000 €, puis à 10 000 €. Hors de l'UE, ventes affichées à part : au Royaume-Uni, la TVA britannique est due
+  dès la première vente (gov.uk, lu le 24/12/2026), à trancher avant l'ouverture de l'app en anglais.
 
 ## SEO et contenus
 - Pages publiques (titre, description, canonique) : `src/lib/seoPages.json`, pré-générées au build par

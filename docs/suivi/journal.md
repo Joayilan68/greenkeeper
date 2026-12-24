@@ -2675,3 +2675,11 @@ du premier onglet).
   Pilotage (il y en avait quatre). Les visites passées ne peuvent pas être corrigées : la page d'origine n'est pas enregistrée.
   Textes complétés (à valider par Jordan avant la prod) : page Cookies, « Compteurs internes », et politique de confidentialité,
   5.2 ; à noter dans la version V9 du registre des traitements.
+- 24/12/2026 (après-midi) — Chantier n° 5 terminé sur STA : compteur des ventes aux particuliers des autres pays de l'UE (TVA,
+  décision de Jordan du 12/12). Carte dans Pilotage → Finances : total de l'année, année précédente, montant par pays, seuil de
+  10 000 € ; email d'alerte à 8 000 € puis à 10 000 €, une fois par année ; chiffre relevé chaque matin pour le point du lundi.
+  Les revenus par mois et par semaine viennent de la même lecture des paiements (une requête à Stripe au lieu de 14), à l'heure de
+  Paris, remboursements partiels déduits. Testé avec des paiements simulés.
+  Point relevé sur le site officiel britannique : la TVA y est due dès la première vente en ligne à un particulier, sans seuil
+  pour un vendeur étranger ; le Royaume-Uni n'est pas dans le plan des langues, mais un Britannique pourrait s'abonner : à
+  trancher avec Jordan avant l'ouverture de l'app en anglais (mars).
