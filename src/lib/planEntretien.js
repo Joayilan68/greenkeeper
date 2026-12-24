@@ -11,7 +11,7 @@ import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import CLIMAT from "./zonesClimat.json";
 import { zoneDe, zoneDuJardin } from "./zoneClimat.mjs";
-import { aTraduire, decimales, jourMois, t } from "./langue";
+import { aTraduire, decimales, jourMois, nombre, t } from "./langue";
 
 // ── Équipement déclaré (profil) — adapte les recommandations ─────────────────
 // Robot tondeuse → la tonte est gérée par le robot (on retire l'action tonte).
@@ -56,19 +56,12 @@ const ventFort    = (w) => w?.wind   !== undefined && w.wind >= 40;
 // Raisons au format « court — explication » comme les autres blocages (le court sert d'étiquette dans « Aujourd'hui »).
 function tonteMouillee(w) {
   const P = TONTE.pluie;
-  const mouille = "herbe mouillée, coupe irrégulière et risque de maladie";
-  if (typeof w?.code === "number" && w.code >= P.codeMeteoMin) return `Il pleut aujourd'hui — ${mouille}`;
-  if (typeof w?.precip === "number" && w.precip >= P.mmJour) return `Pluie prévue (${String(w.precip).replace(".", ",")} mm) — ${mouille}`;
-  if (typeof w?.precip_veille === "number" && w.precip_veille > P.mmVeille) return "Sol détrempé — il a beaucoup plu hier, attends demain pour tondre";
+  if (typeof w?.code === "number" && w.code >= P.codeMeteoMin) return t("Il pleut aujourd'hui — herbe mouillée, coupe irrégulière et risque de maladie");
+  if (typeof w?.precip === "number" && w.precip >= P.mmJour)
+    return t("Pluie prévue ({mm} mm) — herbe mouillée, coupe irrégulière et risque de maladie", { mm: nombre(w.precip) });
+  if (typeof w?.precip_veille === "number" && w.precip_veille > P.mmVeille) return t("Sol détrempé — il a beaucoup plu hier, attends demain pour tondre");
   return null;
 }
-
-// ── Helpers type de gazon ─────────────────────────────────────────────────────
-// Compatible multi-select (gazons[]) ET single-select (pelouse)
-const isGazonOmbre    = (p) => p?.pelouse === "ombre" ||
-  (Array.isArray(p?.gazons) && p.gazons.includes("ombre"));
-const isGazonRustique = (p) => p?.pelouse === "rustique" ||
-  (Array.isArray(p?.gazons) && p.gazons.includes("rustique"));
 
 // ── Helpers objectif profil ───────────────────────────────────────────────────
 const isObjectifNaturel = (p) => p?.objectif === "naturel";
@@ -174,7 +167,9 @@ export function hauteurSaison(profile, month) {
 }
 
 function conseilTonte(profile, month) {
-  return `Hauteur ${hauteurSaison(profile, month)} cm${profile?.objectif === "naturel" ? " (+1 cm en objectif naturel)" : ""} · jamais plus d'un tiers de la hauteur`;
+  const hauteur = hauteurSaison(profile, month);
+  return isObjectifNaturel(profile) ? t("Hauteur {hauteur} cm (+1 cm en objectif naturel) · jamais plus d'un tiers de la hauteur", { hauteur })
+    : t("Hauteur {hauteur} cm · jamais plus d'un tiers de la hauteur", { hauteur });
 }
 
 // Mois où une action est proposée : src/lib/calendrierActions.json (base de connaissances, onglet « Zones x Mois »),
@@ -205,15 +200,15 @@ export const ACTIONS_PLAN = [
       if (premiere) return { blocked: true, tropTot: true, raison: attendrePremiereTonte(premiere) };
       const mouillee = tonteMouillee(w);
       if (mouillee) return { blocked: true, raison: mouillee };
-      if (ventFort(w))       return { blocked: true, raison: "Vents forts (≥40km/h) — reporter" };
-      if (w?.temp_min !== undefined && w.temp_min <= 0) return { blocked: true, raison: "Gel — ne pas tondre le gazon gelé" };
+      if (ventFort(w))       return { blocked: true, raison: t("Vents forts (≥40km/h) — reporter") };
+      if (w?.temp_min !== undefined && w.temp_min <= 0) return { blocked: true, raison: t("Gel — ne pas tondre le gazon gelé") };
       return { blocked: false };
     },
     keywords:     ["tonte"],
     // Robot déclaré → on transforme en SUPERVISION (filet de sécurité : si le robot
     // ne tond pas — panne, débranché, non connecté — l'utilisateur est quand même invité à vérifier).
     detail:       (plan, arros, profile, month) => hasRobotTondeuse(profile)
-      ? "🤖 Robot : vérifiez que la tonte a bien eu lieu (lame, hauteur)"
+      ? t("🤖 Robot : vérifiez que la tonte a bien eu lieu (lame, hauteur)")
       : conseilTonte(profile, month),
     needsProduct: false,
     exclusive:    [],
@@ -234,19 +229,19 @@ export const ACTIONS_PLAN = [
     getBlocked: (w, profile) => {
       if (solSecSansPluie(w, profile?.sol)) return { blocked: false }; // capteur : sol sec malgré la pluie de la veille
       const pluie = pluieUtile(w); // pluie du jour et de la veille
-      if (pluie >= 10) return { blocked: true, raison: "Forte pluie — arrosage inutile aujourd'hui" };
-      if (pluie >= 8)  return { blocked: true, raison: `Pluie ${pluie}mm (hier et aujourd'hui) — arrosage inutile aujourd'hui` };
+      if (pluie >= 10) return { blocked: true, raison: t("Forte pluie — arrosage inutile aujourd'hui") };
+      if (pluie >= 8)  return { blocked: true, raison: t("Pluie {pluie}mm (hier et aujourd'hui) — arrosage inutile aujourd'hui", { pluie: nombre(pluie) }) };
       return { blocked: false };
     },
     keywords:      ["arrosage"],
     detail:        (plan, arros, profile, month, zone) => {
       // Arrosage automatique déclaré → on ne dit pas "arrosez" mais "réglez le programmateur"
-      const prefix = hasArrosageAuto(profile) ? "Réglez votre programmateur — " : "";
-      const capteur = arros?.capteur;
-      return arros
-        ? `${prefix}${arros.freq}x/sem · ${arros.mm}mm/session · ${arros.minutes}min · ${capteur?.etat === "sec"
-          ? `Sol sec mesuré (${capteur.humidite} %)` : `Précipitations déduites${capteur ? ` · sol mesuré ${capteur.humidite} %` : ""}`}`
-        : `${prefix}${MONTHLY_PLAN[month]?.arrosage_freq || 2}x/semaine recommandé`;
+      const prefix = hasArrosageAuto(profile) ? t("Réglez votre programmateur — ") : "";
+      if (!arros) return prefix + t("{n}x/semaine recommandé", { n: MONTHLY_PLAN[month]?.arrosage_freq || 2 });
+      const { capteur } = arros, humidite = capteur && nombre(capteur.humidite);
+      return prefix + [t("{n}x/sem", { n: arros.freq }), t("{mm}mm/session", { mm: nombre(arros.mm) }), `${arros.minutes}min`,
+        ...(capteur?.etat === "sec" ? [t("Sol sec mesuré ({humidite} %)", { humidite })]
+          : [t("Précipitations déduites"), capteur && t("sol mesuré {humidite} %", { humidite })])].filter(Boolean).join(" · ");
     },
     weatherDriven: true, // délégué à calcArrosage — s'affiche seulement si arros !== null
     needsProduct:  false,
@@ -262,15 +257,15 @@ export const ACTIONS_PLAN = [
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("engrais_starter", zone, profile, sol),
     getInterval: () => 90,
     getBlocked: (w, profile, zone) => {
-      if (isObjectifNaturel(profile)) return { blocked: true, raison: "Objectif Naturel — utilisez un engrais organique (farine de corne, guano)" };
-      if (gelPossible(w))   return { blocked: true, raison: "Gel possible — engrais brûlerait le gazon" };
-      if (tropFroid(w, 8))  return { blocked: true, raison: "Trop froid (<8°C) — engrais inefficace" };
+      if (isObjectifNaturel(profile)) return { blocked: true, raison: t("Objectif Naturel — utilisez un engrais organique (farine de corne, guano)") };
+      if (gelPossible(w))   return { blocked: true, raison: t("Gel possible — engrais brûlerait le gazon") };
+      if (tropFroid(w, 8))  return { blocked: true, raison: t("Trop froid (<8°C) — engrais inefficace") };
       if ((zone === "nord_est" || zone === "nord") && tropFroid(w, 10))
-        return { blocked: true, raison: "Zone Nord : tmax requis ≥10°C pour activer le NPK" };
+        return { blocked: true, raison: t("Trop froid (<10°C) — engrais inefficace en zone Nord ou Nord-Est") };
       return { blocked: false };
     },
     keywords:     ["engrais starter", "engrais 🌱", "engrais"],
-    detail:       (plan) => MONTHLY_PLAN[3]?.engrais || "NPK 12-5-5 organo-minéral · 30-40 g/m²",
+    detail:       () => t(MONTHLY_PLAN[3].engrais),
     needsProduct: true,
     exclusive:    [],
     maxParAn:     2,
@@ -285,12 +280,12 @@ export const ACTIONS_PLAN = [
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("engrais_ete", zone, profile, sol),
     getInterval: () => 90,
     getBlocked: (w, profile) => {
-      if (isObjectifNaturel(profile)) return { blocked: true, raison: "Objectif Naturel — utilisez un engrais organique d'été (algues marines, acides humiques)", alternative: "organique" };
-      if (solDetrempé(w)) return { blocked: true, raison: "Sol détrempé (>15mm) — lessivage immédiat" };
+      if (isObjectifNaturel(profile)) return { blocked: true, raison: t("Objectif Naturel — utilisez un engrais organique d'été (algues marines, acides humiques)") };
+      if (solDetrempé(w)) return { blocked: true, raison: t("Sol détrempé (>15mm) — lessivage immédiat") };
       return { blocked: false };
     },
     keywords:     ["engrais été", "engrais ☀️", "engrais"],
-    detail:       (plan) => plan?.engrais || "NPK 15-5-10 longue durée · 30 g/m²",
+    detail:       (plan) => t(plan.engrais),
     needsProduct: true,
     exclusive:    [],
     maxParAn:     1,
@@ -305,13 +300,13 @@ export const ACTIONS_PLAN = [
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("engrais_automne", zone, profile, sol),
     getInterval: () => 90,
     getBlocked: (w, profile) => {
-      if (isObjectifNaturel(profile)) return { blocked: true, raison: "Objectif Naturel — utilisez un engrais organique d'automne" };
-      if (gelPossible(w)) return { blocked: true, raison: "Gel possible — engrais non absorbé" };
-      if (solDetrempé(w)) return { blocked: true, raison: "Sol détrempé — lessivage" };
+      if (isObjectifNaturel(profile)) return { blocked: true, raison: t("Objectif Naturel — utilisez un engrais organique d'automne") };
+      if (gelPossible(w)) return { blocked: true, raison: t("Gel possible — engrais non absorbé") };
+      if (solDetrempé(w)) return { blocked: true, raison: t("Sol détrempé — lessivage") };
       return { blocked: false };
     },
     keywords:     ["engrais automne", "engrais 🍂", "engrais"],
-    detail:       (plan) => plan?.engrais || "NPK 5-10-25 automne · 40 g/m²",
+    detail:       () => t(MONTHLY_PLAN[9].engrais), // le même en septembre et en octobre
     needsProduct: true,
     exclusive:    [],
     maxParAn:     1,
@@ -328,7 +323,7 @@ export const ACTIONS_PLAN = [
     getBlocked: () => ({ blocked: false }),
     keywords:     ["engrais hiver", "engrais ❄️", "engrais"],
     detail:       (plan, arros, profile) => isObjectifNaturel(profile)
-      ? "Engrais organique riche en potassium (résistance au gel)" : MONTHLY_PLAN[11].engrais,
+      ? t("Engrais organique riche en potassium (résistance au gel)") : t(MONTHLY_PLAN[11].engrais),
     needsProduct: true,
     exclusive:    [],
     maxParAn:     1,
@@ -346,12 +341,12 @@ export const ACTIONS_PLAN = [
     getBlocked: (w, profile, zone, score, history) => {
       const attendre = attendreScarification(w, zone, history);
       if (attendre) return attendre;
-      if (pluiePrevue(w, 3)) return { blocked: true, raison: "Pluie prévue — reporter" };
-      if (tropFroid(w, 10))  return { blocked: true, raison: "Trop froid — gazon en dormance" };
+      if (pluiePrevue(w, 3)) return { blocked: true, raison: t("Pluie prévue — reporter") };
+      if (tropFroid(w, 10))  return { blocked: true, raison: t("Trop froid — gazon en dormance") };
       return { blocked: false };
     },
     keywords:       ["verticut", "scarif"],
-    detail:         () => "Scarification / passage verticut",
+    detail:         () => t("Scarification / passage verticut"),
     needsProduct:   false,
     exclusive:      ["aeration"],   // ⚠️ ne pas faire le même jour que l'aération
     exclusiveDelai: 30,
@@ -369,15 +364,15 @@ export const ACTIONS_PLAN = [
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("aeration", zone, profile, sol),
     getInterval: () => 90,
     getBlocked: (w, profile) => {
-      if (solDetrempé(w)) return { blocked: true, raison: "Sol détrempé — attendre que ça sèche" };
+      if (solDetrempé(w)) return { blocked: true, raison: t("Sol détrempé — attendre que ça sèche") };
       return { blocked: false };
     },
     keywords:       ["aeration", "aération", "carottage"],
     detail:         (plan, arros, profile) => {
       const sol = profile?.sol;
       return (sol === "argileux" || sol === "compacte")
-        ? "Aération recommandée — sol compacté (étendue avr+oct)"
-        : "Aération ou carottage — améliore pénétration eau+engrais";
+        ? t("Aération recommandée — sol compacté (étendue avr+oct)")
+        : t("Aération ou carottage — améliore pénétration eau+engrais");
     },
     needsProduct:   false,
     exclusive:      ["verticut", "scarification"],
@@ -397,11 +392,11 @@ export const ACTIONS_PLAN = [
     getBlocked: (w, profile, zone, score, history) => {
       const attendre = attendreScarification(w, zone, history);
       if (attendre) return attendre;
-      if (pluiePrevue(w, 3)) return { blocked: true, raison: "Pluie prévue — reporter" };
-      if (tropFroid(w, 10))  return { blocked: true, raison: "Trop froid (<10°C)" };
+      if (pluiePrevue(w, 3)) return { blocked: true, raison: t("Pluie prévue — reporter") };
+      if (tropFroid(w, 10))  return { blocked: true, raison: t("Trop froid (<10°C)") };
       return { blocked: false };
     },
-    detail:         () => "Élimine le feutre — améliore densité et absorption",
+    detail:         () => t("Élimine le feutre — améliore densité et absorption"),
     keywords:       ["scarif", "scarification"],
     needsProduct:   false,
     exclusive:      ["aeration"],
@@ -423,7 +418,7 @@ export const ACTIONS_PLAN = [
     // un semis récent est protégé par le parcours (Today.jsx)
     getBlocked: () => ({ blocked: false, isManuel: true }),
     keywords:     ["desherb", "désherb"],
-    detail:       () => "Désherbage manuel · arracher pissenlits et plantains avec leur racine, sol souple après une pluie, puis regarnir les trous",
+    detail:       () => t("Désherbage manuel · arracher pissenlits et plantains avec leur racine, sol souple après une pluie, puis regarnir les trous"),
     needsProduct: true,
     exclusive:    [],
     maxParAn:     14, // 2x/mois d'avril à octobre
@@ -454,7 +449,7 @@ export const ACTIONS_PLAN = [
     keywords:     ["anti_mousse", "anti-mousse", "mousse", "fongicide"],
     detail:       (plan, arros, profile, month, zone) => {
       const seuil = (zone === "ouest" || zone === "nord") ? 75 : 65;
-      return `Traitement anti-mousse · seuil score <${seuil} en zone ${ZONE_LABELS[zone] || zone}`;
+      return t("Traitement anti-mousse · seuil score <{seuil} en zone {zone}", { seuil, zone: t(ZONE_LABELS[zone]) });
     },
     needsProduct: true,
     exclusive:    [],
@@ -471,7 +466,7 @@ export const ACTIONS_PLAN = [
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("biostimulant", zone, profile, sol),
     getInterval: () => 30,
     getBlocked: (w, profile) => {
-      if (gelPossible(w)) return { blocked: true, raison: "Gel possible — biostimulant non absorbé" };
+      if (gelPossible(w)) return { blocked: true, raison: t("Gel possible — biostimulant non absorbé") };
       return { blocked: false };
     },
     conditionActive: (profile, score, weather, zone) => {
@@ -485,8 +480,8 @@ export const ACTIONS_PLAN = [
     detail:       (plan, arros, profile, month, zone) => {
       const estEte = [6,7,8].includes(month);
       return estEte
-        ? "Biostimulant · toutes les 4 sem · renforce résistance estivale"
-        : "Biostimulant · toutes les 4 sem · stimule reprise et vigueur";
+        ? t("Biostimulant · toutes les 4 sem · renforce résistance estivale")
+        : t("Biostimulant · toutes les 4 sem · stimule reprise et vigueur");
     },
     needsProduct: true,
     exclusive:    [],
@@ -502,28 +497,22 @@ export const ACTIONS_PLAN = [
     gp:    "semences",
     getMois: (zone, sol, isSynth, profile) => moisCalendrier("regarnissage", zone, profile, sol),
     getInterval: () => 60,
-    getBlocked: (w, profile, zone, score) => {
+    getBlocked: (w, profile, zone) => {
       const attendre = attendreSemis(w, zone);
       if (attendre) return attendre;
-      if ((w?.temp_max || 0) > 28) return { blocked: true, raison: "Trop chaud (>28°C) — germination compromise" };
-      if (gelPossible(w))          return { blocked: true, raison: "Gel possible — semences ne germent pas" };
-      // Juin : conditions strictes même pour Créer
-      const moisActuel = new Date().getMonth() + 1;
-      if (moisActuel === 6) {
-        if ((score ?? 70) >= 65) return { blocked: true, raison: "Juin : score trop élevé pour semis (risque concurrence)" };
-        if ((w?.temp_max || 0) >= 26) return { blocked: true, raison: "Juin : trop chaud pour semis (≥26°C)" };
-      }
+      if ((w?.temp_max || 0) > 28) return { blocked: true, raison: t("Trop chaud (>28°C) — germination compromise") };
+      if (gelPossible(w))          return { blocked: true, raison: t("Gel possible — semences ne germent pas") };
       return { blocked: false };
     },
     keywords:     ["semences", "semis", "regarnissage"],
     detail:       (plan, arros, profile) => {
       const qty = profile?.surface
-        ? `~${Math.round(profile.surface * 0.035 * 10) / 10}kg pour ${profile.surface}m²`
-        : "Semences sur zones clairsemées";
-      const type = profile?.pelouse === "ombre"  ? "mélange ombre/mi-ombre"
-                 : profile?.pelouse === "sport"  ? "ray-grass résistant"
-                 : profile?.pelouse === "sec"    ? "fétuque sécheresse"
-                 : "mélange universel";
+        ? t("~{kg}kg pour {surface}m²", { kg: nombre(profile.surface * 0.035), surface: profile.surface })
+        : t("Semences sur zones clairsemées");
+      const type = profile?.pelouse === "ombre"  ? t("mélange ombre/mi-ombre")
+                 : profile?.pelouse === "sport"  ? t("ray-grass résistant")
+                 : profile?.pelouse === "sec"    ? t("fétuque sécheresse")
+                 : t("mélange universel");
       return `${type} · ${qty}`;
     },
     needsProduct: true,
@@ -572,19 +561,19 @@ export function buildActions(profile, weather, history, score, month, arros) {
           ...base,
           status: "too_soon",
           daysLeft: arros.joursRestants ?? 1,
-          blockedReason: `Prochain arrosage dans ${arros.joursRestants ?? 1}j`,
+          blockedReason: t("Prochain arrosage dans {n}j", { n: arros.joursRestants ?? 1 }),
         };
       }
       // Capteur de sol : sol encore humide
       if (reason === "sol_humide") {
         return { ...base, status: "blocked", daysLeft: null,
-          blockedReason: `Sol encore humide (${arros.capteur.humidite} % mesurés) — arrosage inutile aujourd'hui` };
+          blockedReason: t("Sol encore humide ({humidite} % mesurés) — arrosage inutile aujourd'hui", { humidite: nombre(arros.capteur.humidite) }) };
       }
       // Pluie forte (≥10mm) ou précipitations suffisantes après déduction
       if (reason === "precip" || reason === "precip_partial") {
         const detail = reason === "precip" && arros?.precip
-          ? `${arros.precip}mm de pluie — arrosage inutile aujourd'hui`
-          : "Précipitations suffisantes — arrosage inutile aujourd'hui";
+          ? t("{mm}mm de pluie — arrosage inutile aujourd'hui", { mm: nombre(arros.precip) })
+          : t("Précipitations suffisantes — arrosage inutile aujourd'hui");
         return { ...base, status: "blocked", daysLeft: null, blockedReason: detail };
       }
       // off_season ou inconnu
@@ -620,7 +609,6 @@ export function buildActions(profile, weather, history, score, month, arros) {
           return {
             ...base, status: "exclusive",
             daysLeft: delai - exSince,
-            exclusiveWith: exAction.label,
           };
         }
       }
@@ -635,7 +623,6 @@ export function buildActions(profile, weather, history, score, month, arros) {
         daysLeft: null,
         blockedReason: blockResult.raison,
         tropTot: blockResult.tropTot,
-        alternative: blockResult.alternative || null,
       };
     }
 

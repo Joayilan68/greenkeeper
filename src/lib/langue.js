@@ -81,6 +81,10 @@ export const jourMois = (date, mois = "long") => {
   return langue === "fr" ? texte.replace(/^1 /, "1er ") : texte;
 };
 
+// Nom du mois (1 à 12) : « janvier » ; nombre avec une décimale au plus : « 1,5 » en français et en allemand, « 1.5 » en anglais
+export const nomMois = (mois) => new Date(2000, mois - 1, 1).toLocaleDateString(localeActive(), { month: "long" });
+export const nombre = (v) => Number(v).toLocaleString(localeActive(), { maximumFractionDigits: 1 });
+
 // Texte avec balises : « <0>…</0> » prend l'élément balises[0] avec ce texte dedans, « <1/> » l'élément balises[1] seul ;
 // une balise peut en contenir d'autres (« <0>Mongazon360<1>®</1> Premium</0> »)
 function decouper(texte, balises) {

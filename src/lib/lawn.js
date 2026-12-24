@@ -6,15 +6,15 @@ import { aTraduire, decimales, t } from "./langue";
 export const MONTHLY_PLAN = {
   1:  { engrais:null,                                  arrosage_base:0,  arrosage_freq:0, label:aTraduire("Repos hivernal") },
   2:  { engrais:null,                                  arrosage_base:3,  arrosage_freq:1, label:aTraduire("Réveil de la pelouse") },
-  3:  { engrais:"NPK 12-5-5 organo-minéral · 30-40 g/m²", arrosage_base:10, arrosage_freq:2, label:aTraduire("Reprise printanière") },
+  3:  { engrais:aTraduire("NPK 12-5-5 organo-minéral · 30-40 g/m²"), arrosage_base:10, arrosage_freq:2, label:aTraduire("Reprise printanière") },
   4:  { engrais:"NPK 15-5-10 · 30-40 g/m²",           arrosage_base:13, arrosage_freq:2, label:aTraduire("Croissance active") },
   5:  { engrais:"NPK 15-5-10 · 30 g/m²",              arrosage_base:15, arrosage_freq:3, label:aTraduire("Pleine saison") },
-  6:  { engrais:"NPK 10-5-15 équilibré · 25-30 g/m²", arrosage_base:17, arrosage_freq:3, label:aTraduire("Surveillance chaleur") },
-  7:  { engrais:"NPK 8-0-20 riche K · 20-25 g/m²",  arrosage_base:22, arrosage_freq:3, label:aTraduire("Protection estivale") },
+  6:  { engrais:aTraduire("NPK 10-5-15 équilibré · 25-30 g/m²"), arrosage_base:17, arrosage_freq:3, label:aTraduire("Surveillance chaleur") },
+  7:  { engrais:aTraduire("NPK 8-0-20 riche K · 20-25 g/m²"),  arrosage_base:22, arrosage_freq:3, label:aTraduire("Protection estivale") },
   8:  { engrais:"NPK 8-0-20 · 20 g/m²",             arrosage_base:20, arrosage_freq:3, label:aTraduire("Stress hydrique") },
-  9:  { engrais:"NPK 5-10-25 automne · 40 g/m²",    arrosage_base:16, arrosage_freq:2, label:aTraduire("Rénovation automnale") },
+  9:  { engrais:aTraduire("NPK 5-10-25 automne · 40 g/m²"),    arrosage_base:16, arrosage_freq:2, label:aTraduire("Rénovation automnale") },
   10: { engrais:null,                                  arrosage_base:10, arrosage_freq:1, label:aTraduire("Préparation hiver") },
-  11: { engrais:"Riche en potassium (résistance au gel), sans azote", arrosage_base:0, arrosage_freq:0, label:aTraduire("Fin de saison") },
+  11: { engrais:aTraduire("Riche en potassium (résistance au gel), sans azote"), arrosage_base:0, arrosage_freq:0, label:aTraduire("Fin de saison") },
   12: { engrais:null,                                   arrosage_base:0,  arrosage_freq:0, label:aTraduire("Repos complet") },
 };
 

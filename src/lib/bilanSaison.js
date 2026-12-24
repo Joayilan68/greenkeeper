@@ -6,6 +6,7 @@ import { supabase } from "./supabase";
 import { BADGES } from "./useBadges";
 import { totalAnnee } from "./depenses";
 import TYPES from "./typesActions.json";
+import { t, tn } from "./langue";
 
 // Saison affichée : l'année en cours, sauf en janvier-février (bilan de l'année écoulée)
 export const anneeDuBilan = (now = new Date()) => now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();
@@ -18,7 +19,7 @@ export function bilanDisponible(now = new Date()) {
 
 // Types d'action notés dans l'app (src/lib/typesActions.json) : mêmes compteurs dans la tuile « Évolution du score », le
 // bilan de saison et le bilan du mois (api/bilanMois.cjs)
-export const TYPES_ACTIONS = TYPES.types.map(t => ({ ...t, motif: new RegExp(t.motif) }));
+export const TYPES_ACTIONS = TYPES.types.map(type => ({ ...type, motif: new RegExp(type.motif) }));
 
 // Toutes les actions notées de l'année (l'historique de l'app n'en garde que 60)
 export async function actionsDeLAnnee(userId, annee) {
@@ -35,10 +36,10 @@ export async function actionsDeLAnnee(userId, annee) {
 }
 
 export function compterActions(actions) {
-  const compte = Object.fromEntries(TYPES_ACTIONS.map(t => [t.cle, 0]));
+  const compte = Object.fromEntries(TYPES_ACTIONS.map(({ cle }) => [cle, 0]));
   for (const a of actions) {
     const texte = String(a.action || "").toLowerCase();
-    const type = TYPES_ACTIONS.find(t => t.motif.test(texte));
+    const type = TYPES_ACTIONS.find(({ motif }) => motif.test(texte));
     if (type) compte[type.cle]++;
   }
   return compte;
@@ -56,7 +57,7 @@ export function calculerBilan({ annee, actions = [], diagnostics = [], profile =
   return {
     annee,
     actions: actions.length,
-    lignes: TYPES_ACTIONS.map(t => ({ ...t, n: compte[t.cle] })).filter(t => t.n > 0),
+    lignes: TYPES_ACTIONS.map(type => ({ ...type, n: compte[type.cle] })).filter(({ n }) => n > 0),
     diagnostics: diagsAnnee.length,
     scorePhoto: diagsAnnee.length >= 2
       ? { debut: diagsAnnee[0].analysis.score_visuel, fin: diagsAnnee[diagsAnnee.length - 1].analysis.score_visuel } : null,
@@ -66,6 +67,9 @@ export function calculerBilan({ annee, actions = [], diagnostics = [], profile =
     streakRecord,
   };
 }
+
+// « 3 tontes », « 1 tonte » : le type d'action accordé avec son nombre
+export const nomActions = ({ un, label, n }) => tn(un, label, n);
 
 // Image du bilan à partager (1080 × 1350, format des réseaux sociaux)
 export async function imageBilan(b, prenom) {
@@ -77,15 +81,15 @@ export async function imageBilan(b, prenom) {
   x.fillStyle = fond; x.fillRect(0, 0, 1080, 1350);
   x.textAlign = "center";
   x.fillStyle = "#a5d6a7"; x.font = "bold 40px Arial";
-  x.fillText("MA SAISON GAZON", 540, 120);
+  x.fillText(t("MA SAISON GAZON"), 540, 120);
   x.fillStyle = "#ffffff"; x.font = "bold 120px Arial";
   x.fillText(String(b.annee), 540, 250);
-  if (prenom) { x.fillStyle = "#c8e6c9"; x.font = "36px Arial"; x.fillText(`le bilan de ${prenom}`, 540, 310); }
+  if (prenom) { x.fillStyle = "#c8e6c9"; x.font = "36px Arial"; x.fillText(t("le bilan de {prenom}", { prenom }), 540, 310); }
 
   const tuiles = [
-    ...b.lignes.slice(0, 4).map(l => [l.icone, l.n, l.label]),
-    ...(b.scorePhoto ? [["📸", `${b.scorePhoto.debut} → ${b.scorePhoto.fin}`, "score photo"]] : []),
-    ...(b.badges.length ? [["🏅", b.badges.length, b.badges.length > 1 ? "badges gagnés" : "badge gagné"]] : []),
+    ...b.lignes.slice(0, 4).map(l => [l.icone, l.n, nomActions(l)]),
+    ...(b.scorePhoto ? [["📸", `${b.scorePhoto.debut} → ${b.scorePhoto.fin}`, t("score photo")]] : []),
+    ...(b.badges.length ? [["🏅", b.badges.length, tn("badge gagné", "badges gagnés", b.badges.length)]] : []),
     ["⭐", b.greenPoints, "GreenPoints"],
   ].slice(0, 6);
   tuiles.forEach(([icone, n, label], i) => {
@@ -100,6 +104,6 @@ export async function imageBilan(b, prenom) {
   x.fillStyle = "#ffffff"; x.font = "bold 44px Arial";
   x.fillText("Mongazon360", 540, 1235);
   x.fillStyle = "#a5d6a7"; x.font = "32px Arial";
-  x.fillText("Ton gazon, suivi toute l'année · mongazon360.fr", 540, 1285);
+  x.fillText(t("Ton gazon, suivi toute l'année · mongazon360.fr"), 540, 1285);
   return new Promise(res => c.toBlob(res, "image/png"));
 }

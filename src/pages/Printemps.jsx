@@ -10,10 +10,8 @@ import { getBudgetTier } from "../lib/selectionProduits";
 import { planPrintemps, faitsPlan, marquerPlan } from "../lib/printemps";
 import { ajouterAchat, retirerAchat, totalAnnee, plafondBudget, euros } from "../lib/depenses";
 import { card, scroll } from "../lib/styles";
-import { jourMois, localeActive, T, t } from "../lib/langue";
+import { jourMois, nomMois, T, t } from "../lib/langue";
 
-// Nom du mois (1 à 12) dans la langue choisie : « janvier » en français
-const nomMois = (m) => new Date(2000, m - 1, 1).toLocaleDateString(localeActive(), { month: "long" });
 const quand = (e) => e.date
   ? t("vers le {date}", { date: jourMois(e.date, "short") })
   : e.mois.length > 1 ? `${nomMois(e.mois[0])}-${nomMois(e.mois[e.mois.length - 1])}` : t("en {mois}", { mois: nomMois(e.mois[0]) });
@@ -92,9 +90,9 @@ export default function Printemps() {
                 <div style={{ display:"flex", alignItems:"center", gap:10, opacity: fait ? 0.5 : 1 }}>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontSize:12, fontWeight:700, color:"#e8f5e9", textDecoration: fait ? "line-through" : "none" }}>
-                      {a.label}{a.quantite > 1 ? ` ×${a.quantite}` : ""}{a.optionnel ? <span style={{ fontWeight:400, color:"#81c784" }}> · {t(a.optionnel)}</span> : null}
+                      {t(a.label)}{a.quantite > 1 ? ` ×${a.quantite}` : ""}{a.optionnel ? <span style={{ fontWeight:400, color:"#81c784" }}> · {t(a.optionnel)}</span> : null}
                     </div>
-                    <div style={{ fontSize:11, color:"#81c784", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{a.produit.label}</div>
+                    <div style={{ fontSize:11, color:"#81c784", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{t(a.produit.label)}</div>
                     {a.zones && <div style={{ fontSize:10, color:"#66BB6A" }}>{t("Pour les zones abîmées (~30 % de la pelouse)")}</div>}
                     {a.phyto && <div style={{ fontSize:10, color:"#ef9a9a" }}>{t("Lire l'étiquette et respecter les doses (gamme jardin EAJ)")}</div>}
                   </div>

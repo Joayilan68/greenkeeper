@@ -4,7 +4,7 @@
 // qui les charge depuis Supabase (source de vérité unique multi-device).
 // ─────────────────────────────────────────────────────────────────────────────
 import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, avantPremiereTonte, avantScarification } from "./planEntretien";
-import { t } from "./langue";
+import { localeActive, t } from "./langue";
 
 const DIAG_MAX_AGE = 7;
 
@@ -261,6 +261,6 @@ export function calcLawnScore({ weather, profile, history = [], month, diagnosti
     diagInfluence,
     hasDiag: lastDiag !== null,
     // Repos d'hiver : date du score figé (« 30/11 »), sinon null
-    repos: gel ? new Date(gel.ref).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : null,
+    repos: gel ? new Date(gel.ref).toLocaleDateString(localeActive(), { day: "2-digit", month: "2-digit" }) : null,
   };
 }

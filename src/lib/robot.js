@@ -8,8 +8,7 @@ import HAUTEURS from "./automowerHauteurs.json";
 import { tondre as JOUR } from "./heuresAppareils.json";
 import { heureJardin } from "./heureJardin";
 import { hauteurSaison } from "./planEntretien";
-import { nombre } from "./arrosageConnecte";
-import { aTraduire, t } from "./langue";
+import { aTraduire, nombre, t } from "./langue";
 
 const ACTIVITES = {
   mowing: aTraduire("tond"), going_home: aTraduire("rentre à sa base"), charging: aTraduire("en charge à sa base"), leaving: aTraduire("part tondre"),

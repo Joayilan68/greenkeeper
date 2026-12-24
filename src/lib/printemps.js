@@ -7,7 +7,7 @@
 // hauteurs de tonte de l'onglet « Tonte Précise » (src/lib/tonteGazon.json).
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
-import { aTraduire } from "./langue";
+import { aTraduire, decimales } from "./langue";
 import AMAZON_PRODUCTS from "./amazonProducts";
 import { ACTIONS_PLAN, zoneClimatique, hasRobotTondeuse, repriseDuPrintemps } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
@@ -67,7 +67,7 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
   const mois = (id) => moisAction(id, d.cle, profile);
   const naturel = profile?.objectif === "naturel";
   const robot = hasRobotTondeuse(profile);
-  const hauteur = TONTE.types[TONTE.alias[profile?.pelouse] || "universel"].printemps;
+  const hauteur = decimales(TONTE.types[TONTE.alias[profile?.pelouse] || "universel"].printemps);
   const starter = mois("engrais_starter"), antimousse = mois("antimousse"), desherbage = mois("desherbage"), ete = mois("engrais_ete");
   const scarif = mois("scarification").length > 0; // gazon d'ombre : pas de scarification, aération à la place
   const nord = d.cle === "nord" || d.cle === "nord_est";
@@ -117,9 +117,9 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
     ete.length && ligneAchat("engraisEte", profile, tier, surface),
     scarif
       ? ligneAchat("verticut", profile, tier, surface, { materiel: true, optionnel: aTraduire("si feutre ou mousse") })
-      : ligneAchat("aeration", profile, tier, surface, { materiel: true, label: "Aérateur" }),
-    starter.length && accessoire("epandeur", "Épandeur", acc("engraisStarter").epandeur),
-    accessoire("rateau", "Râteau à gazon", ["eco", "standard"].includes(tier) ? acc("regarnissage").rateauEco : acc("regarnissage").rateauStandard),
+      : ligneAchat("aeration", profile, tier, surface, { materiel: true, label: aTraduire("Aérateur") }),
+    starter.length && accessoire("epandeur", aTraduire("Épandeur"), acc("engraisStarter").epandeur),
+    accessoire("rateau", aTraduire("Râteau à gazon"), ["eco", "standard"].includes(tier) ? acc("regarnissage").rateauEco : acc("regarnissage").rateauStandard),
     desherbage.length && ligneAchat("desherbage", profile, tier, surface, { materiel: true }),
   ].filter(Boolean);
 

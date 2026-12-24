@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { card } from "../lib/styles";
 import { marques as MARQUES } from "../lib/arrosages.json";
-import { nombre } from "../lib/arrosageConnecte";
-import { localeActive, t, tn } from "../lib/langue";
+import { localeActive, nombre, t, tn } from "../lib/langue";
 
 const heure = (date) => new Date(date).toLocaleTimeString(localeActive(), { hour:"2-digit", minute:"2-digit" });
 

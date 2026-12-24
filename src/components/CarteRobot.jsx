@@ -1,8 +1,7 @@
 import { etatRobot, plageRobot, cmDuNiveau } from "../lib/robot";
-import { nombre } from "../lib/arrosageConnecte";
 import { hauteurSaison } from "../lib/planEntretien";
 import { card } from "../lib/styles";
-import { localeActive, t } from "../lib/langue";
+import { localeActive, nombre, t } from "../lib/langue";
 
 const heure = (ms) => new Date(ms).toLocaleString(localeActive(), { weekday:"short", day:"numeric", hour:"2-digit", minute:"2-digit" });
 

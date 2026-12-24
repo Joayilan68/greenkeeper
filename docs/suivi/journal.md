@@ -2766,3 +2766,10 @@ du premier onglet).
   versions anglaise et allemande. L'email « Data Act » n'est plus proposé pour un jardin hors de l'Union européenne (Suisse, Monaco), où
   ce droit n'existe pas. Contrôles : français identique avant et après sur 45 écrans, aucun texte français en anglais ni en allemand
   (sauf les raisons des actions du jour, traduites ensuite), essais des équipements relancés (arrosages 59, box 70, caméras 45, écrans).
+- 24/12/2026 (après-midi) — Langues, chantier 7, suite : parcours de semis et de regarnissage (204 textes), Produits avec les noms du
+  catalogue, kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, plan de printemps, raisons des actions du
+  jour (280 textes) en anglais et en allemand sur STA. Dans le parcours de semis, le type de gazon se choisit dans une liste (il
+  s'affichait sous son nom interne) ; mêmes décisions qu'avant sur 20 676 cas. Petites corrections du français au passage : accords au
+  singulier (« 1 tonte »), « 1er avril », décimales avec une virgule, « budget inconnu » qui ne s'affiche plus, raison « Trop froid
+  (<10°C) » pour l'engrais en zone Nord ou Nord-Est (l'ancienne était coupée). Contrôles : 79 écrans par langue, aucun reste de
+  français (sauf les noms des badges, lot suivant), rien ne dépasse sur un écran de 320 px, suites de règles et d'écrans relancées.

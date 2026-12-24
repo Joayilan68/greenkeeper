@@ -6,6 +6,7 @@
 import AMAZON_PRODUCTS from "./amazonProducts";
 import { ACTIONS_PLAN, zoneClimatique } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
+import { aTraduire, nomMois, t } from "./langue";
 
 // Produit du catalogue → action du plan d'entretien, dans l'ordre d'affichage
 const PRODUIT_ACTION = [
@@ -17,11 +18,10 @@ const MAX_PRODUITS = 4;
 const ENGRAIS_SYNTHESE = ["engraisStarter", "engraisEte", "engraisAutomne"];
 
 const SAISONS = {
-  printemps: { icone: "🌱", titre: "Kit de printemps" }, ete: { icone: "☀️", titre: "Kit d'été" },
-  automne: { icone: "🍂", titre: "Kit d'automne" }, hiver: { icone: "❄️", titre: "Kit d'hiver" },
+  printemps: { icone: "🌱", titre: aTraduire("Kit de printemps") }, ete: { icone: "☀️", titre: aTraduire("Kit d'été") },
+  automne: { icone: "🍂", titre: aTraduire("Kit d'automne") }, hiver: { icone: "❄️", titre: aTraduire("Kit d'hiver") },
 };
 const saisonDuMois = (m) => m >= 3 && m <= 5 ? "printemps" : m >= 6 && m <= 8 ? "ete" : m >= 9 && m <= 11 ? "automne" : "hiver";
-const MOIS = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 function produitsDuMois(profile, zone, mois) {
   return PRODUIT_ACTION.filter(([cle, id]) => {
@@ -46,9 +46,9 @@ export function kitDuMois(profile, tier, month = new Date().getMonth() + 1) {
     const { quantite, zones } = quantiteKit(cle, cat, surface);
     return { cle, cat, produit, quantite, zones, prix: Math.round((produit.prix || 0) * quantite * 100) / 100 };
   }).filter(Boolean);
-  const total = Math.round(items.reduce((t, i) => t + i.prix, 0) * 100) / 100;
+  const total = Math.round(items.reduce((somme, i) => somme + i.prix, 0) * 100) / 100;
   return {
     saison: `${saison}-${mois}`, ...SAISONS[saison], surface, items, total, aPreparer: mois !== month,
-    sousTitre: mois === month ? `Les produits de saison en ${MOIS[mois]} dans votre zone` : `À préparer pour ${MOIS[mois]}`,
+    sousTitre: mois === month ? t("Les produits de saison en {mois} dans votre zone", { mois: nomMois(mois) }) : t("À préparer pour {mois}", { mois: nomMois(mois) }),
   };
 }

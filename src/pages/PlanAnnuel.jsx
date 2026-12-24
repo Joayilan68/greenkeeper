@@ -7,6 +7,7 @@ import { useSubscription } from "../lib/useSubscription";
 import NoteJardin, { noteJardin } from "../components/NoteJardin";
 import { planAnnuel, htmlPlanAnnuel, anneePlan } from "../lib/planAnnuel";
 import { card, scroll } from "../lib/styles";
+import { t, T } from "../lib/langue";
 
 const bouton = { width:"100%", background:"linear-gradient(135deg,#43a047,#2e7d32)", color:"#fff", border:"none", borderRadius:12, padding:"12px 16px", fontSize:14, fontWeight:800, cursor:"pointer" };
 
@@ -43,7 +44,7 @@ export default function PlanAnnuel() {
 
   const pdf = () => {
     const w = window.open("", "_blank");
-    if (!w) return setErreur("Autorise l'ouverture de fenêtres pour enregistrer le PDF.");
+    if (!w) return setErreur(t("Autorise l'ouverture de fenêtres pour enregistrer le PDF."));
     w.document.write(htmlPlanAnnuel(plan, user?.firstName, noteJardin(profile)));
     w.document.close();
     setTimeout(() => w.print(), 300);
@@ -54,8 +55,8 @@ export default function PlanAnnuel() {
   return (
     <div>
       <div style={{ padding:"48px 20px 16px" }}>
-        <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>📅 Mon plan gazon {annee}</div>
-        <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>Zone {plan.zone}{plan.surface ? ` · ${plan.surface} m²` : ""} · les 12 mois de ton gazon</div>
+        <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("📅 Mon plan gazon {annee}", { annee })}</div>
+        <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{[t("Zone {zone}", { zone: plan.zone }), plan.surface && `${plan.surface} m²`, t("les 12 mois de ton gazon")].filter(Boolean).join(" · ")}</div>
       </div>
       <div style={scroll}>
         {erreur && <div style={{ ...card(), color:"#ef9a9a", fontSize:12 }}>⚠️ {erreur}</div>}
@@ -65,9 +66,9 @@ export default function PlanAnnuel() {
           <>
             <div style={card()}>
               <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>
-                Ton plan suit ton profil (zone, sol, type de gazon, équipement). Les dates sont indicatives : chaque jour, « Aujourd'hui » les ajuste à la météo.
+                {t("Ton plan suit ton profil (zone, sol, type de gazon, équipement). Les dates sont indicatives : chaque jour, « Aujourd'hui » les ajuste à la météo.")}
               </div>
-              <button onClick={pdf} style={bouton}>📄 Enregistrer en PDF / imprimer</button>
+              <button onClick={pdf} style={bouton}>{t("📄 Enregistrer en PDF / imprimer")}</button>
             </div>
             {plan.mois.map(m => <Mois key={m.num} m={m} />)}
           </>
@@ -75,23 +76,23 @@ export default function PlanAnnuel() {
           <>
             <div style={card()}>
               <div style={{ fontSize:13, color:"#e8f5e9", lineHeight:1.7 }}>
-                Toute l'année d'entretien de <strong>ton</strong> gazon, mois par mois : tontes et hauteurs, arrosage selon ton sol, engrais, scarification ou aération, regarnissage dans les fenêtres de ta zone, travaux d'hiver. À garder en PDF ou à imprimer.
+                <T texte="Toute l'année d'entretien de <0>ton</0> gazon, mois par mois : tontes et hauteurs, arrosage selon ton sol, engrais, scarification ou aération, regarnissage dans les fenêtres de ta zone, travaux d'hiver. À garder en PDF ou à imprimer." balises={[<strong />]} />
               </div>
             </div>
-            <div style={{ fontSize:11, color:"#81c784", margin:"0 4px 6px" }}>Aperçu : le mois de {apercu.nom}</div>
+            <div style={{ fontSize:11, color:"#81c784", margin:"0 4px 6px" }}>{t("Aperçu : {mois}", { mois: apercu.nom })}</div>
             <Mois m={apercu} />
             <div style={{ ...card(), textAlign:"center" }}>
-              <div style={{ fontSize:14, fontWeight:800, color:"#ffe082", marginBottom:6 }}>⭐ Inclus dans Premium</div>
+              <div style={{ fontSize:14, fontWeight:800, color:"#ffe082", marginBottom:6 }}>{t("⭐ Inclus dans Premium")}</div>
               <div style={{ fontSize:12, color:"#c8e6c9", lineHeight:1.6, marginBottom: isAndroidTWA() ? 0 : 12 }}>
-                Les 12 mois de ton plan, et leur version PDF, font partie de Premium.
+                {t("Les 12 mois de ton plan, et leur version PDF, font partie de Premium.")}
               </div>
-              {!isAndroidTWA() && <button onClick={() => navigate("/subscribe")} style={bouton}>Découvrir Premium</button>}
+              {!isAndroidTWA() && <button onClick={() => navigate("/subscribe")} style={bouton}>{t("Découvrir Premium")}</button>}
             </div>
           </>
         )}
 
         <div onClick={() => navigate("/my-lawn")} style={{ textAlign:"center", fontSize:12, color:"#81c784", textDecoration:"underline", cursor:"pointer", margin:"8px 0 24px" }}>
-          Retour à Mon gazon
+          {t("Retour à Mon gazon")}
         </div>
       </div>
     </div>

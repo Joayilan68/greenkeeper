@@ -1,13 +1,14 @@
 // Contrôle des traductions (plan des langues), lancé à chaque build après les pages Conseils (package.json).
 // Relève les textes à traduire du code de l'app : t("…"), tn("singulier", "pluriel", n), <T texte="…" /> et aTraduire("…")
 // (texte défini hors d'un écran, traduit par t() à l'affichage ; dans api/, message du serveur traduit par tMessage()), et ceux
-// des fichiers JSON listés plus bas, le texte français servant de clé (src/lib/langue.js). Pour chaque autre langue de src/lib/langues.json, compte les textes traduits
+// des fichiers de données listés plus bas, le texte français servant de clé (src/lib/langue.js). Pour chaque autre langue de src/lib/langues.json, compte les textes traduits
 // dans src/lib/traductions/<code>.json et vérifie que chaque traduction garde les variables {…} et les balises <0>…</0>.
 // Le build échoue si une traduction casse un texte, ou s'il manque un texte dans une langue ouverte en production
 // (règle : tout nouveau texte est écrit dans toutes les langues ouvertes).
 // Textes manquants d'une langue, à traduire : node scripts/traductions.mjs --manquants en
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import CATALOGUE from "../src/lib/amazonProducts.js";
 
 const RACINE = new URL("..", import.meta.url).pathname;
 const LANGUES = JSON.parse(readFileSync(join(RACINE, "src/lib/langues.json"), "utf8")).langues.filter((l) => l.code !== "fr");
@@ -24,19 +25,23 @@ function fichiers(dossier) {
 const CHAINE = String.raw`("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|` + "`(?:\\\\.|[^`\\\\$])*`)";
 const lire = (litteral) => litteral.slice(1, -1).replace(/\\(.)/g, (_, c) => ({ n: "\n", t: "\t" })[c] ?? c);
 const MOTIFS = [
-  { type: "simple", motif: new RegExp(String.raw`(?<![\w.$])t\(\s*` + CHAINE, "g") },
-  { type: "pluriel", motif: new RegExp(String.raw`(?<![\w.$])tn\(\s*` + CHAINE + String.raw`\s*,\s*` + CHAINE, "g") },
-  { type: "simple", motif: new RegExp(String.raw`<T\s[^>]*?texte=\{?` + CHAINE, "g") },
-  { type: "simple", motif: new RegExp(String.raw`(?<![\w.$])aTraduire\(\s*` + CHAINE, "g") },
+  new RegExp(String.raw`(?<![\w.$])t\(\s*` + CHAINE, "g"),
+  new RegExp(String.raw`(?<![\w.$])tn\(\s*` + CHAINE + String.raw`\s*,\s*` + CHAINE, "g"),
+  new RegExp(String.raw`<T\s[^>]*?texte=\{?` + CHAINE, "g"),
+  new RegExp(String.raw`(?<![\w.$])aTraduire\(\s*` + CHAINE, "g"),
 ];
 
 const textes = new Map(); // texte français → { type, pluriel, fichiers }
+const ajouter = (texte, pluriel, fichier) => {
+  if (!textes.has(texte)) textes.set(texte, { type: pluriel ? "pluriel" : "simple", pluriel: pluriel || null, fichiers: new Set() });
+  textes.get(texte).fichiers.add(fichier);
+};
 // Accès d'un équipement chez sa marque (« Mes équipements ») : modèles, étapes, champs à remplir, notes ; noms des clés de la
 // marque (« API Key »…) laissés tels quels
 const accesMarques = (marques) => Object.values(marques).flatMap((m) => [m.modeles, m.cle, m.aucune, m.note, ...(m.aide || []),
   ...(m.champs || []).map((c) => c.nom).filter((nom) => !NOMS_DE_CLES.includes(nom))]);
 const NOMS_DE_CLES = ["Application Key", "API Key", "AppId", "AppSecret"];
-// Fichiers JSON partagés avec le serveur, dont l'app affiche les textes avec t() : mêmes règles que les textes du code
+// Fichiers JSON partagés avec le serveur, dont l'app affiche les textes avec t(), ou tn() pour un couple [singulier, pluriel]
 const JSON_A_TRADUIRE = {
   "src/lib/niveaux.json": (j) => Object.values(j).flatMap((n) => [n.nom, n.sousTitre, n.intro, n.accroche, ...(n.avantages || []),
     ...(n.piliers || []).flatMap((p) => [p.titre, ...p.avantages])]),
@@ -44,7 +49,8 @@ const JSON_A_TRADUIRE = {
   "src/lib/preferencesNotifs.json": (j) => [...j.themes, ...j.rythmes, ...j.heures].flatMap((x) => [x.label, x.desc]),
   "src/lib/conseilsBob.json": (j) => j.flatMap((c) => [c.title, c.body]),
   "src/lib/argumentsApp.json": (j) => j.themes.flatMap((th) => [th.court, th.ligne]),
-  "src/lib/arrosageSol.json": ({ _source, ...sols }) => Object.values(sols).map((repere) => repere.split(",")[0]), // arrosageConnecte.js
+  "src/lib/arrosageSol.json": ({ _source, ...sols }) => Object.values(sols).flatMap((repere) => [repere, repere.split(",")[0]]), // arrosageConnecte.js
+  "src/lib/typesActions.json": (j) => j.types.flatMap((type) => [type.court, [type.un, type.label]]),
   "src/lib/arrosages.json": (j) => accesMarques(j.marques),
   "src/lib/cameras.json": (j) => [j.observation, ...accesMarques(j.marques)],
   "src/lib/boxes.json": (j) => accesMarques(j.marques),
@@ -57,22 +63,17 @@ const JSON_A_TRADUIRE = {
 };
 for (const [fichier, extraire] of Object.entries(JSON_A_TRADUIRE)) {
   for (const texte of extraire(JSON.parse(readFileSync(join(RACINE, fichier), "utf8"))).filter(Boolean)) {
-    const deja = textes.get(texte);
-    if (deja) deja.fichiers.add(fichier);
-    else textes.set(texte, { type: "simple", pluriel: null, fichiers: new Set([fichier]) });
+    const [un, plusieurs] = [texte].flat();
+    ajouter(un, plusieurs, fichier);
   }
 }
+// Catalogue Amazon : noms des catégories, des produits et des accessoires
+const noms = (x) => Object.entries(x || {}).flatMap(([cle, v]) => cle === "label" ? [v] : typeof v === "object" ? noms(v) : []);
+for (const nom of noms(CATALOGUE)) ajouter(nom, null, "src/lib/amazonProducts.js");
 for (const fichier of ["src", "api"].flatMap((dossier) => fichiers(join(RACINE, dossier)))) {
   // lignes de commentaire ignorées (exemples d'emploi dans les explications)
   const code = readFileSync(fichier, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l)).join("\n");
-  for (const { type, motif } of MOTIFS) {
-    for (const m of code.matchAll(motif)) {
-      const texte = lire(m[1]);
-      const deja = textes.get(texte);
-      if (deja) deja.fichiers.add(fichier.slice(RACINE.length));
-      else textes.set(texte, { type, pluriel: m[2] ? lire(m[2]) : null, fichiers: new Set([fichier.slice(RACINE.length)]) });
-    }
-  }
+  for (const motif of MOTIFS) for (const m of code.matchAll(motif)) ajouter(lire(m[1]), m[2] && lire(m[2]), fichier.slice(RACINE.length));
 }
 
 const marques = (s) => [...String(s).matchAll(/\{\w+\}|<\/?\d+\/?>/g)].map((x) => x[0]).sort().join(" ");

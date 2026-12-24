@@ -173,19 +173,21 @@
   depuis le 16/12/2026 ; rien de visible en prod avant le go de Jordan. Recette : `docs/recette/Recette_langues.xlsx`.
 - Textes : le texte français du code sert de clé (`src/lib/langue.js` : `t`, `tn` pour un pluriel, `<T>` pour un texte avec
   balises, `aTraduire` pour un texte défini hors d'un écran, traduit par `t` à l'affichage ; logique commune à l'app et au
-  serveur : `src/lib/traduire.mjs`) ; textes des fichiers JSON partagés avec le serveur et affichés par l'app : liste
-  `JSON_A_TRADUIRE` de `scripts/traductions.mjs` ; traductions dans `src/lib/traductions/<code>.json` ; sans traduction, le
+  serveur : `src/lib/traduire.mjs`) ; textes des fichiers JSON partagés avec le serveur et affichés par l'app, et noms
+  du catalogue des produits : relevés par `scripts/traductions.mjs` (liste `JSON_A_TRADUIRE`) ; traductions dans `src/lib/traductions/<code>.json` ; sans traduction, le
   français reste : le français ne change jamais. Une donnée gardée en base (libellé d'une action de l'historique…) reste en
   français et n'est traduite qu'à l'affichage. Message d'erreur du serveur affiché par l'app : écrit en français dans `api/` avec
   `aTraduire` (`api/langue.cjs` : modèle et variables), affiché avec `tMessage` (`src/lib/langue.js`), qui retrouve sa traduction,
-  même gardé en base (équipement en erreur). Décimale écrite dans une donnée (« 3,5-4,5 ») : `decimales`. Langues et ouverture en production : `src/lib/langues.json` (production :
-  français seul tant que Jordan n'a pas donné son go). Écrans traduits sur STA (17/12/2026) : accueil connecté,
+  même gardé en base (équipement en erreur). Décimale écrite dans une donnée (« 3,5-4,5 ») : `decimales` ;
+  nombre calculé : `nombre` ; mois et date : `nomMois`, `jourMois`. Langues et ouverture en production : `src/lib/langues.json`
+  (production : français seul tant que Jordan n'a pas donné son go). Écrans traduits sur STA (17/12/2026) : accueil connecté,
   Aujourd'hui, Mon gazon, Diagnostic, Paramètres ; la ligue d'hiver (France seulement) reste en français. Parcours visiteur
   traduit sur STA (19/12/2026) : accueil visiteur, diagnostic d'essai, inscription, profil, fenêtre d'accueil d'un nouveau
   compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps. Traduits le 24/12/2026 (STA) : « Mes équipements »
-  et les messages d'erreur des équipements, « Besoin d'un pro ? » ; dans une autre langue, l'accueil visiteur
-  cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste en français partout. Restent
-  en français pour l'instant : articles, réponses de Bob et résultat d'un diagnostic, catalogue des produits Amazon.
+  et les messages d'erreur des équipements, « Besoin d'un pro ? », parcours de semis et de regarnissage, Produits (noms du
+  catalogue compris), kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, raisons des actions du jour ;
+  dans une autre langue, l'accueil visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé
+  reste en français partout. Restent en français pour l'instant : articles, réponses de Bob et résultat d'un diagnostic.
 - Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français (toujours le français pour un robot
   déclaré : Google lit les pages avec un navigateur en anglais) ; choix en bas des pages de
   connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et

@@ -6,10 +6,7 @@ import ARROSAGE from "./arrosageSol.json";
 import { marques as MARQUES } from "./arrosages.json";
 import { arroser as MATIN } from "./heuresAppareils.json";
 import { heureJardin } from "./heureJardin";
-import { localeActive, t } from "./langue";
-
-// Mesure ou dose à afficher, avec la virgule ou le point de la langue de l'app
-export const nombre = (v) => Number(v).toLocaleString(localeActive(), { maximumFractionDigits: 1 });
+import { nombre, t } from "./langue";
 
 // Heures d'arrosage de la base (onglet « Arrosage Précis ») selon le sol ; sol inconnu : 5 h-8 h
 export function heuresArrosage(sol) {

@@ -4,7 +4,7 @@
 // Seule l'année en cours compte : le compteur repart de zéro au 1er janvier et les achats des
 // années passées sont retirés au prochain enregistrement.
 
-import { langueActive, localeActive } from "./langue";
+import { langueActive, localeActive, t } from "./langue";
 
 // Plafond de chaque tranche de budget du profil (Setup) ; « 600+ » et « inconnu » : pas de plafond
 const PLAFONDS = { "0-50": 50, "50-150": 150, "150-300": 300, "300-600": 600 };
@@ -39,6 +39,12 @@ export function ajouterAchat(profile, { label, prix, cle = null, kit = null }) {
   };
   return { ...profile, achats: [...achatsAnnee(profile), achat] };
 }
+
+// Libellé d'un achat à l'écran : celui du catalogue (« catégorie · produit ×2 »), gardé en français, est traduit
+export const libelleAchat = ({ label }) => label.split(" · ").map((partie) => {
+  const [, nom, fois = ""] = partie.match(/^(.*?)( ×\d+)?$/);
+  return t(nom) + fois;
+}).join(" · ");
 
 export const retirerAchat = (profile, id) =>
   ({ ...profile, achats: achatsAnnee(profile).filter(a => a.id !== id) });

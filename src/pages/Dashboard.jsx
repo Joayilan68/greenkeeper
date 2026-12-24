@@ -24,12 +24,12 @@ import QuestionAvis from "../components/AvisApp";
 import { anneeDuBilan, bilanDisponible } from "../lib/bilanSaison";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { paysCouvert } from "../lib/planEntretien";
-import { card, cardTitle, btn, scroll } from "../lib/styles";
+import { card, scroll } from "../lib/styles";
 import { useState, useEffect } from "react";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
 import { useDiagnostics } from "../lib/useDiagnostics";
-import { localeActive, T, t, tn } from "../lib/langue";
+import { localeActive, nombre, T, t, tn } from "../lib/langue";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -296,7 +296,7 @@ export default function Dashboard() {
                       ? { icon:"🌡️", val:`${Math.round(station.temp)}°C`, label:t("Au jardin, maintenant") }
                       : { icon:getWMO(weather.code).icon, val:`${Math.round(weather.temp_max)}°C`, label:t(getWMO(weather.code).label) },
                     { icon:"💨", val:`${weather.wind}km/h`, label:t("Vent") },
-                    { icon:"💧", val:`${weather.precip}mm`, label:t("Pluie") },
+                    { icon:"💧", val:`${nombre(weather.precip)}mm`, label:t("Pluie") },
                   ].map(({ icon, val, label }) => (
                     <div key={label} style={{ display:"flex", alignItems:"center", gap:8, background:"rgba(255,255,255,0.06)", borderRadius:10, padding:"8px 10px", flex:1 }}>
                       <span style={{ fontSize:20 }}>{icon}</span>

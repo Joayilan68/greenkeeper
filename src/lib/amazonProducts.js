@@ -110,7 +110,6 @@ const AMAZON_PRODUCTS = {
         prix: 24.9,
         commission: 0.07,
         url: url('B07S2C4THM', 'épandeur gazon réglable'),
-        ctaSi: 'pas_epandeur', // afficher si profile.materiel?.epandeur !== true
       },
     },
   },
@@ -545,42 +544,6 @@ const AMAZON_PRODUCTS = {
       standard: [TONDEUSES.filaire, TONDEUSES.batterie],
       qualite: [TONDEUSES.batterie, TONDEUSES.tractee],
       premium: [TONDEUSES.robot, TONDEUSES.robotGrand, TONDEUSES.robotTresGrand, TONDEUSES.tractee, TONDEUSES.batterie],
-    },
-    accessoires: {
-      raclette: {
-        asin: null, // 🔵 À remplir — Relaxdays/Wolf raclette caoutchouc
-        label: 'Raclette gazon caoutchouc résidus tonte',
-        marque: 'Relaxdays',
-        prix: 19.9,
-        commission: 0.06,
-        url: url(null, 'raclette gazon caoutchouc résidus tonte'),
-      },
-      ramasse: {
-        asin: null, // 🔵 À remplir — Wolf/Gardena ramasse-gazon rouleaux
-        label: 'Ramasse-gazon à rouleaux',
-        marque: 'Wolf',
-        prix: 39.9,
-        commission: 0.06,
-        url: url(null, 'ramasse gazon rouleaux résidus'),
-      },
-      souffleur: {
-        standard: {
-          asin: 'B07MY66F7W',
-          label: 'Souffleur/aspirateur feuilles électrique',
-          marque: 'Black+Decker',
-          prix: 90.15,
-          commission: 0.07,
-          url: url('B07MY66F7W', 'souffleur aspirateur gazon feuilles electrique'),
-        },
-        premium: {
-          asin: 'B0CGRN2KSQ',
-          label: 'Souffleur thermique professionnel',
-          marque: 'Fuxtec',
-          prix: 199.9,
-          commission: 0.07,
-          url: url('B0CGRN2KSQ', 'souffleur thermique pro gazon feuilles'),
-        },
-      },
     },
   },
 };

@@ -78,7 +78,7 @@ export default function EvolutionScore({ weather, profile, history = [], diagnos
         <span style={{ color:"#81c784" }}>{t("Actions {anneeEnCours} :", { anneeEnCours })}</span>
         {TYPES_ACTIONS.some(({ cle }) => compteurs[cle] > 0)
           ? TYPES_ACTIONS.filter(({ cle }) => compteurs[cle] > 0).map(({ cle, icone, court }) => (
-              <span key={cle} title={court} aria-label={`${court} : ${compteurs[cle]}`}><span aria-hidden="true">{icone}</span> <b>{compteurs[cle]}</b></span>
+              <span key={cle} title={t(court)} aria-label={t("{action} : {n}", { action: t(court), n: compteurs[cle] })}><span aria-hidden="true">{icone}</span> <b>{compteurs[cle]}</b></span>
             ))
           : <span style={{ color:"#81c784" }}>{t("aucune notée pour l'instant")}</span>}
       </div>

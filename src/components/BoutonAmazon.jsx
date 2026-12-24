@@ -12,7 +12,7 @@ export default function BoutonAmazon({ cle, produit, profile }) {
     window.open(produit.url, "_blank", "noopener,noreferrer");
   };
   return (
-    <button onClick={ouvrir} aria-label={t("Voir {produit} sur Amazon", { produit: produit.label })}
+    <button onClick={ouvrir} aria-label={t("Voir {produit} sur Amazon", { produit: t(produit.label) })}
       style={{ background:"#FF9900", border:"none", borderRadius:8, padding:"8px 12px", color:"#111", fontSize:12, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap", flexShrink:0 }}>
       {t("🛒 Amazon")}
     </button>

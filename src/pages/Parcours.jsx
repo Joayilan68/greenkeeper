@@ -20,7 +20,7 @@ import { useGreenPoints } from "../lib/useGreenPoints";
 import { appShell, btn } from "../lib/styles";
 import ProposerNotifications from "../components/ProposerNotifications";
 import NoteJardin from "../components/NoteJardin";
-import { aTraduire, decimales, jourMois, t, T } from "../lib/langue";
+import { aTraduire, jourMois, t, T } from "../lib/langue";
 
 // Température du sol mesurée aujourd'hui par le capteur du jardin : elle passe avant l'estimation saisonnière (base)
 const solDuJour = (weather) => {
@@ -641,8 +641,8 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
                     {showCalcul && (
                       <div style={{ marginTop: 10, background: "rgba(0,0,0,0.2)", borderRadius: 8, padding: "10px 12px", fontSize: 11.5, color: "#c5e1a5", lineHeight: 1.55 }}>
                         <T texte={parcours.type === "regarnissage"
-                          ? aTraduire("<0>Comment on calcule :</0> {surface} m² × {doseGm} g/m² (dose standard pour un regarnissage) = {minTxt}, puis +10 % pour les bordures, reprises et pertes → jusqu'à {maxTxt}. Chiffre indicatif : ajustez selon les recommandations de votre mélange de semences.")
-                          : aTraduire("<0>Comment on calcule :</0> {surface} m² × {doseGm} g/m² (dose standard pour un semis de création) = {minTxt}, puis +10 % pour les bordures, reprises et pertes → jusqu'à {maxTxt}. Chiffre indicatif : ajustez selon les recommandations de votre mélange de semences.")}
+                          ? aTraduire("<0>Comment on calcule :</0> {surface} m² × {doseGm} g/m² (dose standard pour un regarnissage) = {minTxt}, puis +10 % pour les bordures, reprises et pertes → jusqu'à {maxTxt}. Chiffre indicatif : ajustez selon les recommandations de votre mélange de semences.")
+                          : aTraduire("<0>Comment on calcule :</0> {surface} m² × {doseGm} g/m² (dose standard pour un semis de création) = {minTxt}, puis +10 % pour les bordures, reprises et pertes → jusqu'à {maxTxt}. Chiffre indicatif : ajustez selon les recommandations de votre mélange de semences.")}
                           vars={semences} balises={[<b style={{ color: "#e8f5e9" }} />]} />
                       </div>
                     )}

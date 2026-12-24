@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useWeather } from "../lib/useWeather";
 import { useProfile } from "../lib/useProfile";
@@ -7,7 +7,7 @@ import { useHistory } from "../lib/useHistory";
 import { useDiagnostics } from "../lib/useDiagnostics";
 import { useAuth } from "@clerk/clerk-react";
 import { useSubscription } from "../lib/useSubscription";
-import { MONTHLY_PLAN, MONTHS_FR, calcArrosageSemis, getWMO } from "../lib/lawn";
+import { MONTHLY_PLAN, calcArrosageSemis, getWMO } from "../lib/lawn";
 import { zoneClimatique, ZONE_LABELS, hasRobotTondeuse, hasArrosageAuto, moisCalendrier, permisDansLePays } from "../lib/planEntretien";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { useEquipements } from "../lib/useEquipements";
@@ -20,13 +20,13 @@ import { CarteLigueHiver } from "../components/LigueHiver";
 import ProductCard from "../components/ProductCard";
 import { getBudgetTier } from "../lib/selectionProduits";
 import NoteJardin from "../components/NoteJardin";
-import { card, cardTitle, btn, scroll } from "../lib/styles";
+import { card, cardTitle, scroll } from "../lib/styles";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
 import { conseilApresAction } from "../lib/conseilsApresAction";
 import { articleDeLAction } from "../lib/conseilsApp";
 import { experienceDe } from "../components/ExperienceJardinier";
-import { localeActive, T, t, tn } from "../lib/langue";
+import { localeActive, nombre, T, t, tn } from "../lib/langue";
 
 // « Lire l'article » d'une action (src/lib/articlesActions.json), lu dans l'app (chantier du 22/11, demande de Jordan du 30/10).
 // Débutant (src/lib/experienceJardinier.json) : « L'essentiel » en plus, le bloc « En bref » de l'article, ouvert sous l'action
@@ -465,7 +465,7 @@ export default function Today() {
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <div>
                 <div style={{fontSize:32,fontWeight:800}}>{Math.round(weather.temp_max)}°C</div>
-                <div style={{fontSize:13,color:"#81c784"}}>{t("{label} · {precip}mm précip.", { label: t(w.label), precip: weather.precip })}</div>
+                <div style={{fontSize:13,color:"#81c784"}}>{t("{label} · {precip}mm précip.", { label: t(w.label), precip: nombre(weather.precip) })}</div>
                 <div style={{fontSize:11,color:"#81c784",opacity:0.7}}>{t("Humidité {humidity}% · Vent {wind}km/h", { humidity: weather.humidity, wind: weather.wind })}</div>
                 {/* Passionné (src/lib/experienceJardinier.json) : les mesures du jour utiles au gazon */}
                 {experience === "passionne" && (typeof weather.soil_temp === "number" || typeof weather.et0 === "number") && (
@@ -520,14 +520,14 @@ export default function Today() {
               arrosSemis.nombre === 0 ? (
                 <div style={{ marginTop:12, background:"rgba(74,222,128,0.1)", border:"1px solid rgba(74,222,128,0.25)", borderRadius:12, padding:"12px 14px", textAlign:"center" }}>
                   <div style={{ fontSize:14, fontWeight:800, color:"#4ade80" }}>{t("✅ Pas d'arrosage nécessaire aujourd'hui")}</div>
-                  <div style={{ fontSize:11, color:"#81c784", marginTop:4 }}>{t("La pluie couvre les besoins ({precip}mm avec celle d'hier · ET₀ {et0}mm).", { precip: arrosSemis.precip, et0: arrosSemis.et0 })}</div>
+                  <div style={{ fontSize:11, color:"#81c784", marginTop:4 }}>{t("La pluie couvre les besoins ({precip}mm avec celle d'hier · ET₀ {et0}mm).", { precip: nombre(arrosSemis.precip), et0: nombre(arrosSemis.et0) })}</div>
                 </div>
               ) : (
                 <div style={{ marginTop:12, background:"rgba(25,118,210,0.12)", border:"1px solid rgba(100,181,246,0.3)", borderRadius:12, padding:"12px 14px" }}>
                   <div style={{ fontSize:11, color:"#64b5f6", fontWeight:700, letterSpacing:0.5, marginBottom:6 }}>{t("AUJOURD'HUI (calcul météo)")}</div>
                   <div style={{ fontSize:15, fontWeight:800, color:"#e3f2fd" }}>
-                    {tn("{n} micro-arrosage × ~{doseMm}mm ≈ {minutes}min chacun", "{n} micro-arrosages × ~{doseMm}mm ≈ {minutes}min chacun", arrosSemis.nombre, { doseMm: arrosSemis.doseMm, minutes: arrosSemis.minutes })}</div>
-                  <div style={{ fontSize:11, color:"rgba(100,181,246,0.7)", marginTop:6 }}>{t("Répartis dans la journée · ET₀ {et0}mm − pluie {precip}mm", { et0: arrosSemis.et0, precip: arrosSemis.precip })}</div>
+                    {tn("{n} micro-arrosage × ~{doseMm}mm ≈ {minutes}min chacun", "{n} micro-arrosages × ~{doseMm}mm ≈ {minutes}min chacun", arrosSemis.nombre, { doseMm: nombre(arrosSemis.doseMm), minutes: arrosSemis.minutes })}</div>
+                  <div style={{ fontSize:11, color:"rgba(100,181,246,0.7)", marginTop:6 }}>{t("Répartis dans la journée · ET₀ {et0}mm − pluie {precip}mm", { et0: nombre(arrosSemis.et0), precip: nombre(arrosSemis.precip) })}</div>
                 </div>
               )
             )}
@@ -549,7 +549,7 @@ export default function Today() {
                   {t("{freq}x/semaine", { freq: arros.freq })}</span>
               </div>
               <div style={{display:"flex",gap:8}}>
-                {[{val:`${arros.mm}mm`,label:"mm/session"},{val:`${arros.minutes}min`,label:"min/session"},{val:t("{debut}h–{fin}h", heures),label:t("Horaire")}].map(({val,label}) => (
+                {[{val:`${nombre(arros.mm)}mm`,label:t("mm/session")},{val:`${arros.minutes}min`,label:t("min/session")},{val:t("{debut}h–{fin}h", heures),label:t("Horaire")}].map(({val,label}) => (
                   <div key={label} style={{flex:1,background:"rgba(255,255,255,0.06)",borderRadius:12,padding:"10px 6px",textAlign:"center"}}>
                     <div style={{fontSize:18,fontWeight:800,color:"#64b5f6"}}>{val}</div>
                     <div style={{fontSize:10,color:"#81c784"}}>{label}</div>
@@ -804,23 +804,12 @@ export default function Today() {
 
       {/* Toast GreenPoints */}
       {toastPoints && (
-        <div style={{ position:"fixed", bottom:80, left:"50%", transform:"translateX(-50%)", zIndex:9999, background:"#1a2e1a", border:`2px solid ${toastPoints.succes === false ? "#81c784" : "#43a047"}`, borderRadius:16, padding:"12px 20px", boxShadow:"0 8px 32px rgba(0,0,0,0.4)", maxWidth:340, width:"90vw" }}>
+        <div style={{ position:"fixed", bottom:80, left:"50%", transform:"translateX(-50%)", zIndex:9999, background:"#1a2e1a", border:"2px solid #43a047", borderRadius:16, padding:"12px 20px", boxShadow:"0 8px 32px rgba(0,0,0,0.4)", maxWidth:340, width:"90vw" }}>
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ fontSize:28 }}>{toastPoints.icone || "✅"}</span>
             <div style={{ flex:1 }}>
-              {toastPoints.succes === false ? (
-                <>
-                  <div style={{ fontWeight:700, color:"#a5d6a7", fontSize:16 }}>✅ {toastPoints.label}</div>
-                  <div style={{ color:"#81c784", fontSize:12 }}>
-                    {toastPoints.raison === "plafond_atteint" ? t("Plafond atteint cette période — action enregistrée !") : t("Action journalisée avec succès")}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div style={{ fontWeight:700, color:"#a5d6a7", fontSize:16 }}>{t("+{points} GreenPoints !", { points: toastPoints.points })}</div>
-                  <div style={{ color:"#81c784", fontSize:12 }}>{t("Total : {total} pts · {icone} {palier}", { total: toastPoints.total?.toLocaleString(localeActive()), icone: toastPoints.palier?.icone, palier: toastPoints.palier?.label && t(toastPoints.palier.label) })}</div>
-                </>
-              )}
+              <div style={{ fontWeight:700, color:"#a5d6a7", fontSize:16 }}>{t("+{points} GreenPoints !", { points: toastPoints.points })}</div>
+              <div style={{ color:"#81c784", fontSize:12 }}>{t("Total : {total} pts · {icone} {palier}", { total: toastPoints.total?.toLocaleString(localeActive()), icone: toastPoints.palier?.icone, palier: toastPoints.palier?.label && t(toastPoints.palier.label) })}</div>
             </div>
           </div>
           {toastPoints.conseil && (

@@ -16,7 +16,7 @@ export default function ProductCard({ cle, tier, profile }) {
   return (
     <div style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 14px", background:"rgba(102,187,106,0.08)", borderRadius:10, border:"1px solid rgba(102,187,106,0.22)" }}>
       <div style={{ flex:1, minWidth:0 }}>
-        <div style={{ fontSize:13, color:"#c8e6c9", fontWeight:600, lineHeight:1.3 }}>{produit.label}{zones && quantite > 1 ? ` ×${quantite}` : ""}</div>
+        <div style={{ fontSize:13, color:"#c8e6c9", fontWeight:600, lineHeight:1.3 }}>{t(produit.label)}{zones && quantite > 1 ? ` ×${quantite}` : ""}</div>
         {pour && <div style={{ fontSize:11, color:"#81c784", marginTop:3 }}>{pour}</div>}
       </div>
       <BoutonAmazon cle={cle} produit={produit} profile={profile} />
