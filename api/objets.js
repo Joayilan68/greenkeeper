@@ -29,6 +29,7 @@ const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, getAuthUser, ADMIN_EMAILS } = require("./auth.cjs");
 const { essaiActif, isGuestUser } = require("./premium.cjs");
 const E = require("./equipements.cjs");
+const { aTraduire } = require("./langue.cjs");
 const { BOXES } = require("./boxes.cjs");
 const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 const { marques: CAMERAS } = require("../src/lib/cameras.json");
@@ -87,18 +88,18 @@ async function connexionBox(supabase, userId, { marque, acces, contenu }, choix)
   const robot = appareil("robots", choix.robot), camera = appareil("cameras", choix.camera);
   const vannes = [...contenu.vannes, ...contenu.interrupteurs].filter(v => Array.isArray(choix.vannes) && choix.vannes.includes(v.id));
   const humidite = appareil("capteurs", choix.capteur), temperature = appareil("temperatures", choix.temperature);
-  if (vannes.length > VANNES_MAX) throw new Error(`Choisis ${VANNES_MAX} vannes au plus`);
+  if (vannes.length > VANNES_MAX) throw new Error(aTraduire("Choisis {n} vannes au plus", { n: VANNES_MAX }));
   const lignes = [
     robot && { type: "robot", appareil: robot.id, nom: robot.nom, mesures: { cmds: robot.cmds } },
     (vannes.length || humidite) && { type: "arrosage", appareil: marque, nom: vannes.length > 1 ? "Mon arrosage" : (vannes[0] || humidite).nom,
       mesures: { zones: vannes, capteurs: humidite ? { humidite: humidite.id, temperature: temperature?.id || null } : null } },
     camera && { type: "camera", appareil: camera.id, nom: camera.nom, mesures: null },
   ].filter(Boolean);
-  if (!lignes.length) throw new Error("Choisis au moins un appareil");
-  const echec = (error) => { if (error) throw Object.assign(new Error("Connexion impossible, réessaie plus tard"), { aSignaler: error.message }); };
+  if (!lignes.length) throw new Error(aTraduire("Choisis au moins un appareil"));
+  const echec = (error) => { if (error) throw Object.assign(new Error(aTraduire("Connexion impossible, réessaie plus tard")), { aSignaler: error.message }); };
   const { data: actuels, error } = await supabase.from("equipements").select("id, type, marque").eq("user_id", userId);
   echec(error);
-  if (actuels.some(e => !BOXES[e.marque] && lignes.some(l => l.type === e.type))) throw new Error("Un appareil de ce type est déjà connecté : déconnecte-le d'abord");
+  if (actuels.some(e => !BOXES[e.marque] && lignes.some(l => l.type === e.type))) throw new Error(aTraduire("Un appareil de ce type est déjà connecté : déconnecte-le d'abord"));
   if (actuels.some(e => e.type === "arrosage" && BOXES[e.marque])) await E.fermerAvantRetrait(supabase, userId);
   const retires = actuels.filter(e => BOXES[e.marque] && !lignes.some(l => l.type === e.type)).map(e => e.id);
   if (retires.length) echec((await supabase.from("equipements").delete().eq("user_id", userId).in("id", retires)).error);
@@ -178,7 +179,7 @@ module.exports = async function handler(req, res) {
   if (req.method === "GET" && req.query.state && (req.query.code || req.query.error)) return retourConnexion(req, res, supabase);
 
   const userId = await verifiedUserId(req);
-  if (!userId) return res.status(401).json({ error: "Connexion requise" });
+  if (!userId) return res.status(401).json({ error: aTraduire("Connexion requise") });
 
   try {
     if (req.method === "GET") {
@@ -195,17 +196,17 @@ module.exports = async function handler(req, res) {
     const { action, applicationKey, apiKey, apiSecret, mac, station, nom, id, commande, zone, minutes, niveau } = req.body || {};
     const cles = { applicationKey: String(applicationKey || "").trim(), apiKey: String(apiKey || "").trim() };
     if (ACTIONS_PREMIUM.has(action) && !await accesPremium(req, userId))
-      return res.status(403).json({ error: "Les équipements connectés sont inclus dans Premium." });
+      return res.status(403).json({ error: aTraduire("Les équipements connectés sont inclus dans Premium.") });
 
     if (action === "stations") {
-      if (!cles.applicationKey || !cles.apiKey) return res.status(400).json({ error: "Application Key et API Key requises" });
+      if (!cles.applicationKey || !cles.apiKey) return res.status(400).json({ error: aTraduire("Application Key et API Key requises") });
       try {
         return res.json({ stations: await E.stationsEcowitt(cles) });
       } catch (e) { return res.status(400).json({ error: e.message }); }
     }
 
     if (action === "ajouter") {
-      if (!cles.applicationKey || !cles.apiKey || !mac) return res.status(400).json({ error: "Clés et station requises" });
+      if (!cles.applicationKey || !cles.apiKey || !mac) return res.status(400).json({ error: aTraduire("Clés et station requises") });
       let mesures;
       try {
         mesures = await E.mesuresEcowitt({ ...cles, mac }); // vérifie l'accès avant d'enregistrer
@@ -219,26 +220,26 @@ module.exports = async function handler(req, res) {
     }
 
     if (["husqvarna", "gardena", "gardena_robot"].includes(action)) {
-      if (!process.env.HUSQVARNA_CLIENT_ID) return res.status(503).json({ error: "Connexion pas encore disponible" });
+      if (!process.env.HUSQVARNA_CLIENT_ID) return res.status(503).json({ error: aTraduire("Connexion pas encore disponible") });
       return res.json({ url: E.urlConnexionHusqvarna(userId, adresseRetour(req), action === "husqvarna" ? "robot" : action) });
     }
 
     if ((action === "netatmo" && enAttente("netatmo")) || ((action === "davis_stations" || action === "davis") && enAttente("davis"))) {
-      return res.status(403).json({ error: "Cette station n'est pas encore disponible dans l'app" });
+      return res.status(403).json({ error: aTraduire("Cette station n'est pas encore disponible dans l'app") });
     }
 
     if (action === "netatmo") {
-      if (!process.env.NETATMO_CLIENT_ID) return res.status(503).json({ error: "Connexion Netatmo pas encore disponible" });
+      if (!process.env.NETATMO_CLIENT_ID) return res.status(503).json({ error: aTraduire("Connexion Netatmo pas encore disponible") });
       return res.json({ url: E.urlConnexionNetatmo(userId, adresseRetour(req)) });
     }
 
     if (action === "davis_stations" || action === "davis") {
       const davis = { apiKey: String(apiKey || "").trim(), apiSecret: String(apiSecret || "").trim() };
-      if (!davis.apiKey || !davis.apiSecret) return res.status(400).json({ error: "API Key v2 et API Secret requis" });
+      if (!davis.apiKey || !davis.apiSecret) return res.status(400).json({ error: aTraduire("API Key v2 et API Secret requis") });
       let mesures;
       try {
         if (action === "davis_stations") return res.json({ stations: await E.stationsDavis(davis) });
-        if (!station) return res.status(400).json({ error: "Station requise" });
+        if (!station) return res.status(400).json({ error: aTraduire("Station requise") });
         mesures = await E.mesuresDavis({ ...davis, station: String(station) }); // vérifie l'accès avant d'enregistrer
       } catch (e) { return res.status(400).json({ error: e.message }); }
       const { error } = await supabase.from("equipements").upsert({
@@ -252,7 +253,7 @@ module.exports = async function handler(req, res) {
     if (action === "demande_equipement") {
       const { type: genre, marque, modele } = req.body;
       const marqueNette = String(marque || "").trim().slice(0, 60);
-      if (!["station", "robot", "arrosage", "capteur", "autre"].includes(genre) || !marqueNette) return res.status(400).json({ error: "Type et marque requis" });
+      if (!["station", "robot", "arrosage", "capteur", "autre"].includes(genre) || !marqueNette) return res.status(400).json({ error: aTraduire("Type et marque requis") });
       const { error } = await supabase.from("equipements_demandes")
         .insert({ type: genre, marque: marqueNette, modele: String(modele || "").trim().slice(0, 80) || null });
       if (error) throw error;
@@ -274,17 +275,17 @@ module.exports = async function handler(req, res) {
         return j.userId === userId && j.fin > Date.now() ? j : null;
       } catch { return null; } // jeton illisible
     };
-    const EXPIRE = "La recherche a expiré, recommence.";
+    const EXPIRE = aTraduire("La recherche a expiré, recommence.");
 
     if (action === "appareils") {
       const { type, marque } = req.body, marques = Object.hasOwn(PAR_CLES, type) ? PAR_CLES[type] : {};
       const champs = Object.hasOwn(marques, marque) && marques[marque].champs;
-      if (!champs) return res.status(400).json({ error: "Marque inconnue" });
+      if (!champs) return res.status(400).json({ error: aTraduire("Marque inconnue") });
       const saisie = Object.fromEntries(champs.map(c => [c.id, String(req.body.cles?.[c.id] || "").trim().slice(0, 200)]));
       const manque = champs.find(c => !saisie[c.id]);
       try {
         const acces = !manque ? saisie : champs.every(c => !saisie[c.id]) && await clesEnregistrees(supabase, userId, marque, champs);
-        if (!acces) return res.status(400).json({ error: `À remplir : ${manque.nom}` });
+        if (!acces) return res.status(400).json({ error: aTraduire("À remplir : {nom}", { nom: manque.nom }) });
         const { cles, appareils } = await E.appareilsDuCompte(type, marque, acces);
         return res.json({ appareils: appareils.map(a => ({ id: a.id, nom: a.nom, zones: a.zones?.length })), jeton: ecrireJeton({ type, marque, cles, appareils }) });
       } catch (e) { return erreurMarque(e); }
@@ -305,12 +306,12 @@ module.exports = async function handler(req, res) {
 
     if (action === "box") {
       const { marque, adresse, cle } = req.body, box = Object.hasOwn(BOXES, marque) && BOXES[marque];
-      if (!box) return res.status(400).json({ error: "Box inconnue" });
+      if (!box) return res.status(400).json({ error: aTraduire("Box inconnue") });
       const saisie = { adresse: String(adresse || "").trim(), cle: String(cle || "").trim() };
       try {
         const { data: siens } = await supabase.from("equipements").select("type, appareil, secret, mesures").eq("user_id", userId).eq("marque", marque);
         const acces = saisie.adresse && saisie.cle ? box.acces(saisie) : siens?.length ? E.dechiffrer(siens[0].secret) : null;
-        if (!acces) return res.status(400).json({ error: "À remplir : l'adresse de ta box et ta clé" });
+        if (!acces) return res.status(400).json({ error: aTraduire("À remplir : l'adresse de ta box et ta clé") });
         const contenu = await box.contenu(acces);
         const visible = Object.fromEntries(Object.entries(contenu).map(([quoi, liste]) => [quoi, liste.map(x => ({ id: x.id, nom: x.nom }))]));
         const choisi = (type) => siens?.find(e => e.type === type), arrosage = choisi("arrosage")?.mesures;
@@ -360,9 +361,9 @@ module.exports = async function handler(req, res) {
       return res.json({ ok: true });
     }
 
-    return res.status(400).json({ error: "Action inconnue" });
+    return res.status(400).json({ error: aTraduire("Action inconnue") });
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Équipements connectés en échec", e, { "Utilisateur": userId });
-    return res.status(500).json({ error: "Erreur serveur, réessaie plus tard" });
+    return res.status(500).json({ error: aTraduire("Erreur serveur, réessaie plus tard") });
   }
 };

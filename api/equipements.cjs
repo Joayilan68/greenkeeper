@@ -11,6 +11,7 @@ const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 const { MARQUES, ecowitt } = require("./arrosages.cjs");
 const { BOXES } = require("./boxes.cjs");
 const { CAMERAS } = require("./cameras.cjs");
+const { aTraduire } = require("./langue.cjs");
 const CONNECTEURS_ARROSAGE = { ...MARQUES, ...Object.fromEntries(Object.entries(BOXES).map(([id, box]) => [id, box.arrosage])) };
 
 const FRAICHEUR_MS = 10 * 60 * 1000;   // mesure relue au plus toutes les 10 minutes
@@ -55,7 +56,7 @@ async function mesuresEcowitt({ mac, ...cles }) {
     rafale: val(d?.wind?.wind_gust),
     sol_humidite: val(d?.soil_ch1?.soilmoisture),
   };
-  if (m.temp === null && m.pluie_jour === null) throw new Error("La station n'envoie ni température ni pluie à Ecowitt");
+  if (m.temp === null && m.pluie_jour === null) throw new Error(aTraduire("La station n'envoie ni température ni pluie à Ecowitt"));
   return m;
 }
 
@@ -78,7 +79,7 @@ async function jetonsNetatmo(params) {
     body: new URLSearchParams({ client_id: process.env.NETATMO_CLIENT_ID, client_secret: process.env.NETATMO_CLIENT_SECRET, ...params }),
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.access_token) throw new Error(`Netatmo : connexion refusée (${d.error_description || d.error || r.status})`);
+  if (!r.ok || !d.access_token) throw new Error(aTraduire("{marque} : connexion refusée ({raison})", { marque: "Netatmo", raison: d.error_description || d.error || r.status }));
   return { access: d.access_token, refresh: d.refresh_token, expire: Date.now() + (Number(d.expires_in) || 10800) * 1000 };
 }
 
@@ -86,7 +87,7 @@ async function jetonsNetatmo(params) {
 async function accesNetatmo(supabase, eq) {
   const j = dechiffrer(eq.secret);
   if (j.expire - Date.now() > 120000) return j.access;
-  if (!j.refresh) throw new Error("Connexion Netatmo expirée : reconnecte ta station");
+  if (!j.refresh) throw new Error(aTraduire("Connexion Netatmo expirée : reconnecte ta station"));
   const neuf = await jetonsNetatmo({ grant_type: "refresh_token", refresh_token: j.refresh });
   neuf.refresh = neuf.refresh || j.refresh;
   await supabase.from("equipements").update({ secret: chiffrer(neuf) }).eq("id", eq.id);
@@ -109,17 +110,17 @@ async function stationsNetatmo(acces, id) {
   const r = await fetch(`${NETATMO}/api/getstationsdata?${new URLSearchParams({ get_favorites: "false", ...(id ? { device_id: id } : {}) })}`, {
     headers: { Authorization: `Bearer ${acces}` }, signal: AbortSignal.timeout(8000),
   });
-  if (r.status === 401 || r.status === 403) throw new Error("Netatmo refuse l'accès : reconnecte ta station");
-  if (r.status === 429) throw new Error("Trop de demandes envoyées à Netatmo, réessaie plus tard");
+  if (r.status === 401 || r.status === 403) throw new Error(aTraduire("Netatmo refuse l'accès : reconnecte ta station"));
+  if (r.status === 429) throw new Error(aTraduire("Trop de demandes envoyées à {nom}, réessaie plus tard", { nom: "Netatmo" }));
   const d = await r.json().catch(() => null);
-  if (!r.ok || !d?.body) throw new Error(`Netatmo : erreur ${r.status}`);
+  if (!r.ok || !d?.body) throw new Error(aTraduire("{marque} : erreur {code}", { marque: "Netatmo", code: r.status }));
   return (d.body.devices || []).map(st => ({ id: st._id, nom: st.station_name || st.module_name || "Station Netatmo", mesures: mesuresModulesNetatmo(st) }));
 }
 
 async function mesuresNetatmo(supabase, eq) {
   const st = (await stationsNetatmo(await accesNetatmo(supabase, eq), eq.appareil)).find(s => s.id === eq.appareil);
-  if (!st) throw new Error("Station introuvable sur le compte Netatmo");
-  if (st.mesures.temp === null && st.mesures.pluie_jour === null) throw new Error("Pas de mesure récente du module extérieur ni du pluviomètre Netatmo");
+  if (!st) throw new Error(aTraduire("Station introuvable sur le compte Netatmo"));
+  if (st.mesures.temp === null && st.mesures.pluie_jour === null) throw new Error(aTraduire("Pas de mesure récente du module extérieur ni du pluviomètre Netatmo"));
   return st.mesures;
 }
 
@@ -132,10 +133,10 @@ async function appelWeatherlink({ apiKey, apiSecret }, chemin) {
   const r = await fetch(`${WEATHERLINK}/${chemin}?${new URLSearchParams({ "api-key": apiKey })}`, {
     headers: { "X-Api-Secret": apiSecret }, signal: AbortSignal.timeout(8000),
   });
-  if (r.status === 401 || r.status === 403) throw new Error("Clé ou secret WeatherLink refusés");
-  if (r.status === 429) throw new Error("Limite de requêtes WeatherLink atteinte, réessaie plus tard");
+  if (r.status === 401 || r.status === 403) throw new Error(aTraduire("Clé ou secret WeatherLink refusés"));
+  if (r.status === 429) throw new Error(aTraduire("Limite de requêtes WeatherLink atteinte, réessaie plus tard"));
   const d = await r.json().catch(() => null);
-  if (!r.ok || !d) throw new Error(`WeatherLink : erreur ${r.status}`);
+  if (!r.ok || !d) throw new Error(aTraduire("{marque} : erreur {code}", { marque: "WeatherLink", code: r.status }));
   return d;
 }
 
@@ -154,7 +155,7 @@ async function mesuresDavis({ apiKey, apiSecret, station }) {
     temp: celsius(num(iss?.temp)), humidite: num(iss?.hum), pluie_jour: num(iss?.rainfall_daily_mm),
     vent: kmh(num(iss?.wind_speed_last)), rafale: kmh(num(iss?.wind_speed_hi_last_10_min)), sol_humidite: null,
   };
-  if (m.temp === null && m.pluie_jour === null) throw new Error("Pas de relevé récent des capteurs extérieurs Davis");
+  if (m.temp === null && m.pluie_jour === null) throw new Error(aTraduire("Pas de relevé récent des capteurs extérieurs Davis"));
   return m;
 }
 
@@ -261,7 +262,7 @@ async function jetonsHusqvarna(params) {
     body: new URLSearchParams({ client_id: process.env.HUSQVARNA_CLIENT_ID, client_secret: process.env.HUSQVARNA_CLIENT_SECRET, ...params }),
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.access_token) throw new Error(`Husqvarna : connexion refusée (${d.error_description || d.error || r.status})`);
+  if (!r.ok || !d.access_token) throw new Error(aTraduire("{marque} : connexion refusée ({raison})", { marque: "Husqvarna", raison: d.error_description || d.error || r.status }));
   return { access: d.access_token, refresh: d.refresh_token, expire: Date.now() + (Number(d.expires_in) || 3600) * 1000 };
 }
 
@@ -269,7 +270,7 @@ async function jetonsHusqvarna(params) {
 async function accesHusqvarna(supabase, eq) { // jetons Husqvarna Group : robot Automower, arrosage et robot Gardena
   const j = dechiffrer(eq.secret);
   if (j.expire - Date.now() > 120000) return j.access;
-  if (!j.refresh) throw new Error("Connexion Husqvarna expirée : reconnecte ton équipement");
+  if (!j.refresh) throw new Error(aTraduire("Connexion Husqvarna expirée : reconnecte ton équipement"));
   const neuf = await jetonsHusqvarna({ grant_type: "refresh_token", refresh_token: j.refresh });
   neuf.refresh = neuf.refresh || j.refresh;
   // Une connexion Gardena peut servir à l'arrosage et au robot : jetons renouvelés partout où ils servent
@@ -293,9 +294,9 @@ async function appelHusqvarna(acces, chemin, corps) {
       "Content-Type": "application/vnd.api+json" },
     ...(corps ? { body: JSON.stringify(corps) } : {}),
   });
-  if (r.status === 401 || r.status === 403) throw new Error("Husqvarna refuse l'accès au robot : reconnecte-le");
-  if (r.status === 429) throw new Error("Trop de demandes envoyées à Husqvarna, réessaie dans quelques minutes");
-  if (!r.ok) throw Object.assign(new Error(`Husqvarna : erreur ${r.status}`), { status: r.status });
+  if (r.status === 401 || r.status === 403) throw new Error(aTraduire("Husqvarna refuse l'accès au robot : reconnecte-le"));
+  if (r.status === 429) throw new Error(aTraduire("Trop de demandes envoyées à Husqvarna, réessaie dans quelques minutes"));
+  if (!r.ok) throw Object.assign(new Error(aTraduire("{marque} : erreur {code}", { marque: "Husqvarna", code: r.status })), { status: r.status });
   return r.status === 202 || r.status === 204 ? null : r.json().catch(() => null);
 }
 
@@ -334,7 +335,7 @@ async function etatRobot(supabase, userId) {
     }
     const robot = BOXES[eq.marque] ? { id: eq.appareil, marque: eq.marque, nom: eq.nom, ...(await BOXES[eq.marque].robot(dechiffrer(eq.secret), eq)) }
       : (await robotsHusqvarna(await accesHusqvarna(supabase, eq))).find(r => r.id === eq.appareil);
-    if (!robot) throw new Error("Robot introuvable sur le compte Husqvarna");
+    if (!robot) throw new Error(aTraduire("Robot introuvable sur le compte Husqvarna"));
     const at = new Date().toISOString();
     await supabase.from("equipements").update({ mesures: robot, mesures_at: at, statut: "connecte", erreur: null }).eq("id", eq.id);
     return { ...robot, at };
@@ -350,8 +351,8 @@ function verifierHeure(commande) {
   const h = parseInt(new Date().toLocaleTimeString("sv-SE", { timeZone: "Europe/Paris" }), 10);
   const { debut, fin } = HEURES[commande] || {};
   if (debut === undefined || (h >= debut && h < fin)) return;
-  throw new Error(commande === "tondre" ? `L'app ne lance un robot qu'entre ${debut} h et ${fin} h, jamais la nuit`
-    : `L'app ne lance un arrosage que le matin, entre ${debut} h et ${fin} h`);
+  throw new Error(commande === "tondre" ? aTraduire("L'app ne lance un robot qu'entre {debut} h et {fin} h, jamais la nuit", { debut, fin })
+    : aTraduire("L'app ne lance un arrosage que le matin, entre {debut} h et {fin} h", { debut, fin }));
 }
 
 // Minutes jusqu'à demain 7 h (heure de Paris) : repos du robot pour le reste de la journée
@@ -370,27 +371,27 @@ const COMMANDES = {
 
 // Hauteur de coupe (niveau 1-9) d'un Automower à réglage électrique ; un modèle à réglage manuel refuse la commande
 async function hauteurAutomower(supabase, eq, niveau) {
-  if (eq.marque !== "husqvarna") throw new Error("Réglage de la hauteur à distance indisponible pour ce robot");
-  if (!Number.isInteger(niveau) || niveau < 1 || niveau > 9) throw new Error("Hauteur de coupe invalide");
+  if (eq.marque !== "husqvarna") throw new Error(aTraduire("Réglage de la hauteur à distance indisponible pour ce robot"));
+  if (!Number.isInteger(niveau) || niveau < 1 || niveau > 9) throw new Error(aTraduire("Hauteur de coupe invalide"));
   try {
     await appelHusqvarna(await accesHusqvarna(supabase, eq), `mowers/${eq.appareil}/settings`, { data: { type: "settings", attributes: { cuttingHeight: niveau } } });
   } catch (e) {
-    if (e.status === 400 || e.status === 422) throw new Error("Ton robot n'accepte pas le réglage de hauteur à distance : règle-le sur le robot ou dans l'app Automower Connect");
+    if (e.status === 400 || e.status === 422) throw new Error(aTraduire("Ton robot n'accepte pas le réglage de hauteur à distance : règle-le sur le robot ou dans l'app Automower Connect"));
     throw e;
   }
 }
 
 async function commandeRobot(supabase, userId, commande, niveau) {
   const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "robot").maybeSingle();
-  if (!eq) throw new Error("Aucun robot connecté");
+  if (!eq) throw new Error(aTraduire("Aucun robot connecté"));
   if (BOXES[eq.marque]) { // box domotique : rentrer à la base ou tondre ; le planning du robot reste dans l'app de sa marque
-    if (!eq.mesures?.commandes?.includes(commande)) throw new Error("Commande indisponible pour ce robot");
+    if (!eq.mesures?.commandes?.includes(commande)) throw new Error(aTraduire("Commande indisponible pour ce robot"));
     verifierHeure(commande);
     await BOXES[eq.marque].commanderRobot(dechiffrer(eq.secret), eq, commande);
     await supabase.from("equipements").update({ mesures_at: null }).eq("id", eq.id); // état relu au prochain affichage
     return;
   }
-  if (!COMMANDES[commande] && commande !== "hauteur") throw new Error("Commande inconnue");
+  if (!COMMANDES[commande] && commande !== "hauteur") throw new Error(aTraduire("Commande inconnue"));
   if (commande === "hauteur") {
     await hauteurAutomower(supabase, eq, niveau);
     await supabase.from("equipements").update({ mesures_at: null }).eq("id", eq.id); // réglage relu au prochain affichage
@@ -432,9 +433,9 @@ async function appelGardena(acces, chemin, corps) {
       "Content-Type": "application/vnd.api+json" },
     ...(corps ? { body: JSON.stringify(corps) } : {}),
   });
-  if (r.status === 401 || r.status === 403) throw new Error("Gardena refuse l'accès : reconnecte ton arrosage");
-  if (r.status === 429) throw new Error("Trop de demandes envoyées à Gardena, réessaie plus tard");
-  if (!r.ok) throw new Error(`Gardena : erreur ${r.status}`);
+  if (r.status === 401 || r.status === 403) throw new Error(aTraduire("Gardena refuse l'accès : reconnecte ton arrosage"));
+  if (r.status === 429) throw new Error(aTraduire("Trop de demandes envoyées à {nom}, réessaie plus tard", { nom: "Gardena" }));
+  if (!r.ok) throw new Error(aTraduire("{marque} : erreur {code}", { marque: "Gardena", code: r.status }));
   return r.status === 202 ? null : r.json().catch(() => null);
 }
 
@@ -483,7 +484,7 @@ async function jardinsGardena(acces) {
 // Relit le jardin de l'équipement et met à jour l'arrosage et le robot Gardena qui en dépendent ; renvoie les mesures de eq
 async function actualiserGardena(supabase, eq, at) {
   const jardin = eq.type === "arrosage" ? eq.appareil : eq.mesures?.jardin;
-  if (!jardin) throw new Error("Jardin Gardena inconnu : reconnecte ton équipement");
+  if (!jardin) throw new Error(aTraduire("Jardin Gardena inconnu : reconnecte ton équipement"));
   const { robots, ...arrosage } = await lieuGardena(await accesHusqvarna(supabase, eq), jardin);
   const { data: lies } = await supabase.from("equipements").select("id, type, appareil, mesures").eq("user_id", eq.user_id).eq("marque", "gardena");
   let lu = null;
@@ -496,7 +497,7 @@ async function actualiserGardena(supabase, eq, at) {
     await supabase.from("equipements").update({ mesures, mesures_at: at, statut: "connecte", erreur: null }).eq("id", e.id);
     if (e.id === eq.id) lu = mesures;
   }
-  if (!lu) throw new Error(eq.type === "robot" ? "Robot introuvable sur le compte Gardena" : "Programmateur introuvable sur le compte");
+  if (!lu) throw new Error(eq.type === "robot" ? aTraduire("Robot introuvable sur le compte Gardena") : aTraduire("Programmateur introuvable sur le compte"));
   return lu;
 }
 
@@ -577,7 +578,7 @@ async function etatArrosage(supabase, userId) {
     const at = new Date().toISOString();
     if (eq.marque === "gardena") return etat(await actualiserGardena(supabase, eq, at), at);
     const lu = (await (await connecteurArrosage(supabase, eq)).programmateurs()).find(d => d.id === eq.appareil);
-    if (!lu) throw new Error("Programmateur introuvable sur le compte");
+    if (!lu) throw new Error(aTraduire("Programmateur introuvable sur le compte"));
     const mesures = { ...lu, ...suiviArrosage(eq.mesures) };
     await supabase.from("equipements").update({ mesures, mesures_at: at, statut: "connecte", erreur: null }).eq("id", eq.id);
     return etat(mesures, at);
@@ -590,18 +591,18 @@ async function etatArrosage(supabase, userId) {
 // Commandes validées par l'utilisateur : arroser une zone (minutes), arreter, suspendre (pluie), veille (hors saison), reprendre
 async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
   const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "arrosage").maybeSingle();
-  if (!eq) throw new Error("Aucun arrosage connecté");
+  if (!eq) throw new Error(aTraduire("Aucun arrosage connecté"));
   const marque = ARROSAGES[eq.marque];
-  if (!marque?.commandes.includes(commande)) throw new Error("Commande indisponible pour cet arrosage");
-  if (["arroser", "arreter"].includes(commande) && !(eq.mesures?.zones || []).some(z => z.id === zone)) throw new Error("Zone inconnue");
+  if (!marque?.commandes.includes(commande)) throw new Error(aTraduire("Commande indisponible pour cet arrosage"));
+  if (["arroser", "arreter"].includes(commande) && !(eq.mesures?.zones || []).some(z => z.id === zone)) throw new Error(aTraduire("Zone inconnue"));
   const maintenant = Date.now(), suivi = suiviArrosage(eq.mesures, maintenant);
   const compter = (n) => {
     const zones = suivi.lances?.zones || {};
     suivi.lances = { jour: jourParis(maintenant), zones: { ...zones, [zone]: Math.max(0, (zones[zone] || 0) + n) } };
   };
   if (commande === "arroser") {
-    if (!(minutes > 0)) throw new Error("Durée invalide");
-    if (suivi.en_cours) throw new Error("Une zone est déjà en route : attends sa fin ou arrête-la"); // une à la fois : pression entière
+    if (!(minutes > 0)) throw new Error(aTraduire("Durée invalide"));
+    if (suivi.en_cours) throw new Error(aTraduire("Une zone est déjà en route : attends sa fin ou arrête-la")); // une à la fois : pression entière
     verifierHeure(commande);
     const duree = Math.min(60, Math.max(1, Math.round(minutes)));
     const fin = new Date(maintenant + duree * 60000).toISOString();
@@ -625,7 +626,7 @@ async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
     } catch (e) {
       if (!marque.arretAuto) throw e;
       await arretImmediat(supabase, eq, zone);
-      throw new Error("Ta vanne ne répond pas : l'app lui renvoie l'arrêt chaque minute. Si l'eau coule encore, ferme le robinet.");
+      throw new Error(aTraduire("Ta vanne ne répond pas : l'app lui renvoie l'arrêt chaque minute. Si l'eau coule encore, ferme le robinet."));
     }
     if (suivi.en_cours?.zone === zone) { suivi.en_cours = null; compter(-1); }
   } else {
@@ -650,7 +651,7 @@ const OUVERTURE_MS = 3 * 60 * 1000; // passé ce délai, une vanne ouverte se di
 
 async function programmerArret(supabase, eq, zone, fin) {
   const { error } = await supabase.rpc("programmer_arret_arrosage", { p_equipement: eq.id, p_zone: zone, p_fin: fin });
-  if (error) throw Object.assign(new Error("Arrêt automatique impossible à programmer : rien n'est lancé, réessaie plus tard"), { aSignaler: error.message });
+  if (error) throw Object.assign(new Error(aTraduire("Arrêt automatique impossible à programmer : rien n'est lancé, réessaie plus tard")), { aSignaler: error.message });
 }
 
 // Arrêt en attente ramené à maintenant : demandé par l'utilisateur (arret_envoye : ordre accepté), ou ouverture sans réponse
@@ -725,7 +726,7 @@ async function fermerAvantRetrait(supabase, userId) {
   if (error) throw new Error(error.message);
   for (const { id, zone } of arrets) {
     try { await (await connecteurArrosage(supabase, eq)).arreter(zone); }
-    catch { throw new Error("Ta vanne ne répond pas : ferme le robinet à la main, puis réessaie dans quelques minutes"); }
+    catch { throw new Error(aTraduire("Ta vanne ne répond pas : ferme le robinet à la main, puis réessaie dans quelques minutes")); }
     await supabase.from("arrets_arrosage").delete().eq("id", id);
   }
 }
@@ -733,7 +734,7 @@ async function fermerAvantRetrait(supabase, userId) {
 // ── Caméra de l'utilisateur : photo prise à sa demande (Diagnostic), transmise à son téléphone sans être gardée ici ──
 async function photoCamera(supabase, userId) {
   const { data: eq } = await supabase.from("equipements").select("*").eq("user_id", userId).eq("type", "camera").maybeSingle();
-  if (!eq) throw new Error("Aucune caméra connectée");
+  if (!eq) throw new Error(aTraduire("Aucune caméra connectée"));
   try {
     const photo = await (CAMERAS[eq.marque] || BOXES[eq.marque]).photo(dechiffrer(eq.secret), eq.appareil);
     await supabase.from("equipements").update({ statut: "connecte", erreur: null }).eq("id", eq.id);

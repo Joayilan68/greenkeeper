@@ -8,8 +8,7 @@ const alerting = require("./alerting.cjs");
 
 const PLAFOND = 10000;
 const ALERTE  = 8000;
-const AUTRES_PAYS_UE = ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV",
-  "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"];
+const AUTRES_PAYS_UE = require("../src/lib/paysUE.json");
 // TVA française : ni un autre pays de l'UE, ni une vente hors de l'UE
 const FRANCE = ["FR", "MC", ...require("../src/lib/zonesClimat.json").outreMer];
 

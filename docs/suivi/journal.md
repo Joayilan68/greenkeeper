@@ -2754,3 +2754,15 @@ du premier onglet).
   Contrôles : choix des tondeuses pour tous les gazons, surfaces et budgets (1 674 cas), 39 essais sur les articles, 32 dans l'app, lien
   d'Awin essayé une fois (sans cookie) : il mène à la page du produit. Sur le site de STA, l'article de test « Pelouse en mars » est
   remplacé par « Quand tondre » (toujours 4 articles), pour que Jordan voie l'encadré.
+- 24/12/2026 (après-midi) — Factures électroniques : comparatif fait et marche à suivre complète sur la page d'actions de Jordan.
+  Conseil : Abby (liste officielle des impôts du 18/12/2026, agréée le 29/01/2026) : gratuite sans limite pour recevoir, envoyer et
+  transmettre les ventes aux particuliers ; changement de plateforme possible à tout moment, sans frais. Tiime et Indy : gratuites et
+  agréées aussi. La pièce d'identité et la signature doivent être celles de la personne au nom de laquelle l'entreprise est
+  enregistrée. Suite pour nous : à partir du 1/09/2027, factures aux paysagistes émises par la plateforme et ventes de Premium aux
+  particuliers (Stripe) transmises à l'administration : à préparer en juin 2027.
+- 24/12/2026 (après-midi) — Langues, chantier 7 (demande de Jordan « go continue ») : « Mes équipements » en anglais et en allemand sur
+  STA (355 textes : stations, robots, arrosages, caméras, box domotiques, email à la marque), ainsi que les messages d'erreur du
+  serveur, traduits au moment de l'affichage, et l'encart « Besoin d'un pro ? ». Libellés de Home Assistant et de Jeedom pris dans leurs
+  versions anglaise et allemande. L'email « Data Act » n'est plus proposé pour un jardin hors de l'Union européenne (Suisse, Monaco), où
+  ce droit n'existe pas. Contrôles : français identique avant et après sur 45 écrans, aucun texte français en anglais ni en allemand
+  (sauf les raisons des actions du jour, traduites ensuite), essais des équipements relancés (arrosages 59, box 70, caméras 45, écrans).

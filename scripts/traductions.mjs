@@ -1,7 +1,7 @@
 // Contrôle des traductions (plan des langues), lancé à chaque build après les pages Conseils (package.json).
 // Relève les textes à traduire du code de l'app : t("…"), tn("singulier", "pluriel", n), <T texte="…" /> et aTraduire("…")
-// (texte défini hors d'un écran, traduit par t() à l'affichage), et ceux des fichiers JSON listés plus bas, le texte
-// français servant de clé (src/lib/langue.js). Pour chaque autre langue de src/lib/langues.json, compte les textes traduits
+// (texte défini hors d'un écran, traduit par t() à l'affichage ; dans api/, message du serveur traduit par tMessage()), et ceux
+// des fichiers JSON listés plus bas, le texte français servant de clé (src/lib/langue.js). Pour chaque autre langue de src/lib/langues.json, compte les textes traduits
 // dans src/lib/traductions/<code>.json et vérifie que chaque traduction garde les variables {…} et les balises <0>…</0>.
 // Le build échoue si une traduction casse un texte, ou s'il manque un texte dans une langue ouverte en production
 // (règle : tout nouveau texte est écrit dans toutes les langues ouvertes).
@@ -16,7 +16,7 @@ function fichiers(dossier) {
   return readdirSync(dossier).flatMap((nom) => {
     const chemin = join(dossier, nom);
     if (statSync(chemin).isDirectory()) return fichiers(chemin);
-    return /\.(jsx?|mjs)$/.test(nom) ? [chemin] : [];
+    return /\.(jsx?|mjs|cjs)$/.test(nom) ? [chemin] : [];
   });
 }
 
@@ -31,6 +31,11 @@ const MOTIFS = [
 ];
 
 const textes = new Map(); // texte français → { type, pluriel, fichiers }
+// Accès d'un équipement chez sa marque (« Mes équipements ») : modèles, étapes, champs à remplir, notes ; noms des clés de la
+// marque (« API Key »…) laissés tels quels
+const accesMarques = (marques) => Object.values(marques).flatMap((m) => [m.modeles, m.cle, m.aucune, m.note, ...(m.aide || []),
+  ...(m.champs || []).map((c) => c.nom).filter((nom) => !NOMS_DE_CLES.includes(nom))]);
+const NOMS_DE_CLES = ["Application Key", "API Key", "AppId", "AppSecret"];
 // Fichiers JSON partagés avec le serveur, dont l'app affiche les textes avec t() : mêmes règles que les textes du code
 const JSON_A_TRADUIRE = {
   "src/lib/niveaux.json": (j) => Object.values(j).flatMap((n) => [n.nom, n.sousTitre, n.intro, n.accroche, ...(n.avantages || []),
@@ -40,8 +45,12 @@ const JSON_A_TRADUIRE = {
   "src/lib/conseilsBob.json": (j) => j.flatMap((c) => [c.title, c.body]),
   "src/lib/argumentsApp.json": (j) => j.themes.flatMap((th) => [th.court, th.ligne]),
   "src/lib/arrosageSol.json": ({ _source, ...sols }) => Object.values(sols).map((repere) => repere.split(",")[0]), // arrosageConnecte.js
-  "src/lib/cameras.json": (j) => [j.observation],
+  "src/lib/arrosages.json": (j) => accesMarques(j.marques),
+  "src/lib/cameras.json": (j) => [j.observation, ...accesMarques(j.marques)],
+  "src/lib/boxes.json": (j) => accesMarques(j.marques),
   "src/lib/boutiques.json": (j) => [...Object.values(j.textes), ...j.tondeuses.map((p) => p.label)],
+  "src/lib/servicesPartenaires.json": (j) => Object.values(j),
+  "src/lib/trouverUnPro.json": (j) => [j.ouverture],
   "src/lib/zonesGazon.json": (j) => Object.values(j).map((zone) => zone.label),
   "src/lib/diagnosticExemple.json": ({ analysis: a }) => [a.resume, ...a.problemes.flatMap((p) => [p.nom, p.description, p.solution]),
     ...a.points_positifs, ...a.observations],
@@ -53,7 +62,7 @@ for (const [fichier, extraire] of Object.entries(JSON_A_TRADUIRE)) {
     else textes.set(texte, { type: "simple", pluriel: null, fichiers: new Set([fichier]) });
   }
 }
-for (const fichier of fichiers(join(RACINE, "src"))) {
+for (const fichier of ["src", "api"].flatMap((dossier) => fichiers(join(RACINE, dossier)))) {
   // lignes de commentaire ignorées (exemples d'emploi dans les explications)
   const code = readFileSync(fichier, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l)).join("\n");
   for (const { type, motif } of MOTIFS) {

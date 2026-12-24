@@ -3,6 +3,7 @@
 // Partagé par « Mes équipements » et la carte du robot dans « Aujourd'hui ».
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
+import { t, tMessage } from "./langue";
 
 export function useEquipements(actif = true) {
   const { getToken } = useAuth();
@@ -13,7 +14,7 @@ export function useEquipements(actif = true) {
   const appel = useCallback(async (options) => {
     const r = await fetch("/api/objets", { ...options, headers: { "Content-Type":"application/json", Authorization:`Bearer ${await getToken()}` } });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || "Erreur, réessaie plus tard");
+    if (!r.ok) throw new Error(tMessage(d.error) || t("Erreur, réessaie plus tard"));
     return d;
   }, [getToken]);
 

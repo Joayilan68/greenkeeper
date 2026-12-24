@@ -4,6 +4,11 @@
 // services des marques sont à l'étranger). Seulement les données utiles aux conseils : ni image, ni carte, ni position.
 // Adresses : src/lib/marquesSurDemande.json (notice officielle de chaque marque, lues le 23/12/2026).
 import EDITEUR from "./editeur.json";
+import PAYS_UE from "./paysUE.json"; // les autres pays de l'Union européenne
+import { enFrance } from "./planEntretien";
+
+// Droit donné par un règlement européen : pas de demande à préparer pour un jardin hors de l'Union (Suisse, Monaco…)
+export const dataActApplicable = (lieu) => enFrance(lieu) || PAYS_UE.includes(lieu.pays);
 
 export function emailMarque({ marque, modele, serie, compte, nom }) {
   const app = `Mongazon360 (https://mongazon360.fr), ${EDITEUR.nom}`;

@@ -8,6 +8,7 @@ const dns = require("dns");
 const net = require("net");
 const zlib = require("zlib");
 const { pipeline } = require("stream");
+const { aTraduire } = require("./langue.cjs");
 
 const PRIVEES = new net.BlockList();
 for (const [ip, taille] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16],
@@ -36,10 +37,10 @@ function adresseLocale(url) {
 
 // Messages montrés à l'utilisateur ; une box a les siens
 const MESSAGES = {
-  locale: (nom) => `Adresse donnée par ${nom} refusée`,
-  introuvable: (nom) => `${nom} est introuvable, réessaie dans quelques minutes`,
-  certificat: (nom) => `Connexion sécurisée à ${nom} refusée`,
-  muet: (nom) => `${nom} ne répond pas, réessaie dans quelques minutes`,
+  locale: (nom) => aTraduire("Adresse donnée par {nom} refusée", { nom }),
+  introuvable: (nom) => aTraduire("{nom} est introuvable, réessaie dans quelques minutes", { nom }),
+  certificat: (nom) => aTraduire("Connexion sécurisée à {nom} refusée", { nom }),
+  muet: (nom) => aTraduire("{nom} ne répond pas, réessaie dans quelques minutes", { nom }),
 };
 
 // { statut, type, octets } ; « incertain » : la commande est peut-être passée malgré l'erreur (pas de réponse)
@@ -66,7 +67,7 @@ async function requete(nom, adresse, { json, entetes = {}, max = 8e6, delai = 50
     const code = String(e.code || "");
     if (code === "ADRESSE_LOCALE") throw new Error(messages.locale(nom));
     if (code === "ENOTFOUND") throw new Error(messages.introuvable(nom));
-    if (code === "TROP_LONGUE") throw new Error(`Réponse de ${nom} trop lourde`);
+    if (code === "TROP_LONGUE") throw new Error(aTraduire("Réponse de {nom} trop lourde", { nom }));
     if (/CERT|SIGNATURE|SSL|EPROTO/.test(code)) throw new Error(messages.certificat(nom));
     throw Object.assign(new Error(messages.muet(nom)), { incertain: true });
   }

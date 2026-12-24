@@ -7,12 +7,13 @@
 // l'utilisateur, et une vanne n'est jamais ouverte avant que son arrêt soit programmé (equipements.cjs).
 
 const { requete, adresseLocale, lireJson, PHOTO_MAX, lirePhoto } = require("./requete.cjs");
+const { aTraduire } = require("./langue.cjs");
 
 const MESSAGES = {
-  locale: () => "Cette adresse ne marche que chez toi : il faut celle qui ouvre ta box depuis l'extérieur (essaie-la sur ton téléphone, Wi-Fi coupé)",
-  introuvable: () => "Adresse introuvable : vérifie l'adresse de ta box",
-  certificat: () => "Connexion sécurisée refusée : l'adresse doit être en https, avec un certificat valide",
-  muet: (nom) => `${nom} ne répond pas : vérifie que ta box est allumée et joignable, puis réessaie`,
+  locale: () => aTraduire("Cette adresse ne marche que chez toi : il faut celle qui ouvre ta box depuis l'extérieur (essaie-la sur ton téléphone, Wi-Fi coupé)"),
+  introuvable: () => aTraduire("Adresse introuvable : vérifie l'adresse de ta box"),
+  certificat: () => aTraduire("Connexion sécurisée refusée : l'adresse doit être en https, avec un certificat valide"),
+  muet: (nom) => aTraduire("{nom} ne répond pas : vérifie que ta box est allumée et joignable, puis réessaie", { nom }),
 };
 const requeteBox = (nom, adresse, options) => requete(nom, adresse, { ...options, messages: MESSAGES });
 
@@ -21,9 +22,9 @@ function adresseBox(texte, dossier = false) {
   const brut = String(texte || "").trim();
   let u = null;
   try { u = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(brut) ? brut : `https://${brut}`); } catch { /* illisible */ }
-  if (!u || !/[.:]/.test(u.hostname)) throw new Error("Adresse de la box illisible : copie-la en entier, elle commence par https://");
+  if (!u || !/[.:]/.test(u.hostname)) throw new Error(aTraduire("Adresse de la box illisible : copie-la en entier, elle commence par https://"));
   if (/\.(local|lan|home|internal|localdomain)$/i.test(u.hostname) || adresseLocale(u)) throw new Error(MESSAGES.locale());
-  if (u.protocol !== "https:") throw new Error("L'adresse doit commencer par https:// : en http, ta clé circulerait sans protection");
+  if (u.protocol !== "https:") throw new Error(aTraduire("L'adresse doit commencer par https:// : en http, ta clé circulerait sans protection"));
   return u.origin + (dossier ? u.pathname.replace(/\/(index\.php|core\/).*$/i, "").replace(/\/+$/, "") : "");
 }
 
@@ -42,12 +43,12 @@ function nommer(liste) {
 async function homeassistant({ adresse, cle }, chemin, { photo = false, ...options } = {}) {
   const { statut, octets } = await requeteBox("Home Assistant", `${adresse}/api/${chemin}`,
     { ...options, ...(photo ? { max: PHOTO_MAX, delai: 15000 } : {}), entetes: { Authorization: `Bearer ${cle}` } });
-  if (statut === 401 || statut === 403) throw new Error("Home Assistant refuse ce jeton : crées-en un nouveau, puis reconnecte ta box");
-  if (statut >= 500) throw Object.assign(new Error(`Home Assistant : erreur ${statut}, réessaie dans quelques minutes`), { incertain: true });
-  if (statut === 400 && options.json) throw new Error("Home Assistant a refusé cette commande : essaie-la d'abord dans Home Assistant");
-  if (statut === 404 && chemin !== "states") throw new Error("Appareil introuvable dans Home Assistant : choisis-le à nouveau dans « Mes équipements »");
+  if (statut === 401 || statut === 403) throw new Error(aTraduire("Home Assistant refuse ce jeton : crées-en un nouveau, puis reconnecte ta box"));
+  if (statut >= 500) throw Object.assign(new Error(aTraduire("{marque} : erreur {code}, réessaie dans quelques minutes", { marque: "Home Assistant", code: statut })), { incertain: true });
+  if (statut === 400 && options.json) throw new Error(aTraduire("Home Assistant a refusé cette commande : essaie-la d'abord dans Home Assistant"));
+  if (statut === 404 && chemin !== "states") throw new Error(aTraduire("Appareil introuvable dans Home Assistant : choisis-le à nouveau dans « Mes équipements »"));
   const d = statut >= 300 ? null : photo ? lirePhoto(octets) : lireJson(octets);
-  if (!d) throw new Error(photo ? "Ta caméra n'a pas donné de photo : vérifie-la dans Home Assistant" : "Cette adresse ne répond pas comme Home Assistant : vérifie-la");
+  if (!d) throw new Error(photo ? aTraduire("Ta caméra n'a pas donné de photo : vérifie-la dans Home Assistant") : aTraduire("Cette adresse ne répond pas comme Home Assistant : vérifie-la"));
   return d;
 }
 
@@ -60,14 +61,14 @@ const FERMEE_HA = { closed: true, off: true, open: false, on: false, opening: fa
 async function jeedom({ adresse, cle }, method, params = {}, delai) {
   const { statut, octets } = await requeteBox("Jeedom", `${adresse}/core/api/jeeApi.php`,
     { delai, json: { jsonrpc: "2.0", id: "1", method, params: { apikey: cle, ...params } } });
-  if (statut >= 500) throw Object.assign(new Error(`Jeedom : erreur ${statut}, réessaie dans quelques minutes`), { incertain: true });
+  if (statut >= 500) throw Object.assign(new Error(aTraduire("{marque} : erreur {code}, réessaie dans quelques minutes", { marque: "Jeedom", code: statut })), { incertain: true });
   const d = statut < 300 ? lireJson(octets) : null;
   if (d?.error) {
     const m = String(d.error.message || "erreur");
     throw new Error(/api|acces|autoris|droit/.test(sansAccent(m))
-      ? "Jeedom refuse cette clé : vérifie-la, et que l'API JSON-RPC est sur « Activé » (Réglages → Système → Configuration → API)" : `Jeedom : ${m.slice(0, 120)}`);
+      ? aTraduire("Jeedom refuse cette clé : vérifie-la, et que l'API JSON-RPC est sur « Activé » (Réglages → Système → Configuration → API)") : `Jeedom : ${m.slice(0, 120)}`);
   }
-  if (!d || !("result" in d)) throw new Error("Cette adresse ne répond pas comme Jeedom : vérifie-la, avec son complément (/jeedom) s'il y en a un");
+  if (!d || !("result" in d)) throw new Error(aTraduire("Cette adresse ne répond pas comme Jeedom : vérifie-la, avec son complément (/jeedom) s'il y en a un"));
   return d.result;
 }
 
@@ -123,10 +124,10 @@ const BOXES = {
     acces: ({ adresse, cle }) => ({ adresse: adresseBox(adresse, true), cle }),
     async contenu(acces) {
       const [equipements, commandes] = (await Promise.all([jeedom(acces, "eqLogic::all", {}, 15000), jeedom(acces, "cmd::all", {}, 15000)])).map(liste);
-      if (!equipements.length) throw new Error("Cette clé ne voit aucun équipement : donne à cet utilisateur des droits sur tes équipements dans Jeedom");
+      if (!equipements.length) throw new Error(aTraduire("Cette clé ne voit aucun équipement : donne à cet utilisateur des droits sur tes équipements dans Jeedom"));
       if (!commandes.some((c) => c?.eqLogic_id && c?.type)) {
         // Forme inattendue : signalée avec les noms des champs seulement, jamais leurs valeurs
-        throw Object.assign(new Error("Le contenu de ta box n'a pas pu être lu : c'est signalé, nous corrigeons vite"), { aSignaler: `Champs reçus : ${Object.keys(commandes[0] || {}).slice(0, 40).join(", ") || "aucun"}` });
+        throw Object.assign(new Error(aTraduire("Le contenu de ta box n'a pas pu être lu : c'est signalé, nous corrigeons vite")), { aSignaler: `Champs reçus : ${Object.keys(commandes[0] || {}).slice(0, 40).join(", ") || "aucun"}` });
       }
       const trouves = { robots: [], vannes: [], interrupteurs: [], capteurs: [], temperatures: [], cameras: [] };
       for (const e of equipements.filter((x) => !["0", "false"].includes(String(x?.isEnable)))) {
@@ -198,7 +199,7 @@ for (const box of Object.values(BOXES)) {
     async arroser(acces, eq, zone) {
       let fermee;
       try { fermee = await box.vanne(acces, vanne(eq, zone)); } catch (e) { throw new Error(e.message); }
-      if (fermee === null) throw new Error("Ta box ne voit pas cette vanne en ce moment : l'app ne l'ouvre pas, faute de pouvoir vérifier sa fermeture");
+      if (fermee === null) throw new Error(aTraduire("Ta box ne voit pas cette vanne en ce moment : l'app ne l'ouvre pas, faute de pouvoir vérifier sa fermeture"));
       await box.ouvrir(acces, vanne(eq, zone));
     },
     arreter: (acces, eq, zone) => box.fermer(acces, vanne(eq, zone)),

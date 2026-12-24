@@ -3,7 +3,7 @@
 // (api/objets.js) et renvoie { photo, prise } (prise : date donnée par la marque, sinon null)
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import { t } from "./langue";
+import { t, tMessage } from "./langue";
 
 export function useCamera(actif) {
   const { getToken } = useAuth();
@@ -18,7 +18,7 @@ export function useCamera(actif) {
 
   const demander = useCallback(async () => {
     const r = await appel("", { action:"photo" });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || t("Erreur serveur"));
+    if (!r.ok) throw new Error(tMessage((await r.json().catch(() => ({}))).error) || t("Erreur serveur"));
     return { photo: await r.blob(), prise: r.headers.get("Last-Modified") };
   }, [appel]);
 

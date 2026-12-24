@@ -1,4 +1,5 @@
 import { etatRobot, plageRobot, cmDuNiveau } from "../lib/robot";
+import { nombre } from "../lib/arrosageConnecte";
 import { hauteurSaison } from "../lib/planEntretien";
 import { card } from "../lib/styles";
 import { localeActive, t } from "../lib/langue";
@@ -19,7 +20,7 @@ export default function CarteRobot({ robot, profile, proposition, onCommande, en
         {robot.prochaine_tonte ? <>{t("Prochaine tonte prévue : {heure}", { heure: heure(robot.prochaine_tonte) })}<br/></> : null}
         {t("Hauteur conseillée en ce moment : {hauteur} cm", { hauteur: hauteurSaison(profile, mois) })}{profile?.objectif === "naturel" ? t(" (+1 cm en objectif naturel)") : ""}
         {typeof robot.hauteur === "number" ? (plage
-          ? t(" · réglage actuel du robot : {cm} cm (niveau {niveau})", { cm: String(cmDuNiveau(robot.hauteur, plage)).replace(".", ","), niveau: robot.hauteur })
+          ? t(" · réglage actuel du robot : {cm} cm (niveau {niveau})", { cm: nombre(cmDuNiveau(robot.hauteur, plage)), niveau: robot.hauteur })
           : t(" · réglage actuel du robot : niveau {niveau} sur 9", { niveau: robot.hauteur })) : ""}
       </div>
       {proposition && onCommande && (

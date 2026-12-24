@@ -176,11 +176,14 @@
   serveur : `src/lib/traduire.mjs`) ; textes des fichiers JSON partagés avec le serveur et affichés par l'app : liste
   `JSON_A_TRADUIRE` de `scripts/traductions.mjs` ; traductions dans `src/lib/traductions/<code>.json` ; sans traduction, le
   français reste : le français ne change jamais. Une donnée gardée en base (libellé d'une action de l'historique…) reste en
-  français et n'est traduite qu'à l'affichage. Langues et ouverture en production : `src/lib/langues.json` (production :
+  français et n'est traduite qu'à l'affichage. Message d'erreur du serveur affiché par l'app : écrit en français dans `api/` avec
+  `aTraduire` (`api/langue.cjs` : modèle et variables), affiché avec `tMessage` (`src/lib/langue.js`), qui retrouve sa traduction,
+  même gardé en base (équipement en erreur). Décimale écrite dans une donnée (« 3,5-4,5 ») : `decimales`. Langues et ouverture en production : `src/lib/langues.json` (production :
   français seul tant que Jordan n'a pas donné son go). Écrans traduits sur STA (17/12/2026) : accueil connecté,
   Aujourd'hui, Mon gazon, Diagnostic, Paramètres ; la ligue d'hiver (France seulement) reste en français. Parcours visiteur
   traduit sur STA (19/12/2026) : accueil visiteur, diagnostic d'essai, inscription, profil, fenêtre d'accueil d'un nouveau
-  compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps ; dans une autre langue, l'accueil visiteur
+  compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps. Traduits le 24/12/2026 (STA) : « Mes équipements »
+  et les messages d'erreur des équipements, « Besoin d'un pro ? » ; dans une autre langue, l'accueil visiteur
   cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste en français partout. Restent
   en français pour l'instant : articles, réponses de Bob et résultat d'un diagnostic, catalogue des produits Amazon.
 - Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français (toujours le français pour un robot
@@ -764,7 +767,8 @@
   marque de partager les données de son robot avec l'app (règlement européen 2023/2854, « Data Act », article 5 ; lecture
   seule ; ni image, ni carte, ni position) : `src/lib/demandeMarque.js`, adresses des notices officielles dans
   `src/lib/marquesSurDemande.json` (Worx, Kress, STIHL iMOW, Navimow, Roborock, TerraMow, eufy). L'app n'envoie rien ; marque
-  et modèle comptés avec les équipements demandés. Une marque qui accepte peut facturer ses coûts à l'app (article 9) : ses
+  et modèle comptés avec les équipements demandés. Droit de l'Union européenne seulement (`src/lib/paysUE.json`) : pas d'email à
+  préparer pour un jardin en Suisse ou à Monaco ; Arcep citée pour un jardin en France. Une marque qui accepte peut facturer ses coûts à l'app (article 9) : ses
   conditions sont lues avant toute signature. Honda : demande à faire par nous, sur son portail.
 - Testeurs équipés (décision de Jordan du 20/12/2026) : Premium offert 12 mois (Pilotage → Finances) à qui teste un
   équipement en conditions réelles ; appel publié par Jordan dans ses groupes début février 2027 (décision du 23/12 : rien à

@@ -6,6 +6,7 @@
 // l'utilisateur, et une marque sans durée n'ouvre jamais une vanne avant que son arrêt soit programmé (equipements.cjs).
 
 const crypto = require("crypto");
+const { aTraduire } = require("./langue.cjs");
 
 const empreinte = (texte) => crypto.createHash("sha256").update(texte).digest("hex").slice(0, 16);
 
@@ -19,8 +20,8 @@ async function appel(nom, url, { json, entetes = {}, methode } = {}) {
       headers: { Accept: "application/json", ...(json ? { "Content-Type": "application/json" } : {}), ...entetes },
       ...(json ? { body: JSON.stringify(json) } : {}),
     });
-  } catch { throw Object.assign(new Error(`${nom} ne répond pas, réessaie dans quelques minutes`), { incertain: true }); }
-  if (r.status === 429) throw new Error(`Trop de demandes envoyées à ${nom}, réessaie plus tard`);
+  } catch { throw Object.assign(new Error(aTraduire("{nom} ne répond pas, réessaie dans quelques minutes", { nom })), { incertain: true }); }
+  if (r.status === 429) throw new Error(aTraduire("Trop de demandes envoyées à {nom}, réessaie plus tard", { nom }));
   return { statut: r.status, corps: await r.json().catch(() => null) };
 }
 
@@ -28,16 +29,16 @@ async function appel(nom, url, { json, entetes = {}, methode } = {}) {
 async function rachio({ apiKey }, chemin, corps) {
   const { statut, corps: d } = await appel("Rachio", `https://api.rach.io/1/public/${chemin}`,
     { json: corps, methode: corps ? "PUT" : "GET", entetes: { Authorization: `Bearer ${apiKey}` } });
-  if (statut === 401 || statut === 403) throw new Error("Clé API Rachio refusée");
-  if (statut >= 400) throw new Error(`Rachio : erreur ${statut}`);
+  if (statut === 401 || statut === 403) throw new Error(aTraduire("Clé API Rachio refusée"));
+  if (statut >= 400) throw new Error(aTraduire("{marque} : erreur {code}", { marque: "Rachio", code: statut }));
   return d;
 }
 
 // ── Ecowitt (doc.ecowitt.net, « Switch Control API ») : vannes WFC01 et WFC02 reliées à une passerelle ───────────────
 // L'API ouvre (1) ou ferme (0) une vanne, sans durée ; état et débit relus dans les mesures de la passerelle.
 const ERREURS_ECOWITT = {
-  40010: "Application Key invalide", 40011: "API Key invalide", 40012: "Station introuvable sur ce compte",
-  45001: "Limite de requêtes Ecowitt atteinte, réessaie dans quelques minutes", 48001: "Accès refusé par Ecowitt",
+  40010: aTraduire("Application Key invalide"), 40011: aTraduire("API Key invalide"), 40012: aTraduire("Station introuvable sur ce compte"),
+  45001: aTraduire("Limite de requêtes Ecowitt atteinte, réessaie dans quelques minutes"), 48001: aTraduire("Accès refusé par Ecowitt"),
 };
 const tours = new Map(); // une requête par seconde et par API Key : les suivantes attendent leur tour
 async function ecowitt({ applicationKey, apiKey }, chemin, params) { // aussi pour la station (equipements.cjs)
@@ -46,7 +47,7 @@ async function ecowitt({ applicationKey, apiKey }, chemin, params) { // aussi po
   if (tour > Date.now()) await new Promise((suite) => setTimeout(suite, tour - Date.now()));
   const { corps: d } = await appel("Ecowitt",
     `https://api.ecowitt.net/api/v3/device/${chemin}?${new URLSearchParams({ application_key: applicationKey, api_key: apiKey, ...params })}`);
-  if (!d) throw Object.assign(new Error("Réponse Ecowitt illisible"), { incertain: true });
+  if (!d) throw Object.assign(new Error(aTraduire("Réponse Ecowitt illisible")), { incertain: true });
   if (d.code !== 0) throw new Error(ERREURS_ECOWITT[d.code] || `Ecowitt : ${d.msg || "erreur"}`);
   return d.data;
 }
@@ -57,9 +58,9 @@ async function linktap(cles, chemin, corps = {}) {
   const { corps: d } = await appel("LinkTap", `https://www.link-tap.com/api/${chemin}`, { json: { username: cles.username, apiKey: cles.apiKey, ...corps } });
   if (d?.result !== "ok") {
     const m = String(d?.message || "erreur");
-    throw new Error(/username/i.test(m) ? "Identifiant LinkTap inconnu : saisis ton nom d'utilisateur, pas ton email"
-      : /api ?key/i.test(m) ? "Clé API LinkTap refusée"
-      : /interval|frequen|rate limit|too many/i.test(m) ? "LinkTap demande d'attendre un peu entre deux demandes : réessaie dans quelques minutes"
+    throw new Error(/username/i.test(m) ? aTraduire("Identifiant LinkTap inconnu : saisis ton nom d'utilisateur, pas ton email")
+      : /api ?key/i.test(m) ? aTraduire("Clé API LinkTap refusée")
+      : /interval|frequen|rate limit|too many/i.test(m) ? aTraduire("LinkTap demande d'attendre un peu entre deux demandes : réessaie dans quelques minutes")
       : `LinkTap : ${m.slice(0, 120)}`);
   }
   return d;
@@ -93,7 +94,7 @@ function passerellesLinktap(d) {
   if (!passerelles.length && liste && JSON.stringify(liste).length > 4) {
     // Forme inattendue : signalée avec les noms des champs seulement, jamais leurs valeurs
     const champs = [...new Set([...JSON.stringify(liste).matchAll(/"(\w+)":/g)].map((m) => m[1]))].slice(0, 40).join(", ");
-    throw Object.assign(new Error("La liste de tes appareils LinkTap n'a pas pu être lue : c'est signalé, nous la corrigeons vite"), { aSignaler: `Champs reçus : ${champs}` });
+    throw Object.assign(new Error(aTraduire("La liste de tes appareils LinkTap n'a pas pu être lue : c'est signalé, nous la corrigeons vite")), { aSignaler: `Champs reçus : ${champs}` });
   }
   return passerelles;
 }
@@ -104,7 +105,7 @@ async function netro({ cle }, chemin, corps) {
   const { corps: d } = await appel("Netro", corps ? base : `${base}?${new URLSearchParams({ key: cle })}`, corps ? { json: { key: cle, ...corps } } : {});
   if (d?.status !== "OK") {
     const code = d?.errors?.[0]?.code;
-    throw new Error(code === 1 || code === 4 ? "Numéro de série Netro inconnu" : code === 3 ? "Limite de requêtes Netro atteinte, réessaie demain"
+    throw new Error(code === 1 || code === 4 ? aTraduire("Numéro de série Netro inconnu") : code === 3 ? aTraduire("Limite de requêtes Netro atteinte, réessaie demain")
       : `Netro : ${String(d?.errors?.[0]?.message || "erreur").slice(0, 120)}`);
   }
   return d.data;
@@ -114,11 +115,11 @@ async function netro({ cle }, chemin, corps) {
 async function opensprinkler({ jeton, mdp }, commande, params = {}, acceptes = []) {
   const { statut, corps: d } = await appel("OpenSprinkler",
     `https://cloud.openthings.io/forward/v1/${encodeURIComponent(jeton)}/${commande}?${new URLSearchParams({ pw: mdp, ...params })}`);
-  if (statut === 404) throw new Error("Programmateur introuvable : vérifie le jeton OTC et que l'accès OTC est « Connected » sur ton programmateur");
-  if (!d || statut >= 400) throw new Error(`OpenSprinkler : erreur ${statut}`);
-  if (d.result === 2) throw new Error("Mot de passe OpenSprinkler refusé");
-  if (d.result === 48) throw new Error("OpenSprinkler refuse cette zone : elle est déjà en route ou en attente");
-  if (d.result && d.result !== 1 && !acceptes.includes(d.result)) throw new Error(`OpenSprinkler : erreur ${d.result}`);
+  if (statut === 404) throw new Error(aTraduire("Programmateur introuvable : vérifie le jeton OTC et que l'accès OTC est « Connected » sur ton programmateur"));
+  if (!d || statut >= 400) throw new Error(aTraduire("{marque} : erreur {code}", { marque: "OpenSprinkler", code: statut }));
+  if (d.result === 2) throw new Error(aTraduire("Mot de passe OpenSprinkler refusé"));
+  if (d.result === 48) throw new Error(aTraduire("OpenSprinkler refuse cette zone : elle est déjà en route ou en attente"));
+  if (d.result && d.result !== 1 && !acceptes.includes(d.result)) throw new Error(aTraduire("{marque} : erreur {code}", { marque: "OpenSprinkler", code: d.result }));
   return d;
 }
 const bit = (octets, i) => ((octets?.[i >> 3] || 0) >> (i & 7)) & 1;

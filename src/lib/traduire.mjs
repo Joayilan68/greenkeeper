@@ -19,6 +19,25 @@ export function traduire(dico, texte, vars) {
   return remplir(typeof traduction === "string" ? traduction : texte, vars);
 }
 
+// Message du serveur (erreur, équipement en erreur), écrit en français avec ses variables déjà remplies : traduit d'après son
+// modèle, celui du dictionnaire qui lui correspond avec le plus de texte (« Netro ne répond pas, réessaie… » d'après
+// « {nom} ne répond pas, réessaie… »). Modèles marqués par aTraduire dans api/ (api/langue.cjs)
+const VARIABLE = /\{\w+\}/g;
+export function traduireMessage(dico, message) {
+  if (!dico || typeof message !== "string" || dico[message]) return traduire(dico, message);
+  let trouve = null, longueur = 7; // assez de texte pour ne pas confondre deux modèles
+  for (const modele of Object.keys(dico)) {
+    const fixe = modele.replace(VARIABLE, "").length;
+    if (fixe <= longueur || fixe === modele.length || typeof dico[modele] !== "string") continue;
+    const motif = modele.split(VARIABLE).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("([\\s\\S]*?)");
+    const valeurs = message.match(new RegExp(`^${motif}$`));
+    if (valeurs) { trouve = { modele, valeurs: valeurs.slice(1) }; longueur = fixe; }
+  }
+  if (!trouve) return message;
+  const noms = trouve.modele.match(VARIABLE).map((v) => v.slice(1, -1));
+  return traduire(dico, trouve.modele, Object.fromEntries(noms.map((nom, i) => [nom, traduire(dico, trouve.valeurs[i])])));
+}
+
 // Pluriel selon la langue : en français, 0 et 1 au singulier ; en anglais et en allemand, 1 seulement. Clé : le singulier
 // français ; dans le dictionnaire, { "one": …, "other": … }. La variable {n} vaut le nombre.
 export function traduirePluriel(dico, langue, un, plusieurs, n, vars) {

@@ -8,6 +8,7 @@
 // par heure au plus.
 const { reportServerError } = require("./alerting.cjs");
 const { envoyerEmail } = require("./resend.cjs");
+const { aTraduire } = require("./langue.cjs");
 const { SERVICES } = require("./partenaires.cjs");
 const { ouverture } = require("../src/lib/trouverUnPro.json");
 
@@ -25,9 +26,9 @@ function verifier(b) {
     page: texte(b.page, 80) || null,
     campagne: texte(b.campagne, 80) || null,
   };
-  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email)) return { erreur: "L'adresse email semble incorrecte." };
-  if (!/^\d{5}$/.test(d.code_postal)) return { erreur: "Le code postal doit compter 5 chiffres." };
-  if (!d.travaux.length) return { erreur: "Cochez au moins un type de travaux." };
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email)) return { erreur: aTraduire("L'adresse email semble incorrecte.") };
+  if (!/^\d{5}$/.test(d.code_postal)) return { erreur: aTraduire("Le code postal doit compter 5 chiffres.") };
+  if (!d.travaux.length) return { erreur: aTraduire("Cochez au moins un type de travaux.") };
   return { inscription: d };
 }
 
@@ -74,7 +75,7 @@ async function handler(req, res) {
       .gte("created_at", new Date(Date.now() - 3600e3).toISOString());
     if (count >= MAX_PAR_HEURE) {
       await reportServerError("Trouver un pro — trop d'inscriptions en une heure", new Error(`${count} inscriptions en une heure`));
-      return res.status(429).json({ error: "Trop d'inscriptions en ce moment. Réessayez plus tard." });
+      return res.status(429).json({ error: aTraduire("Trop d'inscriptions en ce moment. Réessayez plus tard.") });
     }
     const { data: ligne, error } = await supabase.from("pros_attente").insert({ ...inscription, user_id: userId }).select("id").single();
     if (error?.code === "23505") return res.json({ ok: true }); // même email envoyé deux fois en même temps
@@ -92,7 +93,7 @@ async function handler(req, res) {
     return res.json({ ok: true });
   } catch (e) {
     await reportServerError("Trouver un pro — inscription non enregistrée", e, { "Code postal": inscription.code_postal });
-    return res.status(500).json({ error: "L'inscription n'a pas abouti. Réessayez dans un instant." });
+    return res.status(500).json({ error: aTraduire("L'inscription n'a pas abouti. Réessayez dans un instant.") });
   }
 }
 

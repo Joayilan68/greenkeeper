@@ -11,7 +11,7 @@ import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import CLIMAT from "./zonesClimat.json";
 import { zoneDe, zoneDuJardin } from "./zoneClimat.mjs";
-import { aTraduire, jourMois, t } from "./langue";
+import { aTraduire, decimales, jourMois, t } from "./langue";
 
 // ── Équipement déclaré (profil) — adapte les recommandations ─────────────────
 // Robot tondeuse → la tonte est gérée par le robot (on retire l'action tonte).
@@ -169,8 +169,8 @@ function attendrePremiereTonte({ tonte, ecart, sol }) {
 
 // Hauteur de tonte du type de gazon et de la saison (« 5-6 ») : base de connaissances, onglet « Tonte Précise »
 export function hauteurSaison(profile, month) {
-  const t = TONTE.types[TONTE.alias[profile?.pelouse] || "universel"];
-  return month >= 6 && month <= 8 ? t.ete : month >= 9 ? t.automne : t.printemps;
+  const type = TONTE.types[TONTE.alias[profile?.pelouse] || "universel"];
+  return decimales(month >= 6 && month <= 8 ? type.ete : month >= 9 ? type.automne : type.printemps);
 }
 
 function conseilTonte(profile, month) {

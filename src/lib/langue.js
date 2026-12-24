@@ -5,7 +5,7 @@
 // un texte avec des balises. Le dictionnaire d'une langue n'est chargé que pour elle : rien de plus pour le français.
 import { cloneElement, createElement, Fragment, useSyncExternalStore } from "react";
 import LANGUES from "./langues.json";
-import { traduire, traduirePluriel } from "./traduire.mjs";
+import { traduire, traduireMessage, traduirePluriel } from "./traduire.mjs";
 import { enProduction, ROBOT_UA } from "./platform";
 import { chargerTraductionClerk } from "./traductionsClerk";
 
@@ -65,12 +65,16 @@ export const useLangue = () => useSyncExternalStore(abonner, langueActive);
 
 export const t = (texte, vars) => traduire(dico, texte, vars);
 export const tn = (un, plusieurs, n, vars) => traduirePluriel(dico, langue, un, plusieurs, n, vars);
+// Message du serveur affiché tel quel (d.error, équipement en erreur) : modèles marqués par aTraduire dans api/
+export const tMessage = (message) => traduireMessage(dico, message);
 // Texte défini hors d'un écran (constante d'un module, données) : marqué pour le contrôle des traductions, traduit par t()
 // au moment de l'affichage (une constante de module est calculée avant le choix de la langue)
 export const aTraduire = (texte) => texte;
 // Format des dates et des nombres de la langue (toLocaleDateString, toLocaleString)
 const FORMATS = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
 export const localeActive = () => FORMATS[langue] || "fr-FR";
+// Texte des données avec des décimales (« 3,5-4,5 ») : un point en anglais
+export const decimales = (texte) => langue === "en" ? texte.replace(/(\d),(\d)/g, "$1.$2") : texte;
 // Jour et mois dans la langue choisie : « 24 mars », et « 1er avril » en français (l'ordinal manque aux dates du navigateur)
 export const jourMois = (date, mois = "long") => {
   const texte = date.toLocaleDateString(localeActive(), { day: "numeric", month: mois });
