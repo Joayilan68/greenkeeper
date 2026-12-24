@@ -2607,3 +2607,8 @@ du premier onglet).
   Contrôles : 3 200 calculs, 1 050 printemps réels de notifications, 87 essais de l'app, des notifications et de Bob, 19 écrans
   (français, anglais, allemand), et les essais du calendrier, de l'accueil et des pages. À passer en prod en même temps que la page
   calendrier, qui annonce cette date ajustée. Visible à partir du 1er février.
+- 24/12/2026 (nuit) — Traductions de la nuit : 6 articles en anglais et en allemand (22 sur 54 traduits). Point adapté : l'article
+  français « Désherber sans chimie » dit que les produits de biocontrôle sont utiles sur les allées et les terrasses ; en
+  Allemagne et en Suisse, tout désherbant y est interdit : la version allemande donne seulement le balayage, le grattage, l'eau
+  chaude ou la vapeur. Idée pour une amélioration de l'article français du robot : beaucoup de robots ne montent pas au-dessus de
+  6 cm (fiches Husqvarna), alors qu'il conseille 6 à 7 cm en été : dire de les régler au plus haut.
