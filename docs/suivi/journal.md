@@ -2830,3 +2830,11 @@ du premier onglet).
   sur 45 profils. Point que la base ne tranche pas : à quelles saisons donner les 2 engrais par an d'un gazon sec (conseil : printemps
   et automne). Contrôles : 18 379 comparaisons entre la base, l'app et le serveur, gazon universel inchangé, 8 écrans par langue ouverts,
   17 suites relancées.
+- 24/12/2026 (soir) — Langues, chantier 7, suite : notifications et emails aux comptes écrits en anglais ou en allemand selon la langue
+  du profil, sur STA (253 textes par langue) : conseils et alertes du matin et du soir, astuce du jour, bilan du mois, fenêtre de
+  semis, bienvenue, démarrage et relances, fin d'essai, offre de saison, questions à Bob, parrainage, vanne d'arrosage, abonnement et
+  résiliation. En français, les textes ne changent pas, sauf deux fautes corrigées (« de aérer », « et 1 autre(s) »), les dates en
+  toutes lettres et l'alerte urgente par email, réécrite au « tu » au même format que les autres, avec un lien pour ne plus la
+  recevoir. Contrôles : tâches du matin et du soir rejouées avec une base simulée, ancienne et nouvelle version côte à côte (3 971
+  messages, mêmes destinataires, même ordre), 105 000 situations du moteur, aucun reste de français en anglais ni en allemand. Aucun
+  email n'est parti pour de vrai : les tâches planifiées n'existent qu'en prod.

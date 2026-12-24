@@ -7,8 +7,10 @@
 // Séquence de démarrage : la première semaine (J+1 à J+6), un message par jour à l'inscrit qui n'est pas
 // venu dans l'app la veille ni le jour même ; historique dans private_metadata.demarrage (jours envoyés).
 // Le dernier (J+6) à l'inscrit jamais revenu est construit sur sa situation (messageFinal).
+// Textes dans la langue du compte : à appeler dans enLangue (api/langue.cjs), comme le conseil du jour et l'action reçus.
 
 const { ici } = require("./notificationEngine.cjs");
+const { jourMois, langueActive, t } = require("./langue.cjs");
 const PROBLEMES = require("../src/lib/problemesDiagnostic.json");
 
 const JOUR = 86400000;
@@ -51,30 +53,39 @@ function palierDu(u, now = Date.now(), month = new Date(now).getMonth() + 1) {
   return palier > dejaEnvoye ? palier : null;
 }
 
-const sansEmoji = (t) => String(t).replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, "");
+const sansEmoji = (titre) => String(titre).replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, "");
+// Problème d'un diagnostic : son nom et sa solution, écrits dans la langue du compte ce jour-là, ne sont repris que dans cette langue
+const dansSaLangue = (p) => (p.langue || "fr") === langueActive();
+const solution = (p) => (dansSaLangue(p) && p.solution) || t("Ton diagnostic a repéré ce problème.");
+// Prochaine fenêtre de semis d'un jardin hors saison (canSow, api/parcoursEngine.cjs)
+function prochaineFenetre({ saison, date: [mois, jour] }) {
+  const date = jourMois(new Date(Date.UTC(2000, mois - 1, jour)));
+  return saison === "automne" ? t("la fenêtre d'automne (à partir du {date})", { date }) : t("la fenêtre de printemps (à partir du {date})", { date });
+}
 
 // Texte du message : action du moteur de notifications (sinon conseil du jour) si le profil est
 // rempli, invitation à le compléter sinon
 function messageRelance(palier, { ville, action, conseil, profilComplet }) {
   if (!profilComplet) return {
-    title: "⏱️ 2 minutes pour ton plan d'entretien",
-    body: "Décris ton gazon (type, sol, commune) : Mongazon360 te prépare un plan mois par mois, calé sur ta météo.",
+    title: t("⏱️ 2 minutes pour ton plan d'entretien"),
+    body: t("Décris ton gazon (type, sol, commune) : Mongazon360 te prépare un plan mois par mois, calé sur ta météo."),
     url: "/setup",
   };
-  const chez = ici({ ville });
+  const vars = { ici: ici({ ville }), titre: action && sansEmoji(action.title), texte: (action || conseil).body };
   if (palier === 1) return {
-    title: action ? `🌿 Cette semaine${chez} : ${sansEmoji(action.title)}` : `🌿 Ton gazon${chez} cette semaine`,
-    body: `${action ? action.body : conseil.body} Ton plan d'entretien t'attend dans l'app.`,
+    title: action ? t("🌿 Cette semaine{ici} : {titre}", vars) : t("🌿 Ton gazon{ici} cette semaine", vars),
+    body: t("{texte} Ton plan d'entretien t'attend dans l'app.", vars),
     url: "/today",
   };
   if (palier === 2) return {
-    title: "📋 Ton gazon a avancé sans toi",
-    body: `3 semaines sans visite. ${action ? `L'essentiel maintenant : ${sansEmoji(action.title)} — ${action.body}` : `Le conseil de Bob : ${conseil.body}`}`,
+    title: t("📋 Ton gazon a avancé sans toi"),
+    body: action ? t("3 semaines sans visite. L'essentiel maintenant : {titre} — {texte}", vars)
+      : t("3 semaines sans visite. Le conseil de Bob : {texte}", vars),
     url: "/today",
   };
   return {
-    title: "👋 Ton gazon t'attend toujours",
-    body: "Ton profil, ton historique et ton score sont gardés au chaud. C'est notre dernier rappel : reviens quand tu veux, ton plan se remet à jour avec la saison.",
+    title: t("👋 Ton gazon t'attend toujours"),
+    body: t("Ton profil, ton historique et ton score sont gardés au chaud. C'est notre dernier rappel : reviens quand tu veux, ton plan se remet à jour avec la saison."),
     url: "/today",
   };
 }
@@ -116,71 +127,84 @@ function etapeDemarrage(u, now = Date.now()) {
 // Messages de démarrage, un thème par jour (fonctions réelles de l'app) ; repli sur l'action utile du moment.
 // Le premier message envoyé traite d'abord le profil à compléter ou le problème du dernier diagnostic.
 function messageDemarrage(jour, { ville, probleme, action, conseil, profilComplet, premier, final, semis }) {
-  const chez = ici({ ville });
-  const actionSemaine = {
-    title: action ? `🌿 Aujourd'hui${chez} : ${sansEmoji(action.title)}` : `🌿 Ton gazon${chez} aujourd'hui`,
-    body: `${action ? action.body : conseil.body} Chaque jour, « Aujourd'hui » te dit quoi faire selon la météo.`,
-    url: "/today",
-  };
+  const vars = { ici: ici({ ville }), titre: action && sansEmoji(action.title), texte: (action || conseil).body };
   if (!profilComplet && (jour <= 2 || premier || final)) return {
-    title: "⏱️ Ton plan d'entretien est à 2 minutes",
-    body: "Indique ton type de gazon et ton sol : Bob te prépare un plan mois par mois, calé sur la météo de chez toi.",
+    title: t("⏱️ Ton plan d'entretien est à 2 minutes"),
+    body: t("Indique ton type de gazon et ton sol : Bob te prépare un plan mois par mois, calé sur la météo de chez toi."),
     url: "/setup",
   };
-  if (final) return messageFinal({ chez, probleme, action, semis });
+  if (final) return messageFinal({ vars, probleme, action, semis });
   if ((jour === 1 || premier) && probleme) return {
-    title: `🔬 ${probleme.nom} : voici quoi faire`,
-    body: `${probleme.solution || "Ton diagnostic a repéré ce problème."} Ton plan d'action t'attend dans l'app.`,
+    title: dansSaLangue(probleme) ? t("🔬 {probleme} : voici quoi faire", { probleme: probleme.nom }) : t("🔬 Ton diagnostic : voici quoi faire"),
+    body: t("{solution} Ton plan d'action t'attend dans l'app.", { solution: solution(probleme) }),
     url: "/today",
   };
   if (jour === 3) return {
-    title: "🤖 Une question sur ton gazon ? Demande à Bob",
-    body: "Mousse, jaunissement, quand tondre ou semer : Bob répond en tenant compte de ta météo, de ton sol et de ton gazon.",
+    title: t("🤖 Une question sur ton gazon ? Demande à Bob"),
+    body: t("Mousse, jaunissement, quand tondre ou semer : Bob répond en tenant compte de ta météo, de ton sol et de ton gazon."),
     url: "/today",
   };
   if (jour === 4) return {
-    title: "📸 Suis l'évolution de ta pelouse",
-    body: "Une photo suffit : le diagnostic repère mousse, zones sèches ou clairsemées et te dit quoi faire. Compare avec ta première photo.",
+    title: t("📸 Suis l'évolution de ta pelouse"),
+    body: t("Une photo suffit : le diagnostic repère mousse, zones sèches ou clairsemées et te dit quoi faire. Compare avec ta première photo."),
     url: "/diagnostic",
   };
   if (jour === 6) return {
-    title: "🔔 Ne rate plus le bon moment",
-    body: "Gel, canicule, arrosage, tonte : autorise les notifications dans l'app et Bob te prévient au bon moment, sans que tu aies à y penser.",
+    title: t("🔔 Ne rate plus le bon moment"),
+    body: t("Gel, canicule, arrosage, tonte : autorise les notifications dans l'app et Bob te prévient au bon moment, sans que tu aies à y penser."),
     url: "/",
   };
-  return actionSemaine;
+  return {
+    title: action ? t("🌿 Aujourd'hui{ici} : {titre}", vars) : t("🌿 Ton gazon{ici} aujourd'hui", vars),
+    body: t("{texte} Chaque jour, « Aujourd'hui » te dit quoi faire selon la météo.", vars),
+    url: "/today",
+  };
 }
 
 // Dernier message (J+6) à l'inscrit jamais revenu, selon sa situation : zones à regarnir (fenêtre de semis de sa
 // zone, base de connaissances : ouverte maintenant ou prochaine date), autre problème de son dernier diagnostic,
 // action du jour chez lui, sinon invitation au diagnostic photo. Sans notifications autorisées, plus rien ne part ensuite.
-const RAPPELS = " Autorise les notifications dans l'app : Bob te prévient au bon moment.";
-function messageFinal({ chez, probleme, action, semis }) {
-  if (aRegarnir(probleme) && semis && (semis.verdict !== "bloque" || semis.prochaineFenetre)) {
+const avecRappels = (texte) => `${texte} ${t("Autorise les notifications dans l'app : Bob te prévient au bon moment.")}`;
+function messageFinal({ vars, probleme, action, semis }) {
+  const nomme = probleme && dansSaLangue(probleme), duProbleme = { ...vars, probleme: probleme?.nom };
+  if (aRegarnir(probleme) && semis && (semis.verdict !== "bloque" || semis.motif === "hors_saison")) {
     return semis.verdict !== "bloque" ? {
-      title: `🌱 ${probleme.nom}${chez} : c'est le moment de regarnir`,
-      body: `Ton diagnostic a repéré des zones à regarnir, et la fenêtre de semis est ouverte dans ta zone. Le parcours Regarnissage te guide jour par jour : préparation du sol, semis, arrosages.${RAPPELS}`,
-      url: "/parcours?type=regarnissage", bouton: "Lancer mon regarnissage",
+      title: nomme ? t("🌱 {probleme}{ici} : c'est le moment de regarnir", duProbleme) : t("🌱 C'est le moment de regarnir ton gazon"),
+      body: avecRappels(t("Ton diagnostic a repéré des zones à regarnir, et la fenêtre de semis est ouverte dans ta zone. Le parcours Regarnissage te guide jour par jour : préparation du sol, semis, arrosages.")),
+      url: "/parcours?type=regarnissage", bouton: t("Lancer mon regarnissage"),
     } : {
-      title: `🌱 ${probleme.nom} : prépare ton regarnissage`,
-      body: `Ton diagnostic a repéré des zones à regarnir. Dans ta zone, la prochaine occasion de semer est ${semis.prochaineFenetre}. Programme ton parcours Regarnissage dès maintenant : Bob te préviendra à l'ouverture de la fenêtre si tu autorises les notifications.`,
-      url: "/parcours?type=regarnissage", bouton: "Préparer mon regarnissage",
+      title: nomme ? t("🌱 {probleme} : prépare ton regarnissage", duProbleme) : t("🌱 Prépare ton regarnissage"),
+      body: t("Ton diagnostic a repéré des zones à regarnir. Dans ta zone, la prochaine occasion de semer est {fenetre}. Programme ton parcours Regarnissage dès maintenant : Bob te préviendra à l'ouverture de la fenêtre si tu autorises les notifications.", { fenetre: prochaineFenetre(semis) }),
+      url: "/parcours?type=regarnissage", bouton: t("Préparer mon regarnissage"),
     };
   }
   if (probleme) return {
-    title: `🔬 ${probleme.nom} : ton plan d'action t'attend`,
-    body: `${probleme.solution || "Ton diagnostic a repéré ce problème."}${RAPPELS}`,
+    title: nomme ? t("🔬 {probleme} : ton plan d'action t'attend", duProbleme) : t("🔬 Ton plan d'action t'attend"),
+    body: avecRappels(solution(probleme)),
     url: "/today",
   };
-  if (action) return { title: `🌿 Aujourd'hui${chez} : ${sansEmoji(action.title)}`, body: `${action.body}${RAPPELS}`, url: "/today" };
+  if (action) return { title: t("🌿 Aujourd'hui{ici} : {titre}", vars), body: avecRappels(action.body), url: "/today" };
   return {
-    title: `📸 Et ta pelouse${chez}, elle en est où ?`,
-    body: `Une photo suffit : le diagnostic repère mousse, zones sèches ou clairsemées et te dit quoi faire.${RAPPELS}`,
-    url: "/diagnostic", bouton: "Faire mon diagnostic",
+    title: t("📸 Et ta pelouse{ici}, elle en est où ?", vars),
+    body: avecRappels(t("Une photo suffit : le diagnostic repère mousse, zones sèches ou clairsemées et te dit quoi faire.")),
+    url: "/diagnostic", bouton: t("Faire mon diagnostic"),
   };
+}
+
+// Fenêtre de semis d'un parcours en attente : ouverte (rappel après « rappels » messages), ou annoncée une fois avant son
+// ouverture (verdict de canSow)
+function messageFenetre({ regarnissage, verdict, rappels }) {
+  if (verdict.verdict === "bloque") return { title: t("⏳ Ta fenêtre de semis approche"),
+    body: t("Prochaine occasion : {fenetre}. Profites-en pour préparer ton sol.", { fenetre: prochaineFenetre(verdict) }) };
+  if (!rappels) return { title: t("🌱 C'est le moment !"), body: regarnissage
+    ? t("La fenêtre de regarnissage vient de s'ouvrir dans ta région. Ouvre l'app pour démarrer.") : t("La fenêtre de semis vient de s'ouvrir dans ta région. Ouvre l'app pour démarrer.") };
+  if (rappels < 7) return { title: t("🌱 Fenêtre de semis ouverte"), body: regarnissage
+    ? t("Ne tarde pas : la fenêtre idéale de regarnissage est en cours. Lance ton parcours.") : t("Ne tarde pas : la fenêtre idéale de semis est en cours. Lance ton parcours.") };
+  return { title: t("⏳ La fenêtre file"), body: regarnissage
+    ? t("Ta fenêtre de regarnissage reste ouverte, mais se referme peu à peu. C'est encore le bon moment.") : t("Ta fenêtre de semis reste ouverte, mais se referme peu à peu. C'est encore le bon moment.") };
 }
 
 const ajouterRelance = (u, entree) => [...historique(u), entree].slice(-6);
 
 module.exports = { palierDu, messageRelance, marquerRetours, ajouterRelance, statsRelances, etapeDemarrage, messageDemarrage,
-  jamaisRevenu, aRegarnir, JOUR_FINAL_DEMARRAGE };
+  messageFenetre, jamaisRevenu, aRegarnir, JOUR_FINAL_DEMARRAGE };

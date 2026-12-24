@@ -208,6 +208,14 @@
   l'utilisateur restent en français, comme la base de connaissances ; les noms d'écrans et de boutons, écrits entre « », y sont
   remplacés par ceux que l'app affiche dans cette langue (`nommer`, `api/bobConsignes.cjs`) : les écrire exactement comme dans l'app.
   Ni article ni adresse de page dans une autre langue tant que les versions traduites ne sont pas en ligne.
+- Notifications et emails aux comptes dans la langue du profil (`data.langue` ; STA, 24/12/2026) : textes écrits en français dans
+  `api/` avec `t` et `tn` (`api/langue.cjs`), toujours à l'intérieur de `enLangue(langue, () => …)` ; traductions dans
+  `src/lib/traductions/serveur/<code>.json` (jamais chargées par l'app), un texte commun avec l'app gardant la traduction de l'app.
+  Emails aux comptes : un seul module et un seul cadre, `api/emailsCompte.cjs` ; abonnement et résiliation :
+  `api/confirmationAbonnement.cjs` (CGV et CGU liées en français tant que les textes légaux ne sont pas traduits). Un problème du
+  diagnostic n'est cité que s'il est écrit dans la langue du compte. Restent en français : ligue d'hiver, « Besoin d'un pro ? »,
+  partenaires, emails aux abonnés sans compte, notification de l'article de la semaine (jusqu'à la mise en ligne des articles
+  traduits), alertes à Jordan.
 - Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français (toujours le français pour un robot
   déclaré : Google lit les pages avec un navigateur en anglais) ; choix en bas des pages de
   connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
@@ -235,7 +243,7 @@
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
-  `node scripts/traductions.mjs --manquants <code>`.
+  `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails).
 - Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
   (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (STA, 24/12/2026). Pays non couvert et
   outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent

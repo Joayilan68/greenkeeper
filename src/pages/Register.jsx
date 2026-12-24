@@ -5,7 +5,7 @@ import { useConsents } from "../lib/useConsents";
 import { useReminders } from "../lib/useReminders";
 import { codeRecu, oublierCode, normCode, appelParrainage } from "../lib/codeParrainage";
 import { card, btn } from "../lib/styles";
-import { t, T, tMessage } from "../lib/langue";
+import { langueActive, t, T, tMessage } from "../lib/langue";
 
 // ════════════════════════════════════════════════════════════════════════════
 // REGISTER — Page d'acceptation des consentements RGPD
@@ -142,7 +142,8 @@ export default function Register() {
     // Email de bienvenue (une seule fois par compte, garanti côté serveur)
     try {
       const token = await window.Clerk?.session?.getToken();
-      if (token) fetch("/api/send?type=bienvenue", { method: "POST", headers: { Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {});
+      if (token) fetch("/api/send?type=bienvenue", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ langue: langueActive() }), keepalive: true }).catch(() => {});
     } catch {}
 
     setLoading(false);

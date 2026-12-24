@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
         });
         console.log(`[Webhook] Premium activé — user ${userId}`);
         await compterAbonnement(session);
-        await require("./confirmationAbonnement.cjs").envoyerConfirmation(stripe, session, user?.firstName);
+        await require("./confirmationAbonnement.cjs").envoyerConfirmation(stripe, session, user);
         break;
       }
 
@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
         });
         console.log(`[Webhook] Subscription updated — user ${userId} — status ${sub.status}`);
         const emails = require("./confirmationAbonnement.cjs");
-        if (emails.resiliationDemandee(sub, event.data.previous_attributes)) await emails.envoyerResiliation(stripe, sub, user?.firstName, false);
+        if (emails.resiliationDemandee(sub, event.data.previous_attributes)) await emails.envoyerResiliation(stripe, sub, user, false);
         break;
       }
 
@@ -103,7 +103,7 @@ module.exports = async function handler(req, res) {
         });
         console.log(`[Webhook] Premium désactivé — user ${userId}`);
         const emails = require("./confirmationAbonnement.cjs");
-        if (emails.resiliationImmediate(sub)) await emails.envoyerResiliation(stripe, sub, user?.firstName, true);
+        if (emails.resiliationImmediate(sub)) await emails.envoyerResiliation(stripe, sub, user, true);
         break;
       }
 

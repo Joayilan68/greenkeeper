@@ -8,7 +8,7 @@
 import { useState, useEffect } from "react";
 import { sendBugAlert } from "./usePilotage";
 import { isIOS, isStandalone } from "./platform";
-import { t } from "./langue";
+import { langueActive, t } from "./langue";
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
@@ -161,7 +161,8 @@ export function usePushNotifications(userId) {
       if (!token) return;
       await fetch("/api/send?type=notification-test", {
         method:  "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body:    JSON.stringify({ langue: langueActive() }),
       });
     } catch (e) {
       console.warn("[MG360] Test notif:", e.message);

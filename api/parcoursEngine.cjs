@@ -57,11 +57,6 @@ function dayOfYear(month, day, year = 2026) {
   return Math.floor((d - start) / 86400000);
 }
 
-// Formate [mois, jour] en texte français court (ex. "15 août", "1er avril").
-const MOIS_FR = ["", "janvier", "février", "mars", "avril", "mai", "juin",
-  "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-function texteDate([m, j]) { return `${j === 1 ? "1er" : j} ${MOIS_FR[m]}`; }
-
 // Détermine, pour une date de semis donnée, dans quelle fenêtre on se situe
 // et le verdict de DATE (avant temp. sol).
 // Retourne { statut: "trop_tot"|"avertissement"|"optimal"|"trop_tard",
@@ -119,7 +114,7 @@ function verdictDate(zone, dateSemis) {
 // La TEMP. SOL (si fournie) peut RÉTROGRADER un feu_vert en avertissement
 //   (sol hors [soilMin,soilMax]), jamais débloquer un blocage de saison.
 // Décision seulement (motif, saison, date, sol) : l'app écrit l'explication dans la langue de l'utilisateur
-// (raisonDuVerdict, src/pages/Parcours.jsx). prochaineFenetre : texte des notifications (api/send.js, api/relances.cjs).
+// (raisonDuVerdict, src/pages/Parcours.jsx), le serveur aussi (prochaineFenetre, api/relances.cjs).
 // ─────────────────────────────────────────────────────────────────────────────
 function canSow({ zoneKey, lat, lon, soilTemp, dateSemis, soilTempSource = "reel" }) {
   const zone = ZONES[zoneKey || zoneFromLatLon(lat, lon)] || ZONES.centre;
@@ -128,8 +123,7 @@ function canSow({ zoneKey, lat, lon, soilTemp, dateSemis, soilTempSource = "reel
 
   if (vd.statut === "trop_tot") {
     const { saison, debutPossible } = vd.prochaine;
-    return { verdict: "bloque", motif: "hors_saison", zone: zone.label, saison, date: debutPossible,
-      prochaineFenetre: `la fenêtre ${saison === "automne" ? "d'automne" : "de printemps"} (à partir du ${texteDate(debutPossible)})` };
+    return { verdict: "bloque", motif: "hors_saison", zone: zone.label, saison, date: debutPossible };
   }
 
   const optimal = vd.statut === "optimal", mesure = typeof soilTemp === "number";

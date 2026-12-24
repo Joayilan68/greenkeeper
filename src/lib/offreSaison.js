@@ -4,7 +4,7 @@
 // partagé avec le serveur (api/create-checkout.js vérifie le prix Stripe et applique la remise, api/send.js envoie les
 // emails) ; les prix Stripe correspondants sont dans les variables STRIPE_PRICE_MONTHLY et STRIPE_PRICE_YEARLY.
 import config from "./offreSaison.json";
-import { langueActive, localeActive } from "./langue";
+import { jourMois, langueActive, localeActive } from "./langue";
 
 export const OFFRE = config;
 
@@ -19,6 +19,6 @@ export function offreEnCours(date = new Date()) {
     ? md >= f.debut && md <= f.fin
     : md >= f.debut || md <= f.fin); // fenêtre à cheval sur deux années (hiver)
   if (!fen) return null;
-  const [m, j] = fen.fin.split("-");
-  return { ...fen, finLabel: `${j}/${m}` };
+  const [m, j] = fen.fin.split("-"); // « 25/02 », « 25 February » dans une autre langue
+  return { ...fen, finLabel: langueActive() === "fr" ? `${j}/${m}` : jourMois(new Date(2000, m - 1, j)) };
 }
