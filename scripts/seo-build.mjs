@@ -6,8 +6,8 @@
 // 2. Rubrique « Conseils gazon » : articles Markdown de content/conseils → pages HTML statiques,
 //    page « Qui sommes-nous » (content/a-propos.md → dist/a-propos/index.html), page « Devenir partenaire » des
 //    professionnels (dist/partenaires/index.html), page « Presse » (dist/presse/index.html), outil « Le calendrier de ma
-//    pelouse » (dist/calendrier-pelouse/index.html : scripts/calendrierPelouse.mjs) et page /email de l'email du vendredi
-//    (non indexée).
+//    pelouse » (dist/calendrier-pelouse/index.html : scripts/calendrierPelouse.mjs ; ses PDF à imprimer, public/calendrier,
+//    doivent être à jour : scripts/calendrierImprimer.mjs) et page /email de l'email du vendredi (non indexée).
 // 3. dist/sitemap.xml, dist/conseils.json et dist/produits.json (articles et catalogue Amazon lus par Bob), et dist/llms.txt
 //    (présentation du site et liste des articles pour les assistants IA, format llmstxt.org).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
@@ -17,6 +17,7 @@ import { marked } from "marked";
 import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
 import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
+import { verifierCalendriers } from "./calendrierImprimer.mjs";
 import { accueilStatique } from "./accueilStatique.mjs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 
@@ -183,6 +184,7 @@ mkdirSync("dist/a-propos", { recursive: true });
 writeFileSync("dist/a-propos/index.html", aProposPage(typo(marked.parse(readFileSync("content/a-propos.md", "utf8")))));
 mkdirSync("dist/calendrier-pelouse", { recursive: true });
 writeFileSync("dist/calendrier-pelouse/index.html", calendrierPage(articles.filter(surLeSite)));
+verifierCalendriers();
 mkdirSync("dist/partenaires", { recursive: true });
 writeFileSync("dist/partenaires/index.html", partenairesPage());
 // Page « Presse » : nombre d'articles et poids du kit (public/presse, copié dans dist par Vite) écrits au build

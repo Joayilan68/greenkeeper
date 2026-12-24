@@ -169,7 +169,8 @@ const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Andro
 
 // style : CSS propre à la page. pro : page destinée aux professionnels : bouton d'en-tête vers son formulaire (#demande),
 // sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue), pour ne pas fausser la mesure de la refonte.
-// noindex : page hors des moteurs de recherche (sans canonique) ; sobre : sans bouton de l'app ni mesure d'audience (page /email)
+// noindex : page hors des moteurs de recherche (sans canonique) et de la mesure de Vercel (page /email : son adresse porte le
+// jeton de l'abonné) ; sobre : sans bouton de l'app ni mesure d'audience de l'app
 // hub : page de la rubrique, plus large, avec la loupe de la recherche dans l'en-tête et son en-tête pleine largeur (avant)
 // au-dessus du contenu (scripts/rubriqueConseils.mjs) ; lecture : article, au même style (loupe vers la recherche de la
 // rubrique, barre de progression de la lecture sous l'en-tête)
@@ -200,8 +201,8 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <meta name="twitter:description" content="${esc(description)}" />
 <meta name="twitter:image" content="${SITE}${image.src}" />
 <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
-<style>${CSS}${style}</style>
-<script defer src="/_vercel/insights/script.js"></script>
+<style>${CSS}${style}</style>${noindex ? "" : `
+<script defer src="/_vercel/insights/script.js"></script>`}
 </head>
 <body${hub ? ' class="hub"' : lecture ? ' class="lecture loupe-on"' : ""}>
 <header><div class="bar"><a class="logo" href="/"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
@@ -687,7 +688,13 @@ fetch("/api/send?type=pro-attente",{method:"POST",headers:{"Content-Type":"appli
 // Encart de chaque article (textes : src/lib/emailSemaine.json, aussi utilisés par l'app et le serveur) : email et case
 // d'accord non cochée → /api/send?type=email (api/emailSemaine.cjs), puis confirmation par email ; page /email (non
 // indexée) : confirmation, désinscription en un clic, réinscription. Pas de mesure d'audience sur la page /email.
-const EMAIL_SEMAINE = JSON.parse(readFileSync(new URL("../src/lib/emailSemaine.json", import.meta.url), "utf8")).encart;
+// En cadeau, le calendrier de la pelouse à imprimer (scripts/calendrierImprimer.mjs), tant que son année n'est pas finie :
+// encart propre à la page « Le calendrier de ma pelouse », qui y note la région trouvée (data-region), envoyée avec
+// l'inscription et reprise dans le lien de confirmation ; sans région, la page /email et l'email proposent les 7.
+const { encart: EMAIL_SEMAINE, calendrier: CALENDRIER } = JSON.parse(readFileSync(new URL("../src/lib/emailSemaine.json", import.meta.url), "utf8"));
+const ZONES_GAZON = JSON.parse(readFileSync(new URL("../src/lib/zonesGazon.json", import.meta.url), "utf8"));
+const annee = (t) => t.replace("{annee}", CALENDRIER.annee);
+export const CALENDRIER_OFFERT = CALENDRIER.annee >= +aujourdhui.slice(0, 4) ? CALENDRIER.annee : null;
 export const CSS_EMAIL = `
 .email{margin:28px 0;padding:18px;border-radius:16px;background:#f1f8f2;border:1px solid #c5e1c8;border-left:5px solid #43a047}
 .email strong{display:block;font-size:18px;line-height:1.35;color:#1a4731}.email p{margin:6px 0 12px;font-size:15px;color:#2f4a38}
@@ -697,24 +704,30 @@ export const CSS_EMAIL = `
 .email-accord input{width:19px;height:19px;flex:none;margin:1px 0 0}.email .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .email .email-etat{margin:8px 0 0;font-size:14px;color:#b3261e}.email .email-etat:empty{display:none}
 .email small{display:block;margin-top:10px;font-size:12px;line-height:1.5;color:#5b6f61}.email small a{color:#5b6f61}
-.email .email-merci{margin:8px 0 0;font-weight:700;color:#2e7d32}@media(max-width:520px){.email button{width:100%}}`;
+.email .email-merci{margin:8px 0 0;font-weight:700;color:#2e7d32}
+.email.cadeau{display:grid;grid-template-columns:minmax(0,1fr) 150px;column-gap:24px;align-items:start;scroll-margin-top:84px}.email.cadeau>*{grid-column:1}.email p.offre{margin:0 0 14px;font-weight:600;color:#1a4731}
+.email.cadeau img{grid-column:2;grid-row:1/4;align-self:center;width:150px;height:auto;margin:0 6px 0 0;border-radius:6px;box-shadow:0 8px 22px rgba(26,71,49,.24);transform:rotate(2deg)}
+@media(max-width:620px){.email button{width:100%}.email.cadeau{display:block}.email.cadeau img{float:right;width:96px;margin:4px 0 10px 16px}.email.cadeau form{clear:both}}`;
 
-export function encartEmail(page) {
-  const t = EMAIL_SEMAINE;
-  return `<aside class="email" data-page="${esc(page)}"><strong>📬 ${typo(esc(t.titre))}</strong><p>${typo(esc(t.texte))}</p>
+export function encartEmail(page, calendrier = false) {
+  const t = EMAIL_SEMAINE, c = CALENDRIER_OFFERT && CALENDRIER, x = calendrier && c ? c.page : t;
+  const tete = `<strong>${x === t ? "📬" : "🖨️"} ${typo(esc(x.titre))}</strong><p>${typo(esc(annee(x.texte)))}</p>${
+    !c ? "" : x === t ? `<p class="offre">🎁 ${typo(esc(annee(c.cadeau)))}</p>` : `<p class="offre" hidden>📍 Votre région : <span></span></p>`}`;
+  return `<aside class="email${c ? " cadeau" : ""}"${x === t ? "" : ` id="recevoir"`} data-page="${esc(page)}">${
+    c ? `<img src="${annee(c.apercu)}" alt="${typo(`Aperçu du calendrier ${c.annee} de la pelouse à imprimer`)}" loading="lazy" width="420" height="594" />` : ""}<div>${tete}</div>
 <form><input type="email" name="email" placeholder="${esc(t.champ)}" aria-label="${esc(t.champ)}" required maxlength="120" autocomplete="email" />
 <label class="email-accord"><input type="checkbox" name="accord" /><span>${typo(esc(t.accord))}</span></label>
 <label class="piege" aria-hidden="true">Ne pas remplir<input name="piege" tabindex="-1" autocomplete="off" /></label>
-<button class="btn" type="submit">${esc(t.bouton)}</button>
+<button class="btn" type="submit">${esc(x.bouton)}</button>
 <p class="email-etat" role="status" aria-live="polite"></p>
-<small>${typo(esc(t.petit))} <a href="/confidentialite">Confidentialité</a></small></form>
-<p class="email-merci" hidden>📬 ${typo(esc(t.merci))}</p></aside>
+<small>${typo(esc((c || t).petit))} <a href="/confidentialite">Confidentialité</a></small></form>
+<p class="email-merci" hidden>📬 ${typo(esc((c || t).merci))}</p></aside>
 <script>(function(){
 var a=document.querySelector(".email"),f=a.querySelector("form"),etat=a.querySelector(".email-etat"),b=f.querySelector("button"),ouvert=Date.now();
 f.addEventListener("submit",function(ev){ev.preventDefault();var d=new FormData(f),p=new URLSearchParams(location.search),cap=null;
 try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
 var corps={action:"inscription",email:String(d.get("email")||"").trim(),accord:f.querySelector("[name=accord]").checked,piege:String(d.get("piege")||""),
-duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null};
+duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null,region:a.getAttribute("data-region")||undefined};
 if(!corps.accord){etat.textContent=${JSON.stringify(typo(t.sansAccord))};return;}
 b.disabled=true;etat.textContent="Envoi en cours…";
 fetch("/api/send?type=email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)})
@@ -728,7 +741,7 @@ fetch("/api/send?type=email",{method:"POST",headers:{"Content-Type":"application
 // lance l'action à l'ouverture ; un navigateur automatique (analyse des liens par une messagerie) n'a qu'un bouton, pour
 // qu'aucune inscription ne soit confirmée ni annulée sans la personne.
 const MESSAGES_EMAIL = Object.fromEntries(Object.entries({
-  accueil: "Chaque vendredi, le bon geste du moment et l'article de la semaine pour votre pelouse, par email. Pour vous inscrire : l'encart « Le conseil de la semaine » en bas de chaque article Conseils.",
+  accueil: "Chaque vendredi, le bon geste du moment et l'article de la semaine pour votre pelouse, par email. Pour vous inscrire : l'encart en bas de chaque article Conseils, ou la page « Le calendrier de ma pelouse ».",
   abonne: "✅ C'est confirmé : vous recevrez le conseil de la semaine chaque vendredi matin.",
   reinscrit: "✅ C'est noté : vous recevez de nouveau le conseil de la semaine chaque vendredi.",
   desinscrit: "C'est fait : vous ne recevrez plus le conseil de la semaine. Une erreur ? Vous pouvez vous réinscrire.",
@@ -745,18 +758,27 @@ export function emailPage() {
   const description = "Le conseil de la semaine de Mongazon360 : confirmation de l'inscription et désinscription.";
   const jsonLd = { "@context": "https://schema.org", "@type": "WebPage", name: "Le conseil de la semaine", url: `${SITE}/email`, inLanguage: "fr", description };
   const suivi = (encart) => `${encart ? `encart=${encart}&amp;` : ""}utm_source=email&amp;utm_medium=hebdo&amp;utm_campaign=email-page`;
+  // Calendrier à imprimer, montré après la confirmation : celui de la région du lien d'abord, sinon les 7 au choix
+  const calendriers = !CALENDRIER_OFFERT ? "" : `<section id="email-calendrier" class="email-cal" hidden><h2>🖨️ Votre calendrier ${CALENDRIER_OFFERT} à imprimer</h2>
+<p class="mien" hidden><a class="btn" href="/calendrier-pelouse">Mon calendrier</a></p><p class="choix-region">${typo("Choisissez votre région :")}</p>
+<ul>${Object.entries(ZONES_GAZON).map(([cle, z]) => { const region = cle.replace("_", "-"); return `<li data-region="${region}"><a href="${annee(CALENDRIER.fichier).replace("{region}", region)}"><b>${esc(z.label)}</b><span>${esc([z.regions, z.voisins].filter(Boolean).join(", ") || "Toute l'île")}</span></a></li>`; }).join("")}</ul>
+<p>${typo(esc(CALENDRIER.imprimer))}<span class="envoye" hidden> Nous vous l'envoyons aussi par email.</span></p></section>`;
   const body = `<article><h1>📬 Le conseil de la semaine</h1>
 <p id="email-etat" class="email-page-etat" role="status" aria-live="polite">${esc(MESSAGES_EMAIL.accueil)}</p>
-<p id="email-action" hidden><button class="btn" type="button">Me réinscrire</button></p>
+<p id="email-action" hidden><button class="btn" type="button">Me réinscrire</button></p>${calendriers}
 <p class="email-page-suite"><a class="btn" href="/conseils?${suivi()}">Lire les conseils du moment</a> <a href="/?${suivi("email-page")}">Ouvrir l'app gratuite</a></p></article>
 <script>(function(){
 var M=${JSON.stringify(MESSAGES_EMAIL)};
 var p=new URLSearchParams(location.search),etat=document.getElementById("email-etat"),bloc=document.getElementById("email-action"),b=bloc.querySelector("button");
-var action=p.get("confirmer")?"confirmer":p.get("desinscrire")?"desinscrire":"",jeton=p.get("confirmer")||p.get("desinscrire")||"",suivante="reinscrire";
+var action=p.get("confirmer")?"confirmer":p.get("desinscrire")?"desinscrire":"",jeton=p.get("confirmer")||p.get("desinscrire")||"",suivante="reinscrire",region=p.get("region")||undefined,cal=document.getElementById("email-calendrier");
+function calendrier(envoye){if(!cal)return;[].forEach.call(cal.querySelectorAll("li"),function(l){if(l.getAttribute("data-region")!==region)return;var m=cal.querySelector(".mien");
+m.firstChild.href=l.firstChild.href;m.firstChild.textContent="Ouvrir mon calendrier, région "+l.querySelector("b").textContent;m.hidden=false;l.hidden=true;cal.querySelector(".choix-region").textContent="Un autre jardin, une autre région\u00a0?";});
+cal.querySelector(".envoye").hidden=!envoye;cal.hidden=false;}
 function envoyer(a){etat.textContent=M.attente;bloc.hidden=true;
-fetch("/api/send?type=email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:a,jeton:jeton})})
+fetch("/api/send?type=email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:a,jeton:jeton,region:region})})
 .then(function(r){return r.json();}).then(function(j){
 etat.textContent=j.etat==="abonne"?(a==="reinscrire"?M.reinscrit:M.abonne):j.etat==="desinscrit"?(a==="desinscrire"?M.desinscrit:M.dejaDesinscrit):(M[j.etat]||M.erreur);
+if(a==="confirmer"&&j.etat==="abonne")calendrier(j.calendrier);
 suivante="reinscrire";b.textContent="Me réinscrire";bloc.hidden=j.etat!=="desinscrit";})
 .catch(function(){etat.textContent=M.erreur;});}
 b.addEventListener("click",function(){envoyer(suivante);});
@@ -767,5 +789,8 @@ envoyer(action);
 })();</script>`;
   return page({ title: "Le conseil de la semaine — Mongazon360®", description, path: "/email", ogType: "website", jsonLd, body,
     campagne: "email-page", noindex: true, sobre: true,
-    style: ".email-page-etat{font-size:18px;line-height:1.6}.email-page-suite{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px}" });
+    style: `.email-page-etat{font-size:18px;line-height:1.6}.email-page-suite{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px}
+.email-cal{margin:26px 0;padding:20px 22px;border-radius:18px;background:#f1f8f2;border:1px solid #c5e1c8}.email-cal h2{margin:0 0 12px}.email-cal p{margin:0 0 12px}.email-cal p:last-child{margin:12px 0 0;font-size:15px;color:#3b4d41}
+.email-cal ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:0;padding:0;list-style:none}.email-cal li{margin:0}.email-cal li a{display:block;height:100%;padding:11px 14px;border-radius:12px;background:#fff;border:1px solid #cfe3d3;text-decoration:none}.email-cal li a:hover{border-color:#2e7d32}
+.email-cal li b{display:block;color:#1a4731}.email-cal li span{display:block;font-size:13.5px;line-height:1.4;color:#5b6f61}` });
 }

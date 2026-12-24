@@ -11,7 +11,7 @@ Onglets les plus utilisés par le code :
 
 | Onglet | Utilisé par |
 |---|---|
-| Zones x Mois | `src/lib/planEntretien.js` (mois des actions), `src/lib/kitSaison.js` |
+| Zones x Mois | `src/lib/planEntretien.js` (mois des actions), `src/lib/kitSaison.js`, calendrier du site et calendrier à imprimer (`scripts/calendrierPelouse.mjs`, `scripts/calendrierImprimer.mjs`) |
 | Fenêtres Semis par Zone | `api/parcoursEngine.cjs` et `src/lib/planEntretien.js` (via `src/lib/zonesGazon.json`), `api/bobContext.cjs` |
 | Tonte Précise, Arrosage Précis | `api/bobContext.cjs`, articles Conseils, `src/lib/arrosageSol.json` (heures d'arrosage) |
 | Gazons Spécifiques, Objectifs Profil, Règles Objectifs | plan d'entretien, recommandations, diagnostic photo |

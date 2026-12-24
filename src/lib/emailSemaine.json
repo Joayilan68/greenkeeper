@@ -9,5 +9,19 @@
     "merci": "Presque fini : confirmez votre inscription avec le lien que nous venons de vous envoyer (pensez à regarder dans les indésirables).",
     "sansAccord": "Cochez la case pour accepter de recevoir l'email."
   },
+  "calendrier": {
+    "annee": 2027,
+    "fichier": "/calendrier/calendrier-pelouse-{annee}-{region}.pdf",
+    "apercu": "/calendrier/calendrier-pelouse-{annee}.webp",
+    "cadeau": "En cadeau : le calendrier {annee} de votre région, à imprimer. Les 12 mois au recto, chaque geste expliqué au verso.",
+    "petit": "Un email de confirmation vous est envoyé : votre clic valide l'inscription et vous donne le calendrier. Votre adresse ne sert qu'à ces emails.",
+    "merci": "Presque fini : confirmez votre inscription avec le lien que nous venons de vous envoyer, et le calendrier est à vous (pensez à regarder dans les indésirables). Déjà inscrit ? Vous le recevez directement.",
+    "page": {
+      "titre": "Recevez ce calendrier à imprimer",
+      "texte": "Une feuille A4 à accrocher dans le garage : les 12 mois de {annee} au recto, chaque geste expliqué au verso. Et chaque vendredi, le conseil de la semaine pour votre pelouse. Gratuit, sans compte.",
+      "bouton": "Recevoir mon calendrier"
+    },
+    "imprimer": "Pour l'imprimer : une feuille A4, recto verso. Il se lit aussi en noir et blanc."
+  },
   "heure": "08:00"
 }

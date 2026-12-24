@@ -2,6 +2,7 @@
   "nord_est": {
     "label": "Nord-Est",
     "regions": "Alsace, Lorraine, Champagne, Franche-Comté",
+    "voisins": "Ardenne belge, Luxembourg, Suisse",
     "soilMin": 10,
     "soilMax": 25,
     "solPousse": 8,
@@ -21,6 +22,7 @@
   "nord": {
     "label": "Nord",
     "regions": "Nord-Pas-de-Calais",
+    "voisins": "Belgique",
     "soilMin": 10,
     "soilMax": 25,
     "solPousse": 8,
