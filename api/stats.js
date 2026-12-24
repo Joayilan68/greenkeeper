@@ -1278,7 +1278,6 @@ async function handleServices(req, res) {
     checkedAt: new Date().toISOString(),
     services: checks,
     manual: [
-      { name: "Meta Pixel", role: "Mesure publicitaire (après consentement)", cost: "Gratuit", detail: "Suivi : Gestionnaire d'événements Meta" },
       { name: "Google Play", role: "App Android (TWA)", cost: "25 $ (une fois)", detail: "Mise à jour automatique à chaque déploiement" },
       { name: "Google Sheets", role: "Roadmap du Pilotage", cost: "Gratuit", detail: "Lu en direct par l'onglet Roadmap" },
       { name: "OVH", role: "Domaines + email contact@", cost: "≈ 17 €/an", detail: "Renouvellement des domaines à surveiller" },
