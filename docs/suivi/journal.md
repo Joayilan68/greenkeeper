@@ -2803,3 +2803,11 @@ du premier onglet).
   gazon sec avec celles du rustique, comme le dit la base. « 1er » écrit dans toutes les dates de l'app. Contrôles : consignes
   françaises identiques à celles d'avant (32 cas), 67 essais du serveur, 22 écrans par langue sans reste de français, rien ne
   dépasse à 320 px, 15 suites relancées. Les vraies réponses du modèle se voient seulement avec un compte sur la STA.
+- 24/12/2026 (soir) — Alerte « Diagnostic photo sans compte — limite Groq atteinte » de 20 h, transmise par Jordan : elle vient des
+  essais de Claude sur la STA (4 diagnostics en une minute), aucun utilisateur touché. Elle donne la limite exacte du compte : 7 000
+  jetons par minute à l'entrée pour les photos, une photo en prend 3 230. Défaut trouvé, en prod aussi : l'app n'attendait jamais
+  plus de 6 secondes entre deux essais, alors que Groq en demandait 8, et refusait donc un diagnostic qui aurait pu sortir. Corrigé
+  sur la STA : attente demandée par Groq respectée, jusqu'à 40 s, avec une phrase à l'écran au bout de 12 s ; au-delà, l'app dit dans
+  combien de minutes réessayer ; un diagnostic refusé n'est plus décompté des 3 du jour d'un compte. Appel à Groq commun à la photo et
+  à Bob. En prod, une seule alerte de ce type depuis le début (Bob, le 16/10). À passer en prod avec la prochaine mise en prod.
+  Contrôles : 77 essais du diagnostic, 30 de Bob, écran d'attente dans les 3 langues, avec et sans compte.

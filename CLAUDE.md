@@ -360,6 +360,12 @@
   minute, 100 questions et 200 000 jetons par jour. Ce qui est commun à tous est donc en tête, toujours dans le même ordre (Groq
   le garde en mémoire et ne le compte plus), et le dossier de l'utilisateur vient en dernier ; une conversation type reste sous
   8 000 jetons, réponse comprise (STA, 24/12/2026).
+- Limites de Groq (alerte de la STA du 24/12/2026, venue des essais de Claude) : le diagnostic photo est limité, à lui seul, à 7 000
+  jetons par minute à l'entrée, et une photo en prend environ 3 000 : deux diagnostics par minute pour toute l'app. Tout appel passe
+  par `api/groq.cjs` (STA, 24/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
+  pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob), puis l'app dit dans combien de minutes
+  réessayer. Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de Groq, à chiffrer avant les
+  publicités de mars.
 - Search Console et Pinterest : ne pas retirer les balises `google-site-verification` et `p:domain_verify` de
   `index.html` (site revendiqué).
 - Réseaux sociaux : profils officiels dans `src/lib/reseaux.js` (pied de page de l'accueil et des pages Conseils,

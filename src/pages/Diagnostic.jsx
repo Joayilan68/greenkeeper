@@ -10,6 +10,7 @@ import { calcLawnScore } from "../lib/lawnScore";
 import { useHistory } from "../lib/useHistory";
 import { card, cardTitle, btn, scroll, header } from "../lib/styles";
 import AvecPremium from "../components/AvecPremium";
+import AttenteLongue from "../components/AttenteLongue";
 import ConfianceDiagnostic, { PhotoAReprendre } from "../components/ConfianceDiagnostic";
 import { PropositionSuivi, ComparaisonSuivi, TravauxSuivi } from "../components/SuiviDiagnostic";
 import ProposerNotifications from "../components/ProposerNotifications";
@@ -416,6 +417,7 @@ export default function Diagnostic() {
             <button onClick={analyze} disabled={loading} style={{ ...btn.primary, fontSize:14, padding:"14px", opacity: loading ? 0.7 : 1 }}>
               {loading ? t("🔍 Analyse en cours...") : t("🔬 Lancer le diagnostic de Bob")}
             </button>
+            {loading && <AttenteLongue />}
             <button onClick={() => fileRef.current.click()}    style={{ ...btn.ghost, fontSize:13 }}>{t("📷 Reprendre une photo")}</button>
             <button onClick={() => galleryRef.current.click()} style={{ ...btn.ghost, fontSize:13 }}>{t("🖼️ Choisir depuis la galerie")}</button>
             <button onClick={reset} style={{ background:"none", border:"none", color:"#81c784", fontSize:12, cursor:"pointer", padding:"4px" }}>{t("← Retour")}</button>

@@ -2497,8 +2497,9 @@
  "Reprends la photo en plein jour, sans ombre portée, à 50 cm - 1 m du sol, la zone concernée au centre et bien nette.": "Mach das Foto noch einmal bei Tageslicht, ohne Schatten, aus 50 cm bis 1 m Höhe, mit der betroffenen Stelle scharf in der Mitte.",
  "Bob n'a pas réussi à analyser cette photo.": "Bob konnte dieses Foto nicht auswerten.",
  "Bob est momentanément indisponible. Réessaie dans quelques secondes.": "Bob ist im Moment nicht erreichbar. Versuch es in ein paar Sekunden noch einmal.",
- "Nos serveurs d'analyse sont très sollicités en ce moment 😅 Patiente quelques secondes et relance — ce n'est pas lié à toi.": "Unsere Analyse-Server sind gerade stark ausgelastet 😅 Warte ein paar Sekunden und versuch es noch einmal — es liegt nicht an dir.",
  "Fonctionnalité réservée aux membres Premium": "Diese Funktion ist Premium-Mitgliedern vorbehalten",
  "Limite atteinte : 3 diagnostics par jour au maximum. Reviens demain !": "Limit erreicht: höchstens 3 Diagnosen pro Tag. Komm morgen wieder!",
- "Anti-mousse¦travaux": "Moosbekämpfung"
+ "Anti-mousse¦travaux": "Moosbekämpfung",
+ "Beaucoup de pelouses à analyser en ce moment 😅 Relance la tienne dans {n} min : ce n'est pas lié à toi, et cet essai ne t'est pas décompté.": "Gerade werden viele Rasen analysiert 😅 Versuch es in {n} Min. noch einmal: Es liegt nicht an dir, und dieser Versuch wird nicht mitgezählt.",
+ "⏳ Beaucoup de demandes en ce moment : ton résultat arrive, garde cette page ouverte.": "⏳ Gerade gibt es viele Anfragen: Dein Ergebnis kommt gleich, lass diese Seite geöffnet."
 }

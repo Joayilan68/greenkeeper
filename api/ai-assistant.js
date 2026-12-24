@@ -7,6 +7,7 @@ const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
 const { buildBobContext } = require("./bobContext.cjs");
 const { choixProduits, consignes, miseEnForme } = require("./bobConsignes.cjs");
+const { demander } = require("./groq.cjs");
 const { aTraduire, langueDe } = require("./langue.cjs");
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
@@ -37,20 +38,6 @@ function articlesProches(articles, texte, n = 4) {
   const q = racines(texte);
   return articles.map(a => ({ a, score: [...racines(`${a.title} ${a.slug.replace(/-/g, " ")}`)].filter(r => q.has(r)).length }))
     .filter(x => x.score > 0).sort((x, y) => y.score - x.score).slice(0, n).map(x => x.a);
-}
-
-// Appel Groq. Offre gratuite : limite de jetons par minute pour toute l'app ; si elle est atteinte et que l'attente
-// indiquée par Groq est courte, une seule nouvelle tentative.
-async function appelGroq(corps) {
-  for (let essai = 1; ; essai++) {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` }, body: JSON.stringify(corps) });
-    const data = await r.json();
-    const limite = r.status === 429 || data.error?.code === "rate_limit_exceeded";
-    const attente = limite && Number(/try again in ([\d.]+)s/.exec(data.error?.message || "")?.[1]);
-    if (attente && essai === 1 && attente <= 10) { await new Promise(ok => setTimeout(ok, attente * 1000 + 300)); continue; }
-    return { data, limite };
-  }
 }
 
 module.exports = async function handler(req, res) {
@@ -147,7 +134,8 @@ module.exports = async function handler(req, res) {
 
     const systeme = consignes({ langue, recents, dossier, produits, articles: articlesProches(articles, recents) });
 
-    const { data, limite } = await appelGroq({
+    // Au plus 12 s d'attente quand la limite de la minute est atteinte
+    const { brut, data, limite } = await demander({
       model:                 require("./aiModels.cjs").BOB_MODEL,
       max_completion_tokens: 800,
       temperature:           0.7,
@@ -156,16 +144,16 @@ module.exports = async function handler(req, res) {
       reasoning_effort:  "low",
       include_reasoning: false,
       messages: [{ role: "system", content: systeme }, ...messages],
-    });
+    }, 12);
     if (limite) {
       // Trop de questions dans la minute (offre gratuite de Groq) : la question est rendue et Bob fait patienter
       if (consumed?.row_id) await supabase.from("rate_limits").delete().eq("id", consumed.row_id);
-      await require("./alerting.cjs").reportServerError("Assistant IA Bob — limite Groq atteinte", new Error(data.error?.message || "rate limit"));
+      await require("./alerting.cjs").reportServerError("Assistant IA Bob — limite Groq atteinte", new Error(data?.error?.message || brut.slice(0, 300)));
       return res.json({ success: true, busy: true,
         reply: aTraduire("🌱 Je reçois beaucoup de questions en ce moment : repose-moi la tienne dans une minute (elle ne t'est pas décomptée)."),
         ...(consumed ? { remaining: consumed.remaining + 1, limit: quota.limit, period: quota.period } : {}) });
     }
-    if (data.error) throw new Error("Groq: " + (data.error.message || JSON.stringify(data.error)));
+    if (!data || data.error) throw new Error("Groq: " + (data?.error?.message || brut.slice(0, 300)));
 
     const texte = data.choices?.[0]?.message?.content;
     if (!texte) throw new Error("Réponse vide du modèle");

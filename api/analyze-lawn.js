@@ -9,6 +9,7 @@ const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
 const { permisDansLePays } = require("./notificationEngine.cjs");
+const { demander } = require("./groq.cjs");
 const { aTraduire, langueDe, MOTS_JUSTES } = require("./langue.cjs");
 const { noms: PROBLEMES } = require("../src/lib/problemesDiagnostic.json");
 const { alias: TYPES_BASE } = require("../src/lib/tonteGazon.json");
@@ -60,7 +61,6 @@ const ANALYSE_ILLISIBLE = { photo_exploitable: false, resume: aTraduire("Bob n'a
 
 // Messages montrés à l'utilisateur ; le détail (texte brut de Groq ou de Cloudinary) part seulement dans l'alerte
 const INDISPONIBLE = aTraduire("Bob est momentanément indisponible. Réessaie dans quelques secondes.");
-const SOLLICITES   = aTraduire("Nos serveurs d'analyse sont très sollicités en ce moment 😅 Patiente quelques secondes et relance — ce n'est pas lié à toi.");
 
 const sb = () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY);
 const alerter = (...details) => require("./alerting.cjs").reportServerError(...details);
@@ -75,11 +75,10 @@ async function deposerPhoto(imageBase64, mimeType, etiquette) {
   return { imageUrl: d.secure_url, publicId: d.public_id };
 }
 
-// Analyse d'une photo déposée. L'offre gratuite de Groq compte les jetons de toute l'app (8 000 par minute) : image réduite pour
-// lui (l'originale reste affichée et gardée), réponse courte, et 3 essais au rythme qu'il indique quand la limite est atteinte,
-// dans la durée maximale de la fonction (30 s).
+// Analyse d'une photo déposée : image réduite pour Groq (l'originale reste affichée et gardée) et réponse courte, l'offre gratuite
+// comptant les jetons de toute l'app. Limite de la minute atteinte : jusqu'à 40 s d'attente, puis l'app dit quand réessayer.
 async function analyserPhoto({ imageUrl, consignes, langue, titre }) {
-  const corps = JSON.stringify({
+  const { statut, brut, data, limite, attente } = await demander({
     model:       require("./aiModels.cjs").VISION_MODEL,
     max_tokens:  1000,
     temperature: 0.2,
@@ -91,28 +90,17 @@ async function analyserPhoto({ imageUrl, consignes, langue, titre }) {
       { type: "image_url", image_url: { url: imageUrl.replace("/image/upload/", "/image/upload/w_768,c_limit,q_auto/") } },
       { type: "text", text: consignes + consigneLangue(langue) },
     ] }],
-  });
-  let r, brut;
-  for (let essai = 1; ; essai++) {
-    r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", body: corps,
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${process.env.GROQ_API_KEY}` } });
-    brut = await r.text(); // lu avant JSON.parse : une erreur HTTP de Groq peut arriver en texte
-    if (r.status !== 429 || essai === 3) break;
-    const secondes = parseFloat(brut.match(/try again in ([\d.]+)s/i)?.[1] || 3);
-    console.warn(`[MG360] Groq 429 — tentative ${essai}/3, nouvel essai dans ${secondes} s`);
-    await new Promise(suite => setTimeout(suite, Math.min(6000, Math.round(secondes * 1000) + 400)));
-  }
+  }, 40);
 
-  const refuser = async (raison, detail, code, message) => {
-    await alerter(`${titre} — ${raison}`, new Error(detail), { "Statut HTTP": r.status, "Code": code || "—" });
+  const refuser = async (raison, detail, message) => {
+    await alerter(`${titre} — ${raison}`, new Error(detail), { "Statut HTTP": statut, "Code": data?.error?.code || "—" });
     throw Object.assign(new Error(message), { affichable: true });
   };
-  let data;
-  try { data = JSON.parse(brut); } catch { return refuser("réponse Groq illisible", brut.slice(0, 300), null, INDISPONIBLE); }
-  if (data.error) {
-    const limite = r.status === 429 || data.error.code === "rate_limit_exceeded" || /rate.?limit/i.test(data.error.message || "");
-    return refuser(limite ? "limite Groq atteinte" : "erreur Groq", data.error.message || JSON.stringify(data.error), data.error.code, limite ? SOLLICITES : INDISPONIBLE);
-  }
+  const erreur = data?.error?.message || brut.slice(0, 300);
+  if (limite) return refuser("limite Groq atteinte", erreur, aTraduire("Beaucoup de pelouses à analyser en ce moment 😅 Relance la tienne dans {n} min : ce n'est pas lié à toi, et cet essai ne t'est pas décompté.",
+    { n: Math.ceil(attente / 60000) }));
+  if (!data) return refuser("réponse Groq illisible", erreur, INDISPONIBLE);
+  if (data.error) return refuser("erreur Groq", erreur, INDISPONIBLE);
 
   const texte = data.choices?.[0]?.message?.content || "";
   try {
@@ -213,7 +201,7 @@ module.exports = async function handler(req, res) {
   if (!imageBase64) return res.status(400).json({ error: "Image manquante" });
   const langue = langueDe(req.body.langue);
 
-  // 3 diagnostics par jour et par compte (table rate_limits : une ligne par diagnostic demandé)
+  // 3 diagnostics par jour et par compte (table rate_limits : une ligne par diagnostic rendu)
   try {
     const debutJour = new Date(); debutJour.setUTCHours(0, 0, 0, 0);
     const { count } = await sb().from("rate_limits").select("id", { count: "exact", head: true })
@@ -221,7 +209,6 @@ module.exports = async function handler(req, res) {
     if (!isAdmin && (count || 0) >= 3) {
       return res.status(429).json({ error: aTraduire("Limite atteinte : 3 diagnostics par jour au maximum. Reviens demain !") });
     }
-    await sb().from("rate_limits").insert({ user_id: clerkUserId, endpoint: "diag", count: 1, window_start: new Date().toISOString() });
   } catch (e) {
     console.warn("[MG360] rate_limit check failed (non bloquant):", e.message);
   }
@@ -308,9 +295,11 @@ ${consignesPhoto}`;
       analysis.observations.unshift(VUE_CAMERA);
     }
 
-    // Enregistrement, photo exploitable seulement ; un échec n'empêche pas d'afficher le résultat
-    if (analysis.photo_exploitable) {
-      try {
+    // Diagnostic compté, puis gardé si la photo est exploitable ; un échec n'empêche pas d'afficher le résultat
+    const date = new Date().toISOString();
+    try {
+      await sb().from("rate_limits").insert({ user_id: clerkUserId, endpoint: "diag", count: 1, window_start: date });
+      if (analysis.photo_exploitable) {
         await sb().from("diagnostics").insert({
           user_id:        clerkUserId,
           image_url:      imageUrl,
@@ -324,12 +313,12 @@ ${consignesPhoto}`;
           confiance:      analysis.confiance,
           observations:   analysis.observations,
         });
-      } catch (e) {
-        console.error("Supabase save diagnostic:", e.message);
       }
+    } catch (e) {
+      console.error("Supabase save diagnostic:", e.message);
     }
 
-    res.json({ success: true, imageUrl, publicId, analysis, date: new Date().toISOString() });
+    res.json({ success: true, imageUrl, publicId, analysis, date });
 
   } catch (e) {
     if (!e.affichable) await alerter("Diagnostic photo en échec", e);

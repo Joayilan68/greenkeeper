@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { getAnonId, setAnonPending } from "../lib/anonId";
 import { trackFunnel } from "../lib/funnel";
 import { periodeLigue } from "../lib/ligueHiver";
+import AttenteLongue from "../components/AttenteLongue";
 import BarreVisiteur from "../components/BarreVisiteur";
 import ConfianceDiagnostic, { PhotoAReprendre } from "../components/ConfianceDiagnostic";
 import EXEMPLE from "../lib/diagnosticExemple.json";
@@ -196,6 +197,7 @@ export default function EssaiDiagnostic() {
           <button onClick={analyze} disabled={loading} style={{ ...btnPrimary, opacity: loading ? 0.7 : 1 }}>
             {loading ? t("🔍 Bob analyse ta pelouse…") : t("🔬 Lancer mon diagnostic gratuit")}
           </button>
+          {loading && <AttenteLongue />}
           <button onClick={() => fileRef.current.click()} style={btnGhost}>{t("📷 Reprendre")}</button>
           <button onClick={() => galleryRef.current.click()} style={btnGhost}>{t("🖼️ Galerie")}</button>
           <button onClick={() => { setView("home"); setPreview(null); setImageB64(null); }} style={{ background:"none", border:"none", color:G.soft, fontSize:12, cursor:"pointer" }}>{t("← Retour")}</button>

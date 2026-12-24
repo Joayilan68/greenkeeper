@@ -2497,8 +2497,9 @@
  "Reprends la photo en plein jour, sans ombre portée, à 50 cm - 1 m du sol, la zone concernée au centre et bien nette.": "Take the photo again in full daylight, without shadows, 50 cm to 1 m above the ground, with the problem area sharp and in the centre.",
  "Bob n'a pas réussi à analyser cette photo.": "Bob couldn't analyse this photo.",
  "Bob est momentanément indisponible. Réessaie dans quelques secondes.": "Bob is unavailable for the moment. Try again in a few seconds.",
- "Nos serveurs d'analyse sont très sollicités en ce moment 😅 Patiente quelques secondes et relance — ce n'est pas lié à toi.": "Our analysis servers are very busy right now 😅 Wait a few seconds and try again — it's not your fault.",
  "Fonctionnalité réservée aux membres Premium": "This feature is for Premium members only",
  "Limite atteinte : 3 diagnostics par jour au maximum. Reviens demain !": "Limit reached: 3 diagnoses a day at most. Come back tomorrow!",
- "Anti-mousse¦travaux": "Moss treatment"
+ "Anti-mousse¦travaux": "Moss treatment",
+ "Beaucoup de pelouses à analyser en ce moment 😅 Relance la tienne dans {n} min : ce n'est pas lié à toi, et cet essai ne t'est pas décompté.": "Lots of lawns to analyse right now 😅 Try yours again in {n} min: it's nothing to do with you, and this attempt doesn't count.",
+ "⏳ Beaucoup de demandes en ce moment : ton résultat arrive, garde cette page ouverte.": "⏳ Lots of requests right now: your result is on its way, keep this page open."
 }
