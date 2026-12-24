@@ -5,10 +5,9 @@ import { useProfile } from "../lib/useProfile";
 import { useParcours, phaseParcours } from "../lib/useParcours";
 import { useHistory } from "../lib/useHistory";
 import { useDiagnostics } from "../lib/useDiagnostics";
-import { useAuth } from "@clerk/clerk-react";
 import { useSubscription } from "../lib/useSubscription";
 import { MONTHLY_PLAN, calcArrosageSemis, getWMO } from "../lib/lawn";
-import { zoneClimatique, ZONE_LABELS, hasRobotTondeuse, hasArrosageAuto, moisCalendrier, permisDansLePays } from "../lib/planEntretien";
+import { zoneClimatique, ZONE_LABELS, hasRobotTondeuse, hasArrosageAuto, moisCalendrier } from "../lib/planEntretien";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { useEquipements } from "../lib/useEquipements";
 import { propositionRobot } from "../lib/robot";
@@ -18,6 +17,7 @@ import { heuresArrosage, propositionsArrosage } from "../lib/arrosageConnecte";
 import AlertBanner from "../components/AlertBanner";
 import { CarteLigueHiver } from "../components/LigueHiver";
 import ProductCard from "../components/ProductCard";
+import RecommandationBob from "../components/RecommandationBob";
 import { getBudgetTier } from "../lib/selectionProduits";
 import NoteJardin from "../components/NoteJardin";
 import { card, cardTitle, scroll } from "../lib/styles";
@@ -78,63 +78,6 @@ const ACTION_TO_AMAZON = {
   biostimulant:    "biostimulant",
 };
 
-// ── Composant bouton géolocalisation ─────────────────────────────────────────
-function GeolocButton({ navigate }) {
-  const [refused, setRefused] = React.useState(false);
-
-  const handleClick = () => {
-    if (!navigator.geolocation) {
-      setRefused(true);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        try {
-          localStorage.setItem("gk_location", JSON.stringify({
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-          }));
-          window.location.reload();
-        } catch {}
-      },
-      () => setRefused(true) // Permission refusée → afficher aide
-    );
-  };
-
-  if (refused) return (
-    <div style={{
-      background: "rgba(244,162,97,0.1)", border: "1px solid rgba(244,162,97,0.3)",
-      borderRadius: 12, padding: "14px 16px", marginBottom: 8, textAlign: "left",
-    }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#f4a261", marginBottom: 8 }}>{t("📍 Géolocalisation bloquée")}</div>
-      <div style={{ fontSize: 12, color: "#95d5b2", lineHeight: 1.7, marginBottom: 12 }}><T texte={"Votre navigateur a bloqué l'accès à votre position. Pour l'activer :<0/>• <1>Chrome</1> : cliquez sur le 🔒 dans la barre d'adresse → Autoriser<2/>• <3>Safari</3> : Réglages → Confidentialité → Service de localisation<4/>• <5>Firefox</5> : cliquez sur le 🛡️ dans la barre d'adresse"} balises={[<br />, <strong />, <br />, <strong />, <br />, <strong />]} /></div>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button
-          onClick={handleClick}
-          style={{ background: "linear-gradient(135deg,#1565c0,#0d47a1)", color: "#fff",
-            fontWeight: 800, border: "none", borderRadius: 10, padding: "8px 16px",
-            fontSize: 12, cursor: "pointer" }}
-        >{t("🔄 Réessayer")}</button>
-        <button
-          onClick={() => navigate("/parametres")}
-          style={{ background: "rgba(255,255,255,0.08)", color: "#95d5b2",
-            fontWeight: 700, border: "1px solid rgba(149,213,178,0.3)", borderRadius: 10,
-            padding: "8px 16px", fontSize: 12, cursor: "pointer" }}
-        >{t("⚙️ Paramètres")}</button>
-      </div>
-    </div>
-  );
-
-  return (
-    <button
-      onClick={handleClick}
-      style={{ background: "linear-gradient(135deg,#1565c0,#0d47a1)", color: "#fff",
-        fontWeight: 800, border: "none", borderRadius: 10, padding: "10px 24px",
-        fontSize: 13, cursor: "pointer", width: "auto", marginBottom: 8 }}
-    >{t("📍 Activer la géolocalisation")}</button>
-  );
-}
-
 export default function Today() {
   const navigate = useNavigate();
   const { weather, alerts: rawAlerts } = useWeather();
@@ -147,11 +90,8 @@ export default function Today() {
   const phaseP              = phaseParcours(parcours); // { phase, jour, nom } ou null
   const { history, addEntry } = useHistory();
   const { diagnostics = [] } = useDiagnostics() || {};
-  const { getToken, isLoaded: clerkLoaded } = useAuth();
   const { isPaid, isAdmin, isFree } = useSubscription();
   const tier = isPaid ? getBudgetTier(profile?.budget) : "standard"; // gamme des produits, comme la page Produits
-  const [aiReco, setAiReco]       = useState("");
-  const [aiLoading, setAiLoading] = useState(false);
   const [justLogged, setJustLogged] = useState([]);
 
   // ── Timer arrosage persistant (survit au changement de page) ────────────────
@@ -224,7 +164,6 @@ export default function Today() {
   const month = today.getMonth() + 1;
   const plan  = MONTHLY_PLAN[month];
   // ── Actions du jour, arrosage et score (source unique src/lib/actionsDuJour.js, partagée avec l'accueil) ──
-  // Déclarés AVANT fetchAI pour éviter la TDZ (Temporal Dead Zone) en prod Vite
   const { debitMmH, arrosRaw, score, actionStatuses, recommended, prevoyez, pasPrevu }
     = actionsDuJour({ profile, weather, history, diagnostics, parcours, phaseP, month });
   // arros = résultat utilisable (null si skip ou pas calculé)
@@ -262,165 +201,6 @@ export default function Today() {
     setToastPoints({ ...resultat, conseil });
     setTimeout(() => setToastPoints(null), 4500);
   };
-
-  // ── Clé localStorage de la recommandation du jour ─────────────────────────────────────────
-  const AI_RECO_KEY = "mg360_ai_reco_today";
-  // Ref : empêche les appels multiples (closure stale proof)
-  const aiCalledRef = React.useRef(false);
-
-  // ── Appel de la recommandation de Bob ───────────────────────────────────────────────
-  // Pas de useCallback — évite les closures stales sur weather/recommended
-  const fetchAI = async () => {
-    if (!isPaid) return;
-    setAiLoading(true);
-
-    const isSynth   = profile?.isSynthetique || profile?.pelouse === "synthetique" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("synthetique"));
-    const isBermuda = profile?.pelouse === "bermuda" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("bermuda"));
-    const isOmbre   = profile?.pelouse === "ombre" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("ombre"));
-    const isRustiq  = profile?.pelouse === "rustique" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("rustique"));
-    const isSport   = profile?.pelouse === "sport" ||
-      (Array.isArray(profile?.gazons) && profile.gazons.includes("sport"));
-    const isNaturel = profile?.objectif === "naturel";
-    const zoneLabel = ZONE_LABELS[zone] || zone;
-
-    // Règles KB v3 à injecter dans le prompt selon le profil
-    const reglesProfil = [
-      isSynth   ? "GAZON SYNTHÉTIQUE : ne jamais recommander tonte, engrais, arrosage, désherbage, scarification, aération, biostimulant, semences. Conseils autorisés : nettoyage, brossage, contrôle granulats, drainage." : null,
-      isBermuda && [11,12,1,2,3].includes(month) ? "BERMUDA EN DORMANCE (nov-mars) : gazon brun normal. Aucune intervention. Ne pas tondre, ne pas engraisser, ne pas arroser." : null,
-      isOmbre   ? "GAZON OMBRE : hauteur tonte 6-8cm minimum (jamais <5cm). Pas de scarification. Tonte tous les 10-14j." : null,
-      permisDansLePays("antimousse", profile) ? isOmbre && "MOUSSE : fréquente à l'ombre, anti-mousse au printemps et en septembre."
-        : "MOUSSE : aucun produit anti-mousse ; scarifier (sauf gazon d'ombre), aérer, laisser entrer la lumière.",
-      isRustiq  ? "GAZON RUSTIQUE : tonte haute 7-10cm. Ne jamais couper ras. Pas de désherbant (trèfle protégé). Engrais minimal organique uniquement." : null,
-      isSport   ? "GAZON SPORT : tonte 3-4cm, jamais <2.5cm. Engrais azoté fréquent. Arrosage intensif 25-30mm/sem. Très sensible Helminthosporiose par chaleur." : null,
-      isNaturel ? "OBJECTIF NATUREL : pas d'engrais NPK chimique (→ bio : farine de corne, guano, compost). Pas de désherbant chimique (→ manuel). Pas de fongicide chimique (→ soufre, bicarbonate)." : null,
-      profile?.sol === "argileux" ? "SOL ARGILEUX : arrosage fractionné 2 passages (8-12mm total). Aération prioritaire. Risque compaction élevé." : null,
-      profile?.sol === "sableux"  ? "SOL SABLEUX : arrosage 15-20mm tous les 2-3j. Dessèchement rapide. Attention canicule." : null,
-      profile?.sol === "calcaire" ? "SOL CALCAIRE : pas d'engrais acides. Engrais chélatés uniquement. Risque chlorose (carence fer)." : null,
-    ].filter(Boolean).join(" | ");
-
-    const actionsAFaire   = recommended.map(a => a.action.label);
-    const actionsBloquees = actionStatuses
-      .filter(a => a.status === "blocked" || a.status === "too_soon")
-      .map(a => `${a.action.label} (${a.blockedReason || `dans ${a.daysLeft}j`})`);
-
-    const prompt = isSynth
-      ? [
-          `Tu es un expert gazon synthétique pour Mongazon360.`,
-          `IMPORTANT: gazon SYNTHÉTIQUE — ne jamais recommander tonte, engrais, arrosage, désherbage, scarification, aération.`,
-          `Profil: surface=${profile?.surface || "?"}m² expo=${profile?.exposition || "?"} zone=${zoneLabel}.`,
-          weather ? `Météo: ${weather.temp_max}°C ${weather.precip}mm pluie.` : "",
-          `Donne 3-4 conseils d'entretien synthétique (nettoyage, brossage, drainage, UV). Emojis, français, concis.`,
-        ].filter(Boolean).join(" ")
-      : [
-          `Tu es un expert agronome gazon pour Mongazon360.`,
-          `Profil: type=${profile?.pelouse||profile?.gazons?.join("+")||"?"} sol=${profile?.sol||"?"} expo=${profile?.exposition||"?"} surface=${profile?.surface||"?"}m² score=${score}/100 zone=${zoneLabel} objectif=${profile?.objectif||"?"}`,
-          reglesProfil ? `RÈGLES KB OBLIGATOIRES: ${reglesProfil}` : "",
-          `Date: ${today.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} — ${plan?.label}.`,
-          weather
-            ? `Météo: ${weather.temp_max}°C/${weather.temp_min}°C ${weather.precip}mm pluie humidité ${weather.humidity}% vent ${weather.wind}km/h.`
-            : `Pas de météo locale — conseille selon le profil.`,
-          arros
-        ? `Arrosage calculé: ${arros.mm}mm/session ${arros.minutes}min ${arros.freq}x/sem.`
-        : arrosSkip?.reason === "recency"
-          ? `Arrosage non nécessaire aujourd'hui (arrosage récent — prochain dans ${arrosSkip.joursRestants ?? 1}j).`
-          : arrosSkip?.reason === "precip" || arrosSkip?.reason === "precip_partial"
-            ? "Pas d'arrosage aujourd'hui — précipitations suffisantes."
-            : "",
-          actionsAFaire.length > 0
-            ? `ACTIONS DU JOUR: ${actionsAFaire.join(", ")}. Enrichis ces actions uniquement (timing, dosage, technique). Ne propose pas d'autres actions.`
-            : `Aucune action prioritaire. Donne 2-3 conseils de vigilance adaptés au profil.`,
-          actionsBloquees.length > 0
-            ? `BLOQUÉES - NE PAS RECOMMANDER: ${actionsBloquees.join(", ")}.`
-            : "",
-          `4-5 points max, emojis, français, adapté au profil exact.`,
-        ].filter(Boolean).join(" ");
-
-    try {
-      const token = await getToken();
-      if (!token) {
-        aiCalledRef.current = false; // Permettre un retry
-        setAiLoading(false);
-        return;
-      }
-      const res   = await fetch("/api/ai-recommendations", {
-        method:  "POST",
-        headers: {
-          "Content-Type":  "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify({ prompt }),
-      });
-
-      if (res.status === 429) {
-        // Limite atteinte — afficher dernière reco en cache + message reset
-        try {
-          const saved = JSON.parse(localStorage.getItem(AI_RECO_KEY) || "{}");
-          if (saved.text) {
-            setAiReco(saved.text);
-          } else {
-            // Pas de cache → message explicite
-            setAiReco(t("⏳ Limite quotidienne atteinte. Revenez demain pour une nouvelle recommandation de Bob."));
-          }
-        } catch {
-          setAiReco(t("⏳ Limite quotidienne atteinte. Revenez demain pour une nouvelle recommandation de Bob."));
-        }
-        setAiLoading(false);
-        return;
-      }
-
-      const data = await res.json();
-      const text = data.text || "";
-      if (text) {
-        setAiReco(text);
-        localStorage.setItem(AI_RECO_KEY, JSON.stringify({
-          date: new Date().toISOString().slice(0, 10),
-          text,
-        }));
-      }
-    } catch {
-      // Erreur réseau — silencieux si déjà une reco affichée
-      if (!aiReco) setAiReco(t("Impossible de contacter Bob."));
-    }
-    setAiLoading(false);
-  };
-
-  // ── Trigger 1 : dès que weather est disponible (cas normal) ──────────────
-  useEffect(() => {
-    if (!isPaid || !weather || !clerkLoaded || aiCalledRef.current) return;
-    aiCalledRef.current = true;
-    try {
-      const saved    = JSON.parse(localStorage.getItem(AI_RECO_KEY) || "{}");
-      const todayStr = new Date().toISOString().slice(0, 10);
-      if (saved.date === todayStr && saved.text) {
-        setAiReco(saved.text); // Cache du jour → pas d'appel API
-      } else {
-        fetchAI();
-      }
-    } catch { fetchAI(); }
-  }, [isPaid, weather]); // eslint-disable-line
-
-  // ── Trigger 2 : fallback — attend clerkLoaded pour garantir le token ────────
-  useEffect(() => {
-    if (!isPaid || !clerkLoaded) return;
-    const timer = setTimeout(() => {
-      if (aiCalledRef.current) return;
-      aiCalledRef.current = true;
-      try {
-        const saved    = JSON.parse(localStorage.getItem(AI_RECO_KEY) || "{}");
-        const todayStr = new Date().toISOString().slice(0, 10);
-        if (saved.date === todayStr && saved.text) {
-          setAiReco(saved.text);
-        } else {
-          fetchAI();
-        }
-      } catch { fetchAI(); }
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [isPaid, clerkLoaded]); // eslint-disable-line
 
   // ── Journalisation ────────────────────────────────────────────────────────
   const log = (action) => {
@@ -765,40 +545,7 @@ export default function Today() {
           )}
         </div>
 
-        {/* ── RECOMMANDATION DE BOB ────────────────────────────────────────── */}
-        <div data-tuile="aujourdhui-recommandations" style={card()}>
-          <div style={cardTitle}>
-            <span>{t("🤖 Recommandation Bob")}</span>
-            {isPaid && <button onClick={fetchAI} style={{background:"rgba(76,175,80,0.2)",border:"none",borderRadius:8,padding:"4px 10px",color:"#a5d6a7",fontSize:11,cursor:"pointer"}}>↻</button>}
-          </div>
-          {!isPaid ? (
-            <div style={{textAlign:"center",padding:"16px 0"}}>
-              <div style={{fontSize:28,marginBottom:8}}>🔒</div>
-              <div style={{fontSize:13,color:"#81c784",marginBottom:12}}>{t("Fonctionnalité Premium uniquement")}</div>
-              <button onClick={()=>navigate("/subscribe")} style={{background:"linear-gradient(135deg,#F59E0B,#D97706)",color:"#1a1a1a",fontWeight:800,border:"none",borderRadius:10,padding:"10px 24px",fontSize:14,cursor:"pointer",width:"auto"}}>{t("Passer Premium 🌿")}</button>
-            </div>
-          ) : !weather && !aiReco ? (
-            <div style={{textAlign:"center",padding:"16px 0"}}>
-              <div style={{fontSize:28,marginBottom:8}}>📍</div>
-              <div style={{fontSize:13,color:"#81c784",marginBottom:12}}>{t("Activez la géolocalisation pour des recommandations adaptées à votre météo locale.")}</div>
-              <GeolocButton navigate={navigate} />
-              {isPaid && (
-                <div style={{marginTop:8}}>
-                  <button onClick={fetchAI} style={{background:"rgba(76,175,80,0.15)",border:"1px solid rgba(76,175,80,0.3)",borderRadius:10,padding:"8px 18px",color:"#a5d6a7",fontSize:12,cursor:"pointer"}}>{t("🤖 Recommandations sans météo")}</button>
-                </div>
-              )}
-            </div>
-          ) : aiLoading ? (
-            <div style={{textAlign:"center",padding:"20px 0"}}>
-              <div style={{fontSize:28,display:"inline-block",animation:"spin 1.2s linear infinite"}}>🌿</div>
-              <div style={{fontSize:12,color:"#81c784",marginTop:8}}>{t("Analyse en cours...")}</div>
-            </div>
-          ) : aiReco ? (
-            <div style={{fontSize:13,lineHeight:1.8,whiteSpace:"pre-wrap"}}>{aiReco}</div>
-          ) : (
-            <div style={{fontSize:13,color:"#81c784",textAlign:"center",padding:"12px 0"}}>{t("Appuyez sur ↻ pour obtenir vos recommandations")}</div>
-          )}
-        </div>
+        <RecommandationBob jour={{ profile, month, zone, score, arrosRaw, recommended, actionStatuses }} />
 
       </div>
 

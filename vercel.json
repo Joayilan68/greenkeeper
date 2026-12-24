@@ -10,6 +10,9 @@
     "api/ai-assistant.js": {
       "maxDuration": 30
     },
+    "api/ai-recommendations.js": {
+      "maxDuration": 30
+    },
     "api/analyze-lawn.js": {
       "maxDuration": 60
     },

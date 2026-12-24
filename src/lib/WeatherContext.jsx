@@ -20,7 +20,7 @@ export function WeatherProvider({ children, isPaid }) {
   const [alerts, setAlerts]         = useState([]);
   const [loading, setLoading]       = useState(false);
   const [locLoading, setLocLoading] = useState(false);
-  const [error, setError]           = useState(null);
+  const [error, setError]           = useState(null); // « position » (refusée ou absente) ou « meteo » (service en panne)
   const [lue, setLue]               = useState(false); // une réponse (ou une panne) est arrivée pour le lieu connu
 
   // Auto-geolocate on mount — Premium uniquement
@@ -53,7 +53,7 @@ export function WeatherProvider({ children, isPaid }) {
   }, [location, jardin, isPaid]); // eslint-disable-line
 
   const fetchLocation = () => {
-    if (!navigator.geolocation) { setError("Géolocalisation non supportée"); return; }
+    if (!navigator.geolocation) { setError("position"); return; }
     setLocLoading(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -70,7 +70,7 @@ export function WeatherProvider({ children, isPaid }) {
         } catch {}
         setLocLoading(false);
       },
-      () => { setError("Permission géolocalisation refusée"); setLocLoading(false); }
+      () => { setError("position"); setLocLoading(false); }
     );
   };
 
@@ -109,7 +109,7 @@ export function WeatherProvider({ children, isPaid }) {
       setAlerts(computeAlerts(days));
     } catch {
       if (remplacee()) return;
-      setError("Erreur météo");
+      setError("meteo");
     }
     setLoading(false);
     setLue(true);

@@ -100,12 +100,9 @@
  "🌿 Mongazon360<0>®</0> — Tant qu'il y a gazon, il y a match": "🌿 Mongazon360<0>®</0> — Tant qu'il y a gazon, il y a match",
  "📖 Lire l'article": "📖 Artikel lesen",
  "💡 L'essentiel {fleche}": "💡 Das Wichtigste {fleche}",
- "📍 Géolocalisation bloquée": "📍 Standortzugriff blockiert",
  "🔄 Réessayer": "🔄 Erneut versuchen",
- "📍 Activer la géolocalisation": "📍 Standort aktivieren",
  "💧 Mongazon360 — Arrosage terminé !": "💧 Mongazon360 — Bewässerung beendet!",
  "Votre pelouse a reçu sa dose. N'oubliez pas de journaliser !": "Dein Rasen hat seine Portion bekommen. Vergiss nicht, es einzutragen!",
- "⏳ Limite quotidienne atteinte. Revenez demain pour une nouvelle recommandation de Bob.": "⏳ Tageslimit erreicht. Komm morgen wieder für eine neue Empfehlung von Bob.",
  "Impossible de contacter Bob.": "Bob ist gerade nicht erreichbar.",
  "Actions du jour": "Aufgaben des Tages",
  "👑 Admin": "👑 Admin",
@@ -153,16 +150,12 @@
  "🤖 Recommandation Bob": "🤖 Bobs Empfehlung",
  "Fonctionnalité Premium uniquement": "Nur mit Premium",
  "Passer Premium 🌿": "Zu Premium wechseln 🌿",
- "Activez la géolocalisation pour des recommandations adaptées à votre météo locale.": "Aktiviere den Standort, um Empfehlungen passend zu deinem lokalen Wetter zu bekommen.",
- "🤖 Recommandations sans météo": "🤖 Empfehlungen ohne Wetter",
- "Appuyez sur ↻ pour obtenir vos recommandations": "Tippe auf ↻, um deine Empfehlungen zu bekommen",
  "+{points} GreenPoints !": "+{points} GreenPoints!",
  "Total : {total} pts · {icone} {palier}": "Gesamt: {total} Pkt. · {icone} {palier}",
  "{n} micro-arrosage × ~{doseMm}mm ≈ {minutes}min chacun": {
   "one": "{n} Kurzbewässerung × ~{doseMm} mm ≈ je {minutes} Min.",
   "other": "{n} Kurzbewässerungen × ~{doseMm} mm ≈ je {minutes} Min."
  },
- "Votre navigateur a bloqué l'accès à votre position. Pour l'activer :<0/>• <1>Chrome</1> : cliquez sur le 🔒 dans la barre d'adresse → Autoriser<2/>• <3>Safari</3> : Réglages → Confidentialité → Service de localisation<4/>• <5>Firefox</5> : cliquez sur le 🛡️ dans la barre d'adresse": "Dein Browser hat den Zugriff auf deinen Standort blockiert. So aktivierst du ihn:<0/>• <1>Chrome</1>: Tippe auf das 🔒 in der Adressleiste → Zulassen<2/>• <3>Safari</3>: Einstellungen → Datenschutz → Ortungsdienste<4/>• <5>Firefox</5>: Tippe auf das 🛡️ in der Adressleiste",
  "🆓 Accès gratuit · <0>Passer Premium</0>": "🆓 Kostenloser Zugang · <0>Zu Premium wechseln</0>",
  "Données météo : <0>Open-Meteo.com</0> · CC BY 4.0": "Wetterdaten: <0>Open-Meteo.com</0> · CC BY 4.0",
  "🔒 Pluie, humidité et vent : <0>Premium</0>": "🔒 Regen, Luftfeuchte und Wind: <0>Premium</0>",
@@ -2501,5 +2494,9 @@
  "Limite atteinte : 3 diagnostics par jour au maximum. Reviens demain !": "Limit erreicht: höchstens 3 Diagnosen pro Tag. Komm morgen wieder!",
  "Anti-mousse¦travaux": "Moosbekämpfung",
  "Beaucoup de pelouses à analyser en ce moment 😅 Relance la tienne dans {n} min : ce n'est pas lié à toi, et cet essai ne t'est pas décompté.": "Gerade werden viele Rasen analysiert 😅 Versuch es in {n} Min. noch einmal: Es liegt nicht an dir, und dieser Versuch wird nicht mitgezählt.",
- "⏳ Beaucoup de demandes en ce moment : ton résultat arrive, garde cette page ouverte.": "⏳ Gerade gibt es viele Anfragen: Dein Ergebnis kommt gleich, lass diese Seite geöffnet."
+ "⏳ Beaucoup de demandes en ce moment : ton résultat arrive, garde cette page ouverte.": "⏳ Gerade gibt es viele Anfragen: Dein Ergebnis kommt gleich, lass diese Seite geöffnet.",
+ "Une autre recommandation": "Eine andere Empfehlung",
+ "📍 Ton navigateur bloque l'accès à ta position : autorise-le dans ses réglages, ou indique la <0>commune de ton jardin</0> dans Paramètres.": "📍 Dein Browser blockiert den Zugriff auf deinen Standort: Erlaube ihn in den Browser-Einstellungen oder gib in den Einstellungen <0>den Ort deines Gartens</0> an.",
+ "Tu as déjà demandé {n} recommandations aujourd'hui. Bob t'en prépare une nouvelle demain 🌿": "Du hast heute schon {n} Empfehlungen angefordert. Morgen hat Bob eine neue für dich 🌿",
+ "Bob reçoit beaucoup de demandes en ce moment : réessaie avec ↻ dans {n} min.": "Bob bekommt gerade viele Anfragen: Versuch es in {n} Min. noch einmal mit ↻."
 }

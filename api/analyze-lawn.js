@@ -10,7 +10,7 @@ const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
 const { permisDansLePays } = require("./notificationEngine.cjs");
 const { demander } = require("./groq.cjs");
-const { aTraduire, langueDe, MOTS_JUSTES } = require("./langue.cjs");
+const { aTraduire, langueDe, MOTS_JUSTES, REDACTION } = require("./langue.cjs");
 const { noms: PROBLEMES } = require("../src/lib/problemesDiagnostic.json");
 const { alias: TYPES_BASE } = require("../src/lib/tonteGazon.json");
 
@@ -28,7 +28,6 @@ const { observation: VUE_CAMERA } = require("../src/lib/cameras.json");
 
 // Autre langue que le français : consignes gardées en français, comme la base de connaissances ; le modèle rédige dans la langue de
 // l'app et garde en français les mots fixes, que l'app traduit (src/lib/diagnosticPhoto.js) et qui servent au suivi et aux travaux
-const REDACTION = { en: "ANGLAIS britannique (« you », ton simple et direct, « 3.5 cm »)", de: "ALLEMAND (tutoiement « du », ton simple et direct, « 3,5 cm »)" };
 const consigneLangue = (langue) => !REDACTION[langue] ? "" : `
 LANGUE : rédige en ${REDACTION[langue]} les textes de resume, nom, description, solution, points_positifs, actions_urgentes, actions_prochaines, observations et conseil_photo, même si ces consignes sont en français. Mots justes : ${MOTS_JUSTES[langue]}.
 Restent en français, exactement comme ci-dessus : les noms des champs et les valeurs de etat_general, severite et confiance. "id" : le mot français de cette liste qui correspond au problème : ${Object.keys(PROBLEMES).join(", ")}.`;

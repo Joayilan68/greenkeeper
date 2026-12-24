@@ -2811,3 +2811,11 @@ du premier onglet).
   combien de minutes réessayer ; un diagnostic refusé n'est plus décompté des 3 du jour d'un compte. Appel à Groq commun à la photo et
   à Bob. En prod, une seule alerte de ce type depuis le début (Bob, le 16/10). À passer en prod avec la prochaine mise en prod.
   Contrôles : 77 essais du diagnostic, 30 de Bob, écran d'attente dans les 3 langues, avec et sans compte.
+- 24/12/2026 (soir) — Langues, chantier 7, suite : recommandation du jour (« Aujourd'hui », Premium) rédigée en anglais ou en allemand
+  selon la langue de l'app, sur STA ; carte au « tu », texte mis en forme comme les réponses de Bob. Défauts trouvés, corrigés sur STA
+  et encore en prod : la recommandation partait sans la météo dès que celle-ci mettait plus d'une seconde à arriver, et restait ainsi
+  toute la journée ; les règles « Gazon chaud » et « Sec / méditerranéen » n'étaient jamais transmises ; rien n'écartait les
+  désherbants et fongicides chimiques en dehors de l'objectif naturel (règle n° 12 de la base) ; une panne ne disait pas pourquoi.
+  10 demandes par jour et par compte au plus (aucune limite avant), une demande sans réponse n'est pas comptée. Contrôles : 27 essais
+  du serveur, 21 par langue à l'écran (météo lente, en panne ou absente, position refusée puis autorisée, limites, changement de
+  langue), aucun reste de français. Les vraies réponses du modèle se voient seulement avec un compte sur la STA.

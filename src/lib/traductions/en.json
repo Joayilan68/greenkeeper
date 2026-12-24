@@ -100,12 +100,9 @@
  "🌿 Mongazon360<0>®</0> — Tant qu'il y a gazon, il y a match": "🌿 Mongazon360<0>®</0> — Tant qu'il y a gazon, il y a match",
  "📖 Lire l'article": "📖 Read the article",
  "💡 L'essentiel {fleche}": "💡 The essentials {fleche}",
- "📍 Géolocalisation bloquée": "📍 Location blocked",
  "🔄 Réessayer": "🔄 Try again",
- "📍 Activer la géolocalisation": "📍 Turn on location",
  "💧 Mongazon360 — Arrosage terminé !": "💧 Mongazon360 — Watering done!",
  "Votre pelouse a reçu sa dose. N'oubliez pas de journaliser !": "Your lawn has had its dose. Don't forget to log it!",
- "⏳ Limite quotidienne atteinte. Revenez demain pour une nouvelle recommandation de Bob.": "⏳ Daily limit reached. Come back tomorrow for a new recommendation from Bob.",
  "Impossible de contacter Bob.": "Couldn't reach Bob.",
  "Actions du jour": "Today's tasks",
  "👑 Admin": "👑 Admin",
@@ -153,16 +150,12 @@
  "🤖 Recommandation Bob": "🤖 Bob's recommendation",
  "Fonctionnalité Premium uniquement": "Premium-only feature",
  "Passer Premium 🌿": "Go Premium 🌿",
- "Activez la géolocalisation pour des recommandations adaptées à votre météo locale.": "Turn on location to get recommendations suited to your local weather.",
- "🤖 Recommandations sans météo": "🤖 Recommendations without weather",
- "Appuyez sur ↻ pour obtenir vos recommandations": "Tap ↻ to get your recommendations",
  "+{points} GreenPoints !": "+{points} GreenPoints!",
  "Total : {total} pts · {icone} {palier}": "Total: {total} pts · {icone} {palier}",
  "{n} micro-arrosage × ~{doseMm}mm ≈ {minutes}min chacun": {
   "one": "{n} short watering × ~{doseMm}mm ≈ {minutes}min each",
   "other": "{n} short waterings × ~{doseMm}mm ≈ {minutes}min each"
  },
- "Votre navigateur a bloqué l'accès à votre position. Pour l'activer :<0/>• <1>Chrome</1> : cliquez sur le 🔒 dans la barre d'adresse → Autoriser<2/>• <3>Safari</3> : Réglages → Confidentialité → Service de localisation<4/>• <5>Firefox</5> : cliquez sur le 🛡️ dans la barre d'adresse": "Your browser has blocked access to your location. To turn it on:<0/>• <1>Chrome</1>: tap the 🔒 in the address bar → Allow<2/>• <3>Safari</3>: Settings → Privacy → Location Services<4/>• <5>Firefox</5>: tap the 🛡️ in the address bar",
  "🆓 Accès gratuit · <0>Passer Premium</0>": "🆓 Free access · <0>Go Premium</0>",
  "Données météo : <0>Open-Meteo.com</0> · CC BY 4.0": "Weather data: <0>Open-Meteo.com</0> · CC BY 4.0",
  "🔒 Pluie, humidité et vent : <0>Premium</0>": "🔒 Rain, humidity and wind: <0>Premium</0>",
@@ -2501,5 +2494,9 @@
  "Limite atteinte : 3 diagnostics par jour au maximum. Reviens demain !": "Limit reached: 3 diagnoses a day at most. Come back tomorrow!",
  "Anti-mousse¦travaux": "Moss treatment",
  "Beaucoup de pelouses à analyser en ce moment 😅 Relance la tienne dans {n} min : ce n'est pas lié à toi, et cet essai ne t'est pas décompté.": "Lots of lawns to analyse right now 😅 Try yours again in {n} min: it's nothing to do with you, and this attempt doesn't count.",
- "⏳ Beaucoup de demandes en ce moment : ton résultat arrive, garde cette page ouverte.": "⏳ Lots of requests right now: your result is on its way, keep this page open."
+ "⏳ Beaucoup de demandes en ce moment : ton résultat arrive, garde cette page ouverte.": "⏳ Lots of requests right now: your result is on its way, keep this page open.",
+ "Une autre recommandation": "Another recommendation",
+ "📍 Ton navigateur bloque l'accès à ta position : autorise-le dans ses réglages, ou indique la <0>commune de ton jardin</0> dans Paramètres.": "📍 Your browser is blocking access to your location: allow it in the browser settings, or enter <0>your garden's town</0> in Settings.",
+ "Tu as déjà demandé {n} recommandations aujourd'hui. Bob t'en prépare une nouvelle demain 🌿": "You've already asked for {n} recommendations today. Bob will have a new one for you tomorrow 🌿",
+ "Bob reçoit beaucoup de demandes en ce moment : réessaie avec ↻ dans {n} min.": "Bob is getting lots of requests right now: try again with ↻ in {n} min."
 }

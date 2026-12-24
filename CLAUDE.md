@@ -187,10 +187,10 @@
   compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps. Traduits le 24/12/2026 (STA) : « Mes équipements »
   et les messages d'erreur des équipements, « Besoin d'un pro ? », parcours de semis et de regarnissage, Produits (noms du
   catalogue compris), kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, raisons des actions du jour,
-  classement, badges et niveaux, image du score, activation des notifications, fenêtre de Bob et ses réponses, lecture des conseils
-  dans l'app (le texte des articles reste en français), codes de parrainage et codes d'accès ; dans une autre langue, l'accueil
-  visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste en français partout. Reste
-  en français pour l'instant : le texte des articles.
+  recommandation du jour, classement, badges et niveaux, image du score, activation des notifications, fenêtre de Bob et ses
+  réponses, lecture des conseils dans l'app (le texte des articles reste en français), codes de parrainage et codes d'accès ; dans
+  une autre langue, l'accueil visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste
+  en français partout. Reste en français pour l'instant : le texte des articles.
 - Résultat du diagnostic photo rédigé dans la langue de l'app (`langue` envoyée avec la photo ; STA, 24/12/2026) : consignes
   gardées en français, une règle de langue ajoutée à la fin (`consigneLangue`, `api/analyze-lawn.js`), mots justes communs avec Bob
   (`MOTS_JUSTES`, `api/langue.cjs`). Les mots fixes (état, gravité, confiance) restent en français et sont traduits à l'affichage ;
@@ -363,9 +363,14 @@
 - Limites de Groq (alerte de la STA du 24/12/2026, venue des essais de Claude) : le diagnostic photo est limité, à lui seul, à 7 000
   jetons par minute à l'entrée, et une photo en prend environ 3 000 : deux diagnostics par minute pour toute l'app. Tout appel passe
   par `api/groq.cjs` (STA, 24/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
-  pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob), puis l'app dit dans combien de minutes
-  réessayer. Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de Groq, à chiffrer avant les
-  publicités de mars.
+  pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
+  dans combien de minutes réessayer. Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
+  Groq, à chiffrer avant les publicités de mars.
+- Recommandation du jour (« Aujourd'hui », Premium ; refaite sur STA le 24/12/2026) : demande préparée par l'app
+  (`src/lib/recommandationBob.js` : profil, météo, actions et blocages du jour, règles de la base pour son gazon et son sol), carte
+  `src/components/RecommandationBob.jsx`, règles communes et langue de la réponse dans `api/ai-recommendations.js`. Une par jour, gardée
+  sur l'appareil ; elle attend la météo (6 s au plus) ; 10 par jour et par compte avec ↻. Jamais de désherbant ni de fongicide
+  chimiques, quel que soit l'objectif (base, « Règles complémentaires » n° 12).
 - Search Console et Pinterest : ne pas retirer les balises `google-site-verification` et `p:domain_verify` de
   `index.html` (site revendiqué).
 - Réseaux sociaux : profils officiels dans `src/lib/reseaux.js` (pied de page de l'accueil et des pages Conseils,

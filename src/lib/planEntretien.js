@@ -160,6 +160,11 @@ function attendrePremiereTonte({ tonte, ecart, sol }) {
     : t("Pas encore — 1re tonte vers le {date} dans ton jardin. Si l'herbe a déjà nettement poussé, tonds un jour sec", v);
 }
 
+// Types de gazon du profil, avec les noms de la base (onglets « Gazons Spécifiques » et « Tonte Précise ») : « Sec » suit les règles
+// du rustique, « Gazon chaud » celles du bermuda, « Je ne sais pas » celles de l'universel
+export const typesGazon = (profile) => [...new Set([profile?.pelouse, ...(Array.isArray(profile?.gazons) ? profile.gazons : [])]
+  .filter(Boolean).map(type => TONTE.alias[type] || type))];
+
 // Hauteur de tonte du type de gazon et de la saison (« 5-6 ») : base de connaissances, onglet « Tonte Précise »
 export function hauteurSaison(profile, month) {
   const type = TONTE.types[TONTE.alias[profile?.pelouse] || "universel"];
