@@ -2773,3 +2773,11 @@ du premier onglet).
   singulier (« 1 tonte »), « 1er avril », décimales avec une virgule, « budget inconnu » qui ne s'affiche plus, raison « Trop froid
   (<10°C) » pour l'engrais en zone Nord ou Nord-Est (l'ancienne était coupée). Contrôles : 79 écrans par langue, aucun reste de
   français (sauf les noms des badges, lot suivant), rien ne dépasse sur un écran de 320 px, suites de règles et d'écrans relancées.
+- 24/12/2026 (fin d'après-midi) — Langues, chantier 7, suite : classement et ses règles, « Mes progrès », badges, niveaux de
+  GreenPoints, image du score partagée et messages d'activation des notifications en anglais et en allemand sur STA (124 textes ;
+  « tu » partout au passage). Règles affichées du classement alignées sur les CGU (article 6 f : coefficient de × 0,40 à × 1,00,
+  nombre de joueurs par ligue, zones de chaque ligue, mois et noms des ligues dans l'historique) ; jour de connexion et score du mois
+  enregistrés dès l'accueil, et non plus seulement à l'ouverture de Mon gazon. À reprendre en prod avant le retour du classement, le
+  1/02/2027, avec le go de Jordan. Badge de la ligue d'hiver montré seulement pendant sa saison (jardins de France) ou une fois
+  gagné. Trois fichiers que rien n'utilisait retirés. Contrôles : 21 écrans par langue, aucun reste de français, rien ne dépasse à
+  320 px, suites d'écrans et de règles relancées.

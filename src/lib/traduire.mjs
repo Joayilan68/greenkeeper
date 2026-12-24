@@ -3,6 +3,8 @@
 // (src/lib/traductions/<code>.json) ; sans traduction, le texte français reste. Le français ne change donc jamais.
 // Variables entre accolades : traduire(dico, "Bonjour {prenom}", { prenom }) → « Bonjour Jordan ». Comme dans le JSX, une
 // valeur vide ou un booléen n'affiche rien ; une accolade sans variable fournie reste telle quelle.
+// Un mot français à deux sens a une clé par sens, avec son contexte après « ¦ », jamais affiché : « Semis¦palier » (niveau
+// des GreenPoints) à côté de « Semis » (les semis).
 
 export function remplir(texte, vars) {
   if (!vars) return texte;
@@ -16,7 +18,7 @@ export function remplir(texte, vars) {
 export function traduire(dico, texte, vars) {
   if (typeof texte !== "string") return texte; // libellé absent (donnée incomplète) : rien à traduire, comme avant
   const traduction = dico?.[texte];
-  return remplir(typeof traduction === "string" ? traduction : texte, vars);
+  return remplir(typeof traduction === "string" ? traduction : texte.split("¦")[0], vars);
 }
 
 // Message du serveur (erreur, équipement en erreur), écrit en français avec ses variables déjà remplies : traduit d'après son

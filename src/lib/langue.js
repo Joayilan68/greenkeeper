@@ -84,6 +84,10 @@ export const jourMois = (date, mois = "long") => {
 // Nom du mois (1 à 12) : « janvier » ; nombre avec une décimale au plus : « 1,5 » en français et en allemand, « 1.5 » en anglais
 export const nomMois = (mois) => new Date(2000, mois - 1, 1).toLocaleDateString(localeActive(), { month: "long" });
 export const nombre = (v) => Number(v).toLocaleString(localeActive(), { maximumFractionDigits: 1 });
+// Rang dans un classement : « 1er », « 2e » en français, « 1st », « 2nd », « 3rd » en anglais, « 1. » en allemand
+const SUFFIXES = { one: "st", two: "nd", few: "rd", other: "th" };
+export const rang = (n) => langue === "fr" ? `${n}${n === 1 ? "er" : "e"}`
+  : langue === "en" ? n + SUFFIXES[new Intl.PluralRules("en", { type: "ordinal" }).select(n)] : `${n}.`;
 
 // Texte avec balises : « <0>…</0> » prend l'élément balises[0] avec ce texte dedans, « <1/> » l'élément balises[1] seul ;
 // une balise peut en contenir d'autres (« <0>Mongazon360<1>®</1> Premium</0> »)

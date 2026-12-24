@@ -28,6 +28,7 @@ import { card, scroll } from "../lib/styles";
 import { useState, useEffect } from "react";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
+import { useClassement } from "../lib/useClassement";
 import { useDiagnostics } from "../lib/useDiagnostics";
 import { localeActive, nombre, T, t, tn } from "../lib/langue";
 
@@ -45,7 +46,7 @@ export default function Dashboard() {
   const { activer: activerNotifications, isSupported, showPushBanner, error: pushError, loading: pushLoading } = useActiverNotifications();
 
   // ── Série et GreenPoints (résumé ; détail et classement dans Mon gazon → Mes progrès) ──────────────
-  const { total: gpTotal, palier, charge: gpCharge, gagnerPoints } = useGreenPoints();
+  const { total: gpTotal, palier, charge: gpCharge, historique: gpHistorique, gagnerPoints } = useGreenPoints();
   const { actuel: streak, enDanger, enregistrerConnexion } = useStreak();
   // Connexion du jour (série et GreenPoints) : comptée dès l'accueil, une fois par jour au plus, comme dans Aujourd'hui
   useEffect(() => {
@@ -56,6 +57,9 @@ export default function Dashboard() {
   // ── Diagnostics photo (source de vérité : Supabase) ────────────────────────
   // Garantit que le score santé est identique entre PC et mobile.
   const { diagnostics } = useDiagnostics();
+
+  // Classement mensuel : jour de connexion et score du mois enregistrés dès l'accueil (affichés dans Mon gazon)
+  useClassement(gpHistorique, profile, isPaid, diagnostics);
 
   useEffect(() => {
     if (!synced) return;

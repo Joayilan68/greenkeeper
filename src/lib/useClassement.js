@@ -1,51 +1,35 @@
 // src/lib/useClassement.js
-// ════════════════════════════════════════════════════════════════════════════
-// CLASSEMENT MONGAZON360 — LIGUES MENSUELLES (Phase 2 — Refactor Supabase)
-// ════════════════════════════════════════════════════════════════════════════
-// Source de vérité : table Supabase `classement` (1 ligne par user)
-// Cache local : sessionStorage uniquement pour réactivité UI (filet de sécurité)
-//
-// Architecture HYBRIDE :
-//   • Calcul du score affiché : CÔTÉ CLIENT (réactif, instantané)
-//   • Stockage : SUPABASE (vérité, multi-device)
-//   • Reset mensuel : POSTGRES SCHEDULED FUNCTION (cycle_mensuel_ligues — pg_cron)
-//
-// Bots côté client : 100% déterministes (seed depuis Supabase), donc identiques
-// entre tous les appareils sans avoir à les stocker en DB.
-//
-// Garanties Phase 2 :
-//   ✅ Cohérence multi-device : ligue actuelle, connexions du mois, score
-//   ✅ Promotion/Relégation automatique le 1er de chaque mois (pg_cron côté serveur)
-//   ✅ Reprise saison février : ligue conservée, GreenPoints totaux intacts
-//   ✅ Pas de perte de données en cas de cache vidé navigateur
-//   ✅ Tolérant aux pannes : fallback sessionStorage si Supabase HS
-// ════════════════════════════════════════════════════════════════════════════
-
+// Classement mensuel par ligues, de février à octobre (règles : CGU, article 6 f). Table `classement`, une ligne par compte,
+// lue et tenue à jour par l'app : ligue, jours de connexion et score du mois ; promotions et remise à zéro le 1er de chaque
+// mois par la base (cycle_mensuel_ligues, pg_cron). Joueurs simulés tirés de `seed_mois` : les mêmes sur tous les appareils.
+// Appelé par l'accueil (jour de connexion et score du mois enregistrés à chaque ouverture de l'app), Mon gazon et la page
+// Classement, avec les mêmes données : le même score partout.
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { supabase } from "./supabase";
-import { useSaison } from "./useSaison";
+import { aTraduire, rang, t, tn } from "./langue";
 
 const CACHE_KEY = "mg360_classement_cache"; // sessionStorage uniquement (réactivité)
 
-// ── Définition des ligues ────────────────────────────────────────────────────
+// Classement ouvert de février à octobre, en pause l'hiver
+const classementOuvert = () => { const mois = new Date().getMonth() + 1; return mois >= 2 && mois <= 10; };
+
+// ── Définition des ligues (nom et description traduits par t() à l'affichage ; tailles des CGU) ─────────────────────
 export const LIGUES = [
-  { id:"semis",    label:"Semis",    icone:"🌱", couleur:"#81c784", couleurBg:"#e8f5e9", description:"Bienvenue dans le classement !", taille:30, scoreRange:[10,150]  },
-  { id:"pousse",   label:"Pousse",   icone:"🌿", couleur:"#43a047", couleurBg:"#c8e6c9", description:"Tu progresses bien !",           taille:30, scoreRange:[80,280]  },
-  { id:"gazon",    label:"Gazon",    icone:"🌳", couleur:"#2e7d32", couleurBg:"#a5d6a7", description:"Le niveau des vrais jardiniers !",taille:25, scoreRange:[150,450] },
-  { id:"champion", label:"Champion", icone:"🏆", couleur:"#f9a825", couleurBg:"#fff9c4", description:"L'élite du gazon !",             taille:20, scoreRange:[300,700] },
-  { id:"legende",  label:"Légende",  icone:"💎", couleur:"#7b1fa2", couleurBg:"#f3e5f5", description:"Le sommet absolu !",             taille:10, scoreRange:[500,1200]},
+  { id:"semis",    nom:aTraduire("Ligue Semis"),    icone:"🌱", couleur:"#81c784", couleurBg:"#e8f5e9", description:aTraduire("Bienvenue dans le classement !"),    taille:30, scoreRange:[10,150]  },
+  { id:"pousse",   nom:aTraduire("Ligue Pousse"),   icone:"🌿", couleur:"#43a047", couleurBg:"#c8e6c9", description:aTraduire("Tu progresses bien !"),              taille:30, scoreRange:[80,280]  },
+  { id:"gazon",    nom:aTraduire("Ligue Gazon"),    icone:"🌳", couleur:"#2e7d32", couleurBg:"#a5d6a7", description:aTraduire("Le niveau des vrais jardiniers !"),  taille:20, scoreRange:[150,450] },
+  { id:"champion", nom:aTraduire("Ligue Champion"), icone:"🏆", couleur:"#f9a825", couleurBg:"#fff9c4", description:aTraduire("L'élite du gazon !"),                taille:10, scoreRange:[300,700] },
+  { id:"legende",  nom:aTraduire("Ligue Légende"),  icone:"💎", couleur:"#7b1fa2", couleurBg:"#f3e5f5", description:aTraduire("Le sommet absolu !"),                taille:5,  scoreRange:[500,1200]},
 ];
 
-const PRENOMS = ["Thomas","Lucas","Emma","Léa","Nicolas","Julie","Maxime","Sophie","Pierre","Marie","Antoine","Laura","Julien","Camille","François","Céline","David","Isabelle","Romain","Nathalie","Florent","Aurélie","Sébastien","Virginie","Christophe","Sandrine","Guillaume","Valérie","Alexandre","Stéphanie"];
-
 // ── Coefficient de complétude profil ─────────────────────────────────────────
-export function getCoeffProfil(completion) {
+function getCoeffProfil(completion) {
   return Math.min(1, Math.max(0.40, (completion || 40) / 100));
 }
 
 // ── Calcul score mensuel ──────────────────────────────────────────────────────
-export function calcScoreMensuel(gpDuMois, completion, joursConnexion) {
+function calcScoreMensuel(gpDuMois, completion, joursConnexion) {
   const coeff = getCoeffProfil(completion);
   return Math.round((gpDuMois * coeff) + joursConnexion);
 }
@@ -67,11 +51,10 @@ function genererJoueurs(ligueId, seed) {
   const [min, max] = ligue.scoreRange;
   const joueurs = [];
   for (let i = 0; i < ligue.taille - 1; i++) {
-    const prenom    = PRENOMS[Math.floor(rand() * PRENOMS.length)];
     const score     = Math.max(0, Math.round(min + rand() * (max - min)));
     const isPaid    = rand() > 0.55;
     const createdAt = Date.now() - Math.floor(rand() * 365 * 86400000);
-    joueurs.push({ id:`bot_${i}`, prenom, score, isUser:false, isBot:true, isPaid, createdAt });
+    joueurs.push({ id:`bot_${i}`, numero:i + 1, score, isUser:false, isBot:true, isPaid, createdAt });
   }
   return joueurs;
 }
@@ -148,14 +131,14 @@ async function syncToSupabase(userId, state) {
 // ════════════════════════════════════════════════════════════════════════════
 export function useClassement(gpHistorique = null, profile = null, isPaid = false, diagnostics = null) {
   const { userId, isSignedIn } = useAuth();
-  const { classementActif } = useSaison();
+  const classementActif = classementOuvert();
   const [state, setState] = useState(() => readCache() || defaultState());
   const [loaded, setLoaded] = useState(false);
   const lastSyncedScore = useRef(null);
 
   // ── 1. CHARGEMENT INITIAL DEPUIS SUPABASE ────────────────────────────────
   useEffect(() => {
-    if (!isSignedIn || !userId) return;
+    if (!isSignedIn || !userId || !classementActif) return;
     let cancelled = false;
 
     (async () => {
@@ -186,6 +169,7 @@ export function useClassement(gpHistorique = null, profile = null, isPaid = fals
             score_mensuel_final: data.score_mensuel_final || 0,
             createdAt:           new Date(data.created_at).getTime(),
           };
+          lastSyncedScore.current = supaState.score_mensuel_final;
           setState(supaState);
           writeCache(supaState);
         } else {
@@ -203,7 +187,7 @@ export function useClassement(gpHistorique = null, profile = null, isPaid = fals
     })();
 
     return () => { cancelled = true; };
-  }, [isSignedIn, userId]);
+  }, [isSignedIn, userId, classementActif]);
 
   // ── 2. CALCULS RÉACTIFS (côté client, instantané) ────────────────────────
   const debutMois = debutMoisActuel();
@@ -271,10 +255,7 @@ export function useClassement(gpHistorique = null, profile = null, isPaid = fals
     syncToSupabase(userId, newState);
   }, [state, loaded, userId]);
 
-  // ── 4b. AUTO-DÉCLENCHEMENT DE LA CONNEXION DU JOUR AU MOUNT ──────────────
-  // Une fois les données chargées depuis Supabase, on enregistre automatiquement
-  // la connexion du jour. Garantit que la tuile "connexions" affiche le bon nombre
-  // sans devoir attendre une action explicite.
+  // Connexion du jour enregistrée dès que la ligne du compte est lue
   useEffect(() => {
     if (!loaded || !classementActif) return;
     const key = dateJourKey();
@@ -287,27 +268,28 @@ export function useClassement(gpHistorique = null, profile = null, isPaid = fals
   const bots          = genererJoueurs(state.ligueActuelle, state.seed_mois);
   const tousJoueurs   = trierClassement([
     ...bots,
-    { id:"user", prenom:"Vous", score:scoreUser, isUser:true, isBot:false, isPaid, createdAt:state.createdAt },
+    { id:"user", score:scoreUser, isUser:true, isBot:false, isPaid, createdAt:state.createdAt },
   ]);
 
   const positionUser         = tousJoueurs.findIndex(j => j.isUser) + 1;
   const totalJoueurs         = tousJoueurs.length;
-  const enZonePromotion      = positionUser <= Math.ceil(totalJoueurs * 0.50);
-  const enZoneRetrogradation = positionUser > Math.floor(totalJoueurs * 0.75);
+  // Dernier rang promu et dernier rang maintenu ; pas de promotion en ligue Légende, pas de relégation en ligue Semis (CGU)
+  const promusJusqua         = ligueActuelle === LIGUES[LIGUES.length - 1] ? 0 : Math.ceil(totalJoueurs * 0.50);
+  const releguesApres        = ligueActuelle === LIGUES[0] ? totalJoueurs : Math.floor(totalJoueurs * 0.75);
+  const enZonePromotion      = positionUser <= promusJusqua;
+  const enZoneRetrogradation = positionUser > releguesApres;
   const joursRestants        = joursRestantsMois();
 
-  const messageClassement = !classementActif
-    ? "😴 Classement en pause — reprend en février !"
-    : enZonePromotion
-      ? `🚀 Zone de promotion ! ${joursRestants} jour${joursRestants > 1 ? "s" : ""} restant${joursRestants > 1 ? "s" : ""}`
-      : enZoneRetrogradation
-        ? "⚠️ Zone de rétrogradation — remonte vite !"
-        : `📊 ${positionUser}ème sur ${totalJoueurs} — continue !`;
+  const messageClassement = enZonePromotion
+    ? tn("🚀 Zone de promotion ! {n} jour restant", "🚀 Zone de promotion ! {n} jours restants", joursRestants)
+    : enZoneRetrogradation
+      ? t("⚠️ Zone de relégation — remonte vite !")
+      : t("📊 {rang} sur {total} — continue !", { rang: rang(positionUser), total: totalJoueurs });
 
   return {
     // Données ligue
-    ligueActuelle, ligues: LIGUES, classementActif,
-    classement: tousJoueurs, position: positionUser, totalJoueurs,
+    ligueActuelle, classementActif,
+    classement: tousJoueurs, position: positionUser, totalJoueurs, promusJusqua, releguesApres,
 
     // Scores
     scoreUser, gpDuMois,
@@ -316,16 +298,9 @@ export function useClassement(gpHistorique = null, profile = null, isPaid = fals
 
     // États
     enZonePromotion, enZoneRetrogradation, joursRestants,
-    meilleurClassement: state.meilleur_classement,
-    historiqueLigues:   state.historique_ligues || [],
-
-    // Actions
-    enregistrerConnexionJour,
+    historiqueLigues: state.historique_ligues || [],
 
     // UI
     messageClassement,
-
-    // Debug
-    loaded,
   };
 }

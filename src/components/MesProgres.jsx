@@ -8,22 +8,20 @@ import { useSubscription } from "../lib/useSubscription";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
 import { useClassement } from "../lib/useClassement";
-import { useSaison } from "../lib/useSaison";
 import { periodeLigue } from "../lib/ligueHiver";
 import { card } from "../lib/styles";
-import { localeActive, T, t, tn } from "../lib/langue";
+import { localeActive, rang, T, t, tn } from "../lib/langue";
 
-export default function MesProgres() {
+export default function MesProgres({ diagnostics }) {
   const navigate = useNavigate();
   const { profile } = useProfile();
   const { isPaid = false } = useSubscription() || {};
-  const { classementActif } = useSaison();
   const { total: gpTotal, charge: gpCharge, palier, prochainPalier, progressPalier, historique: gpHistorique } = useGreenPoints();
   const { actuel: streak, enDanger } = useStreak();
   const {
-    ligueActuelle, position, totalJoueurs, pointsSemaine,
+    classementActif, ligueActuelle, position, totalJoueurs, scoreUser,
     enZonePromotion, enZoneRetrogradation, joursRestants, messageClassement,
-  } = useClassement(gpHistorique, profile, isPaid);
+  } = useClassement(gpHistorique, profile, isPaid, diagnostics);
   const ligueHiver = periodeLigue()?.statut === "en_cours";
 
   const separateur = <div style={{ height:1, background:"rgba(255,255,255,0.07)", margin:"10px 0" }} />;
@@ -55,7 +53,7 @@ export default function MesProgres() {
             🌿 {gpCharge ? gpTotal.toLocaleString(localeActive()) : "…"} <span style={{ fontSize:11, fontWeight:600, color:"#81c784" }}>{t("GreenPoints")}</span>
           </span>
           {gpCharge && <span style={{ background: palier.couleur, color:"white", borderRadius:20, padding:"2px 10px", fontSize:11, fontWeight:600, whiteSpace:"nowrap" }}>
-            {palier.icone} {palier.label}
+            {palier.icone} {t(palier.label)}
           </span>}
         </div>
         {gpCharge && prochainPalier && (
@@ -78,12 +76,13 @@ export default function MesProgres() {
           <>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
               <span style={{ fontSize:13, fontWeight:700, color:"#a5d6a7" }}>
-                🏆 {position}<span style={{ fontSize:10 }}>{t("e")}</span> <span style={{ fontSize:11, fontWeight:600, color:"#81c784" }}>{t("/ {totalJoueurs} joueurs · {pointsSemaine} pts cette semaine", { totalJoueurs, pointsSemaine })}</span>
+                🏆 {rang(position)} <span style={{ fontSize:11, fontWeight:600, color:"#81c784" }}>{t("/ {joueurs} joueurs", { joueurs: totalJoueurs })}</span>
               </span>
-              <span style={{ background: ligueActuelle?.couleurBg || "rgba(76,175,80,0.2)", color: ligueActuelle?.couleur || "#43a047", borderRadius:20, padding:"2px 10px", fontSize:11, fontWeight:600, border:`1px solid ${ligueActuelle?.couleur || "#43a047"}44`, whiteSpace:"nowrap" }}>
-                {t("{icone} Ligue {label}", { icone: ligueActuelle?.icone, label: ligueActuelle?.label })}
+              <span style={{ background: ligueActuelle.couleurBg, color: ligueActuelle.couleur, borderRadius:20, padding:"2px 10px", fontSize:11, fontWeight:600, border:`1px solid ${ligueActuelle.couleur}44`, whiteSpace:"nowrap" }}>
+                {ligueActuelle.icone} {t(ligueActuelle.nom)}
               </span>
             </div>
+            <div style={{ fontSize:11, fontWeight:600, marginTop:4, color:"#81c784" }}>{t("{points} pts ce mois-ci", { points: scoreUser })}</div>
             <div style={{ fontSize:11, marginTop:4, color: enZonePromotion ? "#a5d6a7" : enZoneRetrogradation ? "#ef9a9a" : "#81c784" }}>
               {messageClassement}{joursRestants <= 2 && <span style={{ fontWeight:700, color:"#f9a825" }}>{t(" — ⏰ Urgence !")}</span>}
             </div>

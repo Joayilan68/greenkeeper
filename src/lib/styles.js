@@ -1,23 +1,6 @@
 // src/lib/styles.js
 // Design System Mongazon360 — Palette premium "Apple + startup IA"
 
-export const C = {
-  // Palette principale
-  darkGreen:   "#0F2F1F",   // Fond profond
-  midGreen:    "#1B5E20",   // Fond secondaire
-  accent:      "#2E7D32",   // Vert principal
-  accentBright:"#66BB6A",   // Vert accent lumineux
-  accentLight: "#A5D6A7",   // Vert clair texte/pill
-  text:        "#F1F8F2",   // Blanc cassé texte principal
-  muted:       "#81C784",   // Texte secondaire
-  card:        "rgba(255,255,255,0.07)",
-  cardBorder:  "rgba(165,214,167,0.18)",
-  blue:        "rgba(25,118,210,0.15)",
-  blueBorder:  "rgba(100,181,246,0.25)",
-  danger:      "rgba(183,28,28,0.2)",
-  warning:     "rgba(230,81,0,0.2)",
-};
-
 // ── Carte glassmorphism ────────────────────────────────────────────────────────
 export const card = (extra = {}) => ({
   background:           "rgba(255,255,255,0.07)",

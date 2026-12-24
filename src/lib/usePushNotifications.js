@@ -8,6 +8,7 @@
 import { useState, useEffect } from "react";
 import { sendBugAlert } from "./usePilotage";
 import { isIOS, isStandalone } from "./platform";
+import { t } from "./langue";
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
@@ -115,13 +116,13 @@ export function usePushNotifications(userId) {
     };
     if (isIOS() && !isStandalone()) {
       // Sur iPhone, les notifications web n'existent que pour l'app ajoutée à l'écran d'accueil
-      setError("Sur iPhone, installe d'abord l'app : bouton Partager ⬆️ puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis l'icône pour activer les notifications.");
+      setError(t("Sur iPhone, installe d'abord l'app : bouton Partager ⬆️ puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis l'icône pour activer les notifications."));
       return false;
     }
     if (!isNotificationSupported() || !isPushSupported()) {
-      return fail("Les notifications ne sont pas disponibles sur cet appareil ou ce navigateur.", "non supporté", navigator.userAgent);
+      return fail(t("Les notifications ne sont pas disponibles sur cet appareil ou ce navigateur."), "non supporté", navigator.userAgent);
     }
-    if (!VAPID_PUBLIC_KEY) return fail("Configuration manquante.", "clé VAPID absente");
+    if (!VAPID_PUBLIC_KEY) return fail(t("Les notifications sont indisponibles pour le moment. Réessaie plus tard."), "clé VAPID absente");
 
     setLoading(true);
     setError(null);
@@ -133,7 +134,7 @@ export function usePushNotifications(userId) {
       }
       if (perm !== "granted") {
         return fail(
-          "Les notifications sont bloquées. Autorise-les dans les réglages de ton téléphone (Paramètres → Applications → Mongazon360 → Notifications) ou de ton navigateur, puis réessaie.",
+          t("Les notifications sont bloquées. Autorise-les dans les réglages de ton téléphone (Paramètres → Applications → Mongazon360 → Notifications) ou de ton navigateur, puis réessaie."),
           perm === "denied" ? "autorisation refusée" : "autorisation non accordée", navigator.userAgent);
       }
 
@@ -149,7 +150,7 @@ export function usePushNotifications(userId) {
       setLoading(false);
       return true;
     } catch (e) {
-      return fail("L'activation a échoué. Réessaie dans quelques instants.", "erreur technique", e?.message);
+      return fail(t("L'activation a échoué. Réessaie dans quelques instants."), "erreur technique", e?.message);
     }
   };
 

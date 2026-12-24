@@ -452,7 +452,7 @@ export default function MyLawn() {
         <HistoriqueActions history={history} removeEntry={removeEntry} />
 
         {/* ── MES PROGRÈS : série, GreenPoints, classement ; badges juste après ── */}
-        <MesProgres />
+        <MesProgres diagnostics={diagnostics} />
         <BadgesGallery
           badges={badgesList}
           nbUnlocked={nbUnlocked}

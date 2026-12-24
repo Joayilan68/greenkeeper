@@ -35,7 +35,7 @@ export default function BadgesGallery({ badges = [], nbUnlocked = 0, total = 0, 
           <div style={{ fontSize:13, fontWeight:800, color:"#f9a825", marginBottom:6 }}>{t("🎉 Badge débloqué !")}</div>
           {justUnlocked.map(b => (
             <div key={b.id} style={{ fontSize:12, color:"#e8f5e9", lineHeight:1.5, marginBottom:4 }}>
-              <span style={{ fontSize:16, marginRight:6 }}>{b.emoji}</span>{b.felicitation}
+              <span style={{ fontSize:16, marginRight:6 }}>{b.emoji}</span>{t(b.felicitation)}
             </div>
           ))}
           <button onClick={clearJustUnlocked} style={{ marginTop:6, background:"rgba(255,255,255,0.1)", border:"none", borderRadius:8, padding:"4px 14px", color:"#a5d6a7", fontSize:11, fontWeight:700, cursor:"pointer" }}>{t("OK")}</button>
@@ -58,16 +58,14 @@ export default function BadgesGallery({ badges = [], nbUnlocked = 0, total = 0, 
                 <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
                   <span style={{ fontSize:22, lineHeight:1, filter: b.unlocked ? "none" : "grayscale(1)" }}>{b.emoji}</span>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:12, fontWeight:700, color: b.unlocked ? "#e8f5e9" : "#81c784", lineHeight:1.2 }}>{b.nom}</div>
+                    <div style={{ fontSize:12, fontWeight:700, color: b.unlocked ? "#e8f5e9" : "#81c784", lineHeight:1.2 }}>{t(b.nom)}</div>
                     <div style={{ fontSize:9, color:col, fontWeight:700 }}>
                       {t(b.rarete)}{b.acces === "Premium" ? " · Premium" : ""}
                     </div>
                   </div>
                 </div>
                 <div style={{ fontSize:10, color:"#81c784", lineHeight:1.4 }}>
-                  {b.unlocked
-                    ? t("✅ Débloqué")
-                    : (b.bientot ? t("🔜 Bientôt disponible") : `🔒 ${b.condition}`)}
+                  {b.unlocked ? t("✅ Débloqué") : `🔒 ${t(b.condition)}`}
                 </div>
               </div>
             );

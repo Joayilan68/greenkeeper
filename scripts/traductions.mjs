@@ -5,8 +5,9 @@
 // dans src/lib/traductions/<code>.json et vérifie que chaque traduction garde les variables {…} et les balises <0>…</0>.
 // Le build échoue si une traduction casse un texte, ou s'il manque un texte dans une langue ouverte en production
 // (règle : tout nouveau texte est écrit dans toutes les langues ouvertes).
-// Textes manquants d'une langue, à traduire : node scripts/traductions.mjs --manquants en
-import { readdirSync, readFileSync, statSync } from "node:fs";
+// Textes manquants d'une langue, à traduire : node scripts/traductions.mjs --manquants en ; traductions que le code n'utilise
+// plus, à retirer : node scripts/traductions.mjs --nettoyer
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import CATALOGUE from "../src/lib/amazonProducts.js";
 
@@ -94,6 +95,10 @@ for (const langue of LANGUES) {
     }
   }
   const inutiles = Object.keys(dico).filter((k) => !textes.has(k));
+  if (inutiles.length && process.argv.includes("--nettoyer")) {
+    for (const k of inutiles) delete dico[k];
+    writeFileSync(join(RACINE, `src/lib/traductions/${langue.code}.json`), JSON.stringify(dico, null, 1) + "\n");
+  }
   bilan.push(`${langue.code} ${textes.size - manquants.length}/${textes.size}` + (inutiles.length ? ` (${inutiles.length} inutilisés)` : ""));
   if (langue.production && manquants.length) erreurs.push(`${langue.code} (ouverte en production) : ${manquants.length} textes sans traduction`);
   if (demande > -1 && process.argv[demande + 1] === langue.code) {
