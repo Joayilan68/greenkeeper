@@ -277,8 +277,9 @@
   (`gestes`) sont à relire quand une règle change. Belgique, Luxembourg et Suisse couverts (onglet « Pays et zones »), message
   au-dessus de 800 m et pour un autre pays. La commune reste sur l'appareil (même clé que l'accueil visiteur) : jamais reçue par
   notre serveur ni par la mesure (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
-  `partage_calendrier`, dans la carte « Parcours d'acquisition ». Lien en bas des pages du site et bande de la page Conseils,
-  cachée les semaines du quiz d'hiver sur ces dates (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
+  `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
+  vendredi »). Lien en bas des pages du site et bande de la page Conseils, cachée les semaines du quiz d'hiver sur ces dates
+  (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
 - Page « Presse » `/presse` (demande de Jordan du 13/12/2026, au style des articles, en prod depuis le 14/12/2026 ; une
   seule page : les pros ont déjà `/partenaires`) : `pressePage` de `scripts/conseils-template.mjs`, écrite par `scripts/seo-build.mjs` (règle dans
   `vercel.json`, lien « Presse » en bas des pages du site). Pour les journalistes et les marques d'équipements : chiffres,
@@ -469,6 +470,16 @@
   ligne reste, sans donnée personnelle, pour les chiffres).
 - En pause depuis le 23/12/2026 : le seul abonné est le test de Jordan ; la tâche du jeudi compte les abonnés et s'arrête, elle
   reprend au 2e abonné confirmé.
+- Calendrier de la pelouse à imprimer, offert avec l'inscription (décision de Jordan du 12/12/2026 ; sur STA depuis le
+  24/12/2026) : une feuille A4 recto verso par zone, les 12 mois et leurs gestes à cocher, puis chaque geste expliqué
+  (`public/calendrier` : 7 PDF et leur aperçu). Créée par `scripts/calendrierImprimer.mjs` avec les règles de la page « Le
+  calendrier de ma pelouse », donc de la base ; textes de l'offre, année et adresses : bloc `calendrier` de
+  `src/lib/emailSemaine.json`. À refaire (`NODE_PATH=$(npm root -g) node scripts/calendrierImprimer.mjs`) quand une date, un
+  geste ou un texte change (le build refuse un calendrier périmé) et chaque mois de novembre avec l'année suivante (sans cela,
+  l'offre s'arrête d'elle-même au 31/12) ; textes du verso (`modeEmploi`) à relire quand une règle change. Envoyé par email
+  après la confirmation et montré sur la page `/email` ; renvoyé à un abonné qui le redemande, une fois par 24 h au plus. La
+  région trouvée sur la page calendrier passe par le lien de confirmation, jamais par la base ; sinon, les 7 au choix.
+  Visites venues du papier et du PDF : `utm_source=calendrier`.
 - Contenu préparé le jeudi (tâche programmée « Email du vendredi : le préparer », chaque jeudi à 10 h 34, depuis le 14/12/2026) : geste de la
   semaine tiré de la base de connaissances et des articles de saison (sans dates par région), article de la semaine, quiz
   d'hiver pendant la ligue (jamais une réponse), lien vers l'app ; ligne « à valider » de `emails_semaine` (PROD). Rien ne part
@@ -803,8 +814,8 @@
   de Jordan du 21/12/2026). Site de STA réduit (préversions, `VERCEL_ENV`
   « preview ») : 4 articles de test (`ARTICLES_STA` de `scripts/seo-build.mjs`), sans le kit presse ; l'app de STA reste
   identique à la prod ; sortie de prod inchangée. Contrôle après chaque mise en prod (`.github/workflows/controle-prod.yml`,
-  `scripts/controle-prod.mjs`) : pages clés, app, articles, épingles et lien de l'app Android ; une adresse en erreur :
-  alerte (Pilotage → Bugs, email) et tâche GitHub en échec.
+  `scripts/controle-prod.mjs`) : pages clés, app, articles, épingles, calendrier à imprimer et lien de l'app Android ; une
+  adresse en erreur : alerte (Pilotage → Bugs, email) et tâche GitHub en échec.
 - Tâches planifiées : `GET /api/send` réservé aux tâches de Vercel (en-tête `Authorization: Bearer CRON_SECRET`, variable
   Vercel Sensitive, Production et Preview, saisie par Jordan ; refus d'une tâche de Vercel signalé dans Pilotage → Bugs) ;
   `POST /api/send?type=publications` réservé à la tâche pg_cron (secret Supabase Vault `tache_publications`, lu par la

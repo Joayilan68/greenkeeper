@@ -5,8 +5,8 @@
 // places et avec leurs textes (lien balisé « encart=lire-<thème>-<position> ») ; pour un compte connecté, un seul, à la fin
 // de l'article (décision de Jordan du 9/11), qui ouvre la fonction du thème principal (« appli » de
 // src/lib/argumentsApp.json). Pour un visiteur, avant l'encart de fin : inscription à l'email du vendredi, comme sur les
-// pages web (textes de src/lib/emailSemaine.json, page « lire/<article> »). Pages non indexées (vercel.json et
-// usePageMeta : adresse canonique = page web /conseils de l'article).
+// pages web (textes et calendrier à imprimer offert : src/lib/emailSemaine.json, page « lire/<article> »). Pages non
+// indexées (vercel.json et usePageMeta : adresse canonique = page web /conseils de l'article).
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import BarreVisiteur from "../components/BarreVisiteur";
@@ -79,9 +79,12 @@ function Encart({ id, position, visiteur }) {
   );
 }
 
-// Email du vendredi « Le conseil de la semaine » (visiteur) : même formulaire que les pages web → /api/send?type=email
+// Email du vendredi « Le conseil de la semaine » (visiteur) : même formulaire que les pages web → /api/send?type=email.
+// Calendrier à imprimer offert tant que son année n'est pas finie.
 function InscriptionEmail({ slug }) {
-  const t = EMAIL_SEMAINE.encart;
+  const { encart: t, calendrier } = EMAIL_SEMAINE, { annee } = calendrier;
+  const cadeau = annee >= Number(jourParis().slice(0, 4)) ? calendrier : null;
+  const { petit, merci } = cadeau || t;
   const [ouvert] = useState(() => Date.now());
   const [email, setEmail] = useState("");
   const [accord, setAccord] = useState(false);
@@ -109,7 +112,14 @@ function InscriptionEmail({ slug }) {
     <aside data-tuile="lire-email" style={{ ...encadre, display: "block" }}>
       <div style={{ fontSize: 15, fontWeight: 800, color: "#fff", lineHeight: 1.35 }}>📬 {insecables(t.titre)}</div>
       <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.5, margin: "6px 0 10px" }}>{insecables(t.texte)}</p>
-      {etat.fait ? <p style={{ fontSize: 14, fontWeight: 800, color: C.accent, margin: 0 }}>📬 {insecables(t.merci)}</p> : (
+      {cadeau && (
+        <div style={{ display: "flex", alignItems: "center", gap: 14, margin: "0 0 14px" }}>
+          <img src={cadeau.apercu.replace("{annee}", annee)} alt={`Aperçu du calendrier ${annee} de la pelouse à imprimer`} loading="lazy"
+            width={420} height={594} style={{ width: 84, height: "auto", flex: "none", borderRadius: 5 }} />
+          <p style={{ fontSize: 14, color: C.text, lineHeight: 1.5, margin: 0 }}>🎁 {insecables(cadeau.cadeau.replace("{annee}", annee))}</p>
+        </div>
+      )}
+      {etat.fait ? <p style={{ fontSize: 14, fontWeight: 800, color: C.accent, margin: 0 }}>📬 {insecables(merci)}</p> : (
         <form onSubmit={envoyer}>
           <input type="email" required maxLength={120} autoComplete="email" placeholder={t.champ} aria-label={t.champ}
             value={email} onChange={e => setEmail(e.target.value)} style={champ} />
@@ -119,7 +129,7 @@ function InscriptionEmail({ slug }) {
           </label>
           <button type="submit" disabled={etat.envoi} style={{ ...boutonVert, width: "100%", marginTop: 10, opacity: etat.envoi ? 0.6 : 1 }}>{t.bouton}</button>
           {etat.message && <p role="status" style={{ fontSize: 13, color: etat.envoi ? C.muted : "#ef9a9a", margin: "8px 0 0" }}>{etat.message}</p>}
-          <p style={{ fontSize: 11, color: C.soft, lineHeight: 1.5, margin: "10px 0 0" }}>{insecables(t.petit)}{" "}
+          <p style={{ fontSize: 11, color: C.soft, lineHeight: 1.5, margin: "10px 0 0" }}>{insecables(petit)}{" "}
             <a href="/confidentialite" style={{ color: C.soft }}>Confidentialité</a></p>
         </form>
       )}

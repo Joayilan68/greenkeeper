@@ -10,7 +10,7 @@
 // (zone, pays, moyen d'accès), une fois par zone et par onglet, au premier geste ; « partage_calendrier » pour un partage.
 import { readFileSync } from "node:fs";
 import { page, lien, esc, typo, THEME, PRINTEMPS, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE, CSS_EMAIL, SCRIPT_LECTURE,
-  encartEmail, themesRubrique, aImage, etiquette, iconeTheme } from "./conseils-template.mjs";
+  encartEmail, CALENDRIER_OFFERT, themesRubrique, aImage, etiquette, iconeTheme } from "./conseils-template.mjs";
 import { zoneDe, zoneDuLieu } from "../src/lib/zoneClimat.mjs";
 import { ROBOT_UA } from "../src/lib/platform.js";
 
@@ -18,38 +18,40 @@ const SITE = "https://mongazon360.fr";
 const CHEMIN = "/calendrier-pelouse";
 const CAMPAGNE = "calendrier-pelouse";
 const lire = (fichier) => JSON.parse(readFileSync(new URL(`../src/lib/${fichier}`, import.meta.url), "utf8"));
-const ZONES = lire("zonesGazon.json"), ACTIONS = lire("calendrierActions.json"), CLIMAT = lire("zonesClimat.json");
-const GAZONS = lire("tonteGazon.json").types, TONTE = GAZONS.universel;
+export const ZONES = lire("zonesGazon.json");
+const ACTIONS = lire("calendrierActions.json"), CLIMAT = lire("zonesClimat.json");
+export const GAZONS = lire("tonteGazon.json").types;
+const TONTE = GAZONS.universel;
 
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+export const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const ABREGES = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."];
-const majuscule = (t) => t[0].toUpperCase() + t.slice(1);
+export const majuscule = (t) => t[0].toUpperCase() + t.slice(1);
 // Zones, de la première tonte la plus précoce à la plus tardive ; « ou » : début des phrases
 const OU = { sud: "Dans le Sud", corse: "En Corse", sud_ouest: "Dans le Sud-Ouest", ouest: "Dans l'Ouest", centre: "Dans le Centre",
   nord: "Dans le Nord", nord_est: "Dans le Nord-Est" };
-const ORDRE = Object.keys(OU);
-const ancre = (cle) => cle.replace("_", "-");
-const regions = (cle) => ZONES[cle].regions || "toute l'île";
+export const ORDRE = Object.keys(OU);
+export const ancre = (cle) => cle.replace("_", "-");
+export const regions = (cle) => ZONES[cle].regions || "toute l'île";
 
 // ── Dates d'une zone ([mois, jour]) ──────────────────────────────────────────────────────────────────────────────────────
 const AN = 2027; // année de 365 jours, pour compter les jours : seules les dates du calendrier comptent
-const decale = ([m, j], jours) => { const d = new Date(Date.UTC(AN, m - 1, j + jours)); return [d.getUTCMonth() + 1, d.getUTCDate()]; };
-const plusTard = (a, b) => (a[0] - b[0] || a[1] - b[1]) > 0 ? a : b;
-const jour = ([m, j]) => `${j === 1 ? "1er" : j}\u00a0${MOIS[m - 1]}`;
-const periode = (f) => `du ${jour(f.debutOptimal)} au ${jour(f.finOptimal)}`;
-const cm = (hauteur) => `${hauteur.replace("-", " à ")} cm`;
+export const decale = ([m, j], jours) => { const d = new Date(Date.UTC(AN, m - 1, j + jours)); return [d.getUTCMonth() + 1, d.getUTCDate()]; };
+export const plusTard = (a, b) => (a[0] - b[0] || a[1] - b[1]) > 0 ? a : b;
+export const jour = ([m, j]) => `${j === 1 ? "1er" : j}\u00a0${MOIS[m - 1]}`;
+export const periode = (f) => `du ${jour(f.debutOptimal)} au ${jour(f.finOptimal)}`;
+export const cm = (hauteur) => `${hauteur.replace("-", " à ")} cm`;
 const entre = (hauteur) => `entre ${hauteur.replace("-", " et ")} cm`;
-const mm = (volume) => `${volume.replace("-", " à ")} mm`;
+export const mm = (volume) => `${volume.replace("-", " à ")} mm`;
 
 // Mêmes règles que le plan de printemps de l'app (src/lib/printemps.js) : révision 3 semaines avant la première tonte,
 // scarification 2 semaines après, regarnissage juste après la scarification, jamais avant la fenêtre de semis
-const DATES = Object.fromEntries(ORDRE.map((cle) => {
+export const DATES = Object.fromEntries(ORDRE.map((cle) => {
   const z = ZONES[cle], scarif = decale(z.premiereTonte, 14);
   return [cle, { tonte: z.premiereTonte, revision: decale(z.premiereTonte, -21), scarif,
     regarnissage: plusTard(z.printemps.debutOptimal, decale(scarif, 2)), printemps: z.printemps, automne: z.automne, eau: z.eau }];
 }));
-const moisDe = (action, cle) => ACTIONS[action].zones?.[cle] || ACTIONS[action].mois;
-const liste = (mois) => mois.length > 1 ? `${mois.slice(0, -1).map((m) => MOIS[m - 1]).join(", ")} et ${MOIS[mois.at(-1) - 1]}` : MOIS[mois[0] - 1];
+export const moisDe = (action, cle) => ACTIONS[action].zones?.[cle] || ACTIONS[action].mois;
+export const liste = (mois) => mois.length > 1 ? `${mois.slice(0, -1).map((m) => MOIS[m - 1]).join(", ")} et ${MOIS[mois.at(-1) - 1]}` : MOIS[mois[0] - 1];
 
 // Dates clés d'une zone, dans l'ordre de l'année. « phrase » : titre du résultat ; « du », « au » : compte à rebours du script
 const cles = (cle) => {
@@ -98,7 +100,7 @@ function blocAnnee(cle) {
 }
 
 // ── Gestes mois par mois ─────────────────────────────────────────────────────────────────────────────────────────────────
-function gestes(cle, m) {
+export function gestes(cle, m) {
   const d = DATES[cle], l = [];
   const geste = (icone, titre, texte) => l.push([icone, titre, texte]);
   const a = (action) => moisDe(action, cle).includes(m);
@@ -197,7 +199,7 @@ const CSS_CALENDRIER = `
 .mois .ce-mois{border-color:#43a047;box-shadow:inset 0 0 0 1px #43a047}.mois .ce-mois summary em{padding:2px 10px;border-radius:999px;background:#1a4731;color:#fff;font-size:12px;font-style:normal;font-weight:700}
 .mois ul{margin:0;padding:0 16px 12px;list-style:none}.lecture article .mois li{display:flex;gap:10px;margin:0;padding:8px 0;border-top:1px solid #eef3ef;font-size:15.5px;line-height:1.5}.mois li>span{flex:none;width:22px;text-align:center}
 .lecture article .mois li p{margin:0;font-size:15.5px;line-height:1.5}.mois li b{color:#1a4731}
-.lecture .resultat .app.fin{margin:18px 0 0}.partage{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:22px 0 0;font-size:15px}.partage button{padding:11px 18px;border-radius:12px;border:1px solid #1a4731;background:#fff;font:inherit;font-weight:700;color:#1a4731;cursor:pointer}
+.lecture .resultat .app.fin{margin:18px 0 0}.partage{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:22px 0 0;font-size:15px}.partage button,.partage a{padding:11px 18px;border-radius:12px;border:1px solid #1a4731;background:#fff;font:inherit;font-weight:700;color:#1a4731;text-decoration:none;cursor:pointer}
 .zones{display:grid;gap:12px;margin:16px 0}.zone{border:1px solid #dfe8e1;border-radius:18px;background:#fff}.zone>summary{padding:15px 18px}
 .zone>summary b{font-size:18px;color:#1a4731}.zone>summary span{flex:1;font-size:14.5px;line-height:1.4;color:#5b6f61}.zone>summary em{flex:none;font-style:normal;font-size:14.5px;font-weight:700;color:#2e7d32}
 .zone .cal{padding:4px 18px 18px;scroll-margin-top:150px}.lecture .zone .ici{margin:0;font-size:16px}
@@ -244,7 +246,9 @@ function compter(zone,pays,acces){humain(function(){var c="mg360_calendrier_"+(z
 /* Calendrier de la zone placé en tête (déplacé, pas copié) */
 function placer(zone){if(actuel===zone)return;["dates","annee"].forEach(function(m){var ou=q("[data-place="+m+"]",res);if(actuel)q("#z-"+actuel+" [data-morceau="+m+"]").appendChild(ou.firstElementChild);ou.appendChild(q("#z-"+zone+" [data-morceau="+m+"]").firstElementChild);});
 qa(".zone .ici").forEach(function(e){e.hidden=e.parentNode.id!=="z-"+zone;});actuel=zone;}
-function afficher(lieu,acces){var zone=lieu.zone||zoneDuLieu(C,lieu);dire("");choix.hidden=true;lieuActuel=lieu;
+/* Région envoyée avec la demande du calendrier à imprimer (encart « recevoir ») */
+function regionEncart(zone){var e=q("#recevoir"),r=q(".offre",e);if(zone)e.setAttribute("data-region",zone.replace("_","-"));else e.removeAttribute("data-region");if(r){r.hidden=!zone;if(zone)q("span",r).textContent=Z[zone].l;}}
+function afficher(lieu,acces){var zone=lieu.zone||zoneDuLieu(C,lieu);dire("");choix.hidden=true;lieuActuel=lieu;regionEncart(zone);
 q(".suite",res).hidden=!zone;q(".zone-nom",res).hidden=!zone;q("#montagne").hidden=!(zone&&lieu.alt>=${CLIMAT.altitudeMax});q("#non-couvert").hidden=!!zone;
 if(!zone){titre.textContent="Pas encore de calendrier pour "+lieu.nom;}
 else{placer(zone);var l=q(".dates",res),t=q("[data-id=tonte]",l),avant=mois>10||T0<=date(t.getAttribute("data-du"),an),k=avant?t:q(".proche",l);
@@ -297,7 +301,7 @@ export const GUIDES_CALENDRIER = ["calendrier-entretien-pelouse", "premiere-tont
 
 export function calendrierPage(articles) {
   const titre = "Calendrier gazon par commune : 1re tonte, semis, engrais";
-  const description = "Tapez votre commune : date de la première tonte, périodes de semis, engrais et scarification de votre région. Calendrier gazon gratuit, sans inscription.";
+  const description = `Tapez votre commune : date de la première tonte, périodes de semis, engrais et scarification de votre région. Calendrier gazon gratuit, ${CALENDRIER_OFFERT ? "en ligne et à imprimer" : "sans inscription"}.`;
   const faq = FAQ.map(([question, reponse]) => ({ question, reponse }));
   const jsonLd = { "@context": "https://schema.org", "@graph": [
     { "@type": "WebApplication", name: "Le calendrier de ma pelouse", url: `${SITE}${CHEMIN}`, description, inLanguage: "fr", applicationCategory: "UtilitiesApplication",
@@ -324,7 +328,7 @@ export function calendrierPage(articles) {
   const resultat = `<section class="resultat" id="mon-calendrier" aria-labelledby="titre-resultat" hidden><h2 id="titre-resultat" tabindex="-1"></h2><p class="zone-nom"></p>
 <p class="avis" id="montagne" hidden></p><p class="avis" id="non-couvert" hidden>${typo("Nos dates sont faites pour la France métropolitaine, la Belgique, le Luxembourg et la Suisse. Pour les bons gestes, quel que soit votre jardin :")} <a href="/conseils">lire nos guides</a>.</p>
 <div class="suite"><div data-place="dates"></div>${appel(THEME.plan, false)}${PRINTEMPS ? appel(PRINTEMPS, true) : ""}
-<div data-place="annee"></div><p class="partage"><button type="button">📤 Partager ce calendrier</button><span role="status"></span></p></div></section>`;
+<div data-place="annee"></div><p class="partage"><button type="button">📤 Partager ce calendrier</button>${CALENDRIER_OFFERT ? `<a href="#recevoir">🖨️ Le recevoir à imprimer</a>` : ""}<span role="status"></span></p></div></section>`;
 
   const tableau = `<div class="tableau"><table><thead><tr><th>Région</th><th>1re tonte</th><th>Scarification</th><th>Semis de printemps</th><th>Semis d'automne</th></tr></thead><tbody>${ORDRE.map((c) => `<tr><td><a href="#${ancre(c)}" data-zone="${c}">${ZONES[c].label}</a><small>${esc(regions(c))}</small></td><td>${jour(DATES[c].tonte)}</td><td>${jour(DATES[c].scarif)}</td><td>${periode(DATES[c].printemps)}</td><td>${periode(DATES[c].automne)}</td></tr>`).join("")}</tbody></table></div>`;
   const zone = (c) => `<details class="zone" id="z-${c}"><summary><b>${ZONES[c].label}</b><span>${esc(majuscule(regions(c)))}</span><em>1re tonte : ${jour(DATES[c].tonte)}</em></summary><p class="cal ici" hidden>${typo("C'est votre calendrier : il est affiché en haut de la page.")} <a href="#mon-calendrier">Le revoir</a></p>
@@ -341,10 +345,12 @@ export function calendrierPage(articles) {
 <p>${typo(`Le printemps n'arrive pas en même temps à Nice et à Strasbourg : la première tonte se fait du ${jours("sud")} au ${jours("nord_est")}. Votre commune décide de votre zone ; les régions ci-dessous sont des repères.`)}</p>
 ${typo(tableau)}
 <h2 id="calendriers">Le calendrier de chaque région</h2><div class="zones">${ORDRE.map((c) => typo(zone(c))).join("")}</div>
+${CALENDRIER_OFFERT ? `<h2 id="a-imprimer">Le calendrier ${CALENDRIER_OFFERT} à imprimer (PDF)</h2>
+${encartEmail(CAMPAGNE, true)}` : ""}
 <h2 id="sources">D'où viennent ces dates ?</h2>
 <p>${typo("De la base agronomique de Mongazon360, la même que celle de l'application. Ce sont des repères pour un gazon universel sur un sol ordinaire : la météo de l'année les avance ou les retarde. Le vrai signal est la température du sol : à 8 °C, l'herbe repousse ; à 10 °C, les graines germent. Dans l'application, la date de la première tonte est ajustée chaque jour à la météo de votre jardin, du 1er février au 30 avril.")}</p>
 <h2 id="questions-frequentes">Questions fréquentes</h2><div class="faq">${faq.map((x) => `<div class="qr"><h3>${typo(esc(x.question))}</h3><p>${typo(esc(x.reponse))}</p></div>`).join("")}</div>
-${encartEmail(CAMPAGNE)}</article>
+${CALENDRIER_OFFERT ? "" : encartEmail(CAMPAGNE)}</article>
 <section class="lies"><h2>À lire aussi</h2><div class="cartes-lies">${lies}</div></section>${script()}${SCRIPT_LECTURE}`;
   return page({ title: `${titre} — Mongazon360®`, description, path: CHEMIN, ogType: "website", jsonLd, body, campagne: CAMPAGNE, lecture: true, avant,
     style: CSS_MAGAZINE + CSS_LECTURE + CSS_EMAIL + CSS_CALENDRIER });

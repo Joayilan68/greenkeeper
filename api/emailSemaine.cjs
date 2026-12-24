@@ -2,11 +2,14 @@
 // vendredi ») : inscription avec accord depuis l'encart des articles Conseils (case non cochée, confirmation par email),
 // désinscription en un clic, envoi chaque vendredi de l'email préparé la veille et validé par Jordan dans Pilotage → Réseaux.
 // Tables email_abonnes et emails_semaine (serveur uniquement, RLS sans politique). Textes de l'encart : src/lib/emailSemaine.json.
-// POST /api/send?type=email { action: "inscription", email, accord, page, source, campagne, piege, duree } — public
+// Calendrier de la pelouse à imprimer, offert avec l'inscription (décision de Jordan du 12/12/2026 ; PDF par zone de
+// public/calendrier, scripts/calendrierImprimer.mjs) : envoyé après la confirmation, ou renvoyé à un abonné qui le redemande
+// (une fois par 24 h). « region » (page « Le calendrier de ma pelouse ») passe par le lien de confirmation : jamais enregistrée.
+// POST /api/send?type=email { action: "inscription", email, accord, region, page, source, campagne, piege, duree } — public
 //   Anti-robots : « piege » (champ caché) rempli ou envoi moins de 2 s après l'ouverture de la page → « ok » sans rien
 //   enregistrer ; 50 demandes par heure au plus.
-// POST /api/send?type=email { action: "confirmer" | "desinscrire" | "reinscrire", jeton } — public (page /email ; le jeton
-//   n'est connu que de l'adresse qui a reçu nos emails)
+// POST /api/send?type=email { action: "confirmer" | "desinscrire" | "reinscrire", jeton, region } — public (page /email ; le
+//   jeton n'est connu que de l'adresse qui a reçu nos emails)
 // POST /api/send?type=email&action=desinscrire&jeton=… — désinscription en un clic des messageries (RFC 8058)
 // Durées (politique de confidentialité 5.7) : demande non confirmée supprimée après 30 jours ; abonnement de 3 ans au plus
 // après la confirmation ; adresse effacée 30 jours après la désinscription (la ligne reste, sans donnée personnelle, pour
@@ -14,6 +17,7 @@
 const { reportServerError } = require("./alerting.cjs");
 const { envoyerEmail } = require("./resend.cjs");
 const TEXTES = require("../src/lib/emailSemaine.json");
+const ZONES = require("../src/lib/zonesGazon.json");
 const EDITEUR = require("../src/lib/editeur.json");
 
 const SITE = "https://mongazon360.fr";
@@ -70,19 +74,53 @@ function verifier(b) {
 
 const bouton = (href, libelle) => `<a href="${esc(href)}" style="display:inline-block;background:#2e7d32;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 24px;border-radius:999px">${libelle}</a>`;
 
-function emailConfirmation(email, jeton, base) {
-  const lien = `${base}/email?confirmer=${jeton}`;
+// ── Calendrier à imprimer ───────────────────────────────────────────────────────────────────────────────────────────
+const CALENDRIER = TEXTES.calendrier;
+const REGIONS = Object.entries(ZONES).map(([cle, z]) => ({ id: cle.replace("_", "-"), nom: z.label,
+  detail: [z.regions, z.voisins].filter(Boolean).join(", ") || "toute l'île" }));
+const calendrierOffert = () => CALENDRIER.annee >= Number(jourParis().slice(0, 4)); // plus d'offre une fois son année finie
+
+function emailCalendrier(abonne, region, base) {
+  const { annee } = CALENDRIER, choisie = REGIONS.find((r) => r.id === region);
+  const lien = (r) => base + CALENDRIER.fichier.replace("{annee}", annee).replace("{region}", r.id);
+  const app = `${base}/?encart=email-app&utm_source=email&utm_medium=hebdo&utm_campaign=email-calendrier`;
+  const autres = REGIONS.filter((r) => r !== choisie);
+  const intro = `Voici votre calendrier ${annee} de la pelouse : les 12 mois et leurs gestes à cocher au recto, chaque geste expliqué au verso.`;
+  const choix = choisie ? "Un autre jardin, une autre région ?" : "Choisissez votre région :";
+  const dates = "Ses dates sont celles d'une année normale : un hiver doux les avance, un printemps froid les retarde. Dans l'app, gratuite, la date de votre première tonte est ajustée à la météo de votre jardin.";
+  const suite = "Et chaque vendredi matin : le conseil de la semaine.";
+  const t = (s) => typo(esc(s));
+  const corps = `${para(t(intro))}${choisie ? `<p style="text-align:center;margin:0 0 22px">${bouton(lien(choisie), `🖨️ Mon calendrier, région ${esc(choisie.nom)}`)}</p>` : ""}
+${para(`${t(choix)}<br/>${autres.map((r) => `<a href="${esc(lien(r))}" style="color:#2e7d32;font-weight:bold">${esc(r.nom)}</a> (${esc(r.detail)})`).join("<br/>")}`)}
+${para(t(CALENDRIER.imprimer))}${para(t(dates))}${para(t(suite), 0)}<p style="text-align:center;margin:26px 0 18px">${bouton(app, "📱 Ouvrir l'app, gratuit")}</p>`;
+  return emailAbonne(abonne, base, {
+    objet: `Votre calendrier ${annee} de la pelouse, à imprimer`, accroche: intro, titre: "🗓️ Votre calendrier de la pelouse", sousTitre: `Mongazon360 · ${annee}`, corps,
+    texte: [intro, "", ...(choisie ? [`Votre calendrier, région ${choisie.nom} : ${lien(choisie)}`, ""] : []), choix, ...autres.map((r) => `- ${r.nom} (${r.detail}) : ${lien(r)}`), "",
+      CALENDRIER.imprimer, dates, suite, "", `Ouvrir l'app, gratuit : ${app}`],
+  });
+}
+
+// Renvoie vrai si l'email est parti. Un échec est signalé, sans bloquer la page /email, qui donne aussi le calendrier
+async function envoyerCalendrier(abonne, region, base) {
+  if (!calendrierOffert()) return false;
+  try { await envoyerEmail(emailCalendrier(abonne, region, base)); return true; }
+  catch (e) { await reportServerError("Email du vendredi — envoi du calendrier à imprimer", e); return false; }
+}
+
+function emailConfirmation(email, jeton, base, region) {
+  const lien = `${base}/email?confirmer=${jeton}${REGIONS.some((r) => r.id === region) ? `&region=${region}` : ""}`;
+  const calendrier = calendrierOffert() ? `votre calendrier ${CALENDRIER.annee} de la pelouse à imprimer, puis ` : "";
   return {
     from: DE, to: [email], reply_to: REPONSE,
     subject: "Confirmez votre inscription au conseil de la semaine",
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1f2d24;line-height:1.6;max-width:600px">
 <p>Bonjour,</p>
-<p>Pour recevoir chaque vendredi <strong>le conseil de la semaine pour votre pelouse</strong> (le bon geste du moment et l'article de la
+<p>Pour recevoir ${calendrier}chaque vendredi <strong>le conseil de la semaine pour votre pelouse</strong> (le bon geste du moment et l'article de la
 semaine), confirmez votre adresse${typo(" :")}</p>
 <p style="margin:24px 0">${bouton(lien, "Je confirme mon inscription")}</p>
 <p>Vous n'êtes pas à l'origine de cette demande${typo(" ?")} Ignorez simplement cet email${typo(" :")} vous ne recevrez rien. Le lien est valable 30 jours.</p>
 <p>L'équipe Mongazon360<br/><a href="${SITE}" style="color:#2e7d32">mongazon360.fr</a></p></div>`,
-    text: `Bonjour,\n\nPour recevoir chaque vendredi le conseil de la semaine pour votre pelouse (le bon geste du moment et l'article de la semaine), confirmez votre adresse :\n${lien}\n\nVous n'êtes pas à l'origine de cette demande ? Ignorez simplement cet email : vous ne recevrez rien. Le lien est valable 30 jours.\n\nL'équipe Mongazon360\nmongazon360.fr`,
+    text: `Bonjour,\n\nPour recevoir ${calendrier}chaque vendredi le conseil de la semaine pour votre pelouse (le bon geste du moment et l'article de la semaine), confirmez votre adresse :\n${lien}\n\nVous n'êtes pas à l'origine de cette demande ? Ignorez simplement cet email : vous ne recevrez rien. Le lien est valable 30 jours.\n\nL'équipe Mongazon360\nmongazon360.fr`,
   };
 }
 
@@ -104,9 +142,17 @@ async function inscription(req, res, b) {
   const { data: deja, error: errLecture } = await sb.from("email_abonnes")
     .select("id, statut, jeton, demande_le, confirmation_envoyee_le").eq("email", d.email).maybeSingle();
   if (errLecture) throw errLecture;
-  // Déjà abonné, ou confirmation envoyée il y a moins de 10 min : même réponse, sans rien révéler de l'adresse
-  if (deja?.statut === "abonne") return res.json({ ok: true });
-  if (deja?.statut === "a_confirmer" && Date.now() - new Date(deja.confirmation_envoyee_le || 0) < RELANCE_MS) return res.json({ ok: true });
+  // Même réponse que l'adresse soit connue ou non, pour ne rien en révéler. Déjà abonné : calendrier renvoyé, sauf si un
+  // email lui a été envoyé à sa demande il y a moins de 24 h (confirmation_envoyee_le) ; confirmation envoyée il y a moins
+  // de 10 min : rien de plus
+  const dernierEnvoi = Date.now() - new Date(deja?.confirmation_envoyee_le || 0);
+  if (deja?.statut === "abonne") {
+    if (dernierEnvoi >= JOUR_MS && await envoyerCalendrier({ email: d.email, jeton: deja.jeton }, b.region, adresseSite(req))) {
+      await maj(sb, deja.id, { confirmation_envoyee_le: new Date().toISOString() });
+    }
+    return res.json({ ok: true });
+  }
+  if (deja?.statut === "a_confirmer" && dernierEnvoi < RELANCE_MS) return res.json({ ok: true });
 
   let ligne = deja;
   const accord = TEXTES.encart.accord;
@@ -131,7 +177,7 @@ async function inscription(req, res, b) {
   // Confirmation renvoyée à une adresse en attente : le lien vaut de nouveau 30 jours
   if (deja?.statut === "a_confirmer") await maj(sb, deja.id, { demande_le: new Date().toISOString() });
   try {
-    await envoyerEmail(emailConfirmation(d.email, ligne.jeton, adresseSite(req)));
+    await envoyerEmail(emailConfirmation(d.email, ligne.jeton, adresseSite(req), b.region));
     await maj(sb, ligne.id, { confirmation_envoyee_le: new Date().toISOString() });
   } catch (e) {
     await reportServerError("Email du vendredi — email de confirmation", e, { Page: d.page || "?" });
@@ -141,8 +187,8 @@ async function inscription(req, res, b) {
 }
 
 // ── Confirmation, désinscription, réinscription (page /email et lien des messageries) ───────────────────────────────
-// Réponse : { ok, etat: "abonne" | "desinscrit" | "a_confirmer" | "expire" | "inconnu" }
-async function changerEtat(sb, action, jeton, origine) {
+// Réponse : { ok, etat: "abonne" | "desinscrit" | "a_confirmer" | "expire" | "inconnu", calendrier: vrai s'il vient de partir par email }
+async function changerEtat(sb, action, jeton, { origine = "lien", region, base = SITE } = {}) {
   if (!UUID.test(jeton)) return { ok: false, etat: "inconnu" };
   const { data: a, error } = await sb.from("email_abonnes").select("id, email, statut, demande_le").eq("jeton", jeton).maybeSingle();
   if (error) throw error;
@@ -152,7 +198,7 @@ async function changerEtat(sb, action, jeton, origine) {
     if (a.statut !== "a_confirmer") return { ok: a.statut === "abonne", etat: a.statut };
     if (Date.now() - new Date(a.demande_le) > VALIDITE_MS) return { ok: false, etat: "expire" };
     await maj(sb, a.id, { statut: "abonne", confirme_le: maintenant });
-    return { ok: true, etat: "abonne" };
+    return { ok: true, etat: "abonne", calendrier: await envoyerCalendrier({ email: a.email, jeton }, region, base) };
   }
   if (action === "desinscrire") {
     if (a.statut !== "desinscrit") await maj(sb, a.id, { statut: "desinscrit", desinscrit_le: maintenant, desinscription: origine });
@@ -172,7 +218,8 @@ async function handler(req, res) {
     if (action === "inscription") return await inscription(req, res, b);
     if (["confirmer", "desinscrire", "reinscrire"].includes(action)) {
       const unClic = Boolean(req.query.jeton); // bouton « Se désabonner » de la messagerie
-      return res.json(await changerEtat(client(), action, String(req.query.jeton || b.jeton || ""), unClic ? "un_clic" : "lien"));
+      return res.json(await changerEtat(client(), action, String(req.query.jeton || b.jeton || ""),
+        { origine: unClic ? "un_clic" : "lien", region: b.region, base: adresseSite(req) }));
     }
     return res.status(400).json({ error: "Action inconnue" });
   } catch (e) {
@@ -193,7 +240,32 @@ function verifierContenu(c) {
 const titre2 = (t) => `<h2 style="font-size:17px;line-height:1.4;color:#1a4731;margin:0 0 6px">${t}</h2>`;
 const para = (t, marge = 22) => `<p style="font-size:15px;line-height:1.6;margin:0 0 ${marge}px">${t}</p>`;
 
-// abonne : { email, jeton } ; base : adresse du site pour les liens (PROD, ou STA pour un test)
+// Cadre des emails aux abonnés (conseil de la semaine, calendrier à imprimer) : en-tête, contenu, désinscription en un clic par
+// le lien et par le bouton des messageries. abonne : { email, jeton } ; base : adresse du site pour les liens (PROD, ou STA pour un test)
+function emailAbonne(abonne, base, { objet, accroche, titre, sousTitre, corps, texte: lignes }) {
+  const desinscription = `${base}/email?desinscrire=${abonne.jeton}`;
+  const unClic = `${base}/api/send?type=email&action=desinscrire&jeton=${abonne.jeton}`;
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(objet)}</title></head>
+<body style="margin:0;padding:0;background:#eef4ee">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${typo(esc(accroche))}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4ee"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;font-family:Arial,sans-serif;color:#1f2d24">
+<tr><td style="background:#1a4731;border-radius:16px 16px 0 0;padding:18px 24px;color:#ffffff;font-size:19px;font-weight:bold">${titre}
+<div style="font-size:13px;font-weight:normal;color:#a5d6a7;margin-top:2px">${sousTitre}</div></td></tr>
+<tr><td style="padding:24px 24px 8px">
+${corps}</td></tr>
+<tr><td style="padding:16px 24px 22px;font-size:12px;line-height:1.6;color:#64776a;border-top:1px solid #e3ece4">
+Vous recevez cet email car vous vous êtes inscrit au conseil de la semaine sur mongazon360.fr. <a href="${esc(desinscription)}" style="color:#64776a">Se désinscrire en un clic</a><br/>
+Mongazon360® · ${esc(EDITEUR.nom)} · <a href="${SITE}/mentions-legales" style="color:#64776a">Mentions légales</a> · <a href="${SITE}/confidentialite" style="color:#64776a">Confidentialité</a>
+</td></tr></table></td></tr></table></body></html>`;
+  return {
+    from: DE, to: [abonne.email], reply_to: REPONSE, subject: objet, html,
+    text: [...lignes, "", "—", "Vous recevez cet email car vous vous êtes inscrit au conseil de la semaine sur mongazon360.fr.",
+      `Se désinscrire en un clic : ${desinscription}`, `Mongazon360® · ${EDITEUR.nom} · ${SITE}/mentions-legales`].join("\n"),
+    headers: { "List-Unsubscribe": `<${unClic}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
+
 function rendreEmail(e, abonne, base = SITE) {
   const c = e.contenu;
   verifierContenu(c);
@@ -202,41 +274,23 @@ function rendreEmail(e, abonne, base = SITE) {
     article: `${base}/conseils/${c.article.slug}?${suivi()}`,
     app: `${base}/?${suivi("app")}`,
     quiz: `${base}/signup?${suivi("quiz")}`,
-    desinscription: `${base}/email?desinscrire=${abonne.jeton}`,
-    unClic: `${base}/api/send?type=email&action=desinscrire&jeton=${abonne.jeton}`,
   };
   const t = (s) => typo(esc(s));
   const quiz = c.quiz ? titre2("❄️ Le quiz d'hiver") + para(`La question de la semaine vous attend dans l'app${typo(" :")} 3 questions, 1 minute, gratuit. <a href="${esc(liens.quiz)}" style="color:#2e7d32;font-weight:bold">Jouer au quiz</a>`) : "";
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(e.objet)}</title></head>
-<body style="margin:0;padding:0;background:#eef4ee">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${t(c.geste.texte.slice(0, 140))}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4ee"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;font-family:Arial,sans-serif;color:#1f2d24">
-<tr><td style="background:#1a4731;border-radius:16px 16px 0 0;padding:18px 24px;color:#ffffff;font-size:19px;font-weight:bold">🌿 Le conseil de la semaine
-<div style="font-size:13px;font-weight:normal;color:#a5d6a7;margin-top:2px">Mongazon360 · ${dateLongue(e.date_envoi)}</div></td></tr>
-<tr><td style="padding:24px 24px 8px">
-${c.intro ? para(t(c.intro)) : ""}${titre2(t(c.geste.titre))}${para(t(c.geste.texte))}
+  const corps = `${c.intro ? para(t(c.intro)) : ""}${titre2(t(c.geste.titre))}${para(t(c.geste.texte))}
 ${titre2("📖 L'article de la semaine")}${para(`<a href="${esc(liens.article)}" style="color:#2e7d32;font-weight:bold">${t(c.article.titre)}</a><br/>${t(c.article.texte)}`)}
-${quiz}<p style="text-align:center;margin:26px 0 18px">${bouton(liens.app, "📱 Ouvrir l'app, gratuit")}</p></td></tr>
-<tr><td style="padding:16px 24px 22px;font-size:12px;line-height:1.6;color:#64776a;border-top:1px solid #e3ece4">
-Vous recevez cet email car vous vous êtes inscrit au conseil de la semaine sur mongazon360.fr. <a href="${esc(liens.desinscription)}" style="color:#64776a">Se désinscrire en un clic</a><br/>
-Mongazon360® · ${esc(EDITEUR.nom)} · <a href="${SITE}/mentions-legales" style="color:#64776a">Mentions légales</a> · <a href="${SITE}/confidentialite" style="color:#64776a">Confidentialité</a>
-</td></tr></table></td></tr></table></body></html>`;
-  const text = [
-    `Le conseil de la semaine — Mongazon360, ${dateLongue(e.date_envoi)}`, "",
-    ...(c.intro ? [c.intro, ""] : []),
-    c.geste.titre, c.geste.texte, "",
-    `L'article de la semaine : ${c.article.titre}`, c.article.texte, liens.article, "",
-    ...(c.quiz ? [`Le quiz d'hiver : la question de la semaine vous attend dans l'app (3 questions, 1 minute, gratuit) : ${liens.quiz}`, ""] : []),
-    `Ouvrir l'app, gratuit : ${liens.app}`, "", "—",
-    "Vous recevez cet email car vous vous êtes inscrit au conseil de la semaine sur mongazon360.fr.",
-    `Se désinscrire en un clic : ${liens.desinscription}`,
-    `Mongazon360® · ${EDITEUR.nom} · ${SITE}/mentions-legales`,
-  ].join("\n");
-  return {
-    from: DE, to: [abonne.email], reply_to: REPONSE, subject: e.objet, html, text,
-    headers: { "List-Unsubscribe": `<${liens.unClic}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-  };
+${quiz}<p style="text-align:center;margin:26px 0 18px">${bouton(liens.app, "📱 Ouvrir l'app, gratuit")}</p>`;
+  return emailAbonne(abonne, base, {
+    objet: e.objet, accroche: c.geste.texte.slice(0, 140), titre: "🌿 Le conseil de la semaine", sousTitre: `Mongazon360 · ${dateLongue(e.date_envoi)}`, corps,
+    texte: [
+      `Le conseil de la semaine — Mongazon360, ${dateLongue(e.date_envoi)}`, "",
+      ...(c.intro ? [c.intro, ""] : []),
+      c.geste.titre, c.geste.texte, "",
+      `L'article de la semaine : ${c.article.titre}`, c.article.texte, liens.article, "",
+      ...(c.quiz ? [`Le quiz d'hiver : la question de la semaine vous attend dans l'app (3 questions, 1 minute, gratuit) : ${liens.quiz}`, ""] : []),
+      `Ouvrir l'app, gratuit : ${liens.app}`,
+    ],
+  });
 }
 
 // Envoie l'email validé du jour dont l'heure (heure de Paris) est passée, aux abonnés qui ne l'ont pas encore reçu.

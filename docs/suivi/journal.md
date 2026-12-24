@@ -2619,3 +2619,15 @@ du premier onglet).
   Contrôle : toute la tâche du matin rejouée avec une base simulée (30 essais), et le même essai sur le code de la prod, qui
   confirme la panne. Partie jamais utilisée retirée (« 2e de ta ligue ») et base alignée (« Règles Notifications », niveau 5).
   À passer en prod avec le go de Jordan.
+- 24/12/2026 (nuit) — Chantier n° 4 construit et testé sur STA : « Calendrier 2027 de la pelouse » à imprimer, offert avec
+  l'inscription à l'email du vendredi (décision de Jordan du 12/12 ; prévu la semaine du 18/01). Une feuille A4 par région (7
+  PDF) : au recto les 12 mois, jours fériés, périodes de semis et de première tonte, gestes à cocher ; au verso, chaque geste
+  expliqué, hauteurs de tonte, cases pour noter ses dates. Proposé dans l'encart de chaque article, dans la lecture d'un article
+  dans l'app et sur la page « Le calendrier de ma pelouse » (bouton « Le recevoir à imprimer », région déjà choisie) ; donné sur
+  la page de confirmation et par email. Aucune donnée nouvelle : la région n'est pas enregistrée.
+  Politique de confidentialité, 5.1 et 5.7 : le calendrier offert et la région sont décrits (texte à valider par Jordan avant la
+  prod ; date du texte à remettre au jour de la mise en prod) ; registre des traitements : à noter dans la prochaine version (V9).
+  Page de confirmation `/email` : la mesure d'audience de Vercel en est retirée (son adresse porte le jeton de l'abonné).
+  Contrôles : 63 essais des emails et de la base simulés, 71 à l'écran (téléphone et ordinateur), code à scanner relu, impression
+  en noir et blanc regardée, build refusé si une date change sans refaire les PDF ; essais du site, de l'accueil, des
+  notifications et de l'app relancés. À passer en prod avec la page calendrier.

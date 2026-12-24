@@ -1,9 +1,13 @@
 // scripts/controle-prod.mjs — contrôle après chaque mise en prod (plan de stockage, levier 5, décision de Jordan du
 // 21/12/2026) : lancé par .github/workflows/controle-prod.yml quand Vercel a fini un déploiement de production. Les pages
 // clés de mongazon360.fr répondent, l'app se charge (son script principal), les articles, leurs versions de l'app, les
-// épingles (stockage de Supabase) et le lien de l'app Android sont servis. 3 essais par adresse, à 20 s d'écart. Une adresse
-// en erreur : alerte (Pilotage → Bugs et email : api/send.js ?type=alert) et tâche GitHub en échec (email de GitHub).
+// épingles (stockage de Supabase), le calendrier à imprimer et le lien de l'app Android sont servis. 3 essais par adresse,
+// à 20 s d'écart. Une adresse en erreur : alerte (Pilotage → Bugs et email : api/send.js ?type=alert) et tâche GitHub en
+// échec (email de GitHub).
+import { readFileSync } from "node:fs";
+
 const SITE = "https://mongazon360.fr";
+const { annee, fichier } = JSON.parse(readFileSync(new URL("../src/lib/emailSemaine.json", import.meta.url), "utf8")).calendrier;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const html = (t) => /<html/i.test(t) && /Mongazon360/.test(t);
 const json = (t) => { try { return !!JSON.parse(t); } catch { return false; } };
@@ -18,6 +22,7 @@ const ADRESSES = [
   ...["/conseils.json", "/produits.json", "/manifest.json", "/.well-known/assetlinks.json"].map((p) => [p, "json", json]),
   ["/sw.js", "javascript", (t) => t.length > 100],
   ["/images/pinterest/pelouse-en-fevrier.jpg", "image/jpeg", null],
+  [fichier.replace("{annee}", annee).replace("{region}", "centre"), "application/pdf", null],
 ];
 
 async function lire(chemin, type, test) {
