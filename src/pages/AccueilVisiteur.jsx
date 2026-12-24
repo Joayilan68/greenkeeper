@@ -272,6 +272,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
               <div style={{ display:"flex", gap:"8px 16px", justifyContent:"center", flexWrap:"wrap", fontSize:13, fontWeight:700, color:G.muted, marginBottom:12 }}>
                 <a href="/conseils">Conseils gazon</a>
                 <a href="/calendrier-pelouse">Calendrier de ma pelouse</a>
+                <a href="/telecharger">Télécharger l'app</a>
                 <a href="/a-propos">Qui sommes-nous</a>
                 <a href="/presse">Presse</a>
               </div>

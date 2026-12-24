@@ -2697,3 +2697,23 @@ du premier onglet).
   rempli et envoyé.
   3) Emails : ils doivent proposer de télécharger l'app, et les adresses doivent servir à recontacter les personnes selon un
   programme de communication à prévoir.
+- 24/12/2026 (après-midi) — « Qui sommes-nous » complétée sur STA (demande de Jordan du jour) : partie « L'app fait le travail à
+  votre place », avec les robots, l'arrosage, les capteurs et les stations qui se connectent déjà, deux vraies images de l'app, et
+  les caméras et les box annoncées « Au printemps 2027 » (elles ne sont encore que sur STA). Même ton vendeur pour la mise en
+  avant des équipements dans les articles, sur l'accueil et sur la page Conseils. Attend l'accord de Jordan.
+- 24/12/2026 (après-midi) — Emails et téléchargement de l'app, sur STA (demande de Jordan du jour) :
+  1) nouvelle page « Télécharger l'app » (`/telecharger`), la même adresse pour les emails, les publications et les futurs
+  prospectus : Google Play sur Android, 3 gestes sur iPhone, code à scanner sur ordinateur ;
+  2) chaque email aux abonnés, et les emails de conseil, de bienvenue et d'offre des comptes, proposent de la télécharger ;
+  3) programme de relances des personnes qui laissent leur adresse : 3 emails de bienvenue automatiques (diagnostic offert, compte
+  gratuit, Premium et équipements connectés), puis 9 emails de saison en 2027, le mardi, dont 2 à écrire le moment venu
+  (ouverture de « Trouver un pro », calendrier 2028) ; chacun attend la validation de Jordan dans Pilotage → Réseaux.
+  La case à cocher annonce maintenant les nouveautés et les offres ; une personne inscrite avec l'ancien texte ne reçoit que
+  l'email du vendredi. Politique de confidentialité, 5.1, 5.3 et 5.7 (à valider par Jordan avant la prod) ; registre des
+  traitements : à noter dans la version V9. Colonne `bienvenue` ajoutée aux deux bases. Contrôles : 144 essais du programme (dates,
+  heures, plafond, accords, offres, refus d'envoi), 63 de l'inscription, 69 à l'écran, 40 de la page sur 3 appareils ; aucun email
+  envoyé pour de vrai.
+- 24/12/2026 (après-midi) — Copie des clés et des mots de passe (feuille de route, « Sécuriser les secrets ») : Jordan a trouvé
+  Bitwarden payant et demande si c'est utile. Réponse : pas de nouveau service. La double validation du compte Infomaniak (gratuite,
+  5 minutes) protège à la fois les documents de kDrive et la copie des clés ; presque toutes les clés se refont depuis le compte du
+  service. Fiche de sa page d'actions remplacée ; la ligne « Sécuriser les secrets » de la feuille de route est à remplacer par elle.

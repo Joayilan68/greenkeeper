@@ -62,6 +62,10 @@ function buildReminderHtml(reminders, userName, profile) {
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
+// Emails des comptes : lien vers la page « Télécharger l'app », qui montre la bonne méthode selon le téléphone (demande de Jordan du 24/12/2026)
+const lienApp = (campagne, texte, couleur = "#2e7d32") =>
+  `<a href="https://mongazon360.fr/telecharger?utm_source=email&utm_medium=compte&utm_campaign=${campagne}" style="color:${couleur};">${texte}</a>`;
+
 // Email « Conseil du jour » : relais des notifications quotidiennes pour les comptes
 // qui ont consenti aux conseils mais n'ont pas (ou plus) d'abonnement push actif.
 // raison : message de service (alerte d'un équipement) et non conseil quotidien, avec ce qui l'a déclenché
@@ -83,7 +87,7 @@ function buildConseilEmailHtml(prenom, title, body, url = "/today", raison = "")
     <div style="text-align:center;margin-bottom:20px;">
       <a href="https://mongazon360.fr${esc(url)}" style="background:#1a4731;color:#fff;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:14px;font-weight:800;display:inline-block;">🌿 Ouvrir Mongazon360 →</a>
     </div>
-    <div style="font-size:12px;color:#888;line-height:1.6;">📱 Astuce : autorise les notifications de l'app sur ton téléphone pour recevoir ces ${raison ? "alertes" : "conseils"} en direct plutôt que par email.</div>
+    <div style="font-size:12px;color:#888;line-height:1.6;">📲 Astuce : ${lienApp("conseil-du-jour", "installe l'app sur ton téléphone")} et autorise ses notifications pour recevoir ces ${raison ? "alertes" : "conseils"} en direct plutôt que par email.</div>
   </div>
   <div style="background:#f9fbe7;padding:14px 28px;border-top:1px solid #e8f5e9;text-align:center;">
     <div style="color:#4a7c5c;font-size:10px;">Tu reçois cet email car ${raison ? esc(raison) : `tu as activé les conseils quotidiens (2 maximum par jour). <a href="https://mongazon360.fr/parametres" style="color:#52b788;">Ne plus les recevoir</a>`}</div>
@@ -111,7 +115,7 @@ function buildOffreEmailHtml(prenom, titre, paragraphes, cta, url = "https://mon
     </div>
   </div>
   <div style="background:#f9fbe7;padding:14px 28px;border-top:1px solid #e8f5e9;text-align:center;">
-    <div style="color:#4a7c5c;font-size:10px;"><a href="https://mongazon360.fr/parametres" style="color:#52b788;">Gérer mes préférences d'emails</a></div>
+    <div style="color:#4a7c5c;font-size:10px;">${lienApp("offre", "📲 L'app sur ton téléphone", "#52b788")} · <a href="https://mongazon360.fr/parametres" style="color:#52b788;">Gérer mes préférences d'emails</a></div>
     <div style="color:#81c784;font-size:9px;margin-top:4px;">© ${year} Mongazon360<sup style="font-size:7px;">®</sup> — Marque déposée et enregistrée à l'EUIPO · <a href="https://mongazon360.fr/mentions-legales" style="color:#52b788;">Mentions légales</a> · <a href="https://mongazon360.fr/confidentialite" style="color:#52b788;">Confidentialité</a></div>
   </div>
 </div></body></html>`;
@@ -142,6 +146,7 @@ function buildTrialEmailHtml(prenom, when) {
     <div style="font-size:12px;color:#888;line-height:1.6;">Sans action de ta part, ton compte repasse simplement en version gratuite — tu gardes ton profil et ton score. 🌿</div>
   </div>
   <div style="background:#f9fbe7;padding:14px 28px;border-top:1px solid #e8f5e9;text-align:center;">
+    <div style="color:#4a7c5c;font-size:10px;margin-bottom:4px;">${lienApp("fin-essai", "📲 L'app sur ton téléphone", "#52b788")}</div>
     <div style="color:#81c784;font-size:9px;">© ${year} Mongazon360<sup style="font-size:7px;">®</sup> — Marque déposée et enregistrée à l'EUIPO · <a href="https://mongazon360.fr/mentions-legales" style="color:#52b788;">Mentions légales</a></div>
   </div>
 </div></body></html>`;
@@ -1190,12 +1195,16 @@ module.exports = async function handler(req, res) {
       try { publications = await require("./reseaux.cjs").publierDues(supabase); }
       catch (e) { await require("./alerting.cjs").reportServerError("Publications réseaux en échec", e, { "Créneau": slot }); }
 
-      // ── Email du vendredi validé (api/emailSemaine.cjs), en secours du déclencheur pg_cron ; durées de conservation le MATIN ──
+      // ── Email du vendredi validé (api/emailSemaine.cjs), en secours du déclencheur pg_cron ; le MATIN, durées de conservation et
+      // emails de saison des 10 prochains jours inscrits dans Pilotage (api/emailsProgramme.cjs) ──
       let emails = 0;
       try {
         const emailSemaine = require("./emailSemaine.cjs");
         emails = await emailSemaine.envoyerDu(supabase);
-        if (slot === "matin") await emailSemaine.entretien(supabase);
+        if (slot === "matin") {
+          await emailSemaine.entretien(supabase);
+          await require("./emailsProgramme.cjs").inscrireCampagnes(supabase);
+        }
       } catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — tâche planifiée", e, { "Créneau": slot }); }
 
       // ── Veille de marque — créneau SOIR : noms de domaine proches de Mongazon360 (veilleMarque.cjs) ──
@@ -1250,6 +1259,9 @@ module.exports = async function handler(req, res) {
       if (reste > 5000) {
         try { emails = await require("./emailSemaine.cjs").envoyerDu(supabase, { budgetMs: reste }); }
         catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
+        // Emails de bienvenue des nouveaux abonnés (api/emailsProgramme.cjs)
+        try { emails += await require("./emailsProgramme.cjs").envoyerBienvenue(supabase); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Emails de bienvenue des abonnés — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
       }
       // Statistiques des réseaux, une fois par jour à partir de 21 h (heure de Paris), dans le temps qui reste (reseaux.cjs)
       let stats = null;
@@ -1469,6 +1481,7 @@ module.exports = async function handler(req, res) {
           `🔬 ${lien("/diagnostic", "Diagnostic")} : une photo de ton gazon, et je te dis ce qui ne va pas et comment le soigner.`,
           `🌿 ${lien("/my-lawn", "Mon Gazon")} : complète ton profil (sol, type de gazon, matériel). Plus il est précis, plus mes conseils le sont.`,
           "🤖 Une question ? Appuie sur le petit robot en bas à droite de l'écran, je te réponds.",
+          `📲 Sur ton téléphone, ${lienApp("bienvenue-compte", "<b>installe l'app</b>")} : sur Google Play pour Android, en 3 gestes sur iPhone.`,
           `🔔 Pour être prévenu au bon moment (tonte, arrosage, gel), autorise les notifications : bouton « Activer » sur l'${lien("/", "accueil")}.`,
           "À très vite au jardin,<br/>Bob",
         ], "Voir ce que je fais aujourd'hui", `https://mongazon360.fr${avecMesure("/today", jeton)}`),

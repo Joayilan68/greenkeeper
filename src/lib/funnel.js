@@ -16,6 +16,8 @@
 //   • page_view, tuile  → mesure d'usage des pages et des tuiles (voir mesure.js)
 //   • premium_souscrit  → abonnement payant pris (écrit par le webhook Stripe, api/webhook.js)
 //   • conseils_vue      → page Conseils lue (écrit par les pages Conseils, scripts/conseils-template.mjs)
+//   • app_telecharger   → page « Télécharger l'app » (scripts/telechargerApp.mjs) : vue, clic vers Google Play, app ouverte
+//                         (meta.action, meta.appareil)
 //   • amazon_clic       → clic vers Amazon (meta.origine) : « article », encadré « Le matériel conseillé » des pages
 //                         Conseils ; « app », boutons « 🛒 Amazon » (BoutonAmazon.jsx) ; « bob », liens de Bob
 //

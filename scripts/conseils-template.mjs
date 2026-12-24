@@ -818,8 +818,8 @@ const MESSAGES_EMAIL = Object.fromEntries(Object.entries({
   accueil: "Chaque vendredi, le bon geste du moment et l'article de la semaine pour votre pelouse, par email. Pour vous inscrire : l'encart en bas de chaque article Conseils, ou la page « Le calendrier de ma pelouse ».",
   abonne: "✅ C'est confirmé : vous recevrez le conseil de la semaine chaque vendredi matin.",
   reinscrit: "✅ C'est noté : vous recevez de nouveau le conseil de la semaine chaque vendredi.",
-  desinscrit: "C'est fait : vous ne recevrez plus le conseil de la semaine. Une erreur ? Vous pouvez vous réinscrire.",
-  dejaDesinscrit: "Vous êtes désinscrit du conseil de la semaine. Vous pouvez vous réinscrire.",
+  desinscrit: "C'est fait : vous ne recevrez plus ni le conseil de la semaine, ni nos nouveautés, ni nos offres. Une erreur ? Vous pouvez vous réinscrire.",
+  dejaDesinscrit: "Vous êtes désinscrit de nos emails. Vous pouvez vous réinscrire.",
   a_confirmer: "Votre inscription n'est pas encore confirmée : utilisez le lien de l'email de confirmation.",
   expire: "Ce lien a expiré (il vaut 30 jours). Inscrivez-vous de nouveau depuis un article Conseils.",
   inconnu: "Ce lien n'est plus valable. Inscrivez-vous de nouveau depuis un article Conseils.",
@@ -831,7 +831,7 @@ const MESSAGES_EMAIL = Object.fromEntries(Object.entries({
 export function emailPage() {
   const description = "Le conseil de la semaine de Mongazon360 : confirmation de l'inscription et désinscription.";
   const jsonLd = { "@context": "https://schema.org", "@type": "WebPage", name: "Le conseil de la semaine", url: `${SITE}/email`, inLanguage: "fr", description };
-  const suivi = (encart) => `${encart ? `encart=${encart}&amp;` : ""}utm_source=email&amp;utm_medium=hebdo&amp;utm_campaign=email-page`;
+  const suivi = "utm_source=email&amp;utm_medium=hebdo&amp;utm_campaign=email-page";
   // Calendrier à imprimer, montré après la confirmation : celui de la région du lien d'abord, sinon les 7 au choix
   const calendriers = !CALENDRIER_OFFERT ? "" : `<section id="email-calendrier" class="email-cal" hidden><h2>🖨️ Votre calendrier ${CALENDRIER_OFFERT} à imprimer</h2>
 <p class="mien" hidden><a class="btn" href="/calendrier-pelouse">Mon calendrier</a></p><p class="choix-region">${typo("Choisissez votre région :")}</p>
@@ -840,7 +840,7 @@ export function emailPage() {
   const body = `<article><h1>📬 Le conseil de la semaine</h1>
 <p id="email-etat" class="email-page-etat" role="status" aria-live="polite">${esc(MESSAGES_EMAIL.accueil)}</p>
 <p id="email-action" hidden><button class="btn" type="button">Me réinscrire</button></p>${calendriers}
-<p class="email-page-suite"><a class="btn" href="/conseils?${suivi()}">Lire les conseils du moment</a> <a href="/?${suivi("email-page")}">Ouvrir l'app gratuite</a></p></article>
+<p class="email-page-suite"><a class="btn" href="/telecharger?${suivi}">📲 Télécharger l'app, gratuite</a> <a href="/conseils?${suivi}">Lire les conseils du moment</a></p></article>
 <script>(function(){
 var M=${JSON.stringify(MESSAGES_EMAIL)};
 var p=new URLSearchParams(location.search),etat=document.getElementById("email-etat"),bloc=document.getElementById("email-action"),b=bloc.querySelector("button");

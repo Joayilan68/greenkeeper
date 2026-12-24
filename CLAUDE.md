@@ -298,6 +298,11 @@
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
   vendredi »). Lien en bas des pages du site et bande de la page Conseils, cachée les semaines du quiz d'hiver sur ces dates
   (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
+- Page « Télécharger l'app » `/telecharger` (demande de Jordan du 24/12/2026, sur STA depuis ce jour) : une seule adresse pour tous
+  les supports (emails, publications, prospectus, codes à scanner : `?utm_source=…`), `scripts/telechargerApp.mjs`. Elle s'adapte à
+  l'appareil : Google Play sur Android, ajout à l'écran d'accueil en 3 gestes sur iPhone (Safari ; libellés de l'aide d'Apple),
+  code à scanner sur ordinateur ; lisible sans JavaScript. Visites et clics comptés au premier geste (`app_telecharger`). Le code
+  à scanner (`LIEN_QR`) est tracé dans la page : à refaire si son adresse change.
 - Page « Presse » `/presse` (demande de Jordan du 13/12/2026, au style des articles, en prod depuis le 14/12/2026 ; une
   seule page : les pros ont déjà `/partenaires`) : `pressePage` de `scripts/conseils-template.mjs`, écrite par `scripts/seo-build.mjs` (règle dans
   `vercel.json`, lien « Presse » en bas des pages du site). Pour les journalistes et les marques d'équipements : chiffres,
@@ -482,6 +487,19 @@
   d'accord non cochée, sans code postal (décision de Jordan) ; textes uniques `src/lib/emailSemaine.json`. Abonné seulement
   après le clic dans l'email de confirmation ; désinscription en un clic (lien de chaque email vers la page `/email`, non
   indexée, et bouton des messageries : en-têtes `List-Unsubscribe`). Les emails de « Besoin d'un pro ? » ne sont jamais réutilisés.
+- Programme d'emails aux abonnés (demande de Jordan du 24/12/2026 : chaque email propose de télécharger l'app, et les adresses
+  servent à recontacter les personnes ; sur STA depuis le 24/12/2026) : `api/emailsProgramme.cjs`, textes et dates dans
+  `src/lib/emailsProgramme.json`, cadre commun des emails (`api/cadreEmail.cjs` : bloc « Télécharger l'app », pied, désinscription
+  en un clic). La case d'accord couvre le conseil de la semaine, les nouveautés et les offres ; un abonné d'avant (accord « email
+  hebdomadaire » seul, texte gardé dans la colonne `accord`) ne reçoit que l'email du vendredi (`avecAccordLarge`).
+  1) Bienvenue, 3 emails automatiques après la confirmation : diagnostic offert (2 jours), compte gratuit (6 jours), Premium et
+  équipements connectés (12 jours, avec l'offre de saison pendant ses dates) ; entre 9 h et 18 h, jamais la veille, le jour ni le
+  lendemain d'un email envoyé à tous, 2 jours au moins après le précédent, 40 par jour au plus, chacun une seule fois (colonne
+  `bienvenue`). 2) Emails de saison, le mardi (février à novembre) : écrits d'avance, inscrits « à valider » 10 jours avant par la
+  tâche du matin (2 abonnés au moins), partis seulement si Jordan les valide ; `attente` = texte à écrire d'abord. Prix et dates
+  des offres lus dans `offreSaison.json`, jamais écrits dans un texte. Pilotage → Réseaux, carte « 📬 Email du vendredi » : aperçus,
+  envois et visites de chacun. Conseils tirés de la base et des articles : à relire quand une règle change, dates à refaire chaque
+  hiver.
 - `api/emailSemaine.cjs` (`POST /api/send?type=email`) ; tables `email_abonnes` et `emails_semaine` (serveur uniquement, RLS
   sans politique, les deux bases) ; durées de la politique de confidentialité (5.7), appliquées par la tâche du matin : demande
   non confirmée 30 jours, abonnement 3 ans au plus après la confirmation, adresse effacée 30 jours après la désinscription (la
@@ -781,7 +799,8 @@
   taux entre étapes (objectif visite → inscription : 3 %), articles qui mènent à l'app, vues de « Choisir son niveau » ;
   depuis le 22/11/2026, aussi les mesures de la mise en prod (`nouveautes2211`) : clics des encarts de l'app par thème et
   position, articles lus dans l'app (visiteurs, comptes), liste d'attente « Besoin d'un pro ? » par source, photo d'exemple
-  du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine.
+  du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine ; page « Télécharger
+  l'app » (STA, 24/12/2026) : visites par appareil et par origine, clics vers Google Play, app ouverte.
 - Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; refaites le 22/12 après son test sur STA,
   en prod depuis le 22/12/2026) : écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché
   (`inscription_formulaire`), formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué (`inscription_envoi`,

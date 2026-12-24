@@ -460,8 +460,8 @@ async function handlePublications(req, res) {
 }
 
 // ── Email du vendredi « Le conseil de la semaine » — Pilotage → Réseaux (api/emailSemaine.cjs) ─────────────
-// GET  : chiffres des abonnés (jamais d'adresse) et emails des 8 dernières semaines et à venir, avec leur aperçu
-// POST : { action: "valider"|"refuser"|"remettre"|"reessayer"|"apercu", id }
+// GET  : chiffres des abonnés (jamais d'adresse), emails des 8 dernières semaines et à venir, programme (bienvenue, saison), avec leur aperçu
+// POST : { action: "valider"|"refuser"|"remettre"|"reessayer"|"apercu", id } ou { action: "apercu", programme }
 async function handleEmails(req, res) {
   const E  = require("./emailSemaine.cjs");
   const sb = createClient(SB_URL, SB_KEY);
@@ -688,7 +688,7 @@ async function fetchParcours() {
     const [visites, evenements, attente] = await Promise.all([
       lire(() => sb.from("site_visits").select("path, source, pays, langue, created_at").eq("signed_in", false).gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("funnel_events").select("step, path, meta, visite, created_at")
-        .in("step", ["page_view", "conseils_vue", "premium_souscrit", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER])
+        .in("step", ["page_view", "conseils_vue", "premium_souscrit", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER, "app_telecharger"])
         .gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("pros_attente").select("source, created_at").gte("created_at", depuis).order("created_at")),
     ]);
@@ -757,7 +757,8 @@ function parcoursAcquisition(brut, comptes, profils) {
   return { debut, visites: { ...visites, sources: Object.entries(visites.sources).sort((a, b) => b[1] - a[1]).slice(0, 5) },
     entrees, inscriptions, premium, niveau, articles, nouveautes: nouveautes2211(brut, periode, jour),
     lieux: parcoursParLieu(brut, comptes, profils, debut, jour),
-    etapesInscription: etapesInscription(brut, debut, jour), calendrier: calendrierPelouse(brut, periode, jour, entreesParVisite) };
+    etapesInscription: etapesInscription(brut, debut, jour), calendrier: calendrierPelouse(brut, periode, jour, entreesParVisite),
+    telecharger: pageTelecharger(brut, periode, jour) };
 }
 
 // Mêmes étapes par pays et par langue (plan des langues), sur les 30 derniers jours, au plus tôt depuis la première visite qui
@@ -798,6 +799,23 @@ function calendrierPelouse(brut, periode, jour, entreesParVisite) {
   }
   return { visites: visites.size, versApp: [...visites].filter(([v, t]) => entreesParVisite.get(v) >= t).length, partages,
     zones: plusFrequents(zones, 8), acces: plusFrequents(acces), pays: plusFrequents(pays) };
+}
+
+// Page « Télécharger l'app » (/telecharger, scripts/telechargerApp.mjs) sur les 30 derniers jours : visites (une fois par
+// onglet) par appareil et par source, clics vers Google Play, app ouverte depuis la page
+function pageTelecharger(brut, periode, jour) {
+  const n = { visites: 0, googlePlay: 0, ouvertures: 0 }, appareils = {}, sources = {};
+  for (const e of brut.evenements) {
+    if (e.step !== "app_telecharger" || periode(jour(e.created_at)) !== "n") continue;
+    const m = e.meta || {};
+    if (m.action === "google_play") n.googlePlay++;
+    else if (m.action === "ouvrir") n.ouvertures++;
+    else {
+      n.visites++;
+      for (const [o, v] of [[appareils, m.appareil || "?"], [sources, sourceLue(m.source)]]) o[v] = (o[v] || 0) + 1;
+    }
+  }
+  return { ...n, appareils: plusFrequents(appareils), sources: plusFrequents(sources) };
 }
 
 // Étapes de l'inscription sur les 30 derniers jours, depuis le début de la mesure au plus tôt (une fois par visite) : où les

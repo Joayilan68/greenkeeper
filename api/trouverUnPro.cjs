@@ -41,8 +41,9 @@ function confirmation(d) {
 <p>Bonjour,</p>
 <p>C'est noté : on vous préviendra dès l'ouverture de <strong>« Trouver un pro »</strong> dans Mongazon360, ${ouverture}, pour vos travaux
 (${d.travaux.map(t => esc(SERVICES[t])).join(" ; ")}) près de chez vous (${esc(d.code_postal)}).</p>
-<p>Vous pourrez alors demander un paysagiste ou un jardinier de votre secteur, directement dans l'app. Vos coordonnées ne sont jamais
-transmises à un professionnel sans votre demande.</p>
+<p>Vous pourrez alors demander un paysagiste ou un jardinier de votre secteur, directement dans l'app : vous pouvez déjà
+<a href="https://mongazon360.fr/telecharger?utm_source=email&utm_medium=pro&utm_campaign=besoin-pro" style="color:#2e7d32">la télécharger, gratuitement</a>.
+Vos coordonnées ne sont jamais transmises à un professionnel sans votre demande.</p>
 <p>Vous ne voulez plus être prévenu ? Répondez simplement à cet email.</p>
 <p>L'équipe Mongazon360<br/><a href="https://mongazon360.fr" style="color:#2e7d32">mongazon360.fr</a></p></div>`,
   };
