@@ -34,6 +34,7 @@ Repérée pour la suite (CC0, mêmes vérifications) : tapis de feuilles https:/
 
 23/12/2026 : `public/images/partenaires/bandeau.webp` (1200 × 750) = les rouleaux de gazon sur palette du 28/11/2026 ci-dessus
 (CC0 1.0), même cadrage que l'en-tête de l'article `gazon-en-plaques`.
+24/12/2026 : `scripts/prospectus/photo.jpg` = la même photo, pour le prospectus A5 des paysagistes.
 
 ## Vignettes de la page Conseils
 

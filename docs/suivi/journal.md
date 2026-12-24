@@ -2725,3 +2725,7 @@ du premier onglet).
   plus. Quatre décisions demandées à Jordan avant le 8/01 (année offerte après l'appel du pro ; zone pilote ; contact payé seul,
   sans commission ; budget). Point relevé en chemin : depuis le 1/09/2026, toute entreprise doit pouvoir recevoir des factures
   électroniques par une plateforme agréée ; aucune trace d'un choix dans nos notes, à dire à Jordan.
+- 24/12/2026 (après-midi) — Prospectus A5 recto verso des paysagistes prêt (demande de Jordan du jour : « identique à celui du site
+  partenaire ») : mêmes textes que la page « Devenir partenaire », code à scanner vers la page (visites comptées sous la source
+  « prospectus »), aucun tarif ; un PDF à lire et un PDF pour l'imprimeur (`medias/prospectus`). La page et le prospectus lisent les
+  mêmes textes : si Jordan choisit le contact payé seul, une seule correction change les deux. Code à scanner relu dans les deux PDF.

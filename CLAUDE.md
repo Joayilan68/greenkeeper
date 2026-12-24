@@ -683,6 +683,9 @@
   règles, sources). « Trouver un pro » construit sur STA en janvier, ouverture visée le 1/03/2027. Réponses de Jordan attendues
   avant le 8/01 sur 4 points : année offerte après l'appel du pro, zone pilote, contact payé seul (sans commission), budget de
   250 € au plus. Le modèle ci-dessus reste en vigueur jusque-là.
+- Prospectus A5 recto verso des paysagistes (demande de Jordan du 24/12/2026 : identique à la page) : `scripts/prospectus.mjs`
+  l'écrit dans `medias/prospectus` (hors du site : un PDF à lire, un PDF pour l'imprimeur avec 3 mm de fonds perdus) avec les
+  textes de la page (`PARTENAIRES`, `scripts/conseils-template.mjs`) ; à refaire quand ils changent, jamais de tarif.
 
 ## Équipements connectés
 - Table `equipements` (serveur uniquement, RLS sans politique) via `api/objets.js` ; logique et connecteurs dans

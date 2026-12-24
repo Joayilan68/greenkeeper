@@ -505,7 +505,7 @@ export function aProposPage(contenu) {
 // = utm_source et utm_campaign de l'adresse (sinon origine notée par une page Conseils lue avant, sinon site d'origine) ;
 // vue de la page comptée dans funnel_events (« partenaires_vue », 1 par onglet, robots exclus).
 const SERVICES_PARTENAIRES = JSON.parse(readFileSync(new URL("../src/lib/servicesPartenaires.json", import.meta.url), "utf8"));
-const ICONES_SERVICES = { tonte: "✂️", scarification: "🧹", regarnissage: "🌱", creation: "🟩", arrosage: "💧", robot: "🤖", traitements: "🍄", jardin: "🌳" };
+export const ICONES_SERVICES = { tonte: "✂️", scarification: "🧹", regarnissage: "🌱", creation: "🟩", arrosage: "💧", robot: "🤖", traitements: "🍄", jardin: "🌳" };
 const CSS_PARTENAIRES = `
 .etapes{counter-reset:e;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0;padding:0;list-style:none}
 .lecture article .etapes li{counter-increment:e;padding:16px;border:1px solid #dfe8e1;border-radius:18px;background:#fff;font-size:15.5px;line-height:1.5}
@@ -549,13 +549,28 @@ fetch("/api/send?type=partenaire",{method:"POST",headers:{"Content-Type":"applic
 .catch(function(e){bouton.disabled=false;etat.textContent=e.message||"L'envoi n'a pas abouti. Réessayez dans un instant ou écrivez-nous à contact@mongazon360.fr.";});
 });})();</script>`;
 
-const QUESTIONS_PARTENAIRES = [
-  ["Quand arriveront les premières demandes ?", "À l'ouverture de « Trouver un pro », au printemps 2027. D'ici là, nous étudions votre demande et vous recevez nos conditions."],
-  ["Quelles demandes vais-je recevoir ?", "Celles de votre secteur, selon votre rayon d'intervention, qui correspondent à vos services. Chaque demande précise le besoin du client et sa commune."],
-  ["Qui fait ces demandes ?", "Des particuliers qui entretiennent leur pelouse avec Mongazon360 et qui ont besoin d'un professionnel. Leurs coordonnées ne sont transmises qu'à leur demande."],
-  ["Combien ça coûte ?", "Vous payez chaque contact reçu, puis une commission sur les contrats signés avec ces clients. Nos tarifs vous sont envoyés avec notre réponse."],
-  ["Suis-je engagé en envoyant ce formulaire ?", "Non. Vous recevez d'abord nos conditions et nos tarifs, puis vous décidez."],
-];
+// Textes communs à la page « Devenir partenaire » et au prospectus A5 (scripts/prospectus.mjs), où le formulaire est sur le site
+export const PARTENAIRES = {
+  titre: ["Paysagistes, jardiniers", "recevez des demandes de travaux près de chez vous"],
+  chapo: "Au printemps 2027, l'application Mongazon360 ouvre « Trouver un pro ». Nous choisissons dès maintenant les entreprises qui recevront les demandes de leur secteur.",
+  bref: ["Mongazon360 aide les particuliers à entretenir leur pelouse : diagnostic photo, conseils selon la météo de leur commune, plan d'entretien saison par saison.",
+    "Avec « Trouver un pro », ils demandent un professionnel de leur secteur quand un chantier dépasse ce qu'ils peuvent faire eux-mêmes.",
+    "Vous payez les contacts reçus, puis une commission sur les contrats signés.",
+    "Nous répondons à chaque entreprise sous 2 jours ouvrés, avec nos conditions et nos tarifs."],
+  etapes: (formulaire) => [["Vous présentez votre entreprise", `${formulaire} : vos services, votre zone d'intervention, vos coordonnées.`],
+    ["Nous vous répondons", "sous 2 jours ouvrés, avec nos conditions et nos tarifs."],
+    ["Vous recevez les demandes", "de votre secteur qui correspondent à vos services, avec le besoin du client et sa commune."]],
+  conditions: [["📩", "Vous payez les contacts reçus.", "Chaque demande qui vous est transmise est facturée."],
+    ["✍️", "Puis une commission sur les contrats signés", "avec ces clients."],
+    ["📋", "Nos tarifs", "vous sont envoyés en détail avec notre réponse."]],
+  questions: [
+    ["Quand arriveront les premières demandes ?", "À l'ouverture de « Trouver un pro », au printemps 2027. D'ici là, nous étudions votre demande et vous recevez nos conditions."],
+    ["Quelles demandes vais-je recevoir ?", "Celles de votre secteur, selon votre rayon d'intervention, qui correspondent à vos services. Chaque demande précise le besoin du client et sa commune."],
+    ["Qui fait ces demandes ?", "Des particuliers qui entretiennent leur pelouse avec Mongazon360 et qui ont besoin d'un professionnel. Leurs coordonnées ne sont transmises qu'à leur demande."],
+    ["Combien ça coûte ?", "Vous payez chaque contact reçu, puis une commission sur les contrats signés avec ces clients. Nos tarifs vous sont envoyés avec notre réponse."],
+    ["Suis-je engagé en envoyant ma demande ?", "Non. Vous recevez d'abord nos conditions et nos tarifs, puis vous décidez."],
+  ],
+};
 
 export function partenairesPage() {
   const description = "Paysagistes, jardiniers : recevez les demandes de travaux des particuliers de votre secteur avec Mongazon360. Paiement au contact reçu, puis commission au contrat signé.";
@@ -565,32 +580,24 @@ export function partenairesPage() {
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Professionnels", item: `${SITE}/partenaires` } ] },
-    { "@type": "FAQPage", mainEntity: QUESTIONS_PARTENAIRES.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) } ] };
+    { "@type": "FAQPage", mainEntity: PARTENAIRES.questions.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) } ] };
   const avant = enTete({ id: "titre-partenaires", photo: "/images/partenaires/bandeau.webp", page: "Professionnels",
     puces: [["etapes", "🤝 Comment ça marche"], ["questions", "💬 Vos questions"]],
-    titre: "Paysagistes, jardiniers : recevez des demandes de travaux près de chez vous",
-    chapo: "Au printemps 2027, l'application Mongazon360 ouvre « Trouver un pro ». Nous choisissons dès maintenant les entreprises qui recevront les demandes de leur secteur.",
+    titre: PARTENAIRES.titre.join(" : "), chapo: PARTENAIRES.chapo,
     actions: `<a class="btn" href="#demande">Présenter mon entreprise</a>` });
   const champ = (nom, libelle, attributs = "") => `<label><span>${libelle}</span><input name="${nom}" ${attributs} /></label>`;
   const services = Object.entries(SERVICES_PARTENAIRES);
   const parties = [["etapes", "Comment ça marche"], ["travaux", "Les travaux concernés"], ["conditions", "Nos conditions"], ["demande", "Devenir partenaire"], ["questions", "Questions fréquentes"]];
   const article = typo(`<article>
 <blockquote class="bref"><p><strong>En bref</strong></p><ul>
-<li>Mongazon360 aide les particuliers à entretenir leur pelouse : diagnostic photo, conseils selon la météo de leur commune, plan d'entretien saison par saison.</li>
-<li>Avec « Trouver un pro », ils demandent un professionnel de leur secteur quand un chantier dépasse ce qu'ils peuvent faire eux-mêmes.</li>
-<li>Vous payez les contacts reçus, puis une commission sur les contrats signés.</li>
-<li>Nous répondons à chaque entreprise sous 2 jours ouvrés, avec nos conditions et nos tarifs.</li></ul></blockquote>
+${PARTENAIRES.bref.map(t => `<li>${t}</li>`).join("\n")}</ul></blockquote>
 <h2 id="etapes">Comment ça marche</h2>
-<ol class="etapes"><li><div><b>Vous présentez votre entreprise</b>avec le formulaire de cette page : vos services, votre zone d'intervention, vos coordonnées.</div></li>
-<li><div><b>Nous vous répondons</b>sous 2 jours ouvrés, avec nos conditions et nos tarifs.</div></li>
-<li><div><b>Vous recevez les demandes</b>de votre secteur qui correspondent à vos services, avec le besoin du client et sa commune.</div></li></ol>
+<ol class="etapes">${PARTENAIRES.etapes("avec le formulaire de cette page").map(([titre, texte]) => `<li><div><b>${titre}</b>${texte}</div></li>`).join("\n")}</ol>
 <h2 id="travaux">Les travaux concernés</h2>
 <p>Choisissez les vôtres : ils seront cochés dans le formulaire.</p>
 <div class="services">${services.map(([cle, libelle]) => `<a href="#demande" data-service="${cle}"><span aria-hidden="true">${ICONES_SERVICES[cle] || "🌿"}</span>${esc(libelle)}</a>`).join("")}</div>
 <h2 id="conditions">Nos conditions</h2>
-<ul class="fonctions"><li><span aria-hidden="true">📩</span><div><b>Vous payez les contacts reçus.</b> Chaque demande qui vous est transmise est facturée.</div></li>
-<li><span aria-hidden="true">✍️</span><div><b>Puis une commission sur les contrats signés</b> avec ces clients.</div></li>
-<li><span aria-hidden="true">📋</span><div><b>Nos tarifs</b> vous sont envoyés en détail avec notre réponse.</div></li></ul>
+<ul class="fonctions">${PARTENAIRES.conditions.map(([icone, fort, texte]) => `<li><span aria-hidden="true">${icone}</span><div><b>${fort}</b> ${texte}</div></li>`).join("\n")}</ul>
 <h2 id="demande">Devenir partenaire</h2>
 <form id="demande-form" class="form">
 ${champ("entreprise", "Entreprise *", 'required maxlength="120" autocomplete="organization"')}
@@ -608,7 +615,7 @@ ${champ("telephone", "Téléphone *", 'type="tel" required minlength="10" maxlen
 <button class="btn" type="submit">Envoyer ma demande</button><p class="etat" role="status" aria-live="polite"></p></form>
 <div id="merci" class="merci" hidden>✅ <b>Demande envoyée, merci !</b> Nous revenons vers vous sous 2 jours ouvrés avec nos conditions et nos tarifs. Une confirmation part aussi par email.</div>
 <h2 id="questions">Questions fréquentes</h2>
-<div class="faq">${QUESTIONS_PARTENAIRES.map(([q, r]) => `<div class="qr"><h3>${esc(q)}</h3><p>${esc(r)}</p></div>`).join("")}</div>
+<div class="faq">${PARTENAIRES.questions.map(([q, r]) => `<div class="qr"><h3>${esc(q)}</h3><p>${esc(r)}</p></div>`).join("")}</div>
 <p>Une autre question ? Écrivez-nous à <a href="mailto:contact@mongazon360.fr">contact@mongazon360.fr</a>.</p></article>`);
   const cote = `<aside class="cote"><div class="appcote"><span aria-hidden="true">🌿</span><b>Devenir partenaire</b><p>${typo("Présentez votre entreprise en quelques lignes : réponse sous 2 jours ouvrés.")}</p><a class="btn" href="#demande">Présenter mon entreprise</a></div>
 ${surCettePage(parties)}</aside>`;
