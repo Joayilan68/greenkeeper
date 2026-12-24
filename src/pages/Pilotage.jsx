@@ -898,7 +898,8 @@ export default function Pilotage() {
                         🧑‍🌾 Liste d'attente « Besoin d'un pro ? » : {nv.pro.total} — {liste(nv.pro.sources)}<br />
                         👀 Photo d'exemple du diagnostic d'essai : {nv.exemple.vues} vue{nv.exemple.vues > 1 ? "s" : ""} · {nv.exemple.essais} essai{nv.exemple.essais > 1 ? "s" : ""} lancé{nv.exemple.essais > 1 ? "s" : ""} ensuite · {nv.exemple.comptes} création{nv.exemple.comptes > 1 ? "s" : ""} de compte depuis l'exemple<br />
                         📤 Partages en image : score {parCle(nv.partages.score)} · quiz {parCle(nv.partages.quiz)}<br />
-                        🛒 Clics vers Amazon : {parCle(nv.amazon)}
+                        🛒 Clics vers Amazon : {parCle(nv.amazon)}<br />
+                        🚜 Clics vers LawnMaster : {parCle(nv.boutique.origines)}{nv.boutique.total > 0 && ` — cookie d'Awin accepté ${nv.boutique.cookie} fois sur ${nv.boutique.total}`}
                       </div>
                     );
                   })()}

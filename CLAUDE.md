@@ -460,14 +460,29 @@
 - Liens Amazon (programme Partenaires ; identifiant de suivi `mongazon360-21` : `TAG` de `src/lib/amazonProducts.js` et liens
   permis de Bob dans `src/components/AIAssistant.jsx`, à changer aux deux endroits s'il change ; compte à réactiver par Jordan
   dès que des clics sont enregistrés, 17/11/2026) : encadré « Le matériel conseillé » des articles (depuis le 26/09/2026,
-  33 articles : catégories de l'en-tête `produits`, conformes à la base de connaissances, pas de produit qu'un article
+  39 articles : catégories de l'en-tête `produits`, conformes à la base de connaissances, pas de produit qu'un article
   déconseille ; bouton « Voir sur Amazon › » sur chaque produit ; mention Partenaire Amazon, `rel="sponsored"` ; l'encart du kit
   de saison de l'app y porte 📋, 🛒 restant aux liens Amazon), boutons « Voir sur Amazon » de l'app, liens de Bob. Chaque clic
   est compté (go de Jordan du 17/11/2026 : « on doit pouvoir tout mesurer » ; en prod depuis le 22/11/2026) : étape `amazon_clic` de
-  `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics Amazon » du tableau de pilotage),
+  `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics boutiques » du tableau de pilotage),
   « app » (catégorie, écran) ou « bob ». Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
   20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
   avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
+- Boutique LawnMaster (fabricant Cleva, 1er programme Awin accepté, 23/12/2026 ; sur STA depuis le 24/12/2026, en prod avec le go
+  de Jordan et les textes légaux du même jour) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
+  eu.cleva.com : à relire à chaque printemps), dans la page Produits (`LigneBoutique.jsx` ; France, Belgique et Luxembourg : livraison
+  gratuite, sans douane) et dans l'encadré des articles sur la tonte (`scripts/materielArticle.mjs` ; en-tête facultatif
+  `tondeuses` : `mulching` ou `robot`). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
+  poids, choix gardé 6 mois sur l'appareil, modifiable dans Paramètres et sur la page Cookies (`src/lib/cookieBoutique.mjs`, commun à
+  l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
+  gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
+  produit, cookie accepté ou non). Autre marchand d'Awin (ManoMano et My Bleen n'ont pas répondu) : même fenêtre et mêmes textes
+  légaux, à compléter.
+- Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
+  minimum de la base pour un gazon universel ; corrigé sur STA) : une seule règle pour l'app, les articles et Bob,
+  `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le
+  gazon de l'utilisateur, puis convient à sa surface et à son budget ; hauteurs de coupe et surfaces relevées sur les fiches des
+  fabricants (`amazonProducts.js`), affichées avec le produit.
 - Bannières de pub payantes (AdSense ou autre régie) : écartées le 20/12/2026 (décision de Jordan : moins de 2 € par mois à
   l'audience du moment, pour un bandeau de consentement, des pages plus lentes, des visiteurs perdus pour l'app et un usage
   commercial interdit en Hobby par Vercel). Alerte demandée par Jordan, dans le point du lundi : préparation à 24 000

@@ -3,6 +3,9 @@
 // et quantité selon la surface. Partagé par la page Produits, les kits de saison et les actions d'« Aujourd'hui ».
 import AMAZON_PRODUCTS from "./amazonProducts";
 import { zoneClimatique } from "./planEntretien";
+import { choisirTondeuse } from "./tondeuses.mjs";
+import TONTE from "./tonteGazon.json";
+import { t, localeActive } from "./langue";
 
 export const getBudgetTier = (budget) => {
   if (budget === "0-50" || budget === "inconnu") return "eco";
@@ -28,16 +31,15 @@ export const selectProduit = (key, tier, profile) => {
       : "universel";
     return cat.tiers.qualite?.[variante] ?? cat.tiers.standard;
   }
-  if (key === "tonte") {
-    const surface  = profile?.surface || 100;
-    const tierData = cat.tiers[tier] ?? cat.tiers.standard;
-    if (Array.isArray(tierData)) {
-      return tierData.find(p => (!p.surfaceMin || surface >= p.surfaceMin) && (!p.surfaceMax || surface <= p.surfaceMax)) || tierData[0];
-    }
-    return tierData;
-  }
+  if (key === "tonte") return choisirTondeuse(cat.tiers[tier] ?? cat.tiers.standard, TONTE, { gamme: tier, profile });
   return cat.tiers[tier] ?? cat.tiers.standard ?? cat.tiers.eco;
 };
+
+// Repères d'une tondeuse (catalogue Amazon ou boutique LawnMaster) : hauteurs de coupe et surface
+export function reperesTondeuse({ coupe: [min, max], surfaceMax }) {
+  const n = (x) => x.toLocaleString(localeActive());
+  return t("Coupe de {min} à {max} cm, jusqu'à {surface} m²", { min: n(min), max: n(max), surface: n(surfaceMax) });
+}
 
 // Nombre de sacs / bidons pour la surface (1 pour le matériel)
 export function quantitePour(cat, surface) {

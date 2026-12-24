@@ -11,6 +11,7 @@ import { card, cardTitle, btn, scroll } from "../lib/styles";
 import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
 import { CommuneDuJardin } from "../components/ChoixCommune";
+import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
 import { langueActive, LANGUES_OUVERTES, localeActive, T, t, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 import { enFrance } from "../lib/planEntretien";
@@ -27,6 +28,18 @@ function Interrupteur({ on }) {
 const sousTitre = { fontSize:12, fontWeight:700, color:"#a5d6a7", margin:"14px 0 6px" };
 const choix = (actif) => ({ padding:"9px 12px", borderRadius:10, cursor:"pointer", marginBottom:6,
   background: actif ? "rgba(102,187,106,0.18)" : "rgba(255,255,255,0.04)", border:`1px solid ${actif ? "rgba(102,187,106,0.6)" : "rgba(255,255,255,0.1)"}` });
+
+// Données gardées sur cet appareil (« Supprimer mes données locales », suppression du compte)
+const CLES_LOCALES = [
+  "gk_location", "gk_location_name", "gk_profile", "mg360_profile_v1",
+  "gk_history", "gk_history_v1", "CONSENTS_KEY", "gk_consents", "gk_push_sub",
+  "gk_diagnostics", "gk_admin_code", "mg360_guest_validated",
+  "mg360_guest_code", "mg360_approved", "mg360_onboarding_done", "mg360_profile_owner",
+  "mg360_waitlist", "mg360_ai_reco_today", "mg360_debit_mmh",
+  "mg360_amazon_clicks", "mg360_budget_spent", "mg360_greenpoints",
+  "mg360_notif_banner_seen", "gk_streak", "mg360_access_cache", "mg360_cookie_consent", "mg360_cookie_awin",
+];
+const effacerCetAppareil = () => CLES_LOCALES.forEach(k => localStorage.removeItem(k));
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -229,15 +242,7 @@ export default function Settings() {
   // ══════════════════════════════════════════════════════════════════════════
   const deleteLocalData = async () => {
     setDeleteLoading(true);
-    [
-      "gk_location", "gk_location_name", "gk_profile", "mg360_profile_v1",
-      "gk_history", "gk_history_v1", "CONSENTS_KEY", "gk_consents", "gk_push_sub",
-      "gk_diagnostics", "gk_admin_code", "mg360_guest_validated",
-      "mg360_guest_code", "mg360_approved", "mg360_onboarding_done", "mg360_profile_owner",
-      "mg360_waitlist", "mg360_ai_reco_today", "mg360_debit_mmh",
-      "mg360_amazon_clicks", "mg360_budget_spent", "mg360_greenpoints",
-      "mg360_notif_banner_seen", "gk_streak", "mg360_access_cache", "mg360_cookie_consent",
-    ].forEach(k => localStorage.removeItem(k));
+    effacerCetAppareil();
 
     setDeleteLoading(false);
     setDeleted(true);
@@ -271,15 +276,7 @@ export default function Settings() {
       setDeleteReport(report);
 
       // 2. Vider le localStorage côté client
-      [
-        "gk_location", "gk_location_name", "gk_profile", "mg360_profile_v1",
-        "gk_history", "gk_history_v1", "CONSENTS_KEY", "gk_consents", "gk_push_sub",
-        "gk_diagnostics", "gk_admin_code", "mg360_guest_validated",
-        "mg360_guest_code", "mg360_approved", "mg360_onboarding_done", "mg360_profile_owner",
-        "mg360_waitlist", "mg360_ai_reco_today", "mg360_debit_mmh",
-        "mg360_amazon_clicks", "mg360_budget_spent", "mg360_greenpoints",
-        "mg360_notif_banner_seen", "gk_streak", "mg360_access_cache", "mg360_cookie_consent",
-      ].forEach(k => localStorage.removeItem(k));
+      effacerCetAppareil();
 
       // 3. Déconnexion immédiate (le compte Clerk a été supprimé côté serveur)
       setTimeout(async () => {
@@ -522,6 +519,7 @@ export default function Settings() {
               </div>
             );
           })}
+          <ChoixCookieBoutique />
 
           {consents.lastUpdated && (
             <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8 }}>

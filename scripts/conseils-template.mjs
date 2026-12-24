@@ -5,6 +5,7 @@ import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID } from "../src/lib
 import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
+import { blocMateriel } from "./materielArticle.mjs";
 const SITE = "https://mongazon360.fr";
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
 // Règles de l'app (src/lib/origineVisite.json) écrites dans les pages : source d'une visite, pays et langue du visiteur
@@ -42,7 +43,7 @@ blockquote{margin:18px 0;padding:12px 16px;background:#e8f5e9;border-left:4px so
 .grille>.btn{display:inline-block;margin-top:16px;font-size:16px;padding:12px 22px}.fixe{display:none}.cards{display:grid;gap:12px}
 .shop{margin:32px 0 0;padding:18px;border:1px solid #dfe8e1;border-radius:16px;background:#fff}.shop h2{margin:0 0 4px;font-size:19px}
 .shop a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #eef3ef;text-decoration:none;color:#1f2d24;font-size:15px}
-.shop a span:last-child{white-space:nowrap;color:#2e7d32;font-weight:700;text-align:right}.shop a b{display:block;margin-top:4px;padding:3px 9px;border-radius:999px;background:#2e7d32;color:#fff;font-size:12px;font-weight:600}.shop .kit{margin:10px 0 0;font-size:14px}.shop small{display:block;font-size:12px;color:#5b6f61;margin-top:8px;line-height:1.5}
+.shop a i{display:block;margin-top:2px;font-size:13px;font-style:normal;line-height:1.4;color:#5b6f61}.shop a span:last-child{white-space:nowrap;color:#2e7d32;font-weight:700;text-align:right}.shop a b{display:block;margin-top:4px;padding:3px 9px;border-radius:999px;background:#2e7d32;color:#fff;font-size:12px;font-weight:600}.shop .kit{margin:10px 0 0;font-size:14px}.shop small{display:block;font-size:12px;color:#5b6f61;margin-top:8px;line-height:1.5}
 article img{max-width:100%;height:auto;border-radius:12px;display:block}.hero{margin:0 0 22px}figure{margin:22px 0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}figcaption{grid-column:1/-1;font-size:13px;color:#5b6f61;margin-top:4px}
 .card{display:block;background:#fff;border:1px solid #dfe8e1;border-radius:14px;padding:16px;text-decoration:none;color:#1f2d24}.card b{color:#1a4731;font-size:17px}
@@ -78,7 +79,8 @@ export const PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDR
 //    lecture et visite comptées au premier geste d'une personne sur la page (HUMAIN, même règle que l'app :
 //    src/lib/gesteHumain.js ; robots non déclarés exclus, décision de Jordan du 7/12/2026) ;
 // 4. clic vers Amazon de l'encadré « Le matériel conseillé » compté dans funnel_events (« amazon_clic », avec l'article
-//    et la catégorie du catalogue), mêmes exclusions ;
+//    et la catégorie du catalogue), et clic vers la boutique LawnMaster (« partenaire_clic », avec l'article, le produit et
+//    le choix du cookie d'Awin : scripts/materielArticle.mjs), mêmes exclusions ;
 // 5. clic sur un article trouvé par la recherche, un filtre ou le bloc « Préparez le printemps » de la rubrique
 //    (« conseils_recherche » : article, filtre et nombre de résultats, jamais le texte tapé), mêmes exclusions.
 // Valeurs nettoyées : un saut de ligne en fin de variable Vercel (constaté le 3/11/2026 sur les préversions) casserait les
@@ -104,6 +106,7 @@ if(!U||!A||/__client_uat=[1-9]/.test(document.cookie)||navigator.webdriver||${RO
 var H={apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},vis=null,L="mg360_conseils_"+location.pathname;
 ${HUMAIN}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-amazon]");if(a)fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"amazon_clic",meta:{origine:"article",page:"${campagne}",produit:a.getAttribute("data-amazon"),source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
+document.addEventListener("boutique",function(e){fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"partenaire_clic",meta:{boutique:"LawnMaster",origine:"article",page:"${campagne}",produit:e.target.getAttribute("data-boutique"),cookie:e.detail===true,source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-recherche]");if(a)fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"conseils_recherche",meta:{page:"${campagne}",article:a.getAttribute("data-slug"),filtre:a.getAttribute("data-recherche"),resultats:Number(a.getAttribute("data-n"))||0,source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
 humain(function(){
 try{vis=sessionStorage.getItem("mg360_visite");if(!vis){vis=window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);sessionStorage.setItem("mg360_visite",vis);}
@@ -297,20 +300,6 @@ function enCartes(html) {
       .split(/(?=<h3[ >])/).map(b => b.trim()).filter(Boolean).map(b => b.startsWith("<h3") ? `<div class="qr">${b}</div>` : b).join("")}</div>`);
 }
 
-// Encadré « Le matériel conseillé » : catégories du catalogue listées dans l'en-tête de l'article
-// (produits: engraisAutomne, antiMousse), 3 gammes par catégorie et 4 produits au plus, liens partenaires Amazon
-// (« Voir sur Amazon › » sur chaque ligne, constat de Jordan du 17/11/2026 : sans lui, les lignes ne ressemblaient pas à
-// des liens), et renvoi vers le kit de saison de l'app
-function encadreProduits(cles, produits, campagne) {
-  const lignes = cles.flatMap(cle => Object.values(produits[cle]?.tiers || {}).slice(0, 3).map(p => ({ ...p, cle }))).slice(0, 4);
-  if (!lignes.length) return "";
-  const prix = (n) => `${Number(n).toFixed(2).replace(".", ",")} €`;
-  return `<div class="shop"><h2>🛒 Le matériel conseillé</h2>${lignes.map(p =>
-    `<a href="${esc(p.url)}" target="_blank" rel="sponsored noopener noreferrer" data-amazon="${esc(p.cle)}"><span>${esc(p.label)} — ${esc(p.marque)}</span><span>~${prix(p.prix)}<b>Voir sur Amazon ›</b></span></a>`).join("")}
-<p class="kit">📱 Dans l'app Mongazon360 : le <b>kit de saison</b> calculé pour votre surface et votre budget. <a href="${lien(THEME.achats.cible, "achats-produits", campagne)}">Essayer l'app gratuitement</a></p>
-<small>Liens partenaires Amazon : en tant que Partenaire Amazon, Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût pour vous. Prix indicatifs.</small></div>`;
-}
-
 // Questions fréquentes d'un article (« ### question » puis sa réponse, dans la section « ## Questions fréquentes »), en
 // texte brut pour les données structurées FAQPage, lues par Google, Bing et les assistants IA (décision de Jordan du
 // 8/12/2026) ; le texte affiché reste celui de la page.
@@ -394,7 +383,7 @@ function demande(){if(!attente){attente=true;requestAnimationFrame(maj);}}
 addEventListener("scroll",demande,{passive:true});addEventListener("resize",demande);maj();})();</script>`;
 
 // Photo d'article (en-tête « image » et « image_alt ») : public/images/conseils, 1200 × 800 px, sans métadonnées
-export function articlePage(a, autres, produits = {}) {
+export function articlePage(a, autres) {
   const path = `/conseils/${a.slug}`;
   const image = a.image ? { src: a.image, largeur: 1200, hauteur: 800 } : IMAGE_SITE;
   const jsonLd = { "@context": "https://schema.org", "@graph": [
@@ -438,7 +427,7 @@ ${bandeau(a.slug)}</div></section>`;
   }).join("")}</div></section>` : "";
   const body = `<div class="colonnes"><div class="col">
 <article>${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" />` : ""}
-${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel))}</article>${encartPro(a.slug)}${encadreProduits(a.produits ? a.produits.split(",").map(x => x.trim()) : [], produits, a.slug)}${encartEmail(`conseils/${a.slug}`)}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
+${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel))}</article>${encartPro(a.slug)}${blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug))}${encartEmail(`conseils/${a.slug}`)}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
 ${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
     lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") });

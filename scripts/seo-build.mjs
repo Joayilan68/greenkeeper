@@ -21,14 +21,14 @@ import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
 import { verifierCalendriers } from "./calendrierImprimer.mjs";
 import { telechargerPage } from "./telechargerApp.mjs";
 import { accueilStatique } from "./accueilStatique.mjs";
-import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
+import { CATALOGUE, TONDEUSES } from "./materielArticle.mjs";
 
 const SITE  = "https://mongazon360.fr";
 // Site de STA réduit (décision de Jordan du 21/12/2026, plan de stockage) : sur une préversion (STA), le site ne garde que
 // 4 articles de test, sans le kit presse ; l'app reste identique à la prod (tous les articles lus dans l'app, /conseils.json
 // lu par l'accueil et Bob). Les contrôles du build portent toujours sur tous les articles.
 const PREVERSION = process.env.VERCEL_ENV === "preview";
-const ARTICLES_STA = ["pelouse-en-fevrier", "pelouse-en-mars", "preparer-pelouse-printemps", "scarifier-pelouse"];
+const ARTICLES_STA = ["pelouse-en-fevrier", "preparer-pelouse-printemps", "quand-tondre-pelouse", "scarifier-pelouse"];
 const surLeSite = (a) => !PREVERSION || ARTICLES_STA.includes(a.slug);
 const pages = JSON.parse(readFileSync("src/lib/seoPages.json", "utf8"));
 const base  = readFileSync("dist/index.html", "utf8");
@@ -84,7 +84,8 @@ for (const page of pages) {
 // ── Conseils gazon ──────────────────────────────────────────────────────────
 // Chaque fichier : en-tête « clé: valeur » entre deux lignes « --- » (title, description,
 // saison = automne|hiver|printemps|ete, date AAAA-MM-JJ, maj facultative, brouillon: oui pour masquer,
-// produits facultatif = catégories du catalogue Amazon pour l'encadré « matériel conseillé »,
+// produits facultatif = catégories du catalogue Amazon pour l'encadré « matériel conseillé » (scripts/materielArticle.mjs),
+// tondeuses facultatif = « mulching » ou « robot » : celles que propose l'encadré d'un article sur la tonte,
 // image facultative = photo de public/images/conseils avec son texte de remplacement image_alt,
 // app facultatif = thèmes des encarts de l'app, ids de src/lib/argumentsApp.json séparés par des virgules).
 const articles = readdirSync("content/conseils").filter(f => f.endsWith(".md")).map(f => {
@@ -96,16 +97,14 @@ const articles = readdirSync("content/conseils").filter(f => f.endsWith(".md")).
   return { ...meta, slug: f.replace(/\.md$/, ""), html: typo(ancres(marked.parse(md))), faq: faqArticle(md) };
 }).filter(a => a.brouillon !== "oui").sort((a, b) => a.date.localeCompare(b.date));
 
-// Catalogue proposé par Bob et par les articles : fiches complètes uniquement
-const produits = Object.fromEntries(Object.entries(AMAZON_PRODUCTS)
-  .map(([cle, cat]) => [cle, { label: cat.label, tiers: Object.fromEntries(Object.entries(cat.tiers || {})
-    .filter(([, p]) => p?.label && p.prix && p.url)
-    .map(([tier, p]) => [tier, { label: p.label, marque: p.marque, prix: p.prix, url: p.url }])) }])
-  .filter(([, cat]) => Object.keys(cat.tiers).length));
-writeFileSync("dist/produits.json", JSON.stringify(produits));
+// Catalogue proposé par Bob (scripts/materielArticle.mjs)
+writeFileSync("dist/produits.json", JSON.stringify(CATALOGUE));
 
-for (const a of articles) for (const cle of (a.produits || "").split(",").map(x => x.trim()).filter(Boolean)) {
-  if (!produits[cle]) throw new Error(`[seo] ${a.slug} : catégorie de produits inconnue « ${cle} »`);
+for (const a of articles) {
+  for (const cle of (a.produits || "").split(",").map(x => x.trim()).filter(Boolean)) {
+    if (!CATALOGUE[cle]) throw new Error(`[seo] ${a.slug} : catégorie de produits inconnue « ${cle} »`);
+  }
+  if (a.tondeuses && !TONDEUSES.includes(a.tondeuses)) throw new Error(`[seo] ${a.slug} : « tondeuses: ${a.tondeuses} » inconnu (scripts/materielArticle.mjs)`);
 }
 for (const a of articles) for (const id of (a.app || "").split(",").map(x => x.trim()).filter(Boolean)) {
   if (!IDS_APP.has(id)) throw new Error(`[seo] ${a.slug} : thème de l'app inconnu « ${id} » (src/lib/argumentsApp.json)`);
@@ -167,7 +166,7 @@ for (const a of articles) {
     .sort((x, y) => proximite(a, y) - proximite(a, x) || (y.maj || y.date).localeCompare(x.maj || x.date)).slice(0, 3);
   if (surLeSite(a)) {
     mkdirSync(`dist/conseils/${a.slug}`, { recursive: true });
-    writeFileSync(`dist/conseils/${a.slug}/index.html`, articlePage(a, autres, produits));
+    writeFileSync(`dist/conseils/${a.slug}/index.html`, articlePage(a, autres));
   } else {
     for (const dossier of ["vignettes", "bandeaux"]) rmSync(`dist/images/conseils/${dossier}/${a.slug}.webp`, { force: true });
   }

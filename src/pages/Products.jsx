@@ -5,14 +5,15 @@ import { useProfile } from "../lib/useProfile";
 import AMAZON_PRODUCTS from "../lib/amazonProducts";
 import { card, btn, scroll } from "../lib/styles";
 import { ajouterAchat, achatsAnnee } from "../lib/depenses";
-import { getBudgetTier, selectProduit, quantitePour } from "../lib/selectionProduits";
+import { getBudgetTier, selectProduit, quantitePour, reperesTondeuse } from "../lib/selectionProduits";
 import { liensAmazon, permisDansLePays } from "../lib/planEntretien";
 import BoutonAmazon from "../components/BoutonAmazon";
+import LigneBoutique from "../components/LigneBoutique";
 import BudgetDepenses from "../components/BudgetDepenses";
 import KitSaison from "../components/KitSaison";
 
 // ════════════════════════════════════════════════════════════════════════════
-// PRODUCTS — Catalogue de produits Amazon partenaire
+// PRODUCTS — Catalogue de produits Amazon partenaire, et tondeuses de la boutique LawnMaster (LigneBoutique)
 // ════════════════════════════════════════════════════════════════════════════
 // Conforme aux exigences avocat (Cabinet Victoris) :
 //   Mention 4 — Mention affiliation Amazon visible et explicite
@@ -54,6 +55,7 @@ function ProductRow({ amazonKey, tier, profile, saveProfile }) {
           <div style={{ fontSize:11, color:"#81c784" }}>
             {produit.label}
           </div>
+          {produit.coupe && <div style={{ fontSize:11, color:"#66BB6A", marginTop:3 }}>{reperesTondeuse(produit)}</div>}
           {quantite > 1 && (
             <div style={{ fontSize:11, color:"#66BB6A", marginTop:4 }}>
               📐 Pour {surface} m² : {quantite} unité{quantite > 1 ? "s" : ""}
@@ -77,6 +79,7 @@ function ProductRow({ amazonKey, tier, profile, saveProfile }) {
           <button onClick={() => setPrixAchat(null)} style={{ background:"none", border:"none", color:"#81c784", fontSize:11, cursor:"pointer" }}>Annuler</button>
         </div>
       )}
+      {amazonKey === "tonte" && <LigneBoutique gamme={tier} profile={profile} />}
     </div>
   );
 }

@@ -20,6 +20,8 @@
 //                         (meta.action, meta.appareil)
 //   • amazon_clic       → clic vers Amazon (meta.origine) : « article », encadré « Le matériel conseillé » des pages
 //                         Conseils ; « app », boutons « 🛒 Amazon » (BoutonAmazon.jsx) ; « bob », liens de Bob
+//   • partenaire_clic   → clic vers la boutique LawnMaster (meta.origine : « article » ou « app » ; meta.produit ;
+//                         meta.cookie : cookie d'Awin accepté ou non, src/lib/cookieBoutique.mjs)
 //
 // Les vues (landing_view, auth_screen_view) sont limitées à 1 par SESSION de
 // navigateur pour que l'entonnoir soit comparable étape par étape. Les clics

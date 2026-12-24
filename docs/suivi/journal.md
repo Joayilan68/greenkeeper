@@ -2741,3 +2741,16 @@ du premier onglet).
   sinon, écran vide pour un compte connecté). Date `maj` des deux articles à mettre au jour de la mise en prod. Rien à changer
   dans leurs versions anglaise et allemande : la page n'existe qu'en français (lien à ajouter avec la version multilingue, tâche
   61). Point du lundi : une ligne pour le calendrier, une pour « Télécharger l'app » et les emails une fois en prod.
+- 24/12/2026 (après-midi) — Tondeuses LawnMaster par Awin, sur STA (programme accepté le 23/12) : proposées dans la page Produits de
+  l'app (France, Belgique, Luxembourg) et dans les 4 articles sur la tonte, sous celles d'Amazon. Au premier clic, une fenêtre
+  demande l'accord pour le cookie qui sert à compter la commission ; refuser ouvre la boutique de la même façon, sans rien
+  transmettre à Awin. Choix gardé 6 mois, modifiable dans Paramètres et sur la page Cookies. Clics comptés dans Pilotage →
+  Activité, avec la part d'accords. Textes légaux complétés (confidentialité 6.2, CGU 6 d, page Cookies), datés du jour : à valider
+  par Jordan avant la prod. Registre des traitements : Awin à ajouter dans la version V9. En anglais et en allemand aussi.
+- 24/12/2026 (après-midi) — Correctif sur STA, trouvé en préparant ces liens : la tondeuse conseillée aux petits budgets (et par
+  les articles « Quand tondre » et « Mulching ») était une tondeuse manuelle qui coupe entre 1,3 et 3,8 cm, sous le minimum de la base
+  pour un gazon universel (4 cm). Chaque profil reçoit maintenant une tondeuse à la bonne hauteur, avec sa coupe et sa surface
+  affichées ; prix et fiches des modèles revérifiés. Rien d'urgent : personne ne tond avant mars.
+  Contrôles : choix des tondeuses pour tous les gazons, surfaces et budgets (1 674 cas), 39 essais sur les articles, 32 dans l'app, lien
+  d'Awin essayé une fois (sans cookie) : il mène à la page du produit. Sur le site de STA, l'article de test « Pelouse en mars » est
+  remplacé par « Quand tondre » (toujours 4 articles), pour que Jordan voie l'encadré.
