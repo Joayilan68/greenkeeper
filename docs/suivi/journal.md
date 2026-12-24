@@ -2735,3 +2735,9 @@ du premier onglet).
   « Télécharger l'app », emails, politique de confidentialité ; la page des paysagistes, déjà validée, part avec) et les 4 décisions
   du plan de mars (avant le 8/01). Tâches programmées alignées sur le plan : pub paysagistes du 25/01 (lancement le 15/02) et email
   du vendredi (emails de saison à faire valider, une fois le programme en prod).
+- 24/12/2026 (après-midi) — Page « Le calendrier de ma pelouse » : liens depuis les articles « Calendrier d'entretien » (après le
+  tableau et dans la partie par région) et « Première tonte » (sous les dates), sur STA ; ils partent avec la prochaine mise en
+  prod, car l'app doit d'abord savoir ouvrir cette page depuis la lecture d'un article (`PAGES_WEB`, `src/pages/ConseilsApp.jsx` :
+  sinon, écran vide pour un compte connecté). Date `maj` des deux articles à mettre au jour de la mise en prod. Rien à changer
+  dans leurs versions anglaise et allemande : la page n'existe qu'en français (lien à ajouter avec la version multilingue, tâche
+  61). Point du lundi : une ligne pour le calendrier, une pour « Télécharger l'app » et les emails une fois en prod.

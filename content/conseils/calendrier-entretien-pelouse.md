@@ -3,7 +3,7 @@ title: Calendrier d'entretien de la pelouse : que faire mois par mois
 description: Tonte, engrais, scarification, semis, mousse : le calendrier complet de l'entretien du gazon mois par mois, avec les dates adaptées à votre région.
 saison: hiver
 date: 2026-10-11
-maj: 2026-12-22
+maj: 2026-12-24
 produits: engraisAutomne, engraisStarter
 image: /images/conseils/pelouse-apres.jpg
 image_alt: Pelouse dense et bien entretenue dans un jardin, au soleil
@@ -33,6 +33,8 @@ Une belle pelouse ne demande pas forcément plus de travail qu'une pelouse quelc
 | Octobre | Engrais d'automne, test du pH et chaulage, feuilles mortes, purge de l'arrosage |
 | Novembre | Engrais d'hiver, dernière tonte à 5-6 cm, feuilles, hivernage du matériel |
 | Décembre | Repos : pas de tonte, feuilles mortes, on ne marche pas sur le gazon gelé |
+
+**Et chez vous ?** [Le calendrier de ma pelouse](/calendrier-pelouse) affiche ces gestes aux dates de votre région, à partir de votre commune ou de votre code postal. C'est gratuit, et sans compte.
 
 ## Janvier et février : la pelouse se repose
 
@@ -115,6 +117,8 @@ Le printemps n'arrive pas en même temps à Nice et à Strasbourg. Les grandes d
 | Nord-Est | Alsace, Lorraine, Champagne, Franche-Comté | 1er avril | Mi-avril → fin mai | Fin août → mi-septembre |
 
 Ces dates sont des repères : la décision réelle dépend de la **température du sol**, au moins 8 °C pour la reprise de la pousse et 10 °C pour semer.
+
+Vous hésitez entre deux zones ? Votre commune suffit : [Le calendrier de ma pelouse](/calendrier-pelouse) trouve la vôtre et ses dates. Vous pouvez aussi y recevoir le calendrier de l'année à imprimer, offert avec notre email du vendredi.
 
 ## Les règles à respecter toute l'année
 

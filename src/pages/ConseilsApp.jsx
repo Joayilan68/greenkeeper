@@ -15,7 +15,7 @@ import EMAIL_SEMAINE from "../lib/emailSemaine.json";
 import { chargerListe, chargerArticle, trier, saisonDe, jourParis, estNouveau, NOMS_SAISONS, dateLongue, insecables } from "../lib/conseilsApp";
 
 const THEMES = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
-const PAGES_WEB = ["/a-propos", "/partenaires"]; // pages statiques hors de l'app : chargement complet
+const PAGES_WEB = ["/a-propos", "/calendrier-pelouse", "/partenaires", "/presse", "/telecharger"]; // pages statiques hors de l'app : chargement complet
 
 const C = { text: "#F1F8F2", muted: "#A5D6A7", soft: "#81C784", faint: "#4a7c5c", accent: "#66BB6A" };
 const carte = { display: "block", width: "100%", boxSizing: "border-box", textAlign: "left", fontFamily: "inherit", color: "inherit",

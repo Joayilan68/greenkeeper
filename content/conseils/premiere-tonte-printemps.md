@@ -36,6 +36,8 @@ Les dates indicatives selon les régions, une année normale :
 
 Ce sont des repères, **jamais des dates obligatoires** : un hiver doux les avance, un printemps froid les retarde, de quelques jours à deux semaines selon les années, davantage en montagne. Si l'herbe a déjà nettement poussé, tondez un jour sec, même avant la date de votre région.
 
+Vous hésitez sur votre zone ? [Le calendrier de ma pelouse](/calendrier-pelouse) la trouve à partir de votre commune ou de votre code postal, avec les autres dates du printemps : révision de la tondeuse, scarification, semis.
+
 > **Le bon test** : si l'herbe a nettement poussé depuis la dernière tonte d'automne et que vous pouvez marcher sur la pelouse sans laisser de traces humides, il est temps.
 
 ## Les conditions du jour J
