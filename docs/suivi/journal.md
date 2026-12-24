@@ -2683,3 +2683,17 @@ du premier onglet).
   Point relevé sur le site officiel britannique : la TVA y est due dès la première vente en ligne à un particulier, sans seuil
   pour un vendeur étranger ; le Royaume-Uni n'est pas dans le plan des langues, mais un Britannique pourrait s'abonner : à
   trancher avec Jordan avant l'ouverture de l'app en anglais (mars).
+- 24/12/2026 (après-midi) — Go de Jordan sur les nouveautés de la STA (« 1 2 3 OK go prod ») : en prod le jour même la page « Le
+  calendrier de ma pelouse », le calendrier 2027 à imprimer offert avec l'email du vendredi et l'accueil lisible par Google, avec
+  les lignes des textes légaux qui les décrivent (page Cookies ; confidentialité 5.1 et 5.7). Partis avec, comme annoncé dans la
+  fiche : la Champagne en Nord-Est, la 1re tonte ajustée à la météo du jardin, le rappel de la série et les 2 correctifs Android
+  (offre Premium, bouton Google Play). Contrôles relancés sur la version envoyée, puis sur le site en ligne.
+- 24/12/2026 (après-midi) — Demandes de Jordan en réponse à la même fiche :
+  1) « Qui sommes-nous » : bien, à compléter avec la connexion des outils (robots, arrosage, caméra, box), sur un ton vendeur
+  (« l'app automatise les tâches à la place des utilisateurs ») ; la page attend cette version et son accord.
+  2) Page des paysagistes : « Impeccable » ; elle part avec le prochain go. Prévoir un plan d'action et un processus de bout en bout
+  pour la reprise de mars : contacter l'ensemble des paysagistes français avec un prospectus identique à la page ; côté
+  particuliers, faire connaître la mise en relation, avec (piste de Jordan) 1 an d'abonnement offert dès qu'un formulaire est
+  rempli et envoyé.
+  3) Emails : ils doivent proposer de télécharger l'app, et les adresses doivent servir à recontacter les personnes selon un
+  programme de communication à prévoir.

@@ -148,18 +148,19 @@
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
   ou conseil donné aux utilisateurs (app, notifications, Bob, diagnostic, articles) en vient et ne la contredit jamais.
 - Zone d'un jardin d'après sa position et son pays : règle unique `src/lib/zonesClimat.json` (onglets « Legende » et « Pays et
-  zones »), lue par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`). Toute la Champagne-Ardenne
-  est en Nord-Est (décision de Jordan du 23/12/2026 ; Reims, Troyes et Charleville étaient dans le Centre ; STA).
+  zones »), lue par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`). Toute la
+  Champagne-Ardenne est en Nord-Est (décision de Jordan du 23/12/2026, en prod depuis le 24/12/2026 ; Reims, Troyes et Charleville
+  étaient dans le Centre).
 - 1re tonte (demande de Jordan du 23/12/2026 : le zonage est la base du calcul, jamais une date figée ; base, « Règles
-  complémentaires » n° 22 ; STA) : la date de la zone (`src/lib/zonesGazon.json`) est celle d'une année normale. Du 1er février
-  au 30 avril, `api/premiereTonte.cjs` l'avance ou la recule selon la chaleur reçue au jardin depuis le 1er février, comparée à
-  celle d'une année normale dans sa zone (`src/lib/chaleurNormale.json`, 35 stations de Météo-France, 1997-2026) ; jardin = la
-  commune du profil. Calculée une fois par jour et par lieu et servie avec la météo (`daily.premiere_tonte`) : la même date pour
-  l'app, les notifications, Bob et l'accueil visiteur. La première tonte notée par l'utilisateur la remplace (son herbe a
-  repris) : bouton « J'ai déjà tondu » d'Aujourd'hui. Tout ce qui en dépend (révision, scarification et verticut 2 semaines
-  après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps` (`src/lib/planEntretien.js`). Sol mesuré
-  sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale, en le disant. Une nouvelle zone
-  (« Continental ») doit avoir sa courbe de chaleur normale.
+  complémentaires » n° 22 ; en prod depuis le 24/12/2026) : la date de la zone (`src/lib/zonesGazon.json`) est celle d'une année
+  normale. Du 1er février au 30 avril, `api/premiereTonte.cjs` l'avance ou la recule selon la chaleur reçue au jardin depuis le
+  1er février, comparée à celle d'une année normale dans sa zone (`src/lib/chaleurNormale.json`, 35 stations de Météo-France,
+  1997-2026) ; jardin = la commune du profil. Calculée une fois par jour et par lieu et servie avec la météo
+  (`daily.premiere_tonte`) : la même date pour l'app, les notifications, Bob et l'accueil visiteur. La première tonte notée par
+  l'utilisateur la remplace (son herbe a repris) : bouton « J'ai déjà tondu » d'Aujourd'hui. Tout ce qui en dépend (révision,
+  scarification et verticut 2 semaines après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps`
+  (`src/lib/planEntretien.js`). Sol mesuré sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale,
+  en le disant. Une nouvelle zone (« Continental ») doit avoir sa courbe de chaleur normale.
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 
@@ -235,13 +236,14 @@
 - Pages publiques (titre, description, canonique) : `src/lib/seoPages.json`, pré-générées au build par
   `scripts/seo-build.mjs` (+ `sitemap.xml`). Toute nouvelle page publique : l'ajouter au JSON **et** à la règle
   dédiée de `vercel.json` (le build échoue sinon).
-- Accueil lisible par Google sans attendre l'app (décision de Jordan du 13/12/2026 ; sur STA depuis le 23/12/2026) :
+- Accueil lisible par Google sans attendre l'app (décision de Jordan du 13/12/2026, en prod depuis le 24/12/2026) :
   `scripts/accueilStatique.mjs` écrit au build l'écran des visiteurs (`src/pages/AccueilVisiteur.jsx`, rendu tel quel, en
   français et sans commune : aucun texte en double) dans `dist/index.html` ; l'app le remplace en se chargeant, aux mêmes
   places. Jamais montré à un compte connecté (`src/lib/connecteProbable.js`, règle commune avec l'app) ni sur un appareil qui
   verra l'app dans une autre langue (règle commune : `langueAppareil`, `src/lib/langue.js`). Toutes les autres adresses de
-  l'app reçoivent `dist/app.html`, la page sans contenu (règle générale de `vercel.json`). Dans cet écran et la barre du visiteur : de vrais liens (`src/components/Lien.jsx`), les articles vers
-  `/conseils` pour Google et vers `/lire` dans l'app ; rien de propre au navigateur en dehors des effets et des clics.
+  l'app reçoivent `dist/app.html`, la page sans contenu (règle générale de `vercel.json`). Dans cet écran et la barre du
+  visiteur : de vrais liens (`src/components/Lien.jsx`), les articles vers `/conseils` pour Google et vers `/lire` dans l'app ;
+  rien de propre au navigateur en dehors des effets et des clics.
 - Rubrique « Conseils gazon » : un article = un fichier `content/conseils/<slug>.md` (en-tête title, description,
   saison, date). Les paragraphes « Mongazon360 » ne citent que des fonctions qui existent réellement dans l'app.
   La liste des articles est publiée dans `/conseils.json` : Bob (api/ai-assistant.js) y renvoie automatiquement.
@@ -279,7 +281,7 @@
   partie en cours surlignée et la carte de l'app ; sur téléphone, replié après « En bref ») ; « En bref », tableaux et
   questions fréquentes en cartes, texte inchangé ; barre de progression de la lecture ; « À lire aussi » en cartes avec
   vignettes ; loupe de l'en-tête vers la recherche de la rubrique (`/conseils#recherche`).
-- Outil « Le calendrier de ma pelouse » `/calendrier-pelouse` (décision de Jordan du 12/12/2026 ; sur STA depuis le 23/12/2026) :
+- Outil « Le calendrier de ma pelouse » `/calendrier-pelouse` (décision de Jordan du 12/12/2026, en prod depuis le 24/12/2026) :
   `scripts/calendrierPelouse.mjs`, page statique gratuite, sans compte. Le visiteur tape sa commune ou son
   code postal (sinon sa position ou sa région) : dates de sa zone (révision, première tonte, scarification, semis), année d'un
   coup d'œil, gestes mois par mois, invitation au plan de printemps (de décembre à février) ou au plan jour par jour. Les 7
@@ -482,16 +484,16 @@
   ligne reste, sans donnée personnelle, pour les chiffres).
 - En pause depuis le 23/12/2026 : le seul abonné est le test de Jordan ; la tâche du jeudi compte les abonnés et s'arrête, elle
   reprend au 2e abonné confirmé.
-- Calendrier de la pelouse à imprimer, offert avec l'inscription (décision de Jordan du 12/12/2026 ; sur STA depuis le
+- Calendrier de la pelouse à imprimer, offert avec l'inscription (décision de Jordan du 12/12/2026, en prod depuis le
   24/12/2026) : une feuille A4 recto verso par zone, les 12 mois et leurs gestes à cocher, puis chaque geste expliqué
   (`public/calendrier` : 7 PDF et leur aperçu). Créée par `scripts/calendrierImprimer.mjs` avec les règles de la page « Le
   calendrier de ma pelouse », donc de la base ; textes de l'offre, année et adresses : bloc `calendrier` de
-  `src/lib/emailSemaine.json`. À refaire (`NODE_PATH=$(npm root -g) node scripts/calendrierImprimer.mjs`) quand une date, un
-  geste ou un texte change (le build refuse un calendrier périmé) et chaque mois de novembre avec l'année suivante (sans cela,
-  l'offre s'arrête d'elle-même au 31/12) ; textes du verso (`modeEmploi`) à relire quand une règle change. Envoyé par email
-  après la confirmation et montré sur la page `/email` ; renvoyé à un abonné qui le redemande, une fois par 24 h au plus. La
-  région trouvée sur la page calendrier passe par le lien de confirmation, jamais par la base ; sinon, les 7 au choix.
-  Visites venues du papier et du PDF : `utm_source=calendrier`.
+  `src/lib/emailSemaine.json`. À refaire (`NODE_PATH=$(npm root -g) node scripts/calendrierImprimer.mjs`) quand une date, un geste
+  ou un texte change (le build refuse un calendrier périmé) et chaque mois de novembre avec l'année suivante (sans cela, l'offre
+  s'arrête d'elle-même au 31/12) ; textes du verso (`modeEmploi`) à relire quand une règle change. Envoyé par email après la
+  confirmation et montré sur la page `/email` ; renvoyé à un abonné qui le redemande, une fois par 24 h au plus. La région trouvée
+  sur la page calendrier passe par le lien de confirmation, jamais par la base ; sinon, les 7 au choix. Visites venues du papier
+  et du PDF : `utm_source=calendrier`.
 - Contenu préparé le jeudi (tâche programmée « Email du vendredi : le préparer », chaque jeudi à 10 h 34, depuis le 14/12/2026) : geste de la
   semaine tiré de la base de connaissances et des articles de saison (sans dates par région), article de la semaine, quiz
   d'hiver pendant la ligue (jamais une réponse), lien vers l'app ; ligne « à valider » de `emails_semaine` (PROD). Rien ne part
@@ -591,7 +593,7 @@
   la prod), jamais un article du défi ou du quiz d'hiver de la semaine ou de la suivante, ouvert dans l'app (`/lire/<slug>`) ;
   la série (niveau 5) jamais deux jours de suite, en alternance avec l'astuce du jour (niveau 6). Série lue dans la table
   `streaks` par la tâche du matin (2 jours au moins, comptée jusqu'à hier ; sans objet si l'app a été ouverte avant l'heure
-  choisie) : STA, 24/12/2026 ; en prod, ce rappel ne part jamais, le moteur y lit un champ que rien ne remplit.
+  choisie) : en prod depuis le 24/12/2026 (avant, ce rappel ne partait jamais).
 
 ## Personnalisation
 - Décision de Jordan du 10/12/2026 (« Lance 1 2 3 4 5 », en prod depuis le 14/12/2026 ; refusé : « pas pour moi » sur une
@@ -614,9 +616,8 @@
   retardées ni comptées dans le rythme ; suivi du semis toujours envoyé. Heure plus tardive : la tâche du matin met la
   notification de côté (`reminders.notif_log.attente`), le passage de pg_cron des publications l'envoie à son heure, la tâche du
   soir en secours ; réservée avant l'envoi (jamais deux fois) ; celle d'un jour passé n'est plus envoyée.
-- Actions notées dans l'app (table `histories`, 7 derniers mois) lues par les tâches du matin et du soir (STA, 23/12/2026 ; en
-  prod, elles ne sont pas lues : les rappels ne citent jamais la dernière action) : rappel seulement quand l'intervalle est
-  écoulé depuis la dernière action notée, et qui la cite.
+- Actions notées dans l'app (table `histories`, 7 derniers mois) lues par les tâches du matin et du soir (en prod depuis le
+  24/12/2026) : rappel seulement quand l'intervalle est écoulé depuis la dernière action notée, et qui la cite.
 - Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
