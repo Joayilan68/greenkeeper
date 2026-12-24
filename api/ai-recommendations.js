@@ -16,6 +16,10 @@ const supabase = createClient(
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
+// Hauteurs de tonte de la base de connaissances (onglet « Tonte Précise »), en cm
+const HAUTEURS = Object.entries(require("../src/lib/tonteGazon.json").types)
+  .map(([type, t]) => `${type} ${t.printemps} / ${t.ete} / ${t.canicule} / ${t.automne} (jamais sous ${t.min})`).join(", ");
+
 // ── DOCTRINE MONGAZON360 ──────────────────────────────────────────────────────
 // Règles officielles de l'app, injectées en message system pour que les
 // recommandations IA restent cohérentes avec ce que l'app préconise.
@@ -26,7 +30,7 @@ PRINCIPE DE BASE : couvre l'ensemble des types d'entretien pertinents selon la s
 
 CONTRAINTES DE COHÉRENCE (à respecter UNIQUEMENT quand le sujet concerné est abordé — ce ne sont PAS des sujets à mettre en avant) :
 - SI tu mentionnes l'arrosage : recommande-le tôt le matin (jamais le soir), ~2x/semaine en conditions normales, plus en forte chaleur, jamais par forte pluie (≥8mm).
-- SI tu mentionnes la tonte : respecte les hauteurs par type de gazon — ombre/mi-ombre 6-8cm, rustique 7-10cm, sport 3-4cm (jamais sous 2,5cm), standard 4-5cm.
+- SI tu mentionnes la tonte : respecte la hauteur de son type de gazon, en cm au printemps / en été / en canicule / en automne : ${HAUTEURS} ; type inconnu : universel.
 - SI l'objectif de l'utilisateur est "naturel" : ne recommande que des produits bio/organiques, jamais de chimique.
 - SI le gazon est de type Bermuda en hiver (nov-mars) : la couleur brune est une dormance normale, ne recommande aucune intervention.
 

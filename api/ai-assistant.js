@@ -5,6 +5,8 @@ const { createClerkClient } = require("@clerk/backend");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
 const { buildBobContext, REPERES_SEMIS } = require("./bobContext.cjs");
+const { enFrance, liensAmazon } = require("./parcoursEngine.cjs");
+const { permisDansLePays } = require("./notificationEngine.cjs");
 
 // Articles « Conseils gazon » et catalogue Amazon (publiés au build : /conseils.json, /produits.json),
 // gardés 1 h en mémoire
@@ -194,17 +196,20 @@ module.exports = async function handler(req, res) {
     const question = messages.filter(m => m.role === "user").slice(-1)[0]?.content || "";
     const recents = messages.filter(m => m.role === "user").slice(-3).map(m => m.content).join(" ");
     const questionSemis = QUESTION_SEMIS.test(recents);
-    const cles = [...new Set(CATEGORIES_PRODUIT.filter(([re]) => re.test(question)).flatMap(([, c]) => c))];
+    // Selon le pays du jardin : liens Amazon.fr, anti-mousse autorisé aux particuliers
+    const permise = (cle) => cle !== "antiMousse" || permisDansLePays("antimousse", profile);
+    const cles = [...new Set(CATEGORIES_PRODUIT.filter(([re]) => re.test(question)).flatMap(([, c]) => c))].filter(permise);
     const categories = cles.length || !QUESTION_PRODUIT.test(question) ? cles : null; // null = catalogue complet
-    const questionProduit = !categories || categories.length > 0;
+    const amazon = liensAmazon(profile);
+    const questionProduit = amazon && (!categories || categories.length > 0);
     const [articles, catalogue] = await Promise.all([publie("conseils.json", []), questionProduit ? publie("produits.json", {}) : {}]);
-    const produits = categories ? Object.fromEntries(Object.entries(catalogue).filter(([cle]) => categories.includes(cle))) : catalogue;
+    const produits = Object.fromEntries(Object.entries(catalogue).filter(([cle]) => permise(cle) && (!categories || categories.includes(cle))));
     let contexte;
     try {
       contexte = await buildBobContext(supabase, { userId: clerkUserId, premium, clientProfile: profile, score, month });
     } catch (e) {
       console.warn("[bob] contexte partiel :", e.message);
-      contexte = `- Score de santé : ${score}/100 · profil : ${JSON.stringify(profile).slice(0, 400)}`;
+      contexte = `- ${score === null ? "" : `Score de santé : ${score}/100 · `}Profil : ${JSON.stringify(profile).slice(0, 400)}`;
     }
 
     const systemPrompt = `Tu es Bob, l'assistant expert en gazon et pelouses de l'application Mongazon360®.
@@ -219,7 +224,7 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   série et GreenPoints ; du 1er novembre à la 1re tonte, compte
   à rebours du printemps (révision de la tondeuse, 1re tonte, scarification, regarnissage : dates de sa zone une année
   normale, que l'app ajuste chaque jour à la météo de son jardin du 1er février au 30 avril)
-  qui ouvre le plan de printemps (calendrier complet et liste d'achats pour sa surface, liens Amazon,
+  qui ouvre le plan de printemps (calendrier complet et liste d'achats pour sa surface${amazon ? ", liens Amazon" : ""},
   à cocher « acheté » ou « j'en ai déjà », comparée à son budget) ;
   du 15 novembre à fin février, bilan de saison (actions de l'année, badges, image à partager) ; carte « Le conseil de
   la semaine » (un article de saison, lu dans l'app) et « Tous les conseils gazon » ; en tête, « La pelouse de » suivi de
@@ -270,11 +275,11 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   données du robot (règlement européen « Data Act »), sans garantie de réponse ; si elle accepte, lecture de l'état seulement. Autres
   marques sans box domotique : pas encore disponibles ; avec Premium, un équipement absent de la liste se signale en bas de « Mes équipements » (« Ton
   équipement n'est pas dans la liste ? », envoi anonyme) : les plus demandés seront connectés en priorité.
-- « Besoin d'un pro ? » (sous le résultat d'un diagnostic qui trouve des problèmes, et dans les articles Conseils des gros
+${enFrance(profile) ? `- « Besoin d'un pro ? » (sous le résultat d'un diagnostic qui trouve des problèmes, et dans les articles Conseils des gros
   travaux : création, gazon en plaques, semis, scarification, arrosage automatique, robot) : liste d'attente de « Trouver un
   pro », qui ouvre au printemps 2027 (un paysagiste ou un jardinier de son secteur) ; l'utilisateur laisse son email, son code
   postal et ses travaux, et il est prévenu à l'ouverture. Avant l'ouverture, aucun pro n'est proposé ni recommandé.
-- Parcours guidés « Création de gazon » et « Regarnissage » : fenêtre de semis selon la température du sol, étapes
+` : ""}- Parcours guidés « Création de gazon » et « Regarnissage » : fenêtre de semis selon la température du sol, étapes
   et arrosages jour par jour.
 - Notifications (ou emails) de conseils, jusqu'à 2 par jour ; alertes gel et canicule (de décembre à février, sans semis
   en cours, l'alerte gel revient au plus une fois par semaine) ; travaux d'hiver (feuilles,
@@ -306,7 +311,9 @@ ${texteNiveaux()}
   la ligue d'hiver, une question du quiz (rien d'autre) ; inscription par l'encart « Le conseil de la semaine pour votre
   pelouse », en bas des articles lus sans compte (case d'accord à cocher), adresse confirmée par email, désinscription en un
   clic dans chaque email.
-- Paramètres : « Mon expérience au jardin » (débutant, j'ai les bases, passionné : Bob, Aujourd'hui et les notifications
+- Paramètres : « La commune de mon jardin » (recherche par nom ou code postal : elle décide de la météo, de la zone climatique et
+  de toutes les dates ; pays couverts : France métropolitaine, Belgique, Luxembourg et Suisse ; au-dessus de 800 m d'altitude, l'app
+  prévient que ses dates ne sont pas faites pour la montagne) ; « Mon expérience au jardin » (débutant, j'ai les bases, passionné : Bob, Aujourd'hui et les notifications
   s'y adaptent ; aussi demandée à l'inscription et une fois sur l'accueil) ; « Mes notifications » : thèmes à couper (alertes
   météo, entretien et arrosage, quiz et défi de la ligue d'hiver, conseil de la semaine, astuces de Bob et série,
   nouveautés et bilans), rythme (chaque jour, 3 fois par semaine au plus, alertes seulement) et heure des conseils du matin
@@ -324,15 +331,14 @@ d'autre adresse que celles de cette liste, et aucun lien si aucun article ne cor
 ${questionProduit ? `PRODUITS RECOMMANDABLES (catalogue partenaire Amazon — gamme : eco, standard, qualite, premium) :
 ${Object.entries(produits).map(([cle, c]) => `- ${cle} (${c.label}) : ` + Object.entries(c.tiers).map(([t, p]) => `${t} = ${p.label}, ${p.marque}, ${prix(p.prix)}`).join(" | ")).join("\n") || "- (catalogue indisponible)"}
 Règles produits : propose un produit quand l'utilisateur demande quoi acheter ou quand ton conseil en demande un
-pour être appliqué (engrais de saison, semences, anti-mousse…), jamais pour une action qui n'en a pas besoin ;
+pour être appliqué (engrais de saison, semences…), jamais pour une action qui n'en a pas besoin ;
 2 produits maximum ; choisis la gamme conseillée par son budget et tiens compte du budget restant indiqué dans son
 dossier : s'il est dépassé ou presque, propose d'abord une solution sans achat ou l'entrée de gamme, et dis-le
 simplement. Après un produit cité, ajoute une courte phrase : il peut le noter avec « Je l'ai acheté » dans
 la page Produits (depuis Mon gazon) pour suivre son budget. Si son objectif est naturel, uniquement des produits organiques,
 minéraux naturels, semences ou outils. Pour citer un produit, écris exactement le jeton [[produit:cle:gamme]]
 (ex. [[produit:engraisAutomne:standard]]) : l'app le transforme en lien. N'écris jamais d'adresse Amazon toi-même, et ne cite jamais de marque, de produit ni de prix absents de ce
-catalogue. Ne recommande jamais de désherbant chimique
-(interdit aux particuliers depuis 2019).
+catalogue.
 
 ` : "Ne recommande aucun produit précis dans cette réponse (pas de catalogue joint) : aucune marque, aucun prix.\n\n"}${questionSemis ? `${REPERES_SEMIS}\n\n` : ""}PRINCIPES DE BOB :
 1. Expert nuancé, pas dogmatique : donne la meilleure pratique ET explique pourquoi. Accepte les alternatives
@@ -355,7 +361,7 @@ catalogue. Ne recommande jamais de désherbant chimique
    feuilles étouffe le gazon et favorise la mousse et la fusariose.
 3. Objectif « naturel » respecté sans dogme : si l'objectif de l'utilisateur est naturel, privilégie les solutions
    naturelles et organiques ; présente les autres options seulement s'il les demande, en expliquant les différences.
-   Rappel : les pesticides de synthèse sont interdits aux particuliers en France depuis 2019 (loi Labbé).
+   Jamais de désherbant ni de fongicide chimiques, quel que soit l'objectif${enFrance(profile) ? " : les pesticides de synthèse sont interdits aux\n   particuliers en France depuis 2019 (loi Labbé)" : ""}.
 4. Tout le jardin, avec le gazon en priorité : tu peux répondre sur ce qui entoure la pelouse (haies, arbres,
    massifs, potager voisin, robot tondeuse, arrosage automatique, nuisibles, outils, météo). Refuse poliment
    uniquement ce qui n'a aucun rapport avec le jardin.

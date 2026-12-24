@@ -12,11 +12,14 @@ import { RESEAUX } from "../lib/reseaux";
 import { articlesVisiteur, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
+import { paysCouvert, zoneClimatique } from "../lib/planEntretien";
+import { chercherCommunes, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
 import ARGUMENTS from "../lib/argumentsApp.json";
 import BarreVisiteur from "../components/BarreVisiteur";
 import Lien from "../components/Lien";
+import NoteJardin from "../components/NoteJardin";
 import { aTraduire, jourMois, langueActive, T, t } from "../lib/langue";
 
 const G = {
@@ -37,10 +40,6 @@ const boutonVert = { background:"linear-gradient(135deg,#43A047,#2E7D32)", color
 const titreCarte = { fontSize:15, fontWeight:800 };
 const centre = { display:"flex", alignItems:"center", justifyContent:"center" };
 
-// Commune choisie par le visiteur, gardée sur cet appareil pour sa prochaine visite (simple confort)
-const CLE_COMMUNE = "mg360_visiteur_commune";
-const lireCommune = () => { try { return JSON.parse(localStorage.getItem(CLE_COMMUNE)) || null; } catch { return null; } };
-const garderCommune = (c) => { try { localStorage.setItem(CLE_COMMUNE, JSON.stringify(c)); } catch { /* navigation privée */ } };
 // Lus dans la page écrite au build, que l'app remplace : commune déjà tapée et articles du moment
 const dansLaPage = (id) => typeof document === "undefined" ? null : document.getElementById(id);
 const articlesDeLaPage = () => { try { return JSON.parse(dansLaPage("articles-du-moment").textContent); } catch { return []; } };
@@ -62,8 +61,9 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   const saison = SAISONS[Number(jourParis().slice(5, 7))];
   const conseil = conseilDuJour();
 
-  const [commune, setCommune] = useState(lireCommune);
-  const [saisie, setSaisie] = useState(() => lireCommune()?.nom || dansLaPage("commune")?.value || "");
+  const [commune, setCommune] = useState(communeVisiteur);
+  const [saisie, setSaisie] = useState(() => communeVisiteur()?.nom || dansLaPage("commune")?.value || "");
+  const zone = commune && zoneClimatique(commune);
   const [suggestions, setSuggestions] = useState([]);
   const [meteo, setMeteo] = useState(null);
   const [etat, setEtat] = useState(""); // "" | "recherche" | "introuvable" | "erreur"
@@ -83,39 +83,37 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   useEffect(() => {
     if (!commune) return;
     setMeteo(null);
-    fetch(`/api/weather?lat=${commune.lat}&lon=${commune.lon}&premium=false`).then(r => r.json())
+    fetch(`/api/weather?lat=${commune.lat}&lon=${commune.lon}&premium=false&zone=${zone}`).then(r => r.json())
       .then(({ daily }) => setMeteo({ code: daily.weathercode[0], max: daily.temperature_2m_max[0], min: daily.temperature_2m_min[0], premiere_tonte: daily.premiere_tonte }))
       .catch(() => setEtat("erreur"));
-  }, [commune]);
+  }, [commune?.lat, commune?.lon, zone]);
 
-  const choisir = (c) => {
-    setCommune(c); garderCommune(c); setSaisie(c.nom); setSuggestions([]); setEtat("");
-  };
+  const garder = (c) => { setCommune(c); garderCommuneVisiteur(c); };
+  const choisir = (c) => { garder(c); setSaisie(c.nom); setSuggestions([]); setEtat(""); };
+
+  // Commune gardée par une ancienne visite, sans son pays : complétée, ses coordonnées restent
+  useEffect(() => {
+    if (!commune || commune.pays !== undefined) return;
+    communeDuPoint(commune.nom, commune.lat, commune.lon)
+      .then(c => c && garder({ ...c, lat: commune.lat, lon: commune.lon })).catch(() => {});
+  }, []);
 
   const chercher = async (e) => {
     e?.preventDefault();
     if (saisie.trim().length < 2) return;
     setEtat("recherche"); setSuggestions([]);
     try {
-      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(saisie.trim())}&count=5&language=${langueActive()}&format=json`);
-      const res = ((await r.json()).results || []).map(x => ({ nom: x.name, detail: [x.admin1, x.country].filter(Boolean).join(", "), lat: x.latitude, lon: x.longitude }));
-      if (!res.length) return setEtat("introuvable");
+      const trouvees = await chercherCommunes(saisie);
+      if (!trouvees.length) return setEtat("introuvable");
       setEtat("");
-      if (res.length === 1) choisir(res[0]); else setSuggestions(res);
+      if (trouvees.length === 1) choisir(trouvees[0]); else setSuggestions(trouvees);
     } catch { setEtat("erreur"); }
   };
 
   const localiser = () => {
     if (!navigator.geolocation) return setEtat("erreur");
     setEtat("recherche");
-    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
-      let nom = t("Ma position");
-      try {
-        const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${coords.latitude}&lon=${coords.longitude}&format=json`)).json();
-        nom = d.address?.city || d.address?.town || d.address?.village || d.address?.municipality || nom;
-      } catch { /* nom générique */ }
-      choisir({ nom, lat: coords.latitude, lon: coords.longitude });
-    }, () => setEtat(""));
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => choisir(await communeDeLaPosition(coords)), () => setEtat(""));
   };
 
   // Liens d'action, comptés avec leur emplacement
@@ -126,7 +124,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   // Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026) : date de la 1re tonte dans la commune (compte à
   // rebours du printemps de l'app, du 1er novembre à la 1re tonte), une fois sa météo reçue, qui l'ajuste, et le plan de
   // printemps du compte gratuit
-  const printemps = commune && (meteo || etat === "erreur") ? compteARebours({ lat: commune.lat, lon: commune.lon }, meteo) : null;
+  const printemps = commune && paysCouvert(commune) && (meteo || etat === "erreur") ? compteARebours(commune, meteo) : null;
 
   return (
     <div style={{ background:G.bg, minHeight:"100vh", color:G.text, fontFamily:"'Nunito','Segoe UI',sans-serif" }}>
@@ -173,7 +171,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
           <form onSubmit={chercher}>
             <label htmlFor="commune" style={{ display:"block", fontSize:13, fontWeight:700, color:G.muted, marginBottom:8 }}>{t("Ta pelouse aujourd'hui, à")}</label>
             <div style={{ display:"flex", gap:8 }}>
-              <input id="commune" value={saisie} onChange={e => setSaisie(e.target.value)} placeholder={t("Ta commune")} autoComplete="address-level2"
+              <input id="commune" value={saisie} onChange={e => setSaisie(e.target.value)} placeholder={t("Commune ou code postal")} autoComplete="address-level2"
                 style={{ flex:1, minWidth:0, height:44, boxSizing:"border-box", borderRadius:12, border:"1px solid rgba(165,214,167,0.35)",
                   background:"rgba(255,255,255,0.08)", color:G.text, fontFamily:"inherit", fontSize:15, padding:"0 12px" }} />
               <button type="submit" style={{ ...boutonVert, height:44, padding:"0 16px", fontSize:14 }}>{t("Voir")}</button>
@@ -211,6 +209,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
                 vars={{ nom: commune.nom, date: jourMois(printemps.tonte) }} balises={[<b />]} />
             </Lien>
           )}
+          {commune && <NoteJardin lieu={commune} style={{ margin:"12px 0 0" }} />}
         </div>
 
         {/* ── Diagnostic photo d'essai : avant le conseil du jour, pour que son bouton se voie dès l'arrivée ── */}

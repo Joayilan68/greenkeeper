@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { chercherCommunes, communeDeLaPosition, lieuDuProfil } from "../lib/communes";
 import { paysCouvert, zoneClimatique } from "../lib/planEntretien";
 import ZONES from "../lib/zonesGazon.json";
-import { NoteJardin } from "./HorsCalendrier";
+import NoteJardin from "./NoteJardin";
 import { btn, card, cardTitle } from "../lib/styles";
 import { aTraduire, t } from "../lib/langue";
 
@@ -86,7 +86,7 @@ export default function ChoixCommune({ commune, onChange, panne }) {
         <span style={{ fontSize:12, color:"#6fa585" }}>{t("ou saisir manuellement")}</span>
         <div style={{ flex:1, borderTop:BORD }} />
       </div>
-      <input type="text" value={texte} onChange={(e) => saisir(e.target.value)} placeholder={t("Ta commune ou ton code postal")} aria-label={t("Ta commune ou ton code postal")}
+      <input type="text" value={texte} onChange={(e) => saisir(e.target.value)} placeholder={t("Commune ou code postal")} aria-label={t("Commune ou code postal")}
         autoComplete="off" style={{ width:"100%", boxSizing:"border-box", background:"rgba(255,255,255,0.07)", border:BORD, borderRadius:12, padding:"12px 16px",
           color:"#e8f5e9", fontSize:16, outline:"none", fontFamily:"inherit" }} />
       {propositions.length > 0 && (

@@ -34,10 +34,12 @@ const PREFS = require("../src/lib/preferencesNotifs.json");
 const ARTICLES_ACTIONS = require("../src/lib/articlesActions.json").actions;
 
 // Mois où une action est proposée : même calendrier et mêmes exceptions que le plan d'entretien de l'app
-// (moisCalendrier de src/lib/planEntretien.js) — une notification ne propose jamais une action hors saison
+// (moisCalendrier de src/lib/planEntretien.js) — une notification ne propose jamais une action hors saison, ni un produit
+// que les particuliers ne peuvent pas utiliser dans leur pays
+const permisDansLePays = (id, profile) => !CALENDRIER[id].pays || !profile?.pays || CALENDRIER[id].pays.includes(profile.pays);
 function moisCalendrier(id, zone, profile) {
   const c = CALENDRIER[id];
-  if (!c || (c.pays && profile?.pays && !c.pays.includes(profile.pays))) return [];
+  if (!c || !permisDansLePays(id, profile)) return [];
   const gazon = Object.keys(c.gazons || {}).find(g => aType(profile, g));
   if (gazon) return c.gazons[gazon];
   return c.sols?.[profile?.sol] || c.zones?.[zone] || c.mois;
@@ -806,4 +808,4 @@ function appendNotifLog(notifLog, entry) {
 }
 
 module.exports = { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences,
-  heureParis, instantParis, moisCalendrier, ici, INTERVALLES, LABELS };
+  heureParis, instantParis, moisCalendrier, permisDansLePays, ici, INTERVALLES, LABELS };

@@ -16,11 +16,11 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { esc, typo, THEME } from "./conseils-template.mjs";
-import { ORDRE, ZONES, DATES, GAZONS, MOIS, majuscule, regions, ancre, decale, plusTard, jour, periode, liste, moisDe, mm, gestes } from "./calendrierPelouse.mjs";
+import { ORDRE, ZONES, DATES, GAZONS, MOIS, majuscule, regions, ancre, decale, plusTard, jour, periode, liste, moisDe, mm, gestes, antimousseCite } from "./calendrierPelouse.mjs";
 
 const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url));
 const { annee: ANNEE, fichier: FICHIER, apercu: APERCU } = JSON.parse(lire("../src/lib/emailSemaine.json")).calendrier;
-const QR = JSON.parse(lire("./calendrier-imprimer/qr.json"));
+const QR = JSON.parse(lire("./calendrier-imprimer/qr.json")), CLIMAT = JSON.parse(lire("../src/lib/zonesClimat.json"));
 const EMPREINTES = new URL("./calendrier-imprimer/empreintes.json", import.meta.url);
 const dansPublic = (adresse) => fileURLToPath(new URL(`../public${adresse}`, import.meta.url));
 const pdf = (cle) => dansPublic(FICHIER.replace("{annee}", ANNEE).replace("{region}", ancre(cle)));
@@ -62,6 +62,7 @@ const geste = ([icone, titre]) => {
 function modeEmploi(cle) {
   const d = DATES[cle], froid = cle === "nord" || cle === "nord_est", fevrier = d.eau.fevrier;
   const starter = moisDe("engrais_starter", cle).map((m) => MOIS[m - 1]).join(" ou en ");
+  const voisin = Object.entries(CLIMAT.pays).some(([pays, p]) => p.zone === cle && !antimousseCite(pays)); // Luxembourg, Suisse
   return [
     ["✂️", "Tonte", `La première vers le ${jour(d.tonte)}, dès que l'herbe a nettement poussé : un jour sec, à 6 cm. Ensuite 1 à 2 fois par semaine, et 2 à 3 de mai à août. La dernière en novembre, un jour sec, avec au moins 10 °C. Ne coupez jamais plus d'un tiers de la hauteur.`],
     ["🔧", "Tondeuse", `Révision vers le ${jour(d.revision)}, 3 semaines avant la première tonte : lame affûtée, vidange, filtre. En novembre, nettoyez-la et rangez-la au sec.`],
@@ -69,7 +70,7 @@ function modeEmploi(cle) {
     ["🌾", "Semis et regarnissage", `${majuscule(periode(d.printemps))}, puis ${periode(d.automne)}, sur un sol à ${ZONES[cle].soilMin} °C au moins, gardé humide jusqu'à la levée. Comptez 35 g de graines par m² pour une pelouse neuve, 25 g pour regarnir. Premier engrais 45 à 60 jours après.`],
     ["🧹", "Scarification", `Seulement s'il y a de la mousse ou du feutre : vers le ${jour(d.scarif)}, 2 semaines après la première tonte, ou en septembre. Laissez au moins 6 mois entre deux. Au printemps, regarnissez ensuite, à partir du ${jour(d.regarnissage)}. Un gazon d'ombre ne se scarifie pas : aérez-le.`],
     ["🌀", "Aération", "Si le sol est tassé : en mars ou en septembre, et aussi en avril ou en octobre sur un sol argileux. Jamais le même jour que la scarification."],
-    ["💊", "Anti-mousse", `En ${liste(moisDe("antimousse", cle)).replace(" et ", " ou ")}, sur les zones moussues seulement. Ratissez ensuite la mousse morte.`],
+    ["💊", "Anti-mousse", `${voisin ? "En France et en Belgique, en" : "En"} ${liste(moisDe("antimousse", cle)).replace(" et ", " ou ")}, sur les zones moussues seulement. Ratissez ensuite la mousse morte.`],
     ["🪴", "Désherbage à la main", "D'avril à octobre, avec la racine, quand la pluie a assoupli le sol : une fois par semaine jusqu'en août, puis deux fois par mois."],
     ["💧", "Arrosage", `De ${MOIS[moisDe("arrosage", cle)[0] - 1]} à octobre, s'il ne pleut pas assez, tôt le matin. Par semaine, pluie comprise : ${fevrier ? `${mm(fevrier)} en février, ` : ""}${mm(d.eau.printemps)} au printemps, ${mm(d.eau.ete)} en été (${mm(d.eau.canicule)} en canicule), ${mm(d.eau.automne)} en automne. 1 mm, c'est 1 litre par m².`],
     ["🧪", "pH du sol", "Au début d'octobre, avec un test de jardinerie : sous 6, chaulez à l'automne, à 3 ou 4 semaines au moins d'un engrais azoté ou d'un anti-mousse au sulfate de fer."],

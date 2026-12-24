@@ -19,7 +19,7 @@ import { useWeather } from "../lib/WeatherContext";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { appShell, btn } from "../lib/styles";
 import ProposerNotifications from "../components/ProposerNotifications";
-import { NoteJardin } from "../components/HorsCalendrier";
+import NoteJardin from "../components/NoteJardin";
 import { t } from "../lib/langue";
 
 // Température du sol mesurée aujourd'hui par le capteur du jardin : elle passe avant l'estimation saisonnière (base)

@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const { createClerkClient } = require("@clerk/backend");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
+const { permisDansLePays } = require("./notificationEngine.cjs");
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
@@ -205,6 +206,7 @@ module.exports = async function handler(req, res) {
     const isSport   = profile?.pelouse === "sport" ||
       (Array.isArray(profile?.gazons) && profile.gazons.includes("sport"));
     const isNaturel = profile?.objectif === "naturel";
+    const antiMousse = permisDansLePays("antimousse", profile); // produit autorisé aux particuliers dans le pays du jardin
 
     const typeGazon  = profile?.gazons?.join("+") || profile?.pelouse || "universel";
     const moisActuel = new Date().getMonth() + 1;
@@ -216,7 +218,9 @@ module.exports = async function handler(req, res) {
       isOmbre   ? "GAZON OMBRE : hauteur tonte minimum 6-8cm. Pas de scarification. Surveiller oïdium et mousse." : null,
       isRustiq  ? "GAZON RUSTIQUE : tonte haute 7-10cm minimum. Pas de désherbant (trèfle protégé). Engrais organique uniquement." : null,
       isSport   ? "GAZON SPORT : sensible helminthosporiose par chaleur. Hauteur tonte 3-4cm, jamais <2.5cm. Besoin eau élevé." : null,
-      isNaturel ? "OBJECTIF NATUREL : recommander uniquement produits bio (engrais organique, soufre anti-mousse, désherbage manuel). Pas de chimique." : null,
+      isNaturel ? "OBJECTIF NATUREL : recommander uniquement produits bio (engrais organique, désherbage manuel). Pas de chimique." : null,
+      isNaturel && antiMousse ? "Contre la mousse, le sulfate de fer convient à l'objectif naturel." : null,
+      antiMousse ? null : "MOUSSE : aucun produit anti-mousse ; scarifier, aérer, laisser entrer la lumière, corriger un sol acide.",
       profile?.sol === "calcaire" ? "SOL CALCAIRE : risque chlorose (carence fer/manganèse). Pas d'engrais acide. Signaler si jaunissement." : null,
       profile?.sol === "argileux" ? "SOL ARGILEUX : risque compaction et anaérobie. Priorité aération si sol dur." : null,
     ].filter(Boolean).join(" | ");
@@ -229,6 +233,8 @@ module.exports = async function handler(req, res) {
       profile?.objectif ? `Objectif: ${profile.objectif}` : null,
     ].filter(Boolean).join(", ");
 
+    // Pas de score dans un pays que l'app ne couvre pas
+    const scoreCtx = score === null ? "" : ` Score actuel: ${score}/100.`;
     const weatherCtx = weather.temp_max
       ? `Temp: ${Math.round(weather.temp_max)}°C/${Math.round(weather.temp_min||0)}°C, Pluie: ${weather.precip||0}mm, Humidité: ${weather.humidity||0}%`
       : "Météo indisponible";
@@ -238,7 +244,7 @@ module.exports = async function handler(req, res) {
       ? `Tu es un expert gazon synthétique pour Mongazon360.
 Analyse cette photo de gazon synthétique.
 RÈGLE ABSOLUE: ne jamais recommander tonte, engrais, arrosage, scarification, aération ou désherbant.
-Profil: ${profileCtx}. ${weatherCtx}. Score actuel: ${score}/100.
+Profil: ${profileCtx}. ${weatherCtx}.${scoreCtx}
 
 Réponds UNIQUEMENT avec ce JSON valide (sans balises markdown) :
 {
@@ -255,7 +261,7 @@ Réponds UNIQUEMENT avec ce JSON valide (sans balises markdown) :
 Problèmes synthétique à détecter : granulats tassés, drainage obstrué, décoloration UV, saleté, moisissures, dégradation fibres.
 ${consignesPhoto}`
       : `Expert agronome gazon pour Mongazon360. Analyse cette photo et fournis un diagnostic.
-Contexte: ${profileCtx}. ${weatherCtx}. Score actuel: ${score}/100.
+Contexte: ${profileCtx}. ${weatherCtx}.${scoreCtx}
 ${reglesProfil ? `RÈGLES KB OBLIGATOIRES: ${reglesProfil}` : ""}
 ${reglesSaison(moisActuel)}
 BARÈME score_visuel (échelle EXIGEANTE, à respecter strictement) : 90-100 exceptionnel (green de golf, aucun défaut visible, TRÈS RARE) · 75-89 excellent (dense et homogène, défauts mineurs seulement) · 60-74 bon (sain avec imperfections visibles = un BEAU GAZON ORDINAIRE bien entretenu) · 45-59 moyen (zones clairsemées, jaunissements, stress marqué) · 30-44 mauvais (zones mortes, maladie, mauvaises herbes) · 0-29 critique (très dégradé ou quasi inexistant).
@@ -467,7 +473,7 @@ function reglesSaison(mois) {
       "taupinières (monticules de terre), eau stagnante ou sol détrempé (drainage), feuilles mortes qui étouffent le gazon, traces brunes de pas sur gazon gelé. " +
       "Solutions d'hiver : ramasser les feuilles, étaler les taupinières au râteau, ne pas marcher sur le gazon gelé ou détrempé, noter les zones à aérer au printemps ; pas d'engrais azoté en hiver.\n"
     : "";
-  return hiver + "CONFORMITÉ : ne recommande jamais de fongicide ni de désherbant chimique (interdits aux particuliers depuis 2019) : solutions mécaniques, préventives ou produits de biocontrôle.";
+  return hiver + "CONFORMITÉ : ne recommande jamais de fongicide ni de désherbant chimique : solutions mécaniques, préventives ou produits de biocontrôle.";
 }
 
 // Analyse générique (sans profil — le visiteur anonyme n'en a pas encore).

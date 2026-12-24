@@ -4,10 +4,10 @@
 // (base de connaissances), équipement et dépenses gazon de l'année, dernières actions, dernier diagnostic photo, parcours
 // en cours, météo des 5 jours (température du sol et évaporation pour Premium). Texte compact pour limiter les jetons.
 
-const { currentPhase, zoneDuJardin, paysCouvert, ZONES } = require("./parcoursEngine.cjs");
+const { currentPhase, zoneDuJardin, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
 const { altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
-// Mois de chaque action dans le calendrier unique, avec les exceptions par zone, sol et gazon (comme les notifications)
-const { moisCalendrier } = require("./notificationEngine.cjs");
+// Mois de chaque action dans le calendrier unique, avec les exceptions par pays, zone, sol et gazon (comme les notifications)
+const { moisCalendrier, permisDansLePays } = require("./notificationEngine.cjs");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const HAUTEURS_AUTOMOWER = require("../src/lib/automowerHauteurs.json");
 // Expérience au jardin (src/lib/experienceJardinier.json) : forme des réponses de Bob
@@ -90,11 +90,14 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   const MOIS = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const l = [];
 
-  l.push(`Date du jour : ${today.split("-").reverse().join("/")} (${MOIS[month] || ""}) · Score de santé du gazon dans l'app : ${score}/100`);
+  l.push(`Date du jour : ${today.split("-").reverse().join("/")} (${MOIS[month] || ""})${score === null ? "" : ` · Score de santé du gazon dans l'app : ${score}/100`}`);
   l.push(`Gazon : ${lisible(p.pelouse) || "non renseigné"} · sol : ${lisible(p.sol) || "?"} · surface : ${p.surface ? p.surface + " m²" : "?"} · exposition : ${lisible(p.exposition) || "?"}`);
+  if (!enFrance(p)) l.push(`Pays de son jardin : ${new Intl.DisplayNames(["fr"], { type: "region" }).of(p.pays)}. Ne cite ni loi ni région française, et « Besoin d'un `
+    + `pro ? » n'y existe pas.${permisDansLePays("antimousse", p) ? "" : " Contre la mousse, aucun produit : scarifier, aérer, laisser entrer la lumière, corriger un sol acide."}`);
   if (!paysCouvert(p)) {
-    l.push("Son jardin est dans un pays que Mongazon360 ne couvre pas encore : pas de zone climatique ni de calendrier. Explique les gestes "
-      + "et leurs conditions (température du sol, hauteur, météo), sans donner ni date ni mois, et dis-le simplement s'il demande quand agir.");
+    l.push("Mongazon360 ne couvre pas encore cet endroit : ni zone climatique, ni calendrier, ni score ; l'app y garde Bob, le diagnostic photo, "
+      + "les guides et les alertes météo. Explique les gestes et leurs conditions (température du sol, hauteur, météo), sans donner ni date ni "
+      + "mois, et dis-le simplement s'il demande quand agir.");
   } else if (typeof p.lat === "number" && typeof p.lon === "number") {
     const cle = zoneDuJardin(p);
     l.push(`Zone climatique ${ZONES[cle].label} : ${CLIMATS[cle]}`);

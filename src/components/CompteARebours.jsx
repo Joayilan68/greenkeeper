@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { NoteJardin } from "./HorsCalendrier";
+import NoteJardin from "./NoteJardin";
 import { card } from "../lib/styles";
 import { compteARebours } from "../lib/printemps";
 import { jourMois, t, tn } from "../lib/langue";

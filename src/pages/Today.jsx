@@ -8,7 +8,7 @@ import { useDiagnostics } from "../lib/useDiagnostics";
 import { useAuth } from "@clerk/clerk-react";
 import { useSubscription } from "../lib/useSubscription";
 import { MONTHLY_PLAN, MONTHS_FR, calcArrosageSemis, getWMO } from "../lib/lawn";
-import { zoneClimatique, ZONE_LABELS, hasRobotTondeuse, hasArrosageAuto, moisCalendrier } from "../lib/planEntretien";
+import { zoneClimatique, ZONE_LABELS, hasRobotTondeuse, hasArrosageAuto, moisCalendrier, permisDansLePays } from "../lib/planEntretien";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { useEquipements } from "../lib/useEquipements";
 import { propositionRobot } from "../lib/robot";
@@ -19,12 +19,11 @@ import AlertBanner from "../components/AlertBanner";
 import { CarteLigueHiver } from "../components/LigueHiver";
 import ProductCard from "../components/ProductCard";
 import { getBudgetTier } from "../lib/selectionProduits";
-import { NoteJardin } from "../components/HorsCalendrier";
+import NoteJardin from "../components/NoteJardin";
 import { card, cardTitle, btn, scroll } from "../lib/styles";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
-import { getConseilApresAction } from "../lib/useRecommandations";
-import { useSaison } from "../lib/useSaison";
+import { conseilApresAction } from "../lib/conseilsApresAction";
 import { articleDeLAction } from "../lib/conseilsApp";
 import { experienceDe } from "../components/ExperienceJardinier";
 import { localeActive, T, t, tn } from "../lib/langue";
@@ -77,23 +76,6 @@ const ACTION_TO_AMAZON = {
   verticut:        "verticut",
   regarnissage:    "regarnissage",
   biostimulant:    "biostimulant",
-};
-
-// Mapping action id → clé conseil post-action
-const CONSEILS_MAP = {
-  tonte:           "tonte",
-  arrosage:        "arrosage",
-  engrais_starter: "engrais",
-  engrais_ete:     "engrais",
-  engrais_automne: "engrais",
-  engrais_hiver:   "engrais",
-  aeration:        "aeration",
-  scarification:   "aeration",   // conseil post-scarification similaire à aération
-  verticut:        "aeration",   // idem
-  desherbage:      "tonte",      // conseil post-désherbage : entretien général
-  antimousse:      "tonte",      // conseil post-antimousse
-  biostimulant:    "arrosage",   // conseil post-biostimulant : bien arroser après
-  regarnissage:    "engrais",    // conseil post-semences : fertilisation légère
 };
 
 // ── Composant bouton géolocalisation ─────────────────────────────────────────
@@ -266,7 +248,6 @@ export default function Today() {
 
   const zone  = zoneClimatique(profile);
 
-  const { mois } = useSaison();
   const { gagnerPoints, total: gpTotal, charge: gpCharge } = useGreenPoints();
   const { enregistrerConnexion } = useStreak();
   const [toastPoints, setToastPoints] = useState(null);
@@ -310,7 +291,9 @@ export default function Today() {
     const reglesProfil = [
       isSynth   ? "GAZON SYNTHÉTIQUE : ne jamais recommander tonte, engrais, arrosage, désherbage, scarification, aération, biostimulant, semences. Conseils autorisés : nettoyage, brossage, contrôle granulats, drainage." : null,
       isBermuda && [11,12,1,2,3].includes(month) ? "BERMUDA EN DORMANCE (nov-mars) : gazon brun normal. Aucune intervention. Ne pas tondre, ne pas engraisser, ne pas arroser." : null,
-      isOmbre   ? "GAZON OMBRE : hauteur tonte 6-8cm minimum (jamais <5cm). Pas de scarification. Anti-mousse fréquent. Tonte tous les 10-14j." : null,
+      isOmbre   ? "GAZON OMBRE : hauteur tonte 6-8cm minimum (jamais <5cm). Pas de scarification. Tonte tous les 10-14j." : null,
+      permisDansLePays("antimousse", profile) ? isOmbre && "MOUSSE : fréquente à l'ombre, anti-mousse au printemps et en septembre."
+        : "MOUSSE : aucun produit anti-mousse ; scarifier (sauf gazon d'ombre), aérer, laisser entrer la lumière.",
       isRustiq  ? "GAZON RUSTIQUE : tonte haute 7-10cm. Ne jamais couper ras. Pas de désherbant (trèfle protégé). Engrais minimal organique uniquement." : null,
       isSport   ? "GAZON SPORT : tonte 3-4cm, jamais <2.5cm. Engrais azoté fréquent. Arrosage intensif 25-30mm/sem. Très sensible Helminthosporiose par chaleur." : null,
       isNaturel ? "OBJECTIF NATUREL : pas d'engrais NPK chimique (→ bio : farine de corne, guano, compost). Pas de désherbant chimique (→ manuel). Pas de fongicide chimique (→ soufre, bicarbonate)." : null,
@@ -444,9 +427,7 @@ export default function Today() {
     addEntry(action.label);
     setJustLogged(p => [...p, action.id]);
     setTimeout(() => setJustLogged(p => p.filter(x => x !== action.id)), 1500);
-    const consKey = CONSEILS_MAP[action.id];
-    const conseil = consKey ? getConseilApresAction(consKey, mois, profile, score) : null;
-    gagnerPoints(action.gp).then(res => afficherToast(res, conseil));
+    gagnerPoints(action.gp).then(res => afficherToast(res, conseilApresAction(action.id, month, profile)));
   };
 
   return (
@@ -844,7 +825,7 @@ export default function Today() {
           </div>
           {toastPoints.conseil && (
             <div style={{ marginTop:10, padding:"8px 12px", background:"rgba(76,175,80,0.15)", borderRadius:8, borderLeft:"3px solid #43a047", color:"#a5d6a7", fontSize:12, lineHeight:1.4 }}>
-              {toastPoints.conseil}
+              💡 {toastPoints.conseil}
             </div>
           )}
         </div>

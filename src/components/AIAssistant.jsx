@@ -276,7 +276,7 @@ export default function AIAssistant() {
               <div>
                 <div style={{ fontSize:14, fontWeight:800, color:"#a5d6a7" }}>Bob</div>
                 <div style={{ fontSize:10, color:"#81c784" }}>
-                  Ton assistant gazon · Score : {score}/100
+                  Ton assistant gazon{score !== null && ` · Score : ${score}/100`}
                   {isAdmin && " · 👑 Admin"}
                   {quota && !quota.unlimited && ` · ${compteurQuestions(quota)}`}
                 </div>

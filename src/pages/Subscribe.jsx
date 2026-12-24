@@ -5,7 +5,7 @@ import { appShell, btn, card } from "../lib/styles";
 import { isAndroidTWA } from "../lib/platform";
 import { useSubscription } from "../lib/useSubscription";
 import { useProfile } from "../lib/useProfile";
-import { NoteJardin } from "../components/HorsCalendrier";
+import NoteJardin from "../components/NoteJardin";
 import NIVEAUX from "../lib/niveaux.json";
 import { OFFRE, offreEnCours, enEuros } from "../lib/offreSaison";
 import { T, t, tn } from "../lib/langue";

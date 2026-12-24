@@ -4,7 +4,7 @@ import { useUser } from "@clerk/clerk-react";
 import { useProfile } from "../lib/useProfile";
 import { isAndroidTWA } from "../lib/platform";
 import { useSubscription } from "../lib/useSubscription";
-import { NoteJardin, noteJardin } from "../components/HorsCalendrier";
+import NoteJardin, { noteJardin } from "../components/NoteJardin";
 import { planAnnuel, htmlPlanAnnuel, anneePlan } from "../lib/planAnnuel";
 import { card, scroll } from "../lib/styles";
 

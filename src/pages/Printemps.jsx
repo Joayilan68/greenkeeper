@@ -4,7 +4,7 @@ import { useSubscription } from "../lib/useSubscription";
 import { useWeather } from "../lib/useWeather";
 import { useHistory } from "../lib/useHistory";
 import BoutonAmazon from "../components/BoutonAmazon";
-import { NoteJardin } from "../components/HorsCalendrier";
+import NoteJardin from "../components/NoteJardin";
 import { liensAmazon } from "../lib/planEntretien";
 import { getBudgetTier } from "../lib/selectionProduits";
 import { planPrintemps, faitsPlan, marquerPlan } from "../lib/printemps";

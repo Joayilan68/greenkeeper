@@ -4,8 +4,8 @@
 // l'app, tirées de la base de connaissances : zones (zonesClimat.json), dates et besoins en eau (zonesGazon.json), mois des
 // actions (calendrierActions.json), hauteurs de tonte (tonteGazon.json) ; aucune règle propre à cette page.
 // Page statique : le calendrier complet des 7 zones est dans la page (lisible sans JavaScript et par Google) ; le script place
-// celui de la commune en tête. Commune cherchée chez Open-Meteo, position nommée par OpenStreetMap (comme l'accueil visiteur) ;
-// elle reste sur l'appareil (même clé que l'accueil visiteur) : ni notre serveur ni la mesure ne la reçoivent (lien partagé :
+// celui de la commune en tête. Même recherche de commune que l'app (api/communes.cjs), position nommée par OpenStreetMap ; la
+// commune n'est gardée que sur l'appareil (même clé que l'accueil visiteur), et la mesure ne la reçoit jamais (lien partagé :
 // #commune=…, un fragment d'adresse que le navigateur n'envoie pas). Mesure : étape « calendrier_pelouse » de funnel_events
 // (zone, pays, moyen d'accès), une fois par zone et par onglet, au premier geste ; « partage_calendrier » pour un partage.
 import { readFileSync } from "node:fs";
@@ -71,6 +71,9 @@ const blocDates = (cle) => `<ol class="dates">${cles(cle).map((k) => `<li data-i
 // ── L'année d'un coup d'œil : une ligne par geste, une barre par période (12 mois de même largeur) ────────────────────────
 const FIN_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const position = ([m, j]) => (m - 1 + j / FIN_MOIS[m - 1]) / 12 * 100;
+// Anti-mousse : caché pour une commune d'un pays où il n'est pas cité (base, « Pays et zones » n° 13)
+const produit = (nom) => nom.includes("Anti-mousse") ? ' class="antimousse"' : "";
+export const antimousseCite = (pays) => ACTIONS.antimousse.pays.includes(pays);
 const barre = ([debut, fin, nom], plein) => {
   const gauche = position([debut[0], debut[1] - 1]);
   return `<i${plein ? ' class="plein"' : ""} style="left:${gauche.toFixed(2)}%;width:${(position(fin) - gauche).toFixed(2)}%" title="${esc(nom)}"></i>`;
@@ -96,7 +99,7 @@ function blocAnnee(cle) {
   ];
   return `<h3>L'année d'un coup d'œil</h3><div class="frise"><p class="legende"><span><i class="plein"></i> chaque année</span><span><i></i> seulement si besoin</span><span class="auj"><i></i> aujourd'hui</span></p>
 <div class="tete-mois" aria-hidden="true">${ABREGES.map((m) => `<span><b>${m[0].toUpperCase()}</b><em>${m}</em></span>`).join("")}</div>
-<ul>${lignes.map(([nom, quand, barres, plein]) => `<li><span class="nom">${nom}</span><span class="quand">${esc(quand)}</span><span class="piste" aria-hidden="true">${barres.map((b) => barre(b, plein)).join("")}</span></li>`).join("")}</ul></div>`;
+<ul>${lignes.map(([nom, quand, barres, plein]) => `<li${produit(nom)}><span class="nom">${nom}</span><span class="quand">${esc(quand)}</span><span class="piste" aria-hidden="true">${barres.map((b) => barre(b, plein)).join("")}</span></li>`).join("")}</ul></div>`;
 }
 
 // ── Gestes mois par mois ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -147,7 +150,7 @@ export function gestes(cle, m) {
   return l;
 }
 const blocMois = (cle) => `<h3>Les gestes, mois par mois</h3><div class="mois">${MOIS.map((nom, i) => `<details data-mois="${i + 1}"><summary>${majuscule(nom)}</summary><ul>${gestes(cle, i + 1)
-  .map(([icone, titre, texte]) => `<li><span aria-hidden="true">${icone}</span><p><b>${esc(titre)}.</b> ${esc(texte)}</p></li>`).join("")}</ul></details>`).join("")}</div>`;
+  .map(([icone, titre, texte]) => `<li${produit(titre)}><span aria-hidden="true">${icone}</span><p><b>${esc(titre)}.</b> ${esc(texte)}</p></li>`).join("")}</ul></details>`).join("")}</div>`;
 
 // ── Questions fréquentes (texte brut, repris tel quel dans les données structurées FAQPage) ───────────────────────────────
 const jours = (cle) => jour(DATES[cle].tonte);
@@ -200,7 +203,7 @@ const CSS_CALENDRIER = `
 .mois ul{margin:0;padding:0 16px 12px;list-style:none}.lecture article .mois li{display:flex;gap:10px;margin:0;padding:8px 0;border-top:1px solid #eef3ef;font-size:15.5px;line-height:1.5}.mois li>span{flex:none;width:22px;text-align:center}
 .lecture article .mois li p{margin:0;font-size:15.5px;line-height:1.5}.mois li b{color:#1a4731}
 .lecture .resultat .app.fin{margin:18px 0 0}.partage{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:22px 0 0;font-size:15px}.partage button,.partage a{padding:11px 18px;border-radius:12px;border:1px solid #1a4731;background:#fff;font:inherit;font-weight:700;color:#1a4731;text-decoration:none;cursor:pointer}
-.zones{display:grid;gap:12px;margin:16px 0}.zone{border:1px solid #dfe8e1;border-radius:18px;background:#fff}.zone>summary{padding:15px 18px}
+.lecture .sans-antimousse .antimousse{display:none}.zones{display:grid;gap:12px;margin:16px 0}.zone{border:1px solid #dfe8e1;border-radius:18px;background:#fff}.zone>summary{padding:15px 18px}
 .zone>summary b{font-size:18px;color:#1a4731}.zone>summary span{flex:1;font-size:14.5px;line-height:1.4;color:#5b6f61}.zone>summary em{flex:none;font-style:normal;font-size:14.5px;font-weight:700;color:#2e7d32}
 .zone .cal{padding:4px 18px 18px;scroll-margin-top:150px}.lecture .zone .ici{margin:0;font-size:16px}
 .lecture .tableau small{display:block;font-size:13px;line-height:1.4;color:#5b6f61}.tableau a{font-weight:700}
@@ -216,7 +219,7 @@ const CSS_CALENDRIER = `
 // Script de la page : commune (recherche, position, région, lien #commune=…, dernière commune de l'appareil) → zone →
 // calendrier de la zone placé en tête, compte à rebours et mois en cours
 const script = () => `<script>(function(){
-var C=${JSON.stringify({ france: CLIMAT.france, defaut: CLIMAT.defaut, pays: CLIMAT.pays })},Z=${JSON.stringify(Object.fromEntries(ORDRE.map((c) => [c, { l: ZONES[c].label, ou: OU[c], r: regions(c) }])))};
+var C=${JSON.stringify({ france: CLIMAT.france, defaut: CLIMAT.defaut, pays: CLIMAT.pays, antimousse: ACTIONS.antimousse.pays })},Z=${JSON.stringify(Object.fromEntries(ORDRE.map((c) => [c, { l: ZONES[c].label, ou: OU[c], r: regions(c) }])))};
 ${zoneDe}
 ${zoneDuLieu}
 function q(s,p){return (p||document).querySelector(s);}function qa(s,p){return [].slice.call((p||document).querySelectorAll(s));}
@@ -249,7 +252,7 @@ qa(".zone .ici").forEach(function(e){e.hidden=e.parentNode.id!=="z-"+zone;});act
 /* Région envoyée avec la demande du calendrier à imprimer (encart « recevoir ») */
 function regionEncart(zone){var e=q("#recevoir"),r=q(".offre",e);if(zone)e.setAttribute("data-region",zone.replace("_","-"));else e.removeAttribute("data-region");if(r){r.hidden=!zone;if(zone)q("span",r).textContent=Z[zone].l;}}
 function afficher(lieu,acces){var zone=lieu.zone||zoneDuLieu(C,lieu);dire("");choix.hidden=true;lieuActuel=lieu;regionEncart(zone);
-q(".suite",res).hidden=!zone;q(".zone-nom",res).hidden=!zone;q("#montagne").hidden=!(zone&&lieu.alt>=${CLIMAT.altitudeMax});q("#non-couvert").hidden=!!zone;
+res.classList.toggle("sans-antimousse",!!lieu.pays&&C.antimousse.indexOf(lieu.pays)<0);q(".suite",res).hidden=!zone;q(".zone-nom",res).hidden=!zone;q("#montagne").hidden=!(zone&&lieu.alt>=${CLIMAT.altitudeMax});q("#non-couvert").hidden=!!zone;
 if(!zone){titre.textContent="Pas encore de calendrier pour "+lieu.nom;}
 else{placer(zone);var l=q(".dates",res),t=q("[data-id=tonte]",l),avant=mois>10||T0<=date(t.getAttribute("data-du"),an),k=avant?t:q(".proche",l);
 titre.textContent=(lieu.nom?a(lieu.nom):Z[zone].ou)+", "+k.getAttribute("data-phrase");
@@ -258,16 +261,13 @@ if(lieu.alt>=${CLIMAT.altitudeMax})q("#montagne").textContent="⛰️ "+lieu.nom
 res.hidden=false;if(lieu.nom){champ.value=lieu.nom;if(lieu.lat)try{localStorage.setItem(K,JSON.stringify(lieu));}catch(e){}}
 if(acces!=="memoire"){res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});titre.focus({preventScroll:true});}
 compter(zone,lieu.pays||null,acces);}
-/* Recherche : communes seulement, pays couverts d'abord */
-function lieux(nom){nom=nom.replace(/\\b(s(?:ain)?te?)[ .]+(?=\\S)/gi,function(m,s){return /^ste|^sainte/i.test(s)?"Sainte-":"Saint-";});
-return fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(nom)+"&count=20&language=fr&format=json").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){var vus={};
-return (d.results||[]).filter(function(x){return /^PPL/.test(x.feature_code);}).map(function(x){var pays=C.pays[x.country_code];return {nom:x.name,detail:[x.admin2&&x.admin2!==x.name?x.admin2:x.admin1,x.country_code==="FR"?"":pays?pays.nom:x.country].filter(Boolean).join(", "),lat:x.latitude,lon:x.longitude,pays:x.country_code,departement:x.admin2||"",alt:x.elevation>-500?x.elevation:null};})
-.filter(function(x){var c=x.nom+x.detail;return !vus[c]&&(vus[c]=1);}).sort(function(x,y){return !!C.pays[y.pays]-!!C.pays[x.pays];}).slice(0,6);});}
+/* Recherche de commune de l'app (api/communes.cjs) : nom ou code postal, pays couverts d'abord */
+function lieux(nom){return fetch("/api/weather?langue=fr&commune="+encodeURIComponent(nom)).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function proposer(l){choix.textContent="";l.forEach(function(x){var li=document.createElement("li"),b=document.createElement("button"),s=document.createElement("small");b.type="button";b.textContent=x.nom;s.textContent=x.detail;b.appendChild(s);b.addEventListener("click",function(){afficher(x,"commune");});li.appendChild(b);choix.appendChild(li);});choix.hidden=!l.length;}
 var PANNE="La recherche de communes ne répond pas. Choisissez votre région ci-dessous.";
 function chercher(nom,valider,acces,dep){var n=++numero;if(nom.length<2){choix.hidden=true;return;}
 lieux(nom).then(function(l){if(n!==numero)return;var x=dep&&l.filter(function(x){return sansAccent(x.departement||x.detail)===dep;})[0];if(x)return afficher(x,acces);if(!l.length){choix.hidden=true;if(valider)dire("Commune introuvable. Vérifiez l'orthographe, tapez le code postal ou choisissez votre région.");return;}
-var s=sansAccent(nom),exacts=l.filter(function(x){return C.pays[x.pays]&&sansAccent(x.nom)===s;});
+var s=sansAccent(nom).replace(/^.*\\d{4,5} /,""),exacts=l.filter(function(x){return C.pays[x.pays]&&sansAccent(x.nom)===s;});
 if(valider&&(l.length===1||exacts.length===1))return afficher(exacts[0]||l[0],acces||"commune");
 if(valider)dire(l.length+" communes trouvées\\u00a0: choisissez la vôtre.");proposer(l);}).catch(function(){if(n===numero&&valider)dire(PANNE);});}
 champ.addEventListener("input",function(){clearTimeout(minuteur);dire("");minuteur=setTimeout(function(){chercher(champ.value.trim(),false);},300);});
@@ -321,7 +321,7 @@ export function calendrierPage(articles) {
 <div class="champ"><span aria-hidden="true">📍</span><input id="ville" type="search" placeholder="Orléans, 45000…" autocomplete="off" enterkeyhint="search" required minlength="2" maxlength="80" aria-describedby="etat-commune" /><button class="btn" type="submit">Voir mon calendrier</button></div>
 <ul class="communes" id="communes" aria-label="Communes trouvées" hidden></ul><p class="etat-commune" id="etat-commune" role="status" aria-live="polite"></p></form>
 <p class="choix"><button type="button" id="position" hidden>🧭 Ma position</button><span>${typo("ou votre région :")}</span>${ORDRE.map((c) => `<a href="#${ancre(c)}" data-zone="${c}">${ZONES[c].label}</a>`).join("")}</p>
-<p class="petit">${typo("Votre commune reste sur votre appareil : nous ne l'enregistrons pas. Recherche : Open-Meteo et OpenStreetMap.")}</p></div></section>`;
+<p class="petit">${typo("Votre commune n'est gardée que sur votre appareil. Recherche : Open-Meteo et OpenStreetMap.")}</p></div></section>`;
 
   // Appel à créer un compte : plan de printemps de décembre à février, plan jour par jour ensuite (éléments data-hiver)
   const appel = (t, hiver) => `<aside class="app fin" data-hiver${hiver ? " hidden" : ""}><span class="ico" aria-hidden="true">${t.icone}</span><div><strong>${typo(esc(t.titre))}</strong><p>${typo(esc(t.texte))}</p><a class="btn" href="${lien(t.cible, `${t.id}-calendrier`, CAMPAGNE)}">${esc(t.bouton)}</a></div></aside>`;
