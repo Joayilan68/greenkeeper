@@ -2724,8 +2724,14 @@ du premier onglet).
   « Trouver un pro » se construit sur STA en janvier et ouvre le 1/03/2027 si 5 paysagistes sont prêts le 26/02. Budget : 250 € au
   plus. Quatre décisions demandées à Jordan avant le 8/01 (année offerte après l'appel du pro ; zone pilote ; contact payé seul,
   sans commission ; budget). Point relevé en chemin : depuis le 1/09/2026, toute entreprise doit pouvoir recevoir des factures
-  électroniques par une plateforme agréée ; aucune trace d'un choix dans nos notes, à dire à Jordan.
+  électroniques par une plateforme agréée ; aucune trace d'un choix dans nos notes, à dire à Jordan (franchise de TVA comprise ; aucune sanction pour 2026, puis mise en
+  demeure de 3 mois avant toute amende : guide officiel de décembre 2026). Comparatif des plateformes gratuites et marche à suivre
+  complète à lui envoyer d'ici à la mi-janvier.
 - 24/12/2026 (après-midi) — Prospectus A5 recto verso des paysagistes prêt (demande de Jordan du jour : « identique à celui du site
   partenaire ») : mêmes textes que la page « Devenir partenaire », code à scanner vers la page (visites comptées sous la source
   « prospectus »), aucun tarif ; un PDF à lire et un PDF pour l'imprimeur (`medias/prospectus`). La page et le prospectus lisent les
   mêmes textes : si Jordan choisit le contact payé seul, une seule correction change les deux. Code à scanner relu dans les deux PDF.
+- 24/12/2026 (après-midi) — Page d'actions de Jordan : deux fiches ajoutées, le go des nouveautés de la STA (« Qui sommes-nous »,
+  « Télécharger l'app », emails, politique de confidentialité ; la page des paysagistes, déjà validée, part avec) et les 4 décisions
+  du plan de mars (avant le 8/01). Tâches programmées alignées sur le plan : pub paysagistes du 25/01 (lancement le 15/02) et email
+  du vendredi (emails de saison à faire valider, une fois le programme en prod).
