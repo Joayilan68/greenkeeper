@@ -259,7 +259,7 @@ export default function OnboardingModal({ onTermine }) {
             {/* Recherche sans réponse : texte gardé, vérifié à une prochaine ouverture (src/lib/useProfile.js) */}
             <ChoixCommune commune={commune} onChange={setCommune} panne={t("⚠️ La recherche ne répond pas : ta commune sera vérifiée à ta prochaine visite.")} />
 
-            <div style={{ fontSize: 11, color: C.textMuted, textAlign: "center", margin: "12px 0" }}>{t("🔒 Pour ta météo et tes dates — jamais partagée")}</div>
+            <div style={{ fontSize: 11, color: C.textMuted, textAlign: "center", margin: "12px 0" }}>{t("🔒 Pour ta météo et tes dates — jamais transmise avec ton nom ni ton email")}</div>
 
             <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
               <button onClick={() => goPrev()} style={{ ...btn.ghost, flex: 1 }}>{t("← Retour")}</button>

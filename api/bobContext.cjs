@@ -4,7 +4,7 @@
 // (base de connaissances), équipement et dépenses gazon de l'année, dernières actions, dernier diagnostic photo, parcours
 // en cours, météo des 5 jours (température du sol et évaporation pour Premium). Texte compact pour limiter les jetons.
 
-const { currentPhase, zoneDuJardin, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
+const { currentPhase, zoneDuJardin, zoneMeteo, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
 const { altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
 // Mois de chaque action dans le calendrier unique, avec les exceptions par pays, zone, sol et gazon (comme les notifications)
 const { moisCalendrier, permisDansLePays } = require("./notificationEngine.cjs");
@@ -59,7 +59,7 @@ async function meteo(profile, premium) {
   if (typeof lat !== "number" || typeof lon !== "number") return null;
   try {
     const base = process.env.SELF_BASE_URL || "https://mongazon360.fr";
-    const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&zone=${zoneDuJardin(profile)}${premium ? "&premium=true" : ""}`,
+    const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&zone=${zoneMeteo(profile)}${premium ? "&premium=true" : ""}`,
       { signal: AbortSignal.timeout(4000) });
     if (!r.ok) return null;
     const d = (await r.json()).daily || {};
@@ -92,8 +92,8 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
 
   l.push(`Date du jour : ${today.split("-").reverse().join("/")} (${MOIS[month] || ""})${score === null ? "" : ` · Score de santé du gazon dans l'app : ${score}/100`}`);
   l.push(`Gazon : ${lisible(p.pelouse) || "non renseigné"} · sol : ${lisible(p.sol) || "?"} · surface : ${p.surface ? p.surface + " m²" : "?"} · exposition : ${lisible(p.exposition) || "?"}`);
-  if (!enFrance(p)) l.push(`Pays de son jardin : ${new Intl.DisplayNames(["fr"], { type: "region" }).of(p.pays)}. Ne cite ni loi ni région française, et « Besoin d'un `
-    + `pro ? » n'y existe pas.${permisDansLePays("antimousse", p) ? "" : " Contre la mousse, aucun produit : scarifier, aérer, laisser entrer la lumière, corriger un sol acide."}`);
+  if (!enFrance(p)) l.push(`Pays de son jardin : ${new Intl.DisplayNames(["fr"], { type: "region" }).of(p.pays)}. Ne cite ni loi ni région française ; « Besoin d'un `
+    + `pro ? » et la ligue d'hiver (onglet « Quiz ») n'y existent pas.${permisDansLePays("antimousse", p) ? "" : " Contre la mousse, aucun produit : scarifier, aérer, laisser entrer la lumière, corriger un sol acide."}`);
   if (!paysCouvert(p)) {
     l.push("Mongazon360 ne couvre pas encore cet endroit : ni zone climatique, ni calendrier, ni score ; l'app y garde Bob, le diagnostic photo, "
       + "les guides et les alertes météo. Explique les gestes et leurs conditions (température du sol, hauteur, météo), sans donner ni date ni "

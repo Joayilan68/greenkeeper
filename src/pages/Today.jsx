@@ -446,7 +446,7 @@ export default function Today() {
           </div>
           <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:3 }}>
             {isAdmin && <div style={{ fontSize:11, color:"#f9a825" }}>{t("👑 Admin")}</div>}
-            {zone && <div style={{ fontSize:10, color:"#4a7c5c", background:"rgba(255,255,255,0.05)", borderRadius:20, padding:"2px 8px" }}>📍 {ZONE_LABELS[zone]}</div>}
+            {zone && <div style={{ fontSize:10, color:"#4a7c5c", background:"rgba(255,255,255,0.05)", borderRadius:20, padding:"2px 8px" }}>📍 {t(ZONE_LABELS[zone])}</div>}
           </div>
         </div>
         {isFree && (

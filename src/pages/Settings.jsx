@@ -13,6 +13,7 @@ import ChoixLangue from "../components/ChoixLangue";
 import { CommuneDuJardin } from "../components/ChoixCommune";
 import { langueActive, LANGUES_OUVERTES, localeActive, T, t, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
+import { enFrance } from "../lib/planEntretien";
 
 // Interrupteur des réglages (même dessin que les consentements)
 function Interrupteur({ on }) {
@@ -389,7 +390,7 @@ export default function Settings() {
               <div style={{ fontSize:11, color:"#ffcc80", marginBottom:8, lineHeight:1.5 }}>{t("Active « Conseils quotidiens » (Mes consentements, plus bas) pour les recevoir.")}</div>
             )}
             <div style={{ ...sousTitre, marginTop:0 }}>{t("Ce que tu reçois")}</div>
-            {PREFS.themes.map(theme => {
+            {PREFS.themes.filter(theme => theme.id !== "ligue" || enFrance(profile)).map(theme => {
               const on = !sans.includes(theme.id);
               return (
                 <div key={theme.id} role="button" onClick={() => majNotifs({ sans: on ? [...sans, theme.id] : sans.filter(x => x !== theme.id) })}

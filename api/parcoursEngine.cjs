@@ -31,6 +31,7 @@ function zoneDuJardin(p) {
 
 // Jardin dans un pays que l'app ne couvre pas encore : ni calendrier, ni date, ni rappel de saison
 const paysCouvert = (p) => !p?.pays || p.pays in CLIMAT.pays;
+const zoneMeteo = (p) => (paysCouvert(p) ? zoneDuJardin(p) : "hors"); // pour la date de 1re tonte (api/weather.js)
 // Jardin en France, outre-mer compris (« Besoin d'un pro ? », lois françaises) ; liens Amazon.fr : pas dans tous les pays couverts
 const enFrance = (p) => !p?.pays || p.pays === "FR" || CLIMAT.outreMer.includes(p.pays);
 const liensAmazon = (p) => enFrance(p) || Boolean(CLIMAT.pays[p.pays]?.amazon);
@@ -382,4 +383,4 @@ const JALONS = [
   { cle: "engrais_demarr", phase: 5, phaseMin: 5, label: "Engrais de démarrage appliqué", icon: "🧪" },
 ];
 
-module.exports = { canSow, zoneFromLatLon, zoneDuJardin, paysCouvert, enFrance, liensAmazon, ZONES, buildSchedule, PHASES, currentPhase, JALONS };
+module.exports = { canSow, zoneFromLatLon, zoneDuJardin, zoneMeteo, paysCouvert, enFrance, liensAmazon, ZONES, buildSchedule, PHASES, currentPhase, JALONS };

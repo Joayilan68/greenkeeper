@@ -209,7 +209,7 @@ export function Confidentialite() {
 
           <SubSection title="5.2 Données personnelles collectées">
             <strong>Données d'identification :</strong> nom, prénom, adresse email, mot de passe chiffré (via Clerk).<br/><br/>
-            <strong>Données de profil gazon :</strong> type de gazon, surface, type de sol, exposition, ville, objectifs d'entretien, budget, expérience au jardin (débutant, j'ai les bases, passionné) et préférences de notification (thèmes reçus, rythme, heure des conseils du matin).<br/><br/>
+            <strong>Données de profil gazon :</strong> type de gazon, surface, type de sol, exposition, commune de votre jardin (avec son pays, son département ou sa province, et son altitude), objectifs d'entretien, budget, expérience au jardin (débutant, j'ai les bases, passionné) et préférences de notification (thèmes reçus, rythme, heure des conseils du matin).<br/><br/>
             <strong>Données d'activité :</strong> historique des interventions, GreenPoints, streak, classement, défis faits et réponses au quiz de la Ligue d'hiver, photos de diagnostic, messages envoyés (notifications et emails) avec leur ouverture ou le clic sur leur lien, et votre avis sur l'application si vous répondez à la question qu'elle vous pose (article 5.8).<br/><br/>
             <strong>Données techniques :</strong> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), langue.<br/><br/>
             <strong>Données de paiement :</strong> en cas d'abonnement Premium, les données de paiement sont traitées directement par Stripe — Mongazon360 n'a pas accès aux numéros de carte bancaire.<br/><br/>
@@ -283,7 +283,7 @@ export function Confidentialite() {
             • <strong>Cloudinary Ltd</strong> (hébergement et traitement des photos de diagnostic)<br/>
             • <strong>Plus Five Five Inc. (Resend)</strong> (envoi des emails transactionnels)<br/>
             • <strong>Vercel Inc.</strong> (hébergement frontend et mesure d'audience anonyme sans cookie)<br/>
-            • <strong>Open-Meteo</strong> (données météorologiques)<br/>
+            • <strong>Open-Meteo</strong> (données météorologiques et recherche de commune : notre serveur lui transmet le nom ou le code postal que vous tapez et les coordonnées de votre jardin, sans lien avec votre compte)<br/>
             • <strong>OpenStreetMap Foundation</strong> (service Nominatim : nom de votre commune à partir de votre position, uniquement si vous activez la géolocalisation ; la position est transmise sans lien avec votre compte)<br/>
             • <strong>Google LLC</strong> (authentification Google, support email)<br/><br/>
             Mongazon360 utilise aussi l'assistant d'intelligence artificielle <strong>Claude</strong> d'<strong>Anthropic, PBC</strong> (États-Unis) pour la maintenance de l'application et le calcul de ses statistiques : il peut accéder ponctuellement à la base de données, avec le réglage qui exclut l'utilisation de ces échanges pour entraîner ses modèles.

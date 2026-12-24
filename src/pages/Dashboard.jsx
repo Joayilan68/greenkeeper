@@ -353,7 +353,7 @@ export default function Dashboard() {
           </div>
           {recommended.slice(0, 3).map(({ action, isManuel, parcoursLabel }) => (
             <div key={action.id} style={{ padding:"9px 12px", marginBottom:6, background:"rgba(102,187,106,0.08)", border:"1px solid rgba(102,187,106,0.2)", borderRadius:10, fontSize:13, fontWeight:700, color:"#e8f5e9" }}>
-              {parcoursLabel || (isManuel ? t("Désherbage Manuel 🌿") : action.label)}
+              {parcoursLabel || (isManuel ? t("Désherbage Manuel 🌿") : t(action.label))}
             </div>
           ))}
           {recommended.length === 0 && (

@@ -324,7 +324,7 @@ module.exports = async function handler(req, res) {
       const { jetonOuverture } = require("./notifOpen.cjs");
       const { clerkGuestActive, essaiActif } = require("./premium.cjs");
       // Parcours (même source que Today.jsx/phaseParcours()) et zone du jardin d'après son pays
-      const { currentPhase, canSow, zoneDuJardin, paysCouvert } = require("./parcoursEngine.cjs");
+      const { currentPhase, canSow, zoneDuJardin, zoneMeteo, paysCouvert } = require("./parcoursEngine.cjs");
 
       const pruneSub = (err, uid) => supprimerAbonnementMort(supabase, err, uid);
 
@@ -481,7 +481,7 @@ module.exports = async function handler(req, res) {
         const lat = profile && profile.lat;
         const lon = profile && profile.lon;
         if (typeof lat !== "number" || typeof lon !== "number") return null;
-        const zone = zoneDuJardin(profile);
+        const zone = zoneMeteo(profile);
         const key = `${lat.toFixed(2)}_${lon.toFixed(2)}_${zone}`;
         if (!(key in weatherCache)) {
           try {
@@ -674,7 +674,7 @@ module.exports = async function handler(req, res) {
           serie: serieParCompte[user_id] || null,
           parcours: parcoursState,
           joursInactif: joursInactifMap[user_id] ?? 0,
-          ligue: ligueCtx?.pour(user_id) || null,
+          ligue: ligueCtx?.pour(user_id, profile) || null,
           annonce: annonceParCompte[user_id] || null,
           article: articleSemaine,
           bilanMois: bilansMois[user_id] || null,

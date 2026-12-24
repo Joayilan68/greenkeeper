@@ -3,6 +3,7 @@
 // foi pour la semaine en cours et les participations ; ces dates servent à l'affichage (annonce, cartes, page d'accueil).
 // Hors de mongazon360.fr (STA, préversions), la ligue démarre à debutTest pour pouvoir la tester avant le 1er novembre.
 import L from "./ligueHiver.json";
+import { enFrance } from "./planEntretien";
 import { enProduction } from "./platform";
 
 export const LIGUE = L;
@@ -13,9 +14,15 @@ const saisie = (n) => new Date(n * JOUR).toISOString().slice(0, 10);
 const debut = () => (enProduction() ? L.debut : L.debutTest);
 export const jourParis = (d = new Date()) => d.toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
 
+// Ligue réservée à la France (CGU 6 g) : cachée quand le jardin du compte est dans un autre pays (profil gardé sur l'appareil)
+const jardinHorsDeFrance = () => {
+  try { return !enFrance(JSON.parse(localStorage.getItem("mg360_profile_v1"))); } catch { return false; }
+};
+
 // Période affichée : « annonce » les 7 jours avant le départ, « en_cours » (semaine 1 à 13), « terminee » la semaine qui
 // suit la fin ; null le reste de l'année
 export function periodeLigue(jour = jourParis()) {
+  if (jardinHorsDeFrance()) return null;
   const d = num(debut()), j = num(jour), n = Math.floor((j - d) / 7) + 1;
   if (j < d) return j >= d - 7 ? { statut: "annonce", debut: debut() } : null;
   if (n <= L.semaines) return { statut: "en_cours", semaine: n, debut: debut() };

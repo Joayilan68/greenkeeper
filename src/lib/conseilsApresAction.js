@@ -26,7 +26,7 @@ export function conseilApresAction(id, month, profile) {
     case "engrais_automne": return t("Prochain engrais : celui d'hiver, en novembre, 45 jours après celui-ci au plus tôt.");
     case "aeration": return t("L'air, l'eau et l'engrais descendent mieux dans un sol aéré.");
     case "scarification": case "verticut": return t("Ramasse tout ce que la machine a sorti : l'herbe repart mieux.");
-    case "regarnissage": return t("Garde la surface humide jusqu'à la levée. Premier engrais 45 à 60 jours après.");
+    case "regarnissage": return t("Garde la surface humide jusqu'à la levée. Premier engrais 45 à 60 jours après le semis.");
     case "antimousse": return t("Quand la mousse a noirci, ratisse-la.");
     case "biostimulant": return t("Prochaine application dans 30 jours au plus tôt.");
     default: return null;

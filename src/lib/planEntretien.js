@@ -36,6 +36,7 @@ export function zoneClimatique(profile) {
 
 // Pays du jardin (base, onglet « Pays et zones ») : hors de la liste, ni dates ni calendrier ; inconnu, comme en France
 export const paysCouvert = (lieu) => !lieu?.pays || lieu.pays in CLIMAT.pays;
+export const zoneMeteo = (lieu) => (paysCouvert(lieu) ? zoneClimatique(lieu) : "hors"); // pour la date de 1re tonte (api/weather.js)
 // Jardin au-dessus de 800 m : les dates de l'app ne sont pas faites pour lui
 export const enMontagne = (lieu) => paysCouvert(lieu) && lieu?.alt >= CLIMAT.altitudeMax;
 // Jardin en France, outre-mer compris (« Besoin d'un pro ? ») ; liens Amazon.fr : pas dans tous les pays couverts
@@ -43,15 +44,7 @@ export const enFrance = (lieu) => !lieu?.pays || lieu.pays === "FR" || CLIMAT.ou
 export const liensAmazon = (lieu) => enFrance(lieu) || Boolean(CLIMAT.pays[lieu.pays]?.amazon);
 
 // ── Label zone pour affichage ─────────────────────────────────────────────────
-export const ZONE_LABELS = {
-  nord_est:  "Nord-Est",
-  sud:       "Sud",
-  sud_ouest: "Sud-Ouest",
-  ouest:     "Ouest",
-  nord:      "Nord",
-  centre:    "Centre",
-  corse:     "Corse",
-};
+export const ZONE_LABELS = Object.fromEntries(Object.entries(ZONES).map(([zone, { label }]) => [zone, label]));
 
 // ── Helpers météo ─────────────────────────────────────────────────────────────
 const gelPossible = (w) => w?.temp_min !== undefined && w.temp_min < 4;

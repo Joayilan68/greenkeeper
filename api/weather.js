@@ -17,7 +17,8 @@
 // ou Ecowitt) : « sol » (humidité, température) et température du sol mesurée au jour 0.
 // Du 1er février au 30 avril, daily.premiere_tonte : date de la 1re tonte ajustée à la météo du jardin (api/premiereTonte.cjs) ;
 // « jardin=lat,lon » : commune du profil, quand la météo demandée est celle de la position du téléphone ; « zone » : zone du
-// jardin d'après son pays (zoneClimatique, src/lib/planEntretien.js), sinon celle de la règle de la France.
+// jardin d'après son pays (zoneMeteo, src/lib/planEntretien.js ; « hors » : pays non couvert, pas de date), sinon celle de la
+// règle de la France.
 // « commune=… » : recherche de la commune d'un jardin (api/communes.cjs), sans météo.
 
 const { verifiedUserId } = require("./auth.cjs");

@@ -12,7 +12,7 @@ import { RESEAUX } from "../lib/reseaux";
 import { articlesVisiteur, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
-import { paysCouvert, zoneClimatique } from "../lib/planEntretien";
+import { enFrance, paysCouvert, zoneMeteo } from "../lib/planEntretien";
 import { chercherCommunes, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
@@ -63,7 +63,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
 
   const [commune, setCommune] = useState(communeVisiteur);
   const [saisie, setSaisie] = useState(() => communeVisiteur()?.nom || dansLaPage("commune")?.value || "");
-  const zone = commune && zoneClimatique(commune);
+  const zone = commune && zoneMeteo(commune);
   const [suggestions, setSuggestions] = useState([]);
   const [meteo, setMeteo] = useState(null);
   const [etat, setEtat] = useState(""); // "" | "recherche" | "introuvable" | "erreur"
@@ -154,7 +154,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         )}
 
         {/* ── Ligue d'hiver : annoncée 7 jours avant le départ, puis jusqu'à fin janvier ── */}
-        {ligue && ligue.statut !== "terminee" && langueActive() === "fr" && (
+        {ligue && ligue.statut !== "terminee" && langueActive() === "fr" && enFrance(commune) && (
           <Lien data-tuile="visiteur-ligue" {...versSignup("ligue_hiver")} style={{ ...carte, display:"block",
             background:"linear-gradient(135deg,rgba(100,181,246,0.18),rgba(13,43,26,0.6))", border:"1px solid rgba(144,202,249,0.4)" }}>
             <div style={{ fontSize:15, fontWeight:900, display:"flex", justifyContent:"space-between", alignItems:"center" }}>

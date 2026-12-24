@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { computeAlerts } from "./lawn";
-import { zoneClimatique } from "./planEntretien";
+import { zoneMeteo } from "./planEntretien";
 import { lieuDuJardin, PROFIL_CHANGE } from "./useProfile";
 
 export const WeatherContext = createContext(null);
@@ -80,7 +80,7 @@ export function WeatherProvider({ children, isPaid }) {
     try {
       // Jeton Clerk : le serveur applique les mesures de la station connectée de l'utilisateur au jour 0
       const token = await window.Clerk?.session?.getToken().catch(() => null);
-      const r = await fetch(`/api/weather?lat=${lat}&lon=${lon}&premium=${isPaid ? "true" : "false"}${jardin ? `&jardin=${jardin.lat},${jardin.lon}&zone=${zoneClimatique(jardin)}` : ""}`,
+      const r = await fetch(`/api/weather?lat=${lat}&lon=${lon}&premium=${isPaid ? "true" : "false"}${jardin ? `&jardin=${jardin.lat},${jardin.lon}&zone=${zoneMeteo(jardin)}` : ""}`,
         token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
       const d = await r.json();
       if (remplacee()) return;

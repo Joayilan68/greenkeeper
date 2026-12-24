@@ -8,7 +8,7 @@ const dateCourte = (d) => jourMois(d, "short");
 
 // D'où vient la date : celle d'une année normale dans la zone, ajustée du 1er février au 30 avril à la météo du jardin
 function origine({ tonte, ecart, zone }) {
-  const v = { date: jourMois(tonte), zone, n: Math.abs(ecart) };
+  const v = { date: jourMois(tonte), zone: t(zone), n: Math.abs(ecart) };
   if (ecart === null) return t("Vers le {date} une année normale en zone {zone}. À partir du 1er février, cette date s'ajuste à la météo de ton jardin.", v);
   if (ecart <= -3) return t("Vers le {date}, {n} jours plus tôt qu'une année normale : il a fait plus doux que d'habitude chez toi.", v);
   if (ecart >= 3) return t("Vers le {date}, {n} jours plus tard qu'une année normale : il a fait plus froid que d'habitude chez toi.", v);

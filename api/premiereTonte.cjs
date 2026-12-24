@@ -46,12 +46,12 @@ function dateAjustee(zone, an, cumul) {
   return { date: new Date(Date.UTC(an, 1, 1 + jour)).toISOString().slice(0, 10), ecart: jour - repere, zone };
 }
 
-// Températures du lieu depuis le 1er février (Open-Meteo : mesures, puis 7 jours de prévision). null hors saison, ou si elles
-// manquent (erreur signalée) : la météo part quand même.
+// Températures du lieu depuis le 1er février (Open-Meteo : mesures, puis 7 jours de prévision). null hors saison, dans un pays
+// non couvert (zone « hors »), ou si elles manquent (erreur signalée) : la météo part quand même.
 async function premiereTonte({ supabase, lat, lon, zone, apiKey, maintenant = new Date() }) {
   const jourParis = maintenant.toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
   const [an, mois, jour] = jourParis.split("-").map(Number);
-  if (mois < 2 || mois > 4 || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
+  if (zone === "hors" || mois < 2 || mois > 4 || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
   if (!(zone in ZONES)) zone = zoneFromLatLon(lat, lon);
   const cle = `${lat.toFixed(2)}_${lon.toFixed(2)}_tonte_${zone}`;
   try {
