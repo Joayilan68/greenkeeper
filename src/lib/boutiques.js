@@ -6,13 +6,15 @@ import TONTE from "./tonteGazon.json";
 import { choixAwin, noterChoixAwin, lienBoutique, fenetreBoutique } from "./cookieBoutique.mjs";
 import { choisirTondeuse } from "./tondeuses.mjs";
 import { trackFunnel } from "./funnel";
+import { ouvert } from "./ouverture";
 import { t } from "./langue";
 
 const { awin } = BOUTIQUE;
 
-// Tondeuse de la boutique pour ce jardin ; aucune dans un pays où elle ne livre pas, ni pour une pelouse trop grande
+// Tondeuse de la boutique pour ce jardin ; aucune tant que la boutique n'est pas ouverte ici (src/lib/enAttente.json), dans un
+// pays où elle ne livre pas, ni pour une pelouse trop grande
 export function tondeuseBoutique(gamme, profile) {
-  if (!BOUTIQUE.pays.includes(profile?.pays || "FR")) return null;
+  if (!ouvert("boutique") || !BOUTIQUE.pays.includes(profile?.pays || "FR")) return null;
   const produit = choisirTondeuse(BOUTIQUE.tondeuses, TONTE, { gamme, profile, strict: true });
   return produit && { ...produit, url: BOUTIQUE.adresse + produit.page };
 }

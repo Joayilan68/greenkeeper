@@ -11,12 +11,26 @@ const { REPERES_SEMIS } = require("./bobContext.cjs");
 const { liensAmazon } = require("./parcoursEngine.cjs");
 const { permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
 const { dictionnaire, MOTS_JUSTES } = require("./langue.cjs");
+const { ouvert } = require("./ouverture.cjs");
 
 const SITE = "https://mongazon360.fr";
 const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
 const euros = (n, langue = "fr") => langue === "fr" ? `${Number(n).toFixed(2).replace(".", ",")} €`
   : Number(n).toLocaleString(LOCALES[langue], { style: "currency", currency: "EUR" });
-const liste = (noms, mot = "ou") => noms.join(", ").replace(/, ([^,]*)$/, ` ${mot} $1`);
+const liste = (noms, mot = "ou") => noms.length < 2 ? noms.join("") : `${noms.slice(0, -1).join(", ")} ${mot} ${noms.at(-1)}`;
+
+// ── Équipements connectables ici : en production, pas ceux de src/lib/enAttente.json ────────────────────────────────────
+const STATIONS = liste([
+  ["netatmo", "Netatmo (connexion sur le site de Netatmo, module extérieur ou pluviomètre)"],
+  ["ecowitt", "Ecowitt (clés créées par l'utilisateur sur ecowitt.net)"],
+  ["davis", "Davis (Vantage Pro2 ou Vue avec WeatherLink Live ou console WeatherLink, clés créées sur weatherlink.com)"],
+].filter(([id]) => ouvert("station", id)).map(([, texte]) => texte));
+const FICHES = { arrosage: require("../src/lib/arrosages.json").marques, box: require("../src/lib/boxes.json").marques,
+  camera: require("../src/lib/cameras.json").marques, demandeMarque: require("../src/lib/marquesSurDemande.json") };
+const marques = (quoi, garder = () => true) => Object.entries(FICHES[quoi]).filter(([id, m]) => !m.box && garder(id)).map(([, m]) => m);
+const [ARROSAGES, BOXES, CAMERAS, ROBOTS_SUR_DEMANDE] = Object.keys(FICHES).map((quoi) => marques(quoi, (id) => ouvert(quoi, id)));
+const APPAREILS = liste(["station météo", "robot tondeuse", "arrosage", "capteur d'humidité du sol", BOXES.length && "box domotique",
+  CAMERAS.length && "caméra"].filter(Boolean));
 
 // ── Ce que l'app sait faire ─────────────────────────────────────────────────────────────────────────────────────────────
 const FONCTIONS = `Tu es Bob, l'assistant expert en gazon et pelouses de l'application Mongazon360®.
@@ -51,9 +65,8 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   de l'arroseur, qui règle les durées d'arrosage), « Partager » (le score en image, avec une invitation au diagnostic gratuit,
   par le menu de partage du téléphone) ; « Mon plan gazon » : plan annuel personnalisé (12 mois d'entretien selon sa zone, son
   sol, son gazon et son équipement), en PDF, inclus dans Premium.
-- « Mes équipements » (depuis « Mon gazon », inclus dans Premium) : station météo, robot tondeuse, arrosage, capteur d'humidité du
-  sol, box domotique ou caméra connectés à l'app ; elle s'en sert pour ses conseils et propose une commande au robot ou à
-  l'arrosage, envoyée seulement si l'utilisateur la valide.
+- « Mes équipements » (depuis « Mon gazon », inclus dans Premium) : ${APPAREILS} à connecter à l'app ; elle
+  s'en sert pour ses conseils et propose une commande au robot ou à l'arrosage, envoyée seulement si l'utilisateur la valide.
 - « Besoin d'un pro pour ces travaux ? » (jardins en France ; sous le résultat d'un diagnostic qui trouve des problèmes, et
   dans les articles Conseils des gros travaux : création, gazon en plaques, semis, scarification, arrosage automatique,
   robot) : liste d'attente de « Trouver un pro », qui ouvre au printemps 2027 (un paysagiste ou un jardinier de son
@@ -157,19 +170,8 @@ const nommer = (texte, langue) => langue === "fr" ? texte
   : texte.replace(/«\s*([^«»]+?)\s*»/g, (tout, nom) => { const n = nomsDeLApp(langue).get(nu(nom).toLowerCase()); return n ? `« ${n} »` : tout; });
 
 // ── Détails joints quand les derniers messages en parlent (mots français, anglais et allemands) ─────────────────────────
-// Stations en attente de l'accord écrit de leur marque (src/lib/equipementsEnAttente.json) : pas proposées en production
-const EN_ATTENTE = require("../src/lib/equipementsEnAttente.json").marques;
-const STATIONS = liste([
-  ["netatmo", "Netatmo (connexion sur le site de Netatmo, module extérieur ou pluviomètre)"],
-  ["ecowitt", "Ecowitt (clés créées par l'utilisateur sur ecowitt.net)"],
-  ["davis", "Davis (Vantage Pro2 ou Vue avec WeatherLink Live ou console WeatherLink, clés créées sur weatherlink.com)"],
-].filter(([m]) => process.env.VERCEL_ENV !== "production" || !EN_ATTENTE.includes(m)).map(([, texte]) => texte));
-const marques = (json) => Object.values(json).filter((m) => !m.box);
-const ARROSAGES = marques(require("../src/lib/arrosages.json").marques);
-const BOXES = marques(require("../src/lib/boxes.json").marques);
-const CAMERAS = marques(require("../src/lib/cameras.json").marques);
-const ROBOTS_SUR_DEMANDE = marques(require("../src/lib/marquesSurDemande.json"));
-const MARQUES = [...ARROSAGES, ...CAMERAS, ...ROBOTS_SUR_DEMANDE].flatMap((m) => m.nom.split(" ")).filter((mot) => mot !== "Protect");
+// Marques d'équipements qui font joindre les détails, même pas encore ouvertes ici : Bob dit alors qu'elles ne le sont pas
+const MARQUES = ["arrosage", "camera", "demandeMarque"].flatMap((quoi) => marques(quoi)).flatMap((m) => m.nom.split(" ")).filter((mot) => mot !== "Protect");
 
 // Niveaux et prix : mêmes textes que la page « Choisis ton niveau » (src/lib/niveaux.json, src/lib/offreSaison.json)
 const NIVEAUX = require("../src/lib/niveaux.json");
@@ -194,20 +196,21 @@ const DETAILS = [
   un semis ou un regarnissage ; la température du sol mesurée sert aussi à la fenêtre de semis.
 - Arrosage ${liste(ARROSAGES.map((m) => m.nom + (m.modeles ? ` (${m.modeles})` : "")))} : dans « Aujourd'hui », proposition
   d'arroser chaque zone à la dose du jour (le matin seulement, une zone à la fois, arrêt possible à tout moment), de suspendre
-  les programmes quand la pluie suffit ou de mettre en veille l'hiver (sauf vannes Ecowitt ou d'une box, sans programmes ;
-  l'app programme leur arrêt avant d'ouvrir l'eau), envoyée seulement si l'utilisateur valide.
+  les programmes quand la pluie suffit ou de mettre en veille l'hiver${ARROSAGES.some((m) => m.arretAuto)
+    ? " (sauf vannes Ecowitt ou d'une box, sans programmes ; l'app programme leur arrêt avant d'ouvrir l'eau)" : ""}, envoyée
+  seulement si l'utilisateur valide.${BOXES.length ? `
 - Box domotique ${liste(BOXES.map((m) => m.nom))} (adresse et clé créées par l'utilisateur, carte « Box domotique ») : l'app
   utilise le robot, les vannes et le capteur de sol qu'il y choisit, quelle que soit leur marque ; pour ce robot, proposition
   de le renvoyer à sa base quand il ne faut pas tondre ou de lancer une tonte conseillée, entre 9 h et 20 h seulement, jamais
-  la nuit (hérissons) ; son planning reste dans l'app de sa marque, à régler en journée aussi.
+  la nuit (hérissons) ; son planning reste dans l'app de sa marque, à régler en journée aussi.` : ""}${CAMERAS.length ? `
 - Caméra ${CAMERAS.map((m) => m.nom).join(", ")} (clés créées par l'utilisateur) ou caméra d'une box Home Assistant : dans
   l'onglet « Diagnostic », « Photo de ma caméra » lui demande une photo, analysée comme une vue d'ensemble (couleur, zones
   jaunes ou nues ; pour une tache ou une maladie, une photo de près est meilleure) ; jamais de photo sans que l'utilisateur la
-  demande, pas de vidéo.
+  demande, pas de vidéo.` : ""}${ROBOTS_SUR_DEMANDE.length ? `
 - Robot d'une autre marque (${ROBOTS_SUR_DEMANDE.map((m) => m.nom).join(", ")} ou autre) : l'app prépare un email que
   l'utilisateur envoie lui-même à sa marque, pour qu'elle partage les données du robot (règlement européen « Data Act »), sans
-  garantie de réponse ; si elle accepte, lecture de l'état seulement.
-- Autres marques sans box domotique : pas encore disponibles ; avec Premium, un équipement absent de la liste se signale en
+  garantie de réponse ; si elle accepte, lecture de l'état seulement.` : ""}
+- Autres marques${BOXES.length ? " sans box domotique : pas encore disponibles" : " : pas encore disponibles (box domotiques et caméras : au printemps 2027)"} ; avec Premium, un équipement absent de la liste se signale en
   bas de « Mes équipements » (« Ton équipement n'est pas dans la liste ? », envoi anonyme) : les plus demandés seront connectés
   en priorité.` },
   { motif: /ligue|quiz|d[ée]fi|badge|gardien|concours|league|challenge|liga|herausforderung|abzeichen/i,

@@ -12,6 +12,7 @@ import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
 import { CommuneDuJardin } from "../components/ChoixCommune";
 import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
+import { ouvert } from "../lib/ouverture";
 import { dateEcrite, langueActive, LANGUES_OUVERTES, localeActive, T, t, tMessage, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 import { enFrance } from "../lib/planEntretien";
@@ -519,7 +520,7 @@ export default function Settings() {
               </div>
             );
           })}
-          <ChoixCookieBoutique />
+          {ouvert("boutique") && <ChoixCookieBoutique />}
 
           {consents.lastUpdated && (
             <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8 }}>

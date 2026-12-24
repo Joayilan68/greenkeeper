@@ -30,6 +30,7 @@ const { verifiedUserId, getAuthUser, ADMIN_EMAILS } = require("./auth.cjs");
 const { essaiActif, isGuestUser } = require("./premium.cjs");
 const E = require("./equipements.cjs");
 const { aTraduire } = require("./langue.cjs");
+const { ouvert } = require("./ouverture.cjs");
 const { BOXES } = require("./boxes.cjs");
 const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 const { marques: CAMERAS } = require("../src/lib/cameras.json");
@@ -118,10 +119,8 @@ async function clesEnregistrees(supabase, userId, marque, champs) {
   return acces && Object.fromEntries(champs.map(c => [c.id, acces[c.id]]));
 }
 
-// Marques en attente de leur accord écrit pour une app payante (src/lib/equipementsEnAttente.json, choix B de Jordan du
-// 12/12/2026) : connexions refusées en production, toujours testables sur STA
-const EN_ATTENTE = require("../src/lib/equipementsEnAttente.json").marques;
-const enAttente = (marque) => process.env.VERCEL_ENV === "production" && EN_ATTENTE.includes(marque);
+// Équipement pas encore ouvert en production (src/lib/enAttente.json) : connexion refusée, toujours testable sur STA
+const PAS_OUVERT = aTraduire("Cet équipement n'est pas encore disponible dans l'app");
 
 // Retour d'une connexion chez le fabricant (Husqvarna Group : robot ou Gardena ; Netatmo : station), puis retour à
 // « Mes équipements » ; connexion refusée par l'utilisateur (?error=access_denied) : « refus » ; toute autre erreur
@@ -129,7 +128,7 @@ const enAttente = (marque) => process.env.VERCEL_ENV === "production" && EN_ATTE
 async function retourConnexion(req, res, supabase) {
   const etat = E.verifierEtat(req.query.state);
   const objet = etat?.objet;
-  if (objet === "netatmo" && enAttente("netatmo")) return res.redirect(302, "/equipements?netatmo=erreur");
+  if (objet === "netatmo" && !ouvert("station", "netatmo")) return res.redirect(302, "/equipements?netatmo=erreur");
   const gardena = objet === "gardena" || objet === "gardena_robot";
   const fabricant = objet === "netatmo" ? "Netatmo" : gardena ? "Gardena" : "Husqvarna";
   const fin = (resultat) => res.redirect(302, `/equipements?${gardena || objet === "netatmo" ? objet : "husqvarna"}=${resultat}`);
@@ -224,8 +223,8 @@ module.exports = async function handler(req, res) {
       return res.json({ url: E.urlConnexionHusqvarna(userId, adresseRetour(req), action === "husqvarna" ? "robot" : action) });
     }
 
-    if ((action === "netatmo" && enAttente("netatmo")) || ((action === "davis_stations" || action === "davis") && enAttente("davis"))) {
-      return res.status(403).json({ error: aTraduire("Cette station n'est pas encore disponible dans l'app") });
+    if ((action === "netatmo" && !ouvert("station", "netatmo")) || ((action === "davis_stations" || action === "davis") && !ouvert("station", "davis"))) {
+      return res.status(403).json({ error: PAS_OUVERT });
     }
 
     if (action === "netatmo") {
@@ -281,6 +280,7 @@ module.exports = async function handler(req, res) {
       const { type, marque } = req.body, marques = Object.hasOwn(PAR_CLES, type) ? PAR_CLES[type] : {};
       const champs = Object.hasOwn(marques, marque) && marques[marque].champs;
       if (!champs) return res.status(400).json({ error: aTraduire("Marque inconnue") });
+      if (!ouvert(type, marque)) return res.status(403).json({ error: PAS_OUVERT });
       const saisie = Object.fromEntries(champs.map(c => [c.id, String(req.body.cles?.[c.id] || "").trim().slice(0, 200)]));
       const manque = champs.find(c => !saisie[c.id]);
       try {
@@ -307,6 +307,7 @@ module.exports = async function handler(req, res) {
     if (action === "box") {
       const { marque, adresse, cle } = req.body, box = Object.hasOwn(BOXES, marque) && BOXES[marque];
       if (!box) return res.status(400).json({ error: aTraduire("Box inconnue") });
+      if (!ouvert("box")) return res.status(403).json({ error: PAS_OUVERT });
       const saisie = { adresse: String(adresse || "").trim(), cle: String(cle || "").trim() };
       try {
         const { data: siens } = await supabase.from("equipements").select("type, appareil, secret, mesures").eq("user_id", userId).eq("marque", marque);

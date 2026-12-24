@@ -7,8 +7,8 @@ import { hasRobotTondeuse, hasArrosageAuto } from "../lib/planEntretien";
 import CarteRobot from "../components/CarteRobot";
 import CarteArrosage from "../components/CarteArrosage";
 import { useSubscription } from "../lib/useSubscription";
-import { isAndroidTWA, enProduction } from "../lib/platform";
-import { marques as EN_ATTENTE } from "../lib/equipementsEnAttente.json";
+import { isAndroidTWA } from "../lib/platform";
+import { ouvert } from "../lib/ouverture";
 import { marques as ARROSAGES } from "../lib/arrosages.json";
 import { marques as BOXES } from "../lib/boxes.json";
 import { marques as CAMERAS } from "../lib/cameras.json";
@@ -58,37 +58,41 @@ const RETOURS_GARDENA_ROBOT = {
   ...ECHECS_GARDENA,
 };
 
-// Compte gratuit : ce que les équipements connectés apportent avec Premium (mêmes promesses que les cartes de connexion)
+// Ce que les équipements connectés apportent avec Premium (mêmes promesses que les cartes de connexion) ; en production, une
+// ligne pas encore ouverte (src/lib/enAttente.json) est annoncée pour le printemps
 const AVEC_PREMIUM = [
   ["🌡️", aTraduire("Station météo : la pluie réellement tombée et la température de ton jardin remplacent les prévisions pour arroser, tondre ou protéger ton gazon du gel.")],
   ["🤖", aTraduire("Robot tondeuse : l'app te propose de le mettre au repos ou de le relancer, rien n'est envoyé sans ta validation.")],
   ["💧", aTraduire("Arrosage : la bonne dose le matin, et les programmes suspendus quand il pleut.")],
-  ["📷", aTraduire("Caméra : quand tu le demandes, une photo de ta pelouse prise par ta caméra, analysée par Bob.")],
-  ["🏠", aTraduire("Box domotique (Home Assistant, Jeedom) : les appareils du jardin qu'elle connaît, quelle que soit leur marque.")],
+  ["📷", aTraduire("Caméra : quand tu le demandes, une photo de ta pelouse prise par ta caméra, analysée par Bob."), "camera"],
+  ["🏠", aTraduire("Box domotique (Home Assistant, Jeedom) : les appareils du jardin qu'elle connaît, quelle que soit leur marque."), "box"],
 ];
+const lignesPremium = (ouvertes) => AVEC_PREMIUM.filter(([, , quoi]) => ouvert(quoi) === ouvertes).map(([icone, texte]) => (
+  <div key={icone} style={{ display:"flex", gap:8, fontSize:12, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}><span>{icone}</span><span>{t(texte)}</span></div>
+));
 const TYPES_EQUIPEMENT = { station:aTraduire("Station météo"), robot:aTraduire("Robot tondeuse"), arrosage:aTraduire("Arrosage"), camera:aTraduire("Caméra") };
 
 const TYPES_DEMANDE = [["robot", aTraduire("Robot tondeuse")], ["arrosage", aTraduire("Arrosage")], ["station", aTraduire("Station météo")], ["capteur", aTraduire("Capteur de sol")], ["autre", aTraduire("Caméra ou autre")]];
 const NOMS_STATION = { netatmo:"Netatmo", ecowitt:"Ecowitt", davis:"Davis" };
 const NOMS_ROBOT = { husqvarna:"Husqvarna Automower", gardena:"Gardena SILENO" };
-// Stations en attente de l'accord écrit de leur marque (src/lib/equipementsEnAttente.json) : cachées en production
+// Marques pas encore ouvertes en production (src/lib/enAttente.json) : cachées
 const MARQUES_STATION = [["netatmo", "Netatmo"], ["ecowitt", "Ecowitt"], ["davis", "Davis"], ["autre", aTraduire("Autre marque")]]
-  .filter(([m]) => !(enProduction() && EN_ATTENTE.includes(m)));
+  .filter(([m]) => ouvert("station", m));
 const NOTES_STATION = {
   netatmo: aTraduire("Tu te connectes sur le site de Netatmo : Mongazon360 ne voit jamais ton mot de passe ; accès en lecture seule, retirable dans ton compte Netatmo."),
   ecowitt: aTraduire("Ce sont tes propres clés, créées sur ton compte Ecowitt : Mongazon360 lit ta station seulement avec elles. Chiffrées, supprimables sur ecowitt.net."),
   davis: aTraduire("Clés chiffrées, régénérables sur weatherlink.com."),
 };
 const marquesRobot = (demande) => [["husqvarna", "Husqvarna Automower"], ["gardena", "Gardena SILENO"],
-  ...Object.entries(SUR_DEMANDE).map(([id, m]) => [id, demande ? t("{marque} (sur demande)", { marque: m.nom }) : m.nom]), ["autre", demande ? t("Autre marque (sur demande)") : t("Autre marque")]];
+  ...Object.entries(ouvert("demandeMarque") ? SUR_DEMANDE : {}).map(([id, m]) => [id, demande ? t("{marque} (sur demande)", { marque: m.nom }) : m.nom]), ["autre", demande ? t("Autre marque (sur demande)") : t("Autre marque")]];
 const NOTES_ROBOT = {
   husqvarna: aTraduire("Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe."),
   gardena: aTraduire("Tu te connectes sur le site du groupe Husqvarna : Mongazon360 ne voit jamais ton mot de passe ; si ton arrosage Gardena est sur le même compte, il est connecté en même temps."),
 };
-const marquesArrosage = () => [...Object.entries(ARROSAGES).filter(([, m]) => !m.box).map(([id, m]) => [id, m.modeles ? `${m.nom} (${t(m.modeles)})` : m.nom]), ["autre", t("Autre marque")]];
+const marquesArrosage = () => [...Object.entries(ARROSAGES).filter(([id, m]) => !m.box && ouvert("arrosage", id)).map(([id, m]) => [id, m.modeles ? `${m.nom} (${t(m.modeles)})` : m.nom]), ["autre", t("Autre marque")]];
 const MARQUES_CAMERA = [...Object.entries(CAMERAS).map(([id, m]) => [id, m.nom]), ["autre", aTraduire("Autre marque")]];
 const AUTRE_MARQUE = aTraduire("Ta marque n'est pas encore connectable : indique-la avec ton modèle tout en bas de cette page, dans « Ton équipement n'est pas dans la liste ? ». Nous ajoutons en priorité les marques les plus demandées.");
-const parBox = () => t("Relié à une box domotique ({boxes}) ? Connecte-la dans la carte « Box domotique », plus bas : elle marche avec toutes les marques.", { boxes: Object.values(BOXES).map(b => b.nom).join(", ") });
+const parBox = () => ouvert("box") && t("Relié à une box domotique ({boxes}) ? Connecte-la dans la carte « Box domotique », plus bas : elle marche avec toutes les marques.", { boxes: Object.values(BOXES).map(b => b.nom).join(", ") });
 
 // Mes équipements (depuis Mon Gazon) : station météo Netatmo, Ecowitt ou Davis, robot Husqvarna ou Gardena, arrosage
 // (marques de src/lib/arrosages.json), caméra (src/lib/cameras.json) et box domotique (src/lib/boxes.json) connectés ;
@@ -158,6 +162,7 @@ export default function Equipements() {
   const eqRobot = donnees?.equipements?.find(e => e.type === "robot");
   const eqArrosage = donnees?.equipements?.find(e => e.type === "arrosage");
   const eqCamera = donnees?.equipements?.find(e => e.type === "camera");
+  const demandeMarque = ouvert("demandeMarque") && dataActApplicable(profile); // email à la marque d'un robot
   const m = donnees?.station || eq?.mesures;
   const parCles = (marque) => ({ marque, action, envoi, setErreur, onConnecte: charger, dejaEnregistrees: donnees?.equipements?.some(e => e.marque === marque) });
 
@@ -174,9 +179,7 @@ export default function Equipements() {
         {erreur && <div style={{ ...card(), color:"#ef9a9a", fontSize:12 }}>⚠️ {erreur}</div>}
         <div data-tuile="equipements-premium" style={{ ...card(), background:"linear-gradient(135deg,rgba(245,158,11,0.18),rgba(13,43,26,0.85))", border:"1px solid rgba(245,158,11,0.45)" }}>
           <div style={{ fontSize:14, fontWeight:900, color:"#ffe082", marginBottom:8 }}>{t("⭐ Inclus dans Premium")}</div>
-          {AVEC_PREMIUM.map(([icone, texte]) => (
-            <div key={icone} style={{ display:"flex", gap:8, fontSize:12, color:"#e8f5e9", lineHeight:1.5, padding:"3px 0" }}><span>{icone}</span><span>{t(texte)}</span></div>
-          ))}
+          {lignesPremium(true)}
           {!isAndroidTWA() && (
             <button onClick={() => navigate("/subscribe")} style={{ ...bouton, width:"100%", marginTop:10, background:"linear-gradient(135deg,#F59E0B,#D97706)", color:"#1a1a1a" }}>
               {t("Découvrir Premium")}
@@ -349,7 +352,7 @@ export default function Equipements() {
               <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.6, margin:"6px 0 10px" }}>
                 {t("Connecte ton robot : l'app te propose de le mettre au repos quand il pleut, gèle ou pendant un semis, et de le relancer quand les conditions sont bonnes.")}
               </div>
-              <ChoixMarque question={t("Quelle est la marque de ton robot ?")} marques={marquesRobot(dataActApplicable(profile))} choix={marqueRobot} onChoix={setMarqueRobot} />
+              <ChoixMarque question={t("Quelle est la marque de ton robot ?")} marques={marquesRobot(demandeMarque)} choix={marqueRobot} onChoix={setMarqueRobot} />
               {marqueRobot === "husqvarna" && (
                 <>
                   <div style={explication}>{t("Robot Automower relié à l'application Automower Connect : tu te connectes sur le site du groupe Husqvarna, puis tu reviens ici.")}</div>
@@ -364,8 +367,8 @@ export default function Equipements() {
               )}
               {(SUR_DEMANDE[marqueRobot] || marqueRobot === "autre") && (
                 <>
-                  <div style={explication}>{parBox()}</div>
-                  {dataActApplicable(profile) ? <DemandeMarque key={marqueRobot} marque={marqueRobot} action={action} profile={profile} />
+                  {parBox() && <div style={explication}>{parBox()}</div>}
+                  {demandeMarque ? <DemandeMarque key={marqueRobot} marque={marqueRobot} action={action} profile={profile} />
                     : <div style={explication}>{t(AUTRE_MARQUE)}</div>}
                 </>
               )}
@@ -414,13 +417,13 @@ export default function Equipements() {
                 <ConnexionParCles key={marqueArrosage} type="arrosage" icone="💧" chercherQuoi={t("Trouver mon arrosage")} fiche={ARROSAGES[marqueArrosage]}
                   rien={t("Aucun programmateur ni vanne sur ce compte {marque}.", { marque: ARROSAGES[marqueArrosage].nom })} {...parCles(marqueArrosage)} />
               )}
-              {marqueArrosage === "autre" && <div style={explication}>{parBox()}<br/>{t(AUTRE_MARQUE)}</div>}
+              {marqueArrosage === "autre" && <div style={explication}>{parBox()}{parBox() && <br/>}{t(AUTRE_MARQUE)}</div>}
               {ARROSAGES[marqueArrosage] && <div style={note}>{t(ARROSAGES[marqueArrosage].note)}</div>}
             </>
           )}
         </div>
 
-        <div data-tuile="equipements-camera" style={card()}>
+        {ouvert("camera") && <div data-tuile="equipements-camera" style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2" }}>{t("📷 Caméra")}</div>
           {eqCamera ? (
             <>
@@ -455,9 +458,15 @@ export default function Equipements() {
               )}
             </>
           )}
-        </div>
+        </div>}
 
-        {donnees && <BoxDomotique equipements={donnees.equipements} action={action} envoi={envoi} onChange={charger} />}
+        {donnees && ouvert("box") && <BoxDomotique equipements={donnees.equipements} action={action} envoi={envoi} onChange={charger} />}
+        {lignesPremium(false).length > 0 && (
+          <div data-tuile="equipements-a-venir" style={card()}>
+            <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:6 }}>{t("🔜 Au printemps 2027")}</div>
+            {lignesPremium(false)}
+          </div>
+        )}
 
         <div style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>{t("🙋 Ton équipement n'est pas dans la liste ?")}</div>

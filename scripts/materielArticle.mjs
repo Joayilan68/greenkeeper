@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
 import { choisirTondeuse, atteint } from "../src/lib/tondeuses.mjs";
 import { choixAwin, noterChoixAwin, lienBoutique, fenetreBoutique } from "../src/lib/cookieBoutique.mjs";
+import ouverture from "../api/ouverture.cjs";
 import { esc, typo } from "./conseils-template.mjs";
 
 const lire = (nom) => JSON.parse(readFileSync(new URL(`../src/lib/${nom}`, import.meta.url), "utf8"));
@@ -50,13 +51,14 @@ if(c){a.href=lienBoutique(A,page,c.ok);compter(c.ok);}
 else if(fenetreBoutique(A,page,T,compter))e.preventDefault();
 else compter(false);});});})();</script>`;
 
-// Encadré d'un article : 3 gammes par catégorie et 4 produits Amazon au plus, puis les tondeuses LawnMaster ; renvoi vers le
+// Encadré d'un article : 3 gammes par catégorie et 4 produits Amazon au plus, puis les tondeuses LawnMaster (pas en production
+// tant que la boutique n'y est pas ouverte : src/lib/enAttente.json) ; renvoi vers le
 // kit de saison de l'app (lienKit)
 export function blocMateriel(a, lienKit) {
   const cles = (a.produits || "").split(",").map(x => x.trim()).filter(Boolean);
   const amazon = cles.flatMap(cle => (cle === "tonte" ? tondeuses([...new Set(Object.values(AMAZON_PRODUCTS.tonte.tiers).flat())], a.tondeuses)
     : Object.values(CATALOGUE[cle]?.tiers || {}).slice(0, 3)).map(p => ({ ...p, cle }))).slice(0, 4);
-  const boutique = cles.includes("tonte") ? tondeuses(BOUTIQUE.tondeuses, a.tondeuses) : [];
+  const boutique = cles.includes("tonte") && ouverture.ouvert("boutique") ? tondeuses(BOUTIQUE.tondeuses, a.tondeuses) : [];
   if (!amazon.length) return "";
   return `<div class="shop"><h2>🛒 Le matériel conseillé</h2>${amazon.map(p =>
     ligne(p, "sur Amazon", `rel="sponsored noopener noreferrer" data-amazon="${esc(p.cle)}"`)).join("")}${boutique.map(p =>

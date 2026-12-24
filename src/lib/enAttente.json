@@ -1,0 +1,9 @@
+{
+  "_source": "Ce qui est prêt sur la STA mais pas encore ouvert en production (mongazon360.fr) : caché dans l'app et sur le site, refusé par le serveur, absent des consignes de Bob et des textes légaux ; toujours testable sur la STA. Une liste de marques, ou « true » pour toute la fonction. station : accord écrit de la marque attendu pour une app payante (Netatmo l'exige dans ses conditions, Davis n'a pas répondu : choix B de Jordan du 12/12/2026). arrosage, camera, box et demandeMarque (email à la marque d'un robot, « Data Act ») : essais des testeurs équipés attendus (février 2027). boutique : tondeuses LawnMaster (réseau Awin), go de Jordan attendu. Ouvrir = retirer de la liste avec le go de Jordan, changer la date des textes légaux (textesLegaux.json) et tenir à jour le registre des traitements. Règle : src/lib/ouverture.js (app) et api/ouverture.cjs (serveur et site). Langues : langues.json.",
+  "station": ["netatmo", "davis"],
+  "arrosage": ["ecowitt", "linktap", "netro", "opensprinkler"],
+  "camera": true,
+  "box": true,
+  "demandeMarque": true,
+  "boutique": true
+}

@@ -5,6 +5,12 @@
 - **STA** = branche `Staging` (alias Vercel « Branch link Staging ») · Supabase `gwtsfjzzcivdymidlxwp` (Beta)
 - **STA doit être identique à la PROD.** Seule exception : un développement en cours de test sur STA,
   qui peut alors être en avance sur la PROD jusqu'à sa validation et son passage en prod.
+- Prêt sur STA mais pas encore ouvert en production (STA, 24/12/2026) : une seule liste, `src/lib/enAttente.json` (équipements en
+  attente d'un accord ou des testeurs, boutique LawnMaster), et `src/lib/langues.json` pour les langues. Règle `ouvert(quoi,
+  marque)` : `src/lib/ouverture.js` (app, textes légaux compris) et `api/ouverture.cjs` (serveur, consignes de Bob, articles du
+  site). En production, ce qui est listé est caché, refusé par le serveur et absent des textes. Une mise en prod donne donc à
+  `main` le contenu exact de `Staging`, sans rien reporter à la main ; ouvrir une fonction = la retirer de la liste, avec le go de
+  Jordan. Toute nouvelle fonction pas encore validée pour la prod y entre dès sa construction.
 - Après chaque passage en prod, vérifier l'alignement : `git diff --quiet origin/main origin/Staging`.
 - **Mise en prod groupée de décembre (décision du 05/10/2026)** : du 5/10 au 14/12/2026, les évolutions sont restées sur
   STA, testées, et sont parties ensemble en prod le 14/12/2026 (go de Jordan du 12/12) ; exceptions passées avant : la
@@ -518,7 +524,7 @@
   20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
   avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
 - Boutique LawnMaster (fabricant Cleva, 1er programme Awin accepté, 23/12/2026 ; sur STA depuis le 24/12/2026, en prod avec le go
-  de Jordan et les textes légaux du même jour) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
+  de Jordan et les textes légaux du même jour : `boutique` de `enAttente.json`) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
   eu.cleva.com : à relire à chaque printemps), dans la page Produits (`LigneBoutique.jsx` ; France, Belgique et Luxembourg : livraison
   gratuite, sans douane) et dans l'encadré des articles sur la tonte (`scripts/materielArticle.mjs` ; en-tête facultatif
   `tondeuses` : `mulching` ou `robot`). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
@@ -766,8 +772,8 @@
   prochains connecteurs et chiffres à présenter aux marques.
 - Stations en attente de l'accord écrit de leur marque pour une app payante : Netatmo (ses conditions l'exigent) et Davis (sans
   réponse) ; décision de Jordan du 12/12/2026 (choix B) : cachées dans « Mes équipements », refusées par `api/objets.js` et
-  absentes des consignes de Bob et de la politique de confidentialité (6.3) en production, testables sur STA (liste
-  `src/lib/equipementsEnAttente.json`, `enProduction` de `src/lib/platform.js`). Une marque qui donne son accord sort de la liste.
+  absentes des consignes de Bob et de la politique de confidentialité (6.3) en production, testables sur STA (`station` de
+  `src/lib/enAttente.json`). Une marque qui donne son accord sort de la liste.
 - Netatmo (station) : connexion OAuth (accès en lecture `read_station`), adresse de retour `https://<domaine>/api/objets`
   à déclarer dans l'application Netatmo (dev.netatmo.com) ; variables Vercel `NETATMO_CLIENT_ID` et `NETATMO_CLIENT_SECRET`
   (Production et Preview). Mesures : module extérieur, pluviomètre (pluie depuis minuit), anémomètre ; ignorées au-delà de 3 h.
@@ -786,7 +792,8 @@
 - Étude des marques du 23/12/2026 (demande de Jordan : le plus de connexions possible, quelle que soit la taille de la
   marque) : page privée « Marques connectables » (claude.ai : état et source officielle de chaque marque). Go de Jordan du
   23/12 pour tous les types d'automatisation, construits sur STA le jour même (4 points suivants) ; en prod après les essais
-  des testeurs et son go, avec le registre des traitements à jour (nouveaux destinataires). Commande d'un appareil toujours
+  des testeurs et son go, avec le registre des traitements à jour (nouveaux destinataires) : fermés en production par
+  `enAttente.json`, « Mes équipements » annonçant caméra et box « Au printemps 2027 ». Commande d'un appareil toujours
   validée par l'utilisateur ; contrat développeur de la marque lu avant chaque connecteur. Accès à demander : Navimow (demande
   déposée le 24/12, avec l'accord de Jordan, par le formulaire de leur équipe coopération, seule voie acceptée :
   navimow.com/pages/cooperate), LawnMaster (email de Jordan du 23/12 ; 3 robots connectés par l'application OcuMow, sans API

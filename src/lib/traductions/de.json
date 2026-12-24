@@ -1686,7 +1686,6 @@
  "Application Key et API Key requises": "Application Key und API Key erforderlich",
  "Clés et station requises": "Schlüssel und Station erforderlich",
  "Connexion pas encore disponible": "Verbindung noch nicht verfügbar",
- "Cette station n'est pas encore disponible dans l'app": "Diese Station ist in der App noch nicht verfügbar",
  "Connexion Netatmo pas encore disponible": "Netatmo-Verbindung noch nicht verfügbar",
  "API Key v2 et API Secret requis": "API Key v2 und API Secret erforderlich",
  "Station requise": "Station erforderlich",
@@ -2507,5 +2506,7 @@
  "La pluie suffit — ton gazon supporte le sec : arrose-le seulement en canicule (dès {temperature} °C)": "Der Regen reicht — dein Rasen verträgt Trockenheit: Bewässere ihn nur bei großer Hitze (ab {temperature} °C)",
  "ray-grass fin et pâturin": "feines Weidelgras und Wiesenrispe",
  "bermuda (gazon chaud)": "Bermudagras (Warmzeitrasen)",
- "Au printemps, ton gazon s'aère : pas de scarification.": "Im Frühling wird dein Rasen aerifiziert, nicht vertikutiert."
+ "Au printemps, ton gazon s'aère : pas de scarification.": "Im Frühling wird dein Rasen aerifiziert, nicht vertikutiert.",
+ "🔜 Au printemps 2027": "🔜 Ab Frühjahr 2027",
+ "Cet équipement n'est pas encore disponible dans l'app": "Dieses Gerät ist in der App noch nicht verfügbar"
 }

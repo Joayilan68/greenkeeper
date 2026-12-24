@@ -2838,3 +2838,11 @@ du premier onglet).
   recevoir. Contrôles : tâches du matin et du soir rejouées avec une base simulée, ancienne et nouvelle version côte à côte (3 971
   messages, mêmes destinataires, même ordre), 105 000 situations du moteur, aucun reste de français en anglais ni en allemand. Aucun
   email n'est parti pour de vrai : les tâches planifiées n'existent qu'en prod.
+- 24/12/2026 (nuit) — Prochaine mise en prod préparée autrement : au lieu de reporter les évolutions une par une, la PROD prendra le
+  contenu exact de la STA, et ce qui n'est pas validé reste caché et refusé en production par une seule liste
+  (`src/lib/enAttente.json` : Netatmo, Davis, vannes Ecowitt, LinkTap, Netro, OpenSprinkler, caméras, box domotiques, email à la
+  marque d'un robot, boutique LawnMaster ; langues : `langues.json`). Textes légaux et consignes de Bob suivent la même liste.
+  Comparaison PROD d'aujourd'hui contre future version, en mode production : 30 écrans (compte Premium, compte gratuit, visiteur, en
+  décembre et en juin), 57 refus et accès du serveur des équipements, 61 pages du site, 3 971 notifications et emails de 16 journées
+  simulées (mêmes destinataires, même ordre). Rien ne change en dehors des nouveautés et des corrections déjà notées. Base de PROD
+  déjà prête. Aucune mise en prod sans le go de Jordan.
