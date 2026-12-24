@@ -2717,3 +2717,11 @@ du premier onglet).
   Bitwarden payant et demande si c'est utile. Réponse : pas de nouveau service. La double validation du compte Infomaniak (gratuite,
   5 minutes) protège à la fois les documents de kDrive et la copie des clés ; presque toutes les clés se refont depuis le compte du
   service. Fiche de sa page d'actions remplacée ; la ligne « Sécuriser les secrets » de la feuille de route est à remplacer par elle.
+- 24/12/2026 (après-midi) — Plan de mars écrit (demande de Jordan du jour), document « Mongazon360 : plan de mars 2027, de bout en
+  bout » : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF . Écrire à tous les paysagistes français n'est pas la bonne voie :
+  environ 60 000 entreprises, un annuaire officiel sans email ni téléphone, 100 000 € de timbres, et un envoi d'emails en nombre
+  ferait bloquer les nôtres. À la place : relais de la profession dans toute la France et contact direct dans une zone pilote.
+  « Trouver un pro » se construit sur STA en janvier et ouvre le 1/03/2027 si 5 paysagistes sont prêts le 26/02. Budget : 250 € au
+  plus. Quatre décisions demandées à Jordan avant le 8/01 (année offerte après l'appel du pro ; zone pilote ; contact payé seul,
+  sans commission ; budget). Point relevé en chemin : depuis le 1/09/2026, toute entreprise doit pouvoir recevoir des factures
+  électroniques par une plateforme agréée ; aucune trace d'un choix dans nos notes, à dire à Jordan.

@@ -674,8 +674,15 @@
   `api/rgpd-data.js`, correctif en prod le 19/12/2026, go de Jordan ; point 8 du registre V7). Coordonnées jamais transmises à un pro : à l'ouverture, chacun fait sa demande dans l'app. Synthèse par
   département avec les demandes des pros : Pilotage → Activité (« Trouver un pro »).
 - Recrutement : publications de Jordan dans ses groupes de pros (lien suivi `utm_campaign=groupe-<nom>`), puis petite pub
-  Facebook vers la page en février 2027, un mois avant la reprise des entretiens (décision de Jordan du 9/11/2026). Pas de
-  démarchage ni de réponse par message privé.
+  Facebook vers la page en février 2027, un mois avant la reprise des entretiens (décision de Jordan du 9/11/2026). Contact
+  direct des entreprises demandé par Jordan le 24/12/2026 (remplace « pas de démarchage » du 31/10) : relais de la profession
+  dans toute la France et zone pilote pour les emails, écrits un par un ; jamais d'envoi en nombre (interdit par Resend et par la
+  messagerie), jamais d'adresse devinée (CNIL), une phrase de refus dans chaque email ; rien n'est envoyé sans l'accord de Jordan.
+- Plan de mars 2027 (demande de Jordan du 24/12/2026 : processus de bout en bout pour les paysagistes et les particuliers, 1 an
+  de Premium offert contre un formulaire rempli) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF (parcours, calendrier, budget,
+  règles, sources). « Trouver un pro » construit sur STA en janvier, ouverture visée le 1/03/2027. Réponses de Jordan attendues
+  avant le 8/01 sur 4 points : année offerte après l'appel du pro, zone pilote, contact payé seul (sans commission), budget de
+  250 € au plus. Le modèle ci-dessus reste en vigueur jusque-là.
 
 ## Équipements connectés
 - Table `equipements` (serveur uniquement, RLS sans politique) via `api/objets.js` ; logique et connecteurs dans
