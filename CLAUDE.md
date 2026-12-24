@@ -678,10 +678,11 @@
   marque) : page privée « Marques connectables » (claude.ai : état et source officielle de chaque marque). Go de Jordan du
   23/12 pour tous les types d'automatisation, construits sur STA le jour même (4 points suivants) ; en prod après les essais
   des testeurs et son go, avec le registre des traitements à jour (nouveaux destinataires). Commande d'un appareil toujours
-  validée par l'utilisateur ; contrat développeur de la marque lu avant chaque connecteur. Accès à demander : Navimow et
-  LawnMaster (emails de Jordan du 23/12 ; LawnMaster : 3 robots connectés par l'application OcuMow, sans API publique), AL-KO,
-  SOLEM, Shelly (ses conditions interdisent à l'utilisateur de donner sa clé), Homey (identifiant développeur gratuit, à créer
-  par Jordan en février avec les testeurs).
+  validée par l'utilisateur ; contrat développeur de la marque lu avant chaque connecteur. Accès à demander : Navimow (demande
+  déposée le 24/12, avec l'accord de Jordan, par le formulaire de leur équipe coopération, seule voie acceptée :
+  navimow.com/pages/cooperate), LawnMaster (email de Jordan du 23/12 ; 3 robots connectés par l'application OcuMow, sans API
+  publique), AL-KO, SOLEM, Shelly (ses conditions interdisent à l'utilisateur de donner sa clé), Homey (identifiant développeur
+  gratuit, à créer par Jordan en février avec les testeurs).
 - Arrosages avec les clés de l'utilisateur (STA, 23/12/2026) : vannes Ecowitt WFC01 et WFC02, LinkTap, Netro, OpenSprinkler
   (`src/lib/arrosages.json`, `api/arrosages.cjs`) ; une zone à la fois, passages du jour comptés par zone, arrêt possible à
   tout moment. Vanne ouverte sans durée (Ecowitt, box domotique) : arrêt noté dans la table `arrets_arrosage` (serveur

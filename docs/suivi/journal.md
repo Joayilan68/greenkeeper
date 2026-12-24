@@ -2631,3 +2631,8 @@ du premier onglet).
   Contrôles : 63 essais des emails et de la base simulés, 71 à l'écran (téléphone et ordinateur), code à scanner relu, impression
   en noir et blanc regardée, build refusé si une date change sans refaire les PDF ; essais du site, de l'accueil, des
   notifications et de l'app relancés. À passer en prod avec la page calendrier.
+- 24/12/2026 (matin) — Navimow : leur support a répondu ; nos premiers emails étaient partis à une adresse marketing, et les
+  demandes de partenariat passent par le formulaire de leur équipe coopération (navimow.com/pages/cooperate). Demande déposée le
+  jour même, avec l'accord de Jordan (accès à leur API, données et commandes ouvertes, usage dans une app payante) ; envoi
+  confirmé par leur site, réponse attendue sur l'adresse de contact. L'email que l'app prépare pour un propriétaire garde
+  l'adresse de leur notice Data Act, qui répond.
