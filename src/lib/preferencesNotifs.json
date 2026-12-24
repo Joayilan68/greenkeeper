@@ -9,7 +9,7 @@
       "types": ["ligue_"] },
     { "id": "articles", "icone": "📖", "label": "Le conseil de la semaine", "desc": "Un article de saison, à lire dans l'app",
       "types": ["article_semaine"] },
-    { "id": "astuces", "icone": "💡", "label": "Astuces de Bob et série", "desc": "Le conseil du jour, ta série, ton classement",
+    { "id": "astuces", "icone": "💡", "label": "Astuces de Bob et série", "desc": "Le conseil du jour, ta série",
       "types": ["educatif", "gami_", "conseil_jour"] },
     { "id": "nouveautes", "icone": "🆕", "label": "Nouveautés et bilans", "desc": "Ton bilan du mois et de la saison, les nouveautés de l'app",
       "types": ["annonce_", "bilan_"] }
