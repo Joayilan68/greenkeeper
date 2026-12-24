@@ -6,7 +6,7 @@
 const { reportServerError } = require("./alerting.cjs");
 const { verifiedUserId, compteExclu } = require("./auth.cjs");
 const { accesPremiumCompte } = require("./premium.cjs");
-const LANGUES = require("../src/lib/langues.json").langues.map(l => l.code);
+const { langueDe } = require("./langue.cjs");
 
 const MAX_TEXTE = 500;
 const CONSERVATION_JOURS = 730; // politique de confidentialité 5.3 et 5.8 : 2 ans
@@ -25,7 +25,7 @@ async function handler(req, res) {
   const note = Number(b.note);
   if (!Number.isInteger(note) || note < 1 || note > 5) return res.status(400).json({ error: "Note de 1 à 5 attendue" });
   const manque = String(b.manque ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_TEXTE) || null;
-  const langue = LANGUES.includes(b.langue) ? b.langue : "fr";
+  const langue = langueDe(b.langue);
 
   try {
     const supabase = require("@supabase/supabase-js").createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);

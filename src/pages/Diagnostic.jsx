@@ -18,7 +18,7 @@ import { suiviAProposer, comparaisonSuivi, travauxDuDernier } from "../lib/suivi
 import { useParcours } from "../lib/useParcours";
 import { useCamera } from "../lib/useCamera";
 import { enFrance, moisCalendrier, paysCouvert, zoneClimatique } from "../lib/planEntretien";
-import { localeActive, T, t, tn } from "../lib/langue";
+import { localeActive, T, t, tMessage, tn } from "../lib/langue";
 
 const SEV_COLORS = {
   faible:   { bg:"rgba(76,175,80,0.15)",   border:"rgba(76,175,80,0.4)",   text:"#a5d6a7", badge:"#2e7d32" },
@@ -164,7 +164,7 @@ export default function Diagnostic() {
       body: JSON.stringify({ id: travauxDernier.diagnostic.id, actions, date }),
     });
     const row = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(row.error || t("Enregistrement impossible, réessaie dans un instant."));
+    if (!r.ok) throw new Error(row.error ? tMessage(row.error) : t("Enregistrement impossible, réessaie dans un instant."));
     setHistoSupabase(h => h.map(d => d.id === row.id ? row : d));
   };
 
@@ -238,7 +238,7 @@ export default function Diagnostic() {
         throw new Error(t("Erreur serveur ({statut}). Réessaie ou contacte le support si le problème persiste.", { statut: res.status }));
       }
 
-      if (!res.ok || data.error) throw new Error(data.error || t("Erreur serveur"));
+      if (!res.ok || data.error) throw new Error(data.error ? tMessage(data.error) : t("Erreur serveur"));
       // Photo inexploitable : pas de score ni d'historique, Bob explique comment la reprendre
       if (data.analysis?.photo_exploitable === false) {
         setResult({ analysis: data.analysis });

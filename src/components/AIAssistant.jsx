@@ -11,7 +11,8 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
 import { isAndroidTWA } from "../lib/platform";
-import { OFFRE, offreEnCours } from "../lib/offreSaison";
+import { OFFRE, enEuros, offreEnCours } from "../lib/offreSaison";
+import { aTraduire, langueActive, t, T, tMessage, tn } from "../lib/langue";
 import { useProfile } from "../lib/useProfile";
 import { useWeather } from "../lib/useWeather";
 import { useSubscription } from "../lib/useSubscription";
@@ -23,10 +24,10 @@ import { trackFunnel } from "../lib/funnel";
 
 // Questions suggérées selon la saison
 const SUGGESTIONS = {
-  printemps: ["Quand faire ma première tonte ?", "Faut-il scarifier ce printemps ?", "Quel engrais de printemps choisir ?", "Comment regarnir les trous de l'hiver ?"],
-  ete:       ["Combien arroser par forte chaleur ?", "Mon gazon jaunit, pourquoi ?", "À quelle hauteur tondre en été ?", "Faut-il arroser un gazon en dormance ?"],
-  automne:   ["Quand regarnir mon gazon ?", "Comment éliminer la mousse ?", "Quel engrais d'automne choisir ?", "Faut-il ramasser les feuilles mortes ?"],
-  hiver:     ["Comment préparer mon gazon pour l'hiver ?", "Peut-on marcher sur un gazon gelé ?", "Faut-il chauler ma pelouse ?", "Comment hiverner ma tondeuse ?"],
+  printemps: [aTraduire("Quand faire ma première tonte ?"), aTraduire("Faut-il scarifier ce printemps ?"), aTraduire("Quel engrais de printemps choisir ?"), aTraduire("Comment regarnir les trous de l'hiver ?")],
+  ete:       [aTraduire("Combien arroser par forte chaleur ?"), aTraduire("Mon gazon jaunit, pourquoi ?"), aTraduire("À quelle hauteur tondre en été ?"), aTraduire("Faut-il arroser un gazon en dormance ?")],
+  automne:   [aTraduire("Quand regarnir mon gazon ?"), aTraduire("Comment éliminer la mousse ?"), aTraduire("Quel engrais d'automne choisir ?"), aTraduire("Faut-il ramasser les feuilles mortes ?")],
+  hiver:     [aTraduire("Comment préparer mon gazon pour l'hiver ?"), aTraduire("Peut-on marcher sur un gazon gelé ?"), aTraduire("Faut-il chauler ma pelouse ?"), aTraduire("Comment hiverner ma tondeuse ?")],
 };
 const saison = (m) => m >= 3 && m <= 5 ? "printemps" : m >= 6 && m <= 8 ? "ete" : m >= 9 && m <= 11 ? "automne" : "hiver";
 const HISTORY_MAX = 20; // messages gardés sur l'appareil
@@ -34,16 +35,16 @@ const HISTORY_MAX = 20; // messages gardés sur l'appareil
 // Compteur de l'en-tête : questions restantes, en toutes lettres (« 0/3 » se lisait comme « 0 utilisée », demande de
 // Jordan du 30/10/2026)
 const compteurQuestions = ({ remaining, limit, period }) => {
-  const quand = period === "day" ? "aujourd'hui" : "ce mois-ci";
-  if (remaining <= 0) return `plus de question ${quand}`;
-  const s = remaining > 1 ? "s" : "";
-  return `${remaining} question${s} restante${s} sur ${limit} ${quand}`;
+  const jour = period === "day";
+  if (remaining <= 0) return jour ? t("plus de question aujourd'hui") : t("plus de question ce mois-ci");
+  return jour ? tn("{n} question restante sur {limit} aujourd'hui", "{n} questions restantes sur {limit} aujourd'hui", remaining, { limit })
+    : tn("{n} question restante sur {limit} ce mois-ci", "{n} questions restantes sur {limit} ce mois-ci", remaining, { limit });
 };
 
 // ── Message d'accueil avec mention IA obligatoire ──────────────────────────
 const WELCOME_MESSAGE = {
   role: "assistant",
-  content: "Salut ! 🌿 Moi c'est Bob, ton assistant gazon.\n\n⚠️ Je suis une IA : mes réponses peuvent contenir des inexactitudes et ne remplacent pas l'avis d'un professionnel du jardinage.\n\nPose-moi tes questions sur ta pelouse et ton jardin !",
+  content: aTraduire("Salut ! 🌿 Moi c'est Bob, ton assistant gazon.\n\n⚠️ Je suis une IA : mes réponses peuvent contenir des inexactitudes et ne remplacent pas l'avis d'un professionnel du jardinage.\n\nPose-moi tes questions sur ta pelouse et ton jardin !"),
 };
 
 // Mise en forme légère des réponses de Bob (titres, gras, listes, citations, tableaux, liens), sans HTML injecté.
@@ -210,21 +211,20 @@ export default function AIAssistant() {
           profile:  profile || {},
           score,
           month,
+          langue: langueActive(),
         })
       });
       const data = await res.json();
       if (typeof data.remaining === "number") setQuota({ remaining: data.remaining, limit: data.limit, period: data.period });
-      const fallback = res.status === 429
-        ? (data.error || "Limite journalière atteinte. Revenez demain !")
-        : "Désolé, une erreur est survenue.";
       setMessages(prev => [...prev, {
         role:"assistant",
-        content: data.reply || fallback
+        content: data.busy ? tMessage(data.reply) : data.reply
+          || ([429, 503].includes(res.status) ? tMessage(data.error) : t("Désolé, une erreur est survenue."))
       }]);
     } catch {
       setMessages(prev => [...prev, {
         role:"assistant",
-        content:"❌ Impossible de contacter Bob. Vérifie ta connexion."
+        content:t("❌ Impossible de contacter Bob. Vérifie ta connexion.")
       }]);
     }
     setLoading(false);
@@ -268,7 +268,7 @@ export default function AIAssistant() {
         }}>
 
           {/* Header */}
-          <div style={{ padding:"14px 16px", borderBottom:"1px solid rgba(255,255,255,0.08)", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
+          <div style={{ padding:"14px 16px", borderBottom:"1px solid rgba(255,255,255,0.08)", display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, flexShrink:0 }}>
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
               <div style={{ width:36, height:36, borderRadius:"50%", background:"rgba(67,160,71,0.2)", border:"1px solid rgba(67,160,71,0.4)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18 }}>
                 🤖
@@ -276,14 +276,14 @@ export default function AIAssistant() {
               <div>
                 <div style={{ fontSize:14, fontWeight:800, color:"#a5d6a7" }}>Bob</div>
                 <div style={{ fontSize:10, color:"#81c784" }}>
-                  Ton assistant gazon{score !== null && ` · Score : ${score}/100`}
+                  {t("Ton assistant gazon")}{score !== null && ` · ${t("Score : {score}/100", { score })}`}
                   {isAdmin && " · 👑 Admin"}
                   {quota && !quota.unlimited && ` · ${compteurQuestions(quota)}`}
                 </div>
               </div>
             </div>
             <button onClick={clearChat} style={{ background:"none", border:"none", color:"#4a7c5c", fontSize:11, cursor:"pointer" }}>
-              🗑️ Effacer
+              {t("🗑️ Effacer")}
             </button>
           </div>
 
@@ -304,7 +304,7 @@ export default function AIAssistant() {
           }}>
             <span style={{ fontSize: 12, flexShrink: 0 }}>⚠️</span>
             <span>
-              <strong>Bob est une IA.</strong> Ses réponses peuvent contenir des inexactitudes et <strong>ne remplacent pas l'avis d'un professionnel</strong> du jardinage.
+              <T texte={"<0>Bob est une IA.</0> Ses réponses peuvent contenir des inexactitudes et <1>ne remplacent pas l'avis d'un professionnel</1> du jardinage."} balises={[<strong />, <strong />]} />
             </span>
           </div>
 
@@ -314,11 +314,11 @@ export default function AIAssistant() {
             {/* Suggestions au 1er message */}
             {messages.length === 1 && (
               <div style={{ marginBottom:8 }}>
-                <div style={{ fontSize:10, color:"#4a7c5c", marginBottom:8, fontWeight:700, letterSpacing:1 }}>QUESTIONS FRÉQUENTES</div>
+                <div style={{ fontSize:10, color:"#4a7c5c", marginBottom:8, fontWeight:700, letterSpacing:1 }}>{t("QUESTIONS FRÉQUENTES")}</div>
                 <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
                   {SUGGESTIONS[saison(month)].map(s => (
-                    <button key={s} onClick={() => sendMessage(s)} style={{ background:"rgba(67,160,71,0.12)", border:"1px solid rgba(67,160,71,0.3)", borderRadius:20, padding:"5px 10px", color:"#a5d6a7", fontSize:11, cursor:"pointer" }}>
-                      {s}
+                    <button key={s} onClick={() => sendMessage(t(s))} style={{ background:"rgba(67,160,71,0.12)", border:"1px solid rgba(67,160,71,0.3)", borderRadius:20, padding:"5px 10px", color:"#a5d6a7", fontSize:11, cursor:"pointer" }}>
+                      {t(s)}
                     </button>
                   ))}
                 </div>
@@ -343,10 +343,10 @@ export default function AIAssistant() {
                   fontSize:13, lineHeight:1.6, color:"#e8f5e9",
                   whiteSpace: m.role === "user" ? "pre-wrap" : "normal",
                 }}>
-                  {m.role === "assistant" ? <BobText text={m.content} /> : m.content}
+                  {m.role === "assistant" ? <BobText text={i ? m.content : t(m.content)} /> : m.content}
                   {m.role === "assistant" && AMAZON.test(m.content) && (
                     <div style={{ fontSize:10, color:"#81c784", marginTop:6, fontStyle:"italic" }}>
-                      Lien partenaire Amazon : en tant que Partenaire Amazon, Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût pour toi.
+                      {t("Lien partenaire Amazon : en tant que Partenaire Amazon, Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût pour toi.")}
                     </div>
                   )}
                 </div>
@@ -361,10 +361,13 @@ export default function AIAssistant() {
           {epuise && (
             <div style={{ padding:"10px 14px", borderTop:"1px solid rgba(255,255,255,0.08)", fontSize:12, color:"#ffe082", lineHeight:1.5, flexShrink:0 }}>
               {quota.period === "day"
-                ? "Tu as posé toutes tes questions du jour. Bob te retrouve demain ! 🌿"
-                : <>Tes {quota.limit} questions gratuites du mois sont utilisées. Elles reviennent le 1er du mois.
-                    {!isPaid && !isAndroidTWA() && <> <span onClick={() => { setOpen(false); navigate("/subscribe"); }} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer", fontWeight:700 }}>Passe Premium</span> pour 20 questions par jour{offreEnCours() ? ` (1re année à ${String(OFFRE.prixOffre).replace(".", ",")} € en ce moment)` : ""}.</>}
-                    {!isPaid && <div style={{ marginTop:6 }}>🎁 <span onClick={() => { setOpen(false); navigate("/my-lawn"); }} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer", fontWeight:700 }}>Parraine un ami</span> : 1 mois de Premium offert pour lui, et pour toi dès qu'il utilise l'app.</div>}</>}
+                ? t("Tu as posé toutes tes questions du jour. Bob te retrouve demain ! 🌿")
+                : <>{t("Tes {limit} questions gratuites du mois sont utilisées. Elles reviennent le 1er du mois.", { limit: quota.limit })}
+                    {!isPaid && !isAndroidTWA() && <>{" "}<T vars={{ prix: enEuros(OFFRE.prixOffre) }} texte={offreEnCours()
+                      ? aTraduire("<0>Passe Premium</0> pour 20 questions par jour (1re année à {prix} en ce moment).")
+                      : aTraduire("<0>Passe Premium</0> pour 20 questions par jour.")}
+                      balises={[<span onClick={() => { setOpen(false); navigate("/subscribe"); }} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer", fontWeight:700 }} />]} /></>}
+                    {!isPaid && <div style={{ marginTop:6 }}><T texte={"🎁 <0>Parraine un ami</0> : 1 mois de Premium offert pour lui, et pour toi dès qu'il utilise l'app."} balises={[<span onClick={() => { setOpen(false); navigate("/my-lawn"); }} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer", fontWeight:700 }} />]} /></div>}</>}
             </div>
           )}
 
@@ -373,7 +376,7 @@ export default function AIAssistant() {
             <input
               ref={inputRef}
               type="text"
-              placeholder="Pose ta question à Bob..."
+              placeholder={t("Pose ta question à Bob...")}
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === "Enter" && !e.shiftKey && sendMessage()}

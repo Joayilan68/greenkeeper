@@ -4,7 +4,7 @@ import { ClerkProvider } from "@clerk/clerk-react";
 import App from "./App";
 import { sendBugAlert } from "./lib/usePilotage";
 import { traductionClerk } from "./lib/traductionsClerk";
-import { demarrerLangue, useLangue } from "./lib/langue";
+import { demarrerLangue, t, useLangue } from "./lib/langue";
 import "./index.css";
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -92,7 +92,7 @@ class ErrorBoundary extends React.Component {
         }}>
           <div style={{ fontSize: 40, marginBottom: 16 }}>⚠️</div>
           <div style={{ color: "#ef9a9a", fontSize: 14, fontWeight: 700, marginBottom: 8 }}>
-            Erreur de chargement
+            {t("Erreur de chargement")}
           </div>
           <div style={{
             color: "#ffcc80", fontSize: 12,

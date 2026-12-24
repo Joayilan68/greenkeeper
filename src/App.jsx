@@ -41,6 +41,7 @@ import ORIGINE from "./lib/origineVisite.json";
 import { lieuVisiteur } from "./lib/origineVisite.mjs";
 import { apresGeste }            from "./lib/gesteHumain";
 import { connecteProbable }      from "./lib/connecteProbable";
+import { t, T }            from "./lib/langue";
 import { usePageMeta }     from "./lib/usePageMeta";      // titre / description / canonique par page
 import { isAnonPending, getAnonIdIfAny, setAnonPending } from "./lib/anonId"; // ✅ rattachement diagnostic anonyme
 
@@ -206,15 +207,15 @@ function LoadingScreen() {
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         {lent && (
           <div role="status" style={{ marginTop: 22, color: "#e8f5e9", fontFamily: "inherit" }}>
-            <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.35 }}>Le chargement prend plus de temps que prévu</div>
+            <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.35 }}>{t("Le chargement prend plus de temps que prévu")}</div>
             <p style={{ fontSize: 14, color: "#a5d6a7", lineHeight: 1.5, margin: "8px 0 16px" }}>
-              Ta connexion internet est peut-être lente, ou un bloqueur de publicités empêche l'app de s'ouvrir.
+              {t("Ta connexion internet est peut-être lente, ou un bloqueur de publicités empêche l'app de s'ouvrir.")}
             </p>
             <button onClick={() => window.location.reload()} style={{ background: "linear-gradient(135deg,#43a047,#2e7d32)",
               color: "#fff", border: "none", borderRadius: 12, padding: "12px 22px", fontSize: 15, fontWeight: 800,
-              cursor: "pointer", fontFamily: "inherit" }}>Réessayer</button>
+              cursor: "pointer", fontFamily: "inherit" }}>{t("Réessayer")}</button>
             <p style={{ fontSize: 13, color: "#a5d6a7", margin: "16px 0 0" }}>
-              En attendant : <a href="/conseils" style={{ color: "#c8e6c9", fontWeight: 700 }}>lire nos conseils gazon</a>
+              <T texte={"En attendant : <0>lire nos conseils gazon</0>"} balises={[<a href="/conseils" style={{ color: "#c8e6c9", fontWeight: 700 }} />]} />
             </p>
           </div>
         )}

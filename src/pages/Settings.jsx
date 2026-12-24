@@ -12,7 +12,7 @@ import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
 import { CommuneDuJardin } from "../components/ChoixCommune";
 import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
-import { langueActive, LANGUES_OUVERTES, localeActive, T, t, tn } from "../lib/langue";
+import { langueActive, LANGUES_OUVERTES, localeActive, T, t, tMessage, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 import { enFrance } from "../lib/planEntretien";
 
@@ -149,7 +149,7 @@ export default function Settings() {
           setTimeout(() => window.location.reload(), 1500);
         }
       } else {
-        setGuestMsg({ ok: false, text: data.error || t("Code invalide.") });
+        setGuestMsg({ ok: false, text: data.error ? tMessage(data.error) : t("Code invalide.") });
         setGuestLoading(false);
       }
     } catch (e) {
@@ -184,7 +184,7 @@ export default function Settings() {
       window.location.href = data.url;
     } catch (e) {
       console.error("[Portal]", e);
-      setPortalError(e.message || t("Erreur lors de l'ouverture du portail."));
+      setPortalError(e.message ? tMessage(e.message) : t("Erreur lors de l'ouverture du portail."));
       setPortalLoading(false);
     }
   };
@@ -672,7 +672,7 @@ export default function Settings() {
             // Rapport de suppression affiché après l'appel API
             <div style={{ fontSize:11, color:"#e8f5e9", lineHeight:1.6 }}>
               <div style={{ fontWeight:800, marginBottom:8, color: deleteReport.success ? "#a5d6a7" : "#f9a825" }}>
-                {deleteReport.message}
+                {tMessage(deleteReport.message)}
               </div>
               {deleteReport.errors?.length > 0 && (
                 <details style={{ marginTop:8 }}>

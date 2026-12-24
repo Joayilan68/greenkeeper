@@ -7,6 +7,8 @@
 //     abonné → crédit Stripe d'un mois sur la prochaine facture. Récompenses versées par la tâche du matin.
 // Conditions publiées dans les CGV (article « Parrainage et codes créateurs »).
 
+const { aTraduire } = require("./langue.cjs");
+
 const MOIS_OFFERT_JOURS = 30;
 const RECOMPENSES_PAR_AN = 12;
 const CREDIT_ABONNE_CENTIMES = Math.round(require("../src/lib/offreSaison.json").prixMensuel * 100); // un mois au prix mensuel
@@ -76,14 +78,14 @@ async function monCode(sb, userId) {
 // Code saisi ou reçu par lien à l'inscription : 1 mois offert au filleul. Erreurs lisibles par l'utilisateur.
 async function utiliserCode(sb, userId, brut) {
   const code = normCode(brut);
-  if (!codeValide(code)) throw new Error("Code invalide");
+  if (!codeValide(code)) throw new Error(aTraduire("Code invalide"));
   const { data: c } = await sb.from("codes").select("code, type, user_id, actif").eq("code", code).maybeSingle();
-  if (!c || !c.actif) throw new Error("Ce code n'existe pas ou n'est plus actif");
-  if (c.user_id === userId) throw new Error("Tu ne peux pas utiliser ton propre code");
+  if (!c || !c.actif) throw new Error(aTraduire("Ce code n'existe pas ou n'est plus actif"));
+  if (c.user_id === userId) throw new Error(aTraduire("Tu ne peux pas utiliser ton propre code"));
   const u = await clerkClient().users.getUser(userId);
-  if (Date.now() - u.createdAt > 7 * 86400000) throw new Error("Le code se saisit dans les 7 jours qui suivent l'inscription");
+  if (Date.now() - u.createdAt > 7 * 86400000) throw new Error(aTraduire("Le code se saisit dans les 7 jours qui suivent l'inscription"));
   const { data: deja } = await sb.from("parrainages").select("code").eq("filleul_id", userId).maybeSingle();
-  if (deja) throw new Error("Un code a déjà été utilisé sur ce compte");
+  if (deja) throw new Error(aTraduire("Un code a déjà été utilisé sur ce compte"));
   const { error } = await sb.from("parrainages").insert({ filleul_id: userId, code });
   if (error) throw error;
   const subscribed = u.publicMetadata?.isSubscribed === true;

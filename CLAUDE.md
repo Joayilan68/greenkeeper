@@ -186,10 +186,15 @@
   traduit sur STA (19/12/2026) : accueil visiteur, diagnostic d'essai, inscription, profil, fenêtre d'accueil d'un nouveau
   compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps. Traduits le 24/12/2026 (STA) : « Mes équipements »
   et les messages d'erreur des équipements, « Besoin d'un pro ? », parcours de semis et de regarnissage, Produits (noms du
-  catalogue compris), kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, raisons des actions du jour, classement, badges et niveaux,
-  image du score, activation des notifications ;
-  dans une autre langue, l'accueil visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé
-  reste en français partout. Restent en français pour l'instant : articles, réponses de Bob et résultat d'un diagnostic.
+  catalogue compris), kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, raisons des actions du jour,
+  classement, badges et niveaux, image du score, activation des notifications, fenêtre de Bob et ses réponses, lecture des conseils
+  dans l'app (le texte des articles reste en français), codes de parrainage et codes d'accès ; dans une autre langue, l'accueil
+  visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste en français partout. Restent
+  en français pour l'instant : articles et résultat d'un diagnostic.
+- Bob répond dans la langue de l'app (`langue` envoyée avec la question ; STA, 24/12/2026) : ses consignes et le dossier de
+  l'utilisateur restent en français, comme la base de connaissances ; les noms d'écrans et de boutons, écrits entre « », y sont
+  remplacés par ceux que l'app affiche dans cette langue (`nommer`, `api/bobConsignes.cjs`) : les écrire exactement comme dans l'app.
+  Ni article ni adresse de page dans une autre langue tant que les versions traduites ne sont pas en ligne.
 - Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français (toujours le français pour un robot
   déclaré : Google lit les pages avec un navigateur en anglais) ; choix en bas des pages de
   connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
@@ -343,7 +348,12 @@
   /conseils inchangées (Google, Pinterest, Facebook). Un article daté d'un mois (mois dans son adresse :
   `pelouse-en-fevrier`, `semer-gazon-novembre`), écrit en avance pour le référencement, n'est un conseil du moment que ce
   mois-là (`duMoment`, `src/lib/conseilsApp.js` : conseil de la semaine, tête de la liste, accueil visiteur).
-- Bob : ses consignes listent les fonctions réelles de l'app ; toute nouvelle fonction doit y être ajoutée.
+- Bob : ses consignes (`api/bobConsignes.cjs`) listent les fonctions réelles de l'app ; toute nouvelle fonction doit y être ajoutée,
+  en une ligne dans `FONCTIONS`, ses détails dans `DETAILS` (joints seulement quand la conversation en parle). Offre gratuite de
+  Groq, par modèle et pour toute l'app (console.groq.com/docs/rate-limits, lu le 24/12/2026) : 10 questions et 8 000 jetons par
+  minute, 100 questions et 200 000 jetons par jour. Ce qui est commun à tous est donc en tête, toujours dans le même ordre (Groq
+  le garde en mémoire et ne le compte plus), et le dossier de l'utilisateur vient en dernier ; une conversation type reste sous
+  8 000 jetons, réponse comprise (STA, 24/12/2026).
 - Search Console et Pinterest : ne pas retirer les balises `google-site-verification` et `p:domain_verify` de
   `index.html` (site revendiqué).
 - Réseaux sociaux : profils officiels dans `src/lib/reseaux.js` (pied de page de l'accueil et des pages Conseils,

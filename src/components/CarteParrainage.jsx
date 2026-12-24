@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { card, cardTitle } from "../lib/styles";
 import { appelParrainage, codeRecu, normCode, oublierCode } from "../lib/codeParrainage";
-import { localeActive, T, t, tn } from "../lib/langue";
+import { localeActive, T, t, tMessage, tn } from "../lib/langue";
 
 const bouton = { flex:1, border:"none", borderRadius:10, padding:"10px", fontSize:13, fontWeight:800, cursor:"pointer", fontFamily:"inherit" };
 
@@ -41,7 +41,7 @@ export default function CarteParrainage() {
       setInfo({ ...info, codeUtilise: r.code });
       setMsg(r.until ? t("✅ Code {code} activé : Premium offert jusqu'au {date}", { code: r.code, date: new Date(r.until).toLocaleDateString(localeActive()) }) : t("✅ Code {code} enregistré", { code: r.code }));
       user?.reload();
-    } catch (e) { setMsg(`❌ ${e.message}`); }
+    } catch (e) { setMsg(`❌ ${tMessage(e.message)}`); }
   };
   const peutSaisir = !info.codeUtilise && user?.createdAt && Date.now() - new Date(user.createdAt).getTime() < 7 * 86400000;
 

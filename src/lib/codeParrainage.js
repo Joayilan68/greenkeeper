@@ -1,6 +1,8 @@
 // src/lib/codeParrainage.js
 // Code de parrainage ou créateur reçu par lien (https://mongazon360.fr/?p=CODE) : gardé 30 jours sur l'appareil,
 // proposé à l'inscription (Register), puis appliqué par le serveur (api/parrainage.cjs).
+import { aTraduire } from "./langue";
+
 const CLE = "mg360_code";
 const DUREE_MS = 30 * 86400000;
 
@@ -26,7 +28,7 @@ export function oublierCode() {
   try { localStorage.removeItem(CLE); } catch { /* stockage indisponible */ }
 }
 
-// Appel serveur (Bearer Clerk) : { action: "mon-code" } ou { action: "utiliser", code }
+// Appel serveur (Bearer Clerk) : { action: "mon-code" } ou { action: "utiliser", code } ; erreur en français (tMessage)
 export async function appelParrainage(getToken, body) {
   const r = await fetch("/api/send?type=parrainage", {
     method: "POST",
@@ -34,6 +36,6 @@ export async function appelParrainage(getToken, body) {
     body: JSON.stringify(body),
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || "Service indisponible");
+  if (!r.ok) throw new Error(d.error || aTraduire("Service indisponible"));
   return d;
 }

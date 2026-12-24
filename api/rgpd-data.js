@@ -19,6 +19,9 @@ const { createClient } = require("@supabase/supabase-js");
 const crypto = require("crypto");
 const { verifiedUserId } = require("./auth.cjs");
 const { fermerAvantRetrait } = require("./equipements.cjs");
+const { aTraduire } = require("./langue.cjs");
+
+const SUPPRESSION_PARTIELLE = aTraduire("⚠️ Suppression partielle — voir le détail des erreurs");
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -341,13 +344,14 @@ module.exports = async function handler(req, res) {
       // ── Résumé final ──────────────────────────────────────────────────────
       report.success = report.errors.length === 0;
       report.message = report.success
-        ? "✅ Toutes vos données ont été supprimées conformément au RGPD Article 17"
-        : "⚠️ Suppression partielle — voir le détail des erreurs";
+        ? aTraduire("✅ Toutes vos données ont été supprimées conformément au RGPD Article 17")
+        : SUPPRESSION_PARTIELLE;
 
       return res.status(200).json(report);
     } catch (e) {
       await require("./alerting.cjs").reportServerError("RGPD — suppression de compte en échec", e, { "Utilisateur": userId });
       report.success = false;
+      report.message = SUPPRESSION_PARTIELLE;
       report.errors.push(`Fatal: ${e.message}`);
       return res.status(500).json(report);
     }

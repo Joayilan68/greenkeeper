@@ -49,7 +49,7 @@ const JSON_A_TRADUIRE = {
   "src/lib/experienceJardinier.json": (j) => j.niveaux.flatMap((n) => [n.label, n.desc]),
   "src/lib/preferencesNotifs.json": (j) => [...j.themes, ...j.rythmes, ...j.heures].flatMap((x) => [x.label, x.desc]),
   "src/lib/conseilsBob.json": (j) => j.flatMap((c) => [c.title, c.body]),
-  "src/lib/argumentsApp.json": (j) => j.themes.flatMap((th) => [th.court, th.ligne]),
+  "src/lib/argumentsApp.json": (j) => j.themes.flatMap((th) => [th.court, th.ligne, th.titre, th.texte, th.bouton, th.mention?.texte]),
   "src/lib/arrosageSol.json": ({ _source, ...sols }) => Object.values(sols).flatMap((repere) => [repere, repere.split(",")[0]]), // arrosageConnecte.js
   "src/lib/typesActions.json": (j) => j.types.flatMap((type) => [type.court, [type.un, type.label]]),
   "src/lib/arrosages.json": (j) => accesMarques(j.marques),

@@ -3,6 +3,7 @@
 // GET  /api/send → cron quotidien 8h00 (Vercel cron, en-tête Authorization: Bearer CRON_SECRET obligatoire)
 
 const { envoyerEmail } = require("./resend.cjs");
+const { aTraduire } = require("./langue.cjs");
 
 function buildReminderHtml(reminders, userName, profile) {
   const year = new Date().getFullYear();
@@ -1340,7 +1341,7 @@ module.exports = async function handler(req, res) {
       if (!userId) return res.status(401).json({ error: "Token JWT invalide" });
 
       const rawCode = (req.body?.code || "").trim();
-      if (!rawCode) return res.status(400).json({ ok: false, error: "Code manquant" });
+      if (!rawCode) return res.status(400).json({ ok: false, error: aTraduire("Code manquant") });
 
       const { createClient } = require("@supabase/supabase-js");
       const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -1353,17 +1354,17 @@ module.exports = async function handler(req, res) {
         .maybeSingle();
 
       if (gcErr) return res.status(500).json({ ok: false, error: "Erreur lecture code" });
-      if (!gc)   return res.status(404).json({ ok: false, error: "Code invalide" });
+      if (!gc)   return res.status(404).json({ ok: false, error: aTraduire("Code invalide") });
 
       // 2. Vérifications de validité
       if (gc.actif === false) {
-        return res.status(403).json({ ok: false, error: "Ce code n'est plus actif" });
+        return res.status(403).json({ ok: false, error: aTraduire("Ce code n'est plus actif") });
       }
       if (gc.expires_at && new Date(gc.expires_at).getTime() < Date.now()) {
-        return res.status(403).json({ ok: false, error: "Ce code a expiré" });
+        return res.status(403).json({ ok: false, error: aTraduire("Ce code a expiré") });
       }
       if (gc.max_uses != null && (gc.uses_count || 0) >= gc.max_uses) {
-        return res.status(403).json({ ok: false, error: "Ce code a atteint sa limite d'utilisation" });
+        return res.status(403).json({ ok: false, error: aTraduire("Ce code a atteint sa limite d'utilisation") });
       }
 
       // 3. Écrire l'accès invité (select-then-update/insert) — AVEC contrôle d'erreur
@@ -1563,7 +1564,7 @@ module.exports = async function handler(req, res) {
 
       const customers = await stripe.customers.list({ email, limit: 1 });
       if (!customers.data.length) {
-        return res.status(404).json({ error: "Aucun abonnement Stripe trouvé pour cet email" });
+        return res.status(404).json({ error: aTraduire("Aucun abonnement trouvé pour ton adresse email") });
       }
       const customerId = customers.data[0].id;
 

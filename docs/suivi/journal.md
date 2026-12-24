@@ -2781,3 +2781,15 @@ du premier onglet).
   1/02/2027, avec le go de Jordan. Badge de la ligue d'hiver montré seulement pendant sa saison (jardins de France) ou une fois
   gagné. Trois fichiers que rien n'utilisait retirés. Contrôles : 21 écrans par langue, aucun reste de français, rien ne dépasse à
   320 px, suites d'écrans et de règles relancées.
+- 24/12/2026 (soir) — Langues, chantier 7, suite : Bob répond en anglais ou en allemand selon la langue de l'app, sur STA (fenêtre,
+  questions proposées, réponses, limites et pannes), et la lecture des conseils dans l'app est traduite autour des articles (105
+  textes). Constat au passage : l'offre gratuite de Groq limite toute l'app à 8 000 jetons par minute et 200 000 par jour pour Bob ;
+  une question simple en prenait 6 700 réponse comprise, et une longue conversation sur un semis et un achat dépassait la limite de
+  la minute (en prod aussi). Consignes de Bob réorganisées : ce qui est commun à tous en tête (gardé en mémoire par Groq, plus compté
+  ensuite), détails d'un sujet joints seulement quand la conversation en parle : un tiers de jetons en moins par question, plus
+  aucune conversation type au-dessus de la limite. Aucune règle retirée. Une réponse vide du modèle rend désormais la question à
+  l'utilisateur. Autres messages du serveur traduits : codes de parrainage et d'accès, abonnement, suppression du compte. À prévoir
+  avant la reprise de mars : l'offre payante de Groq (100 questions par jour pour toute l'app en gratuit ; même limite pour le
+  diagnostic photo et pour la recommandation du jour). Contrôles : 30 écrans par langue, aucun reste de français, français inchangé
+  sauf deux messages, 27 essais des réponses de Bob, 30 questions dans les 3 langues pour les détails joints, suites relancées. Les
+  vraies réponses du modèle se voient seulement avec un compte sur la STA.

@@ -5,7 +5,7 @@ import { useConsents } from "../lib/useConsents";
 import { useReminders } from "../lib/useReminders";
 import { codeRecu, oublierCode, normCode, appelParrainage } from "../lib/codeParrainage";
 import { card, btn } from "../lib/styles";
-import { t, T } from "../lib/langue";
+import { t, T, tMessage } from "../lib/langue";
 
 // ════════════════════════════════════════════════════════════════════════════
 // REGISTER — Page d'acceptation des consentements RGPD
@@ -83,7 +83,7 @@ export default function Register() {
       } catch (e) {
         soumission.current = false;
         setLoading(false);
-        setError(t("Code {code} : {erreur}. Corrige-le ou vide le champ pour continuer.", { code: normCode(code), erreur: e.message }));
+        setError(t("Code {code} : {erreur}. Corrige-le ou vide le champ pour continuer.", { code: normCode(code), erreur: tMessage(e.message) }));
         return;
       }
     }

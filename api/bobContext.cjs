@@ -92,8 +92,9 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
 
   l.push(`Date du jour : ${today.split("-").reverse().join("/")} (${MOIS[month] || ""})${score === null ? "" : ` · Score de santé du gazon dans l'app : ${score}/100`}`);
   l.push(`Gazon : ${lisible(p.pelouse) || "non renseigné"} · sol : ${lisible(p.sol) || "?"} · surface : ${p.surface ? p.surface + " m²" : "?"} · exposition : ${lisible(p.exposition) || "?"}`);
-  if (!enFrance(p)) l.push(`Pays de son jardin : ${new Intl.DisplayNames(["fr"], { type: "region" }).of(p.pays)}. Ne cite ni loi ni région française ; « Besoin d'un `
-    + `pro ? » et la ligue d'hiver (onglet « Quiz ») n'y existent pas.${permisDansLePays("antimousse", p) ? "" : " Contre la mousse, aucun produit : scarifier, aérer, laisser entrer la lumière, corriger un sol acide."}`);
+  l.push(enFrance(p) ? "Jardin en France : les pesticides de synthèse y sont interdits aux particuliers depuis 2019 (loi Labbé)."
+    : `Pays de son jardin : ${new Intl.DisplayNames(["fr"], { type: "region" }).of(p.pays)}. Ne cite ni loi ni région française ; « Besoin d'un pro pour ces travaux ? » `
+    + `et la ligue d'hiver (onglet « Quiz ») n'y existent pas.${permisDansLePays("antimousse", p) ? "" : " Contre la mousse, aucun produit : scarifier, aérer, laisser entrer la lumière, corriger un sol acide."}`);
   if (!paysCouvert(p)) {
     l.push("Mongazon360 ne couvre pas encore cet endroit : ni zone climatique, ni calendrier, ni score ; l'app y garde Bob, le diagnostic photo, "
       + "les guides et les alertes météo. Explique les gestes et leurs conditions (température du sol, hauteur, météo), sans donner ni date ni "
@@ -254,7 +255,7 @@ ${Object.values(ZONES).map((z) => `  ${z.label}${z.regions ? ` (${z.regions})` :
   hauteur ; jamais sous 5 cm pendant 45 jours.
 - Ni désherbant ni anti-mousse sur les zones semées pendant au moins 2 mois. Le 1er engrais (« spécial semis ») se met
   45 à 60 jours après le semis, quand le jeune gazon est dense (délai du parcours), pas avant.
-- L'app accompagne tout cela avec les parcours guidés « Regarnissage » et « Création de gazon » : fenêtre de semis
+- L'app accompagne tout cela avec les parcours guidés « Regarnissage » et « Création » : fenêtre de semis
   calculée avec la température du sol de sa commune, puis étapes jour par jour.`;
 
 module.exports = { buildBobContext, REPERES_SEMIS };
