@@ -35,6 +35,10 @@ export function trier(liste, jour = jourParis()) {
     || b.maj.localeCompare(a.maj));
 }
 
+// Accueil d'un visiteur : les 3 articles du moment les plus récents (ceux de la saison, sans les articles datés d'un autre
+// mois) ; liste : /conseils.json, rangée du plus ancien au plus récent
+export const articlesVisiteur = (liste) => liste.filter((a) => duMoment(a)).reverse().slice(0, 3);
+
 // Article d'une action du plan d'entretien (mois de 1 à 12), d'après src/lib/articlesActions.json
 export function articleDeLAction(actionId, mois) {
   const r = ARTICLES_ACTIONS.actions[actionId];
