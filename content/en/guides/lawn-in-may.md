@@ -23,7 +23,7 @@ Growth has settled into its seasonal pace. If you scarified and overseeded in Ap
 ## Mowing in May
 
 - **How often**: 2 to 3 times a week for an all-purpose lawn, about every 4 days. A shade lawn is mown every 10 to 12 days, a hard-wearing lawn every 2 to 3 weeks (see [when to mow the lawn](/conseils/quand-tondre-pelouse)).
-- **Height**: 5–6 cm for an all-purpose lawn (1 cm more if you've chosen the "Natural lawn" goal), 3.5–4.5 cm for a sports lawn, 6–8 cm for a shade lawn, 7–10 cm for a hard-wearing lawn, 2.5–3.5 cm for an ornamental lawn (see [the right mowing height](/conseils/hauteur-tonte-gazon)). In June, with summer, the height goes up: 6–7 cm for an all-purpose lawn, 7–8 cm in a heatwave.
+- **Height**: 5–6 cm for an all-purpose lawn (1 cm more if you've chosen the "Natural lawn" goal), 3.5–4.5 cm for a sports lawn, 6–8 cm for a shade lawn, 7–10 cm for a hard-wearing lawn, 2.5–3.5 cm for an ornamental lawn (see [the right mowing height](/conseils/hauteur-tonte-gazon)). In June, with summer, the height goes up: 6–7 cm for an all-purpose lawn, 7–8 cm in a heatwave (see [the lawn in June](/conseils/pelouse-en-juin)).
 - **The one-third rule**: never cut off more than a third of the grass height at once. If it has grown too long, come down in 2 mows, 3 days apart.
 - **Never on wet grass**: no mowing on a rainy day, if 2 mm of rain or more is forecast for the day, or the day after more than 10 mm of rain.
 

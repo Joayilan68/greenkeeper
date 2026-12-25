@@ -24,7 +24,7 @@ Le gazon a repris dans toutes les régions et la pousse est à son rythme de sai
 ## La tonte de mai
 
 - **Le rythme** : 2 à 3 fois par semaine pour un gazon universel, environ tous les 4 jours. Un gazon d'ombre se tond tous les 10 à 12 jours, un gazon rustique toutes les 2 à 3 semaines (voir [quand tondre la pelouse](/conseils/quand-tondre-pelouse)).
-- **La hauteur** : 5-6 cm pour un gazon universel (1 cm de plus en objectif naturel), 3,5-4,5 cm pour un gazon sport, 6-8 cm pour un gazon d'ombre, 7-10 cm pour un gazon rustique, 2,5-3,5 cm pour un gazon d'ornement (voir [la bonne hauteur de tonte](/conseils/hauteur-tonte-gazon)). En juin, avec l'été, la hauteur remonte : 6-7 cm pour un gazon universel, 7-8 cm en canicule.
+- **La hauteur** : 5-6 cm pour un gazon universel (1 cm de plus en objectif naturel), 3,5-4,5 cm pour un gazon sport, 6-8 cm pour un gazon d'ombre, 7-10 cm pour un gazon rustique, 2,5-3,5 cm pour un gazon d'ornement (voir [la bonne hauteur de tonte](/conseils/hauteur-tonte-gazon)). En juin, avec l'été, la hauteur remonte : 6-7 cm pour un gazon universel, 7-8 cm en canicule (voir [la pelouse en juin](/conseils/pelouse-en-juin)).
 - **La règle du tiers** : ne coupez jamais plus d'un tiers de la hauteur de l'herbe en une fois. Si elle a trop poussé, descendez en 2 tontes, à 3 jours d'intervalle.
 - **Jamais sur herbe mouillée** : pas de tonte un jour de pluie, si 2 mm de pluie ou plus sont annoncés dans la journée, ni le lendemain de plus de 10 mm de pluie.
 
