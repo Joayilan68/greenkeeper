@@ -1,7 +1,7 @@
 // src/App.jsx
 import { useEffect, useState, lazy, Suspense } from "react";
 import { SignedIn, SignedOut, RedirectToSignIn, useUser, useAuth } from "@clerk/clerk-react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import Dashboard from "./pages/Dashboard";
 import Diagnostic from "./pages/Diagnostic";
@@ -23,13 +23,10 @@ import Bilan from "./pages/Bilan";
 import Printemps from "./pages/Printemps";
 import Equipements from "./pages/Equipements";
 import PlanAnnuel from "./pages/PlanAnnuel";
-import { MentionsLegales, Confidentialite, CGU, CGV, Cookies } from "./pages/Legal";
-// Conseils en mode app : chargés à la demande (pas de poids en plus au premier chargement)
-const ConseilsApp = lazy(() => import("./pages/ConseilsApp"));
 import Layout from "./components/Layout";
 import { JardinCouvert } from "./components/HorsCalendrier";
 import { WeatherProvider } from "./lib/WeatherContext";
-import { usePilotage }     from "./lib/usePilotage";
+import { attemptChunkReload, usePilotage } from "./lib/usePilotage";
 import { useSubscription } from "./lib/useSubscription"; // ✅ statut Premium → WeatherProvider (ET₀/sol)
 import { useUTMCapture, getCapturedUTM } from "./lib/useUTMCapture"; // ✅ Bloc 1 — capture UTM dès l'arrivée
 import { capturerCode } from "./lib/codeParrainage";
@@ -41,9 +38,24 @@ import ORIGINE from "./lib/origineVisite.json";
 import { lieuVisiteur } from "./lib/origineVisite.mjs";
 import { apresGeste }            from "./lib/gesteHumain";
 import { connecteProbable }      from "./lib/connecteProbable";
-import { t, T }            from "./lib/langue";
+import { chargerTextesLegaux, t, T } from "./lib/langue";
 import { usePageMeta }     from "./lib/usePageMeta";      // titre / description / canonique par page
 import { isAnonPending, getAnonIdIfAny, setAnonPending } from "./lib/anonId"; // ✅ rattachement diagnostic anonyme
+
+// ── Pages chargées à la demande : pas de poids en plus au premier chargement ─────────────────────────────────────────
+// Conseils en mode app, textes légaux avec leur traduction. Une nouvelle version mise en ligne change l'adresse des fichiers :
+// l'app restée ouverte se recharge une fois.
+const aLaDemande = (charger) => lazy(() => charger().catch((erreur) => { if (navigator.onLine) attemptChunkReload(); throw erreur; }));
+const ConseilsApp = aLaDemande(() => import("./pages/ConseilsApp"));
+const texteLegal = (nom) => aLaDemande(async () => {
+  const [textes] = await Promise.all([import("./pages/Legal"), chargerTextesLegaux()]);
+  return { default: textes[nom] };
+});
+const MentionsLegales = texteLegal("MentionsLegales");
+const Confidentialite = texteLegal("Confidentialite");
+const CGU = texteLegal("CGU");
+const CGV = texteLegal("CGV");
+const Cookies = texteLegal("Cookies");
 
 // ── Emails admin — accès permanent garanti ────────────────────────────────────
 const ADMIN_EMAILS = ["mongazon360@gmail.com", "jordankrebs1@gmail.com"];
@@ -299,11 +311,13 @@ function AppRoutes() {
       <Route path="/subscribe"         element={<PrivateRoute><Subscribe /></PrivateRoute>} />
       <Route path="/subscribe/success" element={<PrivateRoute><SubscribeSuccess /></PrivateRoute>} />
 
-      <Route path="/mentions-legales"  element={<MentionsLegales />} />
-      <Route path="/confidentialite"   element={<Confidentialite />} />
-      <Route path="/cgu"               element={<CGU />} />
-      <Route path="/cgv"               element={<CGV />} />
-      <Route path="/cookies"           element={<Cookies />} />
+      <Route element={<Suspense fallback={null}><Outlet /></Suspense>}>
+        <Route path="/mentions-legales"  element={<MentionsLegales />} />
+        <Route path="/confidentialite"   element={<Confidentialite />} />
+        <Route path="/cgu"               element={<CGU />} />
+        <Route path="/cgv"               element={<CGV />} />
+        <Route path="/cookies"           element={<Cookies />} />
+      </Route>
 
       <Route path="/parametres"        element={<PrivateRoute><Layout><Settings /></Layout></PrivateRoute>} />
       <Route path="/pilotage"          element={<AdminRoute><Layout><Pilotage /></Layout></AdminRoute>} />

@@ -2,7 +2,8 @@
 // ouvertes (src/lib/langues.json), sinon le français. Changée dans Paramètres → Langue ou en bas des pages de connexion,
 // gardée sur l'appareil et dans le profil du compte (data.langue : notifications et emails dans la bonne langue).
 // Textes : t("texte français", { variables }), tn(singulier, pluriel, n) et <T texte="… <0>…</0> …" balises={[…]} /> pour
-// un texte avec des balises. Le dictionnaire d'une langue n'est chargé que pour elle : rien de plus pour le français.
+// un texte avec des balises. Le dictionnaire d'une langue n'est chargé que pour elle : rien de plus pour le français ; celui des
+// textes légaux, seulement avec leurs pages.
 import { cloneElement, createElement, Fragment, useSyncExternalStore } from "react";
 import LANGUES from "./langues.json";
 import { traduire, traduireMessage, traduirePluriel } from "./traduire.mjs";
@@ -12,6 +13,7 @@ import { chargerTraductionClerk } from "./traductionsClerk";
 
 const CLE = "mg360_langue";
 const DICTIONNAIRES = import.meta.glob("./traductions/*.json", { import: "default" });
+const TEXTES_LEGAUX = import.meta.glob("./traductions/legal/*.json", { import: "default" });
 
 export const LANGUES_OUVERTES = LANGUES.langues.filter((l) => l.production || !enProduction());
 export const langueOuverte = (code) => LANGUES_OUVERTES.some((l) => l.code === code);
@@ -19,6 +21,7 @@ const ouverte = langueOuverte;
 
 let langue = "fr";
 let dico = null;
+let legaux = false; // page de textes légaux déjà ouverte
 const abonnes = new Set();
 
 // Langue de cet appareil : celle qui y a été choisie (Paramètres, pages de connexion), sinon celle de la page anglaise ou
@@ -41,6 +44,7 @@ export async function choisirLangue(code, { garder = true } = {}) {
   ]);
   langue = choisie;
   dico = nouveau;
+  if (legaux) await chargerTextesLegaux().catch(() => {}); // sans elle, ces textes restent en français
   if (garder) try { localStorage.setItem(CLE, choisie); } catch { /* stockage indisponible : langue du téléphone */ }
   document.documentElement.lang = choisie;
   // Traduction automatique du navigateur (Chrome…) coupée quand l'app est déjà dans la langue voulue (autre que le français,
@@ -49,6 +53,15 @@ export async function choisirLangue(code, { garder = true } = {}) {
   if (choisie !== "fr" || langueChoisieSurAppareil()) document.documentElement.setAttribute("translate", "no");
   else document.documentElement.removeAttribute("translate");
   abonnes.forEach((f) => f());
+}
+
+// Traduction des textes légaux : chargée avec leurs pages (src/App.jsx), puis à chaque changement de langue
+export async function chargerTextesLegaux() {
+  legaux = true;
+  const code = langue;
+  if (code === "fr") return;
+  const textes = await TEXTES_LEGAUX[`./traductions/legal/${code}.json`]();
+  if (code === langue) dico = { ...dico, ...textes };
 }
 
 // Langue choisie sur cet appareil (Paramètres ou pages de connexion), sinon null
