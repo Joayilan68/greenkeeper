@@ -86,6 +86,9 @@
 - Décision de Jordan du 10/11/2026 : plus de relecture par un avocat ; les textes (`src/pages/Legal.jsx` : mentions légales,
   confidentialité, CGU, CGV, cookies) sont tenus à jour par nous et ne disent que ce que l'app fait vraiment. Une correction
   part en prod avec le go de Jordan.
+- Anglais et allemand (25/12/2026) : le français est la version de référence (CGU, article 18) ; traductions dans
+  `src/lib/traductions/legal/<code>.json`, à corriger dans le même changement que le texte français. Pages chargées à la demande avec
+  leur traduction (`texteLegal`, `src/App.jsx`), liées dans la langue par les pages du site et les emails d'abonnement (`?langue=`).
 - Date de chaque texte : `src/lib/textesLegaux.json`, à changer avec le texte. La date des CGV est la version notée avec
   chaque abonnement : le serveur refuse le paiement sans les deux cases de « Choisir son niveau » (CGV acceptées ; fourniture
   immédiate demandée et renonciation à la rétractation) et garde leur date dans les métadonnées Stripe de l'abonnement
@@ -225,7 +228,7 @@
   `api/` avec `t` et `tn` (`api/langue.cjs`), toujours à l'intérieur de `enLangue(langue, () => …)` ; traductions dans
   `src/lib/traductions/serveur/<code>.json` (jamais chargées par l'app), un texte commun avec l'app gardant la traduction de l'app.
   Emails aux comptes : un seul module et un seul cadre, `api/emailsCompte.cjs` ; abonnement et résiliation :
-  `api/confirmationAbonnement.cjs` (CGV et CGU liées en français tant que les textes légaux ne sont pas traduits). Un problème du
+  `api/confirmationAbonnement.cjs` (CGV et CGU liées dans la langue du compte). Un problème du
   diagnostic n'est cité que s'il est écrit dans la langue du compte. Restent en français : ligue d'hiver, « Besoin d'un pro ? »,
   partenaires, emails aux abonnés sans compte, alertes à Jordan. Conseil de la semaine : l'article de la langue du compte, parmi
   ceux déjà traduits.
@@ -260,7 +263,8 @@
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
-  `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails ; `site` : pages Conseils).
+  `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails ; `site` : pages Conseils ;
+  `legal` : textes légaux).
 - Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
   (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (STA, 24/12/2026). Pays non couvert et
   outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent

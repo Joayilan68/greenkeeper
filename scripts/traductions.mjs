@@ -47,6 +47,7 @@ const accesMarques = (marques) => Object.values(marques).flatMap((m) => [m.model
 const NOMS_DE_CLES = ["Application Key", "API Key", "AppId", "AppSecret"];
 // Fichiers JSON partagés avec le serveur, dont l'app affiche les textes avec t(), ou tn() pour un couple [singulier, pluriel]
 const JSON_A_TRADUIRE = {
+  "src/lib/seoPages.json": (j) => j.flatMap((p) => [p.title, p.description]), // usePageMeta.js
   "src/lib/niveaux.json": (j) => Object.values(j).flatMap((n) => [n.nom, n.sousTitre, n.intro, n.accroche, ...(n.avantages || []),
     ...(n.piliers || []).flatMap((p) => [p.titre, ...p.avantages])]),
   "src/lib/experienceJardinier.json": (j) => j.niveaux.flatMap((n) => [n.label, n.desc]),

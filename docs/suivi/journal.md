@@ -2878,3 +2878,7 @@ du premier onglet).
   traduits. Les articles allemands disent maintenant « Starterdünger », comme l'app. À trancher par Jordan : l'engrais de démarrage en
   février dans l'Ouest, le Centre et en Corse. La matrice de la base et les articles disent mars, l'app et le calendrier février ou mars
   (arbitrage du 05/10 : mars seulement en Nord et Nord-Est). Conseil : mars, février restant au Sud et au Sud-Ouest.
+- 25/12/2026 (nuit) — Textes légaux (mentions, confidentialité, CGU, CGV, cookies) en anglais et en allemand, prêts sur la branche de
+  travail : le texte français est inchangé et reste la référence. Ces pages ne se chargent plus qu'à leur ouverture : l'app est plus
+  légère d'environ 30 Ko au premier chargement, pour tout le monde. Les pages du site et les emails d'abonnement mènent au texte dans
+  la langue ; le titre de l'onglet du navigateur suit aussi la langue de l'app.

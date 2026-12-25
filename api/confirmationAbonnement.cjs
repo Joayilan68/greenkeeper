@@ -19,7 +19,7 @@ const dateUnix = (s) => dateParis(new Date(s * 1000));
 
 const titre = (texte) => `<p style="font-weight:bold;margin:20px 0 4px">${texte}</p>`;
 const ligne = (nom, valeur) => `<tr><td style="padding:6px 12px 6px 0;color:#5b6f61;vertical-align:top;white-space:nowrap">${nom}</td><td style="padding:6px 0;vertical-align:top">${valeur}</td></tr>`;
-const lien = (texte, page) => texte.replace("<a>", `<a href="https://mongazon360.fr/${page}" style="color:#2e7d32">`);
+const lien = (texte, page) => texte.replace("<a>", `<a href="https://mongazon360.fr/${page}${langueActive() === "fr" ? "" : `?langue=${langueActive()}`}" style="color:#2e7d32">`);
 const message = (email, sujet, prenom, corps) => ({
   from: "Mongazon360 <bonjour@mongazon360.fr>",
   to: [email],

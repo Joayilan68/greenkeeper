@@ -237,10 +237,10 @@ ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagn
 `;
 }
 
-// Pied de page dans une autre langue : guides, calendrier, app, textes légaux (en français tant qu'ils ne sont pas traduits)
+// Pied de page dans une autre langue : guides, calendrier, app, textes légaux (écrans de l'app, dans la langue de la page)
 const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${
-  [["/mentions-legales", t("Mentions légales (en français)")], ["/confidentialite", t("Confidentialité (en français)")], ["/cookies", t("Cookies (en français)")]]
-    .map(([chemin, nom]) => `<a href="${adresse(LANGUES_SITE[0], chemin)}" hreflang="fr">${nom}</a>`).join("")}`;
+  [["/mentions-legales", t("Mentions légales")], ["/confidentialite", t("Confidentialité")], ["/cookies", t("Cookies")]]
+    .map(([chemin, nom]) => `<a href="${adresse(LANGUES_SITE[0], chemin)}?langue=${langueSite().code}">${nom}</a>`).join("")}`;
 
 // avantQuiz : encart caché pendant la ligue d'hiver, quand la question de la semaine prend sa place (scripts/quizArticle.mjs)
 const encart = (theme, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${theme.icone}</span><div>
