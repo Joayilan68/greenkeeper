@@ -6,7 +6,7 @@
 - **STA doit être identique à la PROD.** Seule exception : un développement en cours de test sur STA,
   qui peut alors être en avance sur la PROD jusqu'à sa validation et son passage en prod.
 - Prêt sur STA mais pas encore ouvert en production (STA, 24/12/2026) : une seule liste, `src/lib/enAttente.json` (équipements en
-  attente d'un accord ou des testeurs, boutique LawnMaster), et `src/lib/langues.json` pour les langues. Règle `ouvert(quoi,
+  attente d'un accord ou des testeurs), et `src/lib/langues.json` pour les langues. Règle `ouvert(quoi,
   marque)` : `src/lib/ouverture.js` (app, textes légaux compris) et `api/ouverture.cjs` (serveur, consignes de Bob, articles du
   site). En production, ce qui est listé est caché, refusé par le serveur et absent des textes. Une mise en prod donne donc à
   `main` le contenu exact de `Staging`, sans rien reporter à la main ; ouvrir une fonction = la retirer de la liste, avec le go de
@@ -128,7 +128,7 @@
   plutôt qu'un simple `console.error`.
 - Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `src/components/ErrorBoundary.jsx`).
   Un plantage de la fenêtre de Bob retire son bouton rond sans toucher au reste de l'app (`repli`, `Layout.jsx`) ; l'écran de
-  secours propose « Réessayer » (STA, 25/12/2026).
+  secours propose « Réessayer » (en prod depuis le 25/12/2026).
 - Emails : toujours envoyés par `envoyerEmail` (`api/resend.cjs`), qui lève une erreur avec la raison donnée par Resend quand
   un envoi est refusé ; elle est signalée (`reportServerError`), et un email n'est noté « envoyé » qu'une fois accepté
   (en prod depuis le 23/12/2026). Tout point d'entrée de `api/` vérifie qui l'appelle (jeton Clerk, admin, secret d'une tâche) ; un
@@ -172,7 +172,7 @@
   scarification et verticut 2 semaines après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps`
   (`src/lib/planEntretien.js`). Sol mesuré sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale,
   en le disant. Une nouvelle zone (« Continental ») doit avoir sa courbe de chaleur normale.
-- Type de gazon (STA, 24/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
+- Type de gazon (en prod depuis le 25/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
   Précise » ; « Sec » = rustique, « Gazon chaud » = bermuda, « Je ne sais pas » = universel : `alias` de `tonteGazon.json`), les
   mêmes pour l'app, les notifications, Bob, le diagnostic et le score. Mois des actions et repos : `calendrierActions.json`
   (`gazons`, `_repos`, `pluieSuffit`) ; rythme, hauteurs et températures de tonte : `tonteGazon.json` ; dose d'eau : `LAWN_COEFF`
@@ -261,7 +261,7 @@
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
   `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails ; `site` : pages Conseils).
 - Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
-  (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (STA, 24/12/2026). Pays non couvert et
+  (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (en prod depuis le 25/12/2026, sans annonce avant février). Pays non couvert et
   outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent
   Bob, le diagnostic, les guides et les alertes météo. Au-dessus de 800 m, l'app prévient que ses dates ne sont pas faites
   pour la montagne (France comprise). Commune du jardin choisie dans la fenêtre d'accueil ou dans Paramètres
@@ -276,7 +276,7 @@
 - TVA (décision de Jordan du 12/12/2026, sans comptable) : sous 10 000 € par an de ventes aux particuliers des autres pays de
   l'UE (tous pays confondus, année civile en cours et précédente), rien ne change (franchise de l'article 293 B) ; au-delà,
   étudier sur les sites officiels le régime européen des petites entreprises et le guichet unique (OSS) avant d'atteindre le
-  seuil. Compteur (`api/ventesUE.cjs` ; STA, 24/12/2026) : paiements Stripe par pays de l'adresse de paiement, remboursements
+  seuil. Compteur (`api/ventesUE.cjs` ; en prod depuis le 25/12/2026) : paiements Stripe par pays de l'adresse de paiement, remboursements
   déduits ; carte de Pilotage → Finances ; relevé chaque matin dans `system_status` (`ventes_ue`, lu par le point du lundi) ;
   email d'alerte à 8 000 €, puis à 10 000 €. Hors de l'UE, ventes affichées à part : au Royaume-Uni, la TVA britannique est due
   dès la première vente (gov.uk, lu le 24/12/2026), à trancher avant l'ouverture de l'app en anglais.
@@ -301,8 +301,8 @@
   dans les articles.
   Photo d'article facultative (en-tête `image` et `image_alt`, fichier dans `public/images/conseils`, 1200 × 800, sans
   métadonnées) ; « À lire aussi » = les articles les plus liés entre eux.
-- Page « Qui sommes-nous » `/a-propos` (décision de Jordan du 12/12/2026 ; au style des articles, sur STA depuis le
-  23/12/2026) : texte dans `content/a-propos.md`, mise en page `aProposPage` (`scripts/conseils-template.mjs`), règle dans
+- Page « Qui sommes-nous » `/a-propos` (décision de Jordan du 12/12/2026 ; au style des articles, en prod depuis le
+  25/12/2026) : texte dans `content/a-propos.md`, mise en page `aProposPage` (`scripts/conseils-template.mjs`), règle dans
   `vercel.json`. Seulement des faits vrais et publics, validés par Jordan (année 2026 en dates, engagements). Liens : bas des
   pages du site et de l'accueil visiteur, Paramètres → À propos (en français seulement). Partie « L'app fait le travail à votre
   place » (demande de Jordan du 24/12/2026 : mettre en avant la connexion des équipements, sur un ton vendeur ; même ton pour
@@ -347,7 +347,7 @@
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
   vendredi »). Lien en bas des pages du site et bande de la page Conseils, cachée les semaines du quiz d'hiver sur ces dates
   (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
-- Page « Télécharger l'app » `/telecharger` (demande de Jordan du 24/12/2026, sur STA depuis ce jour) : une seule adresse pour tous
+- Page « Télécharger l'app » `/telecharger` (demande de Jordan du 24/12/2026, en prod depuis le 25/12/2026) : une seule adresse pour tous
   les supports (emails, publications, prospectus, codes à scanner : `?utm_source=…`), `scripts/telechargerApp.mjs`. Elle s'adapte à
   l'appareil : Google Play sur Android, ajout à l'écran d'accueil en 3 gestes sur iPhone (Safari ; libellés de l'aide d'Apple),
   code à scanner sur ordinateur ; lisible sans JavaScript. Visites et clics comptés au premier geste (`app_telecharger`). Le code
@@ -390,14 +390,14 @@
   Groq, par modèle et pour toute l'app (console.groq.com/docs/rate-limits, lu le 24/12/2026) : 10 questions et 8 000 jetons par
   minute, 100 questions et 200 000 jetons par jour. Ce qui est commun à tous est donc en tête, toujours dans le même ordre (Groq
   le garde en mémoire et ne le compte plus), et le dossier de l'utilisateur vient en dernier ; une conversation type reste sous
-  8 000 jetons, réponse comprise (STA, 24/12/2026).
+  8 000 jetons, réponse comprise (en prod depuis le 25/12/2026).
 - Limites de Groq (alerte de la STA du 24/12/2026, venue des essais de Claude) : le diagnostic photo est limité, à lui seul, à 7 000
   jetons par minute à l'entrée, et une photo en prend environ 3 000 : deux diagnostics par minute pour toute l'app. Tout appel passe
-  par `api/groq.cjs` (STA, 24/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
+  par `api/groq.cjs` (en prod depuis le 25/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
   pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
   dans combien de minutes réessayer. Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
   Groq, à chiffrer avant les publicités de mars.
-- Recommandation du jour (« Aujourd'hui », Premium ; refaite sur STA le 24/12/2026) : demande préparée par l'app
+- Recommandation du jour (« Aujourd'hui », Premium ; refaite le 24/12/2026, en prod depuis le 25/12/2026) : demande préparée par l'app
   (`src/lib/recommandationBob.js` : profil, météo, actions et blocages du jour, règles de la base pour son gazon et son sol), carte
   `src/components/RecommandationBob.jsx`, règles communes et langue de la réponse dans `api/ai-recommendations.js`. Une par jour, gardée
   sur l'appareil ; elle attend la météo (6 s au plus) ; 10 par jour et par compte avec ↻. Jamais de désherbant ni de fongicide
@@ -533,8 +533,8 @@
   « app » (catégorie, écran) ou « bob ». Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
   20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
   avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
-- Boutique LawnMaster (fabricant Cleva, 1er programme Awin accepté, 23/12/2026 ; sur STA depuis le 24/12/2026, en prod avec le go
-  de Jordan et les textes légaux du même jour : `boutique` de `enAttente.json`) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
+- Boutique LawnMaster (fabricant Cleva, 1er programme Awin accepté, 23/12/2026 ; en prod depuis le 25/12/2026, go
+  de Jordan du 25/12, avec les textes légaux du même jour) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
   eu.cleva.com : à relire à chaque printemps), dans la page Produits (`LigneBoutique.jsx` ; France, Belgique et Luxembourg : livraison
   gratuite, sans douane) et dans l'encadré des articles sur la tonte (`scripts/materielArticle.mjs` ; en-tête facultatif
   `tondeuses` : `mulching` ou `robot`). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
@@ -544,7 +544,7 @@
   produit, cookie accepté ou non). Autre marchand d'Awin (ManoMano et My Bleen n'ont pas répondu) : même fenêtre et mêmes textes
   légaux, à compléter.
 - Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
-  minimum de la base pour un gazon universel ; corrigé sur STA) : une seule règle pour l'app, les articles et Bob,
+  minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
   `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le
   gazon de l'utilisateur, puis convient à sa surface et à son budget ; hauteurs de coupe et surfaces relevées sur les fiches des
   fabricants (`amazonProducts.js`), affichées avec le produit.
@@ -568,7 +568,7 @@
   après le clic dans l'email de confirmation ; désinscription en un clic (lien de chaque email vers la page `/email`, non
   indexée, et bouton des messageries : en-têtes `List-Unsubscribe`). Les emails de « Besoin d'un pro ? » ne sont jamais réutilisés.
 - Programme d'emails aux abonnés (demande de Jordan du 24/12/2026 : chaque email propose de télécharger l'app, et les adresses
-  servent à recontacter les personnes ; sur STA depuis le 24/12/2026) : `api/emailsProgramme.cjs`, textes et dates dans
+  servent à recontacter les personnes ; en prod depuis le 25/12/2026) : `api/emailsProgramme.cjs`, textes et dates dans
   `src/lib/emailsProgramme.json`, cadre commun des emails (`api/cadreEmail.cjs` : bloc « Télécharger l'app », pied, désinscription
   en un clic). La case d'accord couvre le conseil de la semaine, les nouveautés et les offres ; un abonné d'avant (accord « email
   hebdomadaire » seul, texte gardé dans la colonne `accord`) ne reçoit que l'email du vendredi (`avecAccordLarge`).
@@ -730,7 +730,7 @@
   (tâche du matin), compris dans l'export et la suppression du compte ; Pilotage → Activité, carte « Avis des utilisateurs »
   (moyenne sans les comptes de test, Premium et gratuit, commentaires ; jamais d'email ni de nom). Politique de
   confidentialité 5.1, 5.2, 5.3 et 5.8 complétée (en prod le 20/12/2026, texte validé par Jordan) ; registre des traitements
-  V8 du 20/12/2026 (ligne 32). En prod, carte en français seul (pas encore de langues), version traduite sur STA.
+  V8 du 20/12/2026 (ligne 32).
 - Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
   (go de Jordan du 10/12/2026, en prod depuis le 14/12/2026, texte daté de ce jour).
 
@@ -738,7 +738,7 @@
 - Décision de Jordan du 31/10/2026 (prod le jour même, exception au gel) : page « Devenir partenaire » `/partenaires`, pour les
   pros, avec un lien « Paysagistes, jardiniers : devenez partenaire » en bas des pages du site (pages statiques et accueil
   visiteur ; go de Jordan du 31/10), aucun dans l'app d'un compte connecté (`partenairesPage` de `scripts/conseils-template.mjs`, sans la mesure de l'app ; au style
-  des articles sur STA depuis le 23/12/2026 : étapes, travaux qui se cochent dans le formulaire, questions fréquentes ; vue
+  des articles en prod depuis le 25/12/2026 : étapes, travaux qui se cochent dans le formulaire, questions fréquentes ; vue
   comptée dans `funnel_events`, étape `partenaires_vue`, avec la source et la campagne). Formulaire → `POST /api/send?type=partenaire`
   (`api/partenaires.cjs`, services dans `src/lib/servicesPartenaires.json`) : table `partenaires_demandes` (serveur uniquement,
   RLS sans politique ; 3 ans, sauf partenariat conclu : politique de confidentialité 5.5), email à contact@mongazon360.fr
@@ -854,7 +854,7 @@
 - Arrosage : Gardena par la même connexion Husqvarna Group (l'API « GARDENA smart system » doit être rattachée à
   l'application Husqvarna ; 700 requêtes/semaine pour toute l'app : lecture au plus toutes les 10 min) ; Rachio par la clé
   API de l'utilisateur. Lancement d'une zone seulement le matin (heures de la base, src/lib/arrosageConnecte.js).
-- Heures de lancement (STA, 23/12/2026) : tonte de 9 h à 20 h, arrosage de 5 h à 8 h, à l'heure du jardin (Paris ; en Irlande,
+- Heures de lancement (en prod depuis le 25/12/2026) : tonte de 9 h à 20 h, arrosage de 5 h à 8 h, à l'heure du jardin (Paris ; en Irlande,
   une heure de moins : à régler avec son ouverture) et non du téléphone ; source unique `src/lib/heuresAppareils.json`, lue par
   l'app (`heureJardin`, `src/lib/heureJardin.js`) et par le serveur, qui refuse un lancement en dehors (`verifierHeure`,
   `api/equipements.cjs`). Arrêt et retour à la base : à toute heure.
@@ -892,7 +892,7 @@
   depuis le 22/11/2026, aussi les mesures de la mise en prod (`nouveautes2211`) : clics des encarts de l'app par thème et
   position, articles lus dans l'app (visiteurs, comptes), liste d'attente « Besoin d'un pro ? » par source, photo d'exemple
   du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine ; page « Télécharger
-  l'app » (STA, 24/12/2026) : visites par appareil et par origine, clics vers Google Play, app ouverte.
+  l'app » (en prod depuis le 25/12/2026) : visites par appareil et par origine, clics vers Google Play, app ouverte.
 - Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; refaites le 22/12 après son test sur STA,
   en prod depuis le 22/12/2026) : écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché
   (`inscription_formulaire`), formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué (`inscription_envoi`,
@@ -908,7 +908,7 @@
   comme sur STA (allumé en Production par Jordan le 22/12). Les comptes créés avant sans code se connectent toujours : Clerk
   a réservé leur adresse. Modèles d'emails de Clerk non modifiables en production avec l'offre Hobby.
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
-- Origine, pays et langue des visites (STA, 24/12/2026) : règles uniques `src/lib/origineVisite.json` et `origineVisite.mjs`,
+- Origine, pays et langue des visites (en prod depuis le 25/12/2026) : règles uniques `src/lib/origineVisite.json` et `origineVisite.mjs`,
   écrites aussi dans les pages du site. Source : lien suivi, sinon site ou app Android d'origine (messageries, Gmail compris :
   « email » ; notre app : « google play »). Pays : fuseau horaire de l'appareil, jamais enregistré ; langue : celle de la page.
   Gardés dans `site_visits` (`pays`, `langue`), dans `funnel_events` pour les pages vues d'un visiteur et les abonnements (pays de

@@ -2867,3 +2867,10 @@ du premier onglet).
   Irlande : la version anglaise le dit et vise la Grande-Bretagne, et 4 guides anglais déjà traduits sont corrigés ; l'article sur le
   sulfate de fer devient, hors de France, un guide des anti-mousses autorisés aux jardiniers amateurs du pays, sans nommer de
   substance (règle n° 13 de l'onglet « Pays et zones »).
+- 25/12/2026 — Mise en prod (go de Jordan du 25/12 sur tout, puis « Bob ok » après son essai) : la PROD prend le contenu exact de la STA.
+  Pour les utilisateurs : règles de la base pour chaque type de gazon, Bob et recommandation du jour, diagnostic photo, règles du
+  classement alignées sur les CGU, commune du jardin et dates pour la Belgique, le Luxembourg et la Suisse (sans annonce), tondeuses
+  conseillées à la bonne hauteur et boutique LawnMaster (cookie d'Awin demandé au premier clic), « Qui sommes-nous », page
+  « Télécharger l'app », emails de bienvenue et de saison aux abonnés, textes légaux (confidentialité, CGU, cookies). Restent cachés et
+  refusés en production : anglais et allemand, caméras, box domotiques, nouvelles marques d'arrosage, email à la marque d'un robot,
+  Netatmo et Davis.
