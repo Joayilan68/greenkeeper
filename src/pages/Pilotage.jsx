@@ -231,8 +231,61 @@ const SOURCE_META = {
   conseils:  { icon: "📚", label: "Articles Conseils", color: "#c5e1a5" },
   bilan:     { icon: "🏆", label: "Bilans partagés", color: "#ffe082" },
   ia:        { icon: "🤖", label: "IA (ChatGPT, Perplexity…)", color: "#b39ddb" },
+  "google play": { icon: "📲", label: "App du Google Play", color: "#80cbc4" },
   autre:     { icon: "🌐", label: "Autre",     color: "#bcaaa4" },
 };
+
+// Nom d'un pays (« region ») ou d'une langue (« language ») d'après son code
+const AUTRES_LIEUX = { OM: "Outre-mer", autre: "Autres pays", "?": "Inconnu" };
+const nomLieu = (type, cle) => {
+  const nom = AUTRES_LIEUX[cle] || new Intl.DisplayNames("fr", { type }).of(cle);
+  return nom[0].toUpperCase() + nom.slice(1);
+};
+
+// Parcours d'acquisition par pays et, dès qu'il y en a plusieurs, par langue (plan des langues) : `parcoursParLieu`, api/stats.js
+function ParcoursParLieu({ lieux }) {
+  const col = { width: 56, flexShrink: 0, textAlign: "right" };
+  return [["Par pays", "region", lieux.pays], ["Par langue de l'app", "language", lieux.langues]].map(([titre, type, lignes]) => (type === "region" || lignes.length > 1) && (
+    <div key={type} style={{ marginTop:12 }}>
+      <div style={{ display:"flex", fontSize:10, color:"#81c784", fontWeight:700, padding:"4px 0", borderBottom:"1px solid rgba(255,255,255,0.1)" }}>
+        <span style={{ flex:1 }}>{titre} <span style={{ fontWeight:500, color:"#4a7c5c" }}>(depuis le {new Date(lieux.depuis).toLocaleDateString("fr-FR", { day:"numeric", month:"numeric" })})</span></span>
+        {["Visites", "Entrées", "Inscrits", "Premium"].map(c => <span key={c} style={col}>{c}</span>)}
+      </div>
+      {lignes.map(l => (
+        <div key={l.cle} style={{ display:"flex", fontSize:12, padding:"5px 0", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
+          <span style={{ flex:1, minWidth:0 }}>{nomLieu(type, l.cle)}</span>
+          <span style={{ ...col, fontWeight:700, color:"#4FC3F7" }}>{l.visites}</span><span style={col}>{l.entrees}</span><span style={col}>{l.inscriptions}</span><span style={col}>{l.premium}</span>
+        </div>
+      ))}
+    </div>
+  ));
+}
+
+// Ventes aux particuliers des autres pays de l'UE : seuil annuel de TVA (api/ventesUE.cjs)
+function CarteVentesUE({ plafond, alerte, annees: [annee, precedente] }) {
+  const couleur = annee.total >= plafond ? "#ef5350" : annee.total >= alerte ? "#f9a825" : "#66bb6a";
+  const parPays = (montants) => Object.entries(montants).sort((a, b) => b[1] - a[1]).map(([code, m]) => `${nomLieu("region", code)} ${eur(m)}`).join(" · ");
+  return (
+    <div style={card()}>
+      <div style={cardTitle}><span>🇪🇺 Ventes dans les autres pays de l'UE</span><span style={{ fontSize:11, color:"#81c784" }}>{annee.annee}</span></div>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline" }}>
+        <span style={{ fontSize:22, fontWeight:800, color:couleur }}>{eur(annee.total)}</span>
+        <span style={{ fontSize:11, color:"#81c784" }}>seuil {plafond.toLocaleString("fr-FR")} € par an</span>
+      </div>
+      <div style={{ background:"rgba(255,255,255,0.06)", borderRadius:8, height:10, overflow:"hidden", margin:"6px 0 8px" }}>
+        <div style={{ width:`${Math.min(100, annee.total / plafond * 100)}%`, height:"100%", background:couleur }} />
+      </div>
+      <div style={{ fontSize:12, color:"#cfe8d4", lineHeight:1.6 }}>
+        {parPays(annee.pays) || "Aucune vente cette année"}<br />
+        <span style={{ color:"#81c784" }}>{precedente.annee} : {eur(precedente.total)}{precedente.total > 0 && ` (${parPays(precedente.pays)})`}</span>
+        {Object.keys(annee.horsUE).length > 0 && <><br /><span style={{ color:"#ffcc80" }}>Hors de l'UE, hors de ce seuil : {parPays(annee.horsUE)}</span></>}
+      </div>
+      <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, lineHeight:1.5 }}>
+        Paiements encaissés, remboursements déduits, d'après le pays de l'adresse de paiement. Jusqu'à {plafond.toLocaleString("fr-FR")} € par an, tous ces pays réunis, cette année et la précédente : pas de TVA (franchise, article 293 B). Au-delà, la TVA du pays du client est due. Email d'alerte à {alerte.toLocaleString("fr-FR")} €, pour choisir à temps entre le guichet unique et le régime européen des petites entreprises. Chiffre relevé chaque matin pour le point du lundi.
+      </div>
+    </div>
+  );
+}
 
 function SourceBreakdown({ sources, title }) {
   if (!sources) return null;
@@ -749,7 +802,8 @@ export default function Pilotage() {
                   return (
                     <div key={titre} style={{ marginBottom:10 }}>
                       <div style={{ fontSize:12, fontWeight:700, color:"#a5d6a7", marginBottom:4 }}>{titre} ({d.total})</div>
-                      {[["🍎 iPhone / iPad", d.ios, d.iosInstalled], ["🤖 Android", d.android, d.androidInstalled], ["💻 Ordinateur", d.ordinateur, null]].map(([label, n, inst]) => (
+                      {[["🍎 iPhone / iPad", d.ios, d.iosInstalled], ["🤖 Android", d.android, d.androidInstalled], ["💻 Ordinateur", d.ordinateur, null],
+                        ...(d.play !== undefined && users.devices.playDepuis ? [["📲 App du Google Play", d.play, null]] : [])].map(([label, n, inst]) => (
                         <div key={label} style={{ display:"flex", justifyContent:"space-between", padding:"4px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", fontSize:12 }}>
                           <span>{label}{inst != null && n > 0 && <span style={{ color:"#81c784", fontSize:10 }}> · {inst} avec l'app installée</span>}</span>
                           <span style={{ fontWeight:700 }}>{n} · {pct(n)}</span>
@@ -759,7 +813,7 @@ export default function Pilotage() {
                   );
                 })}
                 <div style={{ fontSize:10, color:"#4a7c5c", lineHeight:1.5 }}>
-                  Chaque utilisateur compte une fois, avec son dernier appareil. Critère App Store (revue fin février 2027) : au moins 25 % d'iPhone chez les utilisateurs actifs depuis le début de la mesure.
+                  Chaque utilisateur compte une fois, avec son dernier appareil.{users.devices.playDepuis && ` App du Google Play : comptes qui l'ont ouverte au moins une fois, mesurés depuis le ${new Date(users.devices.playDepuis).toLocaleDateString("fr-FR")}.`} Critère App Store (revue fin février 2027) : au moins 25 % d'iPhone chez les utilisateurs actifs depuis le début de la mesure.
                 </div>
               </div>
             )}
@@ -810,9 +864,11 @@ export default function Pilotage() {
                       </div>
                     ))}
                   </div>
+                  {p.lieux && <ParcoursParLieu lieux={p.lieux} />}
                   <div style={{ fontSize:11.5, color:"#cfe8d4", lineHeight:1.7, marginTop:10 }}>
                     📖 Articles qui mènent à l'app : {p.articles.versApp} sur {p.articles.lecteurs} visite{p.articles.lecteurs > 1 ? "s" : ""} avec un article lu ({taux(p.articles.versApp, p.articles.lecteurs)}, mesuré depuis le 31/10)<br />
                     {p.calendrier?.visites > 0 && <>📅 Le calendrier de ma pelouse : {p.calendrier.visites} visite{p.calendrier.visites > 1 ? "s" : ""}, dont {p.calendrier.versApp} vers l'app · {p.calendrier.partages} partage{p.calendrier.partages > 1 ? "s" : ""} — {[p.calendrier.zones, p.calendrier.acces, p.calendrier.pays].filter(l => l.length).map(l => l.map(([k, v]) => `${k} ${v}`).join(", ")).join(" — ")}<br /></>}
+                    {p.telecharger?.visites > 0 && <>📲 Télécharger l'app : {p.telecharger.visites} visite{p.telecharger.visites > 1 ? "s" : ""} ({p.telecharger.appareils.map(([k, v]) => `${k} ${v}`).join(", ")}) · vers Google Play {p.telecharger.googlePlay} · app ouverte {p.telecharger.ouvertures} — {p.telecharger.sources.map(([k, v]) => `${k} ${v}`).join(", ")}<br /></>}
                     🧭 Vues de « Choisir son niveau » : {p.niveau.n} {p.niveau.avant != null && <span style={{ color:"#4a7c5c" }}>({p.niveau.avant} avant)</span>}<br />
                     💳 Abonnés Premium payants actifs aujourd'hui : {revenue?.totalPremium ?? "—"}{p.premium.offre > 0 && ` · ${p.premium.offre} pris avec l'offre de saison (30 j)`}
                   </div>
@@ -842,12 +898,13 @@ export default function Pilotage() {
                         🧑‍🌾 Liste d'attente « Besoin d'un pro ? » : {nv.pro.total} — {liste(nv.pro.sources)}<br />
                         👀 Photo d'exemple du diagnostic d'essai : {nv.exemple.vues} vue{nv.exemple.vues > 1 ? "s" : ""} · {nv.exemple.essais} essai{nv.exemple.essais > 1 ? "s" : ""} lancé{nv.exemple.essais > 1 ? "s" : ""} ensuite · {nv.exemple.comptes} création{nv.exemple.comptes > 1 ? "s" : ""} de compte depuis l'exemple<br />
                         📤 Partages en image : score {parCle(nv.partages.score)} · quiz {parCle(nv.partages.quiz)}<br />
-                        🛒 Clics vers Amazon : {parCle(nv.amazon)}
+                        🛒 Clics vers Amazon : {parCle(nv.amazon)}<br />
+                        🚜 Clics vers LawnMaster : {parCle(nv.boutique.origines)}{nv.boutique.total > 0 && ` — cookie d'Awin accepté ${nv.boutique.cookie} fois sur ${nv.boutique.total}`}
                       </div>
                     );
                   })()}
                   <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, lineHeight:1.5 }}>
-                    30 derniers jours (depuis le {new Date(p.debut).toLocaleDateString("fr-FR")}) comparés aux 30 jours d'avant, mêmes calculs que le point KPI du lundi. Visites : 1 par appareil et par jour, comptes connectés exclus. Entrées : ouverture de l'essai du diagnostic ou de la création de compte (démo avant le 1/11). Inscriptions : premier jour d'utilisation d'un compte, admins et comptes de test exclus. Abonnements : souscriptions payantes de la période (mesurées depuis le 31/10). Mesures du 22/11 : encarts (lien balisé « encart » ouvert), articles lus dans l'app (/lire), liste d'attente (inscriptions par source), photo d'exemple (essai lancé ensuite dans la même visite), partages par canal (image ou texte), clics Amazon par origine (article, app, Bob).
+                    30 derniers jours (depuis le {new Date(p.debut).toLocaleDateString("fr-FR")}) comparés aux 30 jours d'avant, mêmes calculs que le point KPI du lundi. Visites : 1 par appareil et par jour, comptes connectés exclus. Entrées : ouverture de l'essai du diagnostic ou de la création de compte (démo avant le 1/11). Inscriptions : premier jour d'utilisation d'un compte, admins et comptes de test exclus. Abonnements : souscriptions payantes de la période (mesurées depuis le 31/10). Pays : fuseau horaire de l'appareil pour les visites et les entrées, commune du jardin pour les inscriptions (« Inconnu » sans commune), adresse de paiement pour Premium. Mesures du 22/11 : encarts (lien balisé « encart » ouvert), articles lus dans l'app (/lire), liste d'attente (inscriptions par source), photo d'exemple (essai lancé ensuite dans la même visite), partages par canal (image ou texte), clics Amazon par origine (article, app, Bob).
                   </div>
                 </div>
               );
@@ -1002,6 +1059,7 @@ export default function Pilotage() {
                 <Agrandir titre="📅 Revenus — 6 mois (€)">{taille => <MiniChart data={revenue.months} valueKey="revenue" color="#e65100" unit="€" taille={taille} />}</Agrandir>
               </div>
             )}
+            {revenue?.ventesUE && <CarteVentesUE {...revenue.ventesUE} />}
             {/* ── Compte de résultat : produits − charges (mensuel / annuel) ── */}
             {(() => {
               const k      = periode === "an" ? 12 : 1;

@@ -1,6 +1,9 @@
 // src/components/OnboardingModal.jsx
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import ChoixCommune from "./ChoixCommune";
+import { communeVisiteur, lieuDuProfil } from "../lib/communes";
 import EXPERIENCE from "../lib/experienceJardinier.json";
+import { aTraduire, T, t } from "../lib/langue";
 
 // ── Palette MG360 ─────────────────────────────────────────────────────────────
 const C = {
@@ -36,35 +39,9 @@ const btn = {
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 const OBJECTIFS = [
-  { id: "parfait",     icon: "🏆", label: "Gazon parfait",            desc: "Dense, vert, impeccable" },
-  { id: "fonctionnel", icon: "⚽", label: "Pelouse fonctionnelle",     desc: "Résistante, facile d'entretien" },
-  { id: "naturel",     icon: "🌿", label: "Gazon naturel",             desc: "Écologique, peu d'entretien" },
-];
-
-const GAZONS_STANDARD = [
-  { id: "sport",       icon: "⚽", label: "Sport / résistant",       desc: "Ray-grass, Pâturin — type Barenbrug, Moowy Sport" },
-  { id: "ombre",       icon: "🌿", label: "Ombre / mi-ombre",         desc: "Fétuque rouge, Pâturin — zones peu ensoleillées" },
-  { id: "sec",         icon: "☀️", label: "Sec / méditerranéen",       desc: "Fétuque ovine, Bermuda, Zoysia — climat chaud" },
-  { id: "ornemental",  icon: "🏡", label: "Ornemental",                desc: "Fétuque fine, Ray-grass — pelouse décorative" },
-  { id: "universel",   icon: "🔄", label: "Universel / mélange",       desc: "Mix standard — grande surface, sac générique" },
-  { id: "chaud",       icon: "🌴", label: "Gazon chaud",               desc: "Kikuyu, Bermuda, Zoysia — climat méditerranéen" },
-  { id: "synthetique_removed", skip: true }, // supprimé
-  { id: "inconnu",     icon: "🤷", label: "Je ne sais pas",            desc: "Recommandation automatique selon votre profil" },
-];
-
-const USAGES = [
-  { id: "enfants", icon: "👶", label: "Enfants" },
-  { id: "animaux", icon: "🐕", label: "Chiens / animaux" },
-  { id: "sport",   icon: "⚽", label: "Sport / activité intense" },
-  { id: "calme",   icon: "🪑", label: "Peu utilisée" },
-];
-
-const FEATURES = [
-  { icon: "📅", title: "Planning personnalisé",  desc: "Votre programme d'entretien personnalisé, semaine par semaine.", premium: false },
-  { icon: "🤖", title: "Bob, votre assistant gazon",   desc: "Posez toutes vos questions à votre expert pelouse disponible 24h/24.", premium: true },
-  { icon: "📸", title: "Diagnostic photo",       desc: "Photographiez votre gazon — Bob l'analyse et ajuste votre score en temps réel. Valide 7 jours.", premium: true },
-  { icon: "🌦️", title: "Météo en temps réel",   desc: "Conseils adaptés aux conditions climatiques de votre jardin.", premium: true },
-  { icon: "🏆", title: "GreenPoints & Ligues",  desc: "Gagnez des points, montez en ligue et restez motivé toute la saison.", premium: false },
+  { id: "parfait",     icon: "🏆", label: aTraduire("Gazon parfait"),         desc: aTraduire("Dense, vert, impeccable") },
+  { id: "fonctionnel", icon: "⚽", label: aTraduire("Pelouse fonctionnelle"), desc: aTraduire("Résistante, facile d'entretien") },
+  { id: "naturel",     icon: "🌿", label: aTraduire("Gazon naturel"),         desc: aTraduire("Écologique, peu d'entretien") },
 ];
 
 // ── Composants utilitaires ────────────────────────────────────────────────────
@@ -85,12 +62,9 @@ function ProgressBar({ step, total }) {
 }
 
 const STEP_LABELS = {
-  1: "Ton objectif",
-  2: "Type de gazon",
-  3: "Ton jardin",
-  4: "Usage",
-  5: "Ce qui vous attend",
-  6: "Ton compte",
+  1: aTraduire("Ton objectif"),
+  3: aTraduire("Ton jardin"),
+  6: aTraduire("Récapitulatif"),
 };
 
 function StepLabel({ label, current, total }) {
@@ -140,189 +114,39 @@ function SectionTitle({ children }) {
   );
 }
 
-// ── Composant principal ───────────────────────────────────────────────────────
-export default function OnboardingModal({ onComplete }) {
-  const TOTAL_STEPS = 6;
-
+// ── Composant principal : première connexion d'un compte ──────────────────────
+// onTermine(profil) : l'accueil garde le profil et ouvre la page des consentements (/register)
+export default function OnboardingModal({ onTermine }) {
   const [step, setStep]               = useState(1);
   const [objectif, setObjectif]       = useState("");
   const [experience, setExperience]   = useState(""); // facultatif : sinon demandé une fois sur l'accueil
-  const [gazon, setGazon]             = useState("");
   const [surface, setSurface]         = useState("");
   const [surfaceErr, setSurfaceErr]   = useState("");
-  const [locStatus, setLocStatus]     = useState("idle");
-  const [locError, setLocError]       = useState(null); // refusé | timeout | indisponible
-  const [locName, setLocName]         = useState("");
-  const [locLat, setLocLat]           = useState(null);
-  const [locLon, setLocLon]           = useState(null);
-  const [manualCity, setManualCity]   = useState("");
-  const [usages, setUsages]           = useState([]);
-  const [featureSlide, setFeatureSlide] = useState(0);
+  // Commune du jardin (ChoixCommune) ; celle déjà donnée sur l'accueil visiteur ou la page calendrier est proposée
+  const [commune, setCommune]         = useState(() => { const c = communeVisiteur(); return c?.pays ? c : null; });
 
-  // ── Geocoding autocomplete ────────────────────────────────────────────────
-  const [geoSuggestions, setGeoSuggestions] = useState([]);
-  const [geoLoading, setGeoLoading]         = useState(false);
-  const [geoSelected, setGeoSelected]       = useState(null); // { name, lat, lon }
-  const [isOffline, setIsOffline]           = useState(!navigator.onLine);
-  const geoDebounceRef = useRef(null);
-  const geoRequestRef  = useRef(0); // anti race condition
-
-  const isSynthetique = false; // option supprimée
-
-  // locOk : GPS validé, OU ville sélectionnée via autocomplete, OU saisie libre offline
-  const locOk = locStatus === "success" || geoSelected !== null || (isOffline && manualCity.trim().length >= 2);
   const canNext1      = objectif !== "";
-  const canNext2      = gazon !== "";
-  const canNext3      = surface !== "" && !surfaceErr && locOk;
-  const canNext4      = usages.length > 0;
-  const isLastFeature = featureSlide === FEATURES.length - 1;
-
-  // Surveiller l'état réseau
-  useEffect(() => {
-    const goOnline  = () => setIsOffline(false);
-    const goOffline = () => setIsOffline(true);
-    window.addEventListener("online",  goOnline);
-    window.addEventListener("offline", goOffline);
-    return () => {
-      window.removeEventListener("online",  goOnline);
-      window.removeEventListener("offline", goOffline);
-    };
-  }, []);
+  const canNext3      = surface !== "" && !surfaceErr && commune !== null;
 
   const handleSurface = (v) => {
     setSurface(v);
     const n = parseInt(v);
-    if (!v || isNaN(n) || n < 1 || n > 50000) setSurfaceErr("Entre 1 et 50 000 m²");
+    if (!v || isNaN(n) || n < 1 || n > 50000) setSurfaceErr(t("Entre 1 et 50 000 m²"));
     else setSurfaceErr("");
   };
 
-  const toggleUsage = (id) => {
-    setUsages(prev => {
-      if (prev.includes(id)) return prev.filter(u => u !== id);
-      if (id === "calme") return ["calme"];
-      return [...prev.filter(u => u !== "calme"), id];
-    });
-  };
-
-  const handleObjectif = (id) => {
-    setObjectif(id);
-    setGazon("");
-  };
-
-  const detectLocation = () => {
-    if (!navigator.geolocation) { setLocStatus("error"); setLocError("non_supporté"); return; }
-    setLocStatus("loading");
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setLocLat(latitude); setLocLon(longitude);
-        try {
-          const res  = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
-          const data = await res.json();
-          const city = data.address?.city || data.address?.town || data.address?.village || data.address?.county || "Ta région";
-          setLocName(city); setManualCity(""); setLocStatus("success");
-        } catch { setLocStatus("success"); } // coords ok même si reverse geocoding échoue
-      },
-      (err) => {
-        // err.code : 1 = refusé, 2 = indisponible, 3 = timeout
-        setLocError(err.code === 1 ? "refusé" : err.code === 3 ? "timeout" : "indisponible");
-        setLocStatus("error");
-      },
-      { timeout: 15000, enableHighAccuracy: false, maximumAge: 60000 }
-    );
-  };
-
-  const handleManualCity = (v) => {
-    setManualCity(v);
-    setGeoSelected(null);
-    setGeoSuggestions([]);
-    if (v.length > 0 && locStatus === "success") {
-      setLocStatus("idle"); setLocName(""); setLocLat(null); setLocLon(null);
-    }
-
-    // Pas de recherche si offline ou moins de 2 caractères
-    if (isOffline || v.trim().length < 2) {
-      setGeoSuggestions([]);
-      return;
-    }
-
-    // Debounce 350ms
-    clearTimeout(geoDebounceRef.current);
-    geoDebounceRef.current = setTimeout(async () => {
-      const reqId = ++geoRequestRef.current;
-      setGeoLoading(true);
-      try {
-        const res  = await fetch(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v.trim())}&count=5&language=fr&format=json`
-        );
-        const data = await res.json();
-        // Anti race condition — on ignore les réponses périmées
-        if (reqId !== geoRequestRef.current) return;
-        const results = (data.results || []).map(r => ({
-          name:    `${r.name}${r.admin1 ? `, ${r.admin1}` : ""}, ${r.country}`,
-          lat:     r.latitude,
-          lon:     r.longitude,
-        }));
-        setGeoSuggestions(results);
-      } catch {
-        // Réseau coupé pendant la requête → on passe en mode offline
-        if (reqId === geoRequestRef.current) {
-          setIsOffline(true);
-          setGeoSuggestions([]);
-        }
-      } finally {
-        if (reqId === geoRequestRef.current) setGeoLoading(false);
-      }
-    }, 350);
-  };
-
-  const handleSelectSuggestion = (suggestion) => {
-    setGeoSelected(suggestion);
-    setManualCity(suggestion.name);
-    setGeoSuggestions([]);
-    setGeoLoading(false);
-  };
-
-  const saveProfile = () => {
-    const finalCity = locStatus === "success" ? locName : geoSelected?.name || manualCity.trim();
-    const finalLat  = locLat ?? geoSelected?.lat ?? null;
-    const finalLon  = locLon ?? geoSelected?.lon ?? null;
-    const profile = {
-      objectif, ...(experience ? { experience } : {}), pelouse: gazon || "inconnu", surface: parseInt(surface),
-      ville: finalCity, lat: finalLat, lon: finalLon, usages,
-      cityVerified: locStatus === "success" || geoSelected !== null,
-      sol:        null,
-      exposition: null,
-      arrosage:   null,
-      tondeuse:   [],
-      materiel:   [],
-      budget:     null,
-      profileCompletion: 40,
-      // ✅ Phase 3 : flag onboarding stocké dans le profil (Supabase multi-device)
-      onboarding_done: true,
-    };
-    try {
-      localStorage.setItem("mg360_profile_v1",      JSON.stringify(profile));
-      // ⚠️ Le flag localStorage est conservé EN PLUS du profile.onboarding_done
-      // pendant 1 cycle de déploiement pour compatibilité ascendante.
-      // À retirer dans une prochaine release.
-      localStorage.setItem("mg360_onboarding_done", "true");
-      if (finalCity) localStorage.setItem("mg360_location_name", finalCity);
-      if (finalLat)  localStorage.setItem("mg360_lat", String(finalLat));
-      if (finalLon)  localStorage.setItem("mg360_lon", String(finalLon));
-    } catch {}
-    return profile;
-  };
-
-  const handleClerkSignUp = () => {
-    saveProfile();
-    window.location.href = "/register";
-  };
-
-  const handleFinish = () => {
-    const profile = saveProfile();
-    onComplete(profile);
-  };
+  const terminer = () => onTermine({
+    objectif, ...(experience ? { experience } : {}), pelouse: "inconnu", surface: parseInt(surface), usages: [],
+    ...(commune.aVerifier ? { ville: commune.nom, lat: null, lon: null, cityVerified: false } : lieuDuProfil(commune)),
+    sol:        null,
+    exposition: null,
+    arrosage:   null,
+    tondeuse:   [],
+    materiel:   [],
+    budget:     null,
+    profileCompletion: 40,
+    onboarding_done: true,
+  });
 
   const inputStyle = (hasError, isValid) => ({
     width: "100%", background: "rgba(255,255,255,0.07)",
@@ -331,12 +155,6 @@ export default function OnboardingModal({ onComplete }) {
     fontSize: 15, outline: "none", fontFamily: "inherit",
     boxSizing: "border-box", transition: "border-color 0.2s",
   });
-
-  const GAZON_LABEL_MAP = {
-    sport: "Sport / résistant", ombre: "Ombre / mi-ombre", sec: "Sec / méditerranéen",
-    ornemental: "Ornemental", universel: "Universel / mélange", chaud: "Gazon chaud",
-    inconnu: "Recommandation automatique",
-  };
 
   const [animKey, setAnimKey] = useState(0);
 
@@ -361,15 +179,12 @@ export default function OnboardingModal({ onComplete }) {
   };
 
   // ── Flux adaptatif : onboarding reduit au strict necessaire (entretenir) ──
-  // 1 = Objectif · 3 = Jardin (surface + localisation) · 6 = Compte
-  // (type de gazon, usage et vitrine retires du tunnel — decision produit 21/08)
+  // 1 = Objectif · 3 = Jardin (surface + commune) · 6 = Récapitulatif
   const FLOW      = [1, 3, 6];
   const flowPos   = Math.max(0, FLOW.indexOf(step));
   const totalFlow = FLOW.length;
   const goNext    = () => goToStep(FLOW[Math.min(FLOW.length - 1, flowPos + 1)]);
   const goPrev    = () => goToStep(FLOW[Math.max(0, flowPos - 1)]);
-
-  const gazonLabel = GAZON_LABEL_MAP[gazon] || GAZONS_STANDARD.find(g => g.id === gazon)?.label || gazon;
 
   return (
     <div style={{
@@ -384,7 +199,7 @@ export default function OnboardingModal({ onComplete }) {
         maxHeight: "94vh", overflowY: "auto",
       }}>
         <div style={{ width: 36, height: 4, background: "rgba(255,255,255,0.18)", borderRadius: 4, margin: "0 auto 20px" }} />
-        <StepLabel label={STEP_LABELS[step]} current={flowPos + 1} total={totalFlow} />
+        <StepLabel label={t(STEP_LABELS[step])} current={flowPos + 1} total={totalFlow} />
         <ProgressBar step={flowPos + 1} total={totalFlow} />
 
         {/* Wrapper animé — se re-monte à chaque changement d'étape */}
@@ -399,177 +214,75 @@ export default function OnboardingModal({ onComplete }) {
                 alt="Mongazon360"
                 style={{ width: 72, height: 72, objectFit: "contain", display: "block", margin: "0 auto 10px" }}
               />
-              <div style={{ fontSize: 22, fontWeight: 900, color: C.lightGreen, marginBottom: 4 }}>Bienvenue sur Mongazon360 !</div>
-              <div style={{ fontSize: 11, color: C.textMuted, fontStyle: "italic", marginBottom: 12 }}>Tant qu'il y a gazon, il y a match</div>
+              <div style={{ fontSize: 22, fontWeight: 900, color: C.lightGreen, marginBottom: 4 }}>{t("Bienvenue sur Mongazon360 !")}</div>
+              <div style={{ fontSize: 11, color: C.textMuted, fontStyle: "italic", marginBottom: 12 }}>{t("Tant qu'il y a gazon, il y a match")}</div>
               <div style={{ fontSize: 13, color: C.textSoft, lineHeight: 1.7 }}>
-                {totalFlow} étapes rapides pour personnaliser ton expérience et calculer le score santé de ta pelouse.
-              </div>
+                {t("{nombre} étapes rapides pour personnaliser ton expérience et calculer le score santé de ta pelouse.", { nombre: totalFlow })}</div>
             </div>
-            <SectionTitle>🎯 Quel est ton objectif principal ?</SectionTitle>
+            <SectionTitle>{t("🎯 Quel est ton objectif principal ?")}</SectionTitle>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
               {OBJECTIFS.map(o => (
-                <OptionCard key={o.id} selected={objectif === o.id} onClick={() => handleObjectif(o.id)} icon={o.icon} label={o.label} desc={o.desc} />
+                <OptionCard key={o.id} selected={objectif === o.id} onClick={() => setObjectif(o.id)} icon={o.icon} label={t(o.label)} desc={t(o.desc)} />
               ))}
             </div>
-            <SectionTitle>🎓 Ton expérience au jardin <span style={{ fontWeight: 600, color: C.textMuted }}>(facultatif)</span></SectionTitle>
+            <SectionTitle><T texte={"🎓 Ton expérience au jardin <0>(facultatif)</0>"} balises={[<span style={{ fontWeight: 600, color: C.textMuted }} />]} /></SectionTitle>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 28 }}>
               {EXPERIENCE.niveaux.map(n => (
                 <OptionCard key={n.id} selected={experience === n.id} onClick={() => setExperience(experience === n.id ? "" : n.id)}
-                  icon={n.icone} label={n.label} desc={n.desc} />
+                  icon={n.icone} label={t(n.label)} desc={t(n.desc)} />
               ))}
             </div>
-            <button onClick={() => goNext()} disabled={!canNext1} style={{ ...btn.primary, opacity: canNext1 ? 1 : 0.4 }}>
-              Continuer →
-            </button>
+            <button onClick={() => goNext()} disabled={!canNext1} style={{ ...btn.primary, opacity: canNext1 ? 1 : 0.4 }}>{t("Continuer →")}</button>
           </div>
         )}
 
-        {/* ══ ÉTAPE 3 — Surface + Localisation ════════════════════════════ */}
+        {/* ══ ÉTAPE 3 — Surface + Commune ═════════════════════════════════ */}
         {step === 3 && (
           <div>
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: 20, fontWeight: 900, color: C.lightGreen, marginBottom: 4 }}>📍 Ton jardin</div>
-              <div style={{ fontSize: 12, color: C.textSoft, lineHeight: 1.6 }}>
-                Surface et localisation pour des conseils météo adaptés à ta région.
-              </div>
+              <div style={{ fontSize: 20, fontWeight: 900, color: C.lightGreen, marginBottom: 4 }}>{t("📍 Ton jardin")}</div>
+              <div style={{ fontSize: 12, color: C.textSoft, lineHeight: 1.6 }}>{t("Surface et localisation pour des conseils météo adaptés à ta région.")}</div>
             </div>
 
-            <SectionTitle>📐 Surface de ta pelouse (m²)</SectionTitle>
-            <input type="number" placeholder="Ex : 150" value={surface} onChange={e => handleSurface(e.target.value)} style={inputStyle(!!surfaceErr, surface && !surfaceErr)} />
+            <SectionTitle>{t("📐 Surface de ta pelouse (m²)")}</SectionTitle>
+            <input type="number" placeholder={t("Ex : 150")} value={surface} onChange={e => handleSurface(e.target.value)} style={inputStyle(!!surfaceErr, surface && !surfaceErr)} />
             {surfaceErr
               ? <div style={{ color: "#ef9a9a", fontSize: 11, margin: "4px 0 12px" }}>{surfaceErr}</div>
               : surface && !surfaceErr
-                ? <div style={{ color: C.freshGreen, fontSize: 11, margin: "4px 0 12px" }}>✓ {surface} m² enregistré</div>
+                ? <div style={{ color: C.freshGreen, fontSize: 11, margin: "4px 0 12px" }}>{t("✓ {surface} m² enregistré", { surface })}</div>
                 : <div style={{ height: 16, marginBottom: 12 }} />
             }
 
             <div style={{ height: 1, background: C.border, margin: "8px 0 20px" }} />
-            <SectionTitle>🗺️ Localisation de ton jardin</SectionTitle>
+            <SectionTitle>{t("🗺️ Localisation de ton jardin")}</SectionTitle>
 
-            {locStatus === "idle" && (
-              <button onClick={detectLocation} style={{ ...btn.primary, marginBottom: 12 }}>📍 Détecter ma position automatiquement</button>
-            )}
-            {locStatus === "loading" && (
-              <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 12, padding: "13px 16px", marginBottom: 12, textAlign: "center", fontSize: 13, color: C.textSoft }}>
-                ⌛ Détection en cours...
-              </div>
-            )}
-            {locStatus === "success" && (
-              <div style={{ background: "rgba(82,183,136,0.15)", border: "1px solid rgba(82,183,136,0.4)", borderRadius: 12, padding: "12px 16px", marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ fontSize: 20 }}>✅</span>
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.lightGreen }}>Position détectée</div>
-                    {locName && <div style={{ fontSize: 11, color: C.textSoft, marginTop: 2 }}>📍 {locName}</div>}
-                  </div>
-                </div>
-                <button onClick={() => { setLocStatus("idle"); setLocName(""); setLocLat(null); setLocLon(null); }} style={{ background: "none", border: "none", color: C.textSoft, fontSize: 11, cursor: "pointer" }}>Modifier</button>
-              </div>
-            )}
-            {locStatus === "error" && (
-              <div style={{ background: "rgba(198,40,40,0.12)", border: "1px solid rgba(198,40,40,0.3)", borderRadius: 12, padding: "10px 14px", marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div style={{ fontSize: 12, color: "#ef9a9a" }}>
-                  {locError === "refusé"      && "⚠️ Permission refusée — autorise la localisation dans tes paramètres"}
-                  {locError === "timeout"     && "⏱️ Délai dépassé — GPS lent, saisis ta ville"}
-                  {locError === "indisponible"&& "📵 Position indisponible — GPS désactivé sur l'appareil ?"}
-                  {!locError                  && "⚠️ Localisation impossible"}
-                </div>
-                <button onClick={detectLocation} style={{ background: "none", border: "none", color: C.textSoft, fontSize: 11, cursor: "pointer", whiteSpace: "nowrap", marginLeft: 8 }}>Réessayer</button>
-              </div>
-            )}
+            {/* Recherche sans réponse : texte gardé, vérifié à une prochaine ouverture (src/lib/useProfile.js) */}
+            <ChoixCommune commune={commune} onChange={setCommune} panne={t("⚠️ La recherche ne répond pas : ta commune sera vérifiée à ta prochaine visite.")} />
 
-            {locStatus !== "success" && (
-              <>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "10px 0" }}>
-                  <div style={{ flex: 1, height: 1, background: C.border }} />
-                  <span style={{ fontSize: 11, color: C.textMuted }}>ou saisir manuellement</span>
-                  <div style={{ flex: 1, height: 1, background: C.border }} />
-                </div>
-
-                {isOffline && (
-                  <div style={{ background: "rgba(244,162,97,0.1)", border: "1px solid rgba(244,162,97,0.3)", borderRadius: 10, padding: "8px 12px", marginBottom: 10, fontSize: 11, color: "#f4c88a" }}>
-                    📵 Hors connexion — saisis ta ville, elle sera vérifiée au prochain lancement.
-                  </div>
-                )}
-
-                <div style={{ position: "relative" }}>
-                  <input
-                    type="text"
-                    placeholder="Ta ville (ex : Lyon, Bordeaux...)"
-                    value={manualCity}
-                    onChange={e => handleManualCity(e.target.value)}
-                    style={inputStyle(false, geoSelected !== null || (isOffline && manualCity.trim().length >= 2))}
-                    autoComplete="off"
-                  />
-                  {geoLoading && (
-                    <div style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 13, color: C.textMuted }}>⌛</div>
-                  )}
-                </div>
-
-                {/* Suggestions autocomplete */}
-                {geoSuggestions.length > 0 && (
-                  <div style={{ background: "#1a3d2b", border: `1px solid ${C.border}`, borderRadius: 12, marginTop: 4, overflow: "hidden" }}>
-                    {geoSuggestions.map((s, i) => (
-                      <div
-                        key={i}
-                        onMouseDown={(e) => { e.preventDefault(); handleSelectSuggestion(s); }}
-                        style={{
-                          padding: "10px 14px", fontSize: 13, cursor: "pointer",
-                          color: C.text, borderBottom: i < geoSuggestions.length - 1 ? `1px solid ${C.border}` : "none",
-                          display: "flex", alignItems: "center", gap: 8,
-                        }}
-                      >
-                        <span style={{ fontSize: 16 }}>📍</span>
-                        <span>{s.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Feedback sélection */}
-                {geoSelected && (
-                  <div style={{ color: C.freshGreen, fontSize: 11, marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}>
-                    ✅ Ville vérifiée : {geoSelected.name}
-                  </div>
-                )}
-                {!geoSelected && isOffline && manualCity.trim().length >= 2 && (
-                  <div style={{ color: "#f4c88a", fontSize: 11, marginTop: 6 }}>
-                    ⚠️ Ville non vérifiée — sera confirmée en ligne
-                  </div>
-                )}
-              </>
-            )}
-
-            <div style={{ fontSize: 11, color: C.textMuted, textAlign: "center", margin: "12px 0" }}>
-              🔒 Utilisée uniquement pour la météo — jamais partagée
-            </div>
+            <div style={{ fontSize: 11, color: C.textMuted, textAlign: "center", margin: "12px 0" }}>{t("🔒 Pour ta météo et tes dates — jamais transmise avec ton nom ni ton email")}</div>
 
             <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-              <button onClick={() => goPrev()} style={{ ...btn.ghost, flex: 1 }}>← Retour</button>
-              <button onClick={() => goNext()} disabled={!canNext3} style={{ ...btn.primary, flex: 2, opacity: canNext3 ? 1 : 0.4 }}>
-                Continuer →
-              </button>
+              <button onClick={() => goPrev()} style={{ ...btn.ghost, flex: 1 }}>{t("← Retour")}</button>
+              <button onClick={() => goNext()} disabled={!canNext3} style={{ ...btn.primary, flex: 2, opacity: canNext3 ? 1 : 0.4 }}>{t("Continuer →")}</button>
             </div>
           </div>
         )}
 
-        {/* ══ ÉTAPE 6 — Inscription Clerk + Résumé ════════════════════════ */}
+        {/* ══ ÉTAPE 6 — Récapitulatif ═════════════════════════════════════ */}
         {step === 6 && (
           <div>
             <div style={{ textAlign: "center", marginBottom: 28 }}>
-              <div style={{ fontSize: 48, marginBottom: 10 }}>🔐</div>
-              <div style={{ fontSize: 20, fontWeight: 900, color: C.lightGreen, marginBottom: 8 }}>Sauvegarde ton profil</div>
-              <div style={{ fontSize: 13, color: C.textSoft, lineHeight: 1.7 }}>
-                Crée ton compte pour ne pas perdre tes données et retrouver ton tableau de bord sur tous tes appareils.
-              </div>
+              <div style={{ fontSize: 48, marginBottom: 10 }}>✅</div>
+              <div style={{ fontSize: 20, fontWeight: 900, color: C.lightGreen, marginBottom: 8 }}>{t("Ton profil est prêt")}</div>
+              <div style={{ fontSize: 13, color: C.textSoft, lineHeight: 1.7 }}>{t("Il est gardé dans ton compte : tu le retrouves sur tous tes appareils, et tu peux le changer quand tu veux.")}</div>
             </div>
 
             <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 16, padding: 16, marginBottom: 20 }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: C.lightGreen, marginBottom: 12 }}>📋 Ton profil en cours</div>
+              <div style={{ fontSize: 12, fontWeight: 800, color: C.lightGreen, marginBottom: 12 }}>{t("📋 Ton profil en cours")}</div>
               {[
-                ["🎯 Objectif",  OBJECTIFS.find(o => o.id === objectif)?.label || "—"],
-                ["📐 Surface",   surface ? `${surface} m²` : "—"],
-                ["📍 Ville",     locStatus === "success" ? locName : manualCity || "—"],
+                [t("🎯 Objectif"), t(OBJECTIFS.find(o => o.id === objectif)?.label) || "—"],
+                [t("📐 Surface"),  surface ? `${surface} m²` : "—"],
+                [t("📍 Commune"),  [commune?.nom, commune?.detail].filter(Boolean).join(", ") || "—"],
               ].map(([label, val]) => (
                 <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: "1px solid rgba(255,255,255,0.05)", fontSize: 12 }}>
                   <span style={{ color: C.textSoft }}>{label}</span>
@@ -580,24 +293,20 @@ export default function OnboardingModal({ onComplete }) {
 
             <div style={{ background: "rgba(82,183,136,0.08)", border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 16px", marginBottom: 24 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 12 }}>
-                <span style={{ color: C.textSoft, fontWeight: 700 }}>Complétude du profil</span>
+                <span style={{ color: C.textSoft, fontWeight: 700 }}>{t("Complétude du profil")}</span>
                 <span style={{ color: C.orange, fontWeight: 800 }}>40%</span>
               </div>
               <div style={{ height: 6, background: "rgba(255,255,255,0.08)", borderRadius: 4 }}>
                 <div style={{ width: "40%", height: "100%", borderRadius: 4, background: `linear-gradient(90deg, ${C.deepGreen}, ${C.freshGreen})`, transition: "width 0.6s" }} />
               </div>
-              <div style={{ fontSize: 11, color: C.textMuted, marginTop: 8, lineHeight: 1.5 }}>
-                🔓 Complète ton profil jusqu'à 90% — le diagnostic photo Premium débloque les 10% restants.
-              </div>
+              <div style={{ fontSize: 11, color: C.textMuted, marginTop: 8, lineHeight: 1.5 }}>{t("🔓 Complète ton profil jusqu'à 90% — le diagnostic photo Premium débloque les 10% restants.")}</div>
             </div>
 
             <div style={{ marginBottom: 12 }}>
-              <button onClick={handleClerkSignUp} style={btn.primary}>
-                🚀 Créer mon compte gratuitement
-              </button>
+              <button onClick={terminer} style={btn.primary}>{t("Continuer →")}</button>
             </div>
 
-            <button onClick={() => goPrev()} style={{ ...btn.ghost, width: "100%", marginTop: 8 }}>← Retour</button>
+            <button onClick={() => goPrev()} style={{ ...btn.ghost, width: "100%", marginTop: 8 }}>{t("← Retour")}</button>
           </div>
         )}
         </div>{/* fin animation wrapper */}

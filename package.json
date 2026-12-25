@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/seo-build.mjs",
+    "build": "node scripts/noms-definis.mjs && vite build && node scripts/seo-build.mjs && node scripts/traductions.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -20,6 +20,7 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
+    "@babel/core": "^7.28.0",
     "@vitejs/plugin-react": "^4.3.1",
     "marked": "^14.1.4",
     "vite": "^5.4.0"

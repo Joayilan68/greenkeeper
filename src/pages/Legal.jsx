@@ -1,7 +1,10 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
 import { card, scroll, btn } from "../lib/styles";
 import MAJ from "../lib/textesLegaux.json";
 import EDITEUR from "../lib/editeur.json";
+import { ouvert } from "../lib/ouverture";
 
 // ════════════════════════════════════════════════════════════════════════════
 // DOCUMENTS JURIDIQUES MONGAZON360®
@@ -24,6 +27,10 @@ import EDITEUR from "../lib/editeur.json";
 // Date de mise à jour de chaque texte : src/lib/textesLegaux.json (celle des CGV est aussi la version notée avec chaque
 // abonnement, api/create-checkout.js)
 const miseAJour = (texte) => "Mise à jour : " + new Date(MAJ[texte] + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" });
+
+// Équipements et boutiques cités : seulement ceux qui sont ouverts ici (src/lib/enAttente.json) ; ou : « a, b ou c »
+const ou = (noms) => noms.filter(Boolean).flatMap((nom, i, tous) => (i ? [i < tous.length - 1 ? ", " : " ou ", nom] : [nom]));
+const marque = (nom) => <strong key={nom} style={{ color:"#a5d6a7" }}>{nom}</strong>;
 
 // ── Composants communs ────────────────────────────────────────────────────────
 function PageHeader({ emoji, title, subtitle }) {
@@ -49,9 +56,9 @@ function Section({ title, children }) {
   );
 }
 
-function SubSection({ title, children }) {
+function SubSection({ id, title, children }) {
   return (
-    <div style={{ marginTop:14, marginBottom:6 }}>
+    <div id={id} style={{ marginTop:14, marginBottom:6 }}>
       <div style={{ fontSize:12, fontWeight:700, color:"#a5d6a7", marginBottom:6 }}>{title}</div>
       <div style={{ fontSize:12, lineHeight:1.8, color:"#e8f5e9" }}>{children}</div>
     </div>
@@ -195,10 +202,10 @@ export function Confidentialite() {
             • <strong>Ligue d'hiver</strong> (défis, quiz et désignation du gagnant de la dotation, CGU article 6 g) — Base légale : exécution du contrat<br/>
             • <strong>Envoi d'emails liés au service</strong> (bienvenue, confirmation, conseils et rappels d'entretien, alertes météo ; désactivables dans Paramètres ou depuis chaque email) — Base légale : exécution du contrat<br/>
             • <strong>Envoi d'emails de prospection commerciale</strong> — Base légale : consentement (case optionnelle à l'inscription)<br/>
-            • <strong>Email hebdomadaire « Le conseil de la semaine »</strong>, avec un calendrier à imprimer offert (inscription sans compte depuis les articles Conseils ou la page « Le calendrier de ma pelouse », article 5.7) — Base légale : consentement<br/>
+            • <strong>Emails sans compte</strong> : « Le conseil de la semaine », avec un calendrier à imprimer offert, puis les nouveautés et les offres de Mongazon360 (inscription depuis les articles Conseils ou la page « Le calendrier de ma pelouse », article 5.7) — Base légale : consentement<br/>
             • <strong>Notifications push</strong> — Base légale : consentement<br/>
             • <strong>Géolocalisation</strong> (météo locale) — Base légale : consentement<br/>
-            • <strong>Connexion d'équipements</strong> (station météo, à la demande de l'utilisateur dans « Mes équipements ») — Base légale : exécution du contrat<br/>
+            • <strong>Connexion d'équipements</strong> ({ou(["station météo", "robot tondeuse", "arrosage", ouvert("camera") && "caméra", ouvert("box") && "box domotique"])}, à la demande de l'utilisateur dans « Mes équipements ») — Base légale : exécution du contrat<br/>
             • <strong>Partage de données anonymisées avec partenaires jardinage</strong> — Base légale : consentement<br/>
             • <strong>Mesure d'audience anonyme</strong> (Vercel Web Analytics et compteurs internes, sans cookie ; identifiant de visite effacé à la fermeture de l'onglet) — Base légale : intérêt légitime<br/>
             • <strong>Mesure de l'efficacité de nos messages</strong> (ouverture des notifications et clics sur les liens de nos emails, rattachés au compte, pour améliorer leur contenu et leur fréquence) — Base légale : intérêt légitime<br/>
@@ -209,13 +216,13 @@ export function Confidentialite() {
 
           <SubSection title="5.2 Données personnelles collectées">
             <strong>Données d'identification :</strong> nom, prénom, adresse email, mot de passe chiffré (via Clerk).<br/><br/>
-            <strong>Données de profil gazon :</strong> type de gazon, surface, type de sol, exposition, ville, objectifs d'entretien, budget, expérience au jardin (débutant, j'ai les bases, passionné) et préférences de notification (thèmes reçus, rythme, heure des conseils du matin).<br/><br/>
+            <strong>Données de profil gazon :</strong> type de gazon, surface, type de sol, exposition, commune de votre jardin (avec son pays, son département ou sa province, et son altitude), objectifs d'entretien, budget, expérience au jardin (débutant, j'ai les bases, passionné) et préférences de notification (thèmes reçus, rythme, heure des conseils du matin).<br/><br/>
             <strong>Données d'activité :</strong> historique des interventions, GreenPoints, streak, classement, défis faits et réponses au quiz de la Ligue d'hiver, photos de diagnostic, messages envoyés (notifications et emails) avec leur ouverture ou le clic sur leur lien, et votre avis sur l'application si vous répondez à la question qu'elle vous pose (article 5.8).<br/><br/>
-            <strong>Données techniques :</strong> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), langue.<br/><br/>
+            <strong>Données techniques :</strong> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), application installée ou non (écran d'accueil ou Google Play), langue.<br/><br/>
             <strong>Données de paiement :</strong> en cas d'abonnement Premium, les données de paiement sont traitées directement par Stripe — Mongazon360 n'a pas accès aux numéros de carte bancaire.<br/><br/>
             <strong>Données de géolocalisation :</strong> coordonnées GPS approximatives (avec votre consentement uniquement).<br/><br/>
             <strong>Données de parrainage :</strong> votre code de parrainage, le code utilisé à votre inscription et sa date, le nombre de vos filleuls et les mois offerts. Un créateur partenaire ne reçoit que des chiffres globaux (nombre d'inscrits, d'abonnés, montant de sa commission), jamais votre identité.<br/><br/>
-            <strong>Données d'équipements connectés</strong> (seulement si vous en connectez un) : marque, nom et identifiant de l'appareil, clés ou jetons d'accès à votre compte chez le fabricant (conservés chiffrés) et dernier relevé (température, humidité, pluie, vent, humidité du sol ; pour un robot : activité, batterie, prochaine tonte, hauteur de coupe ; pour un arrosage : nom et état des zones).
+            <strong>Données d'équipements connectés</strong> (seulement si vous en connectez un) : marque, nom et identifiant de l'appareil, clés ou jetons d'accès à votre compte chez le fabricant{ouvert("box") && ", ou adresse et clé de votre box domotique"} (conservés chiffrés){ouvert("box") && ","} et dernier relevé (température, humidité, pluie, vent, humidité du sol ; pour un robot : activité, batterie, prochaine tonte, hauteur de coupe ; pour un arrosage : nom et état des zones).
           </SubSection>
 
           <SubSection title="5.3 Durées de conservation des données">
@@ -231,7 +238,7 @@ export function Confidentialite() {
             • <strong>Diagnostic photo d'essai sans compte :</strong> photo, résultat et identifiant de l'appareil 90 jours, puis suppression automatique (le résultat est rattaché au compte s'il est créé) ; adresse IP, utilisée pour limiter les essais : 48 heures<br/>
             • <strong>Parrainage :</strong> tant que le compte est actif (supprimé avec le compte)<br/>
             • <strong>Équipements connectés :</strong> jusqu'à leur déconnexion ou la suppression du compte ; seule la dernière mesure est conservée (chaque relevé remplace le précédent)<br/>
-            • <strong>Email « Le conseil de la semaine » :</strong> jusqu'à la désinscription, et 3 ans au plus après la confirmation ; demande non confirmée : 30 jours ; après la désinscription, adresse effacée au bout de 30 jours (article 5.7)<br/>
+            • <strong>Emails sans compte (« Le conseil de la semaine », nouveautés et offres) :</strong> jusqu'à la désinscription, et 3 ans au plus après la confirmation ; demande non confirmée : 30 jours ; après la désinscription, adresse effacée au bout de 30 jours (article 5.7)<br/>
             • <strong>Avis sur l'application :</strong> 2 ans après la réponse, puis suppression automatique ; supprimé avec le compte (article 5.8)<br/>
             • <strong>Statistiques de mesure d'audience (anonymes) :</strong> 25 mois
           </SubSection>
@@ -255,9 +262,9 @@ export function Confidentialite() {
             <strong>Destinataires :</strong> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Les coordonnées ne sont jamais transmises à un professionnel : à l'ouverture, chacun fait lui-même sa demande.
           </SubSection>
 
-          <SubSection title="5.7 Email « Le conseil de la semaine »">
-            Les personnes qui s'inscrivent à l'email hebdomadaire « Le conseil de la semaine » (encart des articles Conseils, sur le site ou dans l'application, ou de la page « Le calendrier de ma pelouse », sans compte) nous transmettent leur adresse email. Nous enregistrons aussi le texte de la case cochée, la date de la demande et celle de la confirmation, la page et l'origine de l'inscription (par exemple un moteur de recherche ou un réseau social), la date du dernier email reçu et, le cas échéant, la date et le moyen de la désinscription.<br/><br/>
-            <strong>Finalités :</strong> envoyer chaque vendredi un email de conseils d'entretien de la pelouse, avec un lien vers l'application, envoyer le calendrier de la pelouse à imprimer offert avec l'inscription, et compter les inscriptions par article (chiffres globaux, sans adresse) — Base légale : consentement (case non cochée par défaut, puis confirmation par un clic dans l'email reçu). La région indiquée sur la page « Le calendrier de ma pelouse » sert seulement à envoyer le bon calendrier : elle n'est pas gardée dans notre base.<br/><br/>
+          <SubSection title="5.7 Emails sans compte : « Le conseil de la semaine », nouveautés et offres">
+            Les personnes qui s'inscrivent à nos emails sans créer de compte (encart des articles Conseils, sur le site ou dans l'application, ou de la page « Le calendrier de ma pelouse ») nous transmettent leur adresse email. Nous enregistrons aussi le texte de la case cochée, la date de la demande et celle de la confirmation, la page et l'origine de l'inscription (par exemple un moteur de recherche ou un réseau social), la date du dernier email reçu, le nombre d'emails de bienvenue reçus et, le cas échéant, la date et le moyen de la désinscription.<br/><br/>
+            <strong>Finalités :</strong> envoyer chaque vendredi un email de conseils d'entretien de la pelouse, envoyer le calendrier de la pelouse à imprimer offert avec l'inscription, présenter l'application, ses nouveautés et ses offres (trois emails de bienvenue dans les semaines qui suivent l'inscription, puis quelques emails de saison par an), et compter les inscriptions par article (chiffres globaux, sans adresse) — Base légale : consentement (case non cochée par défaut, puis confirmation par un clic dans l'email reçu). Les personnes qui avaient accepté l'email hebdomadaire seul ne reçoivent que lui. La région indiquée sur la page « Le calendrier de ma pelouse » sert seulement à envoyer le bon calendrier : elle n'est pas gardée dans notre base.<br/><br/>
             <strong>Désinscription :</strong> à tout moment, en un clic, par le lien présent dans chaque email ou par le bouton de désinscription de votre messagerie, ou en écrivant à contact@mongazon360.fr. Les visites du site venues de ces emails sont comptées sans être rattachées à votre adresse.<br/><br/>
             <strong>Conservation :</strong> demande non confirmée : 30 jours, puis suppression automatique ; abonnement : jusqu'à la désinscription, et 3 ans au plus après la confirmation (une nouvelle inscription reste possible) ; après la désinscription, l'adresse est effacée au bout de 30 jours, et seules restent des dates et la page d'inscription, sans donnée permettant de vous identifier.<br/><br/>
             <strong>Destinataires :</strong> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Votre adresse n'est jamais vendue ni transmise à un partenaire.
@@ -283,7 +290,7 @@ export function Confidentialite() {
             • <strong>Cloudinary Ltd</strong> (hébergement et traitement des photos de diagnostic)<br/>
             • <strong>Plus Five Five Inc. (Resend)</strong> (envoi des emails transactionnels)<br/>
             • <strong>Vercel Inc.</strong> (hébergement frontend et mesure d'audience anonyme sans cookie)<br/>
-            • <strong>Open-Meteo</strong> (données météorologiques)<br/>
+            • <strong>Open-Meteo</strong> (données météorologiques et recherche de commune : notre serveur lui transmet le nom ou le code postal que vous tapez et les coordonnées de votre jardin, sans lien avec votre compte)<br/>
             • <strong>OpenStreetMap Foundation</strong> (service Nominatim : nom de votre commune à partir de votre position, uniquement si vous activez la géolocalisation ; la position est transmise sans lien avec votre compte)<br/>
             • <strong>Google LLC</strong> (authentification Google, support email)<br/><br/>
             Mongazon360 utilise aussi l'assistant d'intelligence artificielle <strong>Claude</strong> d'<strong>Anthropic, PBC</strong> (États-Unis) pour la maintenance de l'application et le calcul de ses statistiques : il peut accéder ponctuellement à la base de données, avec le réglage qui exclut l'utilisation de ces échanges pour entraîner ses modèles.
@@ -293,10 +300,15 @@ export function Confidentialite() {
             <strong style={{ color:"#a5d6a7" }}>Amazon (Programme Partenaires)</strong> : l'application propose des recommandations de produits d'entretien avec des liens d'affiliation vers Amazon dans un format spécifique contenant un identifiant propre à Mongazon360 (ci-après les « Liens d'Affiliation »). Lorsque vous cliquez sur un lien d'affiliation, vous quittez l'application et êtes redirigé vers le site Amazon.fr.<br/><br/>
             Amazon est alors susceptible de déposer des cookies ou d'utiliser des technologies similaires sur votre terminal afin d'attribuer les achats réalisés dans le cadre du Programme Partenaires Amazon. Ce traitement est effectué par Amazon en qualité de responsable de traitement indépendant, conformément à sa propre politique de confidentialité.<br/><br/>
             Mongazon360 ne reçoit d'Amazon aucune donnée personnelle relative aux achats effectués par l'utilisateur sur le site Amazon.fr. Les seules données communiquées par Amazon à Mongazon360 sont des rapports de commissions agrégés (montants, nombre de clics, taux de conversion), qui ne constituent pas des données personnelles.
+            {ouvert("boutique") && <>
+            <br/><br/><strong style={{ color:"#a5d6a7" }}>Awin (réseau d'affiliation ; boutique LawnMaster)</strong> : l'application et les articles Conseils proposent aussi des tondeuses LawnMaster, avec des liens vers la boutique en ligne de leur fabricant (eu.cleva.com). Au premier clic, Mongazon360 vous demande si vous acceptez le cookie du réseau Awin, qui sert à compter la commission versée à Mongazon360 si un achat suit.<br/><br/>
+            Si vous acceptez, le lien passe par <strong>AWIN AG</strong> (Otto-Ostrowski-Straße 1A, 10249 Berlin, Allemagne), qui dépose des cookies sur votre terminal et traite des données pseudonymes (clic et sa date, site et produit d'origine, pays, appareil, montant d'une éventuelle commande) afin d'attribuer l'achat. Ce traitement est effectué par Awin en qualité de responsable de traitement indépendant, conformément à <a href="https://www.awin.com/fr/politique-de-confidentialite" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }}>sa politique de confidentialité</a>. Si vous refusez, la boutique s'ouvre directement : Mongazon360 ne transmet rien à Awin.<br/><br/>
+            Mongazon360 reçoit d'Awin des relevés de clics et de commissions (dates, montants), qui ne lui permettent pas de vous identifier. La boutique est responsable des données que vous lui confiez pour un achat. Le détail des cookies et le moyen de changer votre choix figurent dans la Politique de cookies.
+            </>}
           </SubSection>
 
           <SubSection title="6.3 Fabricants des équipements connectés">
-            Si vous connectez un équipement (par exemple une station météo <strong style={{ color:"#a5d6a7" }}>Ecowitt</strong>, un robot tondeuse <strong style={{ color:"#a5d6a7" }}>Husqvarna</strong> ou <strong style={{ color:"#a5d6a7" }}>Gardena</strong>, un arrosage <strong style={{ color:"#a5d6a7" }}>Gardena</strong> ou <strong style={{ color:"#a5d6a7" }}>Rachio</strong>), Mongazon360 interroge le service en ligne du fabricant avec l'accès que vous lui avez donné (clés créées sur votre compte, ou connexion sur le site du fabricant), pour lire l'état et les mesures de votre appareil et, pour un robot ou un arrosage, lui transmettre les commandes que vous validez (mise au repos, reprise ou hauteur de coupe du robot ; arrosage d'une zone, suspension ou reprise des programmes). Le fabricant traite les données de votre appareil en qualité de responsable de traitement indépendant, selon sa propre politique de confidentialité, et ses serveurs peuvent être situés hors de l'Union européenne. Vous pouvez déconnecter l'équipement à tout moment dans « Mes équipements » : ses clés d'accès sont alors effacées ; vous pouvez aussi les révoquer directement sur votre compte chez le fabricant.
+            Si vous connectez un équipement (par exemple une station météo <strong style={{ color:"#a5d6a7" }}>Ecowitt</strong>, un robot tondeuse <strong style={{ color:"#a5d6a7" }}>Husqvarna</strong> ou <strong style={{ color:"#a5d6a7" }}>Gardena</strong>, un arrosage {ou(["Gardena", "Rachio", "Ecowitt", "LinkTap", "Netro", "OpenSprinkler"].filter((m) => ouvert("arrosage", m.toLowerCase())).map(marque))}), Mongazon360 interroge le service en ligne du fabricant avec l'accès que vous lui avez donné (clés créées sur votre compte, ou connexion sur le site du fabricant), pour lire l'état et les mesures de votre appareil et, pour un robot ou un arrosage, lui transmettre les commandes que vous validez (mise au repos, reprise ou hauteur de coupe du robot ; arrosage d'une zone et son arrêt{ouvert("arrosage", "ecowitt") && ", automatique pour une vanne ouverte sans durée"} ; suspension ou reprise des programmes).{ouvert("box") && <> Si vous connectez une box domotique (<strong style={{ color:"#a5d6a7" }}>Home Assistant</strong> ou <strong style={{ color:"#a5d6a7" }}>Jeedom</strong>), Mongazon360 interroge directement votre box, à l'adresse et avec la clé que vous avez saisies, pour lire l'état des seuls appareils que vous avez choisis et leur transmettre les commandes que vous validez (retour du robot à sa base ou lancement d'une tonte, ouverture et fermeture d'une vanne) ; la liste des autres appareils de votre box est lue uniquement pour vous laisser choisir, sans être conservée.</>}{ouvert("camera") && <> Si vous connectez une caméra (<strong style={{ color:"#a5d6a7" }}>Ecowitt</strong>, <strong style={{ color:"#a5d6a7" }}>UniFi Protect</strong>, <strong style={{ color:"#a5d6a7" }}>Imou</strong> ou celle de votre box), Mongazon360 lui demande une photo uniquement lorsque vous touchez « Photo de ma caméra » dans le diagnostic ; cette photo vous est montrée et n'est conservée que si vous lancez l'analyse, comme toute photo de diagnostic ; aucune vidéo n'est lue.</>} Le fabricant traite les données de votre appareil en qualité de responsable de traitement indépendant, selon sa propre politique de confidentialité, et ses serveurs peuvent être situés hors de l'Union européenne. Vous pouvez déconnecter l'équipement à tout moment dans « Mes équipements » : ses clés d'accès sont alors effacées ; vous pouvez aussi les révoquer directement sur votre compte chez le fabricant.
           </SubSection>
 
           <SubSection title="6.4 Autorités compétentes">
@@ -435,6 +447,9 @@ export function CGU() {
             L'Application propose à l'Utilisateur des recommandations de produits d'entretien du gazon, sélectionnées en fonction de son profil gazon. Ces recommandations prennent la forme de liens vers des pages du site Amazon.fr présentant des produits correspondant à la catégorie d'entretien concernée (par exemple : engrais, traitements, matériel de tonte).<br/><br/>
             Ces liens sont des <strong>liens d'affiliation</strong> intégrés dans le cadre du Programme Partenaires Amazon. Mongazon360 perçoit une commission sur les achats remplissant les conditions requises, effectués par l'Utilisateur après avoir cliqué sur ces liens. Cette commission n'influence pas la sélection des catégories recommandées, qui est déterminée par le profil gazon de l'Utilisateur.<br/><br/>
             Mongazon360 ne commercialise pas directement les produits affichés sur les pages Amazon. L'ordre d'affichage des produits sur le site Amazon est déterminé par Amazon selon ses propres critères de classement. L'achat est réalisé directement auprès d'Amazon ou du vendeur tiers référencé sur Amazon, qui est seul responsable de la vente, de la livraison, de la garantie et du service après-vente.<br/><br/>
+            {ouvert("boutique") && <>
+            L'Application propose aussi des tondeuses de la marque LawnMaster, choisies selon le type de gazon, la surface et le budget indiqués par l'Utilisateur, avec des liens d'affiliation vers la boutique en ligne de leur fabricant (eu.cleva.com), par le réseau Awin. Mongazon360 perçoit une commission sur les achats remplissant les conditions requises, sans surcoût pour l'Utilisateur ; elle n'est comptée que si l'Utilisateur a accepté le cookie d'Awin (cf. Politique de cookies). L'achat est conclu avec la boutique, seule responsable de la vente, de la livraison, de la garantie et du service après-vente ; les prix affichés dans l'Application sont indicatifs.<br/><br/>
+            </>}
             <strong style={{ color:"#fbbf24" }}>Produits phytosanitaires :</strong> l'Utilisateur est informé que certains produits accessibles via les pages Amazon vers lesquelles l'Application renvoie sont susceptibles de contenir des substances phytopharmaceutiques. Conformément à l'article L. 253-7, III du Code rural et de la pêche maritime, la mise sur le marché, la délivrance, l'utilisation et la détention de produits phytopharmaceutiques pour un usage non professionnel sont interdites depuis le 1er janvier 2019, à l'exception des produits de biocontrôle, des produits qualifiés à faible risque et des produits dont l'usage est autorisé dans le cadre de l'agriculture biologique (art. L. 253-7, IV). En pratique, les produits accessibles aux utilisateurs non professionnels portent la mention <strong>« emploi autorisé dans les jardins » (EAJ)</strong>. Il appartient à l'Utilisateur de vérifier, avant tout achat, que le produit relève de l'une de ces catégories autorisées.
           </SubSection>
 
@@ -733,6 +748,9 @@ export function CGV() {
 // POLITIQUE DE COOKIES (version simple — basée sur fonctionnement réel app)
 // ════════════════════════════════════════════════════════════════════════════
 export function Cookies() {
+  useEffect(() => { // lien vers une partie de la page (« page Cookies » de la fenêtre de la boutique LawnMaster)
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <div>
       <PageHeader emoji="🍪" title="Politique de cookies" subtitle={miseAJour("cookies")} />
@@ -740,7 +758,9 @@ export function Cookies() {
 
         <Section title="Qu'est-ce qu'un cookie ?">
           Un cookie est un petit fichier texte déposé sur votre terminal (ordinateur, téléphone, tablette) lors de votre visite sur un site web ou d'une utilisation d'une application. Il permet au site ou à l'application de mémoriser des informations relatives à votre navigation.<br/><br/>
-          L'application Mongazon360<sup style={{ fontSize:8 }}>®</sup> utilise des cookies ainsi que des <strong>technologies similaires</strong> stockées localement sur votre appareil (<em>localStorage</em>, <em>sessionStorage</em>). Elle n'utilise aucun cookie publicitaire ni de réseau social : aucun de ses traceurs ne demande votre consentement.
+          L'application Mongazon360<sup style={{ fontSize:8 }}>®</sup> utilise des cookies ainsi que des <strong>technologies similaires</strong> stockées localement sur votre appareil (<em>localStorage</em>, <em>sessionStorage</em>). {ouvert("boutique")
+            ? "Elle ne dépose elle-même aucun cookie publicitaire ni de réseau social. Un seul cookie demande votre consentement : celui du réseau Awin, si vous ouvrez la boutique LawnMaster (voir plus bas)."
+            : "Elle n'utilise aucun cookie publicitaire ni de réseau social : aucun de ses traceurs ne demande votre consentement."}
         </Section>
 
         <Section title="Technologies utilisées par Mongazon360®">
@@ -755,7 +775,7 @@ export function Cookies() {
           <SubSection title="📈 Mesure d'audience anonyme (sans consentement)">
             Pour connaître la fréquentation de l'application et améliorer son fonctionnement, Mongazon360<sup style={{ fontSize:7 }}>®</sup> utilise des outils de mesure d'audience qui <strong>ne déposent aucun cookie</strong> et ne permettent pas de vous identifier :<br/><br/>
             • <strong>Vercel Web Analytics</strong> (Vercel Inc.) : statistiques agrégées de fréquentation (pages vues, page de provenance, pays, type d'appareil et de navigateur). Aucun identifiant persistant n'est stocké sur votre terminal ; les visites sont regroupées à l'aide d'une empreinte technique renouvelée chaque jour ;<br/>
-            • <strong>Compteurs internes</strong> : comptage anonyme du nombre de visites par jour, du type d'appareil (iPhone, Android ou ordinateur), de la source d'arrivée (lien suivi ou site d'origine) et des étapes du parcours d'inscription, sans lien avec votre identité. Pour ne compter qu'une visite par jour et par appareil, un simple marqueur « déjà compté aujourd'hui », sans identifiant, est gardé dans le stockage local de votre navigateur. Pour compter des visiteurs distincts, un identifiant de visite tiré au hasard est gardé dans le stockage de session de votre navigateur : il relie les étapes d'une même visite, n'est rattaché à aucun compte et disparaît à la fermeture de l'onglet.<br/><br/>
+            • <strong>Compteurs internes</strong> : comptage anonyme du nombre de visites par jour, du type d'appareil (iPhone, Android ou ordinateur), du pays (d'après le fuseau horaire de votre appareil, qui n'est pas enregistré), de la langue d'affichage, de la source d'arrivée (lien suivi, site ou application d'origine), des étapes du parcours d'inscription et des clics vers les boutiques partenaires, sans lien avec votre identité. Pour ne compter qu'une visite par jour et par appareil, un simple marqueur « déjà compté aujourd'hui », sans identifiant, est gardé dans le stockage local de votre navigateur ; un autre, sans identifiant non plus, retient que l'application a été ouverte depuis le Google Play. Pour compter des visiteurs distincts, un identifiant de visite tiré au hasard est gardé dans le stockage de session de votre navigateur : il relie les étapes d'une même visite, n'est rattaché à aucun compte et disparaît à la fermeture de l'onglet.<br/><br/>
             Ces mesures sont strictement limitées à la production de statistiques anonymes pour notre propre compte et ne sont ni recoupées avec d'autres traitements, ni transmises à des tiers à d'autres fins.
           </SubSection>
 
@@ -774,15 +794,25 @@ export function Cookies() {
               Politique de cookies d'Amazon
             </a>.
           </SubSection>
+
+          {ouvert("boutique") && <SubSection id="boutiques" title="🛒 Cookie de la boutique LawnMaster (avec votre accord)">
+            Les tondeuses LawnMaster proposées dans l'application et dans les articles Conseils mènent à la boutique en ligne de leur fabricant (eu.cleva.com). Si un achat suit, une commission est versée à Mongazon360<sup style={{ fontSize:7 }}>®</sup>, sans changer le prix. Pour la compter, le réseau d'affiliation <strong>Awin</strong> (AWIN AG, Berlin, Allemagne, responsable de traitement indépendant) utilise des cookies, déposés seulement si vous les acceptez :<br/><br/>
+            • <strong>Si vous acceptez</strong> : le lien passe par Awin, qui dépose sur ses domaines (awin1.com, zenaps.com) un cookie qui retient le clic (« aw115777 », 30 jours en général) et un identifiant de votre navigateur (« bId », 1 an) ; la boutique garde de son côté la référence du clic, 1 an au plus. Voir la <a href="https://www.awin.com/fr/politique-de-confidentialite" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }}>politique de confidentialité d'Awin</a> ;<br/>
+            • <strong>Si vous refusez</strong> : la boutique s'ouvre directement, sans passer par Awin, avec les mêmes produits et les mêmes prix.<br/><br/>
+            La question est posée au premier clic, et votre réponse est gardée 6 mois sur cet appareil. Vous pouvez la changer ici à tout moment :
+            <ChoixCookieBoutique />
+            <div style={{ marginTop:8 }}>Un cookie d'Awin déjà déposé s'efface dans les réglages de votre navigateur (données des sites awin1.com et zenaps.com).</div>
+          </SubSection>}
         </Section>
 
         <Section title="Gérer vos préférences">
-          Vous pouvez activer ou désactiver les autorisations ci-dessus (notifications, géolocalisation, partage de données anonymisées, emails) depuis <strong style={{ color:"#a5d6a7" }}>Paramètres → Mes consentements</strong>, avec effet immédiat.<br/><br/>
+          Vous pouvez activer ou désactiver les autorisations ci-dessus (notifications, géolocalisation, partage de données anonymisées, emails{ouvert("boutique") && ", cookie de la boutique LawnMaster"}) depuis <strong style={{ color:"#a5d6a7" }}>Paramètres → Mes consentements</strong>, avec effet immédiat.<br/><br/>
           Vous pouvez également supprimer toutes les données stockées localement sur votre appareil depuis <strong style={{ color:"#a5d6a7" }}>Paramètres → Supprimer mes données locales</strong>, ou via les réglages de votre navigateur.
         </Section>
 
         <Section title="Durée de conservation">
           • <strong>Statistiques anonymes des compteurs internes</strong> : 25 mois ;<br/>
+          {ouvert("boutique") && <>• <strong>Votre choix pour le cookie de la boutique LawnMaster</strong> : 6 mois ;<br/></>}
           • <strong>Autres données stockées localement</strong> sur votre appareil : jusqu'à leur suppression par vos soins depuis les Paramètres, la suppression du cache de votre navigateur, la désinstallation de l'application ou la suppression de votre compte (cf. Politique de confidentialité, article 5.3).
         </Section>
 

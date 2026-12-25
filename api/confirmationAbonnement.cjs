@@ -5,32 +5,33 @@
 //   du Code de la consommation), version des CGV acceptée ;
 // - confirmation de la résiliation (article L. 215-1-1) : date de la demande, date de fin et effets.
 // Identité de l'éditeur : src/lib/editeur.json. Un échec ne bloque jamais l'abonnement : il est signalé dans Pilotage →
-// Bugs pour un envoi à la main.
+// Bugs pour un envoi à la main. Emails dans la langue du compte (messages écrits dans enLangue, api/langue.cjs).
 
 const { envoyerEmail } = require("./resend.cjs");
+const { dateLongue, enLangue, langueActive, langueDuCompte, prix, t } = require("./langue.cjs");
 const EDITEUR = require("../src/lib/editeur.json");
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const insecable = (v) => esc(v).replace(/ /g, "&nbsp;"); // SIRET, téléphone : jamais coupés en fin de ligne
-const NOM_OFFRE = { hiver: "d'hiver", "été": "d'été" };
-const euros = (centimes) => (centimes / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
-const dateLongue = (d) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
-const dateUnix = (s) => dateLongue(new Date(s * 1000));
+const euros = (centimes) => prix(centimes / 100);
+const dateParis = (d) => dateLongue(d, "Europe/Paris");
+const dateUnix = (s) => dateParis(new Date(s * 1000));
 
-const titre = (t) => `<p style="font-weight:bold;margin:20px 0 4px">${t}</p>`;
-const ligne = (t, valeur) => `<tr><td style="padding:6px 12px 6px 0;color:#5b6f61;vertical-align:top;white-space:nowrap">${t}</td><td style="padding:6px 0;vertical-align:top">${valeur}</td></tr>`;
+const titre = (texte) => `<p style="font-weight:bold;margin:20px 0 4px">${texte}</p>`;
+const ligne = (nom, valeur) => `<tr><td style="padding:6px 12px 6px 0;color:#5b6f61;vertical-align:top;white-space:nowrap">${nom}</td><td style="padding:6px 0;vertical-align:top">${valeur}</td></tr>`;
+const lien = (texte, page) => texte.replace("<a>", `<a href="https://mongazon360.fr/${page}" style="color:#2e7d32">`);
 const message = (email, sujet, prenom, corps) => ({
   from: "Mongazon360 <bonjour@mongazon360.fr>",
   to: [email],
   reply_to: EDITEUR.email,
   subject: sujet,
-  html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1f2d24;line-height:1.6;max-width:600px">
-<p>Bonjour${prenom ? ` ${esc(prenom)}` : ""},</p>
+  html: `<div lang="${langueActive()}" style="font-family:Arial,sans-serif;font-size:15px;color:#1f2d24;line-height:1.6;max-width:600px">
+<p>${prenom ? t("Bonjour {prenom},", { prenom: esc(prenom) }) : t("Bonjour,")}</p>
 ${corps}
-<p style="color:#5b6f61;font-size:12px;margin-top:24px;border-top:1px solid #dfe8e1;padding-top:12px">Mongazon360® — ${esc(EDITEUR.nom)}, ${esc(EDITEUR.forme)} — SIRET ${insecable(EDITEUR.siret)}<br/>${esc(EDITEUR.adresse)} — ${esc(EDITEUR.email)} — ${insecable(EDITEUR.telephone)}<br/>TVA non applicable, article 293 B du Code général des impôts.</p>
+<p style="color:#5b6f61;font-size:12px;margin-top:24px;border-top:1px solid #dfe8e1;padding-top:12px">Mongazon360® — ${esc(EDITEUR.nom)}, ${esc(EDITEUR.forme)} — SIRET ${insecable(EDITEUR.siret)}<br/>${esc(EDITEUR.adresse)} — ${esc(EDITEUR.email)} — ${insecable(EDITEUR.telephone)}<br/>${t("TVA non applicable, article 293 B du Code général des impôts.")}</p>
 </div>`,
 });
-const formule = (sub, plan) => (plan || sub?.metadata?.plan) === "yearly" || sub?.items?.data?.[0]?.price?.recurring?.interval === "year" ? "annuel" : "mensuel";
+const estAnnuel = (sub, plan) => (plan || sub?.metadata?.plan) === "yearly" || sub?.items?.data?.[0]?.price?.recurring?.interval === "year";
 const finPeriode = (sub) => sub?.items?.data?.[0]?.current_period_end ?? sub?.current_period_end;
 
 // session : session Checkout terminée (checkout.session.completed) ; abonnement : l'abonnement Stripe qu'elle a créé.
@@ -38,30 +39,35 @@ const finPeriode = (sub) => sub?.items?.data?.[0]?.current_period_end ?? sub?.cu
 function messageConfirmation(session, abonnement, prenom) {
   const email = session.customer_details?.email || session.customer_email;
   if (!email) return null;
-  const annuel = formule(abonnement, session.metadata?.plan) === "annuel";
-  const offre = session.metadata?.offre?.startsWith("saison-") ? session.metadata.offre.slice(7) : null;
+  const annuel = estAnnuel(abonnement, session.metadata?.plan);
+  const paye = { montant: euros(session.amount_total ?? 0) }, offre = session.metadata?.offre;
   const fin = finPeriode(abonnement);
   const prixRenouvellement = abonnement?.items?.data?.[0]?.price?.unit_amount;
   const versionCgv = session.metadata?.cgv_version;
-  const renouvellement = fin && prixRenouvellement != null
-    ? `le ${dateUnix(fin)}, au prix de ${euros(prixRenouvellement)}${annuel ? " pour un an" : " pour un mois"}, sauf résiliation avant cette date`
-    : (annuel ? "chaque année, sauf résiliation" : "chaque mois, sauf résiliation");
+  const vars = fin && prixRenouvellement != null && { date: dateUnix(fin), prix: euros(prixRenouvellement) };
+  const renouvellement = annuel
+    ? vars ? t("le {date}, au prix de {prix} pour un an, sauf résiliation avant cette date", vars) : t("chaque année, sauf résiliation")
+    : vars ? t("le {date}, au prix de {prix} pour un mois, sauf résiliation avant cette date", vars) : t("chaque mois, sauf résiliation");
+  const conditions = versionCgv
+    ? t("Vous avez accepté nos <a>conditions générales de vente</a> dans leur version du {date}", { date: dateParis(new Date(`${versionCgv}T12:00:00Z`)) })
+    : t("Vous avez accepté nos <a>conditions générales de vente</a>");
 
-  return message(email, "Votre abonnement Mongazon360 Premium est actif", prenom, `<p>Merci pour votre abonnement. <strong>Mongazon360 Premium est actif</strong> sur votre compte dès maintenant.</p>
-${titre("Votre commande")}
+  return message(email, t("Votre abonnement Mongazon360 Premium est actif"), prenom, `<p>${t("Merci pour votre abonnement. <strong>Mongazon360 Premium est actif</strong> sur votre compte dès maintenant.")}</p>
+${titre(t("Votre commande"))}
 <table style="border-collapse:collapse;font-size:14px">
-${ligne("Formule", `Premium ${annuel ? "annuel" : "mensuel"}`)}
-${ligne("Montant payé", `${euros(session.amount_total ?? 0)}${offre ? ` (tarif de la première année, offre ${esc(NOM_OFFRE[offre] || offre)})` : ""}`)}
-${ligne("Date", dateUnix(session.created || Date.now() / 1000))}
-${ligne("Renouvellement", renouvellement)}
+${ligne(t("Formule"), annuel ? t("Premium annuel") : t("Premium mensuel"))}
+${ligne(t("Montant payé"), offre === "saison-hiver" ? t("{montant} (tarif de la première année, offre d'hiver)", paye)
+    : offre === "saison-été" ? t("{montant} (tarif de la première année, offre d'été)", paye) : paye.montant)}
+${ligne(t("Date"), dateUnix(session.created || Date.now() / 1000))}
+${ligne(t("Renouvellement"), renouvellement)}
 </table>
-${titre("Résilier")}
-<p style="margin:0">À tout moment, sans préavis : dans l'app, <em>Paramètres → Gérer ou résilier mon abonnement</em>, ou par email à ${esc(EDITEUR.email)}. La résiliation prend effet à la fin de la période déjà payée : Premium reste actif jusque-là, puis votre compte repasse en compte gratuit, avec toutes vos données. Vos factures sont au même endroit, dans <em>Gérer ou résilier mon abonnement</em>.</p>
-${titre("Votre droit de rétractation")}
-<p style="margin:0">Lors de votre commande, vous avez demandé que Premium démarre dès le paiement et vous avez reconnu perdre ainsi votre droit de rétractation de 14 jours (article L. 221-28 du Code de la consommation ; CGV, article 8).</p>
-${titre("Vos conditions")}
-<p style="margin:0">Vous avez accepté nos <a href="https://mongazon360.fr/cgv" style="color:#2e7d32">conditions générales de vente</a>${versionCgv ? ` dans leur version du ${dateLongue(new Date(`${versionCgv}T12:00:00Z`))}` : ""}, avec les <a href="https://mongazon360.fr/cgu" style="color:#2e7d32">conditions générales d'utilisation</a> : garanties légales de conformité (CGV, article 9) et médiateur de la consommation (CGU, article 18).</p>
-<p style="margin-top:20px">Bonne saison avec votre gazon,<br/>L'équipe Mongazon360</p>`);
+${titre(t("Résilier"))}
+<p style="margin:0">${t("À tout moment, sans préavis : dans l'app, <em>Paramètres → Gérer ou résilier mon abonnement</em>, ou par email à {email}. La résiliation prend effet à la fin de la période déjà payée : Premium reste actif jusque-là, puis votre compte repasse en compte gratuit, avec toutes vos données. Vos factures sont au même endroit, dans <em>Gérer ou résilier mon abonnement</em>.", { email: esc(EDITEUR.email) })}</p>
+${titre(t("Votre droit de rétractation"))}
+<p style="margin:0">${t("Lors de votre commande, vous avez demandé que Premium démarre dès le paiement et vous avez reconnu perdre ainsi votre droit de rétractation de 14 jours (article L. 221-28 du Code de la consommation ; CGV, article 8).")}</p>
+${titre(t("Vos conditions"))}
+<p style="margin:0">${lien(conditions, "cgv")}${lien(t(", avec les <a>conditions générales d'utilisation</a> : garanties légales de conformité (CGV, article 9) et médiateur de la consommation (CGU, article 18)."), "cgu")}</p>
+<p style="margin-top:20px">${t("Bonne saison avec votre gazon,<br/>L'équipe Mongazon360")}</p>`);
 }
 
 // Résiliation demandée (customer.subscription.updated) : l'abonnement s'arrête à la fin de la période payée. Résiliation
@@ -69,14 +75,26 @@ ${titre("Vos conditions")}
 function messageResiliation(sub, email, prenom, immediate) {
   if (!email) return null;
   const demande = sub.canceled_at || Date.now() / 1000;
-  const fin = immediate ? (sub.ended_at || demande) : (sub.cancel_at || finPeriode(sub));
+  const vars = { date: dateUnix(immediate ? (sub.ended_at || demande) : (sub.cancel_at || finPeriode(sub))) }, annuel = estAnnuel(sub);
   const effets = immediate
-    ? `<p style="margin:0">Votre abonnement Premium ${formule(sub)} est <strong>résilié depuis le ${dateUnix(fin)}</strong>. Votre compte est repassé en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.</p>`
-    : `<p style="margin:0">Votre abonnement Premium ${formule(sub)} prendra fin le <strong>${dateUnix(fin)}</strong>, à la fin de la période déjà payée : Premium reste actif jusque-là. Ensuite, votre compte repassera en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.</p>`;
-  return message(email, "Votre résiliation Mongazon360 Premium est enregistrée", prenom, `<p>Nous avons bien reçu votre demande de résiliation le ${dateUnix(demande)}.</p>
-${effets}
-<p>${immediate ? "Vous pouvez reprendre Premium à tout moment" : "Après cette date, vous pourrez reprendre Premium à tout moment"} depuis <em>Choisir son niveau</em> dans l'app. Une question : écrivez-nous à ${esc(EDITEUR.email)}.</p>
-<p style="margin-top:20px">Merci d'avoir choisi Premium,<br/>L'équipe Mongazon360</p>`);
+    ? annuel ? t("Votre abonnement Premium annuel est <strong>résilié depuis le {date}</strong>. Votre compte est repassé en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars)
+      : t("Votre abonnement Premium mensuel est <strong>résilié depuis le {date}</strong>. Votre compte est repassé en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars)
+    : annuel ? t("Votre abonnement Premium annuel prendra fin le <strong>{date}</strong>, à la fin de la période déjà payée : Premium reste actif jusque-là. Ensuite, votre compte repassera en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars)
+      : t("Votre abonnement Premium mensuel prendra fin le <strong>{date}</strong>, à la fin de la période déjà payée : Premium reste actif jusque-là. Ensuite, votre compte repassera en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars);
+  const contact = { email: esc(EDITEUR.email) };
+  return message(email, t("Votre résiliation Mongazon360 Premium est enregistrée"), prenom, `<p>${t("Nous avons bien reçu votre demande de résiliation le {date}.", { date: dateUnix(demande) })}</p>
+<p style="margin:0">${effets}</p>
+<p>${immediate ? t("Vous pouvez reprendre Premium à tout moment depuis <em>Choisis ton niveau</em> dans l'app. Une question : écrivez-nous à {email}.", contact)
+    : t("Après cette date, vous pourrez reprendre Premium à tout moment depuis <em>Choisis ton niveau</em> dans l'app. Une question : écrivez-nous à {email}.", contact)}</p>
+<p style="margin-top:20px">${t("Merci d'avoir choisi Premium,<br/>L'équipe Mongazon360")}</p>`);
+}
+
+// Langue du compte (user : compte Clerk de l'abonné) ; français si la base ne répond pas : l'email part toujours
+async function langueDe(user) {
+  try {
+    const { createClient } = require("@supabase/supabase-js");
+    return await langueDuCompte(createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY), user.id);
+  } catch { return "fr"; }
 }
 
 // La clé d'idempotence évite un 2e email si Stripe renvoie le même événement
@@ -85,23 +103,24 @@ async function envoyer(m, cle) {
   await envoyerEmail(m, { cle });
 }
 
-async function envoyerConfirmation(stripe, session, prenom) {
+async function envoyerConfirmation(stripe, session, user) {
   try {
     const abonnement = session.subscription ? await stripe.subscriptions.retrieve(session.subscription) : null;
-    await envoyer(messageConfirmation(session, abonnement, prenom), `confirmation-${session.id}`);
+    await envoyer(enLangue(await langueDe(user), () => messageConfirmation(session, abonnement, user?.firstName)), `confirmation-${session.id}`);
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Abonnement — email de confirmation non envoyé (à envoyer à la main)", e,
       { "Session Stripe": session.id, "Formule": session.metadata?.plan || "?" });
   }
 }
 
-async function envoyerResiliation(stripe, sub, prenom, immediate) {
+async function envoyerResiliation(stripe, sub, user, immediate) {
   try {
     const client = sub.customer ? await stripe.customers.retrieve(sub.customer) : null;
-    await envoyer(messageResiliation(sub, client?.email, prenom, immediate), `resiliation-${sub.id}-${sub.canceled_at || "immediate"}`);
+    await envoyer(enLangue(await langueDe(user), () => messageResiliation(sub, client?.email, user?.firstName, immediate)),
+      `resiliation-${sub.id}-${sub.canceled_at || "immediate"}`);
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Abonnement — email de confirmation de résiliation non envoyé (à envoyer à la main)", e,
-      { "Abonnement Stripe": sub.id, "Formule": formule(sub) });
+      { "Abonnement Stripe": sub.id, "Formule": estAnnuel(sub) ? "annuel" : "mensuel" });
   }
 }
 

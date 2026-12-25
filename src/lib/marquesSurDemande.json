@@ -1,0 +1,9 @@
+{
+  "worx": { "nom": "Worx Landroid", "email": "datenschutzeu@positecgroup.com", "notice": "https://eu.worx.com/en/eu-data-act/" },
+  "kress": { "nom": "Kress", "email": "datenschutzeu@positecgroup.com", "notice": "https://www.kress.com/en-gb/eu-data-act/" },
+  "stihl": { "nom": "STIHL iMOW", "email": "support@imow.stihl.com", "notice": "https://info.myimow.stihl.com/en-ie/data/latest.html" },
+  "navimow": { "nom": "Segway Navimow", "email": "support-navimow@navimow.com", "notice": "https://uk.navimow.com/pages/eu-data-act-notification" },
+  "roborock": { "nom": "Roborock", "email": "privacy@roborock-eu.com", "notice": "https://garden-files.roborock.com/pdf/Roborock%20%E2%80%93%20EU%20Data%20Act%20Notification.pdf" },
+  "terramow": { "nom": "TerraMow", "email": "support@terramow.com", "notice": "https://www.terramow.com/pages/eu-data-act-transparency-notice" },
+  "eufy": { "nom": "eufy", "email": "support@anker.com", "notice": "https://www.anker-in.com/data-act" }
+}

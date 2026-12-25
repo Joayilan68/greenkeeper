@@ -1,6 +1,8 @@
 // Images partagées par le menu de partage du téléphone (1080 × 1350, format portrait des réseaux) : le résultat se voit
 // dans la publication, même sur Facebook qui ne reprend pas le texte (décisions de Jordan du 31/10/2026). Carte du score
 // (Mon gazon → Partager) et carte du résultat du quiz de la ligue d'hiver ; fond commun : notre pelouse et Bob.
+import { t } from "./langue";
+
 const LARGEUR = 1080, HAUTEUR = 1350;
 const POLICE = "Nunito, 'Segoe UI', sans-serif";
 const BLANC = "#ffffff", VERT_CLAIR = "#a5d6a7", GIVRE = "#90caf9";
@@ -24,9 +26,9 @@ function couvrir(ctx, image, x, y, l, h) {
 
 // Texte réduit jusqu'à tenir dans la largeur donnée
 function ecrire(ctx, texte, x, y, { taille, poids = 800, couleur, largeurMax }) {
-  let t = taille;
-  ctx.font = `${poids} ${t}px ${POLICE}`;
-  while (largeurMax && ctx.measureText(texte).width > largeurMax && t > 20) ctx.font = `${poids} ${--t}px ${POLICE}`;
+  let corps = taille;
+  ctx.font = `${poids} ${corps}px ${POLICE}`;
+  while (largeurMax && ctx.measureText(texte).width > largeurMax && corps > 20) ctx.font = `${poids} ${--corps}px ${POLICE}`;
   ctx.fillStyle = couleur;
   ctx.fillText(texte, x, y);
 }
@@ -82,15 +84,15 @@ async function carte(dessinerContenu, invitation) {
 }
 
 // Invitation du bas de la carte : avec le code de parrainage, l'offre de bienvenue (1 mois de Premium offert)
-const offre = (code, sinon) => (code ? `Code ${code} : 1 mois de Premium offert sur` : sinon);
+const offre = (code, sinon) => (code ? t("Code {code} : 1 mois de Premium offert sur", { code }) : sinon);
 
 // Score santé de la pelouse : jauge, score sur 100 et libellé
 export function carteScore({ score, label, code }) {
   const valeur = Math.max(0, Math.min(100, Math.round(score)));
   const couleur = couleurScore(valeur);
   return carte((ctx) => {
-    ecrire(ctx, "Le score santé", 72, 212, { taille: 70, couleur: BLANC });
-    ecrire(ctx, "de ma pelouse", 72, 292, { taille: 70, couleur: BLANC });
+    t("Le score santé\nde ma pelouse").split("\n").forEach((ligne, i) =>
+      ecrire(ctx, ligne, 72, 212 + 80 * i, { taille: 70, couleur: BLANC, largeurMax: 936 }));
     const cx = 540, cy = 640, rayon = 230, debut = Math.PI * 0.8, fin = Math.PI * 2.2;
     ctx.lineCap = "round";
     ctx.lineWidth = 46;
@@ -108,10 +110,10 @@ export function carteScore({ score, label, code }) {
     ecrire(ctx, String(valeur), cx, cy + 62, { taille: 190, couleur: BLANC });
     ecrire(ctx, "/100", cx, cy + 128, { taille: 48, poids: 700, couleur: VERT_CLAIR });
     ecrire(ctx, label, cx, cy + 250, { taille: 72, couleur, largeurMax: 560 });
-  }, ["Et la vôtre ?", offre(code, "Diagnostic photo gratuit sur"), "mongazon360.fr"]);
+  }, [t("Et la vôtre ?"), offre(code, t("Diagnostic photo gratuit sur")), "mongazon360.fr"]);
 }
 
-// Résultat du quiz de la semaine (ligue d'hiver) : bonnes réponses, une pastille par question ; jamais les réponses
+// Résultat du quiz de la semaine (ligue d'hiver, en français : France seulement) : bonnes réponses, une pastille par question ; jamais les réponses
 export function carteQuiz({ bonnes, total, semaine, theme, duree, code }) {
   const message = bonnes === total ? "Sans faute !" : bonnes === total - 1 ? "Presque parfait !" : "Défi relevé !";
   return carte((ctx) => {

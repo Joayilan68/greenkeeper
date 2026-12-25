@@ -4,9 +4,11 @@
 // (base de connaissances), équipement et dépenses gazon de l'année, dernières actions, dernier diagnostic photo, parcours
 // en cours, météo des 5 jours (température du sol et évaporation pour Premium). Texte compact pour limiter les jetons.
 
-const { currentPhase, zoneFromLatLon, ZONES } = require("./parcoursEngine.cjs");
-// Mois de chaque action dans le calendrier unique, avec les exceptions par zone, sol et gazon (comme les notifications)
-const { moisCalendrier } = require("./notificationEngine.cjs");
+const { currentPhase, zoneDuJardin, zoneMeteo, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
+const { altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
+// Mois de chaque action dans le calendrier unique, avec les exceptions par pays, zone, sol et gazon (comme les notifications)
+const { moisCalendrier, permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
+const REGLES_GAZON = require("../src/lib/reglesGazon.json");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const HAUTEURS_AUTOMOWER = require("../src/lib/automowerHauteurs.json");
 // Expérience au jardin (src/lib/experienceJardinier.json) : forme des réponses de Bob
@@ -22,6 +24,8 @@ function cmAutomower(robot) {
 // Onglet « Arrosage Précis » (src/lib/arrosageSol.json, partagé avec le plan annuel) : volume, fréquence et heure selon le sol
 const ARROSAGE = require("../src/lib/arrosageSol.json");
 const { mesuresStation, etatRobot, etatArrosage, mesureSol, etatSol } = require("./equipements.cjs");
+const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
+const { marques: BOXES } = require("../src/lib/boxes.json");
 const CAPTEUR_SOL = require("../src/lib/capteurSol.json");
 
 const DIAG_MAX_JOURS = 60; // un diagnostic plus ancien ne décrit plus l'état actuel
@@ -56,7 +60,7 @@ async function meteo(profile, premium) {
   if (typeof lat !== "number" || typeof lon !== "number") return null;
   try {
     const base = process.env.SELF_BASE_URL || "https://mongazon360.fr";
-    const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}${premium ? "&premium=true" : ""}`,
+    const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&zone=${zoneMeteo(profile)}${premium ? "&premium=true" : ""}`,
       { signal: AbortSignal.timeout(4000) });
     if (!r.ok) return null;
     const d = (await r.json()).daily || {};
@@ -87,16 +91,26 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   const MOIS = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const l = [];
 
-  l.push(`Date du jour : ${today.split("-").reverse().join("/")} (${MOIS[month] || ""}) · Score de santé du gazon dans l'app : ${score}/100`);
+  l.push(`Date du jour : ${today.split("-").reverse().join("/")} (${MOIS[month] || ""})${score === null ? "" : ` · Score de santé du gazon dans l'app : ${score}/100`}`);
   l.push(`Gazon : ${lisible(p.pelouse) || "non renseigné"} · sol : ${lisible(p.sol) || "?"} · surface : ${p.surface ? p.surface + " m²" : "?"} · exposition : ${lisible(p.exposition) || "?"}`);
-  if (typeof p.lat === "number" && typeof p.lon === "number") {
-    const cle = zoneFromLatLon(p.lat, p.lon);
+  l.push(enFrance(p) ? "Jardin en France : les pesticides de synthèse y sont interdits aux particuliers depuis 2019 (loi Labbé)."
+    : `Pays de son jardin : ${new Intl.DisplayNames(["fr"], { type: "region" }).of(p.pays)}. Ne cite ni loi ni région française ; « Besoin d'un pro pour ces travaux ? » `
+    + `et la ligue d'hiver (onglet « Quiz ») n'y existent pas.${permisDansLePays("antimousse", p) ? "" : " Contre la mousse, aucun produit : scarifier, aérer, laisser entrer la lumière, corriger un sol acide."}`);
+  if (!paysCouvert(p)) {
+    l.push("Mongazon360 ne couvre pas encore cet endroit : ni zone climatique, ni calendrier, ni score ; l'app y garde Bob, le diagnostic photo, "
+      + "les guides et les alertes météo. Explique les gestes et leurs conditions (température du sol, hauteur, météo), sans donner ni date ni "
+      + "mois, et dis-le simplement s'il demande quand agir.");
+  } else if (typeof p.lat === "number" && typeof p.lon === "number") {
+    const cle = zoneDuJardin(p);
     l.push(`Zone climatique ${ZONES[cle].label} : ${CLIMATS[cle]}`);
     l.push(calendrierDuMois(cle, p, month, today, m?.premiereTonte, hist));
+    if (p.alt >= ALTITUDE_MAX) l.push(`Jardin à ${Math.round(p.alt)} m d'altitude : les dates de Mongazon360 ne sont pas faites pour la montagne, `
+      + "où le printemps arrive plus tard. Dis-le dès que tu cites une date, et fie-toi au sol : 8 °C pour la reprise de la pousse, 10 °C pour semer.");
   }
   const sol = String(p.sol || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (ARROSAGE[sol]) l.push(`Arrosage pour son sol (${lisible(p.sol)}) : ${ARROSAGE[sol]}`);
   const typeTonte = TONTE_GAZON.alias[p.pelouse];
+  for (const type of typesGazon(p)) if (REGLES_GAZON[type]) l.push(REGLES_GAZON[type]);
   if (typeTonte) l.push(`Hauteurs de tonte de son gazon (${typeTonte}) — printemps / été / canicule / automne en cm : ${TONTE[typeTonte]}`);
   l.push(`Ville : ${p.ville || "?"} · objectif : ${lisible(p.objectif) || "?"} · usages : ${lisible(p.usages) || "?"}`);
   const experience = EXPERIENCE.niveaux.find(n => n.id === p.experience);
@@ -142,14 +156,23 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
   l.push(m?.jours.length ? `Météo des 5 prochains jours : ${m.jours.join(" | ")}` : "Météo : non disponible.");
   const [st, robot] = await Promise.all([mesuresStation(supabase, userId).catch(() => null), etatRobot(supabase, userId).catch(() => null)]);
   const arrosage = await etatArrosage(supabase, userId).catch(() => null); // après le robot : un jardin Gardena commun n'est relu qu'une fois
-  if (arrosage) l.push(`Arrosage connecté ${arrosage.marque === "gardena" ? "Gardena" : "Rachio"} (${arrosage.nom}, zones : ${arrosage.zones.map(z => z.nom).join(", ")})`
-    + `${arrosage.suspendu === "veille" ? ", en veille" : arrosage.suspendu ? ", programmes suspendus" : ""} — pour lancer une zone ou suspendre, l'utilisateur valide la proposition dans « Aujourd'hui »`);
+  if (arrosage?.zones.length) {
+    const { nom: marque, commandes } = ARROSAGES[arrosage.marque];
+    const enCours = arrosage.en_cours && `${arrosage.zones.find(z => z.id === arrosage.en_cours.zone)?.nom} en train d'arroser, arrêt prévu à `
+      + new Date(arrosage.en_cours.fin).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+    l.push(`Arrosage connecté ${marque} (${arrosage.nom}, zones : ${arrosage.zones.map(z => z.nom).join(", ")})`
+      + `${arrosage.suspendu === "veille" ? ", en veille" : arrosage.suspendu ? ", programmes suspendus" : ""}${enCours ? `, ${enCours}` : ""}`
+      + ` — pour ${commandes.includes("suspendre") ? "lancer ou arrêter une zone, ou suspendre les programmes" : "ouvrir ou fermer une vanne"}, l'utilisateur valide la proposition dans « Aujourd'hui »`);
+    for (const v of arrosage.vannes_ouvertes) l.push(`⚠️ La vanne « ${v.nom} » n'a pas confirmé sa fermeture : vérifier qu'elle est fermée, sinon fermer le robinet (l'app continue de lui envoyer l'arrêt)`);
+  }
   if (robot) {
     const ACT = { mowing: "en train de tondre", going_home: "rentre à sa base", charging: "en charge", leaving: "part tondre",
-      parked_in_cs: "garé à sa base", stopped_in_garden: "arrêté sur la pelouse" };
-    l.push(`Robot tondeuse ${robot.marque === "gardena" ? "Gardena" : "Husqvarna"} connecté (${robot.nom}${robot.modele ? `, ${robot.modele}` : ""}) : ${robot.erreur ? `en erreur (code ${robot.erreur})` : ACT[robot.activite] || robot.etat || "état inconnu"}`
+      parked_in_cs: "garé à sa base", stopped_in_garden: "arrêté sur la pelouse", hors_base: "hors de sa base" };
+    const ETATS = { error: "en erreur", paused: "en pause" };
+    const box = BOXES[robot.marque]?.nom;
+    l.push(`Robot tondeuse ${box ? `relié à ${box}` : robot.marque === "gardena" ? "Gardena" : "Husqvarna"} connecté (${robot.nom}${robot.modele ? `, ${robot.modele}` : ""}) : ${robot.erreur ? `en erreur (code ${robot.erreur})` : ETATS[robot.etat] || ACT[robot.activite] || robot.etat || "état inconnu"}`
       + `${robot.force === "force_park" || robot.restriction === "park_override" ? ", mis au repos" : ""}${typeof robot.hauteur === "number" ? `, hauteur de coupe au niveau ${robot.hauteur} sur 9${cmAutomower(robot) !== null ? ` (${String(cmAutomower(robot)).replace(".", ",")} cm)` : ""}` : ""}`
-      + " — pour le mettre au repos ou le relancer, l'utilisateur valide la proposition dans « Aujourd'hui »");
+      + ` — pour ${box ? "le renvoyer à sa base ou lancer une tonte" : "le mettre au repos ou le relancer"}, l'utilisateur valide la proposition dans « Aujourd'hui »${box ? " ; son planning reste dans l'app de sa marque" : ""}`);
   }
   if (st) {
     const v = (x, u) => typeof x === "number" ? `${String(x).replace(".", ",")} ${u}` : null;
@@ -163,7 +186,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
     const seuils = CAPTEUR_SOL.seuils[sol] || CAPTEUR_SOL.seuils[CAPTEUR_SOL.defaut];
     const VERDICTS = { humide: "sol encore humide : pas d'arrosage aujourd'hui", sec: "sol sec : arrosage conseillé le matin, sans attendre l'intervalle habituel",
       normal: "humidité normale : arrosage selon le calcul habituel" };
-    l.push(`Capteur d'humidité du sol ${capteur.source === "gardena" ? "Gardena" : "Ecowitt"} : ${String(capteur.humidite).replace(".", ",")} %`
+    l.push(`Capteur d'humidité du sol ${ARROSAGES[capteur.source].nom} : ${String(capteur.humidite).replace(".", ",")} %`
       + `${typeof capteur.temperature === "number" ? `, sol à ${String(capteur.temperature).replace(".", ",")} °C` : ""} — ${VERDICTS[etatSol(capteur.humidite, sol)]}`
       + ` (pour son sol : arroser sous ${seuils.sec} %, humide dès ${seuils.humide} % ; capteur ignoré pendant un semis ou un regarnissage)`);
   }
@@ -200,7 +223,7 @@ function calendrierDuMois(cle, profile, month, today, ajustee, actions) {
     : `ajustée à la météo de son jardin : ${ajustee.ecart ? `${Math.abs(ajustee.ecart)} j plus ${ajustee.ecart < 0 ? "tôt" : "tard"} qu'une année normale dans sa zone, le ${lettres(repere(an))}` : "comme une année normale dans sa zone"}`;
   // Une tonte déjà notée ce printemps : l'herbe a repris, la date estimée n'a plus d'objet
   const tondu = (actions || []).some(a => /tonte/i.test(a.action || "") && new RegExp(`/0[2-5]/${date.slice(0, 4)}$`).test(a.date || ""));
-  const scarif = moisCalendrier("scarification", cle, profile).length ? "scarification si besoin environ 2 semaines après la 1re tonte (en mars ou en avril), puis " : "";
+  const scarif = moisCalendrier("scarification", cle, profile).some(m => m <= 5) ? "scarification si besoin environ 2 semaines après la 1re tonte (en mars ou en avril), puis " : "";
   const tonte = !tondu && jours >= -21 && jours <= 150 && (!au.includes("tonte") || jours <= 60)
     ? ` 1re tonte du printemps ${jours < 0 ? "possible depuis" : "vers"} le ${lettres(date)} (${origine}). C'est un repère, jamais une date obligatoire : on tond dès que l'herbe a nettement poussé, un jour sec, sans gel, avec au moins 10 °C. Ensuite, ${scarif}regarnissage à partir du ${lettres(iso(an, ZONES[cle].printemps.debutOptimal))} (fenêtre de semis de sa zone).`
     : "";
@@ -218,7 +241,8 @@ ${Object.values(ZONES).map((z) => `  ${z.label}${z.regions ? ` (${z.regions})` :
   juste avant ce semis qu'on griffe ou scarifie les zones abîmées. D'ici là : ramasser les feuilles, garder la hauteur de
   tonte habituelle de la saison, ne pas scarifier. Situe toujours ta réponse par rapport à la date du jour de son dossier :
   fenêtre ouverte (jusqu'à quelle date), pas encore ouverte (à partir de quand) ou déjà passée (la prochaine).
-- Calendrier Mongazon360 : scarification en ${mois(CAL.scarification.mois)} seulement (jamais sur un gazon d'ombre) ;
+- Calendrier Mongazon360 : scarification en ${mois(CAL.scarification.mois)} seulement (jamais sur un gazon d'ombre ; en septembre
+  seulement sur un gazon de sport ou rustique, au printemps seulement sur un bermuda) ;
   aération en ${mois(CAL.aeration.mois)} (${mois(CAL.aeration.sols.argileux)} sur sol argileux ou compacté). La tonte courte
   (2,5 à 4 cm) se fait uniquement juste avant de semer ; le reste du temps, la hauteur de la saison de son gazon.
 - Méthode : juste avant le semis, tondre plus court que d'habitude (2,5 à 4 cm) et ramasser ; griffer ou scarifier,
@@ -234,7 +258,7 @@ ${Object.values(ZONES).map((z) => `  ${z.label}${z.regions ? ` (${z.regions})` :
   hauteur ; jamais sous 5 cm pendant 45 jours.
 - Ni désherbant ni anti-mousse sur les zones semées pendant au moins 2 mois. Le 1er engrais (« spécial semis ») se met
   45 à 60 jours après le semis, quand le jeune gazon est dense (délai du parcours), pas avant.
-- L'app accompagne tout cela avec les parcours guidés « Regarnissage » et « Création de gazon » : fenêtre de semis
+- L'app accompagne tout cela avec les parcours guidés « Regarnissage » et « Création » : fenêtre de semis
   calculée avec la température du sol de sa commune, puis étapes jour par jour.`;
 
 module.exports = { buildBobContext, REPERES_SEMIS };

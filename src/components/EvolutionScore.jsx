@@ -8,6 +8,7 @@ import { useUser } from "@clerk/clerk-react";
 import { calcLawnScore } from "../lib/lawnScore";
 import { anneeDuBilan, bilanDisponible, compterActions, actionsDeLAnnee, TYPES_ACTIONS } from "../lib/bilanSaison";
 import { card } from "../lib/styles";
+import { jourMois, t } from "../lib/langue";
 
 export default function EvolutionScore({ weather, profile, history = [], diagnostics = [] }) {
   const navigate = useNavigate();
@@ -47,8 +48,8 @@ export default function EvolutionScore({ weather, profile, history = [], diagnos
   return (
     <div data-tuile="mongazon-evolution-score" style={{ ...card(), padding:"12px 14px" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", marginBottom:6 }}>
-        <span style={{ fontWeight:700, color:"#66BB6A", fontSize:13 }}>📈 Évolution du score</span>
-        <span style={{ fontSize:10, color:"#81c784" }}>depuis le {scoreHistory[0].t.toLocaleDateString("fr-FR", { day:"numeric", month:"short" })}</span>
+        <span style={{ fontWeight:700, color:"#66BB6A", fontSize:13 }}>{t("📈 Évolution du score")}</span>
+        <span style={{ fontSize:10, color:"#81c784" }}>{t("depuis le {date}", { date: jourMois(scoreHistory[0].t, "short") })}</span>
       </div>
 
       {/* Courbe en coordonnées 0-100 étirées sur la largeur (les points d'une polyline n'acceptent pas les %), points et
@@ -74,12 +75,12 @@ export default function EvolutionScore({ weather, profile, history = [], diagnos
 
       {/* Actions de l'année : seulement les types déjà faits, en une ligne */}
       <div style={{ display:"flex", flexWrap:"wrap", gap:"4px 10px", marginTop:8, fontSize:11, color:"#a5d6a7" }}>
-        <span style={{ color:"#81c784" }}>Actions {anneeEnCours} :</span>
+        <span style={{ color:"#81c784" }}>{t("Actions {anneeEnCours} :", { anneeEnCours })}</span>
         {TYPES_ACTIONS.some(({ cle }) => compteurs[cle] > 0)
           ? TYPES_ACTIONS.filter(({ cle }) => compteurs[cle] > 0).map(({ cle, icone, court }) => (
-              <span key={cle} title={court} aria-label={`${court} : ${compteurs[cle]}`}><span aria-hidden="true">{icone}</span> <b>{compteurs[cle]}</b></span>
+              <span key={cle} title={t(court)} aria-label={t("{action} : {n}", { action: t(court), n: compteurs[cle] })}><span aria-hidden="true">{icone}</span> <b>{compteurs[cle]}</b></span>
             ))
-          : <span style={{ color:"#81c784" }}>aucune notée pour l'instant</span>}
+          : <span style={{ color:"#81c784" }}>{t("aucune notée pour l'instant")}</span>}
       </div>
 
       {/* Bilan de saison : toute l'année, mis en avant du 15 novembre à fin février (aussi sur l'accueil) */}
@@ -88,7 +89,7 @@ export default function EvolutionScore({ weather, profile, history = [], diagnos
           ? { background:"linear-gradient(135deg,rgba(249,168,37,0.22),rgba(13,43,26,0.4))", border:"1px solid rgba(249,168,37,0.45)" }
           : { background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)" }) }}>
         <span style={{ fontSize:11, fontWeight:700, color: bilanDisponible() ? "#f9a825" : "#a5d6a7" }}>
-          🏆 {bilanDisponible() ? `Ton bilan de saison ${anneeDuBilan()} est prêt` : `Mon bilan de saison ${anneeDuBilan()} (toute l'année)`}
+          🏆 {bilanDisponible() ? t("Ton bilan de saison {annee} est prêt", { annee: anneeDuBilan() }) : t("Mon bilan de saison {annee} (toute l'année)", { annee: anneeDuBilan() })}
         </span>
         <span style={{ color: bilanDisponible() ? "#f9a825" : "#81c784" }}>›</span>
       </div>

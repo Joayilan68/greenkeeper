@@ -5,6 +5,12 @@
 - **STA** = branche `Staging` (alias Vercel « Branch link Staging ») · Supabase `gwtsfjzzcivdymidlxwp` (Beta)
 - **STA doit être identique à la PROD.** Seule exception : un développement en cours de test sur STA,
   qui peut alors être en avance sur la PROD jusqu'à sa validation et son passage en prod.
+- Prêt sur STA mais pas encore ouvert en production (STA, 24/12/2026) : une seule liste, `src/lib/enAttente.json` (équipements en
+  attente d'un accord ou des testeurs), et `src/lib/langues.json` pour les langues. Règle `ouvert(quoi,
+  marque)` : `src/lib/ouverture.js` (app, textes légaux compris) et `api/ouverture.cjs` (serveur, consignes de Bob, articles du
+  site). En production, ce qui est listé est caché, refusé par le serveur et absent des textes. Une mise en prod donne donc à
+  `main` le contenu exact de `Staging`, sans rien reporter à la main ; ouvrir une fonction = la retirer de la liste, avec le go de
+  Jordan. Toute nouvelle fonction pas encore validée pour la prod y entre dès sa construction.
 - Après chaque passage en prod, vérifier l'alignement : `git diff --quiet origin/main origin/Staging`.
 - **Mise en prod groupée de décembre (décision du 05/10/2026)** : du 5/10 au 14/12/2026, les évolutions sont restées sur
   STA, testées, et sont parties ensemble en prod le 14/12/2026 (go de Jordan du 12/12) ; exceptions passées avant : la
@@ -16,25 +22,45 @@
   ensuite fusionné dans `Staging`. Accord permanent de Jordan (10/10/2026) : pas de nouvelle confirmation pour ces
   publications, mais Jordan est informé à chaque fois du contenu des articles publiés.
 - Toute modification de schéma Supabase s'applique aux **deux** projets. Depuis le 30/10/2026, une nouvelle table du schéma
-  `public` n'est plus ouverte automatiquement à l'API : la migration qui la crée donne ses droits explicitement
+  `public` n'est plus ouverte automatiquement à l'API : la migration qui la crée retire les droits de `anon` et `authenticated`
+  (`revoke all on public.<table> from anon, authenticated;` : le 20/12/2026, une table créée par une migration les recevait
+  encore) et donne ses droits explicitement
   (`grant select, insert, update, delete on public.<table> to service_role;` pour une table serveur uniquement ; `anon` et
   `authenticated` seulement si l'app y accède directement, avec des politiques RLS). Les tables existantes gardent leurs droits.
 - **Google Play** : l'app Android est une TWA (`fr.mongazon360.app`) qui charge mongazon360.fr en direct
   (service worker sans cache, `index.html` en no-store) → tout déploiement de `main` met à jour l'app
   Play Store au prochain lancement. Un nouvel `.aab` n'est nécessaire que si le paquet Android change
-  (nom/icône du lanceur, `assetlinks.json`, version `targetSdk` exigée par Google).
+  (nom/icône du lanceur, `assetlinks.json`, version `targetSdk` exigée par Google, widget).
+  Widget « Ma pelouse » sur l'écran d'accueil (décision de Jordan du 19/12/2026 : score santé, action du jour, alerte gel ou
+  pluie, compte à rebours de la 1re tonte en hiver) : après le lancement de février, une fois mesuré le nombre de comptes qui
+  utilisent l'app Android (avec la mesure par langue et par pays) ; code Android dans un nouveau paquet, lien sûr entre le
+  widget et le compte, politique de confidentialité mise à jour ; impossible sur iPhone sans une app de l'App Store.
+  Paiement de Premium dans l'app Android (Google Play) : en attente tant que les téléchargements ne décollent pas (décision de
+  Jordan du 23/12/2026) ; nombre affiché sur la fiche publique lu dans le point du lundi (10+ le 23/12), Jordan prévenu à 100+.
 
 ## Échanges avec Jordan
 - Demande de Jordan du 12/12/2026 : toujours dire précisément ce qui est attendu de lui (quoi faire, où, ce qu'il doit voir,
   quoi répondre, si possible avec un modèle de réponse à compléter) et donner le lien complet de chaque page à vérifier
   (prod : `https://mongazon360.fr/…` ; STA : lien de branche Vercel « Staging » du projet, retrouvé avec les déploiements
   GitHub de la branche, jamais écrit dans le dépôt public : il est sur sa page d'actions).
+- Marche à suivre complète (demande de Jordan du 23/12/2026, après une procédure Awin à laquelle il manquait des étapes) :
+  avant d'écrire une procédure, lire l'aide officielle du service et relever les libellés exacts ; donner tous les clics dans
+  l'ordre, une étape par ligne, l'appareil (téléphone ou ordinateur), ce qui doit s'afficher à chaque étape, quoi faire si ça
+  bloque (avec le contact et le texte à envoyer), et dire si ça presse. Ce qui n'est pas vérifié est dit. Même forme sur sa
+  page d'actions : étapes « 1. », lignes « Si ça bloque : » et « Réponse : » (mises en forme par la page, liens cliquables).
+- Liste de Jordan réduite à l'indispensable (demande du 23/12/2026 : « Stop le travail inutile que tu me fais faire ») : ne
+  lui demander que ce que Claude ne peut ni faire ni vérifier lui-même, et seulement si quelque chose se bloque ou se perd
+  sans cela ; dire pourquoi en une phrase. Pas de réglage de confort, de contrôle de routine ni de chiffre qui ne mène à
+  aucune décision. Décisions groupées, chacune avec un conseil, pour une seule réponse.
 
 ## Propreté du code
 - Code et fichiers les plus propres possible, en PROD comme en STA : pas de code mort, de fichiers
   orphelins ni de commentaires périmés.
 - Avant toute suppression, vérifier qu'il n'existe aucune dépendance (imports, routes, appels d'API,
   vercel.json, robots.txt ; en base : clés étrangères, vues, fonctions, triggers, cron).
+- Un nom utilisé mais défini nulle part arrête le build (`scripts/noms-definis.mjs`, 25/12/2026 : une constante oubliée en déplaçant
+  du code faisait planter la fenêtre de Bob sur la STA, sans gêner la construction). Après avoir déplacé du code d'un composant,
+  rouvrir l'écran dans un navigateur avant d'envoyer.
 
 ## Données des utilisateurs
 - Décision de Jordan du 10/11/2026 : aucune donnée d'un utilisateur ne doit être perdue ; tout est listé et tracé. Aucun
@@ -80,10 +106,13 @@
   la fin de la période de facturation), ou quand l'abonnement est arrêté tout de suite à sa demande.
 - Meta Pixel et bandeau cookies retirés (décision de Jordan du 16/11/2026, en prod depuis le 22/11/2026) : le script était bloqué par la
   politique de sécurité du site depuis le 26/09. À remettre, réparé (`Content-Security-Policy` de `vercel.json` :
-  connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app ; dernier état : commit `b3754e8`.
+  connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app
+  (remise en place de janvier 2027 annulée : décision de Jordan du 23/12/2026) ; dernier état : commit `b3754e8`.
   La colonne `user_consents.cookies` garde les choix passés.
-- Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V6 du
-  16/11/2026 envoyée à Jordan (onglets « Registre RT » et « Suivi des modifications », ajouts notés « [MàJ JJ/MM/AAAA] »).
+- Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V8 du
+  20/12/2026 envoyée à Jordan (avis sur l'application ; faite à partir de la V7 du 19/12, jamais téléchargée par Jordan) ;
+  onglets « Registre RT » et « Suivi des modifications », ajouts notés « [MàJ JJ/MM/AAAA] » ; pas de copie gardée dans le
+  dépôt : demander la dernière version à Jordan pour la suivante.
   À mettre à jour, avec la politique de confidentialité, à chaque nouveau traitement, sous-traitant, donnée ou durée.
 - Durées ajoutées le 16/11/2026 (décision de Jordan, alignées sur les règles existantes ; en prod depuis le 22/11/2026, tâche créée sur les deux projets) : diagnostic d'essai
   sans compte (photo, résultat, identifiant de l'appareil) 90 jours comme les photos, adresse IP de l'anti-abus 48 h (la
@@ -97,7 +126,9 @@
   (dédoublonnage 6 h, 20 emails/h max) ; consultation : Pilotage → Bugs.
 - Côté serveur : dans chaque `catch` critique d'une fonction `api/`, appeler `reportServerError(kind, err, details)`
   plutôt qu'un simple `console.error`.
-- Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `ErrorBoundary`).
+- Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `src/components/ErrorBoundary.jsx`).
+  Un plantage de la fenêtre de Bob retire son bouton rond sans toucher au reste de l'app (`repli`, `Layout.jsx`) ; l'écran de
+  secours propose « Réessayer » (en prod depuis le 25/12/2026).
 - Emails : toujours envoyés par `envoyerEmail` (`api/resend.cjs`), qui lève une erreur avec la raison donnée par Resend quand
   un envoi est refusé ; elle est signalée (`reportServerError`), et un email n'est noté « envoyé » qu'une fois accepté
   (en prod depuis le 23/12/2026). Tout point d'entrée de `api/` vérifie qui l'appelle (jeton Clerk, admin, secret d'une tâche) ; un
@@ -127,10 +158,10 @@
 ## Base de connaissances (agronomie)
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil
   ou conseil donné aux utilisateurs (app, notifications, Bob, diagnostic, articles) en vient et ne la contredit jamais.
-- Zone d'un jardin d'après sa position : règle unique `src/lib/zonesClimat.json` (onglets « Legende » et « Pays et zones »), lue
-  par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`). Toute la Champagne-Ardenne
-  est en Nord-Est (décision de Jordan du 23/12/2026, en prod depuis le 24/12/2026 ; Reims, Troyes et Charleville étaient dans le
-  Centre).
+- Zone d'un jardin d'après sa position et son pays : règle unique `src/lib/zonesClimat.json` (onglets « Legende » et « Pays et
+  zones »), lue par l'app et le site (`src/lib/zoneClimat.mjs`) et par le serveur (`api/parcoursEngine.cjs`). Toute la
+  Champagne-Ardenne est en Nord-Est (décision de Jordan du 23/12/2026, en prod depuis le 24/12/2026 ; Reims, Troyes et Charleville
+  étaient dans le Centre).
 - 1re tonte (demande de Jordan du 23/12/2026 : le zonage est la base du calcul, jamais une date figée ; base, « Règles
   complémentaires » n° 22 ; en prod depuis le 24/12/2026) : la date de la zone (`src/lib/zonesGazon.json`) est celle d'une année
   normale. Du 1er février au 30 avril, `api/premiereTonte.cjs` l'avance ou la recule selon la chaleur reçue au jardin depuis le
@@ -141,20 +172,127 @@
   scarification et verticut 2 semaines après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps`
   (`src/lib/planEntretien.js`). Sol mesuré sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale,
   en le disant. Une nouvelle zone (« Continental ») doit avoir sa courbe de chaleur normale.
+- Type de gazon (en prod depuis le 25/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
+  Précise » ; « Sec » = rustique, « Gazon chaud » = bermuda, « Je ne sais pas » = universel : `alias` de `tonteGazon.json`), les
+  mêmes pour l'app, les notifications, Bob, le diagnostic et le score. Mois des actions et repos : `calendrierActions.json`
+  (`gazons`, `_repos`, `pluieSuffit`) ; rythme, hauteurs et températures de tonte : `tonteGazon.json` ; dose d'eau : `LAWN_COEFF`
+  (`src/lib/lawn.js`) ; graines : `gazons` de la catégorie `regarnissage` (`amazonProducts.js`) ; consignes données aux modèles :
+  `src/lib/reglesGazon.json`. Gazon sec : engrais organique seulement, « 2 fois par an au plus » ; les deux saisons ne sont pas dans
+  la base (à trancher par Jordan ; conseil : printemps et automne).
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
+
+## Langues
+- Plan (décisions de Jordan des 7/11 et 12/12/2026 ; doc « Mongazon360 en néerlandais, allemand et anglais : plan ») : l'app en
+  anglais et en allemand au plus vite, Belgique et Luxembourg en ligne en février 2027, puis Allemagne, Autriche, Irlande et
+  Suisse en mars si prêts ; néerlandais ensuite. Ton informel (« you », « du ») ; pas de relecture payante ; Mongazon360
+  partout, avec un sous-titre dans chaque langue (« Votre expert gazon », « Your lawn expert », « Dein Rasenexperte » :
+  validés par Jordan le 16/12/2026) ; pages publiques étrangères sur mongazon360.com/en et /de. Travaux sur STA
+  depuis le 16/12/2026 ; rien de visible en prod avant le go de Jordan. Recette : `docs/recette/Recette_langues.xlsx`.
+- Textes : le texte français du code sert de clé (`src/lib/langue.js` : `t`, `tn` pour un pluriel, `<T>` pour un texte avec
+  balises, `aTraduire` pour un texte défini hors d'un écran, traduit par `t` à l'affichage ; logique commune à l'app et au
+  serveur : `src/lib/traduire.mjs`) ; textes des fichiers JSON partagés avec le serveur et affichés par l'app, et noms
+  du catalogue des produits : relevés par `scripts/traductions.mjs` (liste `JSON_A_TRADUIRE`) ; traductions dans `src/lib/traductions/<code>.json` ; sans traduction, le
+  français reste : le français ne change jamais. Un mot qui a deux sens a une clé par sens, avec son contexte après « ¦ », jamais
+  affiché (« Semis¦palier », le niveau de GreenPoints, à côté de « Semis »). Une donnée gardée en base (libellé d'une action de l'historique…) reste en
+  français et n'est traduite qu'à l'affichage. Message d'erreur du serveur affiché par l'app : écrit en français dans `api/` avec
+  `aTraduire` (`api/langue.cjs` : modèle et variables), affiché avec `tMessage` (`src/lib/langue.js`), qui retrouve sa traduction,
+  même gardé en base (équipement en erreur). Décimale écrite dans une donnée (« 3,5-4,5 ») : `decimales` ;
+  nombre calculé : `nombre` ; rang (« 1er ») : `rang` ; mois et date (« 1er avril ») : `nomMois`, `jourMois`, `jourSeul`, `dateEcrite`. Langues et ouverture en production : `src/lib/langues.json`
+  (production : français seul tant que Jordan n'a pas donné son go). Écrans traduits sur STA (17/12/2026) : accueil connecté,
+  Aujourd'hui, Mon gazon, Diagnostic, Paramètres ; la ligue d'hiver (France seulement) reste en français. Parcours visiteur
+  traduit sur STA (19/12/2026) : accueil visiteur, diagnostic d'essai, inscription, profil, fenêtre d'accueil d'un nouveau
+  compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps. Traduits le 24/12/2026 (STA) : « Mes équipements »
+  et les messages d'erreur des équipements, « Besoin d'un pro ? », parcours de semis et de regarnissage, Produits (noms du
+  catalogue compris), kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, raisons des actions du jour,
+  recommandation du jour, classement, badges et niveaux, image du score, activation des notifications, fenêtre de Bob et ses
+  réponses, lecture des conseils dans l'app, codes de parrainage et codes d'accès ; dans
+  une autre langue, l'accueil visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste
+  en français partout. Reste en français pour l'instant : le texte des articles.
+- Résultat du diagnostic photo rédigé dans la langue de l'app (`langue` envoyée avec la photo ; STA, 24/12/2026) : consignes
+  gardées en français, une règle de langue ajoutée à la fin (`consigneLangue`, `api/analyze-lawn.js`), mots justes communs avec Bob
+  (`MOTS_JUSTES`, `api/langue.cjs`). Les mots fixes (état, gravité, confiance) restent en français et sont traduits à l'affichage ;
+  un problème trouvé dans une autre langue porte cette langue et un nom français de `src/lib/problemesDiagnostic.json` : suivi,
+  travaux conseillés, relances et statistiques marchent donc dans toutes les langues (`src/lib/diagnosticPhoto.js`). Un ancien
+  diagnostic reste dans la langue du jour où il a été fait. Travaux qu'un problème appelle : une seule liste, `travaux` du même fichier.
+- Bob répond dans la langue de l'app (`langue` envoyée avec la question ; STA, 24/12/2026) : ses consignes et le dossier de
+  l'utilisateur restent en français, comme la base de connaissances ; les noms d'écrans et de boutons, écrits entre « », y sont
+  remplacés par ceux que l'app affiche dans cette langue (`nommer`, `api/bobConsignes.cjs`) : les écrire exactement comme dans l'app.
+  Articles proposés : ceux de la langue, ouverts dans l'app (`/lire/<slug>` ; STA, 25/12/2026), choisis avec les mots vides et les
+  synonymes de la recherche des guides (`recherche` de `src/lib/themesConseils.json`) ; un lien inventé perd son adresse.
+- Notifications et emails aux comptes dans la langue du profil (`data.langue` ; STA, 24/12/2026) : textes écrits en français dans
+  `api/` avec `t` et `tn` (`api/langue.cjs`), toujours à l'intérieur de `enLangue(langue, () => …)` ; traductions dans
+  `src/lib/traductions/serveur/<code>.json` (jamais chargées par l'app), un texte commun avec l'app gardant la traduction de l'app.
+  Emails aux comptes : un seul module et un seul cadre, `api/emailsCompte.cjs` ; abonnement et résiliation :
+  `api/confirmationAbonnement.cjs` (CGV et CGU liées en français tant que les textes légaux ne sont pas traduits). Un problème du
+  diagnostic n'est cité que s'il est écrit dans la langue du compte. Restent en français : ligue d'hiver, « Besoin d'un pro ? »,
+  partenaires, emails aux abonnés sans compte, alertes à Jordan. Conseil de la semaine : l'article de la langue du compte, parmi
+  ceux déjà traduits.
+- Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français (toujours le français pour un robot
+  déclaré : Google lit les pages avec un navigateur en anglais) ; choix en bas des pages de
+  connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
+  les emails) ; formulaires de Clerk dans la même langue (`src/lib/traductionsClerk.js`, « du » pour les textes principaux).
+  Traduction automatique du navigateur refusée (`translate="no"`, `choisirLangue`) quand l'app est dans une autre langue
+  que le français ou dans la langue choisie sur l'appareil (constat de Jordan du 19/12/2026 : Chrome retraduisait l'app en
+  français) ; possible quand l'app reste en français faute de la langue du téléphone. Un lien du site vers l'app porte la langue de
+  la page (`?langue=en` : `demarrerLangue`), suivie et gardée pour un visiteur seulement : un compte garde la sienne.
+- Articles en anglais et en allemand (décisions de Jordan du 19/12/2026 : tous les articles traduits, et désormais tout nouvel
+  article écrit dans les 3 langues ; traductions des articles terminées avant celles de Bob ; domaine mongazon360.com à
+  Jordan) : `content/en/guides/<slug-en>.md` et `content/de/ratgeber/<slug-de>.md` (adresse dans la langue), même en-tête que
+  l'article français plus `fr: <slug français>` (obligatoire), sans `produits`. Publiés avec leur rubrique (`/en/guides`,
+  `/de/ratgeber`) et lus dans l'app dans la langue de l'utilisateur, un article pas encore traduit y restant en français (STA,
+  25/12/2026 ; prod avec le go de Jordan, en même temps que les langues de l'app : seules les langues ouvertes dans `langues.json`
+  sont écrites en production ; reste à faire : le domaine mongazon360.com). Pages du site dans les 3 langues avec les mêmes
+  gabarits : `scripts/langueSite.mjs` (texte français = clé, dictionnaires `src/lib/traductions/site/<code>.json` puis ceux de
+  l'app), chaque page écrite dans `enLangue(code, () => …)`. Adaptés, pas seulement traduits (onglet « Pays et zones » de
+  la base) : anglais pour l'Irlande (zone Ouest), allemand pour l'Allemagne, l'Autriche, la Suisse et le Luxembourg (zones
+  Nord, Nord-Est et Continental) ; aucune région française ; produit de traitement cité seulement s'il est autorisé aux
+  jardiniers amateurs du pays, sinon le geste sans produit ; « you » (anglais britannique) et « du » ; mêmes blocs :
+  « In short » / « Kurz gesagt » (citation en tête), « Frequently asked questions » / « Häufige Fragen » ; un lien vers un
+  autre article garde son adresse française (`/conseils/<slug>`), remplacée au build par la version traduite si elle existe ;
+  paragraphe Mongazon360 : fonctions disponibles dans la langue. Un article français modifié : ses versions traduites dans le
+  même changement. Ordre des traductions (fin d'hiver et printemps d'abord, pour le lancement de mars, puis été, automne,
+  hiver) et contrôle des versions traduites : `scripts/articles-traduits.mjs` (STA ; `--suivants 6` : prochains articles).
+  Modèle : « Pelouse en février » (20/12/2026). Traduction des articles existants par la tâche programmée « Traduction des
+  articles (nuit) », 6 articles par nuit depuis le 21/12/2026, lancée sans validation de Jordan (go du 20/12/2026), un commit par article sur
+  `main` (contenu seul), puis `main` fusionné dans `Staging` ; la tâche s'arrête seule quand tout est traduit.
+- Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
+  Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
+  une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
+  `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails ; `site` : pages Conseils).
+- Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
+  (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (en prod depuis le 25/12/2026, sans annonce avant février). Pays non couvert et
+  outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent
+  Bob, le diagnostic, les guides et les alertes météo. Au-dessus de 800 m, l'app prévient que ses dates ne sont pas faites
+  pour la montagne (France comprise). Commune du jardin choisie dans la fenêtre d'accueil ou dans Paramètres
+  (`ChoixCommune.jsx`), par son nom ou son code postal ; recherche unique de l'app, de l'accueil visiteur et de la page
+  calendrier : `GET /api/weather?commune=…` (`api/communes.cjs`, Open-Meteo avec notre abonnement, son accès gratuit étant
+  réservé aux usages non commerciaux). Le profil garde le pays, le département ou la province et l'altitude, jamais la
+  zone ; les anciens comptes sont complétés tout seuls (`useProfile.js`). Selon le pays : anti-mousse seulement là où il
+  est autorisé aux particuliers (`calendrierActions.json` ; registres officiels contrôlés le 24/12/2026 : Belgique oui,
+  Suisse non, Luxembourg à ne pas citer) et liens Amazon.fr (`zonesClimat.json` : ni Suisse, ni Irlande). Restent en
+  France seulement : « Trouver un pro », les paysagistes partenaires et la ligue d'hiver 2026-2027, cachée pour un jardin
+  dans un autre pays. Pilotage reste en français.
+- TVA (décision de Jordan du 12/12/2026, sans comptable) : sous 10 000 € par an de ventes aux particuliers des autres pays de
+  l'UE (tous pays confondus, année civile en cours et précédente), rien ne change (franchise de l'article 293 B) ; au-delà,
+  étudier sur les sites officiels le régime européen des petites entreprises et le guichet unique (OSS) avant d'atteindre le
+  seuil. Compteur (`api/ventesUE.cjs` ; en prod depuis le 25/12/2026) : paiements Stripe par pays de l'adresse de paiement, remboursements
+  déduits ; carte de Pilotage → Finances ; relevé chaque matin dans `system_status` (`ventes_ue`, lu par le point du lundi) ;
+  email d'alerte à 8 000 €, puis à 10 000 €. Hors de l'UE, ventes affichées à part : au Royaume-Uni, la TVA britannique est due
+  dès la première vente (gov.uk, lu le 24/12/2026), à trancher avant l'ouverture de l'app en anglais.
 
 ## SEO et contenus
 - Pages publiques (titre, description, canonique) : `src/lib/seoPages.json`, pré-générées au build par
   `scripts/seo-build.mjs` (+ `sitemap.xml`). Toute nouvelle page publique : l'ajouter au JSON **et** à la règle
   dédiée de `vercel.json` (le build échoue sinon).
 - Accueil lisible par Google sans attendre l'app (décision de Jordan du 13/12/2026, en prod depuis le 24/12/2026) :
-  `scripts/accueilStatique.mjs` écrit au build l'écran des visiteurs (`src/pages/AccueilVisiteur.jsx`, rendu tel quel, sans
-  commune : aucun texte en double) dans `dist/index.html` ; l'app le remplace en se chargeant, aux mêmes places. Jamais montré à
-  un compte connecté (`src/lib/connecteProbable.js`, règle commune avec l'app). Toutes les autres adresses de l'app reçoivent
-  `dist/app.html`, la page sans contenu (règle générale de `vercel.json`). Dans cet écran et la barre du visiteur : de vrais liens
-  (`src/components/Lien.jsx`), les articles vers `/conseils` pour Google et vers `/lire` dans l'app ; rien de propre au navigateur
-  en dehors des effets et des clics.
+  `scripts/accueilStatique.mjs` écrit au build l'écran des visiteurs (`src/pages/AccueilVisiteur.jsx`, rendu tel quel, en
+  français et sans commune : aucun texte en double) dans `dist/index.html` ; l'app le remplace en se chargeant, aux mêmes
+  places. Jamais montré à un compte connecté (`src/lib/connecteProbable.js`, règle commune avec l'app) ni sur un appareil qui
+  verra l'app dans une autre langue (règle commune : `langueAppareil`, `src/lib/langue.js`). Toutes les autres adresses de
+  l'app reçoivent `dist/app.html`, la page sans contenu (règle générale de `vercel.json`). Dans cet écran et la barre du
+  visiteur : de vrais liens (`src/components/Lien.jsx`), les articles vers `/conseils` pour Google et vers `/lire` dans l'app ;
+  rien de propre au navigateur en dehors des effets et des clics.
 - Rubrique « Conseils gazon » : un article = un fichier `content/conseils/<slug>.md` (en-tête title, description,
   saison, date). Les paragraphes « Mongazon360 » ne citent que des fonctions qui existent réellement dans l'app.
   La liste des articles est publiée dans `/conseils.json` : Bob (api/ai-assistant.js) y renvoie automatiquement.
@@ -162,8 +300,15 @@
   (`typo`, `scripts/conseils-template.mjs` ; titres, descriptions et balises de référencement inchangés) : ne pas en saisir
   dans les articles.
   Photo d'article facultative (en-tête `image` et `image_alt`, fichier dans `public/images/conseils`, 1200 × 800, sans
-  métadonnées) ; « À lire aussi » = les articles les plus liés entre eux. Page « Qui sommes-nous » : `content/a-propos.md`,
-  générée par `scripts/seo-build.mjs` (règle dans `vercel.json`).
+  métadonnées) ; « À lire aussi » = les articles les plus liés entre eux.
+- Page « Qui sommes-nous » `/a-propos` (décision de Jordan du 12/12/2026 ; au style des articles, en prod depuis le
+  25/12/2026) : texte dans `content/a-propos.md`, mise en page `aProposPage` (`scripts/conseils-template.mjs`), règle dans
+  `vercel.json`. Seulement des faits vrais et publics, validés par Jordan (année 2026 en dates, engagements). Liens : bas des
+  pages du site et de l'accueil visiteur, Paramètres → À propos (en français seulement). Partie « L'app fait le travail à votre
+  place » (demande de Jordan du 24/12/2026 : mettre en avant la connexion des équipements, sur un ton vendeur ; même ton pour
+  l'argument `equipements` d'`argumentsApp.json`) : marques citées = celles qui se connectent en prod ; caméras et box annoncées
+  « Au printemps 2027 » (étiquettes et ligne de l'année à revoir à leur mise en prod) ; vraies images de l'app dans
+  `public/images/app`, à refaire si les cartes robot ou arrosage changent.
 - Page de la rubrique `/conseils` (refonte demandée par Jordan le 12/12/2026 : page d'entrée principale dans l'app, visuelle,
   avec une recherche ; en prod depuis le 14/12/2026) : `scripts/rubriqueConseils.mjs`. En-tête avec notre pelouse et Bob,
   recherche instantanée (titres, résumés, intertitres et questions fréquentes ; synonymes des visiteurs) qui ouvre l'article à
@@ -190,17 +335,23 @@
   questions fréquentes en cartes, texte inchangé ; barre de progression de la lecture ; « À lire aussi » en cartes avec
   vignettes ; loupe de l'en-tête vers la recherche de la rubrique (`/conseils#recherche`).
 - Outil « Le calendrier de ma pelouse » `/calendrier-pelouse` (décision de Jordan du 12/12/2026, en prod depuis le 24/12/2026) :
-  `scripts/calendrierPelouse.mjs`, page statique gratuite, sans compte ni fonction serveur. Le visiteur tape sa commune ou son
+  `scripts/calendrierPelouse.mjs`, page statique gratuite, sans compte. Le visiteur tape sa commune ou son
   code postal (sinon sa position ou sa région) : dates de sa zone (révision, première tonte, scarification, semis), année d'un
   coup d'œil, gestes mois par mois, invitation au plan de printemps (de décembre à février) ou au plan jour par jour. Les 7
   calendriers sont dans la page (lisibles sans JavaScript, par Google). Aucune règle propre à la page : dates et besoins en eau
   (`zonesGazon.json`), mois des actions (`calendrierActions.json`), hauteurs (`tonteGazon.json`) ; seuls les textes des gestes
-  (`gestes`) sont à relire quand une règle change. Belgique, Luxembourg et Suisse couverts (onglet « Pays et zones »), message
-  au-dessus de 800 m et pour un autre pays. La commune reste sur l'appareil (même clé que l'accueil visiteur) : jamais reçue par
-  notre serveur ni par la mesure (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
+  (`gestes`) sont à relire quand une règle change. Belgique, Luxembourg et Suisse couverts (section « Langues », « Pays »),
+  message au-dessus de 800 m et pour un autre pays, anti-mousse retiré là où il n'est pas autorisé. La commune reste sur
+  l'appareil (même clé que l'accueil visiteur) : notre serveur la cherche (`api/communes.cjs`) sans l'enregistrer, la mesure ne la
+  reçoit jamais (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
   vendredi »). Lien en bas des pages du site et bande de la page Conseils, cachée les semaines du quiz d'hiver sur ces dates
   (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
+- Page « Télécharger l'app » `/telecharger` (demande de Jordan du 24/12/2026, en prod depuis le 25/12/2026) : une seule adresse pour tous
+  les supports (emails, publications, prospectus, codes à scanner : `?utm_source=…`), `scripts/telechargerApp.mjs`. Elle s'adapte à
+  l'appareil : Google Play sur Android, ajout à l'écran d'accueil en 3 gestes sur iPhone (Safari ; libellés de l'aide d'Apple),
+  code à scanner sur ordinateur ; lisible sans JavaScript. Visites et clics comptés au premier geste (`app_telecharger`). Le code
+  à scanner (`LIEN_QR`) est tracé dans la page : à refaire si son adresse change.
 - Page « Presse » `/presse` (demande de Jordan du 13/12/2026, au style des articles, en prod depuis le 14/12/2026 ; une
   seule page : les pros ont déjà `/partenaires`) : `pressePage` de `scripts/conseils-template.mjs`, écrite par `scripts/seo-build.mjs` (règle dans
   `vercel.json`, lien « Presse » en bas des pages du site). Pour les journalistes et les marques d'équipements : chiffres,
@@ -234,7 +385,23 @@
   /conseils inchangées (Google, Pinterest, Facebook). Un article daté d'un mois (mois dans son adresse :
   `pelouse-en-fevrier`, `semer-gazon-novembre`), écrit en avance pour le référencement, n'est un conseil du moment que ce
   mois-là (`duMoment`, `src/lib/conseilsApp.js` : conseil de la semaine, tête de la liste, accueil visiteur).
-- Bob : ses consignes listent les fonctions réelles de l'app ; toute nouvelle fonction doit y être ajoutée.
+- Bob : ses consignes (`api/bobConsignes.cjs`) listent les fonctions réelles de l'app ; toute nouvelle fonction doit y être ajoutée,
+  en une ligne dans `FONCTIONS`, ses détails dans `DETAILS` (joints seulement quand la conversation en parle). Offre gratuite de
+  Groq, par modèle et pour toute l'app (console.groq.com/docs/rate-limits, lu le 24/12/2026) : 10 questions et 8 000 jetons par
+  minute, 100 questions et 200 000 jetons par jour. Ce qui est commun à tous est donc en tête, toujours dans le même ordre (Groq
+  le garde en mémoire et ne le compte plus), et le dossier de l'utilisateur vient en dernier ; une conversation type reste sous
+  8 000 jetons, réponse comprise (en prod depuis le 25/12/2026).
+- Limites de Groq (alerte de la STA du 24/12/2026, venue des essais de Claude) : le diagnostic photo est limité, à lui seul, à 7 000
+  jetons par minute à l'entrée, et une photo en prend environ 3 000 : deux diagnostics par minute pour toute l'app. Tout appel passe
+  par `api/groq.cjs` (en prod depuis le 25/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
+  pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
+  dans combien de minutes réessayer. Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
+  Groq, à chiffrer avant les publicités de mars.
+- Recommandation du jour (« Aujourd'hui », Premium ; refaite le 24/12/2026, en prod depuis le 25/12/2026) : demande préparée par l'app
+  (`src/lib/recommandationBob.js` : profil, météo, actions et blocages du jour, règles de la base pour son gazon et son sol), carte
+  `src/components/RecommandationBob.jsx`, règles communes et langue de la réponse dans `api/ai-recommendations.js`. Une par jour, gardée
+  sur l'appareil ; elle attend la météo (6 s au plus) ; 10 par jour et par compte avec ↻. Jamais de désherbant ni de fongicide
+  chimiques, quel que soit l'objectif (base, « Règles complémentaires » n° 12).
 - Search Console et Pinterest : ne pas retirer les balises `google-site-verification` et `p:domain_verify` de
   `index.html` (site revendiqué).
 - Réseaux sociaux : profils officiels dans `src/lib/reseaux.js` (pied de page de l'accueil et des pages Conseils,
@@ -267,8 +434,16 @@
   `https://mongazon360.fr/images/reseaux/<lot>/…` (réécriture de `vercel.json` ; adresse gardée dans `publications`), lus
   par Meta à leur adresse directe dans le stockage (`adresseDirecte`, `api/medias.cjs`), retirés par la tâche du matin
   3 semaines après le lot, sauf un lot qui porte encore une publication à publier ; Jordan valide
-  dans Pilotage → Réseaux. Vidéo (demande de Jordan du 7/11/2026) : colonne `video` (MP4 1080 × 1920 au format des Reels de
-  Meta, dans le dossier du lot), `visuel` = couverture ;
+  dans Pilotage → Réseaux. Statistiques (go de Jordan et prod le 20/12/2026) : avec la même clé, abonnés de la page et de
+  l'Instagram (table `social_followers`, mois en cours ; autres réseaux saisis à la main) et résultats des publications des
+  30 derniers jours (colonnes `stats` et `stats_le` de `publications` : vues, portée, clics, réactions, commentaires,
+  partages, enregistrements) lus chaque soir après 21 h par le passage de pg_cron (PROD) et par « Relire les résultats »
+  (Pilotage → Réseaux) ; état, autorisations de la clé et mesures refusées par Meta dans `system_status` (`stats_reseaux`) ;
+  autorisations ajoutées par Jordan le 20/12/2026 : read_insights, pages_read_user_content, instagram_manage_insights (Meta
+  les attache à l'utilisateur système : toutes ses clés les ont) ; Reels Facebook sans mesure de personnes touchées
+  (vues seulement). Vidéo (demande de Jordan
+  du 7/11/2026) : colonne `video` (MP4 1080 × 1920 au format des Reels de Meta, dans le dossier du lot), `visuel` =
+  couverture ;
   publiée en Reel sur Facebook et Instagram ; pendant le traitement de la vidéo par Meta, statut `traitement`, publication
   terminée à un passage suivant (un passage s'arrête de lui-même avant la limite de 60 s de la fonction : correctif du
   29/11/2026, après le Reel du 25/11 resté sans Instagram ; une publication restée en cours est signalée dans Pilotage →
@@ -313,7 +488,9 @@
   Mongazon360 » avec chaque lien, ni lien ni nom du site dans un groupe qui interdit les liens, jamais deux fois le même
   texte dans un groupe, sujets de saison d'abord ; « Copier » note la réponse comme publiée (go de Jordan du 10/11/2026 ;
   « Retirer » dans l'historique si elle n'est finalement pas publiée) ; rappel le mardi et le vendredi soir (tâche
-  « Réponses de groupe — rappel »). Catalogue de la page : `node scripts/reponses-groupe.mjs > catalogue.json`, à republier avec la page après
+  « Réponses de groupe — rappel »). Pause décidée par Jordan le 20/12/2026 : groupes presque à l'arrêt en hiver, partages
+  et réponses suspendus jusqu'à la reprise de leur activité, sauf situation exceptionnelle (il aime les publications pour
+  continuer à les voir) ; rappel suspendu, à réactiver à la reprise. Catalogue de la page : `node scripts/reponses-groupe.mjs > catalogue.json`, à republier avec la page après
   un nouvel article ou un « En bref » modifié.
 - Pinterest : une épingle par article (1000 × 1500 : photo de notre pelouse, saison, titre), fichier
   `medias/pinterest/<slug>.jpg` du dépôt (hors du site), déposé dans le stockage de Supabase (`pinterest/<slug>.jpg`,
@@ -335,7 +512,7 @@
   `scripts/conseils-template.mjs` : le texte de la page, rien d'autre) ; `/llms.txt` (présentation du site et articles par
   saison, format llmstxt.org) est refait à chaque build par `scripts/seo-build.mjs`, rien à tenir à la main. Visites et
   inscriptions venues d'un assistant IA (ChatGPT, Perplexity, Copilot, Gemini, Claude, Mistral) réunies sous la source
-  « ia » : liste unique `src/lib/sourcesIA.json` (app, pages Conseils et Partenaires, Pilotage ; visites passées comprises).
+  « ia » : liste unique `src/lib/origineVisite.json` (app, pages du site, Pilotage ; visites passées comprises).
 - Stats Google : `scripts/gsc-stats.mjs` lit la Search Console, clics et positions, ou état d'indexation des pages avec
   `index` (compte de service `mongazon360-stats`, autorisation « Complète » pour l'envoi du plan du site) ; jeton et position
   moyenne par mois dans `api/searchConsole.cjs`, aussi utilisé par Pilotage → Activité (`/api/stats?type=seo`). Sa clé est
@@ -348,14 +525,40 @@
 - Liens Amazon (programme Partenaires ; identifiant de suivi `mongazon360-21` : `TAG` de `src/lib/amazonProducts.js` et liens
   permis de Bob dans `src/components/AIAssistant.jsx`, à changer aux deux endroits s'il change ; compte à réactiver par Jordan
   dès que des clics sont enregistrés, 17/11/2026) : encadré « Le matériel conseillé » des articles (depuis le 26/09/2026,
-  33 articles : catégories de l'en-tête `produits`, conformes à la base de connaissances, pas de produit qu'un article
+  39 articles : catégories de l'en-tête `produits`, conformes à la base de connaissances, pas de produit qu'un article
   déconseille ; bouton « Voir sur Amazon › » sur chaque produit ; mention Partenaire Amazon, `rel="sponsored"` ; l'encart du kit
   de saison de l'app y porte 📋, 🛒 restant aux liens Amazon), boutons « Voir sur Amazon » de l'app, liens de Bob. Chaque clic
   est compté (go de Jordan du 17/11/2026 : « on doit pouvoir tout mesurer » ; en prod depuis le 22/11/2026) : étape `amazon_clic` de
-  `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics Amazon » du tableau de pilotage),
-  « app » (catégorie, écran) ou « bob ».
+  `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics boutiques » du tableau de pilotage),
+  « app » (catégorie, écran) ou « bob ». Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
+  20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
+  avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
+- Boutique LawnMaster (fabricant Cleva, 1er programme Awin accepté, 23/12/2026 ; en prod depuis le 25/12/2026, go
+  de Jordan du 25/12, avec les textes légaux du même jour) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
+  eu.cleva.com : à relire à chaque printemps), dans la page Produits (`LigneBoutique.jsx` ; France, Belgique et Luxembourg : livraison
+  gratuite, sans douane) et dans l'encadré des articles sur la tonte (`scripts/materielArticle.mjs` ; en-tête facultatif
+  `tondeuses` : `mulching` ou `robot`). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
+  poids, choix gardé 6 mois sur l'appareil, modifiable dans Paramètres et sur la page Cookies (`src/lib/cookieBoutique.mjs`, commun à
+  l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
+  gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
+  produit, cookie accepté ou non). Autre marchand d'Awin (ManoMano et My Bleen n'ont pas répondu) : même fenêtre et mêmes textes
+  légaux, à compléter.
+- Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
+  minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
+  `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le
+  gazon de l'utilisateur, puis convient à sa surface et à son budget ; hauteurs de coupe et surfaces relevées sur les fiches des
+  fabricants (`amazonProducts.js`), affichées avec le produit.
+- Bannières de pub payantes (AdSense ou autre régie) : écartées le 20/12/2026 (décision de Jordan : moins de 2 € par mois à
+  l'audience du moment, pour un bandeau de consentement, des pages plus lentes, des visiteurs perdus pour l'app et un usage
+  commercial interdit en Hobby par Vercel). Alerte demandée par Jordan, dans le point du lundi : préparation à 24 000
+  articles lus sur 30 jours (`conseils_vue` des pages `/conseils/…`), seuil à 30 000 ; jamais de pub dans l'app. Piste
+  proposée, sans décision : bannière vendue en direct à une marque au printemps (image chez nous, lien simple, sans cookie).
 - Articles (décision de Jordan du 17/11/2026, tâche « Articles d'hiver ») : le mardi, un article existant amélioré (pages vues
-  mais peu cliquées dans Google d'abord, dans l'ordre des saisons) ; le vendredi, un nouvel article.
+  mais peu cliquées dans Google d'abord, dans l'ordre des saisons) ; le vendredi, un nouvel article. Veille des forums à chaque
+  passage (go de Jordan du 20/12/2026, pendant que les groupes Facebook dorment) : une recherche des questions de pelouse des
+  30 derniers jours sur les forums publics de jardinage ; seulement les sujets, jamais un nom, un pseudo ni une phrase copiée,
+  rien dans le dépôt ; sujet fréquent → article du vendredi, question couverte par la base → ajoutée le mardi, sujet non
+  couvert → signalé à Jordan.
 
 ## Email du vendredi
 - Décision de Jordan du 1/12/2026 (construit sur STA le 3/12, en prod depuis le 14/12/2026) : email gratuit
@@ -364,10 +567,25 @@
   d'accord non cochée, sans code postal (décision de Jordan) ; textes uniques `src/lib/emailSemaine.json`. Abonné seulement
   après le clic dans l'email de confirmation ; désinscription en un clic (lien de chaque email vers la page `/email`, non
   indexée, et bouton des messageries : en-têtes `List-Unsubscribe`). Les emails de « Besoin d'un pro ? » ne sont jamais réutilisés.
+- Programme d'emails aux abonnés (demande de Jordan du 24/12/2026 : chaque email propose de télécharger l'app, et les adresses
+  servent à recontacter les personnes ; en prod depuis le 25/12/2026) : `api/emailsProgramme.cjs`, textes et dates dans
+  `src/lib/emailsProgramme.json`, cadre commun des emails (`api/cadreEmail.cjs` : bloc « Télécharger l'app », pied, désinscription
+  en un clic). La case d'accord couvre le conseil de la semaine, les nouveautés et les offres ; un abonné d'avant (accord « email
+  hebdomadaire » seul, texte gardé dans la colonne `accord`) ne reçoit que l'email du vendredi (`avecAccordLarge`).
+  1) Bienvenue, 3 emails automatiques après la confirmation : diagnostic offert (2 jours), compte gratuit (6 jours), Premium et
+  équipements connectés (12 jours, avec l'offre de saison pendant ses dates) ; entre 9 h et 18 h, jamais la veille, le jour ni le
+  lendemain d'un email envoyé à tous, 2 jours au moins après le précédent, 40 par jour au plus, chacun une seule fois (colonne
+  `bienvenue`). 2) Emails de saison, le mardi (février à novembre) : écrits d'avance, inscrits « à valider » 10 jours avant par la
+  tâche du matin (2 abonnés au moins), partis seulement si Jordan les valide ; `attente` = texte à écrire d'abord. Prix et dates
+  des offres lus dans `offreSaison.json`, jamais écrits dans un texte. Pilotage → Réseaux, carte « 📬 Email du vendredi » : aperçus,
+  envois et visites de chacun. Conseils tirés de la base et des articles : à relire quand une règle change, dates à refaire chaque
+  hiver.
 - `api/emailSemaine.cjs` (`POST /api/send?type=email`) ; tables `email_abonnes` et `emails_semaine` (serveur uniquement, RLS
   sans politique, les deux bases) ; durées de la politique de confidentialité (5.7), appliquées par la tâche du matin : demande
   non confirmée 30 jours, abonnement 3 ans au plus après la confirmation, adresse effacée 30 jours après la désinscription (la
   ligne reste, sans donnée personnelle, pour les chiffres).
+- En pause depuis le 23/12/2026 : le seul abonné est le test de Jordan ; la tâche du jeudi compte les abonnés et s'arrête, elle
+  reprend au 2e abonné confirmé.
 - Calendrier de la pelouse à imprimer, offert avec l'inscription (décision de Jordan du 12/12/2026, en prod depuis le
   24/12/2026) : une feuille A4 recto verso par zone, les 12 mois et leurs gestes à cocher, puis chaque geste expliqué
   (`public/calendrier` : 7 PDF et leur aperçu). Créée par `scripts/calendrierImprimer.mjs` avec les règles de la page « Le
@@ -383,7 +601,10 @@
   d'hiver pendant la ligue (jamais une réponse), lien vers l'app ; ligne « à valider » de `emails_semaine` (PROD). Rien ne part
   sans la validation de Jordan dans Pilotage → Réseaux (carte « 📬 Email du vendredi » : chiffres des abonnés, jamais
   d'adresse ; aperçu ; visites venues de chaque email). Envoi au passage de pg_cron des publications (toutes les 15 min),
-  tâches de Vercel en secours ; jour passé : plus envoyé ; jamais deux fois au même abonné (`dernier_envoi`). Hors production,
+  tâches de Vercel en secours ; jour passé : plus envoyé ; jamais deux fois au même abonné (`dernier_envoi`). Jour passé, comme
+  les publications (correctif en prod le 19/12/2026, go de Jordan ; constat de Jordan : l'email du 18/12, jamais validé, restait « À
+  valider » sans bouton) : email pas validé à temps → « Refusé » (« Pas validé avant le jour prévu ») ; validé mais pas parti,
+  ou envoi resté en cours → « Erreur », signalée dans Pilotage → Bugs (`expirer`, `api/emailSemaine.cjs`). Hors production,
   un email validé part tout de suite (test). Liens suivis `utm_source=email&utm_medium=hebdo&utm_campaign=email-<date>`.
 - Offre gratuite de Resend : 100 emails par jour et 3 000 par mois (à vérifier sur le compte de Jordan) ; la carte prévient
   à partir de 80 abonnés.
@@ -430,7 +651,9 @@
   et `STRIPE_PRICE_YEARLY` (prix de test en Preview, réels en Production), vérifiés à chaque abonnement (montant différent
   → abonnement bloqué et alerte).
 - Niveaux (refonte, décisions de Jordan du 26/10/2026) : Visiteur, Gratuit, Premium ; contenu unique `src/lib/niveaux.json`
-  (page « Choisir son niveau » `/subscribe`, carte « Avec Premium », consignes de Bob), une ligne par fonction réelle. Plan annuel
+  (page « Choisir son niveau » `/subscribe`, carte « Avec Premium », consignes de Bob), une ligne par fonction réelle ; Premium
+  présenté en 3 piliers sous une accroche (`accroche`, `piliers` : résultats, suivi, équipements ; argumentaire du 20/12/2026,
+  en prod le jour même, go de Jordan ; en français seul en prod), sans fonction ajoutée. Plan annuel
   inclus dans Premium, plus vendu à l'unité (plans déjà achetés gardés : `publicMetadata.plansAnnuels`).
   Accueil visiteur (`src/pages/AccueilVisiteur.jsx`, remplace la présentation et la démo, `/demo` redirigée vers `/`) :
   météo du jour de sa commune, conseil de Bob du jour (`src/lib/conseilsBob.json`, partagé avec les notifications),
@@ -445,7 +668,10 @@
 
 ## Score santé
 - Calculé dans l'app (`src/lib/lawnScore.js`, seule source : accueil, Mon gazon, évolution, Bob) : entretien de la saison,
-  météo du jour, nutriments, sol, puis diagnostic photo des 7 derniers jours ; plafonné à 88 sans photo récente.
+  météo du jour, nutriments, sol, puis diagnostic photo des 7 derniers jours ; plafonné à 88 sans photo récente. Bob reçoit
+  les diagnostics photo comme l'accueil (lus à son ouverture ; correctif en prod le 20/12/2026, go de Jordan ; constat sur une capture :
+  Bob affichait 52 quand l'accueil affichait 53). Seule exception : le « score calculé » de la page Diagnostic, comparé au
+  score de la photo, ne compte pas les photos.
 - Repos d'hiver (décision de Jordan du 1/12/2026, correctif en prod le jour même) : quand aucune action n'est au calendrier
   de la zone (décembre, janvier, et février au Nord et au Nord-Est), le score reste celui du 30/11, calculé sans la météo
   du jour (`finDeSaison`) ; seul un diagnostic photo l'ajuste ; mention « Repos d'hiver : score figé au 30/11 » sur
@@ -497,13 +723,22 @@
 - Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
+- Avis sur l'app (go de Jordan et prod le 20/12/2026) : carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours
+  d'utilisation et la question de l'expérience (`src/components/AvisApp.jsx`) : note de 1 à 5 et ce qui manque (facultatif),
+  « Plus tard » 30 jours après, 3 fois au plus (champ `avis` du profil) ; `POST /api/send?type=avis` (`api/avis.cjs`) : table
+  `avis_utilisateurs` (serveur uniquement, une réponse par compte, accès Premium, ancienneté et compte de test notés) ; 2 ans
+  (tâche du matin), compris dans l'export et la suppression du compte ; Pilotage → Activité, carte « Avis des utilisateurs »
+  (moyenne sans les comptes de test, Premium et gratuit, commentaires ; jamais d'email ni de nom). Politique de
+  confidentialité 5.1, 5.2, 5.3 et 5.8 complétée (en prod le 20/12/2026, texte validé par Jordan) ; registre des traitements
+  V8 du 20/12/2026 (ligne 32).
 - Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
   (go de Jordan du 10/12/2026, en prod depuis le 14/12/2026, texte daté de ce jour).
 
 ## Paysagistes partenaires
 - Décision de Jordan du 31/10/2026 (prod le jour même, exception au gel) : page « Devenir partenaire » `/partenaires`, pour les
   pros, avec un lien « Paysagistes, jardiniers : devenez partenaire » en bas des pages du site (pages statiques et accueil
-  visiteur ; go de Jordan du 31/10), aucun dans l'app d'un compte connecté (`partenairesPage` de `scripts/conseils-template.mjs`, sans la mesure de l'app ; vue
+  visiteur ; go de Jordan du 31/10), aucun dans l'app d'un compte connecté (`partenairesPage` de `scripts/conseils-template.mjs`, sans la mesure de l'app ; au style
+  des articles en prod depuis le 25/12/2026 : étapes, travaux qui se cochent dans le formulaire, questions fréquentes ; vue
   comptée dans `funnel_events`, étape `partenaires_vue`, avec la source et la campagne). Formulaire → `POST /api/send?type=partenaire`
   (`api/partenaires.cjs`, services dans `src/lib/servicesPartenaires.json`) : table `partenaires_demandes` (serveur uniquement,
   RLS sans politique ; 3 ans, sauf partenariat conclu : politique de confidentialité 5.5), email à contact@mongazon360.fr
@@ -515,11 +750,22 @@
   résultat du diagnostic d'un compte connecté qui trouve des problèmes (`src/components/BesoinPro.jsx`, travaux cochés d'après
   les problèmes) ; `POST /api/send?type=pro-attente` (`api/trouverUnPro.cjs`) : table `pros_attente` (serveur uniquement, RLS
   sans politique, une ligne par email, département calculé ; 12 mois au plus : politique de confidentialité 5.6) et email de
-  confirmation. Coordonnées jamais transmises à un pro : à l'ouverture, chacun fait sa demande dans l'app. Synthèse par
+  confirmation ; comprise dans l'export et la suppression du compte (ligne du compte connecté ou de son email :
+  `api/rgpd-data.js`, correctif en prod le 19/12/2026, go de Jordan ; point 8 du registre V7). Coordonnées jamais transmises à un pro : à l'ouverture, chacun fait sa demande dans l'app. Synthèse par
   département avec les demandes des pros : Pilotage → Activité (« Trouver un pro »).
 - Recrutement : publications de Jordan dans ses groupes de pros (lien suivi `utm_campaign=groupe-<nom>`), puis petite pub
-  Facebook vers la page en février 2027, un mois avant la reprise des entretiens (décision de Jordan du 9/11/2026). Pas de
-  démarchage ni de réponse par message privé.
+  Facebook vers la page en février 2027, un mois avant la reprise des entretiens (décision de Jordan du 9/11/2026). Contact
+  direct des entreprises demandé par Jordan le 24/12/2026 (remplace « pas de démarchage » du 31/10) : relais de la profession
+  dans toute la France et zone pilote pour les emails, écrits un par un ; jamais d'envoi en nombre (interdit par Resend et par la
+  messagerie), jamais d'adresse devinée (CNIL), une phrase de refus dans chaque email ; rien n'est envoyé sans l'accord de Jordan.
+- Plan de mars 2027 (demande de Jordan du 24/12/2026 : processus de bout en bout pour les paysagistes et les particuliers, 1 an
+  de Premium offert contre un formulaire rempli) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF (parcours, calendrier, budget,
+  règles, sources). « Trouver un pro » construit sur STA en janvier, ouverture visée le 1/03/2027. Réponses de Jordan attendues
+  avant le 8/01 sur 4 points : année offerte après l'appel du pro, zone pilote, contact payé seul (sans commission), budget de
+  250 € au plus. Le modèle ci-dessus reste en vigueur jusque-là.
+- Prospectus A5 recto verso des paysagistes (demande de Jordan du 24/12/2026 : identique à la page) : `scripts/prospectus.mjs`
+  l'écrit dans `medias/prospectus` (hors du site : un PDF à lire, un PDF pour l'imprimeur avec 3 mm de fonds perdus) avec les
+  textes de la page (`PARTENAIRES`, `scripts/conseils-template.mjs`) ; à refaire quand ils changent, jamais de tarif.
 
 ## Équipements connectés
 - Table `equipements` (serveur uniquement, RLS sans politique) via `api/objets.js` ; logique et connecteurs dans
@@ -536,8 +782,8 @@
   prochains connecteurs et chiffres à présenter aux marques.
 - Stations en attente de l'accord écrit de leur marque pour une app payante : Netatmo (ses conditions l'exigent) et Davis (sans
   réponse) ; décision de Jordan du 12/12/2026 (choix B) : cachées dans « Mes équipements », refusées par `api/objets.js` et
-  absentes des consignes de Bob et de la politique de confidentialité (6.3) en production, testables sur STA (liste
-  `src/lib/equipementsEnAttente.json`, `enProduction` de `src/lib/platform.js`). Une marque qui donne son accord sort de la liste.
+  absentes des consignes de Bob et de la politique de confidentialité (6.3) en production, testables sur STA (`station` de
+  `src/lib/enAttente.json`). Une marque qui donne son accord sort de la liste.
 - Netatmo (station) : connexion OAuth (accès en lecture `read_station`), adresse de retour `https://<domaine>/api/objets`
   à déclarer dans l'application Netatmo (dev.netatmo.com) ; variables Vercel `NETATMO_CLIENT_ID` et `NETATMO_CLIENT_SECRET`
   (Production et Preview). Mesures : module extérieur, pluviomètre (pluie depuis minuit), anémomètre ; ignorées au-delà de 3 h.
@@ -550,8 +796,46 @@
 - Ecowitt (station, capteur de sol) : « Application Key » et « API Key » créées par l'utilisateur sur son compte Ecowitt
   (API v3 ; sur le site seulement, page de profil par l'icône du compte, d'après l'aide d'Ecowitt), collées dans « Mes
   équipements », chiffrées ; aucune clé de Mongazon360. Accord écrit du support Ecowitt du 8/12/2026, en réponse à notre demande sur l'usage dans une app
-  payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan). Rachio : même
-  demande envoyée le 7/12/2026, réponse attendue.
+  payante : l'app peut lire la station dès que l'utilisateur saisit ses propres clés (email gardé par Jordan) ; vannes et
+  caméra Ecowitt : mêmes clés, même API publique, pas de nouvelle demande à faire. Rachio : même
+  demande envoyée le 7/12/2026, relancée le 20/12, réponse attendue.
+- Étude des marques du 23/12/2026 (demande de Jordan : le plus de connexions possible, quelle que soit la taille de la
+  marque) : page privée « Marques connectables » (claude.ai : état et source officielle de chaque marque). Go de Jordan du
+  23/12 pour tous les types d'automatisation, construits sur STA le jour même (4 points suivants) ; en prod après les essais
+  des testeurs et son go, avec le registre des traitements à jour (nouveaux destinataires) : fermés en production par
+  `enAttente.json`, « Mes équipements » annonçant caméra et box « Au printemps 2027 ». Commande d'un appareil toujours
+  validée par l'utilisateur ; contrat développeur de la marque lu avant chaque connecteur. Accès à demander : Navimow (demande
+  déposée le 24/12, avec l'accord de Jordan, par le formulaire de leur équipe coopération, seule voie acceptée :
+  navimow.com/pages/cooperate), LawnMaster (email de Jordan du 23/12 ; 3 robots connectés par l'application OcuMow, sans API
+  publique), AL-KO, SOLEM, Shelly (ses conditions interdisent à l'utilisateur de donner sa clé), Homey (identifiant développeur
+  gratuit, à créer par Jordan en février avec les testeurs).
+- Arrosages avec les clés de l'utilisateur (STA, 23/12/2026) : vannes Ecowitt WFC01 et WFC02, LinkTap, Netro, OpenSprinkler
+  (`src/lib/arrosages.json`, `api/arrosages.cjs`) ; une zone à la fois, passages du jour comptés par zone, arrêt possible à
+  tout moment. Vanne ouverte sans durée (Ecowitt, box domotique) : arrêt noté dans la table `arrets_arrosage` (serveur
+  uniquement, les deux bases) avant d'ouvrir l'eau, puis envoyé par la tâche pg_cron `mongazon360-arrets-arrosage`, créée à la
+  demande, lancée chaque minute et retirée quand tout est fermé (`POST /api/send?type=arrosages` ; adresse de l'app dans le
+  secret Vault `adresse_app` de chaque base) ; fermeture non confirmée au bout de 5 minutes : utilisateur prévenu, erreur
+  signalée dans Pilotage → Bugs.
+- Box domotiques Home Assistant et Jeedom (STA, 23/12/2026 ; `src/lib/boxes.json`, `api/boxes.cjs`) : adresse et clé de
+  l'utilisateur ; une ligne `equipements` par type d'appareil choisi (robot, vannes, capteur de sol, caméra), quelle que soit
+  la marque ; le planning du robot reste dans l'app de sa marque. Robot lancé de jour seulement, de 9 h à 20 h (base,
+  « Règles complémentaires » n° 21, go de Jordan du 23/12/2026). Toute adresse donnée par un utilisateur ou par une marque
+  passe par `api/requete.cjs` : https, jamais une adresse privée ou locale, pas de redirection, taille et temps limités.
+- Caméras Ecowitt, UniFi Protect et Imou avec les clés de l'utilisateur, ou caméra d'une box Home Assistant (STA, 23/12/2026 ;
+  `src/lib/cameras.json`, `api/cameras.cjs`) : bouton « Photo de ma caméra » du Diagnostic ; une photo seulement quand
+  l'utilisateur la demande, montrée avant l'analyse (plein jour, personne dessus), jamais de vidéo ; analysée comme une vue
+  d'ensemble (confiance moyenne au plus, aucune maladie nommée). Avant la prod, relire les conditions d'UniFi (usage
+  personnel). Suite possible au printemps : une photo par semaine, avec l'accord de l'utilisateur.
+- Robots pas encore connectables (STA, 23/12/2026) : « Mes équipements » prépare l'email par lequel l'utilisateur demande à sa
+  marque de partager les données de son robot avec l'app (règlement européen 2023/2854, « Data Act », article 5 ; lecture
+  seule ; ni image, ni carte, ni position) : `src/lib/demandeMarque.js`, adresses des notices officielles dans
+  `src/lib/marquesSurDemande.json` (Worx, Kress, STIHL iMOW, Navimow, Roborock, TerraMow, eufy). L'app n'envoie rien ; marque
+  et modèle comptés avec les équipements demandés. Droit de l'Union européenne seulement (`src/lib/paysUE.json`) : pas d'email à
+  préparer pour un jardin en Suisse ou à Monaco ; Arcep citée pour un jardin en France. Une marque qui accepte peut facturer ses coûts à l'app (article 9) : ses
+  conditions sont lues avant toute signature. Honda : demande à faire par nous, sur son portail.
+- Testeurs équipés (décision de Jordan du 20/12/2026) : Premium offert 12 mois (Pilotage → Finances) à qui teste un
+  équipement en conditions réelles ; appel publié par Jordan dans ses groupes début février 2027 (décision du 23/12 : rien à
+  tester pendant le repos d'hiver), stations d'abord, robots et arrosage à la reprise.
 - Husqvarna (robot) : connexion OAuth, adresse de retour `https://<domaine>/api/objets` à déclarer dans l'application
   Husqvarna (PROD et alias Staging) ; variables Vercel `HUSQVARNA_CLIENT_ID` (Application key) et
   `HUSQVARNA_CLIENT_SECRET`. Mode Proposition : aucune commande envoyée au robot sans validation de l'utilisateur.
@@ -564,11 +848,16 @@
 - Robot Mammotion : usage commercial refusé par Mammotion le 13/11/2026 (produits et services réservés à l'usage
   personnel et résidentiel) ; connecteur retiré de la STA le 13/11 (go de Jordan), jamais parti en prod. Ne pas le
   remettre sans leur autorisation écrite ; son code se retrouve dans l'historique (dernier état : commit `7f8ce04`).
+  Proposition de collaboration (contenus contre un robot de test) envoyée le 8/12/2026, sans réponse : abandonnée le 20/12.
 - Hydrawise (Hunter) : pas de nouvelle connexion API commerciale acceptée (conditions d'utilisation de leur API, chat du
   17/11/2026) ; décision de Jordan du 17/11/2026 : on s'arrête là. Aucun connecteur Hydrawise sans leur autorisation écrite.
 - Arrosage : Gardena par la même connexion Husqvarna Group (l'API « GARDENA smart system » doit être rattachée à
   l'application Husqvarna ; 700 requêtes/semaine pour toute l'app : lecture au plus toutes les 10 min) ; Rachio par la clé
   API de l'utilisateur. Lancement d'une zone seulement le matin (heures de la base, src/lib/arrosageConnecte.js).
+- Heures de lancement (en prod depuis le 25/12/2026) : tonte de 9 h à 20 h, arrosage de 5 h à 8 h, à l'heure du jardin (Paris ; en Irlande,
+  une heure de moins : à régler avec son ouverture) et non du téléphone ; source unique `src/lib/heuresAppareils.json`, lue par
+  l'app (`heureJardin`, `src/lib/heureJardin.js`) et par le serveur, qui refuse un lancement en dehors (`verifierHeure`,
+  `api/equipements.cjs`). Arrêt et retour à la base : à toute heure.
 - Capteurs de sol : Gardena smart Sensor (lu avec l'arrosage Gardena) ou capteur Ecowitt de la station ; règle de la base
   (« Température Sol & ET0 ») et seuils par type de sol dans `src/lib/capteurSol.json`, partagés par l'app (calcul
   d'arrosage) et le serveur (notification du soir, Bob). Sol humide → pas d'arrosage, sol sec → arrosage conseillé,
@@ -602,7 +891,8 @@
   taux entre étapes (objectif visite → inscription : 3 %), articles qui mènent à l'app, vues de « Choisir son niveau » ;
   depuis le 22/11/2026, aussi les mesures de la mise en prod (`nouveautes2211`) : clics des encarts de l'app par thème et
   position, articles lus dans l'app (visiteurs, comptes), liste d'attente « Besoin d'un pro ? » par source, photo d'exemple
-  du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine.
+  du diagnostic d'essai et ce qu'elle donne, partages en image par canal, clics vers Amazon par origine ; page « Télécharger
+  l'app » (en prod depuis le 25/12/2026) : visites par appareil et par origine, clics vers Google Play, app ouverte.
 - Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; refaites le 22/12 après son test sur STA,
   en prod depuis le 22/12/2026) : écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché
   (`inscription_formulaire`), formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué (`inscription_envoi`,
@@ -615,9 +905,16 @@
 - Réglages d'inscription de Clerk (page « User & authentication », propres à chaque instance, à garder identiques entre
   Development, la STA, et Production ; décisions de Jordan du 22/12/2026) : nom d'utilisateur retiré de l'inscription, gardé
   pour la connexion des comptes existants ; adresse vérifiée par un code envoyé par email (« Verify at sign-up »), en prod
-  comme sur STA : à allumer en Production par Jordan après la mise en prod de la mesure. Modèles d'emails de Clerk non
-  modifiables en production avec l'offre Hobby.
+  comme sur STA (allumé en Production par Jordan le 22/12). Les comptes créés avant sans code se connectent toujours : Clerk
+  a réservé leur adresse. Modèles d'emails de Clerk non modifiables en production avec l'offre Hobby.
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
+- Origine, pays et langue des visites (en prod depuis le 25/12/2026) : règles uniques `src/lib/origineVisite.json` et `origineVisite.mjs`,
+  écrites aussi dans les pages du site. Source : lien suivi, sinon site ou app Android d'origine (messageries, Gmail compris :
+  « email » ; notre app : « google play »). Pays : fuseau horaire de l'appareil, jamais enregistré ; langue : celle de la page.
+  Gardés dans `site_visits` (`pays`, `langue`), dans `funnel_events` pour les pages vues d'un visiteur et les abonnements (pays de
+  l'adresse de paiement) ; `play` de `daily_active_users` : app du Google Play. Pilotage → Activité : visites, entrées,
+  inscriptions (pays du jardin) et Premium par pays et par langue (`parcoursParLieu`, `api/stats.js`), comptes qui ouvrent l'app
+  du Google Play (chiffre attendu pour décider du widget).
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),
   Google, Facebook, assistants IA et autres origines (`fetchVisitesParMois`, `api/stats.js`).
@@ -643,15 +940,16 @@
   Plan de stockage sur 3 ans (décisions de Jordan du 21/12/2026 : https://claude.ai/artifact/HZTeJQmLS7iUq6z7s5PrUT).
   `vercel.json` : les branches `claude/…` ne sont pas déployées (`git.deploymentEnabled`) et un envoi qui ne touche que
   `docs/`, `CLAUDE.md`, `.github/`, `medias/` ou les articles traduits (`content/en`, `content/de`) n'est pas construit
-  (`ignoreCommand`, comparé au dernier déploiement réussi de la branche) ; la construction qui publiera les articles traduits
-  retire `content/en` et `content/de` de cette liste (le build échoue sinon). Conservation réglée dans Vercel par Jordan
+  (`ignoreCommand`, comparé au dernier déploiement réussi de la branche : la STA prend les nouvelles traductions à sa construction
+  suivante) ; le jour où une langue s'ouvre en production, retirer `content/en` et `content/de` de cette liste (le build de prod
+  échoue sinon). Conservation réglée dans Vercel par Jordan
   (projet → Settings → Deployment Retention Policy, 21/12/2026) : préversions et production 1 semaine, annulées et en
   erreur 1 jour ; retour arrière par Vercel sur 7 jours, au-delà revert sur `main`. Fichiers lourds hors du site : visuels et
   vidéos des réseaux, épingles Pinterest dans le stockage de Supabase (`scripts/medias.mjs`, `api/medias.cjs`), jamais dans
   `public/images/reseaux` ni `public/images/pinterest` (le build refuse). Journal des tâches pg_cron
   (`cron.job_run_details`) gardé 1 an, comme les erreurs (tâche `mongazon360-retention-journal-taches`, levier 7, décision
   de Jordan du 21/12/2026). Site de STA réduit (préversions, `VERCEL_ENV`
-  « preview ») : 4 articles de test (`ARTICLES_STA` de `scripts/seo-build.mjs`), sans le kit presse ; l'app de STA reste
+  « preview ») : 4 articles de test par langue (`ARTICLES_STA` de `scripts/seo-build.mjs`), sans le kit presse ; l'app de STA reste
   identique à la prod ; sortie de prod inchangée. Contrôle après chaque mise en prod (`.github/workflows/controle-prod.yml`,
   `scripts/controle-prod.mjs`) : pages clés, app, articles, épingles, calendrier à imprimer et lien de l'app Android ; une
   adresse en erreur : alerte (Pilotage → Bugs, email) et tâche GitHub en échec.

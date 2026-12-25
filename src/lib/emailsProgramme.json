@@ -1,0 +1,141 @@
+{
+  "_source": "Programme d'emails aux abonnés sans compte (demande de Jordan du 24/12/2026 : les recontacter selon un programme de communication), lu par le serveur seulement (api/emailsProgramme.cjs). « bienvenue » : 3 emails automatiques après la confirmation. « campagnes » : emails de saison, un mardi, inscrits d'avance dans Pilotage → Réseaux et validés par Jordan ; avec « attente », rien n'est inscrit tant que ce qui manque n'est pas fait. Conseils tirés de la base de connaissances et des articles, fonctions en prod seulement, textes en « vous ». Un paragraphe avec « mois » ne paraît que ces mois-là ; avec « offre », seulement pendant l'offre de saison (src/lib/offreSaison.json, qui donne aussi {prixMensuel}, {prixAnnuel}, {prixOffre} et {finOffre}).",
+  "bienvenue": [
+    {
+      "jours": 2,
+      "objet": "Votre pelouse notée sur 100, avec une photo",
+      "accroche": "Une photo suffit : Bob vous dit comment va votre pelouse.",
+      "titre": "📸 Montrez votre pelouse à Bob",
+      "paragraphes": [
+        "Vous savez maintenant quoi faire et quand. Reste une question : comment va votre pelouse aujourd'hui ?",
+        "Prenez-la en photo. Bob, l'expert gazon de l'app, cherche mousse, carences et maladies, et lui donne une note sur 100.",
+        "Le premier diagnostic est offert, sans créer de compte : votre note s'affiche tout de suite. Un compte gratuit donne ensuite l'analyse complète, avec les solutions."
+      ],
+      "bouton": { "texte": "Faire mon diagnostic gratuit", "lien": "/essai" }
+    },
+    {
+      "jours": 6,
+      "objet": "Tondre, nourrir, attendre : l'app vous dit quand",
+      "accroche": "Le bon geste, le bon jour, pour votre jardin et sa météo.",
+      "titre": "🌱 Le bon geste, le bon jour, chez vous",
+      "paragraphes": [
+        "Deux jardins de la même région ne vivent pas la même semaine : l'un a pris la pluie, l'autre non.",
+        "L'app suit la météo de votre commune et vous dit chaque jour quoi faire sur votre pelouse : tondre ou attendre, nourrir, arroser. Elle vous prévient aussi avant le gel, la canicule et les fortes pluies.",
+        { "mois": [12, 1, 2], "texte": "En ce moment, elle compte les jours jusqu'à votre première tonte et prépare votre plan de printemps, avec la liste d'achats pour votre surface." },
+        "Le compte est gratuit, sans carte bancaire. Et pendant les 7 premiers jours, vous essayez tout Premium."
+      ],
+      "bouton": { "texte": "Créer mon compte gratuit", "lien": "/signup" }
+    },
+    {
+      "jours": 12,
+      "objet": "Votre robot et votre arrosage peuvent travailler à votre place",
+      "accroche": "Il pleut ? Le robot reste à sa base. La pluie a suffi ? L'arrosage attend.",
+      "titre": "🤖 L'app fait le travail à votre place",
+      "paragraphes": [
+        "Il pleut ou il gèle ? Le robot reste à sa base. La pluie a suffi ? L'arrosage est suspendu. Vous validez d'un geste, vos équipements font le reste.",
+        "Avec Premium, l'app se connecte aux robots Husqvarna Automower et Gardena SILENO, à l'arrosage et aux capteurs Gardena, et aux stations météo Ecowitt.",
+        "Pas d'équipement connecté ? Premium, c'est aussi l'analyse complète de vos photos par Bob, 20 questions par jour et le plan de votre année en PDF.",
+        "Les 7 premiers jours sont offerts à la création du compte, sans carte bancaire. Ensuite : {prixMensuel} € par mois ou {prixAnnuel} € par an.",
+        { "offre": true, "texte": "🎁 Jusqu'au {finOffre}, la première année est à {prixOffre} € au lieu de {prixAnnuel} €." }
+      ],
+      "bouton": { "texte": "Essayer 7 jours offerts", "lien": "/signup" }
+    }
+  ],
+  "campagnes": [
+    {
+      "date": "2027-02-09",
+      "objet": "Première tonte : dans combien de jours chez vous ?",
+      "accroche": "Ce qu'il faut préparer dès maintenant, et la date pour votre jardin.",
+      "titre": "🌱 Le printemps de votre pelouse se prépare maintenant",
+      "paragraphes": [
+        "La première tonte arrive vers le 1er mars dans le Sud, à la mi-mars dans l'Ouest et début avril dans le Nord-Est. Un hiver doux l'avance, un printemps froid la retarde.",
+        "D'ici là : faites réviser la tondeuse et affûter sa lame environ trois semaines avant, et débarrassez la pelouse des débris de l'hiver par temps sec.",
+        "Dans l'app, un compte à rebours suit la météo de votre jardin et votre plan de printemps est prêt, avec la liste d'achats pour votre surface."
+      ],
+      "bouton": { "texte": "Voir ma date de première tonte", "lien": "/signup" }
+    },
+    {
+      "date": "2027-02-23",
+      "objet": "Plus que 3 jours : la première année de Premium à {prixOffre} €",
+      "accroche": "L'offre d'hiver se termine le {finOffre} au soir.",
+      "titre": "🎁 L'offre d'hiver se termine le {finOffre}",
+      "paragraphes": [
+        { "offre": true, "texte": "Jusqu'au {finOffre} au soir, la première année de Premium est à {prixOffre} € au lieu de {prixAnnuel} €." },
+        "De quoi commencer la saison avec Bob à vos côtés : diagnostic photo, plan de l'année en PDF, robot et arrosage connectés.",
+        "Vous découvrez l'app ? Créez votre compte, gratuit et sans carte bancaire : l'offre vous y attend. Déjà abonné à Premium ? Merci, vous n'avez rien à faire."
+      ],
+      "bouton": { "texte": "Profiter de l'offre", "lien": "/signup" }
+    },
+    {
+      "date": "2027-03-09",
+      "objet": "Première tonte : 6 cm, pas plus bas",
+      "accroche": "La hauteur, le bon jour et la règle à ne pas oublier.",
+      "titre": "✂️ La première tonte, sans abîmer la pelouse",
+      "paragraphes": [
+        "Attendez que l'herbe ait nettement poussé et qu'elle soit sèche, un jour à 10 °C au moins, puis réglez la tondeuse sur 6 cm pour un gazon universel. Vous descendrez ensuite peu à peu.",
+        "Jamais plus d'un tiers de la hauteur en une fois : si l'herbe est haute, tondez en deux fois, à quelques jours d'écart.",
+        "Un robot Husqvarna ou Gardena ? Connecté à l'app avec Premium, il reste à sa base quand il pleut ou gèle : vous validez, il fait le reste."
+      ],
+      "bouton": { "texte": "Savoir quand tondre chez moi", "lien": "/signup" }
+    },
+    {
+      "date": "2027-04-06",
+      "objet": "« Trouver un pro » est ouvert",
+      "attente": "texte à écrire à l'ouverture de « Trouver un pro » dans l'app"
+    },
+    {
+      "date": "2027-05-11",
+      "objet": "Arroser, oui, mais combien ?",
+      "accroche": "La bonne quantité, la bonne heure, et la pluie qui compte.",
+      "titre": "💧 Arroser juste ce qu'il faut",
+      "paragraphes": [
+        "Au printemps, une pelouse a besoin de 10 à 20 mm d'eau par semaine selon la région, pluie comprise. 1 mm, c'est 1 litre par m².",
+        "Arrosez tôt le matin, entre 5 h et 8 h. Et plutôt deux fois par semaine, en profondeur, qu'un peu chaque jour : les racines descendent chercher l'eau.",
+        "Avec Premium, l'app retire la pluie tombée chez vous et vous donne la durée pour votre arroseur. Et si votre arrosage est connecté, elle le suspend quand la pluie a suffi."
+      ],
+      "bouton": { "texte": "Calculer mon arrosage", "lien": "/signup" }
+    },
+    {
+      "date": "2027-07-06",
+      "objet": "Canicule : les gestes qui sauvent une pelouse",
+      "accroche": "Tondre plus haut, arroser tôt, et laisser l'herbe se reposer.",
+      "titre": "☀️ Passer l'été sans griller la pelouse",
+      "paragraphes": [
+        "Remontez la coupe à 7 ou 8 cm : l'herbe fait de l'ombre à ses racines. Arrosez tôt le matin, en profondeur, 2 à 3 fois par semaine. Pas d'engrais ni de scarification pendant les fortes chaleurs.",
+        "Elle jaunit quand même ? Elle n'est pas morte : elle dort, et reverdira avec les pluies.",
+        "L'app vous prévient avant la canicule et vous dit chaque jour s'il faut arroser, tondre ou attendre.",
+        { "offre": true, "texte": "🎁 Jusqu'au {finOffre}, la première année de Premium est à {prixOffre} € au lieu de {prixAnnuel} € : l'arrosage de votre pelouse, calculé chaque jour." }
+      ],
+      "bouton": { "texte": "Protéger ma pelouse cet été", "lien": "/signup" }
+    },
+    {
+      "date": "2027-08-24",
+      "objet": "Les trous de l'été se réparent maintenant",
+      "accroche": "Sol chaud, pluies de retour : la meilleure saison pour semer commence.",
+      "titre": "🌾 C'est le moment de regarnir",
+      "paragraphes": [
+        "Le sol est encore chaud et les pluies reviennent : la meilleure saison pour semer commence. Jusqu'au 10 septembre dans le Nord et au 15 dans le Nord-Est, tout septembre dans l'Ouest et le Centre, de la mi-septembre à début novembre dans le Sud.",
+        "Griffez la terre là où l'herbe manque, semez environ 25 g par m² en deux passages croisés, puis gardez la surface humide pendant trois semaines.",
+        "Dans l'app, le parcours de regarnissage vous guide étape par étape, avec les arrosages de chaque jour."
+      ],
+      "bouton": { "texte": "Commencer mon regarnissage", "lien": "/signup" }
+    },
+    {
+      "date": "2027-10-05",
+      "objet": "Avant l'hiver : deux gestes pour votre pelouse",
+      "accroche": "L'engrais d'automne et les feuilles mortes, au bon moment.",
+      "titre": "🍂 Préparez votre pelouse pour l'hiver",
+      "paragraphes": [
+        "Jusqu'à fin octobre, un engrais d'automne riche en potassium renforce l'herbe avant le froid. Sur un sol ni gelé ni détrempé, idéalement juste avant une pluie.",
+        "Ramassez les feuilles mortes dès qu'elles forment une couche continue, une fois par semaine, par temps sec : dessous, l'herbe manque de lumière et la mousse s'installe.",
+        "L'app vous dit le bon jour, et la quantité d'engrais pour votre surface."
+      ],
+      "bouton": { "texte": "Voir ce qu'il me reste à faire", "lien": "/signup" }
+    },
+    {
+      "date": "2027-11-09",
+      "objet": "Votre calendrier 2028 est prêt",
+      "attente": "calendrier 2028 à créer en novembre (scripts/calendrierImprimer.mjs), avec l'offre d'hiver"
+    }
+  ]
+}

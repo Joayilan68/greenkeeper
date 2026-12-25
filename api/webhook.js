@@ -33,7 +33,8 @@ async function compterAbonnement(session) {
     const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY);
     const { error } = await sb.from("funnel_events").insert({
       step: "premium_souscrit",
-      meta: { formule: session.metadata?.plan === "yearly" ? "annuel" : "mensuel", offre: session.metadata?.offre || null },
+      meta: { formule: session.metadata?.plan === "yearly" ? "annuel" : "mensuel", offre: session.metadata?.offre || null,
+        pays: session.customer_details?.address?.country || null, langue: session.metadata?.langue || "fr" },
     });
     if (error) throw error;
   } catch (e) {
@@ -71,7 +72,7 @@ module.exports = async function handler(req, res) {
         });
         console.log(`[Webhook] Premium activé — user ${userId}`);
         await compterAbonnement(session);
-        await require("./confirmationAbonnement.cjs").envoyerConfirmation(stripe, session, user?.firstName);
+        await require("./confirmationAbonnement.cjs").envoyerConfirmation(stripe, session, user);
         break;
       }
 
@@ -87,7 +88,7 @@ module.exports = async function handler(req, res) {
         });
         console.log(`[Webhook] Subscription updated — user ${userId} — status ${sub.status}`);
         const emails = require("./confirmationAbonnement.cjs");
-        if (emails.resiliationDemandee(sub, event.data.previous_attributes)) await emails.envoyerResiliation(stripe, sub, user?.firstName, false);
+        if (emails.resiliationDemandee(sub, event.data.previous_attributes)) await emails.envoyerResiliation(stripe, sub, user, false);
         break;
       }
 
@@ -102,7 +103,7 @@ module.exports = async function handler(req, res) {
         });
         console.log(`[Webhook] Premium désactivé — user ${userId}`);
         const emails = require("./confirmationAbonnement.cjs");
-        if (emails.resiliationImmediate(sub)) await emails.envoyerResiliation(stripe, sub, user?.firstName, true);
+        if (emails.resiliationImmediate(sub)) await emails.envoyerResiliation(stripe, sub, user, true);
         break;
       }
 

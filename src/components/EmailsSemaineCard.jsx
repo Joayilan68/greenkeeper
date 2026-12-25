@@ -2,6 +2,8 @@
 // Pilotage → Réseaux : email du vendredi « Le conseil de la semaine » (api/emailSemaine.cjs). Chaque jeudi, l'email du
 // lendemain arrive ici ; Jordan le valide ou le refuse ; validé, il part le jour et à l'heure prévus (heure de Paris) à tous
 // les abonnés ; jour passé : plus d'action possible. Hors production (STA), l'email validé part tout de suite (test).
+// Programme (api/emailsProgramme.cjs) : emails de bienvenue automatiques, et emails de saison, qui arrivent dans la même liste
+// « à valider » 10 jours avant leur date.
 // Chiffres des abonnés seulement : jamais d'adresse affichée.
 import { useState, useEffect } from "react";
 import { card, cardTitle } from "../lib/styles";
@@ -15,6 +17,7 @@ const STATUTS = {
 };
 const jour = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday:"short", day:"numeric", month:"short" });
 const heure = (t) => { const [h, m] = t.split(":"); return `${+h} h${m === "00" ? "" : ` ${m}`}`; };
+const APERCU_ENVOYE = "Aperçu envoyé à contact@mongazon360.fr.";
 const LIMITE_RESEND = 100; // emails par jour de l'offre gratuite de Resend (à vérifier sur le compte)
 
 const Chiffre = ({ valeur, label, color = "#e8f5e9" }) => (
@@ -23,6 +26,16 @@ const Chiffre = ({ valeur, label, color = "#e8f5e9" }) => (
     <div style={{ fontSize:10, color:"#81c784", lineHeight:1.3 }}>{label}</div>
   </div>
 );
+
+const Apercu = ({ titre, html }) => (
+  <details>
+    <summary style={{ fontSize:11, color:"#a5d6a7", cursor:"pointer" }}>Voir l'email</summary>
+    <iframe title={titre} srcDoc={html} sandbox="allow-popups allow-popups-to-escape-sandbox"
+      style={{ width:"100%", height:620, border:"none", borderRadius:10, background:"#eef4ee", marginTop:6 }} />
+  </details>
+);
+
+const visitesDuSite = (n) => `👀 ${n} visite${n > 1 ? "s" : ""} du site venue${n > 1 ? "s" : ""} de cet email`;
 
 export default function EmailsSemaineCard({ getToken }) {
   const [etat, setEtat] = useState(null);
@@ -53,7 +66,7 @@ export default function EmailsSemaineCard({ getToken }) {
 
   const aujourdhui = new Date().toLocaleDateString("sv-SE", { timeZone:"Europe/Paris" });
   const a = etat?.abonnes;
-  const emails = etat?.emails || [];
+  const emails = etat?.emails || [], programme = etat?.programme;
   const aValider = emails.filter(e => e.statut === "a_valider").length;
 
   return (
@@ -97,14 +110,10 @@ export default function EmailsSemaineCard({ getToken }) {
               <span style={{ fontSize:11, fontWeight:700, color:s.color, whiteSpace:"nowrap" }}>{s.label}{e.envoyes ? ` · ${e.envoyes} envoyé${e.envoyes > 1 ? "s" : ""}` : ""}</span>
             </div>
             <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>{e.objet}</div>
-            {e.statut === "envoyee" && <div style={{ fontSize:11, color:"#81c784" }}>👀 {e.visites} visite{e.visites > 1 ? "s" : ""} du site venue{e.visites > 1 ? "s" : ""} de cet email</div>}
+            {e.statut === "envoyee" && <div style={{ fontSize:11, color:"#81c784" }}>{visitesDuSite(e.visites)}</div>}
             {e.erreur && <div style={{ fontSize:11, color:"#ef9a9a" }}>⚠️ {e.erreur}</div>}
             {e.apercuErreur && <div style={{ fontSize:11, color:"#ef9a9a" }}>⚠️ {e.apercuErreur}</div>}
-            {e.apercu && <details>
-              <summary style={{ fontSize:11, color:"#a5d6a7", cursor:"pointer" }}>Voir l'email</summary>
-              <iframe title={`Email du ${jour(e.date_envoi)}`} srcDoc={e.apercu} sandbox="allow-popups allow-popups-to-escape-sandbox"
-                style={{ width:"100%", height:620, border:"none", borderRadius:10, background:"#eef4ee", marginTop:6 }} />
-            </details>}
+            {e.apercu && <Apercu titre={`Email du ${jour(e.date_envoi)}`} html={e.apercu} />}
             {modifiable && <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
               {e.statut === "a_valider" && <>
                 <button onClick={() => call({ action:"valider", id:e.id }, etat?.production ? "Validé : il partira à l'heure prévue." : "Validé et envoyé aux abonnés de la STA.")} disabled={busy} style={vert}>Valider</button>
@@ -116,11 +125,36 @@ export default function EmailsSemaineCard({ getToken }) {
                 <button onClick={() => call({ action:"refuser", id:e.id })} disabled={busy} style={gris}>Abandonner</button>
               </>}
               {["a_valider", "validee"].includes(e.statut) &&
-                <button onClick={() => call({ action:"apercu", id:e.id }, "Aperçu envoyé à contact@mongazon360.fr.")} disabled={busy} style={gris}>Recevoir un aperçu</button>}
+                <button onClick={() => call({ action:"apercu", id:e.id }, APERCU_ENVOYE)} disabled={busy} style={gris}>Recevoir un aperçu</button>}
             </div>}
           </div>
         );
       })}
+
+      {programme && [
+        { titre:"👋 Emails de bienvenue", texte:"Automatiques après la confirmation, pour les abonnés qui ont accepté nos nouveautés et nos offres.", emails:programme.bienvenue },
+        { titre:"📅 Emails de saison à venir", texte:`Chacun arrive dans la liste ci-dessus, « À valider », ${programme.avance} jours avant sa date.`, emails:programme.saison },
+      ].map(({ titre, texte, emails: prevus }) => (
+        <details key={titre} style={{ marginTop:10, paddingTop:10, borderTop:"1px solid rgba(255,255,255,0.12)" }}>
+          <summary style={{ fontSize:13, fontWeight:800, color:"#e8f5e9", cursor:"pointer" }}>{titre} ({prevus.length})</summary>
+          <div style={{ fontSize:11, color:"#81c784", lineHeight:1.5, margin:"4px 0 6px" }}>{texte}</div>
+          {prevus.map(m => (
+            <div key={m.cle} style={{ padding:"7px 0", borderTop:"1px solid rgba(255,255,255,0.06)", display:"grid", gap:4 }}>
+              <div style={{ display:"flex", justifyContent:"space-between", gap:6, alignItems:"baseline", fontSize:11, color:"#81c784" }}>
+                <span>{m.jours ? `${m.jours} jours après la confirmation` : jour(m.cle)}</span>
+                {m.jours && <b style={{ whiteSpace:"nowrap" }}>{m.envoyes} envoyé{m.envoyes > 1 ? "s" : ""}</b>}
+              </div>
+              <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>{m.objet}</div>
+              {m.envoyes > 0 && <div style={{ fontSize:11, color:"#81c784" }}>{visitesDuSite(m.visites)}</div>}
+              {m.attente && <div style={{ fontSize:11, color:"#f9a825" }}>⏳ En attente : {m.attente}</div>}
+              {m.apercu && <>
+                <Apercu titre={m.objet} html={m.apercu} />
+                <div><button onClick={() => call({ action:"apercu", programme:m.cle }, APERCU_ENVOYE)} disabled={busy} style={gris}>Recevoir un aperçu</button></div>
+              </>}
+            </div>
+          ))}
+        </details>
+      ))}
     </div>
   );
 }

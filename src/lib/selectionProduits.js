@@ -1,7 +1,12 @@
 // src/lib/selectionProduits.js
 // Choix du produit du catalogue Amazon adapté au profil (gamme selon le budget, variante selon le gazon)
-// et quantité selon la surface. Partagé par la page Produits et le kit de saison.
+// et quantité selon la surface. Partagé par la page Produits, les kits de saison et les actions d'« Aujourd'hui ».
 import AMAZON_PRODUCTS from "./amazonProducts";
+import { typesGazon } from "./lawn";
+import { zoneClimatique } from "./planEntretien";
+import { choisirTondeuse } from "./tondeuses.mjs";
+import TONTE from "./tonteGazon.json";
+import { t, localeActive } from "./langue";
 
 export const getBudgetTier = (budget) => {
   if (budget === "0-50" || budget === "inconnu") return "eco";
@@ -19,24 +24,21 @@ const calcQuantite = (surface, ratio, cond) => {
 export const selectProduit = (key, tier, profile) => {
   const cat = AMAZON_PRODUCTS[key];
   if (!cat) return null;
-  if (key === "regarnissage" && tier === "qualite") {
-    const variante =
-      profile?.pelouse === "sport" ? "sport"
-      : (profile?.exposition === "ombrage" || profile?.exposition === "mi-ombre") ? "ombre"
-      : (profile?.zone === "sud" || profile?.zone === "sud_ouest") ? "secheresse"
-      : "universel";
-    return cat.tiers.qualite?.[variante] ?? cat.tiers.standard;
+  if (key === "regarnissage") {
+    const gazon = typesGazon(profile).find(type => type in cat.gazons);
+    if (gazon) return cat.tiers.qualite[cat.gazons[gazon]] ?? null;
+    if (tier === "qualite") return cat.tiers.qualite[["ombrage", "mi-ombre"].includes(profile?.exposition) ? "ombre"
+      : ["sud", "sud_ouest", "corse"].includes(zoneClimatique(profile)) ? "secheresse" : "universel"];
   }
-  if (key === "tonte") {
-    const surface  = profile?.surface || 100;
-    const tierData = cat.tiers[tier] ?? cat.tiers.standard;
-    if (Array.isArray(tierData)) {
-      return tierData.find(p => (!p.surfaceMin || surface >= p.surfaceMin) && (!p.surfaceMax || surface <= p.surfaceMax)) || tierData[0];
-    }
-    return tierData;
-  }
+  if (key === "tonte") return choisirTondeuse(cat.tiers[tier] ?? cat.tiers.standard, TONTE, { gamme: tier, profile });
   return cat.tiers[tier] ?? cat.tiers.standard ?? cat.tiers.eco;
 };
+
+// Repères d'une tondeuse (catalogue Amazon ou boutique LawnMaster) : hauteurs de coupe et surface
+export function reperesTondeuse({ coupe: [min, max], surfaceMax }) {
+  const n = (x) => x.toLocaleString(localeActive());
+  return t("Coupe de {min} à {max} cm, jusqu'à {surface} m²", { min: n(min), max: n(max), surface: n(surfaceMax) });
+}
 
 // Nombre de sacs / bidons pour la surface (1 pour le matériel)
 export function quantitePour(cat, surface) {

@@ -89,6 +89,7 @@ const TUTOIEMENT = [
   [mot("semez"), "sème"],
   [mot("étalez-les"), "étale-les"],
   [mot("si vous scarifiez"), "si tu scarifies"],
+  [mot("rendez-vous à l'automne"), "attends l'automne"],
 ];
 const PERMIS = new Set(["chez", "assez", "nez", "rez"]);
 

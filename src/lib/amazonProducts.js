@@ -18,6 +18,40 @@ const url = (asin, searchTerms) => {
   return `https://www.amazon.fr/s?k=${encodeURIComponent(searchTerms)}&tag=${TAG}`;
 };
 
+// Tondeuses (un même modèle sert à plusieurs gammes). coupe : hauteurs [min, max] en cm, relevées chez les fabricants et les
+// vendeurs le 24/12/2026. Un gazon universel se tond à 5-6 cm au printemps et à 7-8 cm en canicule (base, « Tonte Précise ») :
+// elles y arrivent toutes, sauf la tondeuse manuelle (3,7 cm au plus), gardée pour les gazons d'ornement.
+const TONDEUSES = {
+  manuelle: {
+    asin: null, type: 'manuelle', label: 'Tondeuse manuelle hélicoïdale, 30 cm', marque: 'Einhell', prix: 61.9, commission: 0.07,
+    url: url(null, 'Einhell GC-HM 300 tondeuse manuelle'), coupe: [1.3, 3.7], surfaceMax: 150,
+  },
+  filaire: {
+    asin: null, type: 'filaire', label: 'Tondeuse électrique filaire 1300 W, 34 cm', marque: 'Bosch UniversalRotak', prix: 129.9, commission: 0.07,
+    url: url(null, 'Bosch UniversalRotak 34-405'), coupe: [2.5, 7], surfaceMax: 400,
+  },
+  batterie: {
+    asin: 'B06WW7CLX3', type: 'batterie', label: 'Tondeuse à batterie 40 V, 35 cm', marque: 'Greenworks', prix: 219.9, commission: 0.07,
+    url: url('B06WW7CLX3', 'Greenworks G40LM35 tondeuse batterie 40V'), coupe: [2, 7], surfaceMax: 500, mulching: true,
+  },
+  tractee: {
+    asin: null, type: 'batterie', label: 'Tondeuse autotractée à batterie 40 V, 46 cm', marque: 'Greenworks', prix: 499, commission: 0.07,
+    url: url(null, 'Greenworks GD40LM46SP tondeuse autotractée 40V'), coupe: [2.5, 8], surfaceMin: 200, surfaceMax: 650, mulching: true,
+  },
+  robot: {
+    asin: null, type: 'robot', label: 'Robot tondeuse sans fil périphérique', marque: 'Ecovacs GOAT O800', prix: 699, commission: 0.07,
+    url: url(null, 'Ecovacs GOAT O800 RTK robot tondeuse'), coupe: [3, 8], surfaceMax: 800, mulching: true,
+  },
+  robotGrand: {
+    asin: null, type: 'robot', label: 'Robot tondeuse sans fil périphérique', marque: 'Ecovacs GOAT A1600', prix: 1499, commission: 0.07,
+    url: url(null, 'Ecovacs GOAT A1600 LiDAR robot tondeuse'), coupe: [3, 9], surfaceMin: 800, surfaceMax: 1600, mulching: true,
+  },
+  robotTresGrand: {
+    asin: null, type: 'robot', label: 'Robot tondeuse sans fil périphérique', marque: 'Ecovacs GOAT A3000', prix: 2299, commission: 0.07,
+    url: url(null, 'Ecovacs GOAT A3000 LiDAR robot tondeuse'), coupe: [3, 9], surfaceMin: 1600, surfaceMax: 3000, mulching: true,
+  },
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // CATALOGUE
 // Structure : AMAZON_PRODUCTS[actionKey].tiers[tier]
@@ -76,7 +110,6 @@ const AMAZON_PRODUCTS = {
         prix: 24.9,
         commission: 0.07,
         url: url('B07S2C4THM', 'épandeur gazon réglable'),
-        ctaSi: 'pas_epandeur', // afficher si profile.materiel?.epandeur !== true
       },
     },
   },
@@ -334,6 +367,9 @@ const AMAZON_PRODUCTS = {
     label: 'Semences regarnissage',
     ratioGM2: 35,
     conditionnement: 1000,
+    // Graines du gazon en place, quel que soit le budget (base de connaissances, « Gazons Spécifiques ») : variante de la gamme
+    // qualité ; aucune semence de bermuda au catalogue
+    gazons: { sport: 'sport', ombre: 'ombre', rustique: 'secheresse', bermuda: null },
     tiers: {
       eco: {
         asin: 'B0721LYLZK',
@@ -351,7 +387,7 @@ const AMAZON_PRODUCTS = {
         commission: 0.04,
         url: url('B0721LYLZK', 'semences gazon universel résistant'),
       },
-      // Variantes qualité selon profil — sélectionnées par useAmazonProducts
+      // Variantes qualité selon profil — sélectionnées par selectionProduits.js
       qualite: {
         sport: {
           asin: 'B06WW7CLX3',
@@ -501,112 +537,16 @@ const AMAZON_PRODUCTS = {
 
   // ══════════════════════════════════════════════════════════════
   // TONTE — Toute saison
-  // Sélection par surface + tier (arrays pour Standard/Qualité)
+  // Plusieurs modèles par gamme : hauteurs du gazon, surface et budget (choisirTondeuse, src/lib/tondeuses.mjs)
   // ══════════════════════════════════════════════════════════════
   tonte: {
     label: 'Tondeuse',
     type: 'materiel',
     tiers: {
-      eco: {
-        asin: 'B08L3SY819',
-        label: 'Tondeuse manuelle hélicoïdale',
-        marque: 'Einhell',
-        prix: 49.9,
-        commission: 0.07,
-        url: url('B08L3SY819', 'tondeuse manuelle hélicoïdale gazon'),
-        surfaceMax: 80,
-      },
-      // Standard : tableau — sélection selon surface dans useAmazonProducts
-      standard: [
-        {
-          asin: 'B06WW7CLX3',
-          label: 'Tondeuse à batterie 36-40V sans fil',
-          marque: 'Greenworks',
-          prix: 199.9,
-          commission: 0.07,
-          url: url('B06WW7CLX3', 'tondeuse batterie gazon sans fil'),
-          surfaceMin: 80,
-          surfaceMax: 400,
-        },
-        {
-          asin: 'B01N9JMUTC',
-          label: 'Tondeuse électrique filaire 1400W',
-          marque: 'Bosch UniversalRotak',
-          prix: 149.9,
-          commission: 0.07,
-          url: url('B01N9JMUTC', 'tondeuse electrique filaire 1400W gazon'),
-          surfaceMin: 80,
-          surfaceMax: 400,
-        },
-      ],
-      qualite: [
-        {
-          asin: 'B07B68JYXS',
-          label: 'Tondeuse autotractée à batterie 40-80V',
-          marque: 'Husqvarna',
-          prix: 349.9,
-          commission: 0.07,
-          url: url('B07B68JYXS', 'tondeuse autotractée batterie gazon'),
-          surfaceMin: 200,
-          surfaceMax: 800,
-        },
-      ],
-      premium: [
-        {
-          asin: 'B0BG8HL3YH',
-          label: 'Robot tondeuse Wi-Fi automatique',
-          marque: 'Worx Landroid',
-          prix: 699.9,
-          commission: 0.07,
-          url: url('B0BG8HL3YH', 'robot tondeuse wifi gazon automatique'),
-          surfaceMax: 1000,
-        },
-        {
-          asin: 'B0913HV2SS',
-          label: 'Robot tondeuse GPS grandes surfaces',
-          marque: 'Worx Landroid L',
-          prix: 1299.9,
-          commission: 0.07,
-          url: url('B0913HV2SS', 'robot tondeuse GPS grandes surfaces gazon'),
-          surfaceMin: 1000,
-        },
-      ],
-    },
-    accessoires: {
-      raclette: {
-        asin: null, // 🔵 À remplir — Relaxdays/Wolf raclette caoutchouc
-        label: 'Raclette gazon caoutchouc résidus tonte',
-        marque: 'Relaxdays',
-        prix: 19.9,
-        commission: 0.06,
-        url: url(null, 'raclette gazon caoutchouc résidus tonte'),
-      },
-      ramasse: {
-        asin: null, // 🔵 À remplir — Wolf/Gardena ramasse-gazon rouleaux
-        label: 'Ramasse-gazon à rouleaux',
-        marque: 'Wolf',
-        prix: 39.9,
-        commission: 0.06,
-        url: url(null, 'ramasse gazon rouleaux résidus'),
-      },
-      souffleur: {
-        standard: {
-          asin: 'B07MY66F7W',
-          label: 'Souffleur/aspirateur feuilles électrique',
-          marque: 'Black+Decker',
-          prix: 90.15,
-          commission: 0.07,
-          url: url('B07MY66F7W', 'souffleur aspirateur gazon feuilles electrique'),
-        },
-        premium: {
-          asin: 'B0CGRN2KSQ',
-          label: 'Souffleur thermique professionnel',
-          marque: 'Fuxtec',
-          prix: 199.9,
-          commission: 0.07,
-          url: url('B0CGRN2KSQ', 'souffleur thermique pro gazon feuilles'),
-        },
-      },
+      eco: [TONDEUSES.manuelle, TONDEUSES.filaire],
+      standard: [TONDEUSES.filaire, TONDEUSES.batterie],
+      qualite: [TONDEUSES.batterie, TONDEUSES.tractee],
+      premium: [TONDEUSES.robot, TONDEUSES.robotGrand, TONDEUSES.robotTresGrand, TONDEUSES.tractee, TONDEUSES.batterie],
     },
   },
 };

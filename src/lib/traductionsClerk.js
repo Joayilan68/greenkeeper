@@ -1,6 +1,7 @@
-// Textes des formulaires de connexion et d'inscription (Clerk) : traduction de Clerk dans la langue de l'app, au « tu » comme
-// le reste de l'app pour les textes les plus vus (go de Jordan du 14/12/2026). Avec les langues étrangères : une traduction
-// par langue, celle du pays de l'utilisateur.
+// Textes des formulaires de connexion et d'inscription (Clerk) : traduction de Clerk dans la langue de l'app, au ton
+// informel du reste de l'app pour les textes les plus vus (« tu », go de Jordan du 14/12/2026 ; « du » en allemand,
+// décision du 12/12/2026 ; l'anglais de Clerk l'est déjà). Langue du pays de l'utilisateur (demande de Jordan du
+// 14/12/2026) : celle de l'app (src/lib/langue.js) ; le français est toujours là, les autres chargées à la demande.
 import { frFR } from "@clerk/localizations";
 
 const objet = (v) => v !== null && typeof v === "object";
@@ -34,4 +35,45 @@ const TU = {
   },
 };
 
-export const TRADUCTION_CLERK = fusion(frFR, TU);
+const DU = {
+  signUp: {
+    start: { title: "Erstelle dein Konto", titleCombined: "Erstelle dein Konto", actionText: "Du hast schon ein Konto?" },
+    continue: { title: "Fülle die fehlenden Felder aus", actionText: "Du hast schon ein Konto?" },
+    emailCode: { title: "Bestätige deine E-Mail", subtitle: "Gib den 6-stelligen Code ein, der an deine E-Mail-Adresse gesendet wurde" },
+  },
+  signIn: {
+    start: { actionText: "Noch kein Konto?", actionLink: "Registrieren" },
+    password: { title: "Gib dein Passwort ein" },
+    emailCode: { title: "Schau in dein Postfach" },
+    forgotPassword: {
+      subtitle: "um dein Passwort zurückzusetzen",
+      subtitle_email: "Gib zuerst den Code ein, der an deine E-Mail-Adresse gesendet wurde.",
+      resendButton: "Keinen Code erhalten? Erneut senden",
+    },
+    forgotPasswordAlternativeMethods: {
+      blockButton__resetPassword: "Passwort zurücksetzen",
+      label__alternativeMethods: "Oder melde dich mit einer anderen Methode an.",
+    },
+    alternativeMethods: {
+      blockButton__password: "Mit deinem Passwort anmelden",
+      subtitle: "Probleme? Du kannst dich mit einer dieser Methoden anmelden.",
+    },
+    resetPassword: { successMessage: "Dein Passwort wurde geändert. Wir melden dich an, einen Moment bitte." },
+  },
+};
+
+const YOU = {
+  signUp: { emailCode: { subtitle: "Enter the 6-digit code sent to your email address" } },
+};
+
+const CHARGEURS = {
+  en: () => import("@clerk/localizations/en-US").then((m) => fusion(m.enUS, YOU)),
+  de: () => import("@clerk/localizations/de-DE").then((m) => fusion(m.deDE, DU)),
+};
+const chargees = { fr: fusion(frFR, TU) };
+
+export async function chargerTraductionClerk(langue) {
+  if (!chargees[langue] && CHARGEURS[langue]) chargees[langue] = await CHARGEURS[langue]();
+}
+
+export const traductionClerk = (langue) => chargees[langue] || chargees.fr;

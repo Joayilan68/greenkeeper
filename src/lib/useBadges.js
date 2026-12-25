@@ -1,37 +1,51 @@
 // src/lib/useBadges.js
-// ★★★ VERSION 2 — 11 badges ACTIFS (germination #7 + saisonniers #9/#10/#11) — prend `history` ★★★
-// Repere fiable : cette v2 contient "function germinationParfaite" et "saisonGagnee".
-// ─────────────────────────────────────────────────────────────────────────────
-// Badges collectionnables (RARES & MÉRITÉS) — repris de la KB "Badges & Objectifs".
-// Symboliques (PAS de points bonus, les GreenPoints restent le système courant).
-//
-// Détection 100 % CLIENT, stockage dans profiles.data.badges (upsert via useProfile).
-// AUCUNE modification serveur : parcours & saisons lus/écrits via le blob profile.
-//
-// Les 10 premiers badges sont détectés ici :
-//   #7  germination_parfaite → 21 j d'arrosage sur la fenêtre de germination (scan history)
-//   #9  champion_printemps   → saison mars→juin sans interruption (suivi profiles.data.saisons)
-//   #10 maitre_automne       → saison août→nov  sans interruption (idem)
-// Note millésime : #9/#10 sont forward-looking (une saison passée non tracée reste inaccessible).
-// Badge de saison de la ligue d'hiver (gardien_hiver_2026) : enregistré par l'écran de la ligue (components/LigueHiver.jsx),
-// d'après les participations gardées par le serveur.
-// ─────────────────────────────────────────────────────────────────────────────
+// Badges collectionnables, rares et mérités (base de connaissances, onglet « Badges & Objectifs ») : symboliques, sans
+// GreenPoints en plus. Détectés dans l'app et gardés dans le profil (profiles.data.badges), une fois pour toutes.
+// Germination parfaite : 21 jours d'arrosage après la date de semis (parcours et actions notées). Champion du Printemps et
+// Maître de l'Automne : saison suivie au jour le jour dans profiles.data.saisons ; une saison passée ne se rattrape pas.
+// Gardien de l'hiver : enregistré par l'écran de la ligue (components/LigueHiver.jsx), d'après les participations gardées
+// par le serveur.
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { supabase } from "./supabase";
+import { aTraduire } from "./langue";
+import { LIGUE, periodeLigue } from "./ligueHiver";
 
+// Nom, condition, félicitation et rareté traduits par t() à l'affichage
 export const BADGES = [
-  { id:"createur_gazon",       emoji:"🌱", nom:"Créateur de gazon",     categorie:"Accomplissement", acces:"Gratuit", rarete:"Rare",            condition:"Terminer un parcours de création complet (~60 jours)",           felicitation:"Vous avez créé une pelouse de zéro. Un vrai accomplissement de jardinier 🌱" },
-  { id:"regarnissage_reussi",  emoji:"🔧", nom:"Regarnissage réussi",   categorie:"Accomplissement", acces:"Gratuit", rarete:"Rare",            condition:"Terminer un parcours de regarnissage complet",                   felicitation:"Votre pelouse a retrouvé sa densité. Beau travail 🔧" },
-  { id:"sauveteur_pelouse",    emoji:"🩺", nom:"Sauveteur de pelouse",  categorie:"Accomplissement", acces:"Gratuit", rarete:"Très rare",       condition:"Faire passer un gazon d'un score < 40 à un score > 70",          felicitation:"Vous avez ressuscité votre gazon ! De 40 à 70+, chapeau 🩺" },
-  { id:"gazon_exception",      emoji:"🏆", nom:"Gazon d'exception",     categorie:"Accomplissement", acces:"Gratuit", rarete:"Très rare",       condition:"Atteindre un score de santé > 90",                               felicitation:"Score > 90 : votre gazon est dans le top. Impressionnant 🏆" },
-  { id:"assidu_30",            emoji:"🔥", nom:"Assidu (30 jours)",     categorie:"Régularité",      acces:"Gratuit", rarete:"Rare",            condition:"Maintenir un streak de 30 jours consécutifs",                    felicitation:"30 jours d'affilée ! La régularité paie 🔥" },
-  { id:"inebranlable_100",     emoji:"💎", nom:"Inébranlable (100 j)",  categorie:"Régularité",      acces:"Gratuit", rarete:"Très rare",       condition:"Maintenir un streak de 100 jours consécutifs",                   felicitation:"100 jours sans faillir. Vous êtes une légende du gazon 💎" },
-  { id:"germination_parfaite", emoji:"💧", nom:"Germination parfaite",  categorie:"Régularité",      acces:"Gratuit", rarete:"Rare",            condition:"21 jours d'arrosage de germination sans en rater un seul",       felicitation:"21 jours d'arrosage sans faute : vos graines vous remercient 💧" },
-  { id:"oeil_expert",          emoji:"📸", nom:"Œil expert",            categorie:"Maîtrise",        acces:"Premium", rarete:"Rare",            condition:"Réaliser 10 diagnostics photo",                               felicitation:"10 diagnostics : vous suivez votre gazon comme un pro 📸" },
-  { id:"champion_printemps",   emoji:"🌸", nom:"Champion du Printemps", categorie:"Saisonnier",      acces:"Gratuit", rarete:"Édition limitée", condition:"Suivre une saison de printemps complète (mars→juin) sans interruption", felicitation:"Champion du Printemps ! Badge non reconductible 🌸" },
-  { id:"maitre_automne",       emoji:"🍂", nom:"Maître de l'Automne",   categorie:"Saisonnier",      acces:"Gratuit", rarete:"Édition limitée", condition:"Suivre une saison d'automne complète (août→nov) sans interruption",     felicitation:"Maître de l'Automne ! Collectionnez les saisons 🍂" },
-  { id:"gardien_hiver_2026",   emoji:"❄️", nom:"Gardien de l'hiver 2026-2027", categorie:"Saisonnier", acces:"Gratuit", rarete:"Édition limitée", condition:"Relever 10 semaines sur 13 de la Ligue d'hiver 2026-2027 (défi et quiz de la semaine)", felicitation:"Gardien de l'hiver 2026-2027 ! Badge non reconductible ❄️" },
+  { id:"createur_gazon", emoji:"🌱", nom:aTraduire("Créateur de gazon"), acces:"Gratuit", rarete:"Rare",
+    condition:aTraduire("Terminer un parcours de création complet (~60 jours)"),
+    felicitation:aTraduire("Tu as créé une pelouse de zéro. Un vrai accomplissement de jardinier 🌱") },
+  { id:"regarnissage_reussi", emoji:"🔧", nom:aTraduire("Regarnissage réussi"), acces:"Gratuit", rarete:"Rare",
+    condition:aTraduire("Terminer un parcours de regarnissage complet"),
+    felicitation:aTraduire("Ta pelouse a retrouvé sa densité. Beau travail 🔧") },
+  { id:"sauveteur_pelouse", emoji:"🩺", nom:aTraduire("Sauveteur de pelouse"), acces:"Gratuit", rarete:"Très rare",
+    condition:aTraduire("Faire passer un gazon d'un score < 40 à un score > 70"),
+    felicitation:aTraduire("Tu as ressuscité ton gazon ! De 40 à 70+, chapeau 🩺") },
+  { id:"gazon_exception", emoji:"🏆", nom:aTraduire("Gazon d'exception"), acces:"Gratuit", rarete:"Très rare",
+    condition:aTraduire("Atteindre un score de santé > 90"),
+    felicitation:aTraduire("Score > 90 : ton gazon est dans le top. Impressionnant 🏆") },
+  { id:"assidu_30", emoji:"🔥", nom:aTraduire("Assidu (30 jours)"), acces:"Gratuit", rarete:"Rare",
+    condition:aTraduire("Garder une série de 30 jours consécutifs"),
+    felicitation:aTraduire("30 jours d'affilée ! La régularité paie 🔥") },
+  { id:"inebranlable_100", emoji:"💎", nom:aTraduire("Inébranlable (100 j)"), acces:"Gratuit", rarete:"Très rare",
+    condition:aTraduire("Garder une série de 100 jours consécutifs"),
+    felicitation:aTraduire("100 jours sans faillir. Tu es une légende du gazon 💎") },
+  { id:"germination_parfaite", emoji:"💧", nom:aTraduire("Germination parfaite"), acces:"Gratuit", rarete:"Rare",
+    condition:aTraduire("21 jours d'arrosage de germination sans en rater un seul"),
+    felicitation:aTraduire("21 jours d'arrosage sans faute : tes graines te remercient 💧") },
+  { id:"oeil_expert", emoji:"📸", nom:aTraduire("Œil expert"), acces:"Premium", rarete:"Rare",
+    condition:aTraduire("Réaliser 10 diagnostics photo"),
+    felicitation:aTraduire("10 diagnostics : tu suis ton gazon comme un pro 📸") },
+  { id:"champion_printemps", emoji:"🌸", nom:aTraduire("Champion du Printemps"), acces:"Gratuit", rarete:"Édition limitée",
+    condition:aTraduire("Suivre une saison de printemps complète (mars→juin) sans interruption"),
+    felicitation:aTraduire("Champion du Printemps ! Badge non reconductible 🌸") },
+  { id:"maitre_automne", emoji:"🍂", nom:aTraduire("Maître de l'Automne"), acces:"Gratuit", rarete:"Édition limitée",
+    condition:aTraduire("Suivre une saison d'automne complète (août→nov) sans interruption"),
+    felicitation:aTraduire("Maître de l'Automne ! Collectionne les saisons 🍂") },
+  { id:"gardien_hiver_2026", emoji:"❄️", nom:aTraduire("Gardien de l'hiver 2026-2027"), acces:"Gratuit", rarete:"Édition limitée",
+    condition:aTraduire("Relever 10 semaines sur 13 de la Ligue d'hiver 2026-2027 (défi et quiz de la semaine)"),
+    felicitation:aTraduire("Gardien de l'hiver 2026-2027 ! Badge non reconductible ❄️") },
 ];
 
 // ── Helpers date ──────────────────────────────────────────────────────────────
@@ -144,7 +158,7 @@ export function useBadges({ profile, saveProfile, score, diagnostics = [], strea
       return false;
     }
 
-    // ── Conditions des 10 badges ────────────────────────────────────────────
+    // ── Conditions des badges ────────────────────────────────────────────
     const nbDiag = Array.isArray(diagnostics) ? diagnostics.length : 0;
     const record = typeof streak.record === "number" ? streak.record
                  : (typeof streak.actuel === "number" ? streak.actuel : 0);
@@ -179,17 +193,15 @@ export function useBadges({ profile, saveProfile, score, diagnostics = [], strea
     }
   }, [profile?.user_id, score, (diagnostics || []).length, (history || []).length, streak.record, streak.actuel, parcoursRows]); // eslint-disable-line
 
-  const badges = BADGES.map(b => ({
-    ...b,
-    unlocked:   !!(profile?.badges && profile.badges[b.id]),
-    unlockedAt: profile?.badges?.[b.id]?.at || null,
-  }));
+  // Badge de la ligue d'hiver : montré pendant sa saison (jardins de France), puis seulement à ceux qui l'ont gagné
+  const badges = BADGES.map(b => ({ ...b, unlocked: !!profile?.badges?.[b.id] }))
+    .filter(b => b.id !== LIGUE.badge.id || b.unlocked || periodeLigue());
   const nbUnlocked = badges.filter(b => b.unlocked).length;
 
   return {
     badges,
     nbUnlocked,
-    total: BADGES.length,
+    total: badges.length,
     justUnlocked,
     clearJustUnlocked: () => setJustUnlocked([]),
   };

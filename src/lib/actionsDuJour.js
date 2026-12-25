@@ -4,6 +4,7 @@
 import { calcArrosage, getDebitMmH } from "./lawn";
 import { buildActions } from "./planEntretien";
 import { calcLawnScore } from "./lawnScore";
+import { t } from "./langue";
 
 // Actions déconseillées sur un jeune gazon, jusqu'à la consolidation (phase 5 du parcours)
 const AGRESSIVES_PH5 = ["desherbage", "antimousse", "aeration", "scarification", "verticut"];
@@ -11,9 +12,11 @@ const AGRESSIVES_PH5 = ["desherbage", "antimousse", "aeration", "scarification",
 export function actionsDuJour({ profile, weather, history, diagnostics, parcours, phaseP, month }) {
   // Débit d'arrosage : Supabase (profile.debit_arrosage_mmh) prioritaire sur localStorage
   const debitMmH = profile?.debit_arrosage_mmh || getDebitMmH();
-  // Parcours de semis avant consolidation : capteur de sol ignoré (la sonde mesure sous les graines, base)
+  // Parcours de semis avant consolidation : capteur de sol ignoré (la sonde mesure sous les graines, base), type de gazon aussi
+  // (un jeune semis de gazon rustique s'arrose)
+  const semis = phaseP && phaseP.phase < 5;
   const arrosRaw = profile && weather
-    ? calcArrosage(month, profile, phaseP && phaseP.phase < 5 ? { ...weather, sol: null } : weather, history, debitMmH)
+    ? calcArrosage(month, semis ? { ...profile, pelouse: null, gazons: null } : profile, semis ? { ...weather, sol: null } : weather, history, debitMmH)
     : null;
   const score = profile ? calcLawnScore({ weather, profile, history, month, diagnostics }).score : 70;
   const bruts = buildActions(profile, weather, history, score, month, arrosRaw) || [];
@@ -30,23 +33,23 @@ export function actionsDuJour({ profile, weather, history, diagnostics, parcours
     const estTonte = id === "tonte";
     if (estTonte && phaseP.phase < 4) {
       return { ...a, status: "blocked", daysLeft: null,
-        blockedReason: "🌱 Parcours semis — première tonte après la levée (~3 semaines)", parcoursBloque: true };
+        blockedReason: t("🌱 Parcours semis — première tonte après la levée (~3 semaines)"), parcoursBloque: true };
     }
     // Première tonte (phase 4, tant que le jalon n'est pas coché) : consigne adaptée « haute »
     if (estTonte && phaseP.phase === 4 && !premiereTonteFaite) {
       return { ...a,
-        parcoursLabel: "Première tonte (haute)",
-        parcoursDetail: "Coupez juste les pointes (~1/3 de la hauteur), lame bien affûtée, gazon sec. Les jeunes plants sont encore fragiles.",
+        parcoursLabel: t("Première tonte (haute)"),
+        parcoursDetail: t("Coupez juste les pointes (~1/3 de la hauteur), lame bien affûtée, gazon sec. Les jeunes plants sont encore fragiles."),
       };
     }
     if (((typeof id === "string" && id.startsWith("engrais")) || AGRESSIVES_PH5.includes(id)) && phaseP.phase < 5) {
       return { ...a, status: "blocked", daysLeft: null,
-        blockedReason: "🌱 Parcours semis — action déconseillée sur jeune gazon (après consolidation)", parcoursBloque: true };
+        blockedReason: t("🌱 Parcours semis — action déconseillée sur jeune gazon (après consolidation)"), parcoursBloque: true };
     }
     // Arrosage pendant le parcours : piloté par la carte « Arrosage recommandé » du parcours ; le bouton reste pour
     // journaliser, sans le détail d'entretien classique (chiffres contradictoires avec la consigne de semis)
     if (id === "arrosage" && phaseP.phase < 5) {
-      return { ...a, parcoursDetail: "Arrosez selon la consigne de votre parcours, puis journalisez ici." };
+      return { ...a, parcoursDetail: t("Arrosez selon la consigne de votre parcours, puis journalisez ici.") };
     }
     return a;
   });

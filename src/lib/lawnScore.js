@@ -3,7 +3,10 @@
 // Les diagnostics sont désormais passés en paramètre depuis le hook useDiagnostics
 // qui les charge depuis Supabase (source de vérité unique multi-device).
 // ─────────────────────────────────────────────────────────────────────────────
-import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, avantPremiereTonte, avantScarification } from "./planEntretien";
+import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, joursEntreTontes, avantPremiereTonte, avantScarification } from "./planEntretien";
+import { pluieSuffit, typesGazon } from "./lawn";
+import { libelleEtat } from "./diagnosticPhoto";
+import { localeActive, t } from "./langue";
 
 const DIAG_MAX_AGE = 7;
 
@@ -78,85 +81,87 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
   let deductMeteo      = 0;
   let deductSol        = 0;
 
-  // ── 1. TONTE — rythme d'« Aujourd'hui » : printemps=5j, été=4j, automne=7j ──
+  // ── 1. TONTE — rythme d'« Aujourd'hui », selon le gazon et la saison ──
   // Robot tondeuse déclaré → tonte gérée automatiquement : on ne pénalise pas.
   // Avant la date de la 1re tonte, rien à juger non plus, même si une tonte plus précoce a été notée.
   if (!deSaison("tonte") || avantPremiereTonte(weather, zone, null, new Date(ref))) {
     // hors saison de tonte
   } else if (!hasRobotTondeuse(profile)) {
-    const tonteFreq     = ACTIONS_PLAN.find(a => a.id === "tonte").getInterval(month);
+    const tonteFreq     = joursEntreTontes(profile, month);
     const derniereTonte = lastAction(history, "tonte", ref);
-    if (derniereTonte > tonteFreq * 3)      { deductEntretien += 25; issues.push({ icon:"✂️", label: derniereTonte >= JAMAIS ? "Aucune tonte enregistrée" : `Tonte abandonnée depuis ${derniereTonte}j`, impact:-25 }); }
-    else if (derniereTonte > tonteFreq * 2) { deductEntretien += 18; issues.push({ icon:"✂️", label: derniereTonte >= JAMAIS ? "Aucune tonte enregistrée" : `Tonte très en retard (${derniereTonte}j)`, impact:-18 }); }
-    else if (derniereTonte > tonteFreq + 2) { deductEntretien += 10; issues.push({ icon:"✂️", label:"Tonte en retard", impact:-10 }); }
-    else if (derniereTonte <= tonteFreq)    { strengths.push({ icon:"✂️", label:"Tonte régulière ✓" }); }
+    if (derniereTonte > tonteFreq * 3)      { deductEntretien += 25; issues.push({ icon:"✂️", label: derniereTonte >= JAMAIS ? t("Aucune tonte enregistrée") : t("Tonte abandonnée depuis {n}j", { n: derniereTonte }), impact:-25 }); }
+    else if (derniereTonte > tonteFreq * 2) { deductEntretien += 18; issues.push({ icon:"✂️", label: derniereTonte >= JAMAIS ? t("Aucune tonte enregistrée") : t("Tonte très en retard ({n}j)", { n: derniereTonte }), impact:-18 }); }
+    else if (derniereTonte > tonteFreq + 2) { deductEntretien += 10; issues.push({ icon:"✂️", label:t("Tonte en retard"), impact:-10 }); }
+    else if (derniereTonte <= tonteFreq)    { strengths.push({ icon:"✂️", label:t("Tonte régulière ✓") }); }
   } else {
-    strengths.push({ icon:"🤖", label:"Tonte gérée par robot ✓" });
+    strengths.push({ icon:"🤖", label:t("Tonte gérée par robot ✓") });
   }
 
-  // ── 2. ENGRAIS — base : 90 j minimum entre deux engrais (1 par saison, 4 au plus par an) ──
+  // ── 2. ENGRAIS — base : 90 j minimum entre deux engrais (1 par saison, 4 au plus par an) ; gazon rustique : 2 par an au plus ──
   if (deSaison("engrais_starter", "engrais_ete", "engrais_automne", "engrais_hiver")) {
     const dernierEngrais = lastAction(history, "engrais", ref);
-    if (dernierEngrais > 150)     { deductNutriments += 15; issues.push({ icon:"🌱", label: dernierEngrais >= JAMAIS ? "Aucun engrais enregistré" : `Aucun engrais depuis ${dernierEngrais}j`, impact:-15 }); }
-    else if (dernierEngrais > 90) { deductNutriments += 8;  issues.push({ icon:"🌱", label:"Engrais de saison à prévoir", impact:-8 }); }
-    else                          { strengths.push({ icon:"🌱", label:"Fertilisation à jour ✓" }); }
+    const rythme = typesGazon(profile).includes("rustique") ? 180 : 90;
+    if (dernierEngrais > rythme + 60) { deductNutriments += 15; issues.push({ icon:"🌱", label: dernierEngrais >= JAMAIS ? t("Aucun engrais enregistré") : t("Aucun engrais depuis {n}j", { n: dernierEngrais }), impact:-15 }); }
+    else if (dernierEngrais > rythme) { deductNutriments += 8; issues.push({ icon:"🌱", label:t("Engrais de saison à prévoir"), impact:-8 }); }
+    else                              { strengths.push({ icon:"🌱", label:t("Fertilisation à jour ✓") }); }
   }
 
   // ── 3. AÉRATION — KB v4 : délai min 90j ─────────────────────────────────
   if (deSaison("aeration")) {
     const derniereAeration = lastAction(history, "aération", ref);
-    if (derniereAeration > 90)      { deductEntretien += 10; issues.push({ icon:"🌀", label:"Aération recommandée — sol compacté", impact:-10 }); }
-    else if (derniereAeration > 60) { deductEntretien += 5;  issues.push({ icon:"🌀", label:"Aération à prévoir", impact:-5 }); }
-    else                            { strengths.push({ icon:"🌀", label:"Aération effectuée ✓" }); }
+    if (derniereAeration > 90)      { deductEntretien += 10; issues.push({ icon:"🌀", label:t("Aération recommandée — sol compacté"), impact:-10 }); }
+    else if (derniereAeration > 60) { deductEntretien += 5;  issues.push({ icon:"🌀", label:t("Aération à prévoir"), impact:-5 }); }
+    else                            { strengths.push({ icon:"🌀", label:t("Aération effectuée ✓") }); }
   }
 
   // ── 4. VERTICUT — KB v4, pas avant les 2 semaines qui suivent la 1re tonte ─
   if (deSaison("verticut") && !avantScarification(weather, zone, history, new Date(ref))) {
     const dernierVerticut = lastAction(history, "verticut", ref);
-    if (dernierVerticut > 120)      { deductEntretien += 7; issues.push({ icon:"🔧", label:"Verticut recommandé ce mois", impact:-7 }); }
-    else if (dernierVerticut > 90)  { deductEntretien += 3; issues.push({ icon:"🔧", label:"Verticut à prévoir", impact:-3 }); }
-    else                            { strengths.push({ icon:"🔧", label:"Verticut effectué ✓" }); }
+    if (dernierVerticut > 120)      { deductEntretien += 7; issues.push({ icon:"🔧", label:t("Verticut recommandé ce mois"), impact:-7 }); }
+    else if (dernierVerticut > 90)  { deductEntretien += 3; issues.push({ icon:"🔧", label:t("Verticut à prévoir"), impact:-3 }); }
+    else                            { strengths.push({ icon:"🔧", label:t("Verticut effectué ✓") }); }
   }
 
   // ── 5. ARROSAGE ──────────────────────────────────────────────────────────
   // Ne pas pénaliser si l'utilisateur a déclaré ne pas arroser (choix assumé)
-  // ni s'il a un arrosage automatique/programmateur (géré par le matériel).
-  if (deSaison("arrosage")) {
+  // ni s'il a un arrosage automatique/programmateur (géré par le matériel), ni un gazon rustique quand la pluie suffit.
+  const pluieAssez = pluieSuffit(profile, weather);
+  if (deSaison("arrosage") && !pluieAssez) {
     const skipArrosage = profile?.arrosage === "aucun" || profile?.arrosage === "rarement" || hasArrosageAuto(profile);
     if (!skipArrosage) {
       const dernierArrosage = lastAction(history, "arrosage", ref);
-      if (dernierArrosage > 10 && (!weather || weather.precip < 5))      { deductEntretien += 12; issues.push({ icon:"💧", label:"Arrosage insuffisant", impact:-12 }); }
-      else if (dernierArrosage > 5 && (!weather || weather.precip < 3))  { deductEntretien += 5;  issues.push({ icon:"💧", label:"Arrosage en retard", impact:-5 }); }
-      else if (dernierArrosage <= 3)                                      { strengths.push({ icon:"💧", label:"Arrosage régulier ✓" }); }
+      if (dernierArrosage > 10 && (!weather || weather.precip < 5))      { deductEntretien += 12; issues.push({ icon:"💧", label:t("Arrosage insuffisant"), impact:-12 }); }
+      else if (dernierArrosage > 5 && (!weather || weather.precip < 3))  { deductEntretien += 5;  issues.push({ icon:"💧", label:t("Arrosage en retard"), impact:-5 }); }
+      else if (dernierArrosage <= 3)                                      { strengths.push({ icon:"💧", label:t("Arrosage régulier ✓") }); }
     }
   }
 
   // ── 6. MÉTÉO ─────────────────────────────────────────────────────────────
   if (weather) {
-    if (weather.temp_max >= 35)      { deductMeteo += 15; issues.push({ icon:"🔥", label:`Canicule ${weather.temp_max}°C`, impact:-15 }); }
-    else if (weather.temp_max >= 30) { deductMeteo += 8;  issues.push({ icon:"☀️", label:`Forte chaleur ${weather.temp_max}°C`, impact:-8 }); }
-    else if (weather.temp_max >= 26) { deductMeteo += 3;  issues.push({ icon:"☀️", label:"Chaleur modérée", impact:-3 }); }
-    if (weather.temp_min <= -2)      { deductMeteo += 12; issues.push({ icon:"❄️", label:"Gel — stress racinaire sévère", impact:-12 }); }
-    else if (weather.temp_min <= 2)  { deductMeteo += 6;  issues.push({ icon:"🌡️", label:"Risque de gel", impact:-6 }); }
-    if (weather.precip < 1 && weather.temp_max > 20 && lastAction(history, "arrosage", ref) > 4 && !hasArrosageAuto(profile)) { deductMeteo += 10; issues.push({ icon:"🌵", label:"Sécheresse sans arrosage", impact:-10 }); }
-    if (weather.humidity > 80 && weather.temp_max > 18)      { deductMeteo += 10; issues.push({ icon:"🦠", label:"Conditions fongiques critiques", impact:-10 }); }
-    else if (weather.humidity > 70 && weather.temp_max > 15) { deductMeteo += 5;  issues.push({ icon:"🦠", label:"Risque fongique modéré", impact:-5 }); }
-    if (lastAction(history, "fongicide", ref) <= 14) strengths.push({ icon:"💊", label:"Traitement fongicide récent ✓" });
+    if (weather.temp_max >= 35)      { deductMeteo += 15; issues.push({ icon:"🔥", label:t("Canicule {temp}°C", { temp: weather.temp_max }), impact:-15 }); }
+    else if (weather.temp_max >= 30) { deductMeteo += 8;  issues.push({ icon:"☀️", label:t("Forte chaleur {temp}°C", { temp: weather.temp_max }), impact:-8 }); }
+    else if (weather.temp_max >= 26) { deductMeteo += 3;  issues.push({ icon:"☀️", label:t("Chaleur modérée"), impact:-3 }); }
+    if (weather.temp_min <= -2)      { deductMeteo += 12; issues.push({ icon:"❄️", label:t("Gel — stress racinaire sévère"), impact:-12 }); }
+    else if (weather.temp_min <= 2)  { deductMeteo += 6;  issues.push({ icon:"🌡️", label:t("Risque de gel"), impact:-6 }); }
+    if (weather.precip < 1 && weather.temp_max > 20 && lastAction(history, "arrosage", ref) > 4 && !hasArrosageAuto(profile) && !pluieAssez) { deductMeteo += 10; issues.push({ icon:"🌵", label:t("Sécheresse sans arrosage"), impact:-10 }); }
+    if (weather.humidity > 80 && weather.temp_max > 18)      { deductMeteo += 10; issues.push({ icon:"🦠", label:t("Conditions fongiques critiques"), impact:-10 }); }
+    else if (weather.humidity > 70 && weather.temp_max > 15) { deductMeteo += 5;  issues.push({ icon:"🦠", label:t("Risque fongique modéré"), impact:-5 }); }
+    if (lastAction(history, "fongicide", ref) <= 14) strengths.push({ icon:"💊", label:t("Traitement fongicide récent ✓") });
   }
 
   // ── 7. SOL ───────────────────────────────────────────────────────────────
   // Sol argileux ou compacté : l'aération n'est reprochée que pendant ses mois (mars-avril, septembre-octobre)
   if (profile?.sol) {
     if (profile.sol === "argileux" && deSaison("aeration")) {
-      if (lastAction(history, "aération", ref) > 60) { deductSol += 8;  issues.push({ icon:"🏔️", label:"Sol argileux — compaction sans aération récente", impact:-8 }); }
-      else strengths.push({ icon:"🌀", label:"Aération récente — compaction compensée ✓" });
+      if (lastAction(history, "aération", ref) > 60) { deductSol += 8;  issues.push({ icon:"🏔️", label:t("Sol argileux — compaction sans aération récente"), impact:-8 }); }
+      else strengths.push({ icon:"🌀", label:t("Aération récente — compaction compensée ✓") });
     }
     if (profile.sol === "compacte" && deSaison("aeration")) {
-      if (lastAction(history, "aération", ref) > 45) { deductSol += 10; issues.push({ icon:"🧱", label:"Sol compacté — aération urgente", impact:-10 }); }
-      else strengths.push({ icon:"🌀", label:"Aération récente sur sol compacté ✓" });
+      if (lastAction(history, "aération", ref) > 45) { deductSol += 10; issues.push({ icon:"🧱", label:t("Sol compacté — aération urgente"), impact:-10 }); }
+      else strengths.push({ icon:"🌀", label:t("Aération récente sur sol compacté ✓") });
     }
-    if (profile.sol === "sableux" && weather?.temp_max > 22) { deductSol += 5; issues.push({ icon:"🏖️", label:"Sol sableux — sèche rapidement par chaleur", impact:-5 }); }
-    if (profile.sol === "calcaire")                          { deductSol += 4; issues.push({ icon:"🪨", label:"Sol calcaire — surveiller pH et carence Fe", impact:-4 }); }
+    if (profile.sol === "sableux" && weather?.temp_max > 22) { deductSol += 5; issues.push({ icon:"🏖️", label:t("Sol sableux — sèche rapidement par chaleur"), impact:-5 }); }
+    if (profile.sol === "calcaire")                          { deductSol += 4; issues.push({ icon:"🪨", label:t("Sol calcaire — surveiller pH et carence Fe"), impact:-4 }); }
   }
 
   // ── 8. ACTIVITÉ GÉNÉRALE ─────────────────────────────────────────────────
@@ -165,10 +170,10 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
   const actions7j  = (Array.isArray(history) ? history : []).filter(h => daysSince(h.date, ref) <= 7).length;
   if (!deSaison(...ACTIONS_PLAN.map(a => a.id))) {
     // cœur de l'hiver : aucune action au calendrier, rien à reprocher
-  } else if (actions30j === 0)     { deductEntretien += 12; issues.push({ icon:"📋", label:"Aucune intervention ce mois", impact:-12 }); }
-  else if (actions14j === 0){ deductEntretien += 6;  issues.push({ icon:"📋", label:"Aucune intervention ces 14 derniers jours", impact:-6 }); }
-  else if (actions7j >= 3)  strengths.push({ icon:"✅", label:"Entretien très régulier cette semaine ✓" });
-  else if (actions14j >= 3) strengths.push({ icon:"✅", label:"Entretien régulier ✓" });
+  } else if (actions30j === 0)     { deductEntretien += 12; issues.push({ icon:"📋", label:t("Aucune intervention ce mois"), impact:-12 }); }
+  else if (actions14j === 0){ deductEntretien += 6;  issues.push({ icon:"📋", label:t("Aucune intervention ces 14 derniers jours"), impact:-6 }); }
+  else if (actions7j >= 3)  strengths.push({ icon:"✅", label:t("Entretien très régulier cette semaine ✓") });
+  else if (actions14j >= 3) strengths.push({ icon:"✅", label:t("Entretien régulier ✓") });
 
   // ── SOUS-SCORES (0-100) ───────────────────────────────────────────────────
   const composantes = {
@@ -226,11 +231,11 @@ export function calcLawnScore({ weather, profile, history = [], month, diagnosti
     diagInfluence = deltaClamped;
     score         = scoreAvantDiag + deltaClamped;
     lastDiag.analysis.problemes?.filter(p => p.severite === "elevee" || p.severite === "critique").slice(0, 2)
-      .forEach(p => issues.push({ icon:"🔬", label:`[Photo] ${p.nom}`, impact: p.impact_score || -5 }));
-    if (scoreVisuel >= 70) strengths.push({ icon:"📸", label:`Diagnostic photo : ${lastDiag.analysis.etat_general} ✓` });
+      .forEach(p => issues.push({ icon:"🔬", label:t("[Photo] {nom}", { nom: p.nom }), impact: p.impact_score || -5 }));
+    if (scoreVisuel >= 70) strengths.push({ icon:"📸", label:t("Diagnostic photo : {etat} ✓", { etat: libelleEtat(lastDiag.analysis.etat_general) }) });
   } else {
     if (score > SCORE_MAX_SANS_DIAG) score = SCORE_MAX_SANS_DIAG;
-    issues.push({ icon:"📸", label:"Diagnostic photo recommandé (+12 pts possibles)", impact:0 });
+    issues.push({ icon:"📸", label:t("Diagnostic photo recommandé (+12 pts possibles)"), impact:0 });
   }
 
   // ── SCORE FINAL ───────────────────────────────────────────────────────────
@@ -240,11 +245,11 @@ export function calcLawnScore({ weather, profile, history = [], month, diagnosti
   ));
 
   let labelText, color;
-  if (finalScore >= 85)      { labelText = "Excellent 🏆"; color = "#43a047"; }
-  else if (finalScore >= 70) { labelText = "Bon";          color = "#7cb342"; }
-  else if (finalScore >= 55) { labelText = "Moyen";        color = "#f9a825"; }
-  else if (finalScore >= 40) { labelText = "Faible";       color = "#ef6c00"; }
-  else                       { labelText = "Critique";     color = "#c62828"; }
+  if (finalScore >= 85)      { labelText = t("Excellent 🏆"); color = "#43a047"; }
+  else if (finalScore >= 70) { labelText = t("Bon");          color = "#7cb342"; }
+  else if (finalScore >= 55) { labelText = t("Moyen");        color = "#f9a825"; }
+  else if (finalScore >= 40) { labelText = t("Faible");       color = "#ef6c00"; }
+  else                       { labelText = t("Critique");     color = "#c62828"; }
 
   return {
     score: finalScore,
@@ -260,6 +265,6 @@ export function calcLawnScore({ weather, profile, history = [], month, diagnosti
     diagInfluence,
     hasDiag: lastDiag !== null,
     // Repos d'hiver : date du score figé (« 30/11 »), sinon null
-    repos: gel ? new Date(gel.ref).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : null,
+    repos: gel ? new Date(gel.ref).toLocaleDateString(localeActive(), { day: "2-digit", month: "2-digit" }) : null,
   };
 }

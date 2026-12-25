@@ -9,15 +9,18 @@ import { trackFunnel, trackFunnelOncePerSession } from "../lib/funnel";
 import { codeRecu } from "../lib/codeParrainage";
 import { periodeLigue, dateLongue } from "../lib/ligueHiver";
 import { RESEAUX } from "../lib/reseaux";
-import { articlesVisiteur, insecables } from "../lib/conseilsApp";
+import { articlesVisiteur, chargerListe, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
-import { jourMois } from "../lib/planEntretien";
+import { enFrance, paysCouvert, zoneMeteo } from "../lib/planEntretien";
+import { chercherCommunes, communeEvidente, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
 import ARGUMENTS from "../lib/argumentsApp.json";
 import BarreVisiteur from "../components/BarreVisiteur";
 import Lien from "../components/Lien";
+import NoteJardin from "../components/NoteJardin";
+import { aTraduire, jourMois, langueActive, T, t } from "../lib/langue";
 
 const G = {
   bg:     "linear-gradient(165deg,#0F2F1F 0%,#164a2b 45%,#0d2519 100%)",
@@ -32,22 +35,18 @@ const G = {
 const carte = { background:G.card, border:G.border, borderRadius:18, padding:16, marginBottom:14 };
 // « Ce que fait l'app » : thèmes du catalogue en cours, sauf la météo (déjà en tête de cette page)
 const aujourdhui = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
-const THEMES_APP = ARGUMENTS.themes.filter(t => t.cible !== "/" && (!t.fin || t.fin >= aujourdhui));
+const THEMES_APP = ARGUMENTS.themes.filter(th => th.cible !== "/" && (!th.fin || th.fin >= aujourdhui));
 const boutonVert = { background:"linear-gradient(135deg,#43A047,#2E7D32)", color:"#fff", border:"none", borderRadius:12, fontWeight:800, cursor:"pointer", fontFamily:"inherit" };
 const titreCarte = { fontSize:15, fontWeight:800 };
 const centre = { display:"flex", alignItems:"center", justifyContent:"center" };
 
-// Commune choisie par le visiteur, gardée sur cet appareil pour sa prochaine visite (simple confort)
-const CLE_COMMUNE = "mg360_visiteur_commune";
-const lireCommune = () => { try { return JSON.parse(localStorage.getItem(CLE_COMMUNE)) || null; } catch { return null; } };
-const garderCommune = (c) => { try { localStorage.setItem(CLE_COMMUNE, JSON.stringify(c)); } catch { /* navigation privée */ } };
-// Lus dans la page écrite au build, que l'app remplace : commune déjà tapée et articles du moment
+// Lus dans la page écrite au build, que l'app remplace : commune déjà tapée et articles du moment (en français)
 const dansLaPage = (id) => typeof document === "undefined" ? null : document.getElementById(id);
-const articlesDeLaPage = () => { try { return JSON.parse(dansLaPage("articles-du-moment").textContent); } catch { return []; } };
+const articlesDeLaPage = () => { try { return langueActive() === "fr" ? JSON.parse(dansLaPage("articles-du-moment").textContent) : []; } catch { return []; } };
 
 const jourParis = () => new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
 const SAISONS = { 12:"hiver", 1:"hiver", 2:"hiver", 3:"printemps", 4:"printemps", 5:"printemps", 6:"ete", 7:"ete", 8:"ete", 9:"automne", 10:"automne", 11:"automne" };
-const NOM_SAISON = { hiver:"d'hiver", printemps:"de printemps", ete:"d'été", automne:"d'automne" };
+const TITRE_SAISON = { hiver:aTraduire("Conseils d'hiver"), printemps:aTraduire("Conseils de printemps"), ete:aTraduire("Conseils d'été"), automne:aTraduire("Conseils d'automne") };
 
 // Conseil de Bob du jour : même liste et même rotation que les notifications (api/notificationEngine.cjs)
 function conseilDuJour() {
@@ -62,8 +61,9 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   const saison = SAISONS[Number(jourParis().slice(5, 7))];
   const conseil = conseilDuJour();
 
-  const [commune, setCommune] = useState(lireCommune);
-  const [saisie, setSaisie] = useState(() => lireCommune()?.nom || dansLaPage("commune")?.value || "");
+  const [commune, setCommune] = useState(communeVisiteur);
+  const [saisie, setSaisie] = useState(() => communeVisiteur()?.nom || dansLaPage("commune")?.value || "");
+  const zone = commune && zoneMeteo(commune);
   const [suggestions, setSuggestions] = useState([]);
   const [meteo, setMeteo] = useState(null);
   const [etat, setEtat] = useState(""); // "" | "recherche" | "introuvable" | "erreur"
@@ -72,9 +72,9 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   // Haut d'entonnoir : le prospect (non connecté) voit l'accueil
   useEffect(() => { trackFunnelOncePerSession("landing_view"); }, []);
 
-  // Articles Conseils du moment, à jour (/conseils.json)
+  // Articles Conseils du moment, à jour (/conseils.json ; dans une autre langue, les articles traduits)
   useEffect(() => {
-    fetch("/conseils.json").then(r => r.json())
+    (langueActive() === "fr" ? fetch("/conseils.json").then(r => r.json()) : chargerListe())
       .then(liste => setArticles(articlesVisiteur(liste)))
       .catch(() => {});
   }, [saison]);
@@ -83,39 +83,38 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   useEffect(() => {
     if (!commune) return;
     setMeteo(null);
-    fetch(`/api/weather?lat=${commune.lat}&lon=${commune.lon}&premium=false`).then(r => r.json())
+    fetch(`/api/weather?lat=${commune.lat}&lon=${commune.lon}&premium=false&zone=${zone}`).then(r => r.json())
       .then(({ daily }) => setMeteo({ code: daily.weathercode[0], max: daily.temperature_2m_max[0], min: daily.temperature_2m_min[0], premiere_tonte: daily.premiere_tonte }))
       .catch(() => setEtat("erreur"));
-  }, [commune]);
+  }, [commune?.lat, commune?.lon, zone]);
 
-  const choisir = (c) => {
-    setCommune(c); garderCommune(c); setSaisie(c.nom); setSuggestions([]); setEtat("");
-  };
+  const garder = (c) => { setCommune(c); garderCommuneVisiteur(c); };
+  const choisir = (c) => { garder(c); setSaisie(c.nom); setSuggestions([]); setEtat(""); };
+
+  // Commune gardée par une ancienne visite, sans son pays : complétée, ses coordonnées restent
+  useEffect(() => {
+    if (!commune || commune.pays !== undefined) return;
+    communeDuPoint(commune.nom, commune.lat, commune.lon)
+      .then(c => c && garder({ ...c, lat: commune.lat, lon: commune.lon })).catch(() => {});
+  }, []);
 
   const chercher = async (e) => {
     e?.preventDefault();
     if (saisie.trim().length < 2) return;
     setEtat("recherche"); setSuggestions([]);
     try {
-      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(saisie.trim())}&count=5&language=fr&format=json`);
-      const res = ((await r.json()).results || []).map(x => ({ nom: x.name, detail: [x.admin1, x.country].filter(Boolean).join(", "), lat: x.latitude, lon: x.longitude }));
-      if (!res.length) return setEtat("introuvable");
+      const trouvees = await chercherCommunes(saisie);
+      if (!trouvees.length) return setEtat("introuvable");
       setEtat("");
-      if (res.length === 1) choisir(res[0]); else setSuggestions(res);
+      const evidente = communeEvidente(saisie, trouvees);
+      if (evidente) choisir(evidente); else setSuggestions(trouvees);
     } catch { setEtat("erreur"); }
   };
 
   const localiser = () => {
     if (!navigator.geolocation) return setEtat("erreur");
     setEtat("recherche");
-    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
-      let nom = "Ma position";
-      try {
-        const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${coords.latitude}&lon=${coords.longitude}&format=json`)).json();
-        nom = d.address?.city || d.address?.town || d.address?.village || d.address?.municipality || nom;
-      } catch { /* nom générique */ }
-      choisir({ nom, lat: coords.latitude, lon: coords.longitude });
-    }, () => setEtat(""));
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => choisir(await communeDeLaPosition(coords)), () => setEtat(""));
   };
 
   // Liens d'action, comptés avec leur emplacement
@@ -126,7 +125,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   // Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026) : date de la 1re tonte dans la commune (compte à
   // rebours du printemps de l'app, du 1er novembre à la 1re tonte), une fois sa météo reçue, qui l'ajuste, et le plan de
   // printemps du compte gratuit
-  const printemps = commune && (meteo || etat === "erreur") ? compteARebours({ lat: commune.lat, lon: commune.lon }, meteo) : null;
+  const printemps = commune && paysCouvert(commune) && (meteo || etat === "erreur") ? compteARebours(commune, meteo) : null;
 
   return (
     <div style={{ background:G.bg, minHeight:"100vh", color:G.text, fontFamily:"'Nunito','Segoe UI',sans-serif" }}>
@@ -135,28 +134,28 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         {/* ── En-tête ── */}
         <header style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"20px 2px 14px" }}>
           <div style={{ display:"flex", alignItems:"center", gap:9 }}>
-            <img src="/mg360-mascot-transparent.png" alt="Bob, la mascotte" style={{ width:38, height:38, objectFit:"contain" }} />
+            <img src="/mg360-mascot-transparent.png" alt={t("Bob, la mascotte")} style={{ width:38, height:38, objectFit:"contain" }} />
             <span style={{ fontSize:19, fontWeight:800, color:G.muted }}>Mongazon360<sup style={{ fontSize:9, marginLeft:1, color:G.soft }}>®</sup></span>
           </div>
           <Lien {...versSignin("header")} style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(165,214,167,0.25)",
-            color:"#e8f5e9", borderRadius:10, padding:"10px 14px", fontSize:13, fontWeight:700 }}>Se connecter</Lien>
+            color:"#e8f5e9", borderRadius:10, padding:"10px 14px", fontSize:13, fontWeight:700 }}>{t("Se connecter")}</Lien>
         </header>
 
         {/* ── Présentation ── */}
-        <h1 style={{ fontSize:"clamp(19px,5.6vw,24px)", fontWeight:900, lineHeight:1.2, margin:"0 2px 6px", textWrap:"balance" }}>Une belle pelouse, jour après jour</h1>
-        <p style={{ fontSize:14, lineHeight:1.5, color:G.muted, margin:"0 2px 16px" }}>L'app d'entretien du gazon : Bob te dit quoi faire et quand, selon ta météo et ta région. Gratuit.</p>
+        <h1 style={{ fontSize:"clamp(19px,5.6vw,24px)", fontWeight:900, lineHeight:1.2, margin:"0 2px 6px", textWrap:"balance" }}>{t("Une belle pelouse, jour après jour")}</h1>
+        <p style={{ fontSize:14, lineHeight:1.5, color:G.muted, margin:"0 2px 16px" }}>{t("L'app d'entretien du gazon : Bob te dit quoi faire et quand, selon ta météo et ta région. Gratuit.")}</p>
 
         {/* ── Code de parrainage ou créateur reçu par lien ── */}
         {code && (
           <Lien data-tuile="visiteur-code" {...versSignup("code")} style={{ ...carte, display:"block", background:"linear-gradient(135deg,rgba(249,168,37,0.22),rgba(13,43,26,0.6))",
             border:"1px solid rgba(249,168,37,0.45)", textAlign:"center" }}>
-            <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>🎁 Code {code} : 1 mois de Premium offert</div>
-            <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>Crée ton compte, le mois offert s'active tout seul.</div>
+            <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>{t("🎁 Code {code} : 1 mois de Premium offert", { code })}</div>
+            <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>{t("Crée ton compte, le mois offert s'active tout seul.")}</div>
           </Lien>
         )}
 
         {/* ── Ligue d'hiver : annoncée 7 jours avant le départ, puis jusqu'à fin janvier ── */}
-        {ligue && ligue.statut !== "terminee" && (
+        {ligue && ligue.statut !== "terminee" && langueActive() === "fr" && enFrance(commune) && (
           <Lien data-tuile="visiteur-ligue" {...versSignup("ligue_hiver")} style={{ ...carte, display:"block",
             background:"linear-gradient(135deg,rgba(100,181,246,0.18),rgba(13,43,26,0.6))", border:"1px solid rgba(144,202,249,0.4)" }}>
             <div style={{ fontSize:15, fontWeight:900, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
@@ -171,12 +170,12 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         {/* ── Météo du jour de sa commune ── */}
         <div data-tuile="visiteur-meteo" style={carte}>
           <form onSubmit={chercher}>
-            <label htmlFor="commune" style={{ display:"block", fontSize:13, fontWeight:700, color:G.muted, marginBottom:8 }}>Ta pelouse aujourd'hui, à</label>
+            <label htmlFor="commune" style={{ display:"block", fontSize:13, fontWeight:700, color:G.muted, marginBottom:8 }}>{t("Ta pelouse aujourd'hui, à")}</label>
             <div style={{ display:"flex", gap:8 }}>
-              <input id="commune" value={saisie} onChange={e => setSaisie(e.target.value)} placeholder="Ta commune" autoComplete="address-level2"
+              <input id="commune" value={saisie} onChange={e => setSaisie(e.target.value)} placeholder={t("Commune ou code postal")} autoComplete="address-level2"
                 style={{ flex:1, minWidth:0, height:44, boxSizing:"border-box", borderRadius:12, border:"1px solid rgba(165,214,167,0.35)",
                   background:"rgba(255,255,255,0.08)", color:G.text, fontFamily:"inherit", fontSize:15, padding:"0 12px" }} />
-              <button type="submit" style={{ ...boutonVert, height:44, padding:"0 16px", fontSize:14 }}>Voir</button>
+              <button type="submit" style={{ ...boutonVert, height:44, padding:"0 16px", fontSize:14 }}>{t("Voir")}</button>
             </div>
           </form>
           {suggestions.length > 0 && (
@@ -189,37 +188,38 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
               ))}
             </div>
           )}
-          {etat === "introuvable" && <div style={{ fontSize:12, color:"#ffcc80", marginTop:8 }}>Commune introuvable : vérifie l'orthographe.</div>}
-          {etat === "erreur" && <div style={{ fontSize:12, color:"#ffcc80", marginTop:8 }}>Météo indisponible pour le moment, réessaie dans un instant.</div>}
+          {etat === "introuvable" && <div style={{ fontSize:12, color:"#ffcc80", marginTop:8 }}>{t("Commune introuvable : vérifie l'orthographe.")}</div>}
+          {etat === "erreur" && <div style={{ fontSize:12, color:"#ffcc80", marginTop:8 }}>{t("Météo indisponible pour le moment, réessaie dans un instant.")}</div>}
           {commune && meteo && wmo ? (
             <div style={{ display:"flex", alignItems:"center", gap:14, marginTop:14 }}>
               <span style={{ fontSize:40 }} aria-hidden="true">{wmo.icon}</span>
               <div>
                 <div style={{ fontSize:30, fontWeight:900, lineHeight:1 }}>{Math.round(meteo.max)}°<span style={{ fontSize:15, color:G.soft, fontWeight:700 }}> / {Math.round(meteo.min)}°</span></div>
-                <div style={{ fontSize:13, color:G.muted, marginTop:3 }}>{wmo.label} à {commune.nom}</div>
+                <div style={{ fontSize:13, color:G.muted, marginTop:3 }}>{t("{temps} à {commune}", { temps: t(wmo.label), commune: commune.nom })}</div>
               </div>
             </div>
           ) : !commune && (
             <button onClick={localiser} style={{ marginTop:10, background:"none", border:"none", color:G.accent, fontWeight:800, fontSize:13, cursor:"pointer", fontFamily:"inherit", padding:0 }}>
-              📍 {etat === "recherche" ? "Recherche…" : "Utiliser ma position"}
+              📍 {etat === "recherche" ? t("Recherche…") : t("Utiliser ma position")}
             </button>
           )}
           {printemps?.jours > 0 && (
             <Lien {...versSignup("visiteur-printemps")} style={{ display:"block", marginTop:12, background:"rgba(67,160,71,0.18)",
               border:"1px solid rgba(129,199,132,0.35)", borderRadius:12, padding:"10px 12px", color:G.text, fontSize:13, lineHeight:1.5 }}>
-              🌱 À {commune.nom}, 1re tonte vers le {jourMois(printemps.tonte)}.{" "}
-              <b>Ton plan de printemps</b> (dates qui s'ajustent à ta météo, et liste d'achats) avec un compte gratuit ›
+              <T texte={"🌱 À {nom}, 1re tonte vers le {date}. <0>Ton plan de printemps</0> (dates qui s'ajustent à ta météo, et liste d'achats) avec un compte gratuit ›"}
+                vars={{ nom: commune.nom, date: jourMois(printemps.tonte) }} balises={[<b />]} />
             </Lien>
           )}
+          {commune && <NoteJardin lieu={commune} style={{ margin:"12px 0 0" }} />}
         </div>
 
         {/* ── Diagnostic photo d'essai : avant le conseil du jour, pour que son bouton se voie dès l'arrivée ── */}
         <div data-tuile="visiteur-diagnostic" style={{ ...carte, padding:0, overflow:"hidden" }}>
-          <img src="/gazon-avant.jpg" alt="Pelouse à diagnostiquer" style={{ width:"100%", height:130, objectFit:"cover", display:"block" }} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          <img src="/gazon-avant.jpg" alt={t("Pelouse à diagnostiquer")} style={{ width:"100%", height:130, objectFit:"cover", display:"block" }} onError={(e) => { e.currentTarget.style.display = "none"; }} />
           <div style={{ padding:"14px 16px 16px", display:"flex", flexDirection:"column", gap:10 }}>
-            <h2 style={{ fontSize:16, fontWeight:800 }}>Diagnostic photo gratuit</h2>
-            <div style={{ fontSize:13, color:G.muted, lineHeight:1.5 }}>Bob note ta pelouse sur 100 et repère ce qui ne va pas. Un essai, sans compte.</div>
-            <Lien {...versEssai("accueil_visiteur")} style={{ ...boutonVert, ...centre, height:48, fontSize:15 }}>📸 Prendre une photo</Lien>
+            <h2 style={{ fontSize:16, fontWeight:800 }}>{t("Diagnostic photo gratuit")}</h2>
+            <div style={{ fontSize:13, color:G.muted, lineHeight:1.5 }}>{t("Bob note ta pelouse sur 100 et repère ce qui ne va pas. Un essai, sans compte.")}</div>
+            <Lien {...versEssai("accueil_visiteur")} style={{ ...boutonVert, ...centre, height:48, fontSize:15 }}>{t("📸 Prendre une photo")}</Lien>
           </div>
         </div>
 
@@ -227,30 +227,30 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         <div data-tuile="visiteur-conseil-bob" style={{ ...carte, display:"flex", gap:12, alignItems:"flex-start" }}>
           <img src="/mg360-mascot-transparent.png" alt="" style={{ width:34, height:50, objectFit:"contain", flexShrink:0 }} />
           <div>
-            <h2 style={{ fontSize:13, fontWeight:800, color:G.muted, marginBottom:4 }}>Le conseil de Bob du jour</h2>
-            <div style={{ fontSize:14, lineHeight:1.5 }}>{conseil.body}</div>
+            <h2 style={{ fontSize:13, fontWeight:800, color:G.muted, marginBottom:4 }}>{t("Le conseil de Bob du jour")}</h2>
+            <div style={{ fontSize:14, lineHeight:1.5 }}>{t(conseil.body)}</div>
           </div>
         </div>
 
         {/* ── Conseils de saison, lus dans l'app (/lire) ; adresse du site pour Google et un nouvel onglet ── */}
         <div data-tuile="visiteur-articles" style={{ ...carte, display:"flex", flexDirection:"column", gap:4 }}>
-          <h2 style={{ ...titreCarte, marginBottom:4 }}>Conseils {NOM_SAISON[saison]}</h2>
+          <h2 style={{ ...titreCarte, marginBottom:4 }}>{t(TITRE_SAISON[saison])}</h2>
           {articles.map(a => (
-            <Lien key={a.slug} vers={`/lire/${a.slug}`} web={`/conseils/${a.slug}`} style={{ fontSize:14, lineHeight:1.45, color:G.muted, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>{insecables(a.title)}</Lien>
+            <Lien key={a.slug} vers={`/lire/${a.slug}`} web={langueActive() === "fr" ? `/conseils/${a.slug}` : undefined} style={{ fontSize:14, lineHeight:1.45, color:G.muted, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>{insecables(a.title)}</Lien>
           ))}
-          <Lien vers="/lire" web="/conseils" style={{ fontSize:13, fontWeight:800, color:G.accent, paddingTop:8 }}>Tous les conseils gazon →</Lien>
+          <Lien vers="/lire" web={langueActive() === "fr" ? "/conseils" : undefined} style={{ fontSize:13, fontWeight:800, color:G.accent, paddingTop:8 }}>{t("Tous les conseils gazon →")}</Lien>
         </div>
 
         {/* ── Ce que fait l'app : catalogue unique des arguments, aussi sur les pages Conseils (src/lib/argumentsApp.json) ── */}
         <div style={carte}>
-          <h2 style={{ ...titreCarte, marginBottom:10 }}>Ce que fait l'app</h2>
+          <h2 style={{ ...titreCarte, marginBottom:10 }}>{t("Ce que fait l'app")}</h2>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-            {THEMES_APP.map(theme => (
+            {THEMES_APP.filter(theme => theme.id !== "quiz" || langueActive() === "fr").map(theme => ( // quiz d'hiver : France seulement
               <Lien key={theme.id} data-tuile={`visiteur-app-${theme.id}`} vers={theme.cible} style={{ background:"rgba(255,255,255,0.04)",
                 border:"1px solid rgba(165,214,167,0.14)", borderRadius:12, padding:10, color:G.text }}>
                 <span aria-hidden="true" style={{ display:"block", fontSize:20 }}>{theme.icone}</span>
-                <span style={{ display:"block", fontSize:13, fontWeight:800, marginTop:4 }}>{theme.court}</span>
-                <span style={{ display:"block", fontSize:12, color:G.soft, lineHeight:1.4, marginTop:2 }}>{theme.ligne}</span>
+                <span style={{ display:"block", fontSize:13, fontWeight:800, marginTop:4 }}>{t(theme.court)}</span>
+                <span style={{ display:"block", fontSize:12, color:G.soft, lineHeight:1.4, marginTop:2 }}>{t(theme.ligne)}</span>
               </Lien>
             ))}
           </div>
@@ -258,35 +258,38 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
 
         {/* ── Compte gratuit ── */}
         <div data-tuile="visiteur-compte-gratuit" style={{ ...carte, background:"linear-gradient(135deg,rgba(46,125,50,0.35),rgba(13,43,26,0.9))", border:"1px solid rgba(102,187,106,0.45)" }}>
-          <h2 style={{ fontSize:16, fontWeight:900, marginBottom:8 }}>Avec un compte gratuit</h2>
-          <ul style={{ listStyle:"none" }}>{NIVEAUX.gratuit.avantages.map(a => <li key={a} style={{ fontSize:14, padding:"3px 0" }}>✔ {a}</li>)}</ul>
+          <h2 style={{ fontSize:16, fontWeight:900, marginBottom:8 }}>{t("Avec un compte gratuit")}</h2>
+          <ul style={{ listStyle:"none" }}>{NIVEAUX.gratuit.avantages.map(a => <li key={a} style={{ fontSize:14, padding:"3px 0" }}>✔ {t(a)}</li>)}</ul>
           <Lien {...versSignup("compte_gratuit")} style={{ ...centre, height:50, marginTop:12, borderRadius:12, background:"#e8f5e9", color:"#0d2b1a",
-            fontSize:15, fontWeight:900 }}>Créer mon compte gratuit</Lien>
-          <div style={{ fontSize:12, color:G.muted, textAlign:"center", marginTop:8, lineHeight:1.5 }}>Sans carte bancaire · 1 clic avec Google<br />et 7 jours de Premium offerts pour commencer</div>
+            fontSize:15, fontWeight:900 }}>{t("Créer mon compte gratuit")}</Lien>
+          <div style={{ fontSize:12, color:G.muted, textAlign:"center", marginTop:8, lineHeight:1.5 }}><T texte={"Sans carte bancaire · 1 clic avec Google<0/>et 7 jours de Premium offerts pour commencer"} balises={[<br />]} /></div>
         </div>
 
         {/* ── Pied de page ── */}
         <footer style={{ marginTop:28, paddingTop:18, borderTop:"1px solid rgba(165,214,167,0.14)", textAlign:"center" }}>
-          <div style={{ display:"flex", gap:"8px 16px", justifyContent:"center", flexWrap:"wrap", fontSize:13, fontWeight:700, color:G.muted, marginBottom:12 }}>
-            <a href="/conseils">Conseils gazon</a>
-            <a href="/calendrier-pelouse">Calendrier de ma pelouse</a>
-            <a href="/a-propos">Qui sommes-nous</a>
-            <a href="/presse">Presse</a>
-          </div>
-          <a href="/partenaires" style={{ display:"inline-block", fontSize:12.5, fontWeight:700, color:G.soft, marginBottom:12 }}>🌿 Paysagistes, jardiniers : devenez partenaire</a>
+          {langueActive() === "fr" && (
+            <>
+              <div style={{ display:"flex", gap:"8px 16px", justifyContent:"center", flexWrap:"wrap", fontSize:13, fontWeight:700, color:G.muted, marginBottom:12 }}>
+                <a href="/conseils">Conseils gazon</a>
+                <a href="/calendrier-pelouse">Calendrier de ma pelouse</a>
+                <a href="/telecharger">Télécharger l'app</a>
+                <a href="/a-propos">Qui sommes-nous</a>
+                <a href="/presse">Presse</a>
+              </div>
+              <a href="/partenaires" style={{ display:"inline-block", fontSize:12.5, fontWeight:700, color:G.soft, marginBottom:12 }}>🌿 Paysagistes, jardiniers : devenez partenaire</a>
+            </>
+          )}
           <div style={{ display:"flex", gap:16, justifyContent:"center", flexWrap:"wrap", fontSize:12 }}>
-            <a href="/mentions-legales" style={{ color:G.soft, textDecoration:"none" }}>Mentions légales</a>
-            <a href="/confidentialite" style={{ color:G.soft, textDecoration:"none" }}>Confidentialité</a>
-            <a href="/cgu" style={{ color:G.soft, textDecoration:"none" }}>CGU</a>
+            <a href="/mentions-legales" style={{ color:G.soft, textDecoration:"none" }}>{t("Mentions légales")}</a>
+            <a href="/confidentialite" style={{ color:G.soft, textDecoration:"none" }}>{t("Confidentialité")}</a>
+            <a href="/cgu" style={{ color:G.soft, textDecoration:"none" }}>{t("CGU")}</a>
           </div>
           <div style={{ display:"flex", gap:16, justifyContent:"center", flexWrap:"wrap", fontSize:12, marginTop:10 }}>
             {RESEAUX.map(r => (
               <a key={r.nom} href={r.url} target="_blank" rel="me noopener" style={{ color:G.soft, textDecoration:"none" }}>{r.nom}</a>
             ))}
           </div>
-          <div style={{ fontSize:10.5, color:G.faint, lineHeight:1.6, maxWidth:360, margin:"14px auto 0" }}>
-            Mongazon360® est une marque déposée et enregistrée à l'EUIPO — protégée dans les 27 pays de l'Union européenne.
-          </div>
+          <div style={{ fontSize:10.5, color:G.faint, lineHeight:1.6, maxWidth:360, margin:"14px auto 0" }}>{t("Mongazon360® est une marque déposée et enregistrée à l'EUIPO — protégée dans les 27 pays de l'Union européenne.")}</div>
         </footer>
       </main>
       <BarreVisiteur />

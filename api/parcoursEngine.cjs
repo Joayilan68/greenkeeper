@@ -5,22 +5,37 @@
 // CommonJS pur : aucun import ESM, aucun appel réseau, aucun effet de bord.
 // 100% testable. Le front et le cron l'appellent ; eux gèrent la base et la météo.
 //
-// Zones : mêmes règles que l'app (src/lib/zonesClimat.json, lu par src/lib/zoneClimat.mjs).
+// Zones et pays : mêmes règles que l'app (src/lib/zonesClimat.json, lu par src/lib/zoneClimat.mjs).
 // Les fenêtres de semis viennent de la KB "Fenêtres Semis par Zone".
 //
 // P-1 couvre : mapping lat/lon → zone + canSow (3 vérifications KB).
 // P-2 (échéancier) et P-3 (phase courante) viendront ensuite.
 // ─────────────────────────────────────────────────────────────────────────────
 
+const { aTraduire } = require("./langue.cjs"); // textes affichés par l'app dans la langue de l'utilisateur
 const CLIMAT = require("../src/lib/zonesClimat.json");
 
-// Zone climatique : première règle qui convient (une borne absente n'écarte aucun lieu), centre sans GPS
+// Zone climatique en France : première règle qui convient (une borne absente n'écarte aucun lieu), centre sans GPS
 function zoneFromLatLon(lat, lon) {
   if (typeof lat !== "number" || typeof lon !== "number") return CLIMAT.defaut;
   const regle = CLIMAT.france.find((r) => !(lat < r.latMin || lat > r.latMax || lat >= r.latSous || lat <= r.latSur
     || lon < r.lonMin || lon > r.lonMax || lon >= r.lonSous || lon <= r.lonSur));
   return regle ? regle.zone : CLIMAT.defaut;
 }
+
+// Zone du jardin d'un compte (profil : lat, lon, pays, departement) ; pays inconnu ou non couvert : règle de la France
+function zoneDuJardin(p) {
+  const pays = CLIMAT.pays[p?.pays];
+  if (!pays?.zone) return zoneFromLatLon(p?.lat, p?.lon);
+  return pays.ardennes && p.lat < pays.ardennes.provinces[p.departement] ? pays.ardennes.zone : pays.zone;
+}
+
+// Jardin dans un pays que l'app ne couvre pas encore : ni calendrier, ni date, ni rappel de saison
+const paysCouvert = (p) => !p?.pays || p.pays in CLIMAT.pays;
+const zoneMeteo = (p) => (paysCouvert(p) ? zoneDuJardin(p) : "hors"); // pour la date de 1re tonte (api/weather.js)
+// Jardin en France, outre-mer compris (« Besoin d'un pro ? », lois françaises) ; liens Amazon.fr : pas dans tous les pays couverts
+const enFrance = (p) => !p?.pays || p.pays === "FR" || CLIMAT.outreMer.includes(p.pays);
+const liensAmazon = (p) => enFrance(p) || Boolean(CLIMAT.pays[p.pays]?.amazon);
 
 // ── Prochaine fenêtre indicative (texte) selon la zone et le mois courant ────
 // Sert au message de blocage. Les mois sont INDICATIFS (la vraie décision = sol réel).
@@ -41,11 +56,6 @@ function dayOfYear(month, day, year = 2026) {
   const start = new Date(year, 0, 0);
   return Math.floor((d - start) / 86400000);
 }
-
-// Formate [mois, jour] en texte français court (ex. "15 août").
-const MOIS_FR = ["", "janvier", "février", "mars", "avril", "mai", "juin",
-  "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-function texteDate([m, j]) { return `${j} ${MOIS_FR[m]}`; }
 
 // Détermine, pour une date de semis donnée, dans quelle fenêtre on se situe
 // et le verdict de DATE (avant temp. sol).
@@ -98,71 +108,32 @@ function verdictDate(zone, dateSemis) {
 // canSow — DÉCISION DE SEMIS (dates fines par zone + temp. sol cumulative)
 //
 // Logique : le verdict de DATE (grille par zone) donne la base.
-//   - trop_tot / trop_tard → bloque (peutForcer:false) + prochaine fenêtre
-//   - avertissement (entre début possible et optimal) → avertissement (peutForcer:true)
+//   - hors saison (trop tôt / trop tard) → bloque + prochaine fenêtre
+//   - entre début possible et optimal → avertissement
 //   - optimal → feu_vert
 // La TEMP. SOL (si fournie) peut RÉTROGRADER un feu_vert en avertissement
 //   (sol hors [soilMin,soilMax]), jamais débloquer un blocage de saison.
+// Décision seulement (motif, saison, date, sol) : l'app écrit l'explication dans la langue de l'utilisateur
+// (raisonDuVerdict, src/pages/Parcours.jsx), le serveur aussi (prochaineFenetre, api/relances.cjs).
 // ─────────────────────────────────────────────────────────────────────────────
-function canSow({ zoneKey, lat, lon, soilTemp, month, dateSemis, soilTempSource = "reel" }) {
-  const key = zoneKey || zoneFromLatLon(lat, lon);
-  const zone = ZONES[key] || ZONES.centre;
-
+function canSow({ zoneKey, lat, lon, soilTemp, dateSemis, soilTempSource = "reel" }) {
+  const zone = ZONES[zoneKey || zoneFromLatLon(lat, lon)] || ZONES.centre;
   const vd = verdictDate(zone, dateSemis);
-  if (!vd) {
-    return { verdict: "bloque", zone: zone.label, verif: 0,
-      raison: "Date de semis invalide.", peutForcer: false };
-  }
+  if (!vd) return { verdict: "bloque", motif: "date_invalide", zone: zone.label };
 
-  // ── Cas hors saison (trop tôt / trop tard) → bloqué + prochaine fenêtre ────
   if (vd.statut === "trop_tot") {
-    const p = vd.prochaine;
-    const saisonTxt = p.saison === "automne" ? "d'automne" : "de printemps";
-    const prochaineFenetre = `la fenêtre ${saisonTxt} (à partir du ${texteDate(p.debutPossible)})`;
-    return { verdict: "bloque", zone: zone.label, verif: 2,
-      raison: `Ce n'est pas encore la bonne période pour semer dans votre zone (${zone.label}). Semer maintenant exposerait le jeune gazon à des conditions défavorables.`,
-      prochaineFenetre, peutForcer: false };
+    const { saison, debutPossible } = vd.prochaine;
+    return { verdict: "bloque", motif: "hors_saison", zone: zone.label, saison, date: debutPossible };
   }
 
-  // ── Verdict de base selon la date ─────────────────────────────────────────
-  let verdict = vd.statut === "optimal" ? "feu_vert" : "avertissement";
-  let raison, verif;
-  const f = vd.f;
-  const fenTxt = vd.fenetre === "automne" ? "d'automne" : "de printemps";
-
-  if (verdict === "avertissement") {
-    verif = 3;
-    raison = `Le semis est possible, mais la fenêtre ${fenTxt} de votre zone (${zone.label}) devient vraiment optimale à partir du ${texteDate(f.debutOptimal)}. Patienter quelques jours donnerait de meilleurs résultats.`;
-  } else {
-    verif = 0;
-    raison = `Nous sommes en pleine fenêtre ${fenTxt} pour votre zone (${zone.label}) : c'est le moment idéal pour semer.`;
-  }
-
-  // ── Temp. sol : peut rétrograder un feu_vert (jamais débloquer) ────────────
-  if (typeof soilTemp === "number") {
-    const horsFourchette = soilTemp < zone.soilMin || soilTemp > zone.soilMax;
-    if (horsFourchette) {
-      const sens = soilTemp < zone.soilMin ? "encore trop froid" : "trop chaud";
-      if (verdict === "feu_vert") {
-        verdict = "avertissement";
-        verif = 1;
-        raison = `La saison est favorable, mais votre sol est ${sens} (${soilTemp.toFixed(0)}°C, idéal ${zone.soilMin}-${zone.soilMax}°C). Attendez quelques jours qu'il se stabilise pour de meilleurs résultats.`;
-      } else {
-        // déjà avertissement : on enrichit la raison
-        raison += ` De plus, votre sol est ${sens} (${soilTemp.toFixed(0)}°C).`;
-      }
-    }
-  }
-
-  const nuance = soilTempSource === "estime" && typeof soilTemp !== "number"
-    ? " (analyse basée sur les moyennes saisonnières de votre zone ; la mesure réelle du sol est disponible en Premium)"
-    : "";
-
+  const optimal = vd.statut === "optimal", mesure = typeof soilTemp === "number";
+  const sens = !mesure ? null : soilTemp < zone.soilMin ? "froid" : soilTemp > zone.soilMax ? "chaud" : null;
   return {
-    verdict, zone: zone.label, verif,
-    raison: raison + nuance,
-    peutForcer: true,
-    fenetre: vd.fenetre,
+    verdict: optimal && !sens ? "feu_vert" : "avertissement",
+    motif: !optimal ? "bientot" : sens ? "sol" : "optimal",
+    zone: zone.label, saison: vd.fenetre, date: vd.f.debutOptimal,
+    sol: sens && { sens, temperature: Math.round(soilTemp), min: zone.soilMin, max: zone.soilMax },
+    estime: !mesure && soilTempSource === "estime",
   };
 }
 
@@ -175,49 +146,49 @@ function canSow({ zoneKey, lat, lon, soilTemp, month, dateSemis, soilTempSource 
 // ─────────────────────────────────────────────────────────────────────────────
 const PHASES = [
   {
-    phase: 0, cle: "fenetre", nom: "Fenêtre de semis",
+    phase: 0, cle: "fenetre", nom: aTraduire("Fenêtre de semis"),
     jourDebut: null, jourFin: -7,   // avant la préparation
-    action: "Surveillance de la fenêtre optimale (température du sol).",
+    action: aTraduire("Surveillance de la fenêtre optimale (température du sol)."),
     arrosage: null,
   },
   {
-    phase: 1, cle: "preparation", nom: "Préparation du sol",
+    phase: 1, cle: "preparation", nom: aTraduire("Préparation du sol"),
     jourDebut: -7, jourFin: 0,
     action: {
-      creation: "Travail complet : décompactage, nivellement, amendement.",
-      regarnissage: "Scarification + apport d'un terreau de surface.",
+      creation: aTraduire("Travail complet : décompactage, nivellement, amendement."),
+      regarnissage: aTraduire("Scarification + apport d'un terreau de surface."),
     },
     arrosage: null,
   },
   {
-    phase: 2, cle: "semis", nom: "Semis",
+    phase: 2, cle: "semis", nom: aTraduire("Semis"),
     jourDebut: 0, jourFin: 0,
     action: {
-      creation: "Semis (~35 g/m²) + roulage + premier arrosage copieux.",
-      regarnissage: "Semis des zones (~25 g/m²) + roulage + premier arrosage copieux.",
+      creation: aTraduire("Semis (~35 g/m²) + roulage + premier arrosage copieux."),
+      regarnissage: aTraduire("Semis des zones (~25 g/m²) + roulage + premier arrosage copieux."),
     },
-    arrosage: "Premier arrosage copieux (contact graine/sol).",
+    arrosage: aTraduire("Premier arrosage copieux (contact graine/sol)."),
   },
   {
-    phase: 3, cle: "germination", nom: "Germination",
+    phase: 3, cle: "germination", nom: aTraduire("Germination"),
     jourDebut: 1, jourFin: 21,
-    action: "Maintenir l'humidité constante en surface (phase critique).",
-    arrosage: "Quotidien léger — garder le sol humide sans détremper.",
+    action: aTraduire("Maintenir l'humidité constante en surface (phase critique)."),
+    arrosage: aTraduire("Quotidien léger — garder le sol humide sans détremper."),
   },
   {
-    phase: 4, cle: "levee", nom: "Levée",
+    phase: 4, cle: "levee", nom: aTraduire("Levée"),
     jourDebut: 21, jourFin: 45,
     action: {
-      creation: "Espacer les arrosages ; première tonte haute quand ~8-10 cm.",
-      regarnissage: "Repérer les zones clairsemées à re-semer ; première tonte quand ~8-10 cm.",
+      creation: aTraduire("Espacer les arrosages ; première tonte haute quand ~8-10 cm."),
+      regarnissage: aTraduire("Repérer les zones clairsemées à re-semer ; première tonte quand ~8-10 cm."),
     },
-    arrosage: "Progressivement espacé.",
+    arrosage: aTraduire("Progressivement espacé."),
   },
   {
-    phase: 5, cle: "consolidation", nom: "Consolidation",
+    phase: 5, cle: "consolidation", nom: aTraduire("Consolidation"),
     jourDebut: 45, jourFin: 60,
-    action: "Premier engrais de démarrage puis bascule en entretien classique.",
-    arrosage: "Retour au cycle normal.",
+    action: aTraduire("Premier engrais de démarrage puis bascule en entretien classique."),
+    arrosage: aTraduire("Retour au cycle normal."),
   },
 ];
 
@@ -276,13 +247,15 @@ const BLOCAGES = {
   // la hauteur. Comme on n'a pas la hauteur réelle, on borne par le jour : la
   // 1re tonte n'est possible qu'à partir de la levée établie (~J21).
   tonte: {
+    nom: aTraduire("Tonte"),
     phasesMin: 4,       // avant la phase 4, tonte bloquée
-    message: "Première tonte déconseillée avant la levée établie (~3 semaines). Tondre trop tôt arrache les jeunes pousses.",
+    message: aTraduire("Première tonte déconseillée avant la levée établie (~3 semaines). Tondre trop tôt arrache les jeunes pousses."),
   },
   // Phase 5 : engrais trop précoce — bloqué avant la consolidation (~J45).
   engrais: {
+    nom: aTraduire("Engrais"),
     phasesMin: 5,
-    message: "Engrais de démarrage déconseillé avant la consolidation (45 à 60 jours après le semis). Trop précoce, il brûle les jeunes racines.",
+    message: aTraduire("Engrais de démarrage déconseillé avant la consolidation (45 à 60 jours après le semis). Trop précoce, il brûle les jeunes racines."),
   },
 };
 
@@ -297,7 +270,7 @@ function jourRelatif(dateSemis, today) {
 // currentPhase — état du jour d'un parcours actif.
 //   type, dateSemis : comme buildSchedule
 //   today : date courante (défaut aujourd'hui)
-// Retourne { phase, cle, nom, jour, action, arrosage, blocages:[{action,message}] }
+// Retourne { phase, cle, nom, jour, action, arrosage, blocages:[{nom,message}] }
 // ou un état terminé si J > 60.
 function currentPhase({ type, dateSemis, today }) {
   if (!dateSemis) return null;
@@ -310,9 +283,9 @@ function currentPhase({ type, dateSemis, today }) {
 
   // Parcours terminé au-delà de J60
   if (j > 60) {
-    return { phase: 5, cle: "termine", nom: "Parcours terminé", jour: j,
-      action: "Votre gazon est établi. Retour à l'entretien classique.",
-      arrosage: "Cycle normal.", blocages: [], termine: true };
+    return { phase: 5, cle: "termine", nom: aTraduire("Parcours terminé"), jour: j,
+      action: aTraduire("Votre gazon est établi. Retour à l'entretien classique."),
+      arrosage: aTraduire("Cycle normal."), blocages: [], termine: true };
   }
 
   // Trouver la phase dont [jourDebut, jourFin] contient j.
@@ -337,10 +310,8 @@ function currentPhase({ type, dateSemis, today }) {
 
   // Blocages applicables à cette phase
   const blocages = [];
-  for (const [action, rule] of Object.entries(BLOCAGES)) {
-    if (ph.phase < rule.phasesMin) {
-      blocages.push({ action, message: rule.message });
-    }
+  for (const { nom, phasesMin, message } of Object.values(BLOCAGES)) {
+    if (ph.phase < phasesMin) blocages.push({ nom, message });
   }
 
   return {
@@ -355,18 +326,4 @@ function currentPhase({ type, dateSemis, today }) {
   };
 }
 
-
-// ─────────────────────────────────────────────────────────────────────────────
-// JALONS PONCTUELS par phase (validables par l'utilisateur dans l'écran de suivi)
-// Cocher un jalon = suivi/gamification ; NE change PAS la phase (gouvernée par le temps).
-// Un jalon n'est cochable que si la phase courante >= phaseMin du jalon.
-// Les phases 0 (fenêtre) et 3 (germination = arrosage récurrent) n'ont pas de jalon ponctuel.
-// ─────────────────────────────────────────────────────────────────────────────
-const JALONS = [
-  { cle: "sol_prepare",    phase: 1, phaseMin: 1, label: "Sol préparé",                 icon: "🪓" },
-  { cle: "seme",           phase: 2, phaseMin: 2, label: "Semé",                        icon: "🌱" },
-  { cle: "premiere_tonte", phase: 4, phaseMin: 4, label: "Première tonte effectuée",     icon: "✂️" },
-  { cle: "engrais_demarr", phase: 5, phaseMin: 5, label: "Engrais de démarrage appliqué", icon: "🧪" },
-];
-
-module.exports = { canSow, zoneFromLatLon, ZONES, buildSchedule, PHASES, currentPhase, JALONS };
+module.exports = { canSow, zoneFromLatLon, zoneDuJardin, zoneMeteo, paysCouvert, enFrance, liensAmazon, ZONES, currentPhase };

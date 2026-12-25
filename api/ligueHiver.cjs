@@ -11,6 +11,7 @@
 const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, compteExclu } = require("./auth.cjs");
 const { accesPremiumCompte } = require("./premium.cjs");
+const { enFrance } = require("./parcoursEngine.cjs");
 const L = require("../src/lib/ligueHiver.json");
 
 const JOUR = 86400000;
@@ -100,7 +101,8 @@ async function handler(req, res) {
 }
 
 // Tâche du matin : réponses expliquées des semaines passées (astuces « Le savais-tu ? ») et, par utilisateur, la semaine
-// en cours avec le défi et le quiz déjà faits ou non (contexte ligue du moteur de notifications). null hors de la ligue.
+// en cours avec le défi et le quiz déjà faits ou non (contexte ligue du moteur de notifications ; les astuces seules pour un
+// jardin hors de France, où la ligue n'existe pas : CGU 6 g). null hors de la ligue.
 async function contexteNotifications(supabase, jour) {
   const n = semaineDe(jour);
   if (!n) return null;
@@ -111,7 +113,7 @@ async function contexteNotifications(supabase, jour) {
   for (const r of data || []) faits[r.user_id] = { defi: !!r.defi_le, quiz: quizFait(r) };
   const astuces = L.programme.slice(0, n - 1).flatMap(s => s.quiz.map(q => ({ title: "📚 Le savais-tu ?", body: q.explication })));
   const commun = { semaine: n, debutSemaine: debutSemaine(n), programme: L.programme[n - 1], points: L.points, astuces };
-  return { astuces, pour: (userId) => ({ ...commun, defi: false, quiz: false, ...faits[userId] }) };
+  return { astuces, pour: (userId, profile) => enFrance(profile) ? { ...commun, defi: false, quiz: false, ...faits[userId] } : { astuces } };
 }
 
 // Participations supprimées le 1er août qui suit la fin de la saison (saisons « AAAA-AAAA »)

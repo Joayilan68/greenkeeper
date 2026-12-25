@@ -1,0 +1,69 @@
+// scripts/materielArticle.mjs — « Le matériel conseillé » d'un article Conseils : produits du catalogue Amazon
+// (src/lib/amazonProducts.js, catégories listées dans l'en-tête « produits ») et, pour la tonte, tondeuses de la boutique
+// LawnMaster (src/lib/boutiques.json, réseau Awin : cookie demandé au premier clic, src/lib/cookieBoutique.mjs). Un bouton
+// « Voir … › » sur chaque ligne (constat de Jordan du 17/11/2026 : sans lui, les lignes ne ressemblaient pas à des liens).
+import { readFileSync } from "node:fs";
+import AMAZON_PRODUCTS from "../src/lib/amazonProducts.js";
+import { choisirTondeuse, atteint } from "../src/lib/tondeuses.mjs";
+import { choixAwin, noterChoixAwin, lienBoutique, fenetreBoutique } from "../src/lib/cookieBoutique.mjs";
+import ouverture from "../api/ouverture.cjs";
+import { esc, typo } from "./conseils-template.mjs";
+
+const lire = (nom) => JSON.parse(readFileSync(new URL(`../src/lib/${nom}`, import.meta.url), "utf8"));
+const TONTE = lire("tonteGazon.json");
+const BOUTIQUE = lire("boutiques.json");
+const nombre = (n, decimales = 0) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: decimales });
+const euros = (n) => `${nombre(n, Number.isInteger(n) ? 0 : 2)} €`;
+const reperes = (p) => `coupe de ${p.coupe.map(n => nombre(n)).join(" à ")} cm, jusqu'à ${nombre(p.surfaceMax)} m²`;
+
+// Catalogue de Bob (/produits.json) : fiches complètes, une tondeuse par gamme (pour un gazon universel), avec ses hauteurs ;
+// graines selon le gazon en place (« gazons »)
+const fiche = (p) => ({ label: p.coupe ? `${p.label} (${reperes(p)})` : p.label, marque: p.marque, prix: p.prix, url: p.url });
+export const CATALOGUE = Object.fromEntries(Object.entries(AMAZON_PRODUCTS)
+  .map(([cle, cat]) => [cle, { label: cat.label, tiers: Object.fromEntries(Object.entries(cat.tiers || {})
+    .map(([gamme, p]) => [gamme, Array.isArray(p) ? choisirTondeuse(p, TONTE, { gamme }) : p])
+    .filter(([, p]) => p?.label && p.prix && p.url).map(([gamme, p]) => [gamme, fiche(p)])),
+  ...(cat.gazons && { gazons: Object.fromEntries(Object.entries(cat.gazons).map(([type, v]) => [type, v && fiche(cat.tiers.qualite[v])])) }) }])
+  .filter(([, cat]) => Object.keys(cat.tiers).length));
+
+// Tondeuses d'un article : la moins chère de chaque type (filaire, batterie, robot) parmi celles qui atteignent les hauteurs
+// d'un gazon universel toute l'année. En-tête « tondeuses » : « mulching », celles qui l'ont ; « robot », seulement des robots.
+export const TONDEUSES = ["mulching", "robot"];
+const SAISONS = ["printemps", "ete", "canicule", "automne"];
+function tondeuses(liste, besoin) {
+  const bonnes = liste.filter(p => SAISONS.every(s => atteint(p.coupe, s, TONTE)) && (!besoin || p.type === besoin || p[besoin]))
+    .sort((a, b) => a.prix - b.prix);
+  return besoin === "robot" ? bonnes.slice(0, 3) : ["filaire", "batterie", "robot"].map(type => bonnes.find(p => p.type === type)).filter(Boolean);
+}
+
+const ligne = (p, vendeur, attributs) => `<a href="${esc(p.url)}" target="_blank" ${attributs}><span>${typo(esc(p.label))}${p.marque ? ` — ${esc(p.marque)}` : ""}${p.coupe
+  ? `<i>${typo(esc(reperes(p).replace(/^c/, "C")))}</i>` : ""}</span><span>~${typo(euros(p.prix))}<b>Voir ${vendeur} ›</b></span></a>`;
+
+// Premier clic vers la boutique : choix du cookie, puis choix gardé ; chaque clic est annoncé à la mesure des pages
+// (événement « boutique », compté par le script suivi() de scripts/conseils-template.mjs)
+const scriptBoutique = () => `<script>(function(){
+${[choixAwin, noterChoixAwin, lienBoutique, fenetreBoutique].join("\n")}
+var A=${JSON.stringify(BOUTIQUE.awin)},T=${JSON.stringify(Object.fromEntries(Object.entries(BOUTIQUE.textes).map(([cle, texte]) => [cle, typo(texte)])))};
+[].forEach.call(document.querySelectorAll("a[data-boutique]"),function(a){var page=a.href;
+a.addEventListener("click",function(e){var c=choixAwin(A);
+function compter(ok){a.dispatchEvent(new CustomEvent("boutique",{bubbles:true,detail:ok}));}
+if(c){a.href=lienBoutique(A,page,c.ok);compter(c.ok);}
+else if(fenetreBoutique(A,page,T,compter))e.preventDefault();
+else compter(false);});});})();</script>`;
+
+// Encadré d'un article : 3 gammes par catégorie et 4 produits Amazon au plus, puis les tondeuses LawnMaster (pas en production
+// tant que la boutique n'y est pas ouverte : src/lib/enAttente.json) ; renvoi vers le
+// kit de saison de l'app (lienKit)
+export function blocMateriel(a, lienKit) {
+  const cles = (a.produits || "").split(",").map(x => x.trim()).filter(Boolean);
+  const amazon = cles.flatMap(cle => (cle === "tonte" ? tondeuses([...new Set(Object.values(AMAZON_PRODUCTS.tonte.tiers).flat())], a.tondeuses)
+    : Object.values(CATALOGUE[cle]?.tiers || {}).slice(0, 3)).map(p => ({ ...p, cle }))).slice(0, 4);
+  const boutique = cles.includes("tonte") && ouverture.ouvert("boutique") ? tondeuses(BOUTIQUE.tondeuses, a.tondeuses) : [];
+  if (!amazon.length) return "";
+  return `<div class="shop"><h2>🛒 Le matériel conseillé</h2>${amazon.map(p =>
+    ligne(p, "sur Amazon", `rel="sponsored noopener noreferrer" data-amazon="${esc(p.cle)}"`)).join("")}${boutique.map(p =>
+    ligne({ ...p, url: BOUTIQUE.adresse + p.page }, `chez ${BOUTIQUE.nom}`, `rel="sponsored noopener" data-boutique="${esc(p.id)}"`)).join("")}
+<p class="kit">📱 Dans l'app Mongazon360 : le <b>kit de saison</b> calculé pour votre surface et votre budget. <a href="${lienKit}">Essayer l'app gratuitement</a></p>
+<small>Liens partenaires Amazon : en tant que Partenaire Amazon, Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût pour vous.${boutique.length
+    ? ` ${BOUTIQUE.nom} : même principe, par le réseau d'affiliation Awin.` : ""} Prix indicatifs.</small></div>${boutique.length ? scriptBoutique() : ""}`;
+}

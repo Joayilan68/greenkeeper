@@ -27,6 +27,7 @@ import { MentionsLegales, Confidentialite, CGU, CGV, Cookies } from "./pages/Leg
 // Conseils en mode app : chargés à la demande (pas de poids en plus au premier chargement)
 const ConseilsApp = lazy(() => import("./pages/ConseilsApp"));
 import Layout from "./components/Layout";
+import { JardinCouvert } from "./components/HorsCalendrier";
 import { WeatherProvider } from "./lib/WeatherContext";
 import { usePilotage }     from "./lib/usePilotage";
 import { useSubscription } from "./lib/useSubscription"; // ✅ statut Premium → WeatherProvider (ET₀/sol)
@@ -35,9 +36,12 @@ import { capturerCode } from "./lib/codeParrainage";
 import { useUTMInjection } from "./lib/useUTMInjection"; // ✅ Bloc 1 — injection Clerk metadata first-touch
 import { trackFunnel }     from "./lib/funnel";          // ✅ suivi d'entonnoir (conversion)
 import { useMesureUsage }  from "./lib/mesure";          // mesure anonyme des pages et des tuiles (refonte)
-import { deviceInfo, isRobot } from "./lib/platform";
+import { deviceInfo, isRobot, estAppPlay } from "./lib/platform";
+import ORIGINE from "./lib/origineVisite.json";
+import { lieuVisiteur } from "./lib/origineVisite.mjs";
 import { apresGeste }            from "./lib/gesteHumain";
 import { connecteProbable }      from "./lib/connecteProbable";
+import { t, T }            from "./lib/langue";
 import { usePageMeta }     from "./lib/usePageMeta";      // titre / description / canonique par page
 import { isAnonPending, getAnonIdIfAny, setAnonPending } from "./lib/anonId"; // ✅ rattachement diagnostic anonyme
 
@@ -47,9 +51,11 @@ const ADMIN_EMAILS = ["mongazon360@gmail.com", "jordankrebs1@gmail.com"];
 // ── Présence quotidienne (DAU) ───────────────────────────────────────────────
 // Enregistre 1 ligne par utilisateur par jour dans daily_active_users.
 // Idempotent (clé composite user_id+day) + garde localStorage : 1 écriture/jour/appareil.
-// Hors admin (appelé uniquement pour les non-admins). Non bloquant.
+// Hors admin (appelé uniquement pour les non-admins). Non bloquant. « play » : app du Google Play (l'app installée depuis le
+// navigateur porte elle aussi « installed »).
 async function pingPresence(userId) {
   if (!userId) return;
+  const play = estAppPlay(); // à chaque ouverture : c'est là que l'appareil s'en souvient
   try {
     const today = new Date().toLocaleDateString("fr-CA"); // YYYY-MM-DD
     const key   = `mg360_dau_ping_${today}`;
@@ -57,7 +63,7 @@ async function pingPresence(userId) {
     const { supabase } = await import("./lib/supabase");
     const { error } = await supabase
       .from("daily_active_users")
-      .upsert({ user_id: userId, day: today, ...deviceInfo() }, { onConflict: "user_id,day", ignoreDuplicates: true });
+      .upsert({ user_id: userId, day: today, ...deviceInfo(), play }, { onConflict: "user_id,day", ignoreDuplicates: true });
     if (!error) localStorage.setItem(key, "1");
   } catch { /* non bloquant */ }
 }
@@ -70,7 +76,7 @@ async function pingPresence(userId) {
 // légale ouverte en arrivant (vérifications automatiques de Google Play, Meta…) : robots relevés le 6/11/2026 ; la visite
 // est comptée sur la page suivante du site, s'il y en a une.
 // Visite comptée au premier geste d'une personne sur la page (gesteHumain.js : robots non déclarés exclus, décision de
-// Jordan du 7/12/2026), avec la page d'arrivée.
+// Jordan du 7/12/2026), avec la page d'arrivée, la source, le pays et la langue (src/lib/origineVisite.mjs).
 const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|mentions-legales)\/?$/i;
 
 // ── Pages visiteur affichées sans attendre le module de connexion (go de Jordan du 13/12/2026) ─────────────────────
@@ -97,6 +103,7 @@ function pingVisit() {
           .insert({
             path,
             ...deviceInfo(),
+            ...lieuVisiteur(ORIGINE),
             source:   String(utm.source || "direct").slice(0, 40),
             campaign: utm.campaign ? String(utm.campaign).slice(0, 80) : null,
           })
@@ -200,15 +207,15 @@ function LoadingScreen() {
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         {lent && (
           <div role="status" style={{ marginTop: 22, color: "#e8f5e9", fontFamily: "inherit" }}>
-            <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.35 }}>Le chargement prend plus de temps que prévu</div>
+            <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.35 }}>{t("Le chargement prend plus de temps que prévu")}</div>
             <p style={{ fontSize: 14, color: "#a5d6a7", lineHeight: 1.5, margin: "8px 0 16px" }}>
-              Ta connexion internet est peut-être lente, ou un bloqueur de publicités empêche l'app de s'ouvrir.
+              {t("Ta connexion internet est peut-être lente, ou un bloqueur de publicités empêche l'app de s'ouvrir.")}
             </p>
             <button onClick={() => window.location.reload()} style={{ background: "linear-gradient(135deg,#43a047,#2e7d32)",
               color: "#fff", border: "none", borderRadius: 12, padding: "12px 22px", fontSize: 15, fontWeight: 800,
-              cursor: "pointer", fontFamily: "inherit" }}>Réessayer</button>
+              cursor: "pointer", fontFamily: "inherit" }}>{t("Réessayer")}</button>
             <p style={{ fontSize: 13, color: "#a5d6a7", margin: "16px 0 0" }}>
-              En attendant : <a href="/conseils" style={{ color: "#c8e6c9", fontWeight: 700 }}>lire nos conseils gazon</a>
+              <T texte={"En attendant : <0>lire nos conseils gazon</0>"} balises={[<a href="/conseils" style={{ color: "#c8e6c9", fontWeight: 700 }} />]} />
             </p>
           </div>
         )}
@@ -305,16 +312,16 @@ function AppRoutes() {
       <Route path="/lire"              element={<Suspense fallback={null}><Connecte><Layout><ConseilsApp /></Layout></Connecte><Visiteur><ConseilsApp visiteur /></Visiteur></Suspense>} />
       <Route path="/lire/:slug"        element={<Suspense fallback={null}><Connecte><Layout><ConseilsApp /></Layout></Connecte><Visiteur><ConseilsApp visiteur /></Visiteur></Suspense>} />
       <Route path="/diagnostic"        element={<PrivateRoute><Layout><Diagnostic /></Layout></PrivateRoute>} />
-      <Route path="/my-lawn"           element={<PrivateRoute><Layout><MyLawn /></Layout></PrivateRoute>} />
-      <Route path="/parcours"          element={<PrivateRoute><Layout><Parcours /></Layout></PrivateRoute>} />
-      <Route path="/today"             element={<PrivateRoute><Layout><Today /></Layout></PrivateRoute>} />
-      <Route path="/products"          element={<PrivateRoute><Layout><Products /></Layout></PrivateRoute>} />
+      <Route path="/my-lawn"           element={<PrivateRoute><Layout><JardinCouvert><MyLawn /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/parcours"          element={<PrivateRoute><Layout><JardinCouvert><Parcours /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/today"             element={<PrivateRoute><Layout><JardinCouvert><Today /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/products"          element={<PrivateRoute><Layout><JardinCouvert><Products /></JardinCouvert></Layout></PrivateRoute>} />
       <Route path="/setup"             element={<PrivateRoute><Layout><Setup /></Layout></PrivateRoute>} />
       <Route path="/classement"        element={<PrivateRoute><Layout><Classement /></Layout></PrivateRoute>} />
-      <Route path="/bilan"             element={<PrivateRoute><Layout><Bilan /></Layout></PrivateRoute>} />
-      <Route path="/printemps"         element={<PrivateRoute><Layout><Printemps /></Layout></PrivateRoute>} />
+      <Route path="/bilan"             element={<PrivateRoute><Layout><JardinCouvert><Bilan /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/printemps"         element={<PrivateRoute><Layout><JardinCouvert><Printemps /></JardinCouvert></Layout></PrivateRoute>} />
       <Route path="/equipements"       element={<PrivateRoute><Layout><Equipements /></Layout></PrivateRoute>} />
-      <Route path="/plan-annuel"       element={<PrivateRoute><Layout><PlanAnnuel /></Layout></PrivateRoute>} />
+      <Route path="/plan-annuel"       element={<PrivateRoute><Layout><JardinCouvert><PlanAnnuel /></JardinCouvert></Layout></PrivateRoute>} />
       <Route path="*"                  element={<SignedOut><RedirectToSignIn /></SignedOut>} />
     </Routes>
   );

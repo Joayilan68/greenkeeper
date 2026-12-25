@@ -16,8 +16,12 @@
 //   • page_view, tuile  → mesure d'usage des pages et des tuiles (voir mesure.js)
 //   • premium_souscrit  → abonnement payant pris (écrit par le webhook Stripe, api/webhook.js)
 //   • conseils_vue      → page Conseils lue (écrit par les pages Conseils, scripts/conseils-template.mjs)
+//   • app_telecharger   → page « Télécharger l'app » (scripts/telechargerApp.mjs) : vue, clic vers Google Play, app ouverte
+//                         (meta.action, meta.appareil)
 //   • amazon_clic       → clic vers Amazon (meta.origine) : « article », encadré « Le matériel conseillé » des pages
-//                         Conseils ; « app », boutons « Voir sur Amazon » (trackAmazonClick) ; « bob », liens de Bob
+//                         Conseils ; « app », boutons « 🛒 Amazon » (BoutonAmazon.jsx) ; « bob », liens de Bob
+//   • partenaire_clic   → clic vers la boutique LawnMaster (meta.origine : « article » ou « app » ; meta.produit ;
+//                         meta.cookie : cookie d'Awin accepté ou non, src/lib/cookieBoutique.mjs)
 //
 // Les vues (landing_view, auth_screen_view) sont limitées à 1 par SESSION de
 // navigateur pour que l'entonnoir soit comparable étape par étape. Les clics

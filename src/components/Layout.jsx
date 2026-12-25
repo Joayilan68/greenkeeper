@@ -1,7 +1,9 @@
 import BottomNav from "./BottomNav";
 import AIAssistant from "./AIAssistant";
+import ErrorBoundary from "./ErrorBoundary";
 import TrialBanner from "./TrialBanner";
 import { appShell } from "../lib/styles";
+import { t, T } from "../lib/langue";
 
 // ✅ Footer discret intégrant la marque Mongazon360®
 // Marque EUIPO déposée le 30/05/2026 et enregistrée le 22/09/2026 — ® justifié depuis l'enregistrement
@@ -16,12 +18,9 @@ function BrandFooter() {
       lineHeight: 1.6,
       opacity:    0.7,
     }}>
-      <div style={{ fontWeight: 600 }}>
-        © {year} Mongazon360<sup style={{ fontSize: 8 }}>®</sup>
+      <div style={{ fontWeight: 600 }}><T texte={"© {year} Mongazon360<0>®</0>"} vars={{ year }} balises={[<sup style={{ fontSize: 8 }} />]} />
       </div>
-      <div style={{ fontSize: 9, marginTop: 2 }}>
-        Marque déposée et enregistrée à l'EUIPO — Tous droits réservés
-      </div>
+      <div style={{ fontSize: 9, marginTop: 2 }}>{t("Marque déposée et enregistrée à l'EUIPO — Tous droits réservés")}</div>
     </div>
   );
 }
@@ -33,7 +32,7 @@ export default function Layout({ children }) {
       {children}
       <BrandFooter />
       <BottomNav />
-      <AIAssistant />
+      <ErrorBoundary repli={null}><AIAssistant /></ErrorBoundary>
     </div>
   );
 }

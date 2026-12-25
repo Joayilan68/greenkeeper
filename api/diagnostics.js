@@ -5,6 +5,7 @@
 
 const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId } = require("./auth.cjs");
+const { aTraduire } = require("./langue.cjs");
 const SUIVI = require("../src/lib/suiviDiagnostic.json");
 
 const JOUR = 86400000;
@@ -17,12 +18,12 @@ const jourParis = (iso) => new Date(iso).toLocaleDateString("fr-CA", { timeZone:
 function travauxValides(body, diagnostic) {
   const demandees = Array.isArray(body.actions) ? body.actions : [];
   const actions = SUIVI.actions.map(a => a.id).filter(id => demandees.includes(id));
-  if (actions.length !== new Set(demandees).size) return { erreur: "Travaux inconnus" };
+  if (actions.length !== new Set(demandees).size) return { erreur: aTraduire("Travaux inconnus") };
   if (!actions.length) return { travaux: null };
   const t = /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? midiDu(body.date) : NaN;
   const debut = midiDu(jourParis(diagnostic.created_at));
   if (isNaN(t) || t < debut - JOUR || t > debut + SUIVI.avantJours * JOUR || t > Date.now() + JOUR) {
-    return { erreur: "Date des travaux invalide" };
+    return { erreur: aTraduire("Date des travaux invalide") };
   }
   return { travaux: { actions, date: body.date } };
 }
@@ -31,7 +32,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "POST") return res.status(405).end();
 
   const userId = await verifiedUserId(req);
-  if (!userId) return res.status(401).json({ error: "Connexion requise" });
+  if (!userId) return res.status(401).json({ error: aTraduire("Connexion requise") });
 
   try {
     const supabase = createClient(
@@ -41,7 +42,7 @@ module.exports = async function handler(req, res) {
 
     if (req.method === "POST") {
       const body = req.body || {};
-      if (!UUID.test(String(body.id || ""))) return res.status(404).json({ error: "Diagnostic introuvable" });
+      if (!UUID.test(String(body.id || ""))) return res.status(404).json({ error: aTraduire("Diagnostic introuvable") });
       const { data: diagnostic, error: erreurLecture } = await supabase
         .from("diagnostics")
         .select("id, created_at")
@@ -49,7 +50,7 @@ module.exports = async function handler(req, res) {
         .eq("user_id", userId)
         .maybeSingle();
       if (erreurLecture) throw new Error(erreurLecture.message);
-      if (!diagnostic) return res.status(404).json({ error: "Diagnostic introuvable" });
+      if (!diagnostic) return res.status(404).json({ error: aTraduire("Diagnostic introuvable") });
 
       const { travaux, erreur } = travauxValides(body, diagnostic);
       if (erreur) return res.status(400).json({ error: erreur });

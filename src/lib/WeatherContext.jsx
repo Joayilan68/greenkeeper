@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { computeAlerts } from "./lawn";
+import { zoneMeteo } from "./planEntretien";
 import { lieuDuJardin, PROFIL_CHANGE } from "./useProfile";
 
 export const WeatherContext = createContext(null);
@@ -19,7 +20,7 @@ export function WeatherProvider({ children, isPaid }) {
   const [alerts, setAlerts]         = useState([]);
   const [loading, setLoading]       = useState(false);
   const [locLoading, setLocLoading] = useState(false);
-  const [error, setError]           = useState(null);
+  const [error, setError]           = useState(null); // « position » (refusée ou absente) ou « meteo » (service en panne)
   const [lue, setLue]               = useState(false); // une réponse (ou une panne) est arrivée pour le lieu connu
 
   // Auto-geolocate on mount — Premium uniquement
@@ -33,7 +34,7 @@ export function WeatherProvider({ children, isPaid }) {
   useEffect(() => {
     const relire = () => setJardin((avant) => {
       const relu = lieuDuJardin();
-      return relu?.lat === avant?.lat && relu?.lon === avant?.lon ? avant : relu;
+      return JSON.stringify(relu) === JSON.stringify(avant) ? avant : relu;
     });
     window.addEventListener(PROFIL_CHANGE, relire);
     return () => window.removeEventListener(PROFIL_CHANGE, relire);
@@ -52,7 +53,7 @@ export function WeatherProvider({ children, isPaid }) {
   }, [location, jardin, isPaid]); // eslint-disable-line
 
   const fetchLocation = () => {
-    if (!navigator.geolocation) { setError("Géolocalisation non supportée"); return; }
+    if (!navigator.geolocation) { setError("position"); return; }
     setLocLoading(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -69,7 +70,7 @@ export function WeatherProvider({ children, isPaid }) {
         } catch {}
         setLocLoading(false);
       },
-      () => { setError("Permission géolocalisation refusée"); setLocLoading(false); }
+      () => { setError("position"); setLocLoading(false); }
     );
   };
 
@@ -79,7 +80,7 @@ export function WeatherProvider({ children, isPaid }) {
     try {
       // Jeton Clerk : le serveur applique les mesures de la station connectée de l'utilisateur au jour 0
       const token = await window.Clerk?.session?.getToken().catch(() => null);
-      const r = await fetch(`/api/weather?lat=${lat}&lon=${lon}&premium=${isPaid ? "true" : "false"}${jardin ? `&jardin=${jardin.lat},${jardin.lon}` : ""}`,
+      const r = await fetch(`/api/weather?lat=${lat}&lon=${lon}&premium=${isPaid ? "true" : "false"}${jardin ? `&jardin=${jardin.lat},${jardin.lon}&zone=${zoneMeteo(jardin)}` : ""}`,
         token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
       const d = await r.json();
       if (remplacee()) return;
@@ -108,7 +109,7 @@ export function WeatherProvider({ children, isPaid }) {
       setAlerts(computeAlerts(days));
     } catch {
       if (remplacee()) return;
-      setError("Erreur météo");
+      setError("meteo");
     }
     setLoading(false);
     setLue(true);

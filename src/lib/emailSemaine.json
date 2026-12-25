@@ -3,9 +3,9 @@
     "titre": "Le conseil de la semaine pour votre pelouse",
     "texte": "Chaque vendredi, le bon geste du moment et l'article de la semaine, par email. Gratuit, sans compte.",
     "champ": "Votre email",
-    "accord": "J'accepte de recevoir l'email hebdomadaire de Mongazon360. Je peux me désinscrire en un clic.",
+    "accord": "J'accepte de recevoir par email le conseil de la semaine, les nouveautés et les offres de Mongazon360. Je peux me désinscrire en un clic.",
     "bouton": "Je m'inscris",
-    "petit": "Un email de confirmation vous est envoyé : l'inscription ne compte qu'après votre clic. Votre adresse ne sert qu'à cet email.",
+    "petit": "Un email de confirmation vous est envoyé : l'inscription ne compte qu'après votre clic. Votre adresse ne sert qu'à nos emails : jamais vendue, jamais prêtée.",
     "merci": "Presque fini : confirmez votre inscription avec le lien que nous venons de vous envoyer (pensez à regarder dans les indésirables).",
     "sansAccord": "Cochez la case pour accepter de recevoir l'email."
   },
@@ -14,7 +14,7 @@
     "fichier": "/calendrier/calendrier-pelouse-{annee}-{region}.pdf",
     "apercu": "/calendrier/calendrier-pelouse-{annee}.webp",
     "cadeau": "En cadeau : le calendrier {annee} de votre région, à imprimer. Les 12 mois au recto, chaque geste expliqué au verso.",
-    "petit": "Un email de confirmation vous est envoyé : votre clic valide l'inscription et vous donne le calendrier. Votre adresse ne sert qu'à ces emails.",
+    "petit": "Un email de confirmation vous est envoyé : votre clic valide l'inscription et vous donne le calendrier. Votre adresse ne sert qu'à nos emails : jamais vendue, jamais prêtée.",
     "merci": "Presque fini : confirmez votre inscription avec le lien que nous venons de vous envoyer, et le calendrier est à vous (pensez à regarder dans les indésirables). Déjà inscrit ? Vous le recevez directement.",
     "page": {
       "titre": "Recevez ce calendrier à imprimer",

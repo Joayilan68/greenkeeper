@@ -7,6 +7,8 @@
 //     abonné → crédit Stripe d'un mois sur la prochaine facture. Récompenses versées par la tâche du matin.
 // Conditions publiées dans les CGV (article « Parrainage et codes créateurs »).
 
+const { aTraduire, langueDuCompte } = require("./langue.cjs");
+
 const MOIS_OFFERT_JOURS = 30;
 const RECOMPENSES_PAR_AN = 12;
 const CREDIT_ABONNE_CENTIMES = Math.round(require("../src/lib/offreSaison.json").prixMensuel * 100); // un mois au prix mensuel
@@ -76,14 +78,14 @@ async function monCode(sb, userId) {
 // Code saisi ou reçu par lien à l'inscription : 1 mois offert au filleul. Erreurs lisibles par l'utilisateur.
 async function utiliserCode(sb, userId, brut) {
   const code = normCode(brut);
-  if (!codeValide(code)) throw new Error("Code invalide");
+  if (!codeValide(code)) throw new Error(aTraduire("Code invalide"));
   const { data: c } = await sb.from("codes").select("code, type, user_id, actif").eq("code", code).maybeSingle();
-  if (!c || !c.actif) throw new Error("Ce code n'existe pas ou n'est plus actif");
-  if (c.user_id === userId) throw new Error("Tu ne peux pas utiliser ton propre code");
+  if (!c || !c.actif) throw new Error(aTraduire("Ce code n'existe pas ou n'est plus actif"));
+  if (c.user_id === userId) throw new Error(aTraduire("Tu ne peux pas utiliser ton propre code"));
   const u = await clerkClient().users.getUser(userId);
-  if (Date.now() - u.createdAt > 7 * 86400000) throw new Error("Le code se saisit dans les 7 jours qui suivent l'inscription");
+  if (Date.now() - u.createdAt > 7 * 86400000) throw new Error(aTraduire("Le code se saisit dans les 7 jours qui suivent l'inscription"));
   const { data: deja } = await sb.from("parrainages").select("code").eq("filleul_id", userId).maybeSingle();
-  if (deja) throw new Error("Un code a déjà été utilisé sur ce compte");
+  if (deja) throw new Error(aTraduire("Un code a déjà été utilisé sur ce compte"));
   const { error } = await sb.from("parrainages").insert({ filleul_id: userId, code });
   if (error) throw error;
   const subscribed = u.publicMetadata?.isSubscribed === true;
@@ -92,19 +94,12 @@ async function utiliserCode(sb, userId, brut) {
 }
 
 // Email au parrain récompensé (transactionnel) ; un échec d'envoi ne remet pas en cause la récompense
-async function prevenirParrain(u, message) {
+async function prevenirParrain(sb, u, recompense) {
   const email = u.primaryEmailAddress?.emailAddress || u.emailAddresses?.[0]?.emailAddress;
   if (!email) return;
   try {
-    await require("./resend.cjs").envoyerEmail({
-      from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
-      subject: "🎁 Ton parrainage t'a fait gagner 1 mois",
-      html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1b3a24">
-        <h2 style="color:#2e7d32">Merci ${u.firstName || ""} !</h2>
-        <p>Un ami que tu as parrainé utilise maintenant Mongazon360 : ${message}</p>
-        <p>Continue de partager ton lien depuis Mon Gazon → « Parraine tes amis » (12 mois offerts par an au plus).</p>
-        <p><a href="https://mongazon360.fr/my-lawn" style="background:#2e7d32;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Ouvrir Mongazon360</a></p></div>`,
-    });
+    await require("./resend.cjs").envoyerEmail(require("./emailsCompte.cjs").parrainRecompense(
+      { langue: await langueDuCompte(sb, u.id), email, prenom: u.firstName, ...recompense }));
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Parrainage — email au parrain non envoyé", e, { "Parrain": u.id });
   }
@@ -123,7 +118,7 @@ async function recompenserParrains(sb) {
       const { data: codesParrain } = await sb.from("codes").select("code").eq("user_id", parrain);
       const { count: dejaRecompense } = await sb.from("parrainages").select("filleul_id", { count: "exact", head: true })
         .in("code", (codesParrain || []).map(c => c.code)).gte("recompense_at", an);
-      let recompense = "plafond annuel atteint", message = null;
+      let recompense = "plafond annuel atteint", gagne = null; // gagne : ce que l'email annonce
       const u = await clerkClient().users.getUser(parrain);
       if ((dejaRecompense || 0) < RECOMPENSES_PAR_AN) {
         if (u.publicMetadata?.isSubscribed === true) {
@@ -136,15 +131,15 @@ async function recompenserParrains(sb) {
           });
           if (!r.ok) throw new Error(`Stripe : crédit de parrainage refusé (HTTP ${r.status})`);
           recompense = "crédit Stripe 1 mois";
-          message = `un crédit de ${(CREDIT_ABONNE_CENTIMES / 100).toFixed(2).replace(".", ",")} € est déduit de ta prochaine facture Premium.`;
+          gagne = { credit: CREDIT_ABONNE_CENTIMES / 100 };
         } else {
           const until = await offrirJours(sb, parrain, MOIS_OFFERT_JOURS, `Parrainage ${p.code}`);
           recompense = until ? `Premium offert jusqu'au ${until}` : "Premium déjà offert à vie";
-          if (until) message = `ton Premium est offert jusqu'au ${new Date(until).toLocaleDateString("fr-FR")}.`;
+          if (until) gagne = { jusque: until };
         }
       }
       await sb.from("parrainages").update({ recompense_at: new Date().toISOString(), recompense }).eq("filleul_id", p.filleul_id);
-      if (message) await prevenirParrain(u, message);
+      if (gagne) await prevenirParrain(sb, u, gagne);
       n++;
     } catch (e) {
       // Un parrain en erreur n'empêche pas les autres ; il sera retenté le lendemain

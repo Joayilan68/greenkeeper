@@ -4,6 +4,8 @@ import { appShell } from "../lib/styles";
 import { isInAppBrowser } from "../lib/inapp";
 import { trackFunnelOncePerSession } from "../lib/funnel";
 import BarreVisiteur from "../components/BarreVisiteur";
+import ChoixLangue from "../components/ChoixLangue";
+import { t } from "../lib/langue";
 
 // Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite, lues sur
 // le formulaire de Clerk (classes « cl- » prévues pour sa personnalisation), qui ne prévient pas l'app de ce qui s'y passe :
@@ -104,10 +106,10 @@ export default function Login({ mode = "signin" }) {
           Mongazon360<sup style={{ fontSize: 12, fontWeight: 600, marginLeft: 2, color: "#81c784" }}>®</sup>
         </div>
         <div style={{ fontSize: 13, color: "#81c784", marginTop: 4 }}>
-          {isSignup ? "Crée ton compte — c'est immédiat" : "Content de te revoir"}
+          {isSignup ? t("Crée ton compte — c'est immédiat") : t("Content de te revoir")}
         </div>
         <div style={{ display:"inline-block", marginTop:14, fontSize:12.5, fontWeight:700, color:"#0b1f12", background:"linear-gradient(135deg,#66BB6A,#43A047)", borderRadius:999, padding:"6px 16px" }}>
-          🎁 7 jours de Premium offerts
+          {t("🎁 7 jours de Premium offerts")}
         </div>
       </div>
 
@@ -125,14 +127,14 @@ export default function Login({ mode = "signin" }) {
               <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
               <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
-            Continuer avec Google
+            {t("Continuer avec Google")}
           </button>
           <div style={{ fontSize: 11, color: "#81c784", textAlign: "center", marginTop: 8, lineHeight: 1.4 }}>
-            Ouvre ton navigateur (Google ne fonctionne pas dans Instagram)
+            {t("Ouvre ton navigateur (Google ne fonctionne pas dans Instagram)")}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 0 4px" }}>
             <div style={{ flex: 1, height: 1, background: "rgba(165,214,167,0.25)" }} />
-            <span style={{ fontSize: 12, color: "#81c784" }}>ou avec ton email</span>
+            <span style={{ fontSize: 12, color: "#81c784" }}>{t("ou avec ton email")}</span>
             <div style={{ flex: 1, height: 1, background: "rgba(165,214,167,0.25)" }} />
           </div>
         </div>
@@ -160,8 +162,11 @@ export default function Login({ mode = "signin" }) {
 
       {/* ✅ Mention légale discrète marque déposée */}
       <div style={{ marginTop: 20, fontSize: 10, color: "#4a7c5c", textAlign: "center", maxWidth: 360, lineHeight: 1.6 }}>
-        Mongazon360® est une marque déposée et enregistrée à l'EUIPO — protégée dans les 27 pays de l'Union européenne.
+        {t("Mongazon360® est une marque déposée et enregistrée à l'EUIPO — protégée dans les 27 pays de l'Union européenne.")}
       </div>
+
+      {/* Langue : celle du téléphone, sinon choisie ici (src/lib/langue.js) */}
+      <ChoixLangue />
 
       {/* Barre du bas du visiteur : création de compte et connexion restent dans l'app (décision de Jordan du 29/10/2026) */}
       <BarreVisiteur />

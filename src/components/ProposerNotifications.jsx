@@ -8,6 +8,7 @@ import { useUser } from "@clerk/clerk-react";
 import { usePushNotifications } from "../lib/usePushNotifications";
 import { useConsents } from "../lib/useConsents";
 import { useReminders } from "../lib/useReminders";
+import { t } from "../lib/langue";
 
 const CLE_REPORT = "mg360_notif_plus_tard";
 const REPORT_JOURS = 14;
@@ -47,18 +48,15 @@ export default function ProposerNotifications({ titre, texte }) {
       border:"1px solid rgba(102,187,106,0.35)", borderRadius:16, padding:"16px", marginBottom:12 }}>
       <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:6 }}>🔔 {titre}</div>
       <div style={{ fontSize:12.5, color:"#a5d6a7", lineHeight:1.55, marginBottom:12 }}>
-        {texte} Au plus 2 conseils par jour, plus les alertes gel ou canicule ; désactivable dans Paramètres.
-      </div>
+        {t("{texte} Au plus 2 conseils par jour, plus les alertes gel ou canicule ; désactivable dans Paramètres.", { texte })}</div>
       {error && <div style={{ fontSize:11.5, color:"#ffcc80", lineHeight:1.5, marginBottom:10 }}>⚠️ {error}</div>}
       <button onClick={async () => { if (!loading && await activer()) setMasque(true); }} disabled={loading}
         style={{ width:"100%", padding:"12px", borderRadius:12, border:"none", background:"linear-gradient(135deg,#43a047,#2e7d32)",
           color:"#fff", fontWeight:800, fontSize:14, cursor:"pointer", fontFamily:"inherit", opacity: loading ? 0.7 : 1 }}>
-        {loading ? "…" : "Activer les notifications"}
+        {loading ? "…" : t("Activer les notifications")}
       </button>
       <button onClick={plusTard} style={{ display:"block", margin:"8px auto 0", background:"none", border:"none", color:"#81c784",
-        fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>
-        Plus tard
-      </button>
+        fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>{t("Plus tard")}</button>
     </div>
   );
 }

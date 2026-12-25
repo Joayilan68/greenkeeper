@@ -3,148 +3,9 @@
 // GET  /api/send → cron quotidien 8h00 (Vercel cron, en-tête Authorization: Bearer CRON_SECRET obligatoire)
 
 const { envoyerEmail } = require("./resend.cjs");
-
-function buildReminderHtml(reminders, userName, profile) {
-  const year = new Date().getFullYear();
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"/></head>
-<body style="font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:20px;">
-<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 20px rgba(0,0,0,0.1);">
-  <div style="background:#1a4731;padding:24px 28px;">
-    <div style="display:flex;align-items:center;gap:12px;">
-      <span style="font-size:32px;">🌿</span>
-      <div>
-        <div style="color:#a5d6a7;font-size:18px;font-weight:800;">Mongazon360<sup style="font-size:10px;">®</sup></div>
-        <div style="color:#4a7c5c;font-size:11px;font-style:italic;">Tant qu'il y a gazon, il y a match</div>
-      </div>
-    </div>
-  </div>
-  <div style="padding:24px 28px;">
-    <div style="font-size:20px;font-weight:800;color:#1a4731;margin-bottom:6px;">👋 Bonjour ${userName} !</div>
-    <div style="font-size:13px;color:#555;margin-bottom:20px;line-height:1.6;">
-      Voici vos rappels d'entretien du jour.
-      ${profile && profile.pelouse ? `<br/>Gazon : ${profile.pelouse} — Sol : ${profile.sol} — ${profile.surface}m²` : ""}
-    </div>
-    <div style="margin-bottom:24px;">
-      ${reminders.map(r => `
-      <div style="display:flex;align-items:flex-start;gap:14px;padding:14px;background:#f9fbe7;border-radius:12px;border-left:4px solid #43a047;margin-bottom:10px;">
-        <span style="font-size:28px;line-height:1;">${r.icon}</span>
-        <div style="flex:1;">
-          <div style="font-size:15px;font-weight:800;color:#1a4731;margin-bottom:4px;">${r.label}</div>
-          <div style="font-size:12px;color:#555;line-height:1.5;">${r.desc}</div>
-        </div>
-      </div>`).join("")}
-    </div>
-    <div style="text-align:center;margin-bottom:20px;">
-      <a href="https://mongazon360.fr/today" style="background:#1a4731;color:#fff;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:14px;font-weight:800;display:inline-block;">
-        🌿 Ouvrir Mongazon360 →
-      </a>
-    </div>
-    <div style="text-align:center;padding:16px 0 8px;border-top:1px solid #e8f5e9;margin-top:8px;">
-      <p style="color:#52b788;font-size:12px;font-weight:600;margin:0 0 4px;">
-        L'équipe Mongazon360<sup style="font-size:8px;">®</sup>
-      </p>
-    </div>
-  </div>
-  <div style="background:#f9fbe7;padding:14px 28px;border-top:1px solid #e8f5e9;text-align:center;">
-    <div style="color:#4a7c5c;font-size:10px;">Mongazon360<sup style="font-size:7px;">®</sup> — Rappels personnalisés</div>
-    <div style="color:#81c784;font-size:9px;margin-top:4px;">
-      © ${year} Mongazon360<sup style="font-size:7px;">®</sup> — Marque déposée et enregistrée à l'EUIPO ·
-      <a href="https://mongazon360.fr/mentions-legales" style="color:#52b788;">Mentions légales</a>
-    </div>
-    <div style="color:#9e9e9e;font-size:8px;line-height:1.5;text-align:left;margin-top:10px;padding-top:10px;border-top:1px solid #e8f5e9;">
-      Vous bénéficiez d'un droit d'accès, d'opposition, de rectification, de suppression et, à certaines conditions, de portabilité de vos données personnelles en vous adressant à la Société Mongazon360, <a href="mailto:contact@mongazon360.fr" style="color:#52b788;">contact@mongazon360.fr</a>. Vous avez également le droit de retirer votre consentement à nos envois de nature commerciale à tout moment. Vous bénéficiez également du droit d'introduire une réclamation auprès de la CNIL. Nous vous invitons à consulter notre politique d'utilisation des données personnelles disponible <a href="https://mongazon360.fr/confidentialite" style="color:#52b788;">ici</a>.
-    </div>
-  </div>
-</div>
-</body></html>`;
-}
-
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-
-// Email « Conseil du jour » : relais des notifications quotidiennes pour les comptes
-// qui ont consenti aux conseils mais n'ont pas (ou plus) d'abonnement push actif.
-function buildConseilEmailHtml(prenom, title, body, url = "/today") {
-  const year = new Date().getFullYear();
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"/></head>
-<body style="font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:20px;">
-<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 20px rgba(0,0,0,0.1);">
-  <div style="background:#1a4731;padding:24px 28px;">
-    <div style="color:#a5d6a7;font-size:18px;font-weight:800;">Mongazon360<sup style="font-size:10px;">®</sup></div>
-    <div style="color:#4a7c5c;font-size:11px;font-style:italic;">Tant qu'il y a gazon, il y a match</div>
-  </div>
-  <div style="padding:24px 28px;">
-    <div style="font-size:13px;color:#888;margin-bottom:8px;">Bonjour ${esc(prenom)}, voici le conseil de Bob :</div>
-    <div style="padding:16px;background:#f9fbe7;border-radius:12px;border-left:4px solid #43a047;margin-bottom:24px;">
-      <div style="font-size:17px;font-weight:800;color:#1a4731;margin-bottom:6px;">${esc(title)}</div>
-      <div style="font-size:14px;color:#555;line-height:1.6;">${esc(body)}</div>
-    </div>
-    <div style="text-align:center;margin-bottom:20px;">
-      <a href="https://mongazon360.fr${esc(url)}" style="background:#1a4731;color:#fff;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:14px;font-weight:800;display:inline-block;">🌿 Ouvrir Mongazon360 →</a>
-    </div>
-    <div style="font-size:12px;color:#888;line-height:1.6;">📱 Astuce : autorise les notifications de l'app sur ton téléphone pour recevoir ces conseils en direct plutôt que par email.</div>
-  </div>
-  <div style="background:#f9fbe7;padding:14px 28px;border-top:1px solid #e8f5e9;text-align:center;">
-    <div style="color:#4a7c5c;font-size:10px;">Tu reçois cet email car tu as activé les conseils quotidiens (2 maximum par jour). <a href="https://mongazon360.fr/parametres" style="color:#52b788;">Ne plus les recevoir</a></div>
-    <div style="color:#81c784;font-size:9px;margin-top:4px;">© ${year} Mongazon360<sup style="font-size:7px;">®</sup> — Marque déposée et enregistrée à l'EUIPO · <a href="https://mongazon360.fr/mentions-legales" style="color:#52b788;">Mentions légales</a> · <a href="https://mongazon360.fr/confidentialite" style="color:#52b788;">Confidentialité</a></div>
-  </div>
-</div></body></html>`;
-}
-
-// Email offre / fin de bêta / relance (lien de désinscription vers les Paramètres)
-function buildOffreEmailHtml(prenom, titre, paragraphes, cta, url = "https://mongazon360.fr/subscribe") {
-  const year = new Date().getFullYear();
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"/></head>
-<body style="font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:20px;">
-<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 20px rgba(0,0,0,0.1);">
-  <div style="background:#1a4731;padding:24px 28px;">
-    <div style="color:#a5d6a7;font-size:18px;font-weight:800;">Mongazon360<sup style="font-size:10px;">®</sup></div>
-    <div style="color:#4a7c5c;font-size:11px;font-style:italic;">Tant qu'il y a gazon, il y a match</div>
-  </div>
-  <div style="padding:24px 28px;">
-    <div style="font-size:20px;font-weight:800;color:#1a4731;margin-bottom:12px;">${esc(titre)}</div>
-    <div style="font-size:14px;color:#555;line-height:1.7;margin-bottom:8px;">Bonjour ${esc(prenom)},</div>
-    ${paragraphes.map(p => `<div style="font-size:14px;color:#555;line-height:1.7;margin-bottom:8px;">${p}</div>`).join("")}
-    <div style="text-align:center;margin:24px 0;">
-      <a href="${esc(url)}" style="background:#43a047;color:#fff;text-decoration:none;padding:15px 34px;border-radius:12px;font-size:15px;font-weight:800;display:inline-block;">${esc(cta)} →</a>
-    </div>
-  </div>
-  <div style="background:#f9fbe7;padding:14px 28px;border-top:1px solid #e8f5e9;text-align:center;">
-    <div style="color:#4a7c5c;font-size:10px;"><a href="https://mongazon360.fr/parametres" style="color:#52b788;">Gérer mes préférences d'emails</a></div>
-    <div style="color:#81c784;font-size:9px;margin-top:4px;">© ${year} Mongazon360<sup style="font-size:7px;">®</sup> — Marque déposée et enregistrée à l'EUIPO · <a href="https://mongazon360.fr/mentions-legales" style="color:#52b788;">Mentions légales</a> · <a href="https://mongazon360.fr/confidentialite" style="color:#52b788;">Confidentialité</a></div>
-  </div>
-</div></body></html>`;
-}
-
-// Email de relance fin d'essai Premium (transactionnel — service en cours)
-function buildTrialEmailHtml(prenom, when) {
-  const year = new Date().getFullYear();
-  const { OFFRE } = require("./offreSaison.cjs");
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"/></head>
-<body style="font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:20px;">
-<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 20px rgba(0,0,0,0.1);">
-  <div style="background:#1a4731;padding:24px 28px;">
-    <div style="color:#a5d6a7;font-size:18px;font-weight:800;">Mongazon360<sup style="font-size:10px;">®</sup></div>
-    <div style="color:#4a7c5c;font-size:11px;font-style:italic;">Tant qu'il y a gazon, il y a match</div>
-  </div>
-  <div style="padding:24px 28px;">
-    <div style="font-size:20px;font-weight:800;color:#1a4731;margin-bottom:10px;">⭐ Ton essai Premium se termine ${when}, ${prenom}</div>
-    <div style="font-size:14px;color:#555;line-height:1.7;margin-bottom:8px;">
-      Ces 7 jours t'ont donné accès au <b>diagnostic photo de Bob</b>, à l'<b>arrosage précis</b> et à tous les conseils personnalisés pour ton gazon.
-    </div>
-    <div style="font-size:14px;color:#555;line-height:1.7;margin-bottom:20px;">
-      Pour garder ton gazon sur la bonne voie sans interruption, passe Premium — <b>${String(OFFRE.prixMensuel).replace(".", ",")} €/mois</b>, sans engagement, résiliable à tout moment.
-    </div>
-    <div style="text-align:center;margin:24px 0;">
-      <a href="https://mongazon360.fr/subscribe" style="background:#43a047;color:#fff;text-decoration:none;padding:15px 34px;border-radius:12px;font-size:15px;font-weight:800;display:inline-block;">Garder mon Premium →</a>
-    </div>
-    <div style="font-size:12px;color:#888;line-height:1.6;">Sans action de ta part, ton compte repasse simplement en version gratuite — tu gardes ton profil et ton score. 🌿</div>
-  </div>
-  <div style="background:#f9fbe7;padding:14px 28px;border-top:1px solid #e8f5e9;text-align:center;">
-    <div style="color:#81c784;font-size:9px;">© ${year} Mongazon360<sup style="font-size:7px;">®</sup> — Marque déposée et enregistrée à l'EUIPO · <a href="https://mongazon360.fr/mentions-legales" style="color:#52b788;">Mentions légales</a></div>
-  </div>
-</div></body></html>`;
-}
+const { aTraduire, enLangue, LANGUES, langueDe, langueDuCompte, prix, t } = require("./langue.cjs");
+const { avecMesure, jetonOuverture } = require("./notifOpen.cjs");
+const emailsCompte = require("./emailsCompte.cjs"); // emails aux comptes, dans la langue de leur profil
 
 // Comparaison à temps constant de l'en-tête Authorization avec le secret attendu (secret absent = refus)
 function secretValide(entete, secret) {
@@ -153,10 +14,6 @@ function secretValide(entete, secret) {
   return recu.length === attendu.length && require("crypto").timingSafeEqual(recu, attendu);
 }
 
-// Mesure des clics des emails : jeton signé (compte, date, type de l'envoi) ajouté au lien (m=…) ; l'app le renvoie à
-// l'arrivée à /api/send?type=notif-open (src/main.jsx), qui marque l'envoi « clic » dans reminders.notif_log
-const avecMesure = (chemin, jeton) => `${chemin}${chemin.includes("?") ? "&" : "?"}m=${encodeURIComponent(jeton)}`;
-
 // Abonnement push mort : 404/410 (endpoint expiré), 400/403 (abonnement invalide ou créé avec d'anciennes clés VAPID)
 // sont définitifs → suppression, la table reste propre
 async function supprimerAbonnementMort(supabase, err, uid) {
@@ -164,17 +21,6 @@ async function supprimerAbonnementMort(supabase, err, uid) {
     try { await supabase.from("push_subscriptions").delete().eq("user_id", uid); }
     catch (e) { console.error("prune sub:", uid, e.message); }
   }
-}
-
-// Conseil par email (relais d'une notification pour un compte sans abonnement push)
-async function envoyerConseilEmail(to, prenom, title, body, url) {
-  await envoyerEmail({
-    from:    "Bob de Mongazon360 <bonjour@mongazon360.fr>",
-    to:      [to],
-    subject: title,
-    html:    buildConseilEmailHtml(prenom, title, body, url),
-    headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
-  });
 }
 
 function initWebpush() {
@@ -195,6 +41,44 @@ function initWebpush() {
 const PREFS_NOTIFS = require("../src/lib/preferencesNotifs.json");
 const { heureParis, instantParis } = require("./notificationEngine.cjs");
 
+// Email et prénom d'un compte (Clerk), pour un message envoyé par email faute de notification
+async function contactDuCompte(userId) {
+  const u = await (await fetch(`https://api.clerk.com/v1/users/${userId}`,
+    { headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } })).json();
+  const email = u?.email_addresses?.find(e => e.id === u.primary_email_address_id)?.email_address || u?.email_addresses?.[0]?.email_address;
+  return { email, prenom: u?.first_name };
+}
+
+// Vanne ouverte par l'app qui ne confirme pas sa fermeture, puis la confirme (api/equipements.cjs) : utilisateur prévenu
+// tout de suite, par notification, sinon par email, quelles que soient ses préférences de conseils
+async function alerterVanne(supabase, userId, nom, fermee) {
+  try {
+    const langue = await langueDuCompte(supabase, userId);
+    const { title, body } = enLangue(langue, () => fermee
+      ? { title: t("✅ Vanne fermée"), body: t("« {nom} » a confirmé sa fermeture : tout est rentré dans l'ordre.", { nom }) }
+      : { title: t("⚠️ Vérifie ta vanne d'arrosage"),
+          body: t("« {nom} » n'a pas confirmé sa fermeture après l'arrosage : vérifie qu'elle est fermée, sinon ferme le robinet. L'app continue de lui envoyer l'arrêt.", { nom }) });
+    const { data: sub } = await supabase.from("push_subscriptions").select("subscription").eq("user_id", userId).maybeSingle();
+    if (sub?.subscription) {
+      try {
+        return await initWebpush().sendNotification(sub.subscription, JSON.stringify({ title, body, icon: "/icon-192.png", tag: "vanne-arrosage",
+          url: "/today", actionRoute: "/today" }), { urgency: "high" });
+      } catch (e) { await supprimerAbonnementMort(supabase, e, userId); } // notification impossible : email
+    }
+    const { email, prenom } = await contactDuCompte(userId);
+    if (email) await envoyerEmail(emailsCompte.messageCourt({ langue, email, prenom, titre: title, texte: body, genre: "vanne" }));
+  } catch (e) {
+    await require("./alerting.cjs").reportServerError("Arrosage — alerte de la vanne non envoyée", e, { "Utilisateur": userId });
+  }
+}
+
+// Appel d'une tâche pg_cron de la base : secret de Supabase Vault « tache_publications » dans l'en-tête Authorization
+async function tacheDeLaBase(req, supabase) {
+  const { data: secret, error } = await supabase.rpc("secret_tache_publications");
+  if (error) throw error;
+  return secretValide(req.headers.authorization, secret);
+}
+
 async function envoyerNotifsEnAttente(supabase, { tout = false } = {}) {
   const { data: rows, error } = await supabase.from("reminders").select("user_id, notif_log, preferences")
     .not("notif_log->attente", "is", null);
@@ -204,7 +88,6 @@ async function envoyerNotifsEnAttente(supabase, { tout = false } = {}) {
     && (r.notif_log.attente.date !== jour || tout || Date.parse(r.notif_log.attente.envoi) <= Date.now()));
   if (!dues.length) return 0;
   const { appendNotifLog } = require("./notificationEngine.cjs");
-  const { jetonOuverture } = require("./notifOpen.cjs");
   const ids = dues.map(r => r.user_id);
   const [{ data: subs }, { data: consents }, { data: seriesDuJour }] = await Promise.all([
     supabase.from("push_subscriptions").select("user_id, subscription").in("user_id", ids),
@@ -231,11 +114,10 @@ async function envoyerNotifsEnAttente(supabase, { tout = false } = {}) {
           url: d.url, actionRoute: d.url, t: jeton }));
         canal = "push";
       } else {
-        const u = await (await fetch(`https://api.clerk.com/v1/users/${r.user_id}`,
-          { headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } })).json();
-        const email = u?.email_addresses?.find(e => e.id === u.primary_email_address_id)?.email_address || u?.email_addresses?.[0]?.email_address;
+        const { email, prenom } = await contactDuCompte(r.user_id);
         if (email) {
-          await envoyerConseilEmail(email, u.first_name || "jardinier", d.title, d.body, avecMesure(d.url || "/today", jeton));
+          await envoyerEmail(emailsCompte.messageCourt({ langue: await langueDuCompte(supabase, r.user_id), email, prenom,
+            titre: d.title, texte: d.body, chemin: avecMesure(d.url || "/today", jeton) }));
           canal = "email";
         }
       }
@@ -286,10 +168,9 @@ module.exports = async function handler(req, res) {
       const webpush = initWebpush();
 
       const { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences } = require("./notificationEngine.cjs");
-      const { jetonOuverture } = require("./notifOpen.cjs");
       const { clerkGuestActive, essaiActif } = require("./premium.cjs");
-      // ← nouveau : source de vérité de la phase parcours, partagée avec Today.jsx/phaseParcours()
-      const { currentPhase } = require("./parcoursEngine.cjs");
+      // Parcours (même source que Today.jsx/phaseParcours()) et zone du jardin d'après son pays
+      const { currentPhase, canSow, zoneDuJardin, zoneMeteo, paysCouvert } = require("./parcoursEngine.cjs");
 
       const pruneSub = (err, uid) => supprimerAbonnementMort(supabase, err, uid);
 
@@ -318,9 +199,9 @@ module.exports = async function handler(req, res) {
       // pour rester sous le quota Resend gratuit (100 emails/jour, tous envois confondus).
       const EMAIL_CONSEILS_PAR_CRENEAU = 45;
       let emailFallbackSent = 0, emailFallbackCapped = 0;
-      const sendConseilEmail = async (to, prenom, title, body, url) => {
+      const sendConseilEmail = async (contact, titre, texte, chemin) => {
         if (emailFallbackSent >= EMAIL_CONSEILS_PAR_CRENEAU) { emailFallbackCapped++; return false; }
-        await envoyerConseilEmail(to, prenom, title, body, url);
+        await envoyerEmail(emailsCompte.messageCourt({ ...contact, titre, texte, chemin }));
         emailFallbackSent++;
         return true;
       };
@@ -351,6 +232,7 @@ module.exports = async function handler(req, res) {
       (consentsData || []).forEach(c => { consentMap[c.user_id] = c; });
       const profileMap = {};
       (profilesData || []).forEach(p => { profileMap[p.user_id] = p.data || {}; });
+      const langueDuProfil = (uid) => langueDe(profileMap[uid]?.langue);
       // Actions notées dans l'app depuis 7 mois, par compte : dernière tonte, dernier engrais, dernière aération, et 1re tonte de
       // l'année, qui ouvre la saison dans ce jardin
       const actionsNotees = {};
@@ -375,13 +257,13 @@ module.exports = async function handler(req, res) {
       (parcoursActifsData || []).forEach(p => { parcoursMap[p.user_id] = p; });
 
       // Destinataires des conseils par email : consentement « notifications » sans abonnement push
-      const emailConseilMap = {}; // user_id → { email, prenom }
+      const emailConseilMap = {}; // user_id → { email, prenom, langue }
       if ((consentsData || []).some(c => c.notifications && !subMap[c.user_id])) {
         try {
           for (const u of await getClerkUsers()) {
             const email = primaryEmail(u);
             if (email && consentMap[u.id]?.notifications && !subMap[u.id]) {
-              emailConseilMap[u.id] = { email, prenom: u.first_name || "jardinier" };
+              emailConseilMap[u.id] = { email, prenom: u.first_name, langue: langueDuProfil(u.id) };
             }
           }
         } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — conseils par email", e); }
@@ -402,14 +284,14 @@ module.exports = async function handler(req, res) {
       const annonceParCompte = {};
       if (annonce) {
         try {
-          const { OFFRE, offreEnCours } = require("./offreSaison.cjs");
-          const o = offreEnCours();
-          const offre = o && { prix: `${String(OFFRE.prixOffre).replace(".", ",")} €`, fin: o.finLabel };
+          const { OFFRE, offreEnCours, finOffre } = require("./offreSaison.cjs");
+          const offre = offreEnCours();
           for (const u of await getClerkUsers()) {
             const pm = u.public_metadata || {};
             const premium = pm.isSubscribed === true || ["active", "trialing"].includes(pm.subscriptionStatus)
               || clerkGuestActive(pm) || essaiActif(u.created_at);
-            annonceParCompte[u.id] = annoncePour(annonce, { creeLe: u.created_at, premium, offre });
+            annonceParCompte[u.id] = enLangue(langueDuProfil(u.id), () => annoncePour(annonce, { creeLe: u.created_at, premium,
+              offre: offre && { prixOffre: prix(OFFRE.prixOffre), finOffre: finOffre(offre) } }));
           }
         } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — annonce aux utilisateurs", e); }
       }
@@ -421,35 +303,41 @@ module.exports = async function handler(req, res) {
       catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ligue d'hiver", e); }
 
       // Le conseil de la semaine, le matin (même article que la carte de l'accueil : src/lib/conseilSemaine.mjs), sans les
-      // articles du défi et du quiz d'hiver de la semaine et de la suivante ; liste des articles publiée sur le site
-      let articleSemaine = null;
+      // articles du défi et du quiz d'hiver de la semaine et de la suivante ; dans chaque langue ouverte, liste des articles
+      // publiée sur le site
+      const articlesSemaine = {};
       if (slot === "matin") {
+        const signaler = (e) => require("./alerting.cjs").reportServerError("Tâche planifiée — conseil de la semaine", e);
         try {
           const { conseilDeLaSemaine, articlesDuQuiz } = await import("../src/lib/conseilSemaine.mjs");
-          const r = await fetch("https://mongazon360.fr/conseils-app/index.json", { signal: AbortSignal.timeout(10000) });
-          if (!r.ok) throw new Error(`liste des articles : HTTP ${r.status}`);
           const exclus = articlesDuQuiz(require("../src/lib/ligueHiver.json").programme, ligueHiver.semaineDe(today));
-          const choix = conseilDeLaSemaine(await r.json(), today, exclus);
-          if (choix) articleSemaine = { slug: choix.article.slug, titre: choix.article.title, nouveau: choix.nouveau };
-        } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — conseil de la semaine", e); }
+          await Promise.all(LANGUES.map(async (langue) => {
+            const r = await fetch(`https://mongazon360.fr/conseils-app/${langue === "fr" ? "" : `${langue}/`}index.json`, { signal: AbortSignal.timeout(10000) });
+            if (!r.ok) throw new Error(`liste des articles (${langue}) : HTTP ${r.status}`);
+            const choix = conseilDeLaSemaine(await r.json(), today, exclus);
+            if (choix) articlesSemaine[langue] = { slug: choix.article.slug, titre: choix.article.title, nouveau: choix.nouveau };
+          }).map((lecture) => lecture.catch(signaler)));
+        } catch (e) { await signaler(e); }
       }
 
       // Cache météo par zone arrondie (1 fetch/zone/exécution → protège le quota)
       const weatherCache = {}; // séries Open-Meteo par coordonnées (partagées entre utilisateurs)
-      // Utilisateurs ayant une station météo ou un arrosage Gardena (capteur de sol) : mesures du jardin appliquées au jour 0
+      // Utilisateurs ayant une station météo ou un capteur de sol lu avec l'arrosage : mesures du jardin appliquées au jour 0
       const { data: stationsData } = await supabase.from("equipements").select("user_id, type, marque").in("type", ["station", "arrosage"]);
       const avecStation = new Set((stationsData || []).filter(e => e.type === "station").map(e => e.user_id));
-      const avecGardena = new Set((stationsData || []).filter(e => e.marque === "gardena").map(e => e.user_id));
+      const { BOXES } = require("./boxes.cjs");
+      const avecCapteur = new Set((stationsData || []).filter(e => ["gardena", ...Object.keys(BOXES)].includes(e.marque)).map(e => e.user_id));
       const { mesuresStation, appliquerStation, mesureSol, appliquerSol, etatSol } = require("./equipements.cjs");
       async function getWeatherForUser(profile, userId) {
         const lat = profile && profile.lat;
         const lon = profile && profile.lon;
         if (typeof lat !== "number" || typeof lon !== "number") return null;
-        const key = `${lat.toFixed(2)}_${lon.toFixed(2)}`;
+        const zone = zoneMeteo(profile);
+        const key = `${lat.toFixed(2)}_${lon.toFixed(2)}_${zone}`;
         if (!(key in weatherCache)) {
           try {
             const base = process.env.SELF_BASE_URL || "https://mongazon360.fr";
-            const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&premium=true`);
+            const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&premium=true&zone=${zone}`);
             weatherCache[key] = r.ok ? ((await r.json()).daily || {}) : null;
           } catch (e) {
             require("./alerting.cjs").reportServerError("Tâche planifiée — météo", e);
@@ -463,7 +351,7 @@ module.exports = async function handler(req, res) {
           m = await mesuresStation(supabase, userId).catch(() => null);
           if (m) d = appliquerStation(d, m);
         }
-        if (m || avecGardena.has(userId)) {
+        if (m || avecCapteur.has(userId)) {
           sol = await mesureSol(supabase, userId, m).catch(() => null);
           d = appliquerSol(d, sol);
         }
@@ -498,7 +386,6 @@ module.exports = async function handler(req, res) {
         try {
           const { palierDu, messageRelance, marquerRetours, ajouterRelance, etapeDemarrage, messageDemarrage,
             jamaisRevenu, aRegarnir, JOUR_FINAL_DEMARRAGE } = require("./relances.cjs");
-          const { canSow } = require("./parcoursEngine.cjs");
           const { ADMIN_EMAILS } = require("./auth.cjs");
           const remMap = {};
           (remindersData || []).forEach(r => { remMap[r.user_id] = r; });
@@ -523,6 +410,7 @@ module.exports = async function handler(req, res) {
             const email = primaryEmail(u);
             if (u.banned || ADMIN_EMAILS.includes((email || "").toLowerCase())) continue;
             if (profileMap[u.id]?.notifs?.rythme === "alertes") continue; // « Alertes seulement » (Paramètres → Mes notifications)
+            if (!paysCouvert(profileMap[u.id])) continue; // pas encore de calendrier à lui proposer
             const consent = consentMap[u.id] || {};
             // Démarrage = message de service (prise en main du compte) : par email même sans les conseils de Bob
             const canal = consent.notifications && subMap[u.id] ? "push"
@@ -550,9 +438,11 @@ module.exports = async function handler(req, res) {
               probleme = Array.isArray(diag?.problemes) ? diag.problemes[0] || null : null;
             }
             // Zones à regarnir : fenêtre de semis de sa zone aujourd'hui (base de connaissances)
-            const semis = final && aRegarnir(probleme) ? canSow({ lat: profile.lat, lon: profile.lon, dateSemis: today, soilTempSource: "estime" }) : null;
-            const contexte = { ville: profile.ville, action, conseil: conseilDuJour(today, month), profilComplet, probleme, premier, final, semis };
-            const msg = palier ? messageRelance(palier, contexte) : messageDemarrage(etape, contexte);
+            const semis = final && aRegarnir(probleme) ? canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today, soilTempSource: "estime" }) : null;
+            const msg = enLangue(profile.langue, () => {
+              const contexte = { ville: profile.ville, action, conseil: conseilDuJour(today, month), profilComplet, probleme, premier, final, semis };
+              return palier ? messageRelance(palier, contexte) : messageDemarrage(etape, contexte);
+            });
             const typeMsg = palier ? `relance_${palier}` : `demarrage_${etape}`;
 
             try {
@@ -569,13 +459,8 @@ module.exports = async function handler(req, res) {
                 }
                 relancesPush++;
               } else {
-                await envoyerEmail({
-                  from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email], subject: msg.title,
-                  html: buildOffreEmailHtml(u.first_name || "jardinier", msg.title, [esc(msg.body)],
-                    msg.bouton || (profilComplet ? "Ouvrir Mongazon360" : "Créer mon plan"),
-                    `https://mongazon360.fr${avecMesure(msg.url, jetonOuverture(u.id, today, typeMsg))}`),
-                  headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
-                });
+                await envoyerEmail(emailsCompte.relance({ langue: profile.langue, email, prenom: u.first_name, message: msg, profilComplet,
+                  jeton: jetonOuverture(u.id, today, typeMsg) }));
                 if (remMap[u.id]) { // trace de l'email (Pilotage : envois et retours des messages de démarrage et des relances)
                   await supabase.from("reminders").update({
                     notif_log: appendNotifLog(remMap[u.id].notif_log, { date: today, priority: 5, type: typeMsg, slot, channel: "email" }),
@@ -600,7 +485,7 @@ module.exports = async function handler(req, res) {
       // Bilan du mois précédent (api/bilanMois.cjs) : le matin des 1er, 2 et 3 du mois
       let bilansMois = {};
       if (slot === "matin" && Number(today.slice(8, 10)) <= 3) {
-        try { bilansMois = await require("./bilanMois.cjs").bilansDuMois(supabase, today); }
+        try { bilansMois = await require("./bilanMois.cjs").bilansDuMois(supabase, today, langueDuProfil); }
         catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — bilan du mois", e); }
       }
 
@@ -637,9 +522,9 @@ module.exports = async function handler(req, res) {
           serie: serieParCompte[user_id] || null,
           parcours: parcoursState,
           joursInactif: joursInactifMap[user_id] ?? 0,
-          ligue: ligueCtx?.pour(user_id) || null,
+          ligue: ligueCtx?.pour(user_id, profile) || null,
           annonce: annonceParCompte[user_id] || null,
-          article: articleSemaine,
+          article: articlesSemaine[langueDe(profile?.langue)] || null,
           bilanMois: bilansMois[user_id] || null,
         });
 
@@ -687,7 +572,7 @@ module.exports = async function handler(req, res) {
         // ── CONSEIL PAR EMAIL : même décision que le push, pour les comptes sans abonnement ──
         if (userConsents.notifications && !sub && contact) {
           try {
-            if (await sendConseilEmail(contact.email, contact.prenom, decision.title, decision.body,
+            if (await sendConseilEmail(contact, decision.title, decision.body,
               avecMesure(decision.url || "/today", jetonOuverture(user_id, today, decision.type)))) {
               logUpdated = appendNotifLog(logUpdated, {
                 date: today, priority: decision.priority, type: decision.type, slot, channel: "email",
@@ -705,15 +590,7 @@ module.exports = async function handler(req, res) {
             : false;
           if (!alreadyEmailedToday) {
             try {
-              await envoyerEmail({
-                from:    "Mongazon360 <bonjour@mongazon360.fr>",
-                to:      [email],
-                subject: `🌿 [Mongazon360®] ${decision.title}`,
-                html:    buildReminderHtml(
-                           [{ icon: "⚠️", label: decision.title, desc: decision.body }],
-                           "Jardinier", profile
-                         ),
-              });
+              await envoyerEmail(emailsCompte.messageCourt({ langue: profile.langue, email, titre: decision.title, texte: decision.body, genre: "alerte" }));
               logUpdated = appendNotifLog(logUpdated, {
                 date: today, priority: 1, type: decision.type, slot, channel: "email",
               });
@@ -741,7 +618,7 @@ module.exports = async function handler(req, res) {
       let parcoursSent = 0;
       if (slot === "matin") {
         try {
-          const { canSow } = require("./parcoursEngine.cjs");
+          const { messageFenetre } = require("./relances.cjs");
           const { data: parcoursData } = await supabase
             .from("parcours")
             .select("*")
@@ -751,53 +628,39 @@ module.exports = async function handler(req, res) {
             const profile = profileMap[p.user_id] || {};
             const sub = subMap[p.user_id];
             const consent = consentMap[p.user_id] || {};
-            if (!consent.notifications || !sub) continue; // pas de push possible
+            if (!consent.notifications || !sub || !paysCouvert(profile)) continue; // pas de push possible, ou pas de calendrier
 
-            const lat = profile.lat, lon = profile.lon;
             // Verdict pour AUJOURD'HUI (date du jour = candidat de semis)
-            const verdict = canSow({ lat, lon, dateSemis: today, soilTempSource: "estime" });
+            const verdict = canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today, soilTempSource: "estime" });
 
             const ev = (p.etapes_validees && typeof p.etapes_validees === "object" && !Array.isArray(p.etapes_validees))
               ? p.etapes_validees : {};
             const suivi = ev.fenetre || { nbRappels: 0, premierRappel: null, dernierRappel: null, anticipe: false };
 
-            let notif = null; // { title, body }
+            let envoyer = false;
+            const rappels = suivi.nbRappels || 0;
 
             // ── Fenêtre OUVERTE (feu_vert ou avertissement) → N12 / N13 ────────
             if (verdict.verdict === "feu_vert" || verdict.verdict === "avertissement") {
-              const n = suivi.nbRappels || 0;
               // N13 : quotidien les 7 premiers jours, puis 1 fois tous les 3 jours
               const dernier = suivi.dernierRappel ? new Date(suivi.dernierRappel) : null;
               const joursDepuisDernier = dernier ? Math.floor((Date.now() - dernier.getTime()) / 86400000) : 999;
-              const doitRelancer = (n < 7) ? (joursDepuisDernier >= 1) : (joursDepuisDernier >= 3);
-
-              if (doitRelancer) {
-                const typeLabel = p.type === "regarnissage" ? "regarnissage" : "semis";
-                if (n === 0) {
-                  notif = { title: "🌱 C'est le moment !",
-                    body: `La fenêtre de ${typeLabel} vient de s'ouvrir dans ta région. Ouvre l'app pour démarrer.` };
-                } else if (n < 7) {
-                  notif = { title: "🌱 Fenêtre de semis ouverte",
-                    body: `Ne tarde pas : la fenêtre idéale de ${typeLabel} est en cours. Lance ton parcours.` };
-                } else {
-                  notif = { title: "⏳ La fenêtre file",
-                    body: `Ta fenêtre de ${typeLabel} reste ouverte, mais se referme peu à peu. C'est encore le bon moment.` };
-                }
-                suivi.nbRappels = n + 1;
+              envoyer = joursDepuisDernier >= (rappels < 7 ? 1 : 3);
+              if (envoyer) {
+                suivi.nbRappels = rappels + 1;
                 suivi.premierRappel = suivi.premierRappel || today;
                 suivi.dernierRappel = today;
               }
             }
             // ── Fenêtre PAS ENCORE ouverte → N14 (anticipation, 1 seule fois) ──
-            else if (verdict.verdict === "bloque" && verdict.prochaineFenetre && !suivi.anticipe) {
+            else if (verdict.motif === "hors_saison" && !suivi.anticipe) {
               // On envoie l'anticipation une seule fois quand on approche (heuristique :
               // dès qu'un parcours en attente est vu et pas encore anticipé).
-              notif = { title: "⏳ Ta fenêtre de semis approche",
-                body: `Prochaine occasion : ${verdict.prochaineFenetre}. Profites-en pour préparer ton sol.` };
-              suivi.anticipe = true;
+              envoyer = suivi.anticipe = true;
             }
 
-            if (notif) {
+            if (envoyer) {
+              const notif = enLangue(profile.langue, () => messageFenetre({ regarnissage: p.type === "regarnissage", verdict, rappels }));
               try {
                 await webpush.sendNotification(sub, JSON.stringify({
                   title: notif.title, body: notif.body,
@@ -860,22 +723,18 @@ module.exports = async function handler(req, res) {
                 || pm.subscriptionStatus === "trialing" || clerkGuestActive(pm)) continue;
 
             const daysLeft = Math.ceil((u.created_at + ESSAI_MS - Date.now()) / 86400000);
-            let flagKey = null, when = null;
-            if      (daysLeft === 2 && !um.trialRemindedJ2) { flagKey = "trialRemindedJ2"; when = "dans 2 jours"; }
-            else if (daysLeft === 1 && !um.trialRemindedJ1) { flagKey = "trialRemindedJ1"; when = "demain"; }
-            else if (daysLeft <= 0 && daysLeft >= -1 && !um.trialRemindedJ0)  { flagKey = "trialRemindedJ0"; when = "aujourd'hui"; }
-            if (!flagKey) continue;
+            const jours = daysLeft === -1 ? 0 : daysLeft, flagKey = [0, 1, 2].includes(jours) ? `trialRemindedJ${jours}` : null;
+            if (!flagKey || um[flagKey]) continue;
 
             const email  = primaryEmail(u);
             const sub    = subMap[u.id];
             const consent = consentMap[u.id] || {};
-            const prenom = u.first_name || "Jardinier";
+            const langue = langueDuProfil(u.id);
 
             if (consent.notifications && sub) {
               try {
                 await webpush.sendNotification(sub, JSON.stringify({
-                  title: `⭐ Ton essai Premium se termine ${when}`,
-                  body:  "Garde le diagnostic de Bob et l'arrosage précis — passe Premium en un clic.",
+                  ...emailsCompte.notificationFinEssai({ langue, jours }),
                   icon: "/icon-192.png", tag: "mg360-trial-end", url: "/subscribe", actionRoute: "/subscribe",
                 }));
                 pushedToday.add(u.id);
@@ -883,12 +742,7 @@ module.exports = async function handler(req, res) {
             }
             if (email) {
               try {
-                await envoyerEmail({
-                  from: "Mongazon360 <bonjour@mongazon360.fr>",
-                  to: [email],
-                  subject: `⭐ Ton essai Premium Mongazon360 se termine ${when}`,
-                  html: buildTrialEmailHtml(prenom, when),
-                });
+                await envoyerEmail(emailsCompte.finEssai({ langue, email, prenom: u.first_name, jours }));
               } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — email de fin d'essai", e, { user: u.id }); }
             }
             try {
@@ -911,13 +765,7 @@ module.exports = async function handler(req, res) {
       let offreEmails = 0;
       if (slot === "matin") {
         try {
-          const { OFFRE, offreEnCours } = require("./offreSaison.cjs");
-          const euros = (n) => `${String(n).replace(".", ",")} €`;
-          const sendOffre = async (to, subject, html) => {
-            await envoyerEmail({ from: "Mongazon360 <bonjour@mongazon360.fr>", to: [to], subject, html,
-              headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" } });
-            offreEmails++;
-          };
+          const { offreEnCours } = require("./offreSaison.cjs");
           const offre = offreEnCours();
           const saisonKey = offre && `${new Date().getMonth() < 6 && offre.nom === "hiver" ? new Date().getFullYear() - 1 : new Date().getFullYear()}-${offre.nom}`;
           let campagne = 0;
@@ -926,24 +774,15 @@ module.exports = async function handler(req, res) {
             const pm = u.public_metadata || {};
             const email = primaryEmail(u);
             if (!email) continue;
-            const prenom = u.first_name || "jardinier";
+            const compte = { langue: langueDuProfil(u.id), email, prenom: u.first_name };
 
             // 1. Fin de bêta à J-7 / J-1
             if (pm.guestAccess === true && pm.guestUntil) {
               const joursRestants = Math.round((Date.parse(pm.guestUntil) - Date.parse(today)) / 86400000);
               if (joursRestants === 7 || joursRestants === 1) {
                 const lendemain = new Date(Date.parse(pm.guestUntil) + 36 * 3600e3);
-                const offreApres = offreEnCours(lendemain);
-                const dateFin = new Date(pm.guestUntil).toLocaleDateString("fr-FR");
-                await sendOffre(email,
-                  joursRestants === 1 ? "🌿 Ton accès Premium bêta se termine demain" : `🌿 Ton accès Premium bêta se termine le ${dateFin}`,
-                  buildOffreEmailHtml(prenom, "Merci d'avoir testé Mongazon360 Premium 🙏", [
-                    `Ton accès Premium de bêta-testeur se termine le <b>${dateFin}</b>. Tes retours ont beaucoup aidé à faire grandir l'app.`,
-                    offreApres
-                      ? `Pour continuer avec Bob, le diagnostic photo et l'arrosage précis : <b>Premium 1 an à ${euros(OFFRE.prixOffre)}</b> au lieu de ${euros(OFFRE.prixAnnuel)}, du lendemain jusqu'au ${offreApres.finLabel}.`
-                      : "Pour continuer avec Bob, le diagnostic photo et l'arrosage précis, passe Premium en un clic.",
-                    "Sans action de ta part, ton compte repasse simplement en version gratuite : tu gardes ton profil, ton historique et ton score.",
-                  ], offreApres ? `Premium 1 an à ${euros(OFFRE.prixOffre)}` : "Passer Premium"));
+                await envoyerEmail(emailsCompte.finPremiumOffert({ ...compte, jours: joursRestants, fin: pm.guestUntil, offre: offreEnCours(lendemain) }));
+                offreEmails++;
               }
               continue;
             }
@@ -952,15 +791,8 @@ module.exports = async function handler(req, res) {
             if (!offre || campagne >= 25 || relancesDuJour.has(u.id)) continue;
             if (!consentMap[u.id]?.marketing || (u.private_metadata || {}).offreSaison === saisonKey) continue;
             if (pm.isSubscribed === true || pm.subscriptionStatus === "active" || pm.subscriptionStatus === "trialing" || clerkGuestActive(pm)) continue;
-            await sendOffre(email,
-              `${offre.nom === "hiver" ? "❄️" : "☀️"} Premium 1 an à ${euros(OFFRE.prixOffre)} — jusqu'au ${offre.finLabel}`,
-              buildOffreEmailHtml(prenom, `Offre ${offre.nom === "hiver" ? "d'hiver" : "d'été"} : Premium 1 an à ${euros(OFFRE.prixOffre)}`, [
-                `Jusqu'au <b>${offre.finLabel}</b>, l'abonnement Premium annuel est à <b>${euros(OFFRE.prixOffre)} la première année</b> au lieu de ${euros(OFFRE.prixAnnuel)}.`,
-                offre.nom === "hiver"
-                  ? "Le bon moment pour préparer le printemps : diagnostic photo par Bob, plan d'entretien personnalisé, arrosage précis dès les premières chaleurs."
-                  : "Le bon moment pour sauver ton gazon de l'été : arrosage calculé au millimètre, alertes canicule, diagnostic photo par Bob.",
-                `Offre valable sur l'abonnement annuel souscrit sur le site, renouvelé ensuite à ${euros(OFFRE.prixAnnuel)}/an, résiliable à tout moment.`,
-              ], "J'en profite"));
+            await envoyerEmail(emailsCompte.offreSaison({ ...compte, offre }));
+            offreEmails++;
             await fetch(`https://api.clerk.com/v1/users/${u.id}/metadata`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` },
@@ -978,7 +810,7 @@ module.exports = async function handler(req, res) {
       let relancesBob = 0;
       if (slot === "matin") {
         try {
-          const { OFFRE, offreEnCours } = require("./offreSaison.cjs");
+          const { offreEnCours } = require("./offreSaison.cjs");
           const mois = today.slice(0, 7);
           const { data: questions, error } = await supabase.from("rate_limits").select("user_id")
             .eq("endpoint", "bob_free").gte("window_start", `${mois}-01`).limit(10000);
@@ -986,10 +818,6 @@ module.exports = async function handler(req, res) {
           const parCompte = {};
           for (const q of questions || []) parCompte[q.user_id] = (parCompte[q.user_id] || 0) + 1;
           const auMax = new Set(Object.keys(parCompte).filter(id => parCompte[id] >= 3));
-          const offre = offreEnCours();
-          const euros = (n) => `${String(n).replace(".", ",")} €`;
-          const moisSuivant = new Date(Date.UTC(+mois.slice(0, 4), +mois.slice(5, 7), 1))
-            .toLocaleDateString("fr-FR", { month: "long", timeZone: "UTC" });
 
           for (const u of auMax.size ? await getClerkUsers() : []) {
             if (relancesBob >= 15) break;
@@ -1000,19 +828,7 @@ module.exports = async function handler(req, res) {
             const email = primaryEmail(u);
             if (!email) continue;
 
-            await envoyerEmail({
-              from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
-              subject: "🤖 Tu as posé tes 3 questions à Bob ce mois-ci",
-              headers: { "List-Unsubscribe": "<https://mongazon360.fr/parametres>" },
-              html: buildOffreEmailHtml(u.first_name || "jardinier", "Bob a encore plein de conseils pour toi 🌿", [
-                `Tu as utilisé tes 3 questions gratuites à Bob ce mois-ci. Elles reviennent le 1er ${moisSuivant}.`,
-                "Avec <b>Premium</b>, Bob répond à <b>20 questions par jour</b>, analyse tes photos de pelouse (diagnostic photo) et calcule l'arrosage au millimètre selon la météo de ta commune.",
-                offre
-                  ? `Jusqu'au <b>${offre.finLabel}</b> : <b>Premium 1 an à ${euros(OFFRE.prixOffre)}</b> au lieu de ${euros(OFFRE.prixAnnuel)}, sur le site.`
-                  : `Premium : ${euros(OFFRE.prixMensuel)} par mois sans engagement, ou ${euros(OFFRE.prixAnnuel)} par an.`,
-                "🎁 Autre possibilité : <b>parraine un ami</b> depuis Mon Gazon → « Parraine tes amis ». Il a 1 mois de Premium offert, et toi aussi dès qu'il utilise l'app.",
-              ], offre ? `Premium 1 an à ${euros(OFFRE.prixOffre)}` : "Passer Premium"),
-            });
+            await envoyerEmail(emailsCompte.questionsBob({ langue: langueDuProfil(u.id), email, prenom: u.first_name, offre: offreEnCours(), mois }));
             const m = await fetch(`https://api.clerk.com/v1/users/${u.id}/metadata`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` },
@@ -1080,10 +896,10 @@ module.exports = async function handler(req, res) {
       // n'ont pas déjà reçu de push (moteur intelligent ou relance essai).
       let baselineSent = 0;
       if (slot === "matin") {
-        const tip = conseilDuJour(today, month, ligueCtx?.astuces);
-        // Astuce du jour : seulement si ses préférences la permettent (thème « Astuces », rythme)
+        const astuce = (uid) => enLangue(langueDuProfil(uid), () => conseilDuJour(today, month, ligueCtx?.astuces));
+        // Astuce du jour : seulement si ses préférences la permettent (thème « Astuces », rythme), dans un pays couvert
         const logParCompte = Object.fromEntries((remindersData || []).map(x => [x.user_id, x.notif_log]));
-        const permisSocle = (uid) => permisParPreferences("conseil_jour", profileMap[uid], logParCompte[uid], today);
+        const permisSocle = (uid) => paysCouvert(profileMap[uid]) && permisParPreferences("conseil_jour", profileMap[uid], logParCompte[uid], today);
         for (const s of (subsData || [])) {
           const uid = s.user_id;
           if (pushedToday.has(uid) || (joursInactifMap[uid] ?? 0) >= 7 || !permisSocle(uid)) continue;
@@ -1091,7 +907,7 @@ module.exports = async function handler(req, res) {
           if (!consent.notifications) continue;
           try {
             await webpush.sendNotification(s.subscription, JSON.stringify({
-              title: tip.title, body: tip.body, icon: "/icon-192.png",
+              ...astuce(uid), icon: "/icon-192.png",
               tag: "mg360-conseil-jour", url: "/today", actionRoute: "/today",
             }));
             pushedToday.add(uid);
@@ -1101,7 +917,8 @@ module.exports = async function handler(req, res) {
         for (const [uid, contact] of Object.entries(emailConseilMap)) {
           if (pushedToday.has(uid) || (joursInactifMap[uid] ?? 0) >= 7 || !permisSocle(uid)) continue;
           try {
-            if (await sendConseilEmail(contact.email, contact.prenom, tip.title, tip.body)) pushedToday.add(uid);
+            const { title, body } = astuce(uid);
+            if (await sendConseilEmail(contact, title, body)) pushedToday.add(uid);
           } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — conseils par email", e, { user: uid }); }
         }
       }
@@ -1132,6 +949,12 @@ module.exports = async function handler(req, res) {
         } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — purge photos (RGPD 90 j)", e); }
       }
 
+      // ── Ventes aux particuliers des autres pays de l'UE : seuil de TVA (ventesUE.cjs) — créneau MATIN ──
+      if (slot === "matin") {
+        try { await require("./ventesUE.cjs").relever(); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ventes dans les autres pays de l'UE", e); }
+      }
+
       // ── Contrôle Groq — créneau MATIN : les modèles utilisés existent-ils encore ? ──
       if (slot === "matin") {
         try {
@@ -1149,12 +972,16 @@ module.exports = async function handler(req, res) {
       try { publications = await require("./reseaux.cjs").publierDues(supabase); }
       catch (e) { await require("./alerting.cjs").reportServerError("Publications réseaux en échec", e, { "Créneau": slot }); }
 
-      // ── Email du vendredi validé (api/emailSemaine.cjs), en secours du déclencheur pg_cron ; durées de conservation le MATIN ──
+      // ── Email du vendredi validé (api/emailSemaine.cjs), en secours du déclencheur pg_cron ; le MATIN, durées de conservation et
+      // emails de saison des 10 prochains jours inscrits dans Pilotage (api/emailsProgramme.cjs) ──
       let emails = 0;
       try {
         const emailSemaine = require("./emailSemaine.cjs");
         emails = await emailSemaine.envoyerDu(supabase);
-        if (slot === "matin") await emailSemaine.entretien(supabase);
+        if (slot === "matin") {
+          await emailSemaine.entretien(supabase);
+          await require("./emailsProgramme.cjs").inscrireCampagnes(supabase);
+        }
       } catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — tâche planifiée", e, { "Créneau": slot }); }
 
       // ── Veille de marque — créneau SOIR : noms de domaine proches de Mongazon360 (veilleMarque.cjs) ──
@@ -1196,9 +1023,7 @@ module.exports = async function handler(req, res) {
     try {
       const { createClient } = require("@supabase/supabase-js");
       const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
-      const { data: secret, error } = await supabase.rpc("secret_tache_publications");
-      if (error) throw error;
-      if (!secretValide(req.headers.authorization, secret)) return res.status(401).json({ error: "Non autorisé" });
+      if (!await tacheDeLaBase(req, supabase)) return res.status(401).json({ error: "Non autorisé" });
       const debut = Date.now();
       const publications = await require("./reseaux.cjs").publierDues(supabase);
       // Notifications du matin à l'heure choisie dont l'heure est venue
@@ -1211,6 +1036,9 @@ module.exports = async function handler(req, res) {
       if (reste > 5000) {
         try { emails = await require("./emailSemaine.cjs").envoyerDu(supabase, { budgetMs: reste }); }
         catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
+        // Emails de bienvenue des nouveaux abonnés (api/emailsProgramme.cjs)
+        try { emails += await require("./emailsProgramme.cjs").envoyerBienvenue(supabase); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Emails de bienvenue des abonnés — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
       }
       // Statistiques des réseaux, une fois par jour à partir de 21 h (heure de Paris), dans le temps qui reste (reseaux.cjs)
       let stats = null;
@@ -1223,6 +1051,25 @@ module.exports = async function handler(req, res) {
       return res.json({ success: true, publications, notifs, emails, stats: stats ? stats.publications : null });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Publications réseaux en échec", e, { "Déclencheur": "pg_cron" });
+      return res.status(500).json({ error: e.message });
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // ARROSAGES — appelé chaque minute par pg_cron, seulement tant qu'une vanne ouverte par l'app attend son arrêt (vannes
+  // sans durée : api/equipements.cjs, couperArrosages) : arrêts dus envoyés, fermetures vérifiées, utilisateur prévenu
+  // POST /api/send?type=arrosages   en-tête Authorization: Bearer <secret Supabase Vault « tache_publications »>
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "arrosages") {
+    try {
+      const { createClient } = require("@supabase/supabase-js");
+      const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+      if (!await tacheDeLaBase(req, supabase)) return res.status(401).json({ error: "Non autorisé" });
+      const ouvertes = await require("./equipements.cjs").couperArrosages(supabase,
+        { prevenir: (eq, vanne, fermee) => alerterVanne(supabase, eq.user_id, vanne.nom, fermee) });
+      return res.json({ success: true, a_verifier: ouvertes.length });
+    } catch (e) {
+      await require("./alerting.cjs").reportServerError("Arrosage — arrêt automatique des vannes en échec", e, { "Déclencheur": "pg_cron" });
       return res.status(500).json({ error: e.message });
     }
   }
@@ -1270,7 +1117,7 @@ module.exports = async function handler(req, res) {
       if (!userId) return res.status(401).json({ error: "Token JWT invalide" });
 
       const rawCode = (req.body?.code || "").trim();
-      if (!rawCode) return res.status(400).json({ ok: false, error: "Code manquant" });
+      if (!rawCode) return res.status(400).json({ ok: false, error: aTraduire("Code manquant") });
 
       const { createClient } = require("@supabase/supabase-js");
       const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -1283,17 +1130,17 @@ module.exports = async function handler(req, res) {
         .maybeSingle();
 
       if (gcErr) return res.status(500).json({ ok: false, error: "Erreur lecture code" });
-      if (!gc)   return res.status(404).json({ ok: false, error: "Code invalide" });
+      if (!gc)   return res.status(404).json({ ok: false, error: aTraduire("Code invalide") });
 
       // 2. Vérifications de validité
       if (gc.actif === false) {
-        return res.status(403).json({ ok: false, error: "Ce code n'est plus actif" });
+        return res.status(403).json({ ok: false, error: aTraduire("Ce code n'est plus actif") });
       }
       if (gc.expires_at && new Date(gc.expires_at).getTime() < Date.now()) {
-        return res.status(403).json({ ok: false, error: "Ce code a expiré" });
+        return res.status(403).json({ ok: false, error: aTraduire("Ce code a expiré") });
       }
       if (gc.max_uses != null && (gc.uses_count || 0) >= gc.max_uses) {
-        return res.status(403).json({ ok: false, error: "Ce code a atteint sa limite d'utilisation" });
+        return res.status(403).json({ ok: false, error: aTraduire("Ce code a atteint sa limite d'utilisation") });
       }
 
       // 3. Écrire l'accès invité (select-then-update/insert) — AVEC contrôle d'erreur
@@ -1386,7 +1233,7 @@ module.exports = async function handler(req, res) {
 
   // ════════════════════════════════════════════════════════════════════════
   // BIENVENUE — email de bienvenue après l'inscription (transactionnel, une seule fois)
-  // POST /api/send?type=bienvenue — Bearer Clerk obligatoire ; envoi marqué dans privateMetadata
+  // POST /api/send?type=bienvenue — Bearer Clerk obligatoire ; langue de l'app ; envoi marqué dans privateMetadata
   // ════════════════════════════════════════════════════════════════════════
   if (type === "bienvenue") {
     try {
@@ -1400,21 +1247,7 @@ module.exports = async function handler(req, res) {
       if (!email || u.privateMetadata?.bienvenueAt || Date.now() - u.createdAt > 7 * 86400000) return res.status(204).end();
       await clerk.users.updateUserMetadata(userId, { privateMetadata: { bienvenueAt: new Date().toISOString() } });
       const today = new Date().toISOString().slice(0, 10);
-      const jeton = require("./notifOpen.cjs").jetonOuverture(userId, today, "bienvenue");
-      const lien = (chemin, texte) => `<a href="https://mongazon360.fr${avecMesure(chemin, jeton)}" style="color:#2e7d32;font-weight:700;">${texte}</a>`;
-      await envoyerEmail({
-        from: "Bob de Mongazon360 <bonjour@mongazon360.fr>", to: [email],
-        subject: "Bienvenue sur Mongazon360 🌿 voici comment bien démarrer",
-        html: buildOffreEmailHtml(u.firstName || "jardinier", "Bienvenue sur Mongazon360 !", [
-          "Je suis Bob, ton coach gazon. Voici ce que tu peux faire dès maintenant :",
-          `📅 ${lien("/today", "Aujourd'hui")} : chaque jour, ce qu'il faut faire (ou ne pas faire) pour ton gazon, selon la météo chez toi.`,
-          `🔬 ${lien("/diagnostic", "Diagnostic")} : une photo de ton gazon, et je te dis ce qui ne va pas et comment le soigner.`,
-          `🌿 ${lien("/my-lawn", "Mon Gazon")} : complète ton profil (sol, type de gazon, matériel). Plus il est précis, plus mes conseils le sont.`,
-          "🤖 Une question ? Appuie sur le petit robot en bas à droite de l'écran, je te réponds.",
-          `🔔 Pour être prévenu au bon moment (tonte, arrosage, gel), autorise les notifications : bouton « Activer » sur l'${lien("/", "accueil")}.`,
-          "À très vite au jardin,<br/>Bob",
-        ], "Voir ce que je fais aujourd'hui", `https://mongazon360.fr${avecMesure("/today", jeton)}`),
-      });
+      await envoyerEmail(emailsCompte.bienvenue({ langue: req.body?.langue, email, prenom: u.firstName, jeton: jetonOuverture(userId, today, "bienvenue") }));
       try { // trace de l'envoi pour la mesure des clics (ligne de rappels créée à la première connexion)
         const { createClient } = require("@supabase/supabase-js");
         const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -1492,7 +1325,7 @@ module.exports = async function handler(req, res) {
 
       const customers = await stripe.customers.list({ email, limit: 1 });
       if (!customers.data.length) {
-        return res.status(404).json({ error: "Aucun abonnement Stripe trouvé pour cet email" });
+        return res.status(404).json({ error: aTraduire("Aucun abonnement trouvé pour ton adresse email") });
       }
       const customerId = customers.data[0].id;
 
@@ -1572,7 +1405,7 @@ module.exports = async function handler(req, res) {
       webpush.setVapidDetails(process.env.VAPID_EMAIL || "mailto:contact@mongazon360.fr",
         process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
       await webpush.sendNotification(data.subscription, JSON.stringify({
-        title: "🌿 Mongazon360", body: "C'est activé ! Bob t'enverra ses conseils ici.",
+        title: "🌿 Mongazon360", body: enLangue(req.body?.langue, () => t("C'est activé ! Bob t'enverra ses conseils ici.")),
         icon: "/icon-192.png", tag: "test", url: "/", actionRoute: "/",
       }));
       return res.json({ success: true });
@@ -1613,24 +1446,11 @@ module.exports = async function handler(req, res) {
   if (type === "parcours-cansow") {
     try {
       const { canSow } = require("./parcoursEngine.cjs");
-      const { lat, lon, zoneKey, soilTemp, month, dateSemis, soilTempSource } = req.body || {};
-      const verdict = canSow({ lat, lon, zoneKey, soilTemp, month, dateSemis, soilTempSource });
+      const { lat, lon, zoneKey, soilTemp, dateSemis, soilTempSource } = req.body || {};
+      const verdict = canSow({ lat, lon, zoneKey, soilTemp, dateSemis, soilTempSource });
       return res.json({ success: true, verdict });
     } catch (e) {
       console.error("parcours-cansow:", e.message);
-      return res.status(500).json({ error: e.message });
-    }
-  }
-
-  // ?type=parcours-schedule : échéancier des 6 phases (buildSchedule) — lecture seule
-  if (type === "parcours-schedule") {
-    try {
-      const { buildSchedule } = require("./parcoursEngine.cjs");
-      const { parcoursType, dateSemis } = req.body || {};
-      const schedule = buildSchedule({ type: parcoursType, dateSemis });
-      return res.json({ success: true, schedule });
-    } catch (e) {
-      console.error("parcours-schedule:", e.message);
       return res.status(500).json({ error: e.message });
     }
   }

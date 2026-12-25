@@ -1,102 +1,36 @@
 // api/ai-recommendations.js
-// ─────────────────────────────────────────────────────────────────────────────
-// Route IA Groq avec rate limiting Supabase
-// Limites : Free = 0 · Premium = 10/jour (reset minuit UTC) · Admin = illimité · Unknown = 2/jour par IP
-// ─────────────────────────────────────────────────────────────────────────────
+// Recommandation du jour de Bob (« Aujourd'hui », Premium), rédigée dans la langue de l'app. L'app prépare la demande : profil,
+// météo et actions du jour (src/lib/recommandationBob.js). 10 par jour et par compte (l'app en demande une par jour, les
+// autres avec ↻) : l'offre gratuite de Groq est partagée par toute l'app (CLAUDE.md, « Bob »).
 
-const { createClient } = require("@supabase/supabase-js");
 const { createClerkClient } = require("@clerk/backend");
+const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
-const { isGuestUser } = require("./premium.cjs");
-
-const supabase = createClient(
-  process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY
-);
+const { essaiActif, isGuestUser } = require("./premium.cjs");
+const { demander } = require("./groq.cjs");
+const { aTraduire, langueDe, MOTS_JUSTES, REDACTION } = require("./langue.cjs");
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
+const PAR_JOUR = 10;
 
-// ── DOCTRINE MONGAZON360 ──────────────────────────────────────────────────────
-// Règles officielles de l'app, injectées en message system pour que les
-// recommandations IA restent cohérentes avec ce que l'app préconise.
-// (Identique à la doctrine du chat Bob — ai-assistant.js.)
-const DOCTRINE_MG360 = `Tu es l'assistant agronomique de l'application Mongazon360®.
+// Règles de la base de connaissances rappelées au modèle ; hauteurs de tonte en cm (onglet « Tonte Précise »)
+const HAUTEURS = Object.entries(require("../src/lib/tonteGazon.json").types)
+  .map(([type, t]) => `${type} ${t.printemps} / ${t.ete} / ${t.canicule} / ${t.automne} (jamais sous ${t.min})`).join(", ");
+const DOCTRINE = `Tu es l'assistant agronomique de l'application Mongazon360®.
 
 PRINCIPE DE BASE : couvre l'ensemble des types d'entretien pertinents selon la saison, la météo et le profil (tonte, fertilisation, désherbage, aération, arrosage, traitements...). Ne privilégie AUCUN type d'entretien en particulier : l'arrosage n'est qu'un sujet parmi d'autres et ne doit pas dominer tes recommandations. Choisis les sujets les plus utiles au moment présent.
 
 CONTRAINTES DE COHÉRENCE (à respecter UNIQUEMENT quand le sujet concerné est abordé — ce ne sont PAS des sujets à mettre en avant) :
 - SI tu mentionnes l'arrosage : recommande-le tôt le matin (jamais le soir), ~2x/semaine en conditions normales, plus en forte chaleur, jamais par forte pluie (≥8mm).
-- SI tu mentionnes la tonte : respecte les hauteurs par type de gazon — ombre/mi-ombre 6-8cm, rustique 7-10cm, sport 3-4cm (jamais sous 2,5cm), standard 4-5cm.
+- SI tu mentionnes la tonte : respecte la hauteur de son type de gazon, en cm au printemps / en été / en canicule / en automne : ${HAUTEURS} ; type inconnu : universel.
 - SI l'objectif de l'utilisateur est "naturel" : ne recommande que des produits bio/organiques, jamais de chimique.
-- SI le gazon est de type Bermuda en hiver (nov-mars) : la couleur brune est une dormance normale, ne recommande aucune intervention.
+- JAMAIS de désherbant ni de fongicide chimiques, quel que soit l'objectif : désherbage à la main, prévention des maladies.
+- SI le gazon est de type bermuda : brun de novembre à mars, c'est sa dormance, normale ; aucune intervention de novembre à février.
 
 RÈGLE MAÎTRESSE : tes recommandations doivent toujours être cohérentes avec ce que l'application Mongazon360 préconise. Ne contredis jamais l'app.
-Réponds toujours en français.`;
-
-// ── Limites par tier ──────────────────────────────────────────────────────────
-const LIMITS = {
-  admin:   Infinity, // illimité — Jordan uniquement
-  paid:    10,       // 10/jour — largement suffisant pour usage normal
-  free:    1,        // 1/jour — recommandation automatique du jour uniquement
-  unknown: 0,        // 0 — appels sans token bloqués
-};
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-/**
- * Retourne le début de la journée UTC courante (pour la fenêtre 24h)
- */
-function todayUTC() {
-  const d = new Date();
-  d.setUTCHours(0, 0, 0, 0);
-  return d.toISOString();
-}
-
-/**
- * Vérifie et incrémente le compteur de rate limiting.
- * Retourne { allowed: bool, count: number, limit: number }
- */
-async function checkRateLimit(userId, tier) {
-  const limit    = LIMITS[tier] ?? LIMITS.unknown;
-  const endpoint = "ai-recommendations";
-  const window   = todayUTC();
-
-  if (limit === Infinity) return { allowed: true, count: 0, limit };
-
-  // Cherche un enregistrement existant pour aujourd'hui
-  const { data: existing } = await supabase
-    .from("rate_limits")
-    .select("id, count")
-    .eq("user_id", userId)
-    .eq("endpoint", endpoint)
-    .gte("window_start", window)
-    .single();
-
-  if (!existing) {
-    // Première requête aujourd'hui → créer l'enregistrement
-    await supabase.from("rate_limits").insert({
-      user_id:      userId,
-      endpoint,
-      count:        1,
-      window_start: window,
-    });
-    return { allowed: true, count: 1, limit };
-  }
-
-  if (existing.count >= limit) {
-    return { allowed: false, count: existing.count, limit };
-  }
-
-  // Incrémenter
-  await supabase
-    .from("rate_limits")
-    .update({ count: existing.count + 1 })
-    .eq("id", existing.id);
-
-  return { allowed: true, count: existing.count + 1, limit };
-}
-
-// ── Handler principal ─────────────────────────────────────────────────────────
+`;
+const consigneLangue = (langue) => !REDACTION[langue] ? "Réponds toujours en français."
+  : `Réponds toujours en ${REDACTION[langue]}, même si ces consignes sont en français. Mots justes : ${MOTS_JUSTES[langue]}. Les noms des actions du jour sont ceux de l'app, dans sa langue : reprends-les tels quels.`;
 
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -105,100 +39,48 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).end();
 
+  const userId = await verifiedUserId(req);
+  if (!userId) return res.status(401).json({ error: "Token manquant ou invalide" });
+  const { prompt } = req.body || {};
+  if (typeof prompt !== "string" || !prompt) return res.status(400).json({ error: "Prompt manquant" });
+
+  const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY);
+  let ligne = null; // demande comptée, rendue si la recommandation n'arrive pas
+  const rendre = () => ligne && supabase.from("rate_limits").delete().eq("id", ligne);
   try {
-    const { prompt } = req.body;
-    if (!prompt) return res.status(400).json({ error: "Prompt manquant" });
-
-    // ── 1. Identification utilisateur ────────────────────────────────────────
-    let userId = null;
-    let tier   = "unknown";
-
-    const authHeader = req.headers.authorization;
-    if (authHeader?.startsWith("Bearer ")) {
-      try {
-        userId = await verifiedUserId(req);
-        if (!userId) throw new Error("Jeton invalide");
-        const user = await clerk.users.getUser(userId);
-        const email = user.emailAddresses?.[0]?.emailAddress || "";
-
-        const isAdmin   = user.publicMetadata?.role === "admin" || ADMIN_EMAILS.includes(email);
-        // Essai gratuit 7 jours à partir de la création du compte (règle unique api/premium.cjs)
-        const isTrial    = require("./premium.cjs").essaiActif(user.createdAt);
-        const isPremium = user.publicMetadata?.isSubscribed === true ||
-                          user.publicMetadata?.subscriptionStatus === "active" ||
-                          user.publicMetadata?.subscriptionStatus === "trialing";
-
-        if (isAdmin) {
-          tier = "admin";
-        } else if (isPremium || isTrial) {
-          tier = "paid";
-        } else {
-          // Premium offert (famille, bêta…) encore valide — règle commune api/premium.cjs
-          tier = (await isGuestUser(userId, user.publicMetadata)) ? "paid" : "free";
-        }
-      } catch {
-        // Token invalide ou user inexistant
-        userId = req.headers["x-forwarded-for"]?.split(",")[0] || "anonymous";
-        tier   = "unknown";
-      }
-    } else {
-      userId = req.headers["x-forwarded-for"]?.split(",")[0] || "anonymous";
-      tier   = "unknown";
+    const { emailAddresses, publicMetadata = {}, createdAt } = await clerk.users.getUser(userId);
+    const admin = publicMetadata.role === "admin" || ADMIN_EMAILS.includes(emailAddresses?.[0]?.emailAddress);
+    const premium = publicMetadata.isSubscribed === true || ["active", "trialing"].includes(publicMetadata.subscriptionStatus)
+      || essaiActif(createdAt) || await isGuestUser(userId, publicMetadata);
+    if (!admin && !premium) return res.status(403).json({ error: aTraduire("Fonctionnalité réservée aux membres Premium") });
+    if (!admin) {
+      const { data, error } = await supabase.rpc("bob_consume", { p_user: userId, p_endpoint: "reco", p_period: "day", p_limit: PAR_JOUR });
+      if (error) throw new Error(error.message);
+      if (!data?.[0]?.allowed) return res.status(429).json({ error: aTraduire("Tu as déjà demandé {n} recommandations aujourd'hui. Bob t'en prépare une nouvelle demain 🌿", { n: PAR_JOUR }) });
+      ligne = data[0].row_id;
     }
 
-    // ── 2. Rate limiting ─────────────────────────────────────────────────────
-    // Bloquer les appels sans token valide (unknown = IP) ET les comptes gratuits.
-    // Accès réservé : admin, Premium Stripe ou essai, Premium offert en cours.
-    if (tier === "unknown") {
-      return res.status(401).json({
-        error:   "Authentification requise",
-        message: "Connectez-vous pour accéder aux recommandations de Bob.",
-      });
+    const { brut, data, limite, attente } = await demander({
+      model:                 require("./aiModels.cjs").TEXT_MODEL,
+      max_completion_tokens: 800,
+      temperature:           0.7,
+      // modèle de raisonnement : réflexion courte, jamais renvoyée
+      reasoning_effort:  "low",
+      include_reasoning: false,
+      messages: [{ role: "system", content: DOCTRINE + consigneLangue(langueDe(req.body.langue)) }, { role: "user", content: prompt.slice(0, 6000) }],
+    }, 12);
+    if (limite) {
+      await rendre();
+      await require("./alerting.cjs").reportServerError("Recommandation du jour — limite Groq atteinte", new Error(data?.error?.message || brut.slice(0, 300)));
+      return res.status(429).json({ error: aTraduire("Bob reçoit beaucoup de demandes en ce moment : réessaie avec ↻ dans {n} min.", { n: Math.ceil(attente / 60000) }) });
     }
-    if (tier === "free") {
-      return res.status(403).json({
-        error:   "Fonctionnalité réservée aux membres Premium",
-        message: "Passez Premium pour débloquer les recommandations de Bob.",
-      });
-    }
-    // Admin et Premium : pas de rate limiting — cache localStorage côté client
-    // gère la fréquence (1 appel/jour max via AI_RECO_KEY)
-
-    // ── 3. Appel Groq ────────────────────────────────────────────────────────
-    const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type":  "application/json",
-          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model:                 require("./aiModels.cjs").TEXT_MODEL,
-          max_completion_tokens: 800,
-          temperature:           0.7,
-          // gpt-oss est un modèle de raisonnement : on désactive le raisonnement
-          // visible pour ne récupérer que le texte de recommandation final.
-          reasoning_effort:  "low",
-          include_reasoning: false,
-          messages: [
-            { role: "system", content: DOCTRINE_MG360 },
-            { role: "user",   content: prompt },
-          ],
-        }),
-      }
-    );
-
-    const data = await response.json();
-    if (data.error) throw new Error(data.error.message);
-
+    if (!data || data.error) throw new Error("Groq: " + (data?.error?.message || brut.slice(0, 300)));
     const text = data.choices?.[0]?.message?.content;
-    if (!text) throw new Error("Réponse vide de Groq");
-
+    if (!text) throw new Error("Réponse vide du modèle");
     res.json({ text });
-
   } catch (e) {
-    await require("./alerting.cjs").reportServerError("Recommandations IA en échec", e);
-    res.status(500).json({ error: e.message });
+    await rendre();
+    await require("./alerting.cjs").reportServerError("Recommandation du jour en échec", e);
+    res.status(500).json({ error: aTraduire("Bob est momentanément indisponible. Réessaie dans quelques minutes.") });
   }
 };

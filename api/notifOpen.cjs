@@ -15,6 +15,9 @@ function jetonOuverture(userId, date, type) {
   return `${charge}.${signature(charge)}`;
 }
 
+// Lien d'un email avec son jeton : l'app le renvoie à l'arrivée (src/main.jsx)
+const avecMesure = (chemin, jeton) => `${chemin}${chemin.includes("?") ? "&" : "?"}m=${encodeURIComponent(jeton)}`;
+
 // Renvoie { userId, date, type } si le jeton est authentique, sinon null
 function lireJeton(jeton) {
   const parts = String(jeton || "").split(".");
@@ -25,4 +28,4 @@ function lireJeton(jeton) {
   return { userId, date, type };
 }
 
-module.exports = { jetonOuverture, lireJeton };
+module.exports = { avecMesure, jetonOuverture, lireJeton };

@@ -2031,3 +2031,846 @@ du premier onglet).
   pelouse-en-fevrier. Rien sur les thèmes des quiz des semaines 7 (eau qui stagne) et 8 (neige et gel). Page « Réponses de
   groupe » republiée avec le catalogue du jour. Mise en ligne : l'envoi du même commit sur main et Staging n'a créé qu'une
   préversion ; prod déployée par le commit suivant (journal), envoyé seul sur main avant Staging.
+- 16/12/2026 — Langues : démarrage sur STA (tâche du 15/12, reçue le 16/12), étape 1 « fondations ». Système de traduction :
+  le texte français du code sert de clé (français garanti inchangé : texte de l'accueil, /lire, /essai, /cgu et
+  /confidentialite comparé à la prod, identique) ; dictionnaires anglais et allemand chargés seulement pour ces langues ;
+  langue du téléphone, choix en bas de /login et /signup et dans Paramètres → Langue, gardée dans le profil (data.langue) ;
+  formulaires de connexion dans la même langue (allemand au « du ») ; en production, français seul tant que Jordan n'a pas
+  donné son go (vérifié : téléphone en allemand → tout en français). Traduits pour l'instant : barres du bas, page de
+  connexion, bloc Langue ; le reste de l'app suit écran par écran (fin décembre et janvier), puis notifications, emails,
+  Bob, diagnostic et textes légaux. Contrôle des traductions à chaque build ; CLAUDE.md « Langues » ; recette
+  docs/recette/Recette_langues.xlsx. Ensuite : pays couverts (Belgique, Luxembourg), mesure par langue et par pays,
+  compteur des ventes UE pour la TVA (avant février).
+- 16/12/2026 — Recette du 14/12, réponses de Jordan (soir) : tests 1 à 5 et 8 OK en prod (recherche et filtres de la
+  page Conseils, bloc de l'app, inscription à l'email du vendredi confirmée : 1er abonné, liste d'attente « Besoin d'un
+  pro ? », page Presse et kit, politique de confidentialité datée du 14/12) ; tests 6 et 7 à refaire en navigation privée
+  (connecté, le site ouvre son app) ; tests 9 à 14 (avec son compte) pas encore faits. Comptage des clics de la recherche
+  (conseils_recherche) vérifié par Claude sur STA (même page que la prod ; robots exclus). Recette mise à jour (n° 126 à
+  129, 134 et 83 OK).
+- 16/12/2026 — Langues, tests de Jordan sur STA : test 1 (choix de la langue sur la page de connexion) OK ; test 2
+  (Paramètres → Langue) OK, avec son constat : seuls les noms des pages changent de langue, pas leur contenu (attendu à
+  cette étape). Priorité suivante : le contenu des écrans principaux en anglais et en allemand, puis pays couverts, mesure
+  par langue et par pays et compteur TVA avant février.
+- 16/12/2026 — Langues : sous-titres de Mongazon360 validés par Jordan (« Ok pour les sous-titres ») : « Your lawn expert »
+  en anglais, « Dein Rasenexperte » en allemand (en français : « Votre expert gazon »). Pour le titre de l'app dans chaque
+  langue, les fiches Google Play traduites et les pages publiques sur mongazon360.com/en et /de.
+- 17/12/2026 — Email de la Search Console transmis par Jordan (« Nouveau motif empêchant l'indexation : Page avec
+  redirection ») : il s'agit de /demo (exploré le 10/12), redirigée vers l'accueil depuis la refonte (voulu ; Google garde
+  l'accueil comme page canonique). Contrôle du jour : les 63 adresses du plan du site indexées, /presse « Détectée,
+  actuellement non indexée » (page du 14/12) ; /signup exclue par sa balise noindex (voulu). Demande d'indexation de /presse
+  ajoutée à celle de « Quand semer du gazon ? » sur la page d'actions de Jordan. Rien à corriger.
+- 17/12/2026 — Indexation demandée par Jordan dans la Search Console pour /conseils/quand-semer-gazon (article renforcé le
+  16/12) et /presse : ne pas redemander avant leur prochaine modification.
+- 17/12/2026 — Recette n° 133 OK (rappel du défi de la ligue d'hiver aux comptes inactifs, décision de Jordan du 13/12) :
+  semaine 7, rappel du défi envoyé à 16 comptes, une seule fois chacun (mercredi 16/12 : 4 notifications et 11 emails ;
+  jeudi 17/12 : 1 email) ; les 2 autres comptes du rappel du quiz (18 le dimanche 13/12) avaient déjà fait le défi ; aucun
+  rappel après un défi fait. Semaine 6, avant la décision : 1 seul rappel du défi.
+- 17/12/2026 — Email du vendredi 18/12 préparé (tâche du jeudi, 1er envoi) : objet « Pelouse terne en décembre : normal ou
+  inquiétant ? » ; geste de la semaine : les dernières feuilles et les taupinières (règles complémentaires 5 et 9 de la
+  base) ; article : pelouse-jaune-hiver (le même que le conseil de la semaine de l'app) ; invitation au quiz d'hiver ;
+  1 abonné. Ligne « à valider » de emails_semaine (PROD) : rien ne part sans la validation de Jordan.
+- 17/12/2026 — Langues (tâche du 17/12, priorité donnée par Jordan le 16/12) : contenu des écrans principaux en anglais et en
+  allemand sur STA : accueil connecté, Aujourd'hui, Mon gazon, Diagnostic, Paramètres et leurs cartes (offre, parrainage,
+  robot, arrosage, compte à rebours, badges, score et ses explications, actions du jour, préférences des notifications),
+  784 textes traduits (« you », « du ») ; dates et prix au format de la langue. Restent en français : la ligue d'hiver
+  (France seulement), les articles, les réponses de Bob et le résultat du diagnostic photo, les noms des produits, la page
+  « Choisir son niveau », l'accueil visiteur, l'essai et l'inscription (lots suivants). Contrôles de Claude : français
+  identique avant/après sur ces 5 écrans et sur les pages visiteur, aucun plantage dans les 3 langues, prod toujours en
+  français. Recette langues n° 7 et 8 à faire par Jordan sur STA.
+- 18/12/2026 — Article du vendredi (tâche « Articles d'hiver ») : « Pelouse en mai : que faire ? Tonte, engrais d'été et
+  arrosage » publié en prod (pelouse-en-mai), écrit en avance pour le printemps comme les mois précédents ; tout vient de la
+  base (tonte, engrais d'été 90 jours après le démarrage, fins de fenêtre de semis par région, désherbage, verticut,
+  arrosage par sol, maladies et insectes du mois) ; rien sur l'aération ni la neige (quiz des semaines 7 et 8). Lien depuis
+  « Pelouse en avril » ; épingle Pinterest (notre pelouse), vignette et photo d'en-tête (lilas en fleurs, CC0) ; catalogue
+  « Réponses de groupe » refait (54 articles ; « rendez-vous à l'automne » ajouté au tutoiement du script). Indexation et
+  import Pinterest ajoutés à la page d'actions de Jordan. La liste des vendredis validée le 20/11 est terminée : suite
+  proposée à Jordan (la série des mois, de juin à novembre). À aligner un mardi : quand-tondre-pelouse donne 6-7 cm en mai,
+  alors que l'app et l'onglet « Tonte Précise » gardent la hauteur de printemps (5-6 cm) jusqu'à fin mai.
+- 19/12/2026 — Lot de comm du 27/12 au 2/01 préparé, à valider dans Pilotage → Réseaux : vidéo du quiz de la ligue semaine 9
+  (dimanche 27/12 à 8 h, Reel avec la voix de Bob, thème « Objectif 2027 », question 1 sans la réponse ; document
+  quiz-semaine-9 de la page « Voix de Bob »), « En janvier, ta pelouse se repose » (lundi 28/12 : ni tonte ni engrais, 3
+  gestes du mois ; lien vers pelouse-en-janvier ; photo des perce-neige de sa vignette), vidéo de Bob « Neige sur la pelouse :
+  le bon réflexe » (mercredi 30/12, ia ; tirée de gel-pelouse ; décor : photo CC0 notée dans photos-libres.md), « Bonne année
+  2027 : embarque un ami jardinier » (vendredi 1/01 : parrainage, mêmes mots que la carte « Nouveautés » de l'app). Voix : une
+  phrase de la vidéo « neige » refaite (« abîme » mal prononcé), deux autres prises changées à la main (« fondre » et
+  « fusariose » mieux prononcés que dans les prises choisies par le script). Rien des quiz des semaines 9 et 10 en dehors de
+  la question 1 du dimanche. Visuels du lot du 22/11 et vidéos du lot du 13/12 retirés de main.
+- 19/12/2026 — Widgets sur téléphone (question de Jordan, captures de widgets d'autres apps) : possibles sur l'app Android
+  (nouveau paquet .aab avec du code Android, clé de signature de l'app, validation de Google, lien sûr entre le widget et le
+  compte, politique de confidentialité, traductions), impossibles sur iPhone sans une vraie app de l'App Store (Mongazon360 y
+  est le site ajouté à l'écran d'accueil). Décision de Jordan : widget Android « Ma pelouse » (score santé, action du jour,
+  alerte gel ou pluie, compte à rebours de la 1re tonte en hiver) après le lancement de février ; d'abord, mesure du nombre
+  de comptes qui utilisent l'app Android, ajoutée à la mesure par langue et par pays (Langues 1c). Ses widgets personnels
+  (tâches, chiffres du jour) se font depuis l'app Claude de son téléphone.
+- 19/12/2026 — Articles du vendredi : série des mois validée par Jordan (« Série des mois ok »). Calendrier fixé dans la tâche
+  « Articles d'hiver » : 25/12 « Pelouse en juin », 1/01 juillet, 8/01 août, 15/01 octobre, 22/01 novembre, 29/01 septembre
+  (septembre en dernier : l'anti-mousse de septembre est une réponse du quiz « Mousse » du 17/01 ; pour chaque article, les
+  sujets des quiz des semaines 9 à 13 à laisser de côté sont notés dans la tâche). La série des 12 mois sera complète le
+  29/01 ; suite à proposer à Jordan en février. Ajouté au mardi : aligner quand-tondre-pelouse sur la hauteur de printemps de
+  la base (5-6 cm jusqu'à fin mai), hors des semaines du quiz de la 1re tonte (27/12 au 9/01).
+- 19/12/2026 — Lot de comm du 27/12 au 2/01 validé par Jordan par message (« Lot validé, voix OK ») ; les 4 lignes étaient
+  encore « à valider » dans la base (aucune erreur notée) : validées par Claude à sa place, exactement comme le bouton « Tout
+  valider » de Pilotage → Réseaux (statut validee, validee_le).
+- 19/12/2026 — Email du vendredi 18/12 : jamais validé (statut resté « à valider »), donc pas envoyé (1 abonné) ; le 19/12,
+  Jordan a touché la carte « 📬 Email du vendredi » et rien ne s'est passé : jour passé, la carte masquait les boutons sans
+  rien expliquer et comptait encore « 1 à valider ». Correctif sur STA (expirer de api/emailSemaine.cjs, comme les
+  publications) : email pas validé à temps → « Refusé » (« Pas validé avant le jour prévu ») ; validé mais pas parti ou envoi
+  resté en cours → « Erreur » signalée dans Pilotage → Bugs. Contrôle de Claude avec une fausse base (12 contrôles OK). Prod
+  avec le go de Jordan. Prochain email : préparé jeudi 24/12, à valider avant vendredi 25/12 au soir (après 8 h, il part
+  au passage suivant).
+- 19/12/2026 — Correctif de l'email du vendredi (jour passé) en prod, go de Jordan (« Correctif en prod OK ») : main 97b0b38,
+  fusionné dans Staging.
+- 19/12/2026 — Registre des traitements : V6 reçue de Jordan, V7 renvoyée dans la conversation (hors du dépôt). 30 cellules
+  mises à jour (« [MàJ 19/12/2026] ») et 1 traitement ajouté : email du vendredi ; aussi profil gazon (expérience au jardin),
+  préférences et contenu des notifications, parrainage en prod, équipements (Netatmo et Davis hors prod, accord d'Ecowitt,
+  demande à Rachio), mesure d'audience (premier geste, nouvelles mesures), durées du 16/11 appliquées, Anthropic déclaré.
+  Points du 16/11 mis à jour ; à faire par Jordan : confirmer le point 1, Play Console (point 6, action ouverte). Nouveau
+  point 8 : la liste d'attente « Trouver un pro » n'est ni dans l'export ni dans la suppression du compte (proposition :
+  l'y ajouter, go de Jordan attendu).
+- 19/12/2026 — Registre des traitements : décision de Jordan sur le point 1 des points du 16/11, notée dans la V7 (hors du
+  dépôt), renvoyée à Jordan dans la conversation.
+- 19/12/2026 — Fait par Jordan : liste des testeurs supprimée dans la Play Console (reste la fiche « Sécurité des données »,
+  action ouverte). Registre V7 renvoyé avec ce point et le téléphone du responsable du registre mis à jour (numéro de
+  Mongazon360, à sa demande).
+- 19/12/2026 — Go de Jordan (« Oui : on ajoute la liste « Trouver un pro » à l'export et à la suppression du compte ») :
+  correctif sur STA (api/rgpd-data.js) : l'export des données du compte comprend la liste d'attente (ligne du compte
+  connecté ou de l'email du compte), et la suppression du compte l'efface aussi (email lu avant la suppression du compte
+  Clerk). Contrôle de Claude avec une fausse base (10 contrôles OK). Prod avec le go de Jordan ; registre (prochaine
+  version) : 19 tables supprimées avec le compte, point 8 réglé.
+- 19/12/2026 — Fait par Jordan : fiche « Sécurité des données » de la Play Console vérifiée (aucun partage de données,
+  aucune finalité publicitaire) ; suppression d'une partie des données sans supprimer le compte déclarée possible (demande
+  par email ou Paramètres → Mes données ; adresse : la politique de confidentialité). Action close ; registre (prochaine
+  version) : point 6 réglé pour la Play Console.
+- 19/12/2026 — Go de Jordan (« go prod trouver un pro ») : liste d'attente « Trouver un pro » dans l'export et la
+  suppression du compte en prod (main d7d134f), fusionné dans Staging.
+- 19/12/2026 — Fait par Jordan : fiche « Sécurité des données » envoyée à Google pour examen (Play Console). À publier
+  après validation (publication gérée) : action ajoutée à sa page d'actions (échéance 23/12).
+- 19/12/2026 — Langues, lot 2 (demande de Jordan « avance sur les langues ») sur STA : parcours visiteur en anglais et en
+  allemand (accueil visiteur, diagnostic d'essai et photo d'exemple, inscription et consentements, profil, fenêtre d'accueil
+  d'un nouveau compte, « Choisir son niveau », confirmation d'abonnement, plan de printemps), 414 textes traduits (1198 sur
+  1243 au total ; les 45 restants : ligue d'hiver et « Trouver un pro », France seulement). Dans une autre langue, l'accueil
+  visiteur cache la ligue d'hiver et « Devenir partenaire » ; slogan déposé gardé en français. Montants en euros et dates
+  au format de la langue ; recherche de commune dans la langue choisie. Code mort retiré de la fenêtre d'accueil d'un nouveau
+  compte (étapes type de gazon, usages et présentation, hors du parcours depuis le 21/08 ; profil enregistré inchangé).
+  Seul changement en français : « 1 problème repéré » au singulier dans le diagnostic d'essai (« 1 problèmes » avant).
+  Contrôles de Claude en local : français identique avant/après dans 13 situations, aucun plantage sur 30 pages (3 langues).
+  Recette : lignes 11 à 14 de docs/recette/Recette_langues.xlsx (11 et 12 à tester par Jordan).
+- 19/12/2026 — Fait par Jordan : fiche « Sécurité des données » publiée dans la Play Console après la validation de Google
+  (action close sur sa page d'actions).
+- 19/12/2026 — Test des langues par Jordan sur STA (lot 2) : accueil visiteur, choix de la langue et photo d'exemple OK en
+  anglais. Avec un compte de test : (1) écrans en français alors qu'« English » était choisi : traduction automatique de
+  Chrome (libellés « Anglais » et « Ma pelouse » qui n'existent pas dans l'app) ; correctif sur STA : la page refuse la
+  traduction du navigateur quand l'app est dans la langue voulue (80f8985). (2) Page Diagnostic en erreur
+  (« reading 'enBase' ») pour tout compte en essai Premium de 7 jours : défaut présent en PROD depuis le 22/11 (aucun cas
+  enregistré en PROD) ; corrigé sur STA (3835714), correctif PROD prêt, en attente du go de Jordan. (3) Écrans connectés pas
+  encore traduits (Bob, Mes équipements, Parcours semis, Produits, Bilan, Plan annuel, lecture des articles) : lot 3.
+  Demandes de Jordan : Bob qui répond en anglais et en allemand (sinon le désactiver dans ces langues) ; articles en anglais
+  et en allemand.
+- 19/12/2026 — Go de Jordan (« Go correctif diagnostic ») : correctif de la page Diagnostic en prod (main 5374158, déploiement
+  vérifié), fusionné dans Staging. Retest des langues pas encore fait (modèle renvoyé sans réponse).
+- 19/12/2026 — Décisions de Jordan sur les articles : tous traduits en anglais et en allemand, et désormais tout nouvel
+  article écrit dans les 3 langues, pour gagner du temps ; traductions des articles terminées avant celles de Bob ; il a le
+  domaine mongazon360.com (pages publiques en /en et /de, comme prévu dans le plan des langues). Règles notées dans
+  CLAUDE.md (« Articles en anglais et en allemand ») ; tâche « Articles d'hiver » mise à jour (3 langues).
+- 20/12/2026 — Jordan : retest des langues sur STA fait (après les correctifs du 19/12), aucun problème signalé (recette
+  lignes 11 et 12 : OK). Go pour la tâche de nuit des traductions, lancée automatiquement sans sa validation, avec la
+  demande de laisser assez de crédits Claude pour qu'elle aille au bout.
+- 20/12/2026 — Articles traduits : « Pelouse en février » en anglais (Irlande) et en allemand (Allemagne, Autriche, Suisse,
+  Luxembourg), modèle des traductions (main f2c2c63) ; script de contrôle et ordre des traductions sur STA
+  (scripts/articles-traduits.mjs). Tâche programmée « Traduction des articles (nuit) » créée : chaque nuit à 2 h 13, 3
+  articles, un commit par article (rien n'est perdu si une nuit s'arrête faute de crédits : la suivante reprend), environ
+  18 nuits pour les 53 restants ; elle se désactive seule à la fin.
+- 20/12/2026 — Demande de Jordan : liste par priorité de toutes ses tâches, roadmap relue en entier (5 onglets du fichier,
+  page « Actions de Jordan », journal, recettes). Page d'actions complétée : recette du 14/12 restante (tests 6, 7 et 9 à
+  16), relance Rachio (texte prêt), email du vendredi du 24/12, lot du 3 au 9/01, abonnés de janvier, Bitwarden,
+  influenceurs payants (11/01), Pixel Meta (mi-janvier), mode automatique (janvier), paiement Google Play (janvier),
+  gagnant de la ligue, lancement Belgique et Luxembourg, pub paysagistes, revue App Store ; questions posées : réponse de
+  Mammotion, testeurs équipés (Premium offert), Awin. À corriger dans le fichier à la mise à jour du dimanche : ligne
+  « Premium annuel — achat réel de test » (faite le 22/11) ; onglet « 🏢 Officialisation » (Open-Meteo payé depuis le
+  5/08 ; Awin noté « à faire » alors que le 1er onglet le dit fait, aucun lien Awin dans l'app : réponse de Jordan
+  attendue) ; ligne « Hors développement (actions Jordan) » de l'onglet « 🧭 Priorités dev », périmée.
+- 20/12/2026 — Réponses de Jordan à la liste du jour : relance Rachio envoyée ; « Pelouse en mai » : indexation demandée
+  et épingle importée ; recette du 14/12 : tests 6, 7, 9 à 14 et 16 OK, notifications « 🆕 Du nouveau » et « 📖 Le conseil
+  de la semaine » reçues (recette n° 1, 6, 12, 43, 44, 58, 103, 114, 115, 117, 121 et 130 OK ; n° 10, 116 et 124 OK au
+  16/12) ; test 15 rien vu dans Pilotage → Activité : normal pour la ligne « IA » des sources (visite d'assistant IA dans
+  les 30 derniers jours seulement ; 6 au total, la dernière le 25/11), colonne « IA » et carte « Équipements demandés » à
+  revoir. Mammotion sans réponse depuis le 8/12 : on n'insiste pas. Décision : Premium offert 12 mois aux testeurs équipés
+  (appel à publier fin février, stations dès maintenant). Awin : explication demandée. Groupes Facebook presque à l'arrêt :
+  partages et réponses en pause jusqu'à la reprise, sauf situation exceptionnelle (décision) ; tâche « Réponses de groupe —
+  rappel » suspendue. Email du 25/12 à valider le jeudi 24/12 et lot du 3 au 9/01 prêt le samedi 26/12 (précisé à Jordan).
+  Pixel Meta : go déjà donné le 1/12 pour mi-janvier (action corrigée). Constat sur ses captures : en-tête de Bob à 52 et
+  accueil à 53 (Bob calculait le score sans les diagnostics photo) : correctif sur STA (recette n° 138), prod avec le go de
+  Jordan ; « le 1 avril » au lieu de « le 1er avril » dans les dates du jour et du mois (accueil visiteur, compte à rebours,
+  plan de printemps…) : à corriger dans un prochain lot sur STA.
+- 20/12/2026 — Go de Jordan (« Go correctif score Bob ») : correctif du score de Bob en prod (main c638d70, déploiement
+  réussi, accueil en ligne), main fusionné dans Staging. Vérification de Jordan attendue : après un diagnostic photo de
+  moins de 7 jours, même score dans l'en-tête de Bob qu'à l'accueil (recette n° 138).
+- 20/12/2026 — Fait par Jordan : proposition de collaboration envoyée à Ecowitt (dans le fil de leur accord du 8/12), mais
+  avec un mauvais fichier joint ; action proposée : réponse dans le même fil avec la présentation « Mongazon360 × Ecowitt
+  (EN) » exportée en PDF (texte d'excuse court ; demande de suppression si le fichier était interne). Réponse d'Ecowitt
+  attendue (relance le 8/01 sans réponse).
+- 20/12/2026 — Jordan : test 15 de la recette du 14/12 OK (colonne « IA » du tableau des visites par mois, carte
+  « Équipements demandés » ; recette n° 42 et 109 OK) ; code créateur de test désactivé. Awin : on garde la ligne
+  (décision), inscription éditeur à faire par Jordan aujourd'hui (étapes sur sa page d'actions) ; liens Awin plus tard,
+  après l'acceptation des programmes, avec les textes légaux et son go. Objectif donné par Jordan : faire le maximum de
+  tâches avant la reprise de mars 2027. Groupes Facebook : il dira quand l'activité reprend.
+- 20/12/2026 — Fait par Jordan : inscription éditeur Awin envoyée (site https://mongazon360.fr, canal « Content »
+  seulement, secteur « Maison & Jardin ») ; demande reçue, réponse d'Awin attendue par email ; ensuite : programmes de
+  jardinage à choisir avec lui.
+- 20/12/2026 — Awin : compte éditeur validé (message de Jordan). Programmes proposés, vérifiés sur Awin France : My Bleen FR
+  (engrais de pelouse sur mesure, jusqu'à 20 %, cookie 30 jours), ManoMano FR (outils, tondeuses, semences, engrais),
+  PRM Cleva FR (outils de jardin électriques) ; à chercher dans l'annuaire d'Awin : Husqvarna, Gardena, grandes enseignes du
+  jardin et du bricolage (présence sur Awin non vérifiée). Liens dans l'app et les articles seulement après les acceptations,
+  sur STA, avec les textes légaux à jour et le go de Jordan.
+- 20/12/2026 — Go de Jordan (« Ajouts : stats réseaux oui, satisfaction oui, veille forums oui ») pour les 3 ajouts proposés
+  après l'analyse de ses captures (infographie Claude et Zapier, publicité HeyGen ; Zapier et HeyGen écartés pour l'instant) :
+  1) statistiques des réseaux sur STA (commit 91ba58a) : abonnés Facebook et Instagram et résultats des publications lus
+  avec la clé Meta (Pilotage → Réseaux, « Relire les résultats » ; chaque soir en prod), recette n° 139 ; autorisations de
+  statistiques peut-être à ajouter dans Meta (à voir au premier essai de Jordan sur STA) ; 2) question de satisfaction sur
+  STA : carte « Mongazon360 t'aide-t-il ? » de l'accueil après 14 jours, table avis_utilisateurs créée sur les deux bases
+  (droits de l'app retirés : la migration les lui donnait encore, règle de CLAUDE.md précisée), carte « Avis des
+  utilisateurs » de Pilotage → Activité, export et suppression du compte, politique de confidentialité complétée sur STA
+  (5.1, 5.2, 5.3 et 5.8, datée du 20/12), recette n° 140 à 142 ; prod avec le go de Jordan, puis registre des traitements
+  V8 ; 3) veille des forums ajoutée à la tâche « Articles d'hiver » (mardi et vendredi), sans nouvelle tâche. Après la
+  prod des deux premiers : point du lundi complété (abonnés, résultats de la semaine, avis).
+- 20/12/2026 — Test de Jordan sur STA : question de satisfaction OK (carte, envoi, « Merci », réponse dans Pilotage) ;
+  texte 5.8 de la politique de confidentialité OK ; carte « Avis des utilisateurs » : « 0 réponse » trompeur avec sa
+  réponse de test, corrigé (« 0 réponse + 1 de test »). Statistiques des réseaux : abonnés lus (Facebook 110, Instagram
+  122), 6 mesures refusées par Meta : autorisations read_insights, pages_read_user_content et instagram_manage_insights
+  absentes de la clé, mesure post_impressions_unique retirée par Meta en 2026 (remplacée par post_total_media_view_unique
+  et post_media_view), champ reactions inexistant sur une vidéo ; code corrigé sur STA (réactions, commentaires et partages
+  des Reels lus dans video_insights ; autorisations de la clé affichées dans Pilotage, pour la recréer sans perdre celles de
+  la publication). Question de Jordan (saisir l'adresse de chaque compte ?) : non ; 6 comptes, Mongazon360 Facebook et
+  Instagram relevés seuls, Bob gazon Facebook et Instagram, TikTok et LinkedIn saisis à la main chaque mois (pré-remplis en
+  prod ; tableau vide sur STA, ses relevés étant sur la base de la prod) ; option : ajouter la page Bob gazon à
+  l'utilisateur système pour qu'elle soit relevée aussi.
+- 20/12/2026 — Go de Jordan (« Go prod avis ») : question de satisfaction en prod (main 57adbbb, déploiement réussi ; carte,
+  carte de Pilotage et article 5.8 vérifiés dans le code livré ; adresses refusées sans compte) : carte en français seul
+  (la production n'a pas encore les langues), politique de confidentialité datée du 20/12/2026 ; main fusionné dans Staging
+  (versions traduites de STA gardées). Reste : registre des traitements V8 (V7 à demander à Jordan) et le point du lundi
+  (nombre d'avis et note moyenne, jamais le texte des commentaires dans le journal). Clé Meta des statistiques : étape 1
+  faite par Jordan (autorisations actuelles relevées : business_management, instagram_basic, instagram_content_publish,
+  pages_manage_posts, pages_read_engagement, pages_show_list, public_profile) ; chemins exacts donnés (Business Suite,
+  Vercel) ; lien developers.facebook.com sans connexion : page d'erreur (étape seulement si une autorisation manque).
+- 20/12/2026 — Clé Meta : nouvelle clé de l'utilisateur système générée par Jordan avec les 3 autorisations des statistiques
+  (read_insights, pages_read_user_content, instagram_manage_insights ; public_profile absente de la liste, normal) et mise
+  dans Vercel Production ; ligne Preview (clé du 18/10) laissée telle quelle : elle a reçu les mêmes autorisations (Meta les
+  attache à l'utilisateur système et à l'app, pas à chaque clé), constaté sur STA (10 autorisations, aucune mesure refusée).
+  Test de Jordan sur STA (« Relire les résultats », 20/12 19:12) : abonnés, vues, réactions et partages lus. Défaut vu :
+  personnes touchées à 0 sur Facebook pour les images (Business Suite : 23 pour la publication du 18/12) ; correctif sur STA
+  (la valeur « durée de vie » d'une mesure l'emporte sur celle du jour ; mesures reçues notées pour le diagnostic). Reels
+  Facebook : Meta ne donne plus de mesure de personnes touchées (vues seulement). Test de la connexion Meta en prod à faire
+  par Jordan (bouton déjà en prod, en bas de Pilotage → Réseaux).
+- 20/12/2026 — Go de Jordan (« Go prod stats ») : statistiques des réseaux en prod (main 6cdb69d, déploiement réussi),
+  main fusionné dans Staging sans conflit. 1re lecture automatique en prod par le passage de pg_cron après 21 h : contrôle
+  par Claude ce soir (autorisations de la clé de la prod, dont la publication, personnes touchées des images, mesures
+  refusées). Test de la connexion Meta en prod et relecture sur STA pas encore faits par Jordan au moment du go.
+- 20/12/2026 — Jordan : test de la connexion Meta en prod vert avec la nouvelle clé (page Mongazon360, @mongazon360, Reel
+  du 23/12 accepté par Facebook, rien publié) ; relecture sur STA à 19 h 25 : personnes touchées Facebook de l'image du
+  18/12 = 23, comme Business Suite (Meta renvoie la mesure pour le jour et pour la durée de vie : correctif confirmé).
+  Statistiques déjà en prod (6cdb69d) ; 1re lecture automatique en prod ce soir après 21 h, contrôlée par Claude.
+- 20/12/2026 — Jordan : appel à testeurs équipés décalé en janvier (action du 5/01) ; candidatures aux programmes Awin
+  lancées ce soir (détails redonnés : My Bleen FR, ManoMano FR, PRM Cleva FR, puis recherche des marques et enseignes de
+  la pelouse ; seuil de paiement à 20 €). Proposé à Jordan, en attente de sa réponse : 4 lignes de décembre du fichier de
+  suivi à décaler (argumentaire Premium → mi-janvier, historique du robot → février avec les testeurs, Capacitor → après
+  la décision App Store du 28/02, demandes d'accès aux API → réponses des marques, relance le 8/01) ; analyse de la baisse
+  de position Google (cible 10/12, en retard) programmée le mardi 22/12.
+- 20/12/2026 — Jordan : Awin, candidatures envoyées à My Bleen FR, ManoMano FR et PRM Cleva FR (les autres marques et
+  enseignes cherchées n'existent pas sur Awin) ; réponses des marchands attendues par email. Lignes de décembre du fichier
+  de suivi : pas de report (« si c'est pour les repousser, c'est non ») ; faites le 20/12 : argumentaire Premium en
+  3 piliers sur STA (recette n° 143) et 4 relances d'accès aux API préparées pour Jordan (Husqvarna Group avec la proposition
+  de collaboration, décidée après la réponse de Mammotion, désormais abandonnée ; Netatmo ; Davis ; Segway Navimow).
+  Historique quotidien du robot (aucun équipement connecté en prod, rien à enregistrer ni à tester) et Capacitor
+  (condition : décision App Store du 28/02) : rattachement à leur condition proposé à Jordan.
+- 20/12/2026 — Décision de Jordan (« OK rattacher ») : historique quotidien du robot (ligne « Robot — historique quotidien »)
+  construit dès qu'un premier testeur connecte son robot (appel à testeurs en janvier ; aucun équipement connecté en prod
+  au 20/12) ; préparation de l'app iPhone (ligne « Setup Capacitor ») = 1re étape d'un oui à l'App Store le 28/02/2027,
+  rien avant (pas de code inutilisé). Dates du fichier de suivi à mettre à jour dimanche : « au 1er robot de testeur » et
+  « si oui à l'App Store (28/02/2027) ».
+- 20/12/2026 — Go de Jordan (« Go prod Premium ») : argumentaire Premium en 3 piliers en prod (main ec1634f, déploiement
+  réussi, textes vérifiés dans le code en ligne), en français (Jordan a demandé pourquoi : la prod n'a pas encore les
+  langues ; les traductions déjà écrites passeront avec le lancement des langues) ; main fusionné dans Staging (versions
+  traduites de STA gardées). Ligne « Premium — nouvel argumentaire » du fichier de suivi : faite.
+- 20/12/2026 — Registre des traitements V8 envoyé à Jordan (fichier hors du dépôt) : Jordan n'avait pas téléchargé la V7 du
+  19/12 ; V8 faite à partir de la copie de travail de la V7 : traitement « Avis sur l'application — question de
+  satisfaction » (ligne 32 : intérêt légitime, réponse facultative, 2 ans, supprimé avec le compte, Supabase, Vercel,
+  Clerk) ; « Suivi des modifications », section du 20/12 (date, nouveau traitement, points 10 : statistiques des réseaux sans
+  donnée personnelle, pas de traitement à inscrire ; 11 : avis jamais publiés sans consentement exprès). Action de Jordan :
+  télécharger et ranger la V8. Détail du contrôle du score de Bob redonné (diagnostic photo de moins de 7 jours nécessaire).
+- 20/12/2026 — Jordan : score de Bob vérifié en prod, identique à celui de l'accueil (correctif c638d70 OK, recette n° 138).
+- 20/12/2026 — Jordan : registre V8 téléchargé (action faite). Relances d'accès aux API (ligne « API partenaires » de
+  décembre) : textes et canaux remis à Jordan, à envoyer d'ici le 22/12 : Husqvarna Group (réponse dans le fil d'août de
+  leur support développeurs), Netatmo (réponse à son message du 4/11 à partnerships@netatmo.com ; l'email du 1/12 sur la
+  limite de l'API était collectif), Davis (fil du 21/10 sur le Discord WeatherLink Developers), Segway Navimow
+  (navimow-marketing@rlm.segway.com, en réponse au message du 19/10).
+- 20/12/2026 — Relances d'accès aux API envoyées par Jordan : Husqvarna Group, Netatmo et Segway Navimow. Davis bloqué :
+  le compte Discord ouvert par Jordan n'est pas enregistré et le serveur WeatherLink Developers n'accepte que les comptes à
+  l'email vérifié ; étapes données (enregistrer le compte ou se connecter au compte existant, vérifier l'email, relance
+  dans le fil du 21/10) ; action de Jordan mise à jour.
+- 20/12/2026 — Davis : relance postée par Jordan sur le Discord WeatherLink Developers (compte Discord enregistré et
+  vérifié, règles du serveur acceptées), en nouveau message dans le salon #chat de l'API v2 plutôt que dans le fil
+  d'octobre, que personne ne voit plus ; mention d'un membre qui répond aux développeurs ajoutée en réponse. Les 4
+  relances d'accès aux API sont parties ; réponses à regarder le 6/01 (action de Jordan).
+- 20/12/2026 — Statistiques des réseaux en prod : 1re lecture automatique (passage de pg_cron de 21 h) contrôlée : complète,
+  aucune mesure refusée, 10 autorisations de la clé (publication comprise) ; 18 publications des 30 derniers jours relues,
+  personnes touchées sur Facebook pour les 12 images, aucune à 0 (25 pour celle du 18/12) ; abonnés : page Facebook 110,
+  Instagram 122 ; médianes par publication : image 78 vues et 46 personnes touchées, vidéo 231 vues ; aucune erreur.
+  Recette n° 139 complétée.
+- 20/12/2026 — Pub payante sur le site et dans les articles (question de Jordan) : possible, mais écartée pour l'instant
+  (décision de Jordan). 30 derniers jours : 266 visites, 258 articles lus, 1 clic Amazon, soit moins de 2 € par mois avec
+  AdSense (paiement à partir de 70 €). Alerte demandée par Jordan : ajoutée au point du lundi (préparation à 24 000
+  articles lus sur 30 jours, seuil à 30 000) et notée dans CLAUDE.md. Pistes proposées : affiliation d'abord (Amazon,
+  Awin), bannière vendue en direct à une marque au printemps. Proposé aussi, sans réponse : vérifier avant la 1re
+  commission (Amazon au Luxembourg, Google en Irlande) le numéro de TVA intracommunautaire et la déclaration européenne de
+  services.
+- 21/12/2026 — Traduction des articles (nuit) : « Pelouse en mars », « Première tonte de printemps » et « Préparer sa
+  pelouse au printemps » en anglais et en allemand (4 articles sur 54). Point à signaler à Jordan : chaque envoi de
+  traductions sur main déclenche une construction de la prod, puis une de STA à la fusion, alors que ces fichiers ne servent
+  pas encore au site ; proposition : ajouter content/en et content/de aux envois non construits (ignoreCommand de
+  vercel.json) jusqu'à la version multilingue, pour ménager le stockage des déploiements (10 Go) ; en attendant, un seul
+  envoi par nuit. Pour plus tard : l'article « Sulfate de fer sur la pelouse » nomme une substance, interdit dans les
+  versions traduites ; il sera à adapter (geste et produit autorisé du pays), pas à traduire tel quel.
+- 21/12/2026 — Demande de Jordan : plan de stockage et de déploiement sur 3 ans. Document « Stockage et déploiements : plan
+  sur 3 ans » (claude.ai) : mesures du jour (page de consommation de Vercel envoyée par Jordan : stockage des déploiements
+  5,06 Go sur 10, contre environ 2 Go début décembre ; CPU actif 2 h 48 sur 4 h, alors que le graphique de Greenkeeper en
+  montre 49 min, à vérifier ; 250 constructions en 30 jours ; base Supabase de la prod 27 Mo ; dépôt GitHub 101 Mo),
+  projections à 1, 2 et 3 ans (sans rien changer, avec les projets, avec les optimisations), 10 leviers, prix relevés sur les
+  sites officiels et plan année par année. Décisions attendues de Jordan (action sur sa page) : leviers 1, 2, 3, 5, 7 et 8 ;
+  conservation de la prod ramenée à 1 semaine dans Vercel ; capture de l'onglet « Projets » des cartes CPU actif et
+  Invocations ; Vercel Pro en mars 2027, avant le lancement en Allemagne.
+- 21/12/2026 — Point KPI du lundi (semaine du 14 au 20/12) : contrôle des robots propre (44 visites, 2 directes sur
+  ordinateur soit 4,5 %, aucune rafale, 1 visite de nuit venue de Google sur Android). Alertes : 14/12 « Failed to load
+  Clerk » (test du message de secours par Claude, déjà expliqué) ; 16/12 Meta sans réponse pendant l'envoi sur Instagram de
+  la vidéo de Bob (vérifiée au passage suivant, publiée une seule fois). 44 visites (38 la semaine d'avant ; Google 30), 9
+  entrées dans l'app (5 inscription, 4 essai ; moyenne depuis le 1/11 : 9,0), 0 inscription (3 depuis le 1/11, la dernière le
+  22/11), 0 Premium. 41 lectures d'articles (34 par Google), 3 passages vers l'app, 2 vues de « Choisir son niveau »,
+  1 inscription à « Besoin d'un pro ? », 1 photo d'exemple, 0 clic Amazon, 0 partage. Avis : 0 réponse d'utilisateur.
+  Réseaux : 110 abonnés Facebook, 122 Instagram ; meilleure publication : la vidéo du quiz du dimanche (197 vues sur
+  Facebook) ; aucune mesure refusée. Seuil de la pub : 258 articles lus sur 30 jours. Action proposée : mesurer les
+  étapes de l'inscription (où les visiteurs s'arrêtent), sur STA puis en prod avec le go de Jordan.
+- 21/12/2026 — Go de Jordan (« Go mesure inscription ») : étapes de l'inscription mesurées sur STA (écran, formulaire de
+  Clerk affiché, bouton « Continuer » ou Google cliqué, formulaire accepté après la vérification anti-robot, code envoyé,
+  compte créé ; bloc dans la carte « Parcours d'acquisition »). Test automatique sur STA : les 3 premières étapes sont
+  enregistrées sans rien de ce qui est saisi ; la suite passe la vérification anti-robot de Clerk (Cloudflare Turnstile),
+  à tester par Jordan. Constat : le formulaire de la prod (comme celui de STA) demande 3 champs obligatoires, dont un nom
+  d'utilisateur que l'app n'utilise nulle part (elle n'affiche que le prénom) : réglage de Clerk proposé à Jordan (retirer
+  le nom d'utilisateur, instance Development puis Production). Action de Jordan sur sa page ; prod de la mesure avec son go.
+- 21/12/2026 — Décisions de Jordan sur le plan de stockage : leviers 3 (visuels et vidéos des réseaux hors du site), 4
+  (prod gardée 1 semaine, fait par Jordan), 5 (contrôle après chaque mise en prod), 6 (origine du CPU actif), 8 (canva.png,
+  retiré sur STA le jour même) et 9 (épingles Pinterest servies depuis le stockage à la même adresse, si aucune
+  conséquence sur nos relevés) acceptés. Levier 1 refusé : les traductions restent construites (objectif : app et site
+  100 % en 3 langues en janvier-février), optimisations demandées. Levier 2 refusé : l'app de STA reste strictement
+  identique à la prod ; le site de STA garde le strict nécessaire (4 articles au plus, en 3 langues), le reste à retirer
+  sans risque de régression aux mises en prod. Levier 7 : explications demandées avant décision. Levier 10 : contre-
+  proposition (visites de plus de 24 mois sorties dans un fichier puis effacées) ; constat : la base efface déjà chaque nuit
+  les visites et étapes de plus de 25 mois (tâche mongazon360-retention-mesure-audience, politique de confidentialité).
+- 21/12/2026 — Réponses de Jordan sur le plan de stockage, et mise en œuvre le jour même. Levier 1 : A et B. Plus aucune
+  construction de Vercel pour les seuls articles traduits (content/en, content/de exclus de l'ignoreCommand tant que le site
+  ne les publie pas ; le build échoue si on oublie de les remettre), en prod ; tâche de nuit passée à 6 articles (fin vers le
+  30/12). Levier 2 : OK ; site de STA réduit à 4 articles de test sans le kit presse, l'app de STA reste identique (sortie de
+  prod vérifiée identique octet pour octet), en prod (sans effet sur la prod). Levier 4 : fait par Jordan (production et
+  préversions 1 semaine, annulées et en erreur 1 jour) : stockage des déploiements 5,06 → 2,85 Go le jour même. Levier 6 :
+  un seul projet (Greenkeeper), CPU actif 48 min sur 4 h ; le 2 h 48 relevé le matin ne se retrouve pas, à revoir au relevé
+  de janvier ; pic de 14 min le 20/12 à surveiller ; carte « Invocations » introuvable. Levier 10 : OK, résumé par mois des
+  visites gardé sans limite avec un export Excel, à construire avant octobre 2028 (premiers effacements à 25 mois).
+  Levier 7 : pas encore de réponse. Leviers 3 et 9 sur STA : bucket public « medias » du stockage de Supabase (2 bases),
+  dépôt pré-autorisé sans clé secrète (scripts/medias.mjs, table prive.medias_autorisations), réécritures de vercel.json
+  (adresses inchangées), Meta sur l'adresse directe, ménage des lots par la tâche du matin ; 54 épingles et 5 lots (78
+  fichiers, 42 Mo) déposés dans la prod ; une version passe de 68 à 26 Mo en prod et à 8 Mo sur STA. Ligne de test (Reel du
+  30/12, jamais publié) dans la base de STA pour « Tester la connexion Meta ». Prod après le test de Jordan et son go ; à
+  la mise en prod : tâches « Lot de comm du samedi » et « Articles d'hiver » (épingle) passées au stockage. Levier 5 en
+  prod : premier contrôle après mise en prod réussi.
+- 21/12/2026 — Leviers 3, 8 et 9 du plan de stockage en prod (go de Jordan du 21/12, après son test sur STA : « Tester la
+  connexion Meta » accepte la vidéo lue dans le stockage, Facebook l'a acceptée, Instagram la traitait encore ; rubrique de
+  STA à 4 articles et épingle servie par le stockage vérifiées). Commit unique sur main : visuels, vidéos et épingles servis
+  par le stockage de Supabase aux mêmes adresses (vérifié en prod, vidéo de 7 Mo comprise), Meta sur l'adresse directe,
+  ménage des lots de plus de 3 semaines par la tâche du matin (premier passage le 22/12 : lot du 29/11), canva.png retiré ;
+  une version de prod pèse 25 Mo au lieu de 68 ; contrôle automatique de la mise en prod réussi. Tâches « Lot de comm du
+  samedi » et « Articles d'hiver » (épingle du vendredi) passées au dépôt dans le stockage (scripts/medias.mjs). Ligne de
+  test de STA validée par erreur par Jordan, passée en « refusée » aussitôt (aucune tâche ne publie depuis STA). Levier 7 :
+  réponse de Jordan « on garde 1 an » ; tâche pg_cron mongazon360-retention-journal-taches (chaque nuit, 3 h 30) sur les
+  deux bases : journal d'exécution des tâches planifiées gardé 1 an, comme les erreurs.
+- 22/12/2026 — Plan de stockage, premiers contrôles : la publication du 21/12 à 16 h 30, la première dont le visuel est lu par
+  Meta dans le stockage de Supabase, est partie sur Facebook et Instagram sans erreur ; premier ménage par la tâche du matin
+  (22/12) : lot du 29/11 retiré, lots du 6/12 au 27/12 et 54 épingles gardés, aucune erreur.
+- 22/12/2026 — Traductions de la nuit pas lancées à 2 h 13 (session en veille), faites en fin de matinée : engrais de
+  printemps, scarifier, carottage, mousse, semer au printemps et pelouse en avril, en anglais et en allemand (10 articles
+  traduits sur 54). Adaptations : dates de l'Irlande et des 3 régions germanophones, aucun produit nommé, pas de Bob ni des
+  parcours de semis (pas encore dans ces langues). Allemagne et Autriche : la fenêtre de semis de fin d'été se ferme entre le
+  5 et le 15/09, trop tôt pour regarnir après un anti-mousse de septembre : l'article conseille de traiter au printemps.
+- 22/12/2026 — Article du mardi : « Quand tondre la pelouse ? » retravaillé (Search Console, 28 jours : 190 affichages, 0 clic,
+  position 28 ; « tonte de pelouse », « quand commencer à tondre », « jusqu'à quand tondre »). Titre « Quand tondre la
+  pelouse ? Calendrier de tonte mois par mois », description et « En bref » refaits, sections « Quand commencer à tondre au
+  printemps ? » et « Jusqu'à quand tondre en automne ? », calendrier complet mois par mois, questions « Combien de temps après
+  la pluie » et « Peut-on tondre en hiver, pendant un redoux ? » (sujet vu sur le web). Trois erreurs corrigées d'après la base :
+  hauteur de mai (5-6 cm, et non 6-7, qui commence en juin), tonte après une forte pluie (pas le lendemain : au moins deux
+  jours), hauteur à laquelle tondre pour viser 6 cm (8 cm, et non 9, qui demande deux tontes). Lien ajouté depuis « Pelouse en
+  avril » (3 langues). Page « Réponses de groupe » à jour. Prochain bon candidat : « Pelouse en janvier » (274 affichages, 0
+  clic, position 7,7 ; « peut-on semer du gazon en janvier »), le mardi 5/01 : avant, il donnerait une réponse du quiz du 27/12.
+- 22/12/2026 — Google, baisse de la position moyenne depuis le 17/10 : analyse terminée (Search Console, 1/10 → 20/12). Ce
+  n'est pas une tendance : du 17 au 25/10, tous les articles ont chuté en même temps (position 29 à 63, 4 à 5 fois
+  moins d'affichages), puis tout est revenu le 26/10, sans changement de notre part ce jour-là ; depuis, la position varie entre 15
+  et 22 selon les semaines. Du 22/11 au 20/12 : 17,3 (15,1 du 1er au 17/10), dont 7,7 pour les articles parus depuis et 19,6
+  pour les anciens. Deux articles tirent la moyenne vers le bas, montrés sur des recherches très larges en 4e ou 5e page (vers
+  blancs, semer au printemps : 1 445 affichages) : sans eux, 13,3. Vraies pertes, liées à la fin de la saison : « quand semer
+  du gazon » (9 → 17), « regarnir en automne » (6 → 14), « engrais d'automne » (8 → 12). Gains : chaulage (32 → 19), mousse
+  (27 → 12), gazon en plaques (34 → 16), gazon d'ombre (34 → 17). Les clics baissent avec l'hiver (72 par semaine fin octobre,
+  19 à 35 depuis fin novembre). 54 articles sur 54 indexés, mais 17 pas relus par Google depuis le 22/11, dont plusieurs de printemps.
+  Un article retravaillé remonte de 10 à 20 places en 3 à 6 semaines (mousse, chaulage). 3 actions d'ici mars : (1) articles de
+  printemps retravaillés avant leur saison, calendrier des mardis fixé jusqu'au 23/02 dans la tâche « Articles d'hiver »
+  (vers blancs, janvier, préparer au printemps, scarifier, ombre, semer au printemps, première tonte, créer, carottage) ;
+  (2) fait le jour même : « Préparer sa pelouse au printemps », la recherche de printemps où Google nous montre le plus, lié
+  depuis 14 articles au lieu de 4 ; (3) page Conseils : bloc « Préparez le printemps » en tête, avec l'outil « Le calendrier de
+  ma pelouse » (semaine du 11/01, sur STA, prod avec le go de Jordan). Correction au passage : le calendrier d'entretien donnait
+  10 °C partout pour l'engrais de démarrage (base : 8 °C, 10 °C au Nord et au Nord-Est). Indexation de 5 articles demandée à
+  Jordan (page d'actions).
+- 22/12/2026 — Jordan : indexation demandée pour les 5 articles (« 5/5 ») et go pour le bloc « Préparez le printemps » (action 3
+  de l'analyse Google), construit le jour même sur STA : en tête de la page Conseils, de décembre à février, 6 guides de
+  printemps (jamais ceux du quiz de la semaine ou de la suivante) et le lien vers le plan de printemps de l'app ; clics
+  mesurés (`conseils_recherche`, filtre bloc-printemps ; encart printemps-rubrique). Contrôlé à 24 dates du 31/10 au 1/07,
+  calendriers de la prod et de STA : le reste de la page ne change pas. Site de STA : l'article de test « première tonte »
+  remplacé par « scarifier » (sinon caché presque tout l'hiver par le calendrier de test du quiz). Prod après le go de Jordan ;
+  l'outil « Le calendrier de ma pelouse » viendra s'y ajouter (semaine du 11/01).
+- 22/12/2026 — Bloc « Préparez le printemps » en prod (test de Jordan sur STA et images : « 1 ok 2 impeccable. Go prod »).
+  Vérifié en ligne sur téléphone et ordinateur : 6 guides, bouton du plan de printemps (bouton fixe sur téléphone), articles du
+  moment et quiz inchangés, aucune erreur ; les 54 articles ne changent que par le script du quiz (même comportement à 24
+  dates). Premier bilan des clics dans le point du lundi 28/12.
+- 22/12/2026 — Test de l'inscription sur STA par Jordan : bloqué sur la page « Vérifie ton e-mail » (code de test pas saisi ;
+  la page ne disait pas quoi faire). Son test a révélé un défaut de la mesure : « formulaire accepté » et « code envoyé »
+  dépendaient d'une information que Clerk ne transmet pas à l'app ; en prod, où le compte est créé dès l'envoi du
+  formulaire (pas de code par email), « formulaire accepté » serait resté à 0. Mesure refaite sur STA : formulaire affiché,
+  bouton cliqué (email ou Google, y compris le bouton Google du navigateur de Facebook ou d'Instagram), premier message
+  d'erreur (champ en cause, jamais la saisie), compte créé ; tout est compté depuis le début de la mesure (les écrans et les
+  comptes remontaient à 30 jours). Page du code : « Entre le code à 6 chiffres envoyé à ton adresse e-mail » (3 langues).
+  8 cas rejoués sur le vrai formulaire avec des réponses simulées (compte créé, code, mot de passe refusé, adresse déjà
+  utilisée, anti-robot, Google, navigateur intégré, connexion). Réglages de Clerk à faire par Jordan : nom d'utilisateur
+  retiré de l'inscription (Development, puis Production après le test), et pas de code par email en Development, comme en
+  prod (STA identique à la PROD).
+- 22/12/2026 (soir) — Jordan : nom d'utilisateur retiré de l'inscription dans Clerk (Development), vérifié : le formulaire de
+  la STA n'a plus que l'email et le mot de passe d'obligatoires. Il préfère garder la vérification de l'email en prod ; or
+  elle y est éteinte (allumée seulement en Development) : constat expliqué, avec ce que l'allumer changerait (une page de
+  plus, email du code en anglais : modèles d'emails de Clerk non modifiables en production avec l'offre Hobby), décision
+  attendue. Étape « page du code affichée » remise dans la mesure (lue sur le formulaire) et vérifiée, code faux compris.
+  Test de Jordan à finir : code de test 424242 (aucun email n'est envoyé aux adresses « +clerk_test »).
+- 22/12/2026 (soir) — Test de l'inscription sur STA terminé par Jordan : formulaire sans nom d'utilisateur, code de test,
+  compte créé, compte supprimé (aucune ligne restée dans la base). Constat : formulaire validé avec la touche Entrée, pas
+  compté comme un clic ; l'étape compte maintenant l'envoi du formulaire (« Continuer » ou Entrée). Alerte « [STA] Email de
+  bienvenue en échec » du test : normale, l'adresse de test n'existe pas. Nom d'utilisateur retiré de l'inscription en
+  Production (vérifié). Décision de Jordan : adresse vérifiée par un code par email en prod aussi (à allumer dans Clerk,
+  instance Production, puis vraie inscription d'essai). Version de prod de la mesure prête et testée (7 cas), en attente
+  de son go.
+- 22/12/2026, 23 h 30 — Go de Jordan (« Go prod mesure ») : étapes de l'inscription mesurées en prod (main e656892),
+  vérifiées sur la page en ligne avec des réponses simulées (6 cas : touche Entrée, code faux, mot de passe refusé,
+  navigateur intégré, compte créé, connexion ; aucun compte créé, aucune ligne ajoutée). Page du code de Clerk plus claire
+  (« Entre le code à 6 chiffres envoyé à ton adresse e-mail »). Main fusionné dans Staging. Reste à Jordan : allumer le code
+  par email en Production, puis vraie inscription d'essai (délai, indésirables, langue de l'email). Proposé, en attente :
+  masquer le champ « Nom » de l'inscription, passer la fenêtre de bienvenue au « tu ».
+- 22/12/2026, 23 h 45 — Code de vérification par email allumé en Production par Jordan (Clerk), pris en compte (vérifié). Les
+  comptes créés avant, sans code, se connectent toujours : leur adresse est « réservée » par Clerk (documentation de Clerk,
+  liaison des comptes). Reste : la vraie inscription d'essai de Jordan (délai, indésirables, langue de l'email).
+- 23/12/2026 (nuit) — Articles traduits en anglais et en allemand : « Quand tondre », « Hauteur de tonte », « Temps de pousse »,
+  « Quand semer », « Rénover une pelouse », « Créer une pelouse » (16 sur 54). À signaler : la photo avant/après de « Rénover »
+  manque dans les 2 versions, car le contrôle (`scripts/articles-traduits.mjs`) prend le nom du fichier `pelouse-avant.jpg`
+  pour un mot français ; contrôle à corriger de jour (ignorer les adresses d'images), puis photo à remettre.
+- 23/12/2026 — Awin : Cleva (marques LawnMaster et Vacmaster, boutique eu.cleva.com/fr) a accepté Mongazon360 : 5 % par
+  vente, attribution 30 jours, livraison dans l'Union européenne seulement ; My Bleen et ManoMano pas encore répondu.
+  Produits comparés à la base (« Tonte Précise », gazon universel : 6 à 7 cm en été, 7 à 8 cm en canicule) : 7 des 9
+  robots LawnMaster s'arrêtent à 6 cm, à ne pas conseiller ; conformes : robots AMD18i-500 et AMD18i-800 Plus (2 à 8 cm,
+  599,99 €), tondeuses à batterie 34, 37 et 41 cm (jusqu'à 7 ou 7,2 cm, 220 à 290 €), électriques 1400 W et 1600 W
+  (jusqu'à 7 cm, 110 à 140 €). Liens sur STA avec les textes légaux, moment à décider par Jordan.
+- 23/12/2026 — Alerte « [STA] Email de bienvenue en échec » (22/12, 23 h 15) envoyée par Jordan : son test d'inscription avec
+  l'adresse example.com, refusée par Resend ; rien à corriger. À la prochaine évolution de la STA : afficher la raison donnée
+  par Resend dans l'alerte (elle dit seulement « Resend : 422 »).
+- 23/12/2026 — Emails, sur STA : un seul module d'envoi (`api/resend.cjs`) pour tous les emails du serveur. L'alerte donne la
+  raison d'un refus (« Resend 422 : Invalid `to` field… ») ; une alerte de gel refusée n'est plus notée comme envoyée, et un
+  email de fin d'essai refusé est signalé (il ne l'était pas). Deux anciens types d'appel que l'app n'utilisait plus retirés de
+  `api/send.js`. Testé avec de fausses réponses, avant et après (bienvenue, alerte urgente, fin d'essai, offre de saison).
+  Prod après le go de Jordan. Contrôle des articles traduits : adresses des images ignorées ; photo avant/après remise dans
+  « Rénover une pelouse » en anglais et en allemand.
+- 23/12/2026 — Go de Jordan (« Go correctif ») : module unique d'envoi des emails en prod (main dd78ac7), vérifié en ligne.
+  Main fusionné dans Staging. Awin : identifiant éditeur 3194680 confirmé par Jordan ; seuil de paiement pas encore visible
+  (Awin demande d'abord la validation en deux étapes, à activer sur ordinateur).
+- 23/12/2026 — Mission de Jordan : lister toutes les marques de robots, d'arrosage et de caméras à API ouverte, et vérifier
+  LawnMaster. Étude refaite sur les sites officiels (le fichier « Suivi API » d'octobre n'est plus disponible ici), livrée sur
+  une page privée : 47 lignes ; 4 déjà dans l'app, 12 à brancher avec les clés de l'utilisateur, 10 accès à demander, 8 robots
+  par le Data Act européen, le reste fermé pour l'instant. LawnMaster : 3 robots connectés (AMD18i-500, AMD18i-800 Plus,
+  AMB16i-600 Plus) par l'application OcuMow, aucune API publique trouvée, question à poser à Cleva. Ordre proposé : arrosage
+  (Ecowitt, LinkTap, Netro, OpenSprinkler), box domotiques, photo de la pelouse, bouton « Demander à ma marque ». 7 emails
+  prêts pour Jordan. Go attendu avant de construire.
+- 23/12/2026 — Awin : Jordan bloqué (« accès refusé » après un changement de mot de passe) et mécontent d'explications
+  incomplètes : la procédure de double validation donnée le matin sautait la confirmation par email (« Send email », « It's
+  me ») et la case du code de secours. Procédures refaites d'après l'aide officielle d'Awin : retrouver l'accès (fenêtre
+  privée, page de connexion normale, sinon assistance en direct), double validation et seuil de paiement reportés à fin
+  février (aucune vente, 50 € par défaut). Page d'actions : étapes une par ligne, liens cliquables ; 7 actions de la semaine
+  réécrites. Page « Marques connectables » : boutons pour copier l'adresse, l'objet et le texte. Règle ajoutée à CLAUDE.md.
+- 23/12/2026 — Demande de Jordan (« Stop le travail inutile que tu me fais faire depuis hier ») : liste de ses actions triée,
+  28 → 15. Retirées : seuil de paiement Awin (accès retrouvé ; rien à y faire avant la première commission, type
+  d'entreprise à corriger alors : entreprise individuelle, « Sole Trader »), recherche dans Resend, email du vendredi (seul
+  abonné : son test ; tâche du jeudi mise en pause jusqu'au 2e abonné), relevés des abonnés et de Vercel, Partenaires Amazon
+  (1 clic), App Store (500 inscrits demandés), mode automatique (après les premiers testeurs), localisation Android (fiche
+  publique de Google Play lue : l'app ne demande aucune autorisation de localisation). Réponses des marques regroupées. Étapes
+  complètes écrites pour les autres. 4 décisions groupées avec un conseil : « Nom » et « tu » à l'inscription (oui),
+  connecteurs d'arrosage sur STA (go), Pixel Meta (annuler), paiement Google Play (attendre 100 téléchargements). Règle
+  ajoutée à CLAUDE.md.
+- 23/12/2026 (après-midi) — Retour de Jordan : inscription d'un nouveau compte vérifiée ; emails envoyés à Navimow et à Cleva
+  (LawnMaster) ; publications validées (vérifié dans la base : du 23/12 au 1/01, toutes validées ; lot du 3 au 9/01 préparé le
+  26/12) ; appel aux testeurs repoussé à début février (rien à tester pendant le repos d'hiver). Ecowitt : accord écrit déjà reçu
+  le 8/12, email prévu inutile, retiré. Décisions : champ « Nom » masqué à l'inscription et fenêtre de bienvenue au « tu » (oui) ;
+  tous les types d'automatisation à construire sur STA (oui) ; paiement Google Play en attente tant que les téléchargements ne
+  décollent pas ; Pixel Meta : principe à lui rappeler, réponse attendue.
+- 23/12/2026 — Automatisations construites et testées sur STA (vrais appareils : en février, avec les testeurs) : arrosages
+  Ecowitt, LinkTap, Netro et OpenSprinkler, avec arrêt automatique des vannes ouvertes sans durée ; box domotiques Home Assistant
+  et Jeedom (robot, vannes, capteur de sol, caméra) ; photo de la pelouse par une caméra Ecowitt, UniFi Protect, Imou ou d'une
+  box ; email prêt pour demander à sa marque de partager les données de son robot (Data Act : 7 marques, ou autre). Bases des deux
+  projets alignées (table et tâche des arrêts d'arrosage). Shelly retiré des marques à brancher : ses conditions interdisent à
+  l'utilisateur de donner sa clé, accès à demander ; joignable par une box en attendant. À valider par Jordan, pour la base de
+  connaissances : robot lancé par l'app entre 9 h et 20 h seulement (sécurité), déjà appliqué sur STA.
+- 23/12/2026 — À passer en prod avec le go de Jordan (testé sur STA) : inscription sans « Nom » et bienvenue au « tu » ; heures
+  d'arrosage affichées selon le type de sol (« 5h–9h » était montré à tous) ; un diagnostic est toujours enregistré dans le compte
+  qui l'a fait.
+- 23/12/2026 — Question de Jordan : à quoi servent les box domotiques ? Une box réunit les appareils connectés d'une maison, quelle
+  que soit leur marque : une seule connexion donne à l'app accès à des marques fermées pour nous (Rain Bird, Ecovacs GOAT, Shelly,
+  Tuya, Reolink… par Home Assistant). Peu d'utilisateurs en ont une ; rien à payer, aucun accord de marque à obtenir.
+- 23/12/2026 (soir) — Trois décisions de Jordan (« 1. OUI 2.OUI 3.OUI »).
+  1. Pixel Meta : remise en place de janvier annulée ; à refaire, réparé, quand une publicité Meta mènera vers l'app. Pas de
+  bandeau cookies d'ici là ; la question est posée dans la préparation des publicités de mars.
+  2. En prod (main 993574e, en ligne à 19 h 03, vérifié sur le site) : inscription sans « Nom » et fenêtre de bienvenue au « tu » ;
+  heures d'arrosage selon le type de sol ; un diagnostic est toujours enregistré dans le compte qui l'a fait.
+  3. Base de connaissances, « Règles complémentaires » n° 21 : l'app ne lance un robot qu'entre 9 h et 20 h, jamais la nuit
+  (hérissons, personne pour surveiller), seulement si la tonte est conseillée ce jour-là et si l'utilisateur valide.
+- 23/12/2026 (soir) — Sur STA, avec cette règle : le serveur refuse maintenant tout lancement de robot ou d'arrosage hors des heures
+  de la base, à l'heure du jardin (une page restée ouverte après 20 h, ou un téléphone à l'étranger, passait encore). Arrêt et
+  retour à la base possibles à toute heure. Passera en prod avec les nouvelles connexions, après les testeurs.
+- 23/12/2026 (soir) — En prod (go de Jordan, main 281bf74, en ligne à 19 h 20) : objectif « Gazon parfait ». Choisi dans le Profil, il
+  s'affichait « gazon_parfait » sur Mon gazon ; choisi dans la fenêtre de bienvenue, il n'était pas coché dans le Profil. Affichage
+  seulement, aucun conseil faux ; les profils déjà enregistrés se corrigent seuls à la prochaine ouverture de l'app.
+- 23/12/2026 (soir) — Demande de Jordan : tant qu'on est en avance, avancer les chantiers déjà prévus, pour arriver à la reprise de
+  mars prêts et se concentrer sur l'acquisition. Constat : environ 2 semaines d'avance sur les chantiers de janvier, mais en retard
+  sur les visites (44 la semaine du 14 au 20/12 ; objectif du plan « trafic ×10 » : 500 par semaine au 1/03). Ordre retenu, d'abord
+  ce qui amène des visiteurs et demande du temps à Google : 1) outil « Le calendrier de ma pelouse » ; 2) accueil lisible par
+  Google ; 3) « Qui sommes-nous » et page des paysagistes ; 4) calendrier 2027 à imprimer (1 à 4 visés sur STA d'ici le 31/12, au
+  lieu du 29/01) ; 5) Belgique et Luxembourg : zones, pays non couverts, mesure par pays, compteur des ventes UE ; 6) liens Cleva
+  et textes légaux (mi-janvier) ; 7) app complète en anglais et en allemand, articles publiés sur mongazon360.com ; 8) rapport
+  mensuel de Bob « Ce qui a changé » ; 9) altitude (fin janvier). Février : essais avec les testeurs, publicités et presse
+  préparées ; mars : acquisition. Chaque mise en prod avec le go de Jordan.
+- 23/12/2026 (soir) — Chantier n° 1 construit et testé sur STA, 3 semaines avant la date prévue : l'outil « Le calendrier de ma
+  pelouse » (`/calendrier-pelouse`). Le visiteur tape sa commune : date de la première tonte, semis, scarification, engrais,
+  année d'un coup d'œil et gestes mois par mois, tirés de la base ; lien vers la création de compte, partage, mesure dans
+  Pilotage. 98 essais réussis (téléphone, ordinateur, sans JavaScript, Belgique, Luxembourg, Suisse, montagne, panne de la
+  recherche). La règle qui donne la zone d'un jardin, écrite 3 fois dans l'app et le serveur, est maintenant unique (116 901
+  points comparés, aucun écart).
+- 23/12/2026 (soir) — À décider par Jordan : la Champagne. La base et les articles la mettent dans le Nord-Est (première tonte le
+  1er avril), mais la règle de calcul de la base (longitude au-dessus de 5) place Reims, Troyes, Châlons-en-Champagne, Épernay,
+  Charleville-Mézières et Saint-Dizier dans le Centre (20 mars) ; seul Chaumont est bien placé. Proposition : compter aussi
+  dans le Nord-Est les jardins à l'est de la longitude 3,9 et au nord de la latitude 47,9 ; base et règle corrigées ensemble.
+- 23/12/2026 (soir) — L'outil donne des dates que le quiz de la ligue d'hiver demande les semaines du 3/01 et du 24/01 (comme
+  l'accueil visiteur et les articles) : sa bande est cachée sur la page Conseils les semaines du 27/12 au 9/01 et du 17 au 30/01.
+- 23/12/2026 (soir) — Chantier n° 2 construit et testé sur STA, 3 semaines avant la date prévue : l'accueil lisible par Google sans
+  attendre l'app (décision de Jordan du 13/12). L'écran des visiteurs est écrit en entier dans la page : lisible au bout de
+  0,5 s au lieu de 2,9 s sur un téléphone moyen en 4G lente, et ses liens mènent Google aux articles (avant, il ne voyait
+  qu'une page vide sans exécuter l'app, et des liens vers les versions non indexées). Jamais montré à un compte connecté.
+  Changements visibles, à valider par Jordan : un titre et une phrase de présentation en haut (« Une belle pelouse, jour après
+  jour »), le diagnostic photo placé avant le conseil du jour (son bouton se voit dès l'arrivée), et en bas de page les liens
+  Conseils, Calendrier, Qui sommes-nous et Presse. 44 essais réussis. Corrigé pour février : Google lit les pages avec un
+  navigateur en anglais ; à l'ouverture des langues, il aurait vu l'accueil français en anglais.
+- 23/12/2026 (soir) — Chantier n° 3 construit et testé sur STA, avant la date prévue (4/01) : « Qui sommes-nous » et
+  « Devenir partenaire » au style des articles (demandes de Jordan des 12 et 13/12). « Qui sommes-nous » : photo de notre pelouse
+  avant et après, année 2026 en dates, engagements en cartes, lien dans Paramètres → À propos ; corrigé au passage : toutes les
+  photos du site ne viennent pas de la pelouse de Jordan, certaines sont libres de droits. À confirmer par Jordan : la date
+  d'arrivée de l'app Android sur Google Play (« Août » dans le texte ; la fiche publique dit seulement que la version en ligne
+  date du 21/08/2026). « Devenir partenaire » : photo de gazon en rouleaux, étapes, travaux en cartes qui se cochent dans le
+  formulaire, 5 questions fréquentes nouvelles (à valider par Jordan) ; formulaire, mesure et absence de tarif inchangés. 85
+  essais réussis. Page Presse : contenu inchangé, boutons de l'en-tête alignés.
+  Accueil du chantier n° 2 : un visiteur au téléphone en anglais ou en allemand ne voit plus l'accueil français pendant la
+  seconde du chargement (STA ; sans effet en prod tant que ces langues n'y sont pas ouvertes).
+  Page Cookies (STA) : la commune choisie sur l'accueil ou dans le calendrier, gardée sur l'appareil, est citée dans les
+  « Préférences utilisateur » (texte à valider par Jordan ; date du texte à remettre au jour de la mise en prod).
+  Décision de Jordan (23/12, 23 h 15) : toute la Champagne-Ardenne en zone Nord-Est, comme le disaient déjà la base et les
+  articles (l'app mettait Reims, Troyes, Châlons et Charleville dans le Centre). Base (« Legende », « Journal »), app, site et
+  serveur alignés sur STA ; contrôlé sur les 1 914 communes des 4 départements (1 909 en Nord-Est, 5 villages de limite
+  restés dans le Centre). Environ 130 villages voisins (Aisne, Seine-et-Marne, Yonne, Côte-d'Or, Meuse) passent aussi en
+  Nord-Est.
+- 23/12/2026 (nuit) — Demande de Jordan (23 h 15) : la zone climatique est la base du calcul, jamais une date figée. Construit et
+  testé sur STA : la date de la 1re tonte part de celle de la zone (année normale) et, du 1er février au 30 avril, avance ou
+  recule selon la chaleur reçue au jardin depuis le 1er février (mesurée, puis prévue à 7 jours) ; la même date pour l'app, les
+  notifications, Bob et l'accueil visiteur, et pour la suite (révision, scarification et verticut, regarnissage). La première
+  tonte que l'utilisateur note remplace l'estimation (nouveau bouton « J'ai déjà tondu » dans « Aujourd'hui »). Base :
+  « Règles complémentaires » n° 22.
+  Calé sur les mesures de Météo-France (35 stations, 1997-2026). Dans deux années sur trois, la date reste à une semaine de celle
+  de la zone ; à Reims : 23/04 en 2013, 13/04 en 2018, 17/03 en 2024, 2/04 en 2025, 17/03 en 2026. Estimation faite le 1er mars
+  dans le Nord-Est : 3 jours d'erreur en moyenne, contre 7 pour la date fixe.
+  Avant (prod actuelle) : date fixe pour les comptes gratuits, avancée seulement par une journée de sol à 8 °C en Premium, jamais
+  reculée ; « Aujourd'hui » proposait la scarification dès le 1er mars et le regarnissage hors des fenêtres de semis.
+  Change aussi : un compte qui a seulement tapé sa commune reçoit enfin la météo dans l'app (« Météo indisponible » avant).
+  Constats corrigés sur STA : les tâches du matin et du soir ne lisaient pas les actions notées dans l'app, donc « Ta dernière
+  tonte remonte à… » n'est jamais parti (en prod depuis le 14/12, sans effet en hiver : rappels hors saison).
+  Contrôles : 3 200 calculs, 1 050 printemps réels de notifications, 87 essais de l'app, des notifications et de Bob, 19 écrans
+  (français, anglais, allemand), et les essais du calendrier, de l'accueil et des pages. À passer en prod en même temps que la page
+  calendrier, qui annonce cette date ajustée. Visible à partir du 1er février.
+- 24/12/2026 (nuit) — Traductions de la nuit : 6 articles en anglais et en allemand (22 sur 54 traduits). Point adapté : l'article
+  français « Désherber sans chimie » dit que les produits de biocontrôle sont utiles sur les allées et les terrasses ; en
+  Allemagne et en Suisse, tout désherbant y est interdit : la version allemande donne seulement le balayage, le grattage, l'eau
+  chaude ou la vapeur. Idée pour une amélioration de l'article français du robot : beaucoup de robots ne montent pas au-dessus de
+  6 cm (fiches Husqvarna), alors qu'il conseille 6 à 7 cm en été : dire de les régler au plus haut.
+- 24/12/2026 (nuit) — Correctif construit et testé sur STA : le rappel « 🔥 Série de 6 jours ! » (décision du 10/12 : un matin
+  creux sur deux, en alternance avec l'astuce du jour) n'est jamais parti depuis sa mise en prod du 14/12 : le moteur lisait un
+  champ du profil que rien ne remplit. Il lit maintenant la série de la base (2 jours au moins, comptée jusqu'à hier). Rien pour
+  un compte qui a déjà ouvert l'app ; préférences respectées ; le quiz, le défi et les conseils de saison passent avant.
+  Contrôle : toute la tâche du matin rejouée avec une base simulée (30 essais), et le même essai sur le code de la prod, qui
+  confirme la panne. Partie jamais utilisée retirée (« 2e de ta ligue ») et base alignée (« Règles Notifications », niveau 5).
+  À passer en prod avec le go de Jordan.
+- 24/12/2026 (nuit) — Chantier n° 4 construit et testé sur STA : « Calendrier 2027 de la pelouse » à imprimer, offert avec
+  l'inscription à l'email du vendredi (décision de Jordan du 12/12 ; prévu la semaine du 18/01). Une feuille A4 par région (7
+  PDF) : au recto les 12 mois, jours fériés, périodes de semis et de première tonte, gestes à cocher ; au verso, chaque geste
+  expliqué, hauteurs de tonte, cases pour noter ses dates. Proposé dans l'encart de chaque article, dans la lecture d'un article
+  dans l'app et sur la page « Le calendrier de ma pelouse » (bouton « Le recevoir à imprimer », région déjà choisie) ; donné sur
+  la page de confirmation et par email. Aucune donnée nouvelle : la région n'est pas enregistrée.
+  Politique de confidentialité, 5.1 et 5.7 : le calendrier offert et la région sont décrits (texte à valider par Jordan avant la
+  prod ; date du texte à remettre au jour de la mise en prod) ; registre des traitements : à noter dans la prochaine version (V9).
+  Page de confirmation `/email` : la mesure d'audience de Vercel en est retirée (son adresse porte le jeton de l'abonné).
+  Contrôles : 63 essais des emails et de la base simulés, 71 à l'écran (téléphone et ordinateur), code à scanner relu, impression
+  en noir et blanc regardée, build refusé si une date change sans refaire les PDF ; essais du site, de l'accueil, des
+  notifications et de l'app relancés. À passer en prod avec la page calendrier.
+- 24/12/2026 (matin) — Navimow : leur support a répondu ; nos premiers emails étaient partis à une adresse marketing, et les
+  demandes de partenariat passent par le formulaire de leur équipe coopération (navimow.com/pages/cooperate). Demande déposée le
+  jour même, avec l'accord de Jordan (accès à leur API, données et commandes ouvertes, usage dans une app payante) ; envoi
+  confirmé par leur site, réponse attendue sur l'adresse de contact. L'email que l'app prépare pour un propriétaire garde
+  l'adresse de leur notice Data Act, qui répond.
+- 24/12/2026 (midi) — Chantier n° 5 construit et testé sur STA : la Belgique et le Luxembourg (ouverture prévue en février). Le
+  jardin a maintenant un pays : Ardennes belges, Luxembourg et Suisse en zone Nord-Est, reste de la Belgique en zone Nord (base,
+  « Pays et zones »), partout pareil : app, notifications, Bob, diagnostic, accueil visiteur et page calendrier.
+  Avant (prod actuelle) : la zone venait de la seule position ; Bastogne et le Luxembourg recevaient les dates du Nord, Genève
+  celles du Centre, et un jardin à Montréal ou à La Réunion recevait sans le savoir un calendrier faux. Sur STA, un pays non
+  couvert et l'outre-mer reçoivent un message clair (Bob, diagnostic, guides et alertes météo restent), et un jardin au-dessus de
+  800 m est prévenu que les dates ne sont pas faites pour lui.
+  Commune : cherchée par son nom ou son code postal, la même recherche dans l'app, sur l'accueil et sur la page calendrier ; elle
+  passe par notre serveur et notre abonnement Open-Meteo (l'accès direct est réservé aux usages non commerciaux). Elle se change
+  dans Paramètres (« La commune de mon jardin ») ; les anciens comptes sont complétés tout seuls.
+  Selon le pays : anti-mousse retiré au Luxembourg et en Suisse (registres officiels consultés : autorisé aux particuliers en
+  Belgique, absent du registre suisse, texte luxembourgeois plus strict), pas de lien Amazon en Suisse, « Besoin d'un pro ? » et
+  ligue d'hiver en France seulement (règlement de la ligue).
+  Constats corrigés au passage : conseils affichés après une action et recommandation du jour alignés sur la base (« dernière
+  tonte à 4-5 cm », anti-mousse conseillé hors saison) ; produits d'« Aujourd'hui » choisis selon le budget, comme la page
+  Produits ; « soufre anti-mousse » retiré du diagnostic ; profil enregistré dans la base à chaque changement.
+  Politique de confidentialité, 5.2 et sous-traitants : pays, département et altitude de la commune, recherche de commune par
+  Open-Meteo (texte à valider par Jordan avant la prod) ; à noter dans la version V9 du registre des traitements.
+  Contrôles : une année de notifications simulée dans 7 jardins de 5 pays, 39 recherches de communes, 11 essais de l'accueil
+  visiteur, 25 de l'app (commune changée, service en panne, anciens comptes, ligue), 17 écrans d'un compte français comparés
+  avant et après à 3 dates, et tous les essais du site, de l'accueil, du calendrier, des emails et du moteur relancés.
+- 24/12/2026 (midi) — Correctif testé sur STA : sur Android, une page ouverte depuis Gmail ou l'app Google était prise pour l'app du
+  Play Store (toute page d'origine « android-app://… » était reconnue, sans regarder le nom de l'app). L'achat de Premium y était
+  donc caché : l'accueil perdait l'offre d'hiver et la page des offres répondait « Rendez-vous sur mongazon360.fr depuis votre
+  navigateur », y compris à une personne qui venait de toucher le lien de l'offre dans son email. Seule notre app
+  (`fr.mongazon360.app`) est maintenant reconnue ; même règle pour le bouton Google Play des pages du site. Défaut reproduit, puis
+  corrigé, avec une page d'origine simulée ; pas essayé sur un vrai téléphone. Présent en prod : part avec la prochaine mise en
+  prod (go de Jordan).
+  Second constat, même correctif : le bouton « Télécharger sur Google Play » ne s'affichait plus dans les 54 articles depuis leur
+  nouveau style (prod du 14/12) ; seule la page Conseils le montrait. Il revient sur les téléphones Android, hors de notre app.
+- 24/12/2026 (après-midi) — Suite du chantier n° 5, sur STA : la mesure par pays, par langue et par app, pour suivre l'ouverture de
+  la Belgique et du Luxembourg en février. Chaque visite garde le pays (d'après le fuseau horaire de l'appareil, qui n'est pas
+  enregistré) et la langue de la page ; Pilotage → Activité montre visites, entrées, inscriptions et abonnements par pays et par
+  langue, et le nombre de comptes qui ouvrent l'app du Google Play (chiffre attendu pour décider du widget).
+  Constat corrigé au passage : les visites venues de Gmail étaient comptées avec Google, celles du moteur Yahoo avec les emails, et
+  celles de notre app du Google Play sous « autre » ou « direct ». Une seule règle sert maintenant à l'app, aux pages du site et à
+  Pilotage (il y en avait quatre). Les visites passées ne peuvent pas être corrigées : la page d'origine n'est pas enregistrée.
+  Textes complétés (à valider par Jordan avant la prod) : page Cookies, « Compteurs internes », et politique de confidentialité,
+  5.2 ; à noter dans la version V9 du registre des traitements.
+- 24/12/2026 (après-midi) — Chantier n° 5 terminé sur STA : compteur des ventes aux particuliers des autres pays de l'UE (TVA,
+  décision de Jordan du 12/12). Carte dans Pilotage → Finances : total de l'année, année précédente, montant par pays, seuil de
+  10 000 € ; email d'alerte à 8 000 € puis à 10 000 €, une fois par année ; chiffre relevé chaque matin pour le point du lundi.
+  Les revenus par mois et par semaine viennent de la même lecture des paiements (une requête à Stripe au lieu de 14), à l'heure de
+  Paris, remboursements partiels déduits. Testé avec des paiements simulés.
+  Point relevé sur le site officiel britannique : la TVA y est due dès la première vente en ligne à un particulier, sans seuil
+  pour un vendeur étranger ; le Royaume-Uni n'est pas dans le plan des langues, mais un Britannique pourrait s'abonner : à
+  trancher avec Jordan avant l'ouverture de l'app en anglais (mars).
+- 24/12/2026 (après-midi) — Go de Jordan sur les nouveautés de la STA (« 1 2 3 OK go prod ») : en prod le jour même la page « Le
+  calendrier de ma pelouse », le calendrier 2027 à imprimer offert avec l'email du vendredi et l'accueil lisible par Google, avec
+  les lignes des textes légaux qui les décrivent (page Cookies ; confidentialité 5.1 et 5.7). Partis avec, comme annoncé dans la
+  fiche : la Champagne en Nord-Est, la 1re tonte ajustée à la météo du jardin, le rappel de la série et les 2 correctifs Android
+  (offre Premium, bouton Google Play). Contrôles relancés sur la version envoyée, puis sur le site en ligne.
+- 24/12/2026 (après-midi) — Demandes de Jordan en réponse à la même fiche :
+  1) « Qui sommes-nous » : bien, à compléter avec la connexion des outils (robots, arrosage, caméra, box), sur un ton vendeur
+  (« l'app automatise les tâches à la place des utilisateurs ») ; la page attend cette version et son accord.
+  2) Page des paysagistes : « Impeccable » ; elle part avec le prochain go. Prévoir un plan d'action et un processus de bout en bout
+  pour la reprise de mars : contacter l'ensemble des paysagistes français avec un prospectus identique à la page ; côté
+  particuliers, faire connaître la mise en relation, avec (piste de Jordan) 1 an d'abonnement offert dès qu'un formulaire est
+  rempli et envoyé.
+  3) Emails : ils doivent proposer de télécharger l'app, et les adresses doivent servir à recontacter les personnes selon un
+  programme de communication à prévoir.
+- 24/12/2026 (après-midi) — « Qui sommes-nous » complétée sur STA (demande de Jordan du jour) : partie « L'app fait le travail à
+  votre place », avec les robots, l'arrosage, les capteurs et les stations qui se connectent déjà, deux vraies images de l'app, et
+  les caméras et les box annoncées « Au printemps 2027 » (elles ne sont encore que sur STA). Même ton vendeur pour la mise en
+  avant des équipements dans les articles, sur l'accueil et sur la page Conseils. Attend l'accord de Jordan.
+- 24/12/2026 (après-midi) — Emails et téléchargement de l'app, sur STA (demande de Jordan du jour) :
+  1) nouvelle page « Télécharger l'app » (`/telecharger`), la même adresse pour les emails, les publications et les futurs
+  prospectus : Google Play sur Android, 3 gestes sur iPhone, code à scanner sur ordinateur ;
+  2) chaque email aux abonnés, et les emails de conseil, de bienvenue et d'offre des comptes, proposent de la télécharger ;
+  3) programme de relances des personnes qui laissent leur adresse : 3 emails de bienvenue automatiques (diagnostic offert, compte
+  gratuit, Premium et équipements connectés), puis 9 emails de saison en 2027, le mardi, dont 2 à écrire le moment venu
+  (ouverture de « Trouver un pro », calendrier 2028) ; chacun attend la validation de Jordan dans Pilotage → Réseaux.
+  La case à cocher annonce maintenant les nouveautés et les offres ; une personne inscrite avec l'ancien texte ne reçoit que
+  l'email du vendredi. Politique de confidentialité, 5.1, 5.3 et 5.7 (à valider par Jordan avant la prod) ; registre des
+  traitements : à noter dans la version V9. Colonne `bienvenue` ajoutée aux deux bases. Contrôles : 144 essais du programme (dates,
+  heures, plafond, accords, offres, refus d'envoi), 63 de l'inscription, 69 à l'écran, 40 de la page sur 3 appareils ; aucun email
+  envoyé pour de vrai.
+- 24/12/2026 (après-midi) — Copie des clés et des mots de passe (feuille de route, « Sécuriser les secrets ») : Jordan a trouvé
+  Bitwarden payant et demande si c'est utile. Réponse : pas de nouveau service. La double validation du compte Infomaniak (gratuite,
+  5 minutes) protège à la fois les documents de kDrive et la copie des clés ; presque toutes les clés se refont depuis le compte du
+  service. Fiche de sa page d'actions remplacée ; la ligne « Sécuriser les secrets » de la feuille de route est à remplacer par elle.
+- 24/12/2026 (après-midi) — Plan de mars écrit (demande de Jordan du jour), document « Mongazon360 : plan de mars 2027, de bout en
+  bout » : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF . Écrire à tous les paysagistes français n'est pas la bonne voie :
+  environ 60 000 entreprises, un annuaire officiel sans email ni téléphone, 100 000 € de timbres, et un envoi d'emails en nombre
+  ferait bloquer les nôtres. À la place : relais de la profession dans toute la France et contact direct dans une zone pilote.
+  « Trouver un pro » se construit sur STA en janvier et ouvre le 1/03/2027 si 5 paysagistes sont prêts le 26/02. Budget : 250 € au
+  plus. Quatre décisions demandées à Jordan avant le 8/01 (année offerte après l'appel du pro ; zone pilote ; contact payé seul,
+  sans commission ; budget). Point relevé en chemin : depuis le 1/09/2026, toute entreprise doit pouvoir recevoir des factures
+  électroniques par une plateforme agréée ; aucune trace d'un choix dans nos notes, à dire à Jordan (franchise de TVA comprise ; aucune sanction pour 2026, puis mise en
+  demeure de 3 mois avant toute amende : guide officiel de décembre 2026). Comparatif des plateformes gratuites et marche à suivre
+  complète à lui envoyer d'ici à la mi-janvier.
+- 24/12/2026 (après-midi) — Prospectus A5 recto verso des paysagistes prêt (demande de Jordan du jour : « identique à celui du site
+  partenaire ») : mêmes textes que la page « Devenir partenaire », code à scanner vers la page (visites comptées sous la source
+  « prospectus »), aucun tarif ; un PDF à lire et un PDF pour l'imprimeur (`medias/prospectus`). La page et le prospectus lisent les
+  mêmes textes : si Jordan choisit le contact payé seul, une seule correction change les deux. Code à scanner relu dans les deux PDF.
+- 24/12/2026 (après-midi) — Page d'actions de Jordan : deux fiches ajoutées, le go des nouveautés de la STA (« Qui sommes-nous »,
+  « Télécharger l'app », emails, politique de confidentialité ; la page des paysagistes, déjà validée, part avec) et les 4 décisions
+  du plan de mars (avant le 8/01). Tâches programmées alignées sur le plan : pub paysagistes du 25/01 (lancement le 15/02) et email
+  du vendredi (emails de saison à faire valider, une fois le programme en prod).
+- 24/12/2026 (après-midi) — Page « Le calendrier de ma pelouse » : liens depuis les articles « Calendrier d'entretien » (après le
+  tableau et dans la partie par région) et « Première tonte » (sous les dates), sur STA ; ils partent avec la prochaine mise en
+  prod, car l'app doit d'abord savoir ouvrir cette page depuis la lecture d'un article (`PAGES_WEB`, `src/pages/ConseilsApp.jsx` :
+  sinon, écran vide pour un compte connecté). Date `maj` des deux articles à mettre au jour de la mise en prod. Rien à changer
+  dans leurs versions anglaise et allemande : la page n'existe qu'en français (lien à ajouter avec la version multilingue, tâche
+  61). Point du lundi : une ligne pour le calendrier, une pour « Télécharger l'app » et les emails une fois en prod.
+- 24/12/2026 (après-midi) — Tondeuses LawnMaster par Awin, sur STA (programme accepté le 23/12) : proposées dans la page Produits de
+  l'app (France, Belgique, Luxembourg) et dans les 4 articles sur la tonte, sous celles d'Amazon. Au premier clic, une fenêtre
+  demande l'accord pour le cookie qui sert à compter la commission ; refuser ouvre la boutique de la même façon, sans rien
+  transmettre à Awin. Choix gardé 6 mois, modifiable dans Paramètres et sur la page Cookies. Clics comptés dans Pilotage →
+  Activité, avec la part d'accords. Textes légaux complétés (confidentialité 6.2, CGU 6 d, page Cookies), datés du jour : à valider
+  par Jordan avant la prod. Registre des traitements : Awin à ajouter dans la version V9. En anglais et en allemand aussi.
+- 24/12/2026 (après-midi) — Correctif sur STA, trouvé en préparant ces liens : la tondeuse conseillée aux petits budgets (et par
+  les articles « Quand tondre » et « Mulching ») était une tondeuse manuelle qui coupe entre 1,3 et 3,8 cm, sous le minimum de la base
+  pour un gazon universel (4 cm). Chaque profil reçoit maintenant une tondeuse à la bonne hauteur, avec sa coupe et sa surface
+  affichées ; prix et fiches des modèles revérifiés. Rien d'urgent : personne ne tond avant mars.
+  Contrôles : choix des tondeuses pour tous les gazons, surfaces et budgets (1 674 cas), 39 essais sur les articles, 32 dans l'app, lien
+  d'Awin essayé une fois (sans cookie) : il mène à la page du produit. Sur le site de STA, l'article de test « Pelouse en mars » est
+  remplacé par « Quand tondre » (toujours 4 articles), pour que Jordan voie l'encadré.
+- 24/12/2026 (après-midi) — Factures électroniques : comparatif fait et marche à suivre complète sur la page d'actions de Jordan.
+  Conseil : Abby (liste officielle des impôts du 18/12/2026, agréée le 29/01/2026) : gratuite sans limite pour recevoir, envoyer et
+  transmettre les ventes aux particuliers ; changement de plateforme possible à tout moment, sans frais. Tiime et Indy : gratuites et
+  agréées aussi. La pièce d'identité et la signature doivent être celles de la personne au nom de laquelle l'entreprise est
+  enregistrée. Suite pour nous : à partir du 1/09/2027, factures aux paysagistes émises par la plateforme et ventes de Premium aux
+  particuliers (Stripe) transmises à l'administration : à préparer en juin 2027.
+- 24/12/2026 (après-midi) — Langues, chantier 7 (demande de Jordan « go continue ») : « Mes équipements » en anglais et en allemand sur
+  STA (355 textes : stations, robots, arrosages, caméras, box domotiques, email à la marque), ainsi que les messages d'erreur du
+  serveur, traduits au moment de l'affichage, et l'encart « Besoin d'un pro ? ». Libellés de Home Assistant et de Jeedom pris dans leurs
+  versions anglaise et allemande. L'email « Data Act » n'est plus proposé pour un jardin hors de l'Union européenne (Suisse, Monaco), où
+  ce droit n'existe pas. Contrôles : français identique avant et après sur 45 écrans, aucun texte français en anglais ni en allemand
+  (sauf les raisons des actions du jour, traduites ensuite), essais des équipements relancés (arrosages 59, box 70, caméras 45, écrans).
+- 24/12/2026 (après-midi) — Langues, chantier 7, suite : parcours de semis et de regarnissage (204 textes), Produits avec les noms du
+  catalogue, kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, plan de printemps, raisons des actions du
+  jour (280 textes) en anglais et en allemand sur STA. Dans le parcours de semis, le type de gazon se choisit dans une liste (il
+  s'affichait sous son nom interne) ; mêmes décisions qu'avant sur 20 676 cas. Petites corrections du français au passage : accords au
+  singulier (« 1 tonte »), « 1er avril », décimales avec une virgule, « budget inconnu » qui ne s'affiche plus, raison « Trop froid
+  (<10°C) » pour l'engrais en zone Nord ou Nord-Est (l'ancienne était coupée). Contrôles : 79 écrans par langue, aucun reste de
+  français (sauf les noms des badges, lot suivant), rien ne dépasse sur un écran de 320 px, suites de règles et d'écrans relancées.
+- 24/12/2026 (fin d'après-midi) — Langues, chantier 7, suite : classement et ses règles, « Mes progrès », badges, niveaux de
+  GreenPoints, image du score partagée et messages d'activation des notifications en anglais et en allemand sur STA (124 textes ;
+  « tu » partout au passage). Règles affichées du classement alignées sur les CGU (article 6 f : coefficient de × 0,40 à × 1,00,
+  nombre de joueurs par ligue, zones de chaque ligue, mois et noms des ligues dans l'historique) ; jour de connexion et score du mois
+  enregistrés dès l'accueil, et non plus seulement à l'ouverture de Mon gazon. À reprendre en prod avant le retour du classement, le
+  1/02/2027, avec le go de Jordan. Badge de la ligue d'hiver montré seulement pendant sa saison (jardins de France) ou une fois
+  gagné. Trois fichiers que rien n'utilisait retirés. Contrôles : 21 écrans par langue, aucun reste de français, rien ne dépasse à
+  320 px, suites d'écrans et de règles relancées.
+- 24/12/2026 (soir) — Langues, chantier 7, suite : Bob répond en anglais ou en allemand selon la langue de l'app, sur STA (fenêtre,
+  questions proposées, réponses, limites et pannes), et la lecture des conseils dans l'app est traduite autour des articles (105
+  textes). Constat au passage : l'offre gratuite de Groq limite toute l'app à 8 000 jetons par minute et 200 000 par jour pour Bob ;
+  une question simple en prenait 6 700 réponse comprise, et une longue conversation sur un semis et un achat dépassait la limite de
+  la minute (en prod aussi). Consignes de Bob réorganisées : ce qui est commun à tous en tête (gardé en mémoire par Groq, plus compté
+  ensuite), détails d'un sujet joints seulement quand la conversation en parle : un tiers de jetons en moins par question, plus
+  aucune conversation type au-dessus de la limite. Aucune règle retirée. Une réponse vide du modèle rend désormais la question à
+  l'utilisateur. Autres messages du serveur traduits : codes de parrainage et d'accès, abonnement, suppression du compte. À prévoir
+  avant la reprise de mars : l'offre payante de Groq (100 questions par jour pour toute l'app en gratuit ; même limite pour le
+  diagnostic photo et pour la recommandation du jour). Contrôles : 30 écrans par langue, aucun reste de français, français inchangé
+  sauf deux messages, 27 essais des réponses de Bob, 30 questions dans les 3 langues pour les détails joints, suites relancées. Les
+  vraies réponses du modèle se voient seulement avec un compte sur la STA.
+- 24/12/2026 (soir) — Langues, chantier 7, suite : résultat du diagnostic photo rédigé en anglais ou en allemand selon la langue de
+  l'app, sur STA, avec ou sans compte (photo à reprendre, suivi après travaux, historique et messages d'erreur compris) ; page
+  Diagnostic au « tu ». Défauts trouvés sur cette page, corrigés sur STA et encore en prod : des feuilles mortes sur la photo
+  faisaient proposer un regarnissage (et le message « c'est le moment de regarnir ») ; helminthosporiose, anthracnose, pythium et
+  dollar spot n'étaient pas reconnus comme des maladies dans « Besoin d'un pro ? » ; sur un nouveau téléphone, la page n'affichait pas
+  les derniers diagnostics du compte ; l'historique d'un appareil ne montre que les diagnostics du compte connecté ; « Sol nu »
+  pouvait être annoncé réglé et nouveau à la fois ; un gazon chaud en repos d'hiver est désormais jugé avec les règles du bermuda, un
+  gazon sec avec celles du rustique, comme le dit la base. « 1er » écrit dans toutes les dates de l'app. Contrôles : consignes
+  françaises identiques à celles d'avant (32 cas), 67 essais du serveur, 22 écrans par langue sans reste de français, rien ne
+  dépasse à 320 px, 15 suites relancées. Les vraies réponses du modèle se voient seulement avec un compte sur la STA.
+- 24/12/2026 (soir) — Alerte « Diagnostic photo sans compte — limite Groq atteinte » de 20 h, transmise par Jordan : elle vient des
+  essais de Claude sur la STA (4 diagnostics en une minute), aucun utilisateur touché. Elle donne la limite exacte du compte : 7 000
+  jetons par minute à l'entrée pour les photos, une photo en prend 3 230. Défaut trouvé, en prod aussi : l'app n'attendait jamais
+  plus de 6 secondes entre deux essais, alors que Groq en demandait 8, et refusait donc un diagnostic qui aurait pu sortir. Corrigé
+  sur la STA : attente demandée par Groq respectée, jusqu'à 40 s, avec une phrase à l'écran au bout de 12 s ; au-delà, l'app dit dans
+  combien de minutes réessayer ; un diagnostic refusé n'est plus décompté des 3 du jour d'un compte. Appel à Groq commun à la photo et
+  à Bob. En prod, une seule alerte de ce type depuis le début (Bob, le 16/10). À passer en prod avec la prochaine mise en prod.
+  Contrôles : 77 essais du diagnostic, 30 de Bob, écran d'attente dans les 3 langues, avec et sans compte.
+- 24/12/2026 (soir) — Langues, chantier 7, suite : recommandation du jour (« Aujourd'hui », Premium) rédigée en anglais ou en allemand
+  selon la langue de l'app, sur STA ; carte au « tu », texte mis en forme comme les réponses de Bob. Défauts trouvés, corrigés sur STA
+  et encore en prod : la recommandation partait sans la météo dès que celle-ci mettait plus d'une seconde à arriver, et restait ainsi
+  toute la journée ; les règles « Gazon chaud » et « Sec / méditerranéen » n'étaient jamais transmises ; rien n'écartait les
+  désherbants et fongicides chimiques en dehors de l'objectif naturel (règle n° 12 de la base) ; une panne ne disait pas pourquoi.
+  10 demandes par jour et par compte au plus (aucune limite avant), une demande sans réponse n'est pas comptée. Contrôles : 27 essais
+  du serveur, 21 par langue à l'écran (météo lente, en panne ou absente, position refusée puis autorisée, limites, changement de
+  langue), aucun reste de français. Les vraies réponses du modèle se voient seulement avec un compte sur la STA.
+- 24/12/2026 (soir) — Type de gazon : chaque type du profil suit désormais ses règles de la base partout (Aujourd'hui, notifications,
+  plan annuel, plan de printemps, kit de saison, score, Bob, recommandation du jour, diagnostic photo), sur STA. Le gazon universel ne
+  change pas. Défauts trouvés, corrigés sur STA et encore en prod : le même rythme de tonte pour tous (4 à 7 jours, quand la base dit
+  14 à 21 jours pour un gazon sec et 10 à 14 pour un gazon d'ombre) ; un gazon sec arrosé tous les quelques jours, et son score baissé
+  quand il ne l'était pas (la pluie lui suffit, sauf en canicule) ; de l'engrais chimique proposé pour un gazon sec (organique
+  seulement) ; environ deux fois trop d'eau pour un gazon d'ombre ou d'ornement ; scarification proposée au printemps pour un gazon de
+  sport ou sec (une fois par an, en septembre) ; un gazon chaud traité comme les autres de novembre à février (repos complet) ;
+  graines « universel » proposées par l'app et par Bob pour un gazon d'ombre, sec, de sport ou chaud. Comptes concernés en prod : 12
+  sur 45 profils. Point que la base ne tranche pas : à quelles saisons donner les 2 engrais par an d'un gazon sec (conseil : printemps
+  et automne). Contrôles : 18 379 comparaisons entre la base, l'app et le serveur, gazon universel inchangé, 8 écrans par langue ouverts,
+  17 suites relancées.
+- 24/12/2026 (soir) — Langues, chantier 7, suite : notifications et emails aux comptes écrits en anglais ou en allemand selon la langue
+  du profil, sur STA (253 textes par langue) : conseils et alertes du matin et du soir, astuce du jour, bilan du mois, fenêtre de
+  semis, bienvenue, démarrage et relances, fin d'essai, offre de saison, questions à Bob, parrainage, vanne d'arrosage, abonnement et
+  résiliation. En français, les textes ne changent pas, sauf deux fautes corrigées (« de aérer », « et 1 autre(s) »), les dates en
+  toutes lettres et l'alerte urgente par email, réécrite au « tu » au même format que les autres, avec un lien pour ne plus la
+  recevoir. Contrôles : tâches du matin et du soir rejouées avec une base simulée, ancienne et nouvelle version côte à côte (3 971
+  messages, mêmes destinataires, même ordre), 105 000 situations du moteur, aucun reste de français en anglais ni en allemand. Aucun
+  email n'est parti pour de vrai : les tâches planifiées n'existent qu'en prod.
+- 24/12/2026 (nuit) — Prochaine mise en prod préparée autrement : au lieu de reporter les évolutions une par une, la PROD prendra le
+  contenu exact de la STA, et ce qui n'est pas validé reste caché et refusé en production par une seule liste
+  (`src/lib/enAttente.json` : Netatmo, Davis, vannes Ecowitt, LinkTap, Netro, OpenSprinkler, caméras, box domotiques, email à la
+  marque d'un robot, boutique LawnMaster ; langues : `langues.json`). Textes légaux et consignes de Bob suivent la même liste.
+  Comparaison PROD d'aujourd'hui contre future version, en mode production : 30 écrans (compte Premium, compte gratuit, visiteur, en
+  décembre et en juin), 57 refus et accès du serveur des équipements, 61 pages du site, 3 971 notifications et emails de 16 journées
+  simulées (mêmes destinataires, même ordre). Rien ne change en dehors des nouveautés et des corrections déjà notées. Base de PROD
+  déjà prête. Aucune mise en prod sans le go de Jordan.
+- 25/12/2026 — Go de Jordan pour la prod, après son test de la STA : « Qui sommes-nous », page « Télécharger l'app », emails aux
+  abonnés, boutique LawnMaster, textes légaux et tout ce qui part en même temps (points 2 à 7 de sa fiche). Le point 1 (Bob et la
+  recommandation du jour) n'est pas validé : la fenêtre de Bob plantait à l'ouverture, et l'app était en anglais. Tout partant d'un
+  seul bloc, la mise en prod attend un nouvel essai de Bob par Jordan.
+- 25/12/2026 — Plantage de la fenêtre de Bob (STA seulement, « AMAZON is not defined ») : une constante oubliée en déplaçant du code le
+  24/12. Corrigé dans la nuit. Trois garde-fous ajoutés : un nom utilisé mais défini nulle part arrête désormais la construction ; un
+  plantage de Bob n'emporte plus toute l'app (son bouton disparaît, l'alerte part) ; l'écran de secours propose « Réessayer ». Anglais :
+  la STA garde la langue choisie sur le téléphone ou dans le compte (Paramètres → Langue pour revenir au français) ; en prod, l'anglais
+  et l'allemand sont fermés.
+- 25/12/2026 — Articles en anglais et en allemand sur la STA : rubriques `/en/guides` et `/de/ratgeber` au même style que les Conseils
+  (recherche avec les mots de chaque langue, thèmes, saisons, questions fréquentes, liens entre les langues pour Google), lecture dans
+  l'app dans la langue de l'utilisateur, « L'essentiel » d'Aujourd'hui, conseil de la semaine et articles proposés par Bob dans la
+  langue. Un article pas encore traduit reste en français. En production, rien ne s'ouvre tant que Jordan n'a pas donné son go sur les
+  langues : 71 pages du site comparées, aucun texte ne change ; les styles suppriment seulement un débordement sur les téléphones de
+  320 à 340 pixels de large. Reste à faire : le domaine mongazon360.com, les textes légaux et la page calendrier dans les deux langues.
+- 25/12/2026 (nuit) — Traductions : 6 articles de plus en anglais et en allemand (taupes, engrais, chaulage, chaux et mousse,
+  anti-mousse, sol calcaire) : 28 sur 54. Points à signaler : en Allemagne, la taupe est protégée (la capturer ou la tuer est interdit) :
+  le piégeage est retiré de la version allemande, qui renvoie à l'autorité de protection de la nature ; il n'y a pas de taupes en
+  Irlande : la version anglaise le dit et vise la Grande-Bretagne, et 4 guides anglais déjà traduits sont corrigés ; l'article sur le
+  sulfate de fer devient, hors de France, un guide des anti-mousses autorisés aux jardiniers amateurs du pays, sans nommer de
+  substance (règle n° 13 de l'onglet « Pays et zones »).
+- 25/12/2026 — Mise en prod (go de Jordan du 25/12 sur tout, puis « Bob ok » après son essai) : la PROD prend le contenu exact de la STA.
+  Pour les utilisateurs : règles de la base pour chaque type de gazon, Bob et recommandation du jour, diagnostic photo, règles du
+  classement alignées sur les CGU, commune du jardin et dates pour la Belgique, le Luxembourg et la Suisse (sans annonce), tondeuses
+  conseillées à la bonne hauteur et boutique LawnMaster (cookie d'Awin demandé au premier clic), « Qui sommes-nous », page
+  « Télécharger l'app », emails de bienvenue et de saison aux abonnés, textes légaux (confidentialité, CGU, cookies). Restent cachés et
+  refusés en production : anglais et allemand, caméras, box domotiques, nouvelles marques d'arrosage, email à la marque d'un robot,
+  Netatmo et Davis.

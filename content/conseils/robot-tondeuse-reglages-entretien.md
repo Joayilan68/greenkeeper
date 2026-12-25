@@ -4,6 +4,8 @@ description: Hauteur de coupe, horaires, lames, nettoyage, hérissons : bien ré
 saison: ete
 date: 2026-09-25
 maj: 2026-10-11
+produits: tonte
+tondeuses: robot
 ---
 
 Le robot tondeuse a conquis les jardins : il tond un peu chaque jour, sans bruit, et la pelouse n'a jamais l'air négligée. Mais un robot mal réglé ou mal entretenu peut aussi **abîmer le gazon**, laisser des zones oubliées ou tomber en panne en pleine saison. Voici les bons réglages et l'entretien à prévoir.

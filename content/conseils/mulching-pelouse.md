@@ -4,6 +4,7 @@ description: Laisser l'herbe coupée sur la pelouse nourrit le gazon et garde l'
 saison: ete
 date: 2026-10-11
 produits: tonte
+tondeuses: mulching
 ---
 
 Vider le bac de la tondeuse toutes les dix minutes, remplir des sacs de déchets verts, les porter à la déchetterie… Et si l'herbe coupée restait tout simplement sur la pelouse ? C'est le principe du **mulching**. Bien fait, il nourrit le gazon, économise l'eau et le temps. Mal fait, il laisse des paquets d'herbe qui étouffent la pelouse. Voici comment en tirer le meilleur.

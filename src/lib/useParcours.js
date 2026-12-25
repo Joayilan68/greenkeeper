@@ -9,19 +9,20 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { supabase } from "./supabase";
+import { aTraduire, t } from "./langue";
 
 const STATUTS_ACTIFS = ["actif", "en_attente_fenetre"];
 
 // ── Helper CLIENT : phase courante d'un parcours actif, sans appel serveur ──
 // Mêmes seuils que parcoursEngine.currentPhase (P-3), pour un usage synchrone
 // dans l'UI (ex. Today, pour masquer les actions incompatibles).
-// Retourne { phase (0-5), jour, nom } ou null.
+// Retourne { phase (0-5), jour, nom, arrosage } ou null (textes traduits par t() à l'affichage).
 const PHASES_SEUILS = [
-  { phase: 1, min: -7,  max: 0,   nom: "Préparation",   arrosage: "Sol prêt, pas encore d'arrosage spécifique." },
-  { phase: 2, min: 0,   max: 0,   nom: "Semis",         arrosage: "Premier arrosage copieux après le semis (contact graine/sol)." },
-  { phase: 3, min: 1,   max: 21,  nom: "Germination",   arrosage: "Quotidien léger — garder le sol humide en surface sans détremper (phase critique)." },
-  { phase: 4, min: 21,  max: 45,  nom: "Levée",         arrosage: "Arrosages progressivement espacés, un peu plus abondants à chaque fois." },
-  { phase: 5, min: 45,  max: 60,  nom: "Consolidation", arrosage: "Retour au cycle d'arrosage normal." },
+  { phase: 1, min: -7,  max: 0,   nom: aTraduire("Préparation"),   arrosage: aTraduire("Sol prêt, pas encore d'arrosage spécifique.") },
+  { phase: 2, min: 0,   max: 0,   nom: aTraduire("Semis"),         arrosage: aTraduire("Premier arrosage copieux après le semis (contact graine/sol).") },
+  { phase: 3, min: 1,   max: 21,  nom: aTraduire("Germination"),   arrosage: aTraduire("Quotidien léger — garder le sol humide en surface sans détremper (phase critique).") },
+  { phase: 4, min: 21,  max: 45,  nom: aTraduire("Levée"),         arrosage: aTraduire("Arrosages progressivement espacés, un peu plus abondants à chaque fois.") },
+  { phase: 5, min: 45,  max: 60,  nom: aTraduire("Consolidation"), arrosage: aTraduire("Retour au cycle d'arrosage normal.") },
 ];
 export function phaseParcours(parcours) {
   if (!parcours || parcours.statut !== "actif" || !parcours.date_semis) return null;
@@ -32,9 +33,9 @@ export function phaseParcours(parcours) {
   // entièrement le mode entretien classique (pas de bandeau, pas de filtrage,
   // arrosage météo normal). L'écran de suivi du parcours gère "Terminé" de son côté.
   if (jour > 60) return null;
-  if (jour < -7) return { phase: 0, jour, nom: "Fenêtre", arrosage: null };
+  if (jour < -7) return { phase: 0, jour, nom: aTraduire("Fenêtre"), arrosage: null };
   // Chercher la phase (la plus avancée sur chevauchement de bornes)
-  let ph = { phase: 0, nom: "Fenêtre", arrosage: null };
+  let ph = { phase: 0, nom: aTraduire("Fenêtre"), arrosage: null };
   for (const p of PHASES_SEUILS) {
     if (jour >= p.min && jour <= p.max) ph = p;
   }
@@ -74,23 +75,23 @@ export function useParcours() {
   useEffect(() => { reload(); }, [reload]);
 
   // ── Appel moteur : analyse de fenêtre (canSow) ─────────────────────────────
-  // profile fournit lat/lon ; soilTemp/month/dateSemis optionnels selon dispo.
-  const analyserFenetre = useCallback(async ({ lat, lon, zoneKey, soilTemp, month, dateSemis, soilTempSource }) => {
+  // zoneKey : zone du jardin (zoneClimatique) ; soilTemp et dateSemis optionnels selon dispo.
+  const analyserFenetre = useCallback(async ({ zoneKey, soilTemp, dateSemis, soilTempSource }) => {
     const res = await fetch("/api/send?type=parcours-cansow", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat, lon, zoneKey, soilTemp, month, dateSemis, soilTempSource }),
+      body: JSON.stringify({ zoneKey, soilTemp, dateSemis, soilTempSource }),
     });
     const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.error || "Analyse de fenêtre impossible");
-    return data.verdict; // { verdict, zone, raison, prochaineFenetre?, peutForcer }
+    if (!res.ok || !data.success) throw new Error(data.error || t("Analyse de fenêtre impossible"));
+    return data.verdict; // { verdict, motif, zone, saison?, date?, sol?, estime? }
   }, []);
 
   // ── Créer un parcours ──────────────────────────────────────────────────────
   // type: "creation" | "regarnissage" ; champs issus du profil + choix user.
   // statutInitial: "actif" (feu vert / laissez-passer) ou "en_attente_fenetre" (bloqué → RDV).
   const creerParcours = useCallback(async ({ type, surface_m2, type_gazon, date_prevue, date_semis, statut = "actif" }) => {
-    if (!isSignedIn || !userId) throw new Error("Non connecté");
+    if (!isSignedIn || !userId) throw new Error(t("Non connecté"));
 
     // 1. Archiver tout parcours actif/en_attente existant → 'abandonne'
     const { error: archErr } = await supabase
@@ -98,7 +99,7 @@ export function useParcours() {
       .update({ statut: "abandonne", updated_at: new Date().toISOString() })
       .eq("user_id", userId)
       .in("statut", STATUTS_ACTIFS);
-    if (archErr) throw new Error("Archivage ancien parcours: " + archErr.message);
+    if (archErr) throw new Error(t("Archivage ancien parcours: {message}", { message: archErr.message }));
 
     // 2. Créer le nouveau
     const row = {
@@ -117,7 +118,7 @@ export function useParcours() {
       .insert(row)
       .select()
       .single();
-    if (error) throw new Error("Création parcours: " + error.message);
+    if (error) throw new Error(t("Création parcours: {message}", { message: error.message }));
 
     setParcours(data);
     return data;
@@ -133,7 +134,7 @@ export function useParcours() {
       .eq("id", parcours.id)
       .select()
       .single();
-    if (error) throw new Error("Démarrage: " + error.message);
+    if (error) throw new Error(t("Démarrage: {message}", { message: error.message }));
     setParcours(data);
     return data;
   }, [parcours]);
@@ -156,7 +157,7 @@ export function useParcours() {
       .eq("id", parcours.id)
       .select()
       .single();
-    if (error) throw new Error("Validation jalon: " + error.message);
+    if (error) throw new Error(t("Validation jalon: {message}", { message: error.message }));
     setParcours(data);
     return data;
   }, [parcours]);
@@ -169,20 +170,9 @@ export function useParcours() {
       body: JSON.stringify({ parcoursType: type, dateSemis }),
     });
     const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.error || "Analyse de phase impossible");
+    if (!res.ok || !data.success) throw new Error(data.error || t("Analyse de phase impossible"));
     return data.state; // { phase, cle, nom, jour, action, arrosage, blocages, termine }
   }, []);
-
-  // ── Abandonner le parcours courant (sans en créer un nouveau) ──────────────
-  const abandonnerParcours = useCallback(async () => {
-    if (!parcours) return;
-    const { error } = await supabase
-      .from("parcours")
-      .update({ statut: "abandonne", updated_at: new Date().toISOString() })
-      .eq("id", parcours.id);
-    if (error) throw new Error("Abandon: " + error.message);
-    setParcours(null);
-  }, [parcours]);
 
   return {
     parcours,           // parcours actif courant (ou null)
@@ -194,7 +184,6 @@ export function useParcours() {
     creerParcours,      // crée (et archive l'ancien si besoin)
     demarrerParcours,   // en_attente_fenetre → actif
     validerJalon,       // coche/décoche un jalon ponctuel
-    abandonnerParcours, // archive le courant
     aUnParcoursActif: !!parcours,
   };
 }

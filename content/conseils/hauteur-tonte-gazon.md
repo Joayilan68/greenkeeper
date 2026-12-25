@@ -4,6 +4,7 @@ description: Tondre trop court est l'erreur n°1. La bonne hauteur de coupe selo
 saison: ete
 date: 2026-09-25
 maj: 2026-10-11
+produits: tonte
 ---
 
 Si vous ne deviez retenir qu'un conseil pour améliorer votre pelouse, ce serait celui-ci : **tondez plus haut**. La tonte trop rase est la cause la plus fréquente d'un gazon clairsemé, jaune en été et envahi par la mousse et les mauvaises herbes. Voici les bonnes hauteurs, saison par saison.

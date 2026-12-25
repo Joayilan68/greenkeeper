@@ -13,17 +13,43 @@ import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useProfile } from "../lib/useProfile";
 import { useParcours } from "../lib/useParcours";
-import { calcSemences, solMesure } from "../lib/lawn";
+import { calcSemences, GAZON_LABELS, solMesure, TYPES_GAZON } from "../lib/lawn";
+import { zoneClimatique } from "../lib/planEntretien";
 import { useWeather } from "../lib/WeatherContext";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { appShell, btn } from "../lib/styles";
 import ProposerNotifications from "../components/ProposerNotifications";
+import NoteJardin from "../components/NoteJardin";
+import { aTraduire, jourMois, t, T } from "../lib/langue";
 
 // Température du sol mesurée aujourd'hui par le capteur du jardin : elle passe avant l'estimation saisonnière (base)
 const solDuJour = (weather) => {
-  const t = solMesure(weather?.sol)?.temperature;
-  return typeof t === "number" ? { soilTemp: t, soilTempSource: "reel" } : { soilTempSource: "estime" };
+  const mesure = solMesure(weather?.sol)?.temperature;
+  return typeof mesure === "number" ? { soilTemp: mesure, soilTempSource: "reel" } : { soilTempSource: "estime" };
 };
+
+// Explication du verdict de la fenêtre de semis (canSow, api/parcoursEngine.cjs : motif, saison, date, sol)
+const jourDeFenetre = ([mois, jour]) => jourMois(new Date(2000, mois - 1, jour));
+function raisonDuVerdict({ motif, zone, saison, date, sol, estime }) {
+  if (motif === "date_invalide") return t("Date de semis invalide.");
+  const automne = saison === "automne", z = { zone: t(zone) };
+  if (motif === "hors_saison") return t("Ce n'est pas encore la bonne période pour semer dans votre zone ({zone}). Semer maintenant exposerait le jeune gazon à des conditions défavorables.", z);
+  const phrases = [];
+  if (motif === "bientot") {
+    const vars = { ...z, date: jourDeFenetre(date) };
+    phrases.push(automne
+      ? t("Le semis est possible, mais la fenêtre d'automne de votre zone ({zone}) devient vraiment optimale à partir du {date}. Patienter quelques jours donnerait de meilleurs résultats.", vars)
+      : t("Le semis est possible, mais la fenêtre de printemps de votre zone ({zone}) devient vraiment optimale à partir du {date}. Patienter quelques jours donnerait de meilleurs résultats.", vars));
+    if (sol) phrases.push(sol.sens === "froid" ? t("De plus, votre sol est encore trop froid ({temperature}°C).", sol) : t("De plus, votre sol est trop chaud ({temperature}°C).", sol));
+  } else if (motif === "sol") phrases.push(sol.sens === "froid"
+    ? t("La saison est favorable, mais votre sol est encore trop froid ({temperature}°C, idéal {min}-{max}°C). Attendez quelques jours qu'il se stabilise pour de meilleurs résultats.", sol)
+    : t("La saison est favorable, mais votre sol est trop chaud ({temperature}°C, idéal {min}-{max}°C). Attendez quelques jours qu'il se stabilise pour de meilleurs résultats.", sol));
+  else phrases.push(automne
+    ? t("Nous sommes en pleine fenêtre d'automne pour votre zone ({zone}) : c'est le moment idéal pour semer.", z)
+    : t("Nous sommes en pleine fenêtre de printemps pour votre zone ({zone}) : c'est le moment idéal pour semer.", z));
+  if (estime) phrases.push(t("(analyse basée sur les moyennes saisonnières de votre zone ; la mesure réelle du sol est disponible en Premium)"));
+  return phrases.join(" ");
+}
 
 const VERT = "#43a047";
 
@@ -61,15 +87,13 @@ export default function Parcours() {
     setBusy(true);
     try {
       const verdict = await analyserFenetre({
-        lat: profile?.lat,
-        lon: profile?.lon,
+        zoneKey: zoneClimatique(profile),
         ...(quand === "asap" ? solDuJour(weather) : { soilTempSource: "estime" }), // sinon estimation saisonnière
-        month: new Date().getMonth() + 1,
         dateSemis,
       });
       setPopup({ verdict, remplacement: aUnParcoursActif });
     } catch (e) {
-      setErreur(e.message || "Analyse impossible. Réessayez.");
+      setErreur(e.message || t("Analyse impossible. Réessayez."));
     } finally {
       setBusy(false);
     }
@@ -91,13 +115,11 @@ export default function Parcours() {
       setPopup(null);
       navigate("/my-lawn"); // retour à Mon Gazon ; le suivi (C+D) s'affichera ensuite
     } catch (e) {
-      setErreur(e.message || "Impossible de créer le parcours.");
+      setErreur(e.message || t("Impossible de créer le parcours."));
     } finally {
       setBusy(false);
     }
   };
-
-  const labelType = type === "creation" ? "Création" : "Regarnissage";
 
   // ── AIGUILLAGE selon l'état du parcours ────────────────────────────────────
   // Parcours actif → écran de suivi C+D (phase, action, timeline, jalons).
@@ -134,10 +156,10 @@ export default function Parcours() {
           <span style={{ fontSize: 28 }}>{type === "creation" ? "🌱" : "🌾"}</span>
           <div>
             <div style={{ fontSize: 20, fontWeight: 800, color: "#F1F8F2" }}>
-              Lancer un {type === "creation" ? "semis" : "regarnissage"}
+              {type === "creation" ? t("Lancer un semis") : t("Lancer un regarnissage")}
             </div>
             <div style={{ fontSize: 12, color: "#66BB6A", marginTop: 2 }}>
-              {type === "creation" ? "Créer une nouvelle pelouse (~60 jours)" : "Densifier une pelouse existante (~60 jours)"}
+              {type === "creation" ? t("Créer une nouvelle pelouse (~60 jours)") : t("Densifier une pelouse existante (~60 jours)")}
             </div>
           </div>
         </div>
@@ -146,7 +168,7 @@ export default function Parcours() {
       <div style={{ padding: "0 16px" }}>
         {/* Choix du type */}
         <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
-          {[["creation", "🌱 Création"], ["regarnissage", "🌾 Regarnissage"]].map(([v, lab]) => (
+          {[["creation", t("🌱 Création")], ["regarnissage", t("🌾 Regarnissage")]].map(([v, lab]) => (
             <button key={v} onClick={() => setType(v)}
               style={{
                 flex: 1, padding: "14px 8px", borderRadius: 14, cursor: "pointer", fontWeight: 700, fontSize: 14,
@@ -163,22 +185,23 @@ export default function Parcours() {
         {/* Infos pré-remplies du profil */}
         <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: 20, border: "1px solid rgba(165,214,167,0.15)", padding: 18, marginBottom: 16 }}>
           <div style={{ fontSize: 13, color: "#81c784", marginBottom: 14, fontWeight: 700 }}>
-            Vos informations (modifiables)
+            {t("Vos informations (modifiables)")}
           </div>
 
-          <label style={{ display: "block", fontSize: 12, color: "#a5d6a7", marginBottom: 6 }}>Surface (m²)</label>
+          <label style={{ display: "block", fontSize: 12, color: "#a5d6a7", marginBottom: 6 }}>{t("Surface (m²)")}</label>
           <input type="number" min={1} value={surface} onChange={e => setSurface(e.target.value)}
-            placeholder="Ex : 120"
+            placeholder={t("Ex : 120")}
             style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(165,214,167,0.3)", borderRadius: 12, padding: "12px 14px", color: "#e8f5e9", fontSize: 15, fontWeight: 600, outline: "none", fontFamily: "inherit", marginBottom: 14 }} />
 
-          <label style={{ display: "block", fontSize: 12, color: "#a5d6a7", marginBottom: 6 }}>Type de gazon souhaité</label>
-          <input type="text" value={typeGazon} onChange={e => setTypeGazon(e.target.value)}
-            placeholder="Ex : universel, sport, ombre..."
-            style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(165,214,167,0.3)", borderRadius: 12, padding: "12px 14px", color: "#e8f5e9", fontSize: 15, fontWeight: 600, outline: "none", fontFamily: "inherit", marginBottom: 14 }} />
+          <label style={{ display: "block", fontSize: 12, color: "#a5d6a7", marginBottom: 6 }}>{t("Type de gazon souhaité")}</label>
+          <select value={typeGazon} onChange={e => setTypeGazon(e.target.value)}
+            style={{ width: "100%", boxSizing: "border-box", background: "#1d4a2c", colorScheme: "dark", border: "1px solid rgba(165,214,167,0.3)", borderRadius: 12, padding: "12px 14px", color: "#e8f5e9", fontSize: 15, fontWeight: 600, outline: "none", fontFamily: "inherit", marginBottom: 14, cursor: "pointer" }}>
+            {[...new Set([typeGazon || "inconnu", ...TYPES_GAZON])].map(v => <option key={v} value={v}>{t(GAZON_LABELS[v] || v)}</option>)}
+          </select>
 
-          <label style={{ display: "block", fontSize: 12, color: "#a5d6a7", marginBottom: 6 }}>Quand souhaitez-vous semer ?</label>
+          <label style={{ display: "block", fontSize: 12, color: "#a5d6a7", marginBottom: 6 }}>{t("Quand souhaitez-vous semer ?")}</label>
           <div style={{ display: "flex", gap: 8, marginBottom: quand === "date" ? 12 : 0 }}>
-            {[["asap", "Dès que possible"], ["date", "À une date précise"]].map(([v, lab]) => (
+            {[["asap", t("Dès que possible")], ["date", t("À une date précise")]].map(([v, lab]) => (
               <button key={v} onClick={() => setQuand(v)}
                 style={{
                   flex: 1, padding: "10px 8px", borderRadius: 10, cursor: "pointer", fontWeight: 600, fontSize: 12,
@@ -198,12 +221,13 @@ export default function Parcours() {
           )}
         </div>
 
-        {/* Info localisation manquante */}
+        {/* Commune du jardin : sa zone décide de la fenêtre de semis */}
         {(!profile?.lat || !profile?.lon) && (
-          <div style={{ background: "rgba(255,193,7,0.12)", border: "1px solid rgba(255,193,7,0.35)", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 12, color: "#ffe082" }}>
-            📍 Renseignez votre localisation dans votre profil pour une analyse de fenêtre précise selon votre zone.
-          </div>
+          <button onClick={() => navigate("/parametres#commune")} style={{ display: "block", width: "100%", textAlign: "left", fontFamily: "inherit", cursor: "pointer", background: "rgba(255,193,7,0.12)", border: "1px solid rgba(255,193,7,0.35)", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 12, lineHeight: 1.5, color: "#ffe082" }}>
+            {t("📍 Choisis la commune de ton jardin : la fenêtre de semis dépend de sa zone climatique. →")}
+          </button>
         )}
+        <NoteJardin lieu={profile} />
 
         {erreur && (
           <div style={{ background: "rgba(198,40,40,0.15)", border: "1px solid rgba(198,40,40,0.4)", borderRadius: 12, padding: "12px 14px", marginBottom: 16, fontSize: 13, color: "#ef9a9a" }}>
@@ -214,12 +238,12 @@ export default function Parcours() {
         {/* Bouton principal */}
         <button onClick={lancerAnalyse} disabled={busy || loading}
           style={{ ...btn.primary, width: "100%", opacity: (busy || loading) ? 0.6 : 1 }}>
-          {busy ? "Analyse en cours…" : "Vérifier ma fenêtre de semis"}
+          {busy ? t("Analyse en cours…") : t("Vérifier ma fenêtre de semis")}
         </button>
 
         <button onClick={() => navigate("/my-lawn")}
           style={{ marginTop: 12, width: "100%", background: "none", border: "none", color: "#4a7c5c", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
-          Annuler
+          {t("Annuler")}
         </button>
       </div>
 
@@ -227,7 +251,7 @@ export default function Parcours() {
       {popup && (
         <PopupVerdict
           popup={popup}
-          labelType={labelType}
+          type={type}
           busy={busy}
           onClose={() => setPopup(null)}
           onConfirmer={confirmer}
@@ -240,14 +264,14 @@ export default function Parcours() {
 // ─────────────────────────────────────────────────────────────────────────────
 // Pop-up unique : affiche le verdict et les boutons adaptés.
 // ─────────────────────────────────────────────────────────────────────────────
-function PopupVerdict({ popup, labelType, busy, onClose, onConfirmer }) {
+function PopupVerdict({ popup, type, busy, onClose, onConfirmer }) {
   const { verdict, remplacement } = popup;
-  const v = verdict?.verdict; // "feu_vert" | "avertissement" | "bloque"
+  const v = verdict.verdict; // "feu_vert" | "avertissement" | "bloque"
 
   const couleur = v === "feu_vert" ? VERT : v === "avertissement" ? "#f9a825" : "#c62828";
-  const titre = v === "feu_vert" ? "✅ C'est le moment"
-    : v === "avertissement" ? "⚠️ Fenêtre non optimale"
-    : "🔴 Semis déconseillé maintenant";
+  const titre = v === "feu_vert" ? t("✅ C'est le moment")
+    : v === "avertissement" ? t("⚠️ Fenêtre non optimale")
+    : t("🔴 Semis déconseillé maintenant");
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 1000 }}
@@ -262,17 +286,19 @@ function PopupVerdict({ popup, labelType, busy, onClose, onConfirmer }) {
         {/* Avertissement de remplacement (si un parcours est déjà actif) */}
         {remplacement && (
           <div style={{ background: "rgba(255,193,7,0.12)", border: "1px solid rgba(255,193,7,0.35)", borderRadius: 12, padding: "12px 14px", marginBottom: 14, fontSize: 12.5, color: "#ffe082" }}>
-            ⚠️ Un programme est déjà en cours. Le démarrer maintenant l'archivera : vous perdrez la progression du programme actuel.
+            {t("⚠️ Un programme est déjà en cours. Le démarrer maintenant l'archivera : vous perdrez la progression du programme actuel.")}
           </div>
         )}
 
-        <div style={{ fontSize: 14, color: "#d7ebd9", lineHeight: 1.5, marginBottom: verdict?.prochaineFenetre ? 10 : 18 }}>
-          {verdict?.raison}
+        <div style={{ fontSize: 14, color: "#d7ebd9", lineHeight: 1.5, marginBottom: verdict.motif === "hors_saison" ? 10 : 18 }}>
+          {raisonDuVerdict(verdict)}
         </div>
 
-        {verdict?.prochaineFenetre && (
+        {verdict.motif === "hors_saison" && (
           <div style={{ fontSize: 13, color: "#a5d6a7", marginBottom: 18 }}>
-            🗓️ Prochaine fenêtre favorable : {verdict.prochaineFenetre}.
+            {verdict.saison === "automne"
+              ? t("🗓️ Prochaine fenêtre favorable : la fenêtre d'automne (à partir du {date}).", { date: jourDeFenetre(verdict.date) })
+              : t("🗓️ Prochaine fenêtre favorable : la fenêtre de printemps (à partir du {date}).", { date: jourDeFenetre(verdict.date) })}
           </div>
         )}
 
@@ -281,27 +307,27 @@ function PopupVerdict({ popup, labelType, busy, onClose, onConfirmer }) {
           {v === "feu_vert" && (
             <button onClick={() => onConfirmer("actif")} disabled={busy}
               style={{ ...btn.primary, width: "100%", opacity: busy ? 0.6 : 1 }}>
-              {busy ? "Création…" : `Démarrer mon ${labelType.toLowerCase()}`}
+              {busy ? t("Création…") : type === "creation" ? t("Démarrer ma création") : t("Démarrer mon regarnissage")}
             </button>
           )}
 
           {v === "avertissement" && (
             <button onClick={() => onConfirmer("actif")} disabled={busy}
               style={{ width: "100%", padding: "14px", borderRadius: 14, border: "none", cursor: "pointer", fontWeight: 700, fontSize: 15, fontFamily: "inherit", background: "#f9a825", color: "#1a1a1a", opacity: busy ? 0.6 : 1 }}>
-              {busy ? "Création…" : "Lancer quand même"}
+              {busy ? t("Création…") : t("Lancer quand même")}
             </button>
           )}
 
           {v === "bloque" && (
             <button onClick={() => onConfirmer("en_attente_fenetre")} disabled={busy}
               style={{ width: "100%", padding: "14px", borderRadius: 14, border: `1px solid ${VERT}`, cursor: "pointer", fontWeight: 700, fontSize: 14, fontFamily: "inherit", background: "rgba(76,175,80,0.15)", color: "#a5d6a7", opacity: busy ? 0.6 : 1 }}>
-              {busy ? "Enregistrement…" : "Me prévenir dès que c'est le moment"}
+              {busy ? t("Enregistrement…") : t("Me prévenir dès que c'est le moment")}
             </button>
           )}
 
           <button onClick={onClose} disabled={busy}
             style={{ ...btn.ghost, width: "100%", fontSize: 13 }}>
-            Annuler
+            {t("Annuler")}
           </button>
         </div>
       </div>
@@ -324,9 +350,8 @@ function EnAttenteParcours({ parcours, profile, analyserFenetre, demarrerParcour
     (async () => {
       try {
         const v = await analyserFenetre({
-          lat: profile?.lat, lon: profile?.lon,
+          zoneKey: zoneClimatique(profile),
           ...solDuJour(weather),
-          month: new Date().getMonth() + 1,
           dateSemis: new Date().toISOString().slice(0, 10),
         });
         if (!annule) setVerdict(v);
@@ -336,52 +361,56 @@ function EnAttenteParcours({ parcours, profile, analyserFenetre, demarrerParcour
   }, []); // eslint-disable-line
 
   const fenetreOuverte = verdict && (verdict.verdict === "feu_vert" || verdict.verdict === "avertissement");
-  const typeLabel = parcours.type === "regarnissage" ? "regarnissage" : "semis";
+  const regarnissage = parcours.type === "regarnissage";
 
   const demarrer = async () => {
     setBusy(true); setErreur(null);
     try { await demarrerParcours(); }
-    catch (e) { setErreur(e.message || "Impossible de démarrer."); }
+    catch (e) { setErreur(e.message || t("Impossible de démarrer.")); }
     finally { setBusy(false); }
   };
 
   return (
     <div style={{ ...appShell, fontFamily: "'Nunito','Segoe UI',sans-serif", paddingBottom: 100 }}>
       <div style={{ padding: "48px 20px 16px" }}>
-        <div style={{ fontSize: 20, fontWeight: 800, color: "#F1F8F2" }}>Mon projet de {typeLabel}</div>
+        <div style={{ fontSize: 20, fontWeight: 800, color: "#F1F8F2" }}>{regarnissage ? t("Mon projet de regarnissage") : t("Mon projet de semis")}</div>
       </div>
       <div style={{ padding: "0 16px" }}>
         {!verdict && !erreur && (
-          <div style={{ textAlign: "center", color: "#81c784", padding: 24 }}>Analyse de votre fenêtre…</div>
+          <div style={{ textAlign: "center", color: "#81c784", padding: 24 }}>{t("Analyse de votre fenêtre…")}</div>
         )}
 
         {fenetreOuverte && (
           <div style={{ background: "linear-gradient(135deg,rgba(76,175,80,0.25),rgba(15,47,31,0.6))", border: "1px solid rgba(102,187,106,0.4)", borderRadius: 20, padding: 20, marginBottom: 16 }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: "#a5d6a7", marginBottom: 8 }}>🌱 C'est le moment !</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: "#a5d6a7", marginBottom: 8 }}>{t("🌱 C'est le moment !")}</div>
             <div style={{ fontSize: 14, color: "#d7ebd9", lineHeight: 1.5, marginBottom: 16 }}>
-              La fenêtre de {typeLabel} est ouverte dans votre zone. Quand vous avez semé, démarrez votre parcours pour suivre les 6 phases jour par jour.
+              {regarnissage
+                ? t("La fenêtre de regarnissage est ouverte dans votre zone. Quand vous avez semé, démarrez votre parcours pour suivre les 6 phases jour par jour.")
+                : t("La fenêtre de semis est ouverte dans votre zone. Quand vous avez semé, démarrez votre parcours pour suivre les 6 phases jour par jour.")}
             </div>
             <button onClick={demarrer} disabled={busy}
               style={{ ...btn.primary, width: "100%", opacity: busy ? 0.6 : 1 }}>
-              {busy ? "Démarrage…" : "Démarrer mon parcours"}
+              {busy ? t("Démarrage…") : t("Démarrer mon parcours")}
             </button>
           </div>
         )}
 
         {verdict && !fenetreOuverte && (
-          <ProposerNotifications titre="Sois prévenu dès que la fenêtre s'ouvre"
-            texte="Active les notifications : Bob te prévient le jour où les conditions de semis sont réunies dans ta zone." />
+          <ProposerNotifications titre={t("Sois prévenu dès que la fenêtre s'ouvre")}
+            texte={t("Active les notifications : Bob te prévient le jour où les conditions de semis sont réunies dans ta zone.")} />
         )}
 
         {verdict && !fenetreOuverte && (
           <div style={{ background: "rgba(255,193,7,0.12)", border: "1px solid rgba(255,193,7,0.35)", borderRadius: 20, padding: 20, marginBottom: 16 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: "#ffe082", marginBottom: 8 }}>⏳ On surveille votre fenêtre</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: "#ffe082", marginBottom: 8 }}>{t("⏳ On surveille votre fenêtre")}</div>
             <div style={{ fontSize: 14, color: "#d7ebd9", lineHeight: 1.5 }}>
-              {verdict.raison}
+              {raisonDuVerdict(verdict)}
             </div>
-            {verdict.prochaineFenetre && (
+            {verdict.motif === "hors_saison" && (
               <div style={{ fontSize: 13, color: "#a5d6a7", marginTop: 10 }}>
-                🗓️ {verdict.prochaineFenetre}. Vous serez prévenu dès l'ouverture.
+                {verdict.saison === "automne"
+                  ? t("🗓️ la fenêtre d'automne (à partir du {date}). Vous serez prévenu dès l'ouverture.", { date: jourDeFenetre(verdict.date) })
+                  : t("🗓️ la fenêtre de printemps (à partir du {date}). Vous serez prévenu dès l'ouverture.", { date: jourDeFenetre(verdict.date) })}
               </div>
             )}
           </div>
@@ -393,7 +422,7 @@ function EnAttenteParcours({ parcours, profile, analyserFenetre, demarrerParcour
 
         <button onClick={onRetour}
           style={{ marginTop: 8, width: "100%", background: "none", border: "none", color: "#4a7c5c", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
-          Retour
+          {t("Retour")}
         </button>
       </div>
     </div>
@@ -410,52 +439,52 @@ function EnAttenteParcours({ parcours, profile, analyserFenetre, demarrerParcour
 // ─────────────────────────────────────────────────────────────────────────────
 const GUIDE_PREPA = {
   creation: [
-  { n: 1, action: "Nettoyer la parcelle", methode: "Retirer ancien gazon si nécessaire, pierres, racines, débris et adventices.", vigilance: "Éliminer correctement les adventices avant le travail du sol." },
-  { n: 2, action: "Décompacter le sol", methode: "Travailler environ 15 à 20 cm de profondeur pour favoriser enracinement et infiltration.", vigilance: "Aller plus profond uniquement si le sol est très compacté." },
-  { n: 3, action: "Corriger / amender si nécessaire", methode: "Adapter la structure et la fertilité selon le type de sol.", vigilance: "Faire les grosses corrections avant le nivellement." },
-  { n: 4, action: "Nivellement grossier", methode: "Supprimer bosses et creux et prévoir une pente évitant les stagnations d'eau.", vigilance: "Ne pas laisser de cuvettes." },
-  { n: 5, action: "Laisser stabiliser / faux-semis", methode: "Laisser le sol se stabiliser après un travail important. Un faux-semis permet de faire lever puis éliminer des adventices.", vigilance: "Utile sur terrain fortement remanié." },
-  { n: 6, action: "Préparer le lit de semences", methode: "Affiner superficiellement les 2 à 4 premiers cm au râteau.", vigilance: "Obtenir une terre fine sans grosses mottes." },
-  { n: 7, action: "Nivellement fin", methode: "Finaliser la planéité au râteau.", vigilance: "Conserver les pentes d'évacuation prévues." },
-  { n: 8, action: "Raffermir le sol", methode: "Passer légèrement le rouleau.", vigilance: "Le sol doit être ferme sans être compacté." },
-  { n: 9, action: "Griffer la surface", methode: "Griffer très légèrement si la surface est devenue trop lisse.", vigilance: "Ne pas retravailler profondément." },
-  { n: 10, action: "Semer", methode: "Semer à la dose recommandée, idéalement en deux passages croisés.", vigilance: "Répartir les graines de manière homogène." },
-  { n: 11, action: "Recouvrir légèrement", methode: "Incorporer très légèrement les graines, environ 0,5 cm, éventuellement jusqu'à 1 cm.", vigilance: "Ne pas enfouir profondément les graines." },
-  { n: 12, action: "Rouler après semis", methode: "Passage léger du rouleau pour améliorer le contact graine/sol.", vigilance: "Éviter un compactage excessif." },
-  { n: 13, action: "Arrosage de germination", methode: "Arroser immédiatement en pluie fine puis maintenir la surface humide pendant la germination.", vigilance: "Éviter dessèchement, ruissellement et excès d'eau." },
+  { n: 1, action: aTraduire("Nettoyer la parcelle"), methode: aTraduire("Retirer ancien gazon si nécessaire, pierres, racines, débris et adventices."), vigilance: aTraduire("Éliminer correctement les adventices avant le travail du sol.") },
+  { n: 2, action: aTraduire("Décompacter le sol"), methode: aTraduire("Travailler environ 15 à 20 cm de profondeur pour favoriser enracinement et infiltration."), vigilance: aTraduire("Aller plus profond uniquement si le sol est très compacté.") },
+  { n: 3, action: aTraduire("Corriger / amender si nécessaire"), methode: aTraduire("Adapter la structure et la fertilité selon le type de sol."), vigilance: aTraduire("Faire les grosses corrections avant le nivellement.") },
+  { n: 4, action: aTraduire("Nivellement grossier"), methode: aTraduire("Supprimer bosses et creux et prévoir une pente évitant les stagnations d'eau."), vigilance: aTraduire("Ne pas laisser de cuvettes.") },
+  { n: 5, action: aTraduire("Laisser stabiliser / faux-semis"), methode: aTraduire("Laisser le sol se stabiliser après un travail important. Un faux-semis permet de faire lever puis éliminer des adventices."), vigilance: aTraduire("Utile sur terrain fortement remanié.") },
+  { n: 6, action: aTraduire("Préparer le lit de semences"), methode: aTraduire("Affiner superficiellement les 2 à 4 premiers cm au râteau."), vigilance: aTraduire("Obtenir une terre fine sans grosses mottes.") },
+  { n: 7, action: aTraduire("Nivellement fin"), methode: aTraduire("Finaliser la planéité au râteau."), vigilance: aTraduire("Conserver les pentes d'évacuation prévues.") },
+  { n: 8, action: aTraduire("Raffermir le sol"), methode: aTraduire("Passer légèrement le rouleau."), vigilance: aTraduire("Le sol doit être ferme sans être compacté.") },
+  { n: 9, action: aTraduire("Griffer la surface"), methode: aTraduire("Griffer très légèrement si la surface est devenue trop lisse."), vigilance: aTraduire("Ne pas retravailler profondément.") },
+  { n: 10, action: aTraduire("Semer"), methode: aTraduire("Semer à la dose recommandée, idéalement en deux passages croisés."), vigilance: aTraduire("Répartir les graines de manière homogène.") },
+  { n: 11, action: aTraduire("Recouvrir légèrement"), methode: aTraduire("Incorporer très légèrement les graines, environ 0,5 cm, éventuellement jusqu'à 1 cm."), vigilance: aTraduire("Ne pas enfouir profondément les graines.") },
+  { n: 12, action: aTraduire("Rouler après semis"), methode: aTraduire("Passage léger du rouleau pour améliorer le contact graine/sol."), vigilance: aTraduire("Éviter un compactage excessif.") },
+  { n: 13, action: aTraduire("Arrosage de germination"), methode: aTraduire("Arroser immédiatement en pluie fine puis maintenir la surface humide pendant la germination."), vigilance: aTraduire("Éviter dessèchement, ruissellement et excès d'eau.") },
   ],
   regarnissage: [
-  { n: 1, action: "Tondre court", methode: "Tondre généralement autour de 2,5 à 4 cm sans scalper.", vigilance: "Adapter à la hauteur du gazon existant." },
-  { n: 2, action: "Ramasser les déchets", methode: "Retirer soigneusement les résidus de tonte.", vigilance: "Libérer l'accès à la surface du sol." },
-  { n: 3, action: "Scarifier / verticuter", methode: "Ouvrir le couvert, retirer une partie du feutre et créer des passages vers le sol.", vigilance: "Des passages croisés sont utiles pour un regarnissage important." },
-  { n: 4, action: "Ramasser le feutre", methode: "Évacuer intégralement les débris issus de la scarification.", vigilance: "La graine doit pouvoir atteindre le sol." },
-  { n: 5, action: "Aérer si nécessaire", methode: "Décompacter un sol tassé ; l'aération à carottes est particulièrement efficace.", vigilance: "Non systématique si le sol n'est pas compacté." },
-  { n: 6, action: "Corriger la surface", methode: "Combler les petits creux et irrégularités avec un apport adapté.", vigilance: "Ne pas recouvrir excessivement le gazon existant." },
-  { n: 7, action: "Terreautage léger éventuel", methode: "Appliquer un top-dressing fin si nécessaire.", vigilance: "Ne jamais ensevelir le gazon existant." },
-  { n: 8, action: "Semer", methode: "Semer les graines de regarnissage, idéalement en deux passages croisés.", vigilance: "Respecter la dose adaptée au mélange utilisé." },
-  { n: 9, action: "Mettre les graines au contact du sol", methode: "Léger râteau, balai à gazon ou matériel adapté pour faire descendre les graines entre les brins.", vigilance: "Éviter que les graines restent suspendues dans le feuillage." },
-  { n: 10, action: "Rouler légèrement", methode: "Améliorer le contact graine/sol.", vigilance: "Passage léger uniquement." },
-  { n: 11, action: "Arroser", methode: "Arroser en pluie fine et maintenir la surface régulièrement humide pendant la germination.", vigilance: "Éviter dessèchement, ruissellement et excès d'eau." },
-  { n: 12, action: "Limiter le piétinement", methode: "Protéger les jeunes graminées pendant leur implantation.", vigilance: "Attendre un enracinement suffisant avant usage normal." },
-  { n: 13, action: "Première tonte", methode: "Tondre avec une lame affûtée lorsque les nouvelles pousses sont suffisamment développées.", vigilance: "Ne pas retirer plus d'environ 1/3 de la hauteur." },
+  { n: 1, action: aTraduire("Tondre court"), methode: aTraduire("Tondre généralement autour de 2,5 à 4 cm sans scalper."), vigilance: aTraduire("Adapter à la hauteur du gazon existant.") },
+  { n: 2, action: aTraduire("Ramasser les déchets"), methode: aTraduire("Retirer soigneusement les résidus de tonte."), vigilance: aTraduire("Libérer l'accès à la surface du sol.") },
+  { n: 3, action: aTraduire("Scarifier / verticuter"), methode: aTraduire("Ouvrir le couvert, retirer une partie du feutre et créer des passages vers le sol."), vigilance: aTraduire("Des passages croisés sont utiles pour un regarnissage important.") },
+  { n: 4, action: aTraduire("Ramasser le feutre"), methode: aTraduire("Évacuer intégralement les débris issus de la scarification."), vigilance: aTraduire("La graine doit pouvoir atteindre le sol.") },
+  { n: 5, action: aTraduire("Aérer si nécessaire"), methode: aTraduire("Décompacter un sol tassé ; l'aération à carottes est particulièrement efficace."), vigilance: aTraduire("Non systématique si le sol n'est pas compacté.") },
+  { n: 6, action: aTraduire("Corriger la surface"), methode: aTraduire("Combler les petits creux et irrégularités avec un apport adapté."), vigilance: aTraduire("Ne pas recouvrir excessivement le gazon existant.") },
+  { n: 7, action: aTraduire("Terreautage léger éventuel"), methode: aTraduire("Appliquer un top-dressing fin si nécessaire."), vigilance: aTraduire("Ne jamais ensevelir le gazon existant.") },
+  { n: 8, action: aTraduire("Semer"), methode: aTraduire("Semer les graines de regarnissage, idéalement en deux passages croisés."), vigilance: aTraduire("Respecter la dose adaptée au mélange utilisé.") },
+  { n: 9, action: aTraduire("Mettre les graines au contact du sol"), methode: aTraduire("Léger râteau, balai à gazon ou matériel adapté pour faire descendre les graines entre les brins."), vigilance: aTraduire("Éviter que les graines restent suspendues dans le feuillage.") },
+  { n: 10, action: aTraduire("Rouler légèrement"), methode: aTraduire("Améliorer le contact graine/sol."), vigilance: aTraduire("Passage léger uniquement.") },
+  { n: 11, action: aTraduire("Arroser"), methode: aTraduire("Arroser en pluie fine et maintenir la surface régulièrement humide pendant la germination."), vigilance: aTraduire("Éviter dessèchement, ruissellement et excès d'eau.") },
+  { n: 12, action: aTraduire("Limiter le piétinement"), methode: aTraduire("Protéger les jeunes graminées pendant leur implantation."), vigilance: aTraduire("Attendre un enracinement suffisant avant usage normal.") },
+  { n: 13, action: aTraduire("Première tonte"), methode: aTraduire("Tondre avec une lame affûtée lorsque les nouvelles pousses sont suffisamment développées."), vigilance: aTraduire("Ne pas retirer plus d'environ 1/3 de la hauteur.") },
   ],
 };
 
 const PHASES_LABELS = [
-  { n: 0, nom: "Fenêtre" },
-  { n: 1, nom: "Préparation" },
-  { n: 2, nom: "Semis" },
-  { n: 3, nom: "Germination" },
-  { n: 4, nom: "Levée" },
-  { n: 5, nom: "Consolidation" },
+  { n: 0, nom: aTraduire("Fenêtre") },
+  { n: 1, nom: aTraduire("Préparation") },
+  { n: 2, nom: aTraduire("Semis") },
+  { n: 3, nom: aTraduire("Germination") },
+  { n: 4, nom: aTraduire("Levée") },
+  { n: 5, nom: aTraduire("Consolidation") },
 ];
 
 // Jalons ponctuels (miroir de parcoursEngine.JALONS, côté front pour l'affichage)
 const JALONS_FRONT = [
-  { cle: "sol_prepare",    phaseMin: 1, label: "Sol préparé",                  icon: "🪓" },
-  { cle: "seme",           phaseMin: 2, label: "Semé",                         icon: "🌱" },
-  { cle: "premiere_tonte", phaseMin: 4, label: "Première tonte effectuée",      icon: "✂️" },
-  { cle: "engrais_demarr", phaseMin: 5, label: "Engrais de démarrage appliqué", icon: "🧪" },
+  { cle: "sol_prepare",    phaseMin: 1, label: aTraduire("Sol préparé"),                  icon: "🪓" },
+  { cle: "seme",           phaseMin: 2, label: aTraduire("Semé"),                         icon: "🌱" },
+  { cle: "premiere_tonte", phaseMin: 4, label: aTraduire("Première tonte effectuée"),      icon: "✂️" },
+  { cle: "engrais_demarr", phaseMin: 5, label: aTraduire("Engrais de démarrage appliqué"), icon: "🧪" },
 ];
 
 function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
@@ -513,7 +542,6 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
     finally { setBusy(false); }
   };
 
-  const typeLabel = parcours.type === "regarnissage" ? "regarnissage" : "semis";
   const phaseCourante = etat?.phase ?? parcours.phase_courante ?? 0;
 
   return (
@@ -522,10 +550,10 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ fontSize: 28 }}>{parcours.type === "creation" ? "🌱" : "🌾"}</span>
           <div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: "#F1F8F2" }}>Mon {typeLabel}</div>
+            <div style={{ fontSize: 20, fontWeight: 800, color: "#F1F8F2" }}>{parcours.type === "regarnissage" ? t("Mon regarnissage") : t("Mon semis")}</div>
             {etat && !etat.termine && (
               <div style={{ fontSize: 12, color: "#66BB6A", marginTop: 2 }}>
-                {etat.nom} · Jour {etat.jour}
+                {t("{nom} · Jour {jour}", { nom: t(etat.nom), jour: etat.jour })}
               </div>
             )}
           </div>
@@ -534,27 +562,27 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
 
       <div style={{ padding: "0 16px" }}>
         {!etat && !erreur && (
-          <div style={{ textAlign: "center", color: "#81c784", padding: 24 }}>Chargement de votre parcours…</div>
+          <div style={{ textAlign: "center", color: "#81c784", padding: 24 }}>{t("Chargement de votre parcours…")}</div>
         )}
 
         {/* ── Parcours terminé ── */}
         {etat?.termine && (
           <div style={{ background: "linear-gradient(135deg,rgba(76,175,80,0.25),rgba(15,47,31,0.6))", border: "1px solid rgba(102,187,106,0.4)", borderRadius: 20, padding: 24, textAlign: "center", marginBottom: 16 }}>
             <div style={{ fontSize: 36, marginBottom: 8 }}>🎉</div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: "#a5d6a7", marginBottom: 6 }}>Parcours terminé !</div>
-            <div style={{ fontSize: 14, color: "#d7ebd9", lineHeight: 1.5 }}>{etat.action}</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: "#a5d6a7", marginBottom: 6 }}>{t("Parcours terminé !")}</div>
+            <div style={{ fontSize: 14, color: "#d7ebd9", lineHeight: 1.5 }}>{t(etat.action)}</div>
           </div>
         )}
 
         {etat && !etat.termine && (
-          <ProposerNotifications titre="Ne rate aucun arrosage de ton semis"
-            texte="Active les notifications : chaque jour, Bob te dit s'il faut arroser selon la météo, jusqu'à la levée." />
+          <ProposerNotifications titre={t("Ne rate aucun arrosage de ton semis")}
+            texte={t("Active les notifications : chaque jour, Bob te dit s'il faut arroser selon la météo, jusqu'à la levée.")} />
         )}
 
         {/* ── Timeline des 6 phases ── */}
         {etat && !etat.termine && (
           <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 20, border: "1px solid rgba(165,214,167,0.15)", padding: 18, marginBottom: 16 }}>
-            <div style={{ fontSize: 12, color: "#81c784", fontWeight: 700, marginBottom: 14 }}>Progression</div>
+            <div style={{ fontSize: 12, color: "#81c784", fontWeight: 700, marginBottom: 14 }}>{t("Progression")}</div>
             <div style={{ display: "flex", justifyContent: "space-between", position: "relative" }}>
               {PHASES_LABELS.map((p) => {
                 const passee = p.n < phaseCourante;
@@ -570,7 +598,7 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
                     }}>
                       {passee ? "✓" : p.n}
                     </div>
-                    <div style={{ fontSize: 8.5, color: courante ? "#a5d6a7" : "#4a7c5c", textAlign: "center", lineHeight: 1.2 }}>{p.nom}</div>
+                    <div style={{ fontSize: 8.5, color: courante ? "#a5d6a7" : "#4a7c5c", textAlign: "center", lineHeight: 1.2 }}>{t(p.nom)}</div>
                   </div>
                 );
               })}
@@ -581,12 +609,12 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
         {/* ── Action + arrosage du jour ── */}
         {etat && !etat.termine && (
           <div style={{ background: "linear-gradient(135deg,rgba(27,94,32,0.4),rgba(13,43,26,0.6))", border: "1px solid rgba(102,187,106,0.3)", borderRadius: 20, padding: 20, marginBottom: 16 }}>
-            <div style={{ fontSize: 11, color: "#66BB6A", fontWeight: 700, letterSpacing: 1, marginBottom: 8 }}>À FAIRE AUJOURD'HUI</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#F1F8F2", lineHeight: 1.5, marginBottom: 12 }}>{etat.action}</div>
+            <div style={{ fontSize: 11, color: "#66BB6A", fontWeight: 700, letterSpacing: 1, marginBottom: 8 }}>{t("À FAIRE AUJOURD'HUI")}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#F1F8F2", lineHeight: 1.5, marginBottom: 12 }}>{t(etat.action)}</div>
             {etat.arrosage && (
               <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(100,181,246,0.1)", border: "1px solid rgba(100,181,246,0.25)", borderRadius: 12, padding: "10px 12px" }}>
                 <span style={{ fontSize: 18 }}>💧</span>
-                <span style={{ fontSize: 13, color: "#a5d6a7" }}>{etat.arrosage}</span>
+                <span style={{ fontSize: 13, color: "#a5d6a7" }}>{t(etat.arrosage)}</span>
               </div>
             )}
 
@@ -595,30 +623,33 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
               <div style={{ marginTop: 12, background: "rgba(139,195,74,0.12)", border: "1px solid rgba(139,195,74,0.3)", borderRadius: 12, padding: "12px 14px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                   <span style={{ fontSize: 18 }}>🌾</span>
-                  <span style={{ fontSize: 12, color: "#aed581", fontWeight: 700, letterSpacing: 0.5 }}>QUANTITÉ DE SEMENCES</span>
+                  <span style={{ fontSize: 12, color: "#aed581", fontWeight: 700, letterSpacing: 0.5 }}>{t("QUANTITÉ DE SEMENCES")}</span>
                   {semences.ok && (
                     <button onClick={() => setShowCalcul((v) => !v)}
                       style={{ marginLeft: "auto", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(165,214,167,0.2)", borderRadius: "50%", width: 22, height: 22, color: "#a5d6a7", fontSize: 11, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, flexShrink: 0 }}
-                      title="Comment est calculée cette quantité ?">ℹ️</button>
+                      title={t("Comment est calculée cette quantité ?")}>ℹ️</button>
                   )}
                 </div>
                 {semences.ok ? (
                   <>
                     <div style={{ fontSize: 15, fontWeight: 800, color: "#e8f5e9" }}>
-                      {semences.minTxt} à {semences.maxTxt}
+                      {t("{min} à {max}", { min: semences.minTxt, max: semences.maxTxt })}
                     </div>
                     <div style={{ fontSize: 11, color: "#9ccc65", marginTop: 3 }}>
-                      Pour {semences.surface} m² · {semences.doseGm} g/m² (+10% marge bordures/reprises)
+                      {t("Pour {surface} m² · {doseGm} g/m² (+10% marge bordures/reprises)", { surface: semences.surface, doseGm: semences.doseGm })}
                     </div>
                     {showCalcul && (
                       <div style={{ marginTop: 10, background: "rgba(0,0,0,0.2)", borderRadius: 8, padding: "10px 12px", fontSize: 11.5, color: "#c5e1a5", lineHeight: 1.55 }}>
-                        <b style={{ color: "#e8f5e9" }}>Comment on calcule&nbsp;:</b> {semences.surface} m² × {semences.doseGm} g/m² (dose standard pour un {parcours.type === "regarnissage" ? "regarnissage" : "semis de création"}) = {semences.minTxt}, puis +10&nbsp;% pour les bordures, reprises et pertes → jusqu'à {semences.maxTxt}. Chiffre indicatif : ajustez selon les recommandations de votre mélange de semences.
+                        <T texte={parcours.type === "regarnissage"
+                          ? aTraduire("<0>Comment on calcule :</0> {surface} m² × {doseGm} g/m² (dose standard pour un regarnissage) = {minTxt}, puis +10 % pour les bordures, reprises et pertes → jusqu'à {maxTxt}. Chiffre indicatif : ajustez selon les recommandations de votre mélange de semences.")
+                          : aTraduire("<0>Comment on calcule :</0> {surface} m² × {doseGm} g/m² (dose standard pour un semis de création) = {minTxt}, puis +10 % pour les bordures, reprises et pertes → jusqu'à {maxTxt}. Chiffre indicatif : ajustez selon les recommandations de votre mélange de semences.")}
+                          vars={semences} balises={[<b style={{ color: "#e8f5e9" }} />]} />
                       </div>
                     )}
                   </>
                 ) : (
                   <div style={{ fontSize: 12, color: "#c5e1a5" }}>
-                    Renseignez la surface de votre terrain dans votre profil pour obtenir la quantité indicative.
+                    {t("Renseignez la surface de votre terrain dans votre profil pour obtenir la quantité indicative.")}
                   </div>
                 )}
               </div>
@@ -629,13 +660,13 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
         {/* ── Blocages actifs ── */}
         {etat && !etat.termine && etat.blocages && etat.blocages.length > 0 && (
           <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 16, border: "1px solid rgba(255,255,255,0.08)", padding: 16, marginBottom: 16 }}>
-            <div style={{ fontSize: 12, color: "#4a7c5c", fontWeight: 700, letterSpacing: 1, marginBottom: 10 }}>PAS ENCORE LE MOMENT</div>
+            <div style={{ fontSize: 12, color: "#4a7c5c", fontWeight: 700, letterSpacing: 1, marginBottom: 10 }}>{t("PAS ENCORE LE MOMENT")}</div>
             {etat.blocages.map((b) => (
-              <div key={b.action} style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 8, opacity: 0.85 }}>
+              <div key={b.nom} style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 8, opacity: 0.85 }}>
                 <span style={{ fontSize: 16, flexShrink: 0 }}>🔒</span>
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#81c784", textTransform: "capitalize" }}>{b.action}</div>
-                  <div style={{ fontSize: 11.5, color: "#6b9b7a", lineHeight: 1.4 }}>{b.message}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#81c784" }}>{t(b.nom)}</div>
+                  <div style={{ fontSize: 11.5, color: "#6b9b7a", lineHeight: 1.4 }}>{t(b.message)}</div>
                 </div>
               </div>
             ))}
@@ -645,8 +676,8 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
         {/* ── Jalons ponctuels (validation) ── */}
         {etat && !etat.termine && (
           <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 20, border: "1px solid rgba(165,214,167,0.15)", padding: 18, marginBottom: 16 }}>
-            <div style={{ fontSize: 12, color: "#81c784", fontWeight: 700, marginBottom: 4 }}>Mes étapes</div>
-            <div style={{ fontSize: 11, color: "#4a7c5c", marginBottom: 14 }}>Cochez ce que vous avez fait — pour votre suivi.</div>
+            <div style={{ fontSize: 12, color: "#81c784", fontWeight: 700, marginBottom: 4 }}>{t("Mes étapes")}</div>
+            <div style={{ fontSize: 11, color: "#4a7c5c", marginBottom: 14 }}>{t("Cochez ce que vous avez fait — pour votre suivi.")}</div>
             {JALONS_FRONT.map((j) => {
               const fait = !!jalons[j.cle];
               const dispo = phaseCourante >= j.phaseMin;
@@ -668,9 +699,9 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
                   }}>{fait ? "✓" : ""}</span>
                   <span style={{ fontSize: 14 }}>{j.icon}</span>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: fait ? "#a5d6a7" : "#e8f5e9" }}>{j.label}</div>
-                    {fait && <div style={{ fontSize: 10, color: "#66BB6A" }}>Fait le {jalons[j.cle]}</div>}
-                    {!dispo && <div style={{ fontSize: 10, color: "#4a7c5c" }}>Disponible plus tard dans le parcours</div>}
+                    <div style={{ fontSize: 13, fontWeight: 600, color: fait ? "#a5d6a7" : "#e8f5e9" }}>{t(j.label)}</div>
+                    {fait && <div style={{ fontSize: 10, color: "#66BB6A" }}>{t("Fait le {date}", { date: jourMois(new Date(`${jalons[j.cle]}T12:00:00`)) })}</div>}
+                    {!dispo && <div style={{ fontSize: 10, color: "#4a7c5c" }}>{t("Disponible plus tard dans le parcours")}</div>}
                   </div>
                 </button>
               );
@@ -687,12 +718,12 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
           style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
             padding: "13px 16px", borderRadius: 14, marginBottom: 12, cursor: "pointer", fontFamily: "inherit",
             background: "rgba(76,175,80,0.12)", border: "1px solid rgba(102,187,106,0.3)", color: "#a5d6a7", fontWeight: 700, fontSize: 13 }}>
-          📋 Guide de préparation détaillé
+          {t("📋 Guide de préparation détaillé")}
         </button>
 
         <button onClick={onRetour}
           style={{ marginTop: 8, width: "100%", background: "none", border: "none", color: "#4a7c5c", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
-          Retour à Mon Gazon
+          {t("Retour à Mon Gazon")}
         </button>
       </div>
 
@@ -709,7 +740,7 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
 function GuidePreparation({ type, semences, onClose }) {
   const estRegarn = type === "regarnissage";
   const etapes = estRegarn ? GUIDE_PREPA.regarnissage : GUIDE_PREPA.creation;
-  const titre = estRegarn ? "Préparation — Regarnissage" : "Préparation — Création par semis";
+  const titre = estRegarn ? t("Préparation — Regarnissage") : t("Préparation — Création par semis");
 
   return (
     <div
@@ -732,7 +763,7 @@ function GuidePreparation({ type, semences, onClose }) {
               color: "#a5d6a7", fontSize: 18, cursor: "pointer", flexShrink: 0 }}>×</button>
         </div>
         <div style={{ fontSize: 12, color: "#81c784", marginBottom: 18 }}>
-          {etapes.length} étapes, de la préparation au premier arrosage.
+          {t("{n} étapes, de la préparation au premier arrosage.", { n: etapes.length })}
         </div>
 
         {/* Liste des étapes */}
@@ -743,16 +774,16 @@ function GuidePreparation({ type, semences, onClose }) {
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 13, fontWeight: 800, color: "#a5d6a7" }}>{e.n}</div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#e8f5e9", marginBottom: 3 }}>{e.action}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#e8f5e9", marginBottom: 3 }}>{t(e.action)}</div>
               {e.methode && (
-                <div style={{ fontSize: 12.5, color: "#c8e6c9", lineHeight: 1.5, marginBottom: 4 }}>{e.methode}</div>
+                <div style={{ fontSize: 12.5, color: "#c8e6c9", lineHeight: 1.5, marginBottom: 4 }}>{t(e.methode)}</div>
               )}
               {e.vigilance && (
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 6,
                   background: "rgba(255,193,7,0.08)", border: "1px solid rgba(255,193,7,0.2)",
                   borderRadius: 8, padding: "6px 9px" }}>
                   <span style={{ fontSize: 12, flexShrink: 0 }}>⚠️</span>
-                  <span style={{ fontSize: 11.5, color: "#ffe082", lineHeight: 1.4 }}>{e.vigilance}</span>
+                  <span style={{ fontSize: 11.5, color: "#ffe082", lineHeight: 1.4 }}>{t(e.vigilance)}</span>
                 </div>
               )}
               {/* Volume de semences indicatif sous l'étape "Semer" */}
@@ -762,7 +793,7 @@ function GuidePreparation({ type, semences, onClose }) {
                   borderRadius: 8, padding: "7px 10px" }}>
                   <span style={{ fontSize: 13, flexShrink: 0 }}>🌾</span>
                   <span style={{ fontSize: 11.5, color: "#c5e1a5", lineHeight: 1.4 }}>
-                    Pour vos {semences.surface} m² : <b style={{ color: "#e8f5e9" }}>{semences.minTxt} à {semences.maxTxt}</b> ({semences.doseGm} g/m² +10%).
+                    <T texte={"Pour vos {surface} m² : <0>{minTxt} à {maxTxt}</0> ({doseGm} g/m² +10%)."} vars={{ surface: semences.surface, minTxt: semences.minTxt, maxTxt: semences.maxTxt, doseGm: semences.doseGm }} balises={[<b style={{ color: "#e8f5e9" }} />]} />
                   </span>
                 </div>
               )}
@@ -774,7 +805,7 @@ function GuidePreparation({ type, semences, onClose }) {
           style={{ width: "100%", marginTop: 10, padding: "13px", borderRadius: 14, cursor: "pointer",
             fontFamily: "inherit", background: "rgba(76,175,80,0.2)", border: "1px solid rgba(102,187,106,0.4)",
             color: "#a5d6a7", fontWeight: 700, fontSize: 14 }}>
-          Fermer
+          {t("Fermer")}
         </button>
       </div>
     </div>

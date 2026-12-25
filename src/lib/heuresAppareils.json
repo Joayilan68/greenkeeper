@@ -1,0 +1,5 @@
+{
+  "_source": "Heures où l'app lance un appareil, à l'heure du jardin. Base de connaissances : « Règles complémentaires » n° 21 (robot de jour seulement, jamais la nuit) et « Arrosage Précis » (le matin, tous sols confondus ; heures de chaque sol : arrosageSol.json). Partagé par l'app (robot.js, arrosageConnecte.js) et le serveur, qui refuse un lancement en dehors (api/equipements.cjs).",
+  "tondre": { "debut": 9, "fin": 20 },
+  "arroser": { "debut": 5, "fin": 8 }
+}

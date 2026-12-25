@@ -7,22 +7,24 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { supabase } from "./supabase";
+import { aTraduire } from "./langue";
 
 const ANCIENNE_CLE = "mg360_greenpoints"; // points gardés dans le navigateur avant le 10/11/2026
 const VIDE = [];
 
-export const GP_PALIERS = [
-  { id: "semis",    label: "Semis",    icone: "🌱", min: 0,     couleur: "#81c784" },
-  { id: "pousse",   label: "Pousse",   icone: "🌿", min: 500,   couleur: "#43a047" },
-  { id: "gazon",    label: "Gazon",    icone: "🌳", min: 2000,  couleur: "#2e7d32" },
-  { id: "champion", label: "Champion", icone: "🏆", min: 6000,  couleur: "#f9a825" },
-  { id: "legende",  label: "Légende",  icone: "💎", min: 15000, couleur: "#7b1fa2" },
+// Niveaux des GreenPoints, traduits par t() à l'affichage
+const GP_PALIERS = [
+  { id: "semis",    label: aTraduire("Semis¦palier"), icone: "🌱", min: 0,     couleur: "#81c784" },
+  { id: "pousse",   label: aTraduire("Pousse"),       icone: "🌿", min: 500,   couleur: "#43a047" },
+  { id: "gazon",    label: aTraduire("Gazon"),        icone: "🌳", min: 2000,  couleur: "#2e7d32" },
+  { id: "champion", label: aTraduire("Champion"),     icone: "🏆", min: 6000,  couleur: "#f9a825" },
+  { id: "legende",  label: aTraduire("Légende"),      icone: "💎", min: 15000, couleur: "#7b1fa2" },
 ];
 
-export function getPalier(total) {
+function getPalier(total) {
   return [...GP_PALIERS].reverse().find(p => total >= p.min) || GP_PALIERS[0];
 }
-export function getProchaingPalier(total) {
+function getProchaingPalier(total) {
   return GP_PALIERS.find(p => p.min > total) || null;
 }
 
