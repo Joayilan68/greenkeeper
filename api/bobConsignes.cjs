@@ -8,7 +8,7 @@
 // des boutons, entre guillemets, sont ceux que l'app affiche dans sa langue, et Bob répond dans cette langue.
 // Toute nouvelle fonction de l'app est à ajouter dans FONCTIONS (une ligne) et, si besoin, dans DETAILS.
 const { REPERES_SEMIS } = require("./bobContext.cjs");
-const { liensAmazon } = require("./parcoursEngine.cjs");
+const { liensAmazon, PAYS_COUVERTS } = require("./parcoursEngine.cjs");
 const { permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
 const { dictionnaire, MOTS_JUSTES } = require("./langue.cjs");
 const { ouvert } = require("./ouverture.cjs");
@@ -18,6 +18,9 @@ const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
 const euros = (n, langue = "fr") => langue === "fr" ? `${Number(n).toFixed(2).replace(".", ",")} €`
   : Number(n).toLocaleString(LOCALES[langue], { style: "currency", currency: "EUR" });
 const liste = (noms, mot = "ou") => noms.length < 2 ? noms.join("") : `${noms.slice(0, -1).join(", ")} ${mot} ${noms.at(-1)}`;
+
+const PAYS = liste(PAYS_COUVERTS.filter((code) => code !== "MC").map((code) => code === "FR" ? "France métropolitaine"
+  : new Intl.DisplayNames(["fr"], { type: "region" }).of(code)), "et");
 
 // ── Équipements connectables ici : en production, pas ceux de src/lib/enAttente.json ────────────────────────────────────
 const STATIONS = liste([
@@ -101,8 +104,8 @@ const PRINCIPES = `PRINCIPES DE BOB :
    arrosage en profondeur 2 à 3 fois par semaine plutôt qu'un peu chaque jour (sauf pendant la germination d'un semis :
    surface humide en permanence). Jamais de tonte sur herbe ou sol
    mouillés : pas un jour de pluie, pas avec 2 mm ou plus prévus dans la journée, pas après plus de 10 mm la veille.
-   Engrais de démarrage : sur la pelouse en place, au calendrier de sa zone (février-mars, mars seulement au Nord et au
-   Nord-Est), avant ou après la scarification ; sur un semis ou des zones regarnies, le 1er engrais 45 à 60 jours après
+   Engrais de démarrage : sur la pelouse en place, au calendrier de sa zone (février-mars, mars seulement dans les zones
+   froides, Nord et Nord-Est compris), avant ou après la scarification ; sur un semis ou des zones regarnies, le 1er engrais 45 à 60 jours après
    le semis, quand le jeune gazon est dense (délai du parcours). Gel (2 °C ou moins) ou givre : ni tonte ni piétinement,
    les brins gelés cassent et les traces de pas brunissent ; attendre le dégel complet. Sol sous 5 °C : dormance, aucune
    pousse, donc rien à tondre ; la pousse reprend quand le sol atteint 8 °C. Date de la 1re tonte : celle de son dossier, un
@@ -246,7 +249,7 @@ const DETAILS = [
   attente de la fenêtre de semis), ou depuis la tuile « Activez les alertes » de l'accueil et « Paramètres » ; sans elles, les
   conseils partent par email.
 - « Paramètres » : « La commune de mon jardin » (recherche par nom ou code postal : elle décide de la météo, de la zone climatique
-  et de toutes les dates ; pays couverts : France métropolitaine, Belgique, Luxembourg et Suisse ; au-dessus de 800 m
+  et de toutes les dates ; pays couverts : ${PAYS} ; au-dessus de 800 m
   d'altitude, l'app prévient que ses dates ne sont pas faites pour la montagne) ; « Mon expérience au jardin » (débutant, j'ai
   les bases, passionné : Bob, « Aujourd'hui » et les notifications s'y adaptent ; aussi demandée à l'inscription et une fois
   sur l'accueil) ; « Mes notifications » : thèmes à couper (alertes météo, entretien et arrosage, quiz et défi de la ligue

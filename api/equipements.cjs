@@ -11,6 +11,7 @@ const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 const { MARQUES, ecowitt } = require("./arrosages.cjs");
 const { BOXES } = require("./boxes.cjs");
 const { CAMERAS } = require("./cameras.cjs");
+const { fuseauJardin } = require("./parcoursEngine.cjs");
 const { aTraduire } = require("./langue.cjs");
 const CONNECTEURS_ARROSAGE = { ...MARQUES, ...Object.fromEntries(Object.entries(BOXES).map(([id, box]) => [id, box.arrosage])) };
 
@@ -347,8 +348,9 @@ async function etatRobot(supabase, userId) {
 
 // Lancement refusé hors des heures de la base, à l'heure du jardin (page restée ouverte, téléphone en voyage)
 const HEURES = require("../src/lib/heuresAppareils.json");
-function verifierHeure(commande) {
-  const h = parseInt(new Date().toLocaleTimeString("sv-SE", { timeZone: "Europe/Paris" }), 10);
+async function verifierHeure(supabase, userId, commande) {
+  const { data: jardin } = await supabase.from("profiles").select("pays:data->>pays").eq("user_id", userId).maybeSingle();
+  const h = parseInt(new Date().toLocaleTimeString("sv-SE", { timeZone: fuseauJardin(jardin) }), 10);
   const { debut, fin } = HEURES[commande] || {};
   if (debut === undefined || (h >= debut && h < fin)) return;
   throw new Error(commande === "tondre" ? aTraduire("L'app ne lance un robot qu'entre {debut} h et {fin} h, jamais la nuit", { debut, fin })
@@ -386,7 +388,7 @@ async function commandeRobot(supabase, userId, commande, niveau) {
   if (!eq) throw new Error(aTraduire("Aucun robot connecté"));
   if (BOXES[eq.marque]) { // box domotique : rentrer à la base ou tondre ; le planning du robot reste dans l'app de sa marque
     if (!eq.mesures?.commandes?.includes(commande)) throw new Error(aTraduire("Commande indisponible pour ce robot"));
-    verifierHeure(commande);
+    await verifierHeure(supabase, userId, commande);
     await BOXES[eq.marque].commanderRobot(dechiffrer(eq.secret), eq, commande);
     await supabase.from("equipements").update({ mesures_at: null }).eq("id", eq.id); // état relu au prochain affichage
     return;
@@ -603,7 +605,7 @@ async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
   if (commande === "arroser") {
     if (!(minutes > 0)) throw new Error(aTraduire("Durée invalide"));
     if (suivi.en_cours) throw new Error(aTraduire("Une zone est déjà en route : attends sa fin ou arrête-la")); // une à la fois : pression entière
-    verifierHeure(commande);
+    await verifierHeure(supabase, userId, commande);
     const duree = Math.min(60, Math.max(1, Math.round(minutes)));
     const fin = new Date(maintenant + duree * 60000).toISOString();
     const c = await connecteurArrosage(supabase, eq);

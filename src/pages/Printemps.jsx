@@ -52,7 +52,7 @@ export default function Printemps() {
     <div>
       <div style={{ padding:"48px 20px 16px" }}>
         <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("🌱 Mon plan de printemps {annee}", { annee: plan.annee })}</div>
-        <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{t("Zone {zone} · {surface} m²", { zone: t(plan.zone), surface: plan.surface })}</div>
+        <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{plan.zone} · {plan.surface} m²</div>
       </div>
       <div style={scroll}>
         <div style={card()}>

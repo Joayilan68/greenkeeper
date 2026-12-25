@@ -2867,3 +2867,9 @@ du premier onglet).
   Irlande : la version anglaise le dit et vise la Grande-Bretagne, et 4 guides anglais déjà traduits sont corrigés ; l'article sur le
   sulfate de fer devient, hors de France, un guide des anti-mousses autorisés aux jardiniers amateurs du pays, sans nommer de
   substance (règle n° 13 de l'onglet « Pays et zones »).
+- 25/12/2026 (nuit) — Irlande, Allemagne et Autriche dans l'app, prêtes sur la branche de travail (elles rejoindront la STA après la
+  prochaine mise en prod, fermées en production jusqu'à l'ouverture de l'anglais et de l'allemand) : zones validées le 14/12, zone
+  « Continental » avec sa chaleur normale calculée sur 31 stations officielles allemandes et autrichiennes, recherche des communes et des
+  codes postaux, heure irlandaise pour les appareils et les notifications, nom du lieu à la place de la zone (« Irlande », « Ardennes
+  belges »), anti-mousse contrôlé dans les registres officiels. À proposer à Jordan : dans le nord-ouest de l'Allemagne, trente ans de
+  mesures donnent une 1re tonte du 30 mars au 16 avril, la base dit 25 mars (date conseillée : 5 avril).

@@ -9,7 +9,7 @@ import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import { aTraduire, decimales } from "./langue";
 import AMAZON_PRODUCTS from "./amazonProducts";
-import { engraisOrganique, moisCalendrier, zoneClimatique, hasRobotTondeuse, repriseDuPrintemps } from "./planEntretien";
+import { engraisOrganique, moisCalendrier, zoneClimatique, zoneEcrite, hasRobotTondeuse, repriseDuPrintemps } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
 
 const JOUR = 86400000;
@@ -41,7 +41,7 @@ export function compteARebours(profile, weather, history, today = new Date()) {
 
   const debut = new Date(d.an - 1, 10, 1); // 1er novembre
   const progression = Math.min(1, Math.max(0, (today - debut) / (d.tonte - debut)));
-  return { zone: d.z.label, solPousse: d.z.solPousse, jours, tonte: d.tonte, ecart: d.ecart, jalons, progression };
+  return { solPousse: d.z.solPousse, jours, tonte: d.tonte, ecart: d.ecart, jalons, progression };
 }
 
 // ─── Plan de printemps ─────────────────────────────────────────────────────────
@@ -69,7 +69,6 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
   const hauteur = decimales(TONTE.types[TONTE.alias[profile?.pelouse] || "universel"].printemps);
   const starter = mois("engrais_starter"), antimousse = mois("antimousse"), desherbage = mois("desherbage"), ete = mois("engrais_ete");
   const scarif = mois("scarification").length > 0; // ombre, sport, rustique : pas de scarification au printemps, aération à la place
-  const nord = d.cle === "nord" || d.cle === "nord_est";
 
   // Étapes du calendrier : textes traduits à l'affichage, t(label) et t(detail, vars) (page /printemps)
   const etapes = [
@@ -82,7 +81,7 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
       detail: organique
         ? aTraduire("Farine de corne ou guano, par temps doux (au moins {temperature} °C) et sans gel, sur la pelouse en place, avant ou après la scarification.")
         : aTraduire("NPK 12-5-5 organo-minéral, 30-40 g/m², par temps doux (au moins {temperature} °C) et sans gel, sur la pelouse en place, avant ou après la scarification."),
-      vars: { temperature: nord ? 10 : 8 } },
+      vars: { temperature: d.z.froid ? 10 : 8 } },
     { cle: "tonte", icone: "✂️", date: d.tonte, label: aTraduire("Première tonte"),
       detail: naturel
         ? aTraduire("En haut de la fourchette de printemps de ton gazon ({hauteur} cm, +1 cm en objectif naturel), sans couper plus d'un tiers.")
@@ -122,7 +121,7 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
     desherbage.length && ligneAchat("desherbage", profile, tier, surface, { materiel: true }),
   ].filter(Boolean);
 
-  return { annee: d.an, zone: d.z.label, tonte: d.tonte, faite: d.faite, ecart: d.ecart, surface, etapes, achats };
+  return { annee: d.an, zone: zoneEcrite(profile).titre, tonte: d.tonte, faite: d.faite, ecart: d.ecart, surface, etapes, achats };
 }
 
 // Suivi de la liste d'achats (profile.planPrintemps) : { annee, faits: { cle: { statut: "achete" | "deja", achat? } } }

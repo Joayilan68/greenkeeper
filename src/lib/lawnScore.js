@@ -53,7 +53,7 @@ function pickLastDiagnostic(diagnostics, ref) {
 }
 
 // ── REPOS D'HIVER (décision de Jordan du 1/12/2026) ─────────────────────────
-// Quand aucune action n'est au calendrier de la zone (décembre, janvier, et février au Nord et au Nord-Est), plus rien
+// Quand aucune action n'est au calendrier de la zone (décembre, janvier, et février dans les zones froides), plus rien
 // n'est « en retard » : sans ce gel, le score bondissait le 1er décembre. Il reste donc celui du dernier jour de la
 // saison d'entretien (30/11), calculé sans la météo du jour ; un diagnostic photo récent l'ajuste comme le reste de
 // l'année. Renvoie le mois et la date de ce dernier jour, ou null hors repos.

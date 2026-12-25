@@ -12,6 +12,7 @@ import TONTE from "./tonteGazon.json";
 import CLIMAT from "./zonesClimat.json";
 import { zoneDe, zoneDuJardin } from "./zoneClimat.mjs";
 import { aTraduire, decimales, jourMois, nombre, t } from "./langue";
+import { ouvert } from "./ouverture";
 
 // ── Équipement déclaré (profil) — adapte les recommandations ─────────────────
 // Robot tondeuse → la tonte est gérée par le robot (on retire l'action tonte).
@@ -35,7 +36,7 @@ export function zoneClimatique(profile) {
 }
 
 // Pays du jardin (base, onglet « Pays et zones ») : hors de la liste, ni dates ni calendrier ; inconnu, comme en France
-export const paysCouvert = (lieu) => !lieu?.pays || lieu.pays in CLIMAT.pays;
+export const paysCouvert = (lieu) => !lieu?.pays || (lieu.pays in CLIMAT.pays && ouvert("pays", lieu.pays));
 export const zoneMeteo = (lieu) => (paysCouvert(lieu) ? zoneClimatique(lieu) : "hors"); // pour la date de 1re tonte (api/weather.js)
 // Jardin au-dessus de 800 m : les dates de l'app ne sont pas faites pour lui
 export const enMontagne = (lieu) => paysCouvert(lieu) && lieu?.alt >= CLIMAT.altitudeMax;
@@ -43,8 +44,13 @@ export const enMontagne = (lieu) => paysCouvert(lieu) && lieu?.alt >= CLIMAT.alt
 export const enFrance = (lieu) => !lieu?.pays || lieu.pays === "FR" || CLIMAT.outreMer.includes(lieu.pays);
 export const liensAmazon = (lieu) => enFrance(lieu) || Boolean(CLIMAT.pays[lieu.pays]?.amazon);
 
-// ── Label zone pour affichage ─────────────────────────────────────────────────
-export const ZONE_LABELS = Object.fromEntries(Object.entries(ZONES).map(([zone, { label }]) => [zone, label]));
+// ── Zone du jardin dans les textes (traduite) : hors de France, le nom du lieu, que « Ouest » ne dirait pas ─────────
+// nom : « Nord-Est », « Irlande » ; ou : « en zone Nord-Est », « en Irlande » ; titre : « Zone Nord-Est », « Irlande »
+export function zoneEcrite(lieu) {
+  const cle = zoneClimatique(lieu), [nom, ou] = CLIMAT.pays[lieu?.pays]?.noms?.[cle] || [], zone = t(ZONES[cle].label);
+  return nom ? { nom: t(nom), ou: t(ou), titre: t(nom) }
+    : { nom: zone, ou: t("en zone {zone}", { zone }), titre: t("Zone {zone}", { zone }) };
+}
 
 // ── Helpers météo ─────────────────────────────────────────────────────────────
 const gelPossible = (w) => w?.temp_min !== undefined && w.temp_min < 4;
@@ -264,7 +270,7 @@ export const ACTIONS_PLAN = [
   },
 
   // ── 3. ENGRAIS STARTER 🌱 ─────────────────────────────────────────────────
-  // Fenêtre : fév-mars. Zone Nord-Est/Nord : mars uniquement (sol trop froid en fév)
+  // Fenêtre : fév-mars. Zones froides (Nord-Est, Nord, Continental) : mars uniquement (sol trop froid en fév)
   {
     id:    "engrais_starter",
     label: aTraduire("Engrais Starter 🌱"),
@@ -275,9 +281,8 @@ export const ACTIONS_PLAN = [
       const organique = engraisBloque(profile, t("Objectif Naturel — utilisez un engrais organique (farine de corne, guano)"));
       if (organique) return organique;
       if (gelPossible(w))   return { blocked: true, raison: t("Gel possible — engrais brûlerait le gazon") };
-      if (tropFroid(w, 8))  return { blocked: true, raison: t("Trop froid (<8°C) — engrais inefficace") };
-      if ((zone === "nord_est" || zone === "nord") && tropFroid(w, 10))
-        return { blocked: true, raison: t("Trop froid (<10°C) — engrais inefficace en zone Nord ou Nord-Est") };
+      const seuil = ZONES[zone]?.froid ? 10 : 8;
+      if (tropFroid(w, seuil)) return { blocked: true, raison: t("Trop froid (<{seuil}°C) — engrais inefficace", { seuil }) };
       return { blocked: false };
     },
     keywords:     ["engrais starter", "engrais 🌱", "engrais"],
@@ -454,7 +459,7 @@ export const ACTIONS_PLAN = [
     keywords:     ["anti_mousse", "anti-mousse", "mousse", "fongicide"],
     detail:       (plan, arros, profile, month, zone) => {
       const seuil = (zone === "ouest" || zone === "nord") ? 75 : 65;
-      return t("Traitement anti-mousse · seuil score <{seuil} en zone {zone}", { seuil, zone: t(ZONE_LABELS[zone]) });
+      return t("Traitement anti-mousse · seuil score <{seuil} {ou}", { seuil, ou: zoneEcrite(profile).ou });
     },
     exclusive:    [],
   },

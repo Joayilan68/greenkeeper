@@ -60,7 +60,8 @@ const JSON_A_TRADUIRE = {
   "src/lib/servicesPartenaires.json": (j) => Object.values(j),
   "src/lib/trouverUnPro.json": (j) => [j.ouverture],
   "src/lib/suiviDiagnostic.json": (j) => j.actions.flatMap((a) => [a.nom, a.libelle]),
-  "src/lib/zonesGazon.json": (j) => Object.values(j).map((zone) => zone.label),
+  "src/lib/zonesGazon.json": (j) => Object.values(j).filter((zone) => !zone.horsFrance).map((zone) => zone.label),
+  "src/lib/zonesClimat.json": (j) => Object.values(j.pays).flatMap((pays) => Object.values(pays.noms || {}).flat()),
   "src/lib/diagnosticExemple.json": ({ analysis: a }) => [a.resume, ...a.problemes.flatMap((p) => [p.nom, p.description, p.solution]),
     ...a.points_positifs, ...a.observations],
 };

@@ -30,6 +30,8 @@ export const majuscule = (t) => t[0].toUpperCase() + t.slice(1);
 const OU = { sud: "Dans le Sud", corse: "En Corse", sud_ouest: "Dans le Sud-Ouest", ouest: "Dans l'Ouest", centre: "Dans le Centre",
   nord: "Dans le Nord", nord_est: "Dans le Nord-Est" };
 export const ORDRE = Object.keys(OU);
+// Pays de cette page, en français : ceux dont les zones sont celles de la France
+export const PAYS = Object.fromEntries(["FR", "MC", "BE", "LU", "CH"].map((code) => [code, { zone: CLIMAT.pays[code].zone, regions: CLIMAT.pays[code].regions }]));
 export const ancre = (cle) => cle.replace("_", "-");
 export const regions = (cle) => ZONES[cle].regions || "toute l'île";
 
@@ -107,7 +109,7 @@ export function gestes(cle, m) {
   const d = DATES[cle], l = [];
   const geste = (icone, titre, texte) => l.push([icone, titre, texte]);
   const a = (action) => moisDe(action, cle).includes(m);
-  const froid = cle === "nord" || cle === "nord_est", sud = !!d.eau.fevrier;
+  const froid = ZONES[cle].froid, sud = !!d.eau.fevrier;
   const premier = (dates) => dates[0] === m;
 
   if (m === 12) geste("❄️", "Repos", "Ni tonte, ni engrais, ni semis. Évitez de marcher sur l'herbe gelée : elle casse et laisse des traces brunes.");
@@ -219,7 +221,7 @@ const CSS_CALENDRIER = `
 // Script de la page : commune (recherche, position, région, lien #commune=…, dernière commune de l'appareil) → zone →
 // calendrier de la zone placé en tête, compte à rebours et mois en cours
 const script = () => `<script>(function(){
-var C=${JSON.stringify({ france: CLIMAT.france, defaut: CLIMAT.defaut, pays: CLIMAT.pays, antimousse: ACTIONS.antimousse.pays })},Z=${JSON.stringify(Object.fromEntries(ORDRE.map((c) => [c, { l: ZONES[c].label, ou: OU[c], r: regions(c) }])))};
+var C=${JSON.stringify({ france: CLIMAT.france, defaut: CLIMAT.defaut, pays: PAYS, antimousse: ACTIONS.antimousse.pays })},Z=${JSON.stringify(Object.fromEntries(ORDRE.map((c) => [c, { l: ZONES[c].label, ou: OU[c], r: regions(c) }])))};
 ${zoneDe}
 ${zoneDuLieu}
 function q(s,p){return (p||document).querySelector(s);}function qa(s,p){return [].slice.call((p||document).querySelectorAll(s));}

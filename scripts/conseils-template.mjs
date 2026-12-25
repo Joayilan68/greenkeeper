@@ -858,7 +858,7 @@ export function emailPage() {
   // Calendrier à imprimer, montré après la confirmation : celui de la région du lien d'abord, sinon les 7 au choix
   const calendriers = !CALENDRIER_OFFERT ? "" : `<section id="email-calendrier" class="email-cal" hidden><h2>🖨️ Votre calendrier ${CALENDRIER_OFFERT} à imprimer</h2>
 <p class="mien" hidden><a class="btn" href="/calendrier-pelouse">Mon calendrier</a></p><p class="choix-region">${typo("Choisissez votre région :")}</p>
-<ul>${Object.entries(ZONES_GAZON).map(([cle, z]) => { const region = cle.replace("_", "-"); return `<li data-region="${region}"><a href="${annee(CALENDRIER.fichier).replace("{region}", region)}"><b>${esc(z.label)}</b><span>${esc([z.regions, z.voisins].filter(Boolean).join(", ") || "Toute l'île")}</span></a></li>`; }).join("")}</ul>
+<ul>${Object.entries(ZONES_GAZON).filter(([, z]) => !z.horsFrance).map(([cle, z]) => { const region = cle.replace("_", "-"); return `<li data-region="${region}"><a href="${annee(CALENDRIER.fichier).replace("{region}", region)}"><b>${esc(z.label)}</b><span>${esc([z.regions, z.voisins].filter(Boolean).join(", ") || "Toute l'île")}</span></a></li>`; }).join("")}</ul>
 <p>${typo(esc(CALENDRIER.imprimer))}<span class="envoye" hidden> Nous vous l'envoyons aussi par email.</span></p></section>`;
   const body = `<article><h1>📬 Le conseil de la semaine</h1>
 <p id="email-etat" class="email-page-etat" role="status" aria-live="polite">${esc(MESSAGES_EMAIL.accueil)}</p>

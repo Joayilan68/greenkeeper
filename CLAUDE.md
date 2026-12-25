@@ -171,7 +171,8 @@
   l'utilisateur la remplace (son herbe a repris) : bouton « J'ai déjà tondu » d'Aujourd'hui. Tout ce qui en dépend (révision,
   scarification et verticut 2 semaines après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps`
   (`src/lib/planEntretien.js`). Sol mesuré sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale,
-  en le disant. Une nouvelle zone (« Continental ») doit avoir sa courbe de chaleur normale.
+  en le disant. Zone Continental (Est de l'Allemagne, Bavière, Autriche) : courbe de chaleur normale tirée de 31 stations du
+  Deutscher Wetterdienst et de GeoSphere Austria, 1997-2026 (25/12/2026). Une nouvelle zone doit avoir la sienne.
 - Type de gazon (STA, 24/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
   Précise » ; « Sec » = rustique, « Gazon chaud » = bermuda, « Je ne sais pas » = universel : `alias` de `tonteGazon.json`), les
   mêmes pour l'app, les notifications, Bob, le diagnostic et le score. Mois des actions et repos : `calendrierActions.json`
@@ -270,9 +271,17 @@
   réservé aux usages non commerciaux). Le profil garde le pays, le département ou la province et l'altitude, jamais la
   zone ; les anciens comptes sont complétés tout seuls (`useProfile.js`). Selon le pays : anti-mousse seulement là où il
   est autorisé aux particuliers (`calendrierActions.json` ; registres officiels contrôlés le 24/12/2026 : Belgique oui,
-  Suisse non, Luxembourg à ne pas citer) et liens Amazon.fr (`zonesClimat.json` : ni Suisse, ni Irlande). Restent en
+  Suisse non, Luxembourg à ne pas citer) et liens Amazon.fr (`zonesClimat.json` : Belgique et Luxembourg). Restent en
   France seulement : « Trouver un pro », les paysagistes partenaires et la ligue d'hiver 2026-2027, cachée pour un jardin
   dans un autre pays. Pilotage reste en français.
+- Irlande, Allemagne et Autriche couvertes (25/12/2026 ; fermées en production : `pays` de `enAttente.json`, à ouvrir avec l'anglais
+  et l'allemand) : zone du pays, ou celle de sa région (`regions` de `zonesClimat.json` : Land allemand, Ardennes belges) ; zone
+  Continental de `zonesGazon.json` (`horsFrance` : absente de la page calendrier, des calendriers à imprimer et de l'email du
+  vendredi) ; `froid` : zones où l'engrais de démarrage attend mars et 10 °C. Hors de France, la zone s'affiche sous le nom du lieu
+  (`noms` : « Irlande », « en Irlande » ; `zoneEcrite`, `planEntretien.js` ; `nomDeZone`, `api/parcoursEngine.cjs`). Heure du jardin
+  (`fuseau`, une heure de moins en Irlande) : robot, arrosage et heure choisie des notifications. Communes du pays de la langue
+  d'abord (`api/communes.cjs`). Anti-mousse autorisé aux particuliers dans les trois pays (base, « Pays et zones » n° 13) ; aucun
+  lien Amazon ni LawnMaster pour l'instant.
 - TVA (décision de Jordan du 12/12/2026, sans comptable) : sous 10 000 € par an de ventes aux particuliers des autres pays de
   l'UE (tous pays confondus, année civile en cours et précédente), rien ne change (franchise de l'article 293 B) ; au-delà,
   étudier sur les sites officiels le régime européen des petites entreprises et le guichet unique (OSS) avant d'atteindre le
@@ -855,7 +864,7 @@
   l'application Husqvarna ; 700 requêtes/semaine pour toute l'app : lecture au plus toutes les 10 min) ; Rachio par la clé
   API de l'utilisateur. Lancement d'une zone seulement le matin (heures de la base, src/lib/arrosageConnecte.js).
 - Heures de lancement (STA, 23/12/2026) : tonte de 9 h à 20 h, arrosage de 5 h à 8 h, à l'heure du jardin (Paris ; en Irlande,
-  une heure de moins : à régler avec son ouverture) et non du téléphone ; source unique `src/lib/heuresAppareils.json`, lue par
+  une heure de moins) et non du téléphone ; source unique `src/lib/heuresAppareils.json`, lue par
   l'app (`heureJardin`, `src/lib/heureJardin.js`) et par le serveur, qui refuse un lancement en dehors (`verifierHeure`,
   `api/equipements.cjs`). Arrêt et retour à la base : à toute heure.
 - Capteurs de sol : Gardena smart Sensor (lu avec l'arrosage Gardena) ou capteur Ecowitt de la station ; règle de la base

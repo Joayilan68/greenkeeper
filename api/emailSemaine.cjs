@@ -65,7 +65,7 @@ function verifier(b) {
 
 // ── Calendrier à imprimer ───────────────────────────────────────────────────────────────────────────────────────────
 const CALENDRIER = TEXTES.calendrier;
-const REGIONS = Object.entries(ZONES).map(([cle, z]) => ({ id: cle.replace("_", "-"), nom: z.label,
+const REGIONS = Object.entries(ZONES).filter(([, z]) => !z.horsFrance).map(([cle, z]) => ({ id: cle.replace("_", "-"), nom: z.label,
   detail: [z.regions, z.voisins].filter(Boolean).join(", ") || "toute l'île" }));
 const calendrierOffert = () => CALENDRIER.annee >= Number(jourParis().slice(0, 4)); // plus d'offre une fois son année finie
 

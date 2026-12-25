@@ -4,8 +4,8 @@
 // (base de connaissances), équipement et dépenses gazon de l'année, dernières actions, dernier diagnostic photo, parcours
 // en cours, météo des 5 jours (température du sol et évaporation pour Premium). Texte compact pour limiter les jetons.
 
-const { currentPhase, zoneDuJardin, zoneMeteo, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
-const { altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
+const { currentPhase, zoneDuJardin, nomDeZone, zoneMeteo, PAYS_COUVERTS, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
+const { pays: PAYS, altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
 // Mois de chaque action dans le calendrier unique, avec les exceptions par pays, zone, sol et gazon (comme les notifications)
 const { moisCalendrier, permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
 const REGLES_GAZON = require("../src/lib/reglesGazon.json");
@@ -42,6 +42,7 @@ const CLIMATS = {
   sud_ouest: "sol qui se réchauffe tôt (printemps précoce), automne long et favorable ; contraintes : chaleur et sécheresse dès juin, hiver doux ; semis à privilégier en automne, jamais l'été",
   sud:       "méditerranéen : semer avant la chaleur ou en automne, jamais l'été (canicule = échec) ; contraintes : canicule mai→sept., hiver très doux ; semis à privilégier en automne (fenêtre très longue)",
   corse:     "méditerranéen insulaire : automne privilégié, arrosage indispensable au printemps ; contraintes : sécheresse marquée l'été, hiver doux",
+  continental: "hivers plus froids et printemps plus tardif que dans le Nord-Est de la France (environ 10 jours), automne court mais fiable ; contraintes : canicule juil.-août, gel dès novembre ; semis à privilégier en automne (dès la mi-août) ; bermuda déconseillé",
 };
 // Onglet « Tonte Précise » (src/lib/tonteGazon.json, partagé avec le plan de printemps) : hauteurs (cm)
 // printemps / été / canicule / automne et minimum absolu, par type de gazon
@@ -102,7 +103,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
       + "mois, et dis-le simplement s'il demande quand agir.");
   } else if (typeof p.lat === "number" && typeof p.lon === "number") {
     const cle = zoneDuJardin(p);
-    l.push(`Zone climatique ${ZONES[cle].label} : ${CLIMATS[cle]}`);
+    l.push(`Zone climatique ${nomDeZone(p)} : ${CLIMATS[cle]}`);
     l.push(calendrierDuMois(cle, p, month, today, m?.premiereTonte, hist));
     if (p.alt >= ALTITUDE_MAX) l.push(`Jardin à ${Math.round(p.alt)} m d'altitude : les dates de Mongazon360 ne sont pas faites pour la montagne, `
       + "où le printemps arrive plus tard. Dis-le dès que tu cites une date, et fie-toi au sol : 8 °C pour la reprise de la pousse, 10 °C pour semer.");
@@ -231,11 +232,15 @@ function calendrierDuMois(cle, profile, month, today, ajustee, actions) {
     ? `Calendrier de sa zone en ${NOMS_MOIS[month]} (calendrier unique de l'app) : ${au.join(", ")} ; toute autre action est hors calendrier ce mois-ci.${tonte}`
     : `Repos d'hiver : aucune action au calendrier de sa zone en ${NOMS_MOIS[month]} (ni tonte, ni engrais, ni scarification, ni semis).${tonte}`;
 }
+// Pays voisins qui suivent les dates d'une zone ; la zone Continental n'existe que chez eux
+const voisins = (cle) => PAYS_COUVERTS.map((code) => PAYS[code].noms?.[cle]?.[0]).filter(Boolean);
+const LIEUX = Object.entries(ZONES).map(([cle, z]) => [z, [z.regions, ...voisins(cle)].filter(Boolean).join(", ")])
+  .filter(([z, lieux]) => !z.horsFrance || lieux);
 const REPERES_SEMIS = `REPÈRES SEMIS ET REGARNISSAGE (base de connaissances Mongazon360 : à suivre, ne jamais les contredire) :
 - Germination : sol d'au moins 10 °C ; au-delà de 25 à 28 °C selon la zone, il fait trop chaud. Jamais de semis en hiver
   ni sur un sol froid ou gelé : les graines pourrissent ou sont mangées par les oiseaux.
 - Fenêtres de semis optimales par zone (si l'utilisateur parle d'un autre lieu que son jardin, prends la zone de ce lieu) :
-${Object.values(ZONES).map((z) => `  ${z.label}${z.regions ? ` (${z.regions})` : ""} : printemps ${jourMois(z.printemps.debutOptimal)} → `
+${LIEUX.map(([z, lieux]) => `  ${z.label}${lieux ? ` (${lieux})` : ""} : printemps ${jourMois(z.printemps.debutOptimal)} → `
   + `${jourMois(z.printemps.finOptimal)}, automne ${jourMois(z.automne.debutOptimal)} → ${jourMois(z.automne.finOptimal)}`).join("\n")}
   Après la fin de la fenêtre d'automne, il est trop tard pour semer : on attend le début de la fenêtre de printemps, et c'est
   juste avant ce semis qu'on griffe ou scarifie les zones abîmées. D'ici là : ramasser les feuilles, garder la hauteur de

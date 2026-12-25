@@ -16,6 +16,7 @@ import { ouvert } from "../lib/ouverture";
 import { dateEcrite, langueActive, LANGUES_OUVERTES, localeActive, T, t, tMessage, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 import { enFrance } from "../lib/planEntretien";
+import { heureDeParis } from "../lib/heureJardin";
 
 // Interrupteur des réglages (même dessin que les consentements)
 function Interrupteur({ on }) {
@@ -417,7 +418,7 @@ export default function Settings() {
               {PREFS.heures.map(h => (
                 <div key={h.h} role="button" onClick={() => majNotifs({ heure: h.h })} style={{ ...choix(heure === h.h), flex:1, textAlign:"center", marginBottom:0 }}>
                   <div style={{ fontSize:13, fontWeight:700, color: heure === h.h ? "#a5d6a7" : "#e8f5e9" }}>{t(h.label)}</div>
-                  {h.desc && <div style={{ fontSize:10, color:"#81c784" }}>{t(h.desc)}</div>}
+                  {h.desc && heureDeParis(profile) && <div style={{ fontSize:10, color:"#81c784" }}>{t(h.desc)}</div>}
                 </div>
               ))}
             </div>

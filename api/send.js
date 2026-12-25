@@ -39,7 +39,7 @@ function initWebpush() {
 // la tâche du soir si elle attend encore ; celle d'un autre jour n'est plus envoyée. Une notification est réservée
 // (attente retirée sous condition) avant l'envoi : jamais envoyée deux fois.
 const PREFS_NOTIFS = require("../src/lib/preferencesNotifs.json");
-const { heureParis, instantParis } = require("./notificationEngine.cjs");
+const { heureParis, ecartParis, instantParis } = require("./notificationEngine.cjs");
 
 // Email et prénom d'un compte (Clerk), pour un message envoyé par email faute de notification
 async function contactDuCompte(userId) {
@@ -532,7 +532,7 @@ module.exports = async function handler(req, res) {
 
         // Heure choisie plus tardive (Paramètres → Mes notifications) : notification non urgente du matin mise de côté,
         // envoyée à son heure (envoyerNotifsEnAttente)
-        const heureChoisie = Number(profile.notifs?.heure) || PREFS_NOTIFS.heureDefaut;
+        const heureChoisie = (Number(profile.notifs?.heure) || PREFS_NOTIFS.heureDefaut) + ecartParis(profile); // à l'heure du jardin
         if (slot === "matin" && decision.priority !== 1 && heureChoisie > heureParis()
           && userConsents.notifications && (sub || contact)) {
           const { error: eAttente } = await supabase.from("reminders").update({

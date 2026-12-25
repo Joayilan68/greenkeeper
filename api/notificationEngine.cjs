@@ -25,7 +25,7 @@
 // Langue : celle du profil (decideNotification passe par enLangue, api/langue.cjs) ; ligue d'hiver et articles en français.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const { zoneDuJardin, paysCouvert, ZONES, canSow } = require("./parcoursEngine.cjs");
+const { zoneDuJardin, fuseauJardin, paysCouvert, ZONES, canSow } = require("./parcoursEngine.cjs");
 const { decimale, enLangue, jourMois, langueActive, nomMois, pourcent, t, tn } = require("./langue.cjs");
 const CALENDRIER = require("../src/lib/calendrierActions.json");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
@@ -62,7 +62,7 @@ function moisCalendrier(id, zone, profile) {
 const deSaison = (ids, profile, month) =>
   ids.some(id => moisCalendrier(id, zoneDuJardin(profile), profile).includes(month));
 
-// Repos d'hiver : aucune action au calendrier de la zone ce mois-là (décembre, janvier, et février au Nord et au Nord-Est ; de
+// Repos d'hiver : aucune action au calendrier de la zone ce mois-là (décembre, janvier, et février dans les zones froides ; de
 // novembre à février pour un gazon chaud),
 // même règle que le score santé (finDeSaison, src/lib/lawnScore.js)
 const ACTIONS = Object.keys(CALENDRIER).filter(id => !id.startsWith("_"));
@@ -70,8 +70,11 @@ const reposHiver = (profile, month) => !deSaison(ACTIONS, profile, month);
 
 // Heure de Paris (0-23) et instant UTC du jour « AAAA-MM-JJ » à « heure » h, heure de Paris (heure choisie des
 // notifications du matin, bilan du mois)
-const heureParis = (d = new Date()) => Number(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "numeric",
+const heureA = (fuseau, d) => Number(new Intl.DateTimeFormat("fr-FR", { timeZone: fuseau, hour: "numeric",
   hourCycle: "h23" }).formatToParts(d).find(p => p.type === "hour").value);
+const heureParis = (d = new Date()) => heureA("Europe/Paris", d);
+// Heures à ajouter à celle du jardin pour avoir celle de Paris (1 en Irlande)
+const ecartParis = (profile, d = new Date()) => (heureParis(d) - heureA(fuseauJardin(profile), d) + 24) % 24;
 function instantParis(jour, heure) {
   const approx = Date.parse(`${jour}T${String(heure).padStart(2, "0")}:00:00Z`);
   return new Date(approx - ((heureParis(new Date(approx)) - heure + 24) % 24) * 3600000).toISOString();
@@ -795,4 +798,4 @@ function appendNotifLog(notifLog, entry) {
 }
 
 module.exports = { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences,
-  heureParis, instantParis, moisCalendrier, permisDansLePays, typesGazon, ici };
+  heureParis, ecartParis, instantParis, moisCalendrier, permisDansLePays, typesGazon, ici };
