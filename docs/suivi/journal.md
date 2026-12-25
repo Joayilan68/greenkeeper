@@ -2908,3 +2908,17 @@ du premier onglet).
   confidentialité 10 et 11), en français, en anglais et en allemand. Règle générale : on s'adapte aux règles de chaque pays, Jordan est
   tenu informé, et on renonce à ce qui est trop lourd pour nous. Dans le même lot : la suppression d'un compte arrête aussi son
   abonnement Premium (aucun compte concerné à ce jour).
+- 25/12/2026 — Réponses de Jordan au plan de mars 2027 : 1) un an de Premium offert au particulier dès qu'un paysagiste l'a appelé ;
+  2) formulaire ouvert dans toute la France, contact direct des entreprises dans une zone pilote ; 3) les pros paient seulement les
+  contacts acceptés, sans commission au départ ; 4) pas de prospectus posté ni déposé : contacter les entreprises par email, par
+  message sur leurs réseaux ou par pub ciblée. Plan réécrit : emails un par un à 300 entreprises à partir du 1/02 (15 par jour
+  ouvré), messages privés à la main à partir du 8/02, pub Facebook et Instagram pour les pros le 8/02 ; budget de 105 à 210 € au lieu
+  de 250 €. L'envoi automatique à toutes les entreprises est écarté : 60 000 entreprises sans email dans l'annuaire officiel, premier
+  message automatique refusé par Meta, LinkedIn et WhatsApp, envoi en nombre refusé par nos services d'envoi. Accord de Jordan sur la
+  liste et les textes attendu le 29/01. Page « Devenir partenaire » et feuille A5 mises à jour sur STA (contacts acceptés seulement,
+  contact injoignable remboursé, sans abonnement ni commission).
+- 25/12/2026 — LawnMaster (fabricant Cleva) : la personne qui gère l'affiliation pour la France a répondu ; les questions techniques
+  (accès aux données, commande à distance) sont chez leurs équipes. Étude demandée par Jordan : collaboration de contenu pertinente,
+  un robot prêté pour la saison contre un test honnête sur nos deux pelouses, et non des publications payées (audience trop petite
+  aujourd'hui). Email prêt sur sa page d'actions. Même jour, demande de Jordan : contacter la presse régionale, nationale et
+  spécialisée d'ici le 2/02 (communiqué, liste et emails à préparer en janvier).

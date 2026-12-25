@@ -583,7 +583,10 @@
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
   produit, cookie accepté ou non). Autre marchand d'Awin (ManoMano et My Bleen n'ont pas répondu) : même fenêtre et mêmes textes
-  légaux, à compléter.
+  légaux, à compléter. Collaboration de contenu proposée à LawnMaster (demande de Jordan du 25/12/2026, après la réponse de la personne
+  qui gère l'affiliation pour la France) : un robot prêté pour la saison (AMD18i-800 Plus, coupe de 2 à 8 cm), contre un test honnête
+  sur nos deux pelouses ; ni publication payée ni exclusivité, mention « Collaboration commerciale » sur chaque contenu, contrat écrit
+  à partir de 1 000 € par an, avantages en nature compris ; les conseils de l'app ne changent pas.
 - Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
   minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
   `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le
@@ -784,8 +787,9 @@
   (`api/partenaires.cjs`, services dans `src/lib/servicesPartenaires.json`) : table `partenaires_demandes` (serveur uniquement,
   RLS sans politique ; 3 ans, sauf partenariat conclu : politique de confidentialité 5.5), email à contact@mongazon360.fr
   (« répondre » va à l'entreprise) et accusé de réception (réponse promise sous 2 jours ouvrés, avec conditions et tarifs).
-- Modèle : aucune gratuité ; fournisseur de leads payant au contact, puis commission au contrat signé ; tarifs envoyés avec la
-  réponse, jamais sur la page ni dans le dépôt public (grille validée par Jordan le 31/10/2026). « Trouver un pro » annoncé aux pros pour le printemps 2027, pour tous les comptes.
+- Modèle (décision de Jordan du 25/12/2026) : aucune gratuité pour les pros, qui paient seulement chaque contact accepté, par carte,
+  remboursé si la personne est injoignable ; pas de commission au départ ; tarifs envoyés avec la réponse, jamais sur la page ni dans
+  le dépôt public (grille validée par Jordan le 31/10/2026). « Trouver un pro » annoncé aux pros pour le printemps 2027, pour tous les comptes.
 - Liste d'attente « Trouver un pro » (go de Jordan du 31/10/2026, en prod depuis le 22/11/2026) : encart « Besoin d'un pro ? »
   dans les articles listés dans `src/lib/trouverUnPro.json` (travaux de l'article cochés ; date d'ouverture annoncée) et sous le
   résultat du diagnostic d'un compte connecté qui trouve des problèmes (`src/components/BesoinPro.jsx`, travaux cochés d'après
@@ -794,19 +798,23 @@
   confirmation ; comprise dans l'export et la suppression du compte (ligne du compte connecté ou de son email :
   `api/rgpd-data.js`, correctif en prod le 19/12/2026, go de Jordan ; point 8 du registre V7). Coordonnées jamais transmises à un pro : à l'ouverture, chacun fait sa demande dans l'app. Synthèse par
   département avec les demandes des pros : Pilotage → Activité (« Trouver un pro »).
-- Recrutement : publications de Jordan dans ses groupes de pros (lien suivi `utm_campaign=groupe-<nom>`), puis petite pub
-  Facebook vers la page en février 2027, un mois avant la reprise des entretiens (décision de Jordan du 9/11/2026). Contact
-  direct des entreprises demandé par Jordan le 24/12/2026 (remplace « pas de démarchage » du 31/10) : relais de la profession
-  dans toute la France et zone pilote pour les emails, écrits un par un ; jamais d'envoi en nombre (interdit par Resend et par la
-  messagerie), jamais d'adresse devinée (CNIL), une phrase de refus dans chaque email ; rien n'est envoyé sans l'accord de Jordan.
-- Plan de mars 2027 (demande de Jordan du 24/12/2026 : processus de bout en bout pour les paysagistes et les particuliers, 1 an
-  de Premium offert contre un formulaire rempli) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF (parcours, calendrier, budget,
-  règles, sources). « Trouver un pro » construit sur STA en janvier, ouverture visée le 1/03/2027. Réponses de Jordan attendues
-  avant le 8/01 sur 4 points : année offerte après l'appel du pro, zone pilote, contact payé seul (sans commission), budget de
-  250 € au plus. Le modèle ci-dessus reste en vigueur jusque-là.
-- Prospectus A5 recto verso des paysagistes (demande de Jordan du 24/12/2026 : identique à la page) : `scripts/prospectus.mjs`
-  l'écrit dans `medias/prospectus` (hors du site : un PDF à lire, un PDF pour l'imprimeur avec 3 mm de fonds perdus) avec les
-  textes de la page (`PARTENAIRES`, `scripts/conseils-template.mjs`) ; à refaire quand ils changent, jamais de tarif.
+- Recrutement (décision de Jordan du 25/12/2026 : contacter les entreprises autrement que par un prospectus) : 1) email personnel,
+  un par un, à 300 entreprises d'une zone pilote (département de Jordan et ses voisins), envoyé par Jordan depuis sa messagerie,
+  15 par jour ouvré à partir du 1/02/2027 ; 2) message privé à la main sur les réseaux de celles qui ne publient pas d'email, 5 par
+  jour au plus : aucun réseau n'autorise un premier message automatique (Meta, LinkedIn, WhatsApp : règles lues le 25/12/2026),
+  l'automatique sert seulement à répondre ; 3) pub Facebook et Instagram ciblée sur le métier, toute la France, à partir du 8/02 ;
+  plus les organisations du métier et les groupes de pros de Jordan (lien suivi `utm_campaign=groupe-<nom>`). Jamais d'envoi en
+  nombre (interdit par Resend et par la messagerie, même par un autre service si l'email cite notre domaine), jamais d'adresse
+  devinée ni aspirée (CNIL) ; adresse générique lue sur le site de l'entreprise, son origine et une phrase de refus dans chaque
+  email, un refus gardé pour toujours, arrêt au premier avertissement de la messagerie. Rien n'est envoyé sans l'accord de Jordan
+  sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité et registre complétés avant.
+- Plan de mars 2027 (demande de Jordan du 24/12/2026, ses 4 décisions du 25/12) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF
+  (parcours, calendrier, budget de 105 à 210 €, règles, sources). « Trouver un pro » construit sur STA en janvier, ouverture visée le
+  1/03/2027 avec 5 partenaires au moins ; formulaire ouvert à toute la France ; un an de Premium offert au particulier dès qu'un
+  paysagiste l'a appelé.
+- Feuille A5 recto verso des paysagistes (ni postée ni déposée : jointe à une réponse, ou visuel pour les groupes) :
+  `scripts/prospectus.mjs` l'écrit dans `medias/prospectus` (hors du site : un PDF à lire, un PDF pour l'imprimeur) avec les textes de
+  la page (`PARTENAIRES`, `scripts/conseils-template.mjs`) ; à refaire quand ils changent, jamais de tarif.
 
 ## Équipements connectés
 - Table `equipements` (serveur uniquement, RLS sans politique) via `api/objets.js` ; logique et connecteurs dans

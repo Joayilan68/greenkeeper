@@ -1,7 +1,7 @@
 // api/partenaires.cjs — paysagistes partenaires (décision de Jordan du 31/10/2026, CLAUDE.md « Paysagistes partenaires ») :
 // formulaire de la page /partenaires → demande enregistrée (table partenaires_demandes, serveur uniquement), email à
 // contact@mongazon360.fr (« répondre » va directement à l'entreprise) et accusé de réception à l'entreprise.
-// Partenaires = fournisseurs de leads payants (au contact, puis commission au contrat signé) : tarifs envoyés avec la réponse.
+// Partenaires = paysagistes qui paient chaque contact accepté, sans commission : tarifs envoyés avec la réponse.
 // POST /api/send?type=partenaire   corps : { entreprise, siret, contact, email, telephone, code_postal, rayon_km,
 //   services[], message, source, campagne, piege, duree }
 // Anti-robots : « piege » (champ caché) rempli ou formulaire envoyé moins de 3 s après l'ouverture de la page (« duree », ms)

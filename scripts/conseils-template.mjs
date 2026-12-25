@@ -571,25 +571,25 @@ export const PARTENAIRES = {
   chapo: "Au printemps 2027, l'application Mongazon360 ouvre « Trouver un pro ». Nous choisissons dès maintenant les entreprises qui recevront les demandes de leur secteur.",
   bref: ["Mongazon360 aide les particuliers à entretenir leur pelouse : diagnostic photo, conseils selon la météo de leur commune, plan d'entretien saison par saison.",
     "Avec « Trouver un pro », ils demandent un professionnel de leur secteur quand un chantier dépasse ce qu'ils peuvent faire eux-mêmes.",
-    "Vous payez les contacts reçus, puis une commission sur les contrats signés.",
+    "Vous payez seulement les contacts que vous acceptez, sans abonnement ni commission.",
     "Nous répondons à chaque entreprise sous 2 jours ouvrés, avec nos conditions et nos tarifs."],
   etapes: (formulaire) => [["Vous présentez votre entreprise", `${formulaire} : vos services, votre zone d'intervention, vos coordonnées.`],
     ["Nous vous répondons", "sous 2 jours ouvrés, avec nos conditions et nos tarifs."],
-    ["Vous recevez les demandes", "de votre secteur qui correspondent à vos services, avec le besoin du client et sa commune."]],
-  conditions: [["📩", "Vous payez les contacts reçus.", "Chaque demande qui vous est transmise est facturée."],
-    ["✍️", "Puis une commission sur les contrats signés", "avec ces clients."],
+    ["Vous recevez les demandes", "de votre secteur, avec le besoin du client et sa commune, et vous acceptez celles qui vous conviennent."]],
+  conditions: [["📩", "Vous payez les contacts acceptés", "seulement, sans abonnement ni commission."],
+    ["↩️", "Un contact injoignable", "vous est remboursé."],
     ["📋", "Nos tarifs", "vous sont envoyés en détail avec notre réponse."]],
   questions: [
     ["Quand arriveront les premières demandes ?", "À l'ouverture de « Trouver un pro », au printemps 2027. D'ici là, nous étudions votre demande et vous recevez nos conditions."],
     ["Quelles demandes vais-je recevoir ?", "Celles de votre secteur, selon votre rayon d'intervention, qui correspondent à vos services. Chaque demande précise le besoin du client et sa commune."],
     ["Qui fait ces demandes ?", "Des particuliers qui entretiennent leur pelouse avec Mongazon360 et qui ont besoin d'un professionnel. Leurs coordonnées ne sont transmises qu'à leur demande."],
-    ["Combien ça coûte ?", "Vous payez chaque contact reçu, puis une commission sur les contrats signés avec ces clients. Nos tarifs vous sont envoyés avec notre réponse."],
+    ["Combien ça coûte ?", "Vous payez chaque contact que vous acceptez, et un contact injoignable vous est remboursé. Ni abonnement, ni commission sur vos chantiers. Nos tarifs vous sont envoyés avec notre réponse."],
     ["Suis-je engagé en envoyant ma demande ?", "Non. Vous recevez d'abord nos conditions et nos tarifs, puis vous décidez."],
   ],
 };
 
 export function partenairesPage() {
-  const description = "Paysagistes, jardiniers : recevez les demandes de travaux des particuliers de votre secteur avec Mongazon360. Paiement au contact reçu, puis commission au contrat signé.";
+  const description = "Paysagistes, jardiniers : recevez les demandes de travaux des particuliers de votre secteur avec Mongazon360. Vous payez seulement les contacts acceptés, sans commission.";
   const jsonLd = { "@context": "https://schema.org", "@graph": [
     { "@type": "WebPage", name: "Devenir partenaire Mongazon360", url: `${SITE}/partenaires`, inLanguage: "fr", description,
       publisher: { "@type": "Organization", name: "Mongazon360", url: SITE, email: "contact@mongazon360.fr", logo: `${SITE}/icon-512x512.png` } },
