@@ -65,6 +65,11 @@ module.exports = async function handler(req, res) {
       // Paiement checkout réussi → activer Premium
       case "checkout.session.completed": {
         const session = event.data.object;
+        // Contact payé par un paysagiste partenaire (« Trouver un pro »)
+        if (session.metadata?.type === "contact_pro") {
+          await require("./pros.cjs").paiementRecu(session, require("./cadreEmail.cjs").adresseSite(req));
+          break;
+        }
         const userId  = session.metadata?.userId;
         if (!userId) break;
 

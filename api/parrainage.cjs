@@ -49,6 +49,18 @@ async function offrirJours(sb, userId, jours, libelle) {
   return until;
 }
 
+// Compte abonné : crédit posé sur ses prochaines factures Stripe
+async function crediterAbonne(userId, centimes, description) {
+  const client = await clientStripe(userId);
+  if (!client) throw new Error("Client Stripe introuvable pour ce compte abonné");
+  const r = await fetch(`https://api.stripe.com/v1/customers/${client}/balance_transactions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ amount: String(-centimes), currency: "eur", description }),
+  });
+  if (!r.ok) throw new Error(`Stripe : crédit refusé (HTTP ${r.status})`);
+}
+
 // Code de parrainage de l'utilisateur (créé au premier appel : prénom + 3 caractères) et ses résultats
 async function monCode(sb, userId) {
   let { data: c } = await sb.from("codes").select("code").eq("user_id", userId).maybeSingle();
@@ -122,14 +134,7 @@ async function recompenserParrains(sb) {
       const u = await clerkClient().users.getUser(parrain);
       if ((dejaRecompense || 0) < RECOMPENSES_PAR_AN) {
         if (u.publicMetadata?.isSubscribed === true) {
-          const client = await clientStripe(parrain);
-          if (!client) throw new Error("Client Stripe introuvable pour ce parrain abonné");
-          const r = await fetch(`https://api.stripe.com/v1/customers/${client}/balance_transactions`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ amount: String(-CREDIT_ABONNE_CENTIMES), currency: "eur", description: "Parrainage Mongazon360 : 1 mois offert" }),
-          });
-          if (!r.ok) throw new Error(`Stripe : crédit de parrainage refusé (HTTP ${r.status})`);
+          await crediterAbonne(parrain, CREDIT_ABONNE_CENTIMES, "Parrainage Mongazon360 : 1 mois offert");
           recompense = "crédit Stripe 1 mois";
           gagne = { credit: CREDIT_ABONNE_CENTIMES / 100 };
         } else {
@@ -209,4 +214,4 @@ async function enregistrerCreateur(sb, { code, nom, email, commissionPct, dureeM
   if (error) throw error;
 }
 
-module.exports = { normCode, monCode, utiliserCode, recompenserParrains, statsCodes, enregistrerCreateur };
+module.exports = { normCode, monCode, utiliserCode, recompenserParrains, statsCodes, enregistrerCreateur, offrirJours, crediterAbonne };

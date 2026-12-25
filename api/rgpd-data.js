@@ -183,6 +183,7 @@ module.exports = async function handler(req, res) {
         parrainageRes,
         prosCompteRes,
         prosEmailRes,
+        demandesProRes,
         avisRes,
       ] = await Promise.allSettled([
         supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
@@ -204,6 +205,7 @@ module.exports = async function handler(req, res) {
         supabase.from("parrainages").select("code, created_at").eq("filleul_id", userId).maybeSingle(),
         supabase.from("pros_attente").select(CHAMPS_PROS).eq("user_id", userId),
         avecEmail(email, (e) => supabase.from("pros_attente").select(CHAMPS_PROS).eq("email", e)),
+        require("./pros.cjs").sesDemandes(supabase, { userId, email }).then((data) => ({ data })),
         supabase.from("avis_utilisateurs").select("note, manque, langue, premium, anciennete_jours, created_at").eq("user_id", userId),
       ]);
 
@@ -254,6 +256,7 @@ module.exports = async function handler(req, res) {
         code_parrainage:     getData(codeRes) || null,
         inscrit_avec_le_code: getData(parrainageRes) || null,
         liste_attente_trouver_un_pro: prosAttente,
+        demandes_trouver_un_pro: getData(demandesProRes) || [],
         avis_sur_l_app:      getData(avisRes) || [],
         abonnement_push:     getData(pushSubRes) ? "Présent (détails masqués pour sécurité)" : "Aucun",
       });
@@ -341,6 +344,15 @@ module.exports = async function handler(req, res) {
       const { error: errProsEmail } = await avecEmail(email, (e) => supabase.from("pros_attente").delete().eq("email", e));
       if (email) report.supabase_tables["pros_attente (email du compte)"] = errProsEmail ? `⚠️ ${errProsEmail.message}` : "✅ supprimé";
       if (errProsEmail) report.errors.push(`Supabase.pros_attente (email): ${errProsEmail.message}`);
+
+      // Demandes « Trouver un pro » (compte ou email) : annulées, contacts pas encore appelés remboursés au pro, puis effacées
+      try {
+        await require("./pros.cjs").effacerDemandes(supabase, { userId, email });
+        report.supabase_tables.pros_demandes = "✅ supprimé";
+      } catch (e) {
+        report.supabase_tables.pros_demandes = `⚠️ ${e.message}`;
+        report.errors.push(`Supabase.pros_demandes: ${e.message}`);
+      }
 
       // ── Étape 3 : Suppression compte Clerk (DERNIÈRE étape) ───────────────
       const clerkResult = await deleteClerkAccount(userId);

@@ -1,7 +1,7 @@
-// api/cadreEmail.cjs — cadre des emails aux abonnés sans compte : conseil de la semaine et calendrier à imprimer
-// (api/emailSemaine.cjs), bienvenue et emails de saison (api/emailsProgramme.cjs). En-tête, contenu, bloc « Télécharger l'app »
-// (demande de Jordan du 24/12/2026 : chaque email propose de la télécharger), désinscription en un clic par le lien et par le
-// bouton des messageries (RFC 8058).
+// api/cadreEmail.cjs — cadre des emails aux personnes sans compte. Page commune (bandeau, contenu, pied) : conseil de la semaine et
+// calendrier à imprimer (api/emailSemaine.cjs), bienvenue et emails de saison (api/emailsProgramme.cjs), « Trouver un pro »
+// (api/prosEmails.cjs). Aux abonnés, en plus : bloc « Télécharger l'app » (demande de Jordan du 24/12/2026 : chaque email propose de
+// la télécharger) et désinscription en un clic, par le lien et par le bouton des messageries (RFC 8058).
 const EDITEUR = require("../src/lib/editeur.json");
 
 const SITE = "https://mongazon360.fr";
@@ -41,13 +41,8 @@ function blocApp(base, campagne, discret) {
   };
 }
 
-// abonne : { email, jeton } ; base : adresse du site pour les liens ; campagne : nom suivi dans Pilotage ; bouton de l'app en
-// contour quand l'email a déjà le sien (boutonPrincipal)
-function emailAbonne(abonne, base, { objet, accroche, titre, sousTitre, corps, texte, campagne, boutonPrincipal = false }) {
-  const desinscription = `${base}/email?desinscrire=${abonne.jeton}`;
-  const unClic = `${base}/api/send?type=email&action=desinscrire&jeton=${abonne.jeton}`;
-  const app = blocApp(base, campagne, boutonPrincipal);
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(objet)}</title></head>
+// Page d'un email : bandeau, contenu, pied (pourquoi la personne le reçoit) et identité de l'éditeur
+const pageEmail = ({ objet, accroche, titre, sousTitre, corps, pied }) => `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(objet)}</title></head>
 <body style="margin:0;padding:0;background:#eef4ee">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${typo(esc(accroche))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4ee"><tr><td align="center" style="padding:24px 12px">
@@ -55,11 +50,20 @@ function emailAbonne(abonne, base, { objet, accroche, titre, sousTitre, corps, t
 <tr><td style="background:#1a4731;border-radius:16px 16px 0 0;padding:18px 24px;color:#ffffff;font-size:19px;font-weight:bold">${titre}
 <div style="font-size:13px;font-weight:normal;color:#a5d6a7;margin-top:2px">${sousTitre}</div></td></tr>
 <tr><td style="padding:24px 24px 8px">
-${corps}${app.html}</td></tr>
+${corps}</td></tr>
 <tr><td style="padding:16px 24px 22px;font-size:12px;line-height:1.6;color:#64776a;border-top:1px solid #e3ece4">
-Vous recevez cet email car vous avez accepté les emails de Mongazon360 sur mongazon360.fr. <a href="${esc(desinscription)}" style="color:#64776a">Se désinscrire en un clic</a><br/>
+${pied}<br/>
 Mongazon360® · ${esc(EDITEUR.nom)} · <a href="${SITE}/mentions-legales" style="color:#64776a">Mentions légales</a> · <a href="${SITE}/confidentialite" style="color:#64776a">Confidentialité</a>
 </td></tr></table></td></tr></table></body></html>`;
+
+// abonne : { email, jeton } ; base : adresse du site pour les liens ; campagne : nom suivi dans Pilotage ; bouton de l'app en
+// contour quand l'email a déjà le sien (boutonPrincipal)
+function emailAbonne(abonne, base, { objet, accroche, titre, sousTitre, corps, texte, campagne, boutonPrincipal = false }) {
+  const desinscription = `${base}/email?desinscrire=${abonne.jeton}`;
+  const unClic = `${base}/api/send?type=email&action=desinscrire&jeton=${abonne.jeton}`;
+  const app = blocApp(base, campagne, boutonPrincipal);
+  const html = pageEmail({ objet, accroche, titre, sousTitre, corps: `${corps}${app.html}`,
+    pied: `Vous recevez cet email car vous avez accepté les emails de Mongazon360 sur mongazon360.fr. <a href="${esc(desinscription)}" style="color:#64776a">Se désinscrire en un clic</a>` });
   return {
     from: DE, to: [abonne.email], reply_to: REPONSE, subject: objet, html,
     text: [...texte, "", ...app.texte, "", "—", "Vous recevez cet email car vous avez accepté les emails de Mongazon360 sur mongazon360.fr.",
@@ -78,4 +82,4 @@ function rendreMessage(m, abonne, base, campagne, encart) {
   });
 }
 
-module.exports = { SITE, DE, REPONSE, esc, typo, adresseSite, lienSuivi, bouton, titre2, para, emailAbonne, rendreMessage };
+module.exports = { SITE, DE, REPONSE, esc, typo, adresseSite, lienSuivi, bouton, titre2, para, pageEmail, emailAbonne, rendreMessage };

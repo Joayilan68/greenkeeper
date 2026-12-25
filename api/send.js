@@ -984,6 +984,12 @@ module.exports = async function handler(req, res) {
         }
       } catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — tâche planifiée", e, { "Créneau": slot }); }
 
+      // ── « Trouver un pro », le MATIN : demandes proposées aux pros suivants, relances, Premium offert, durées de conservation (pros.cjs) ──
+      if (slot === "matin") {
+        try { await require("./pros.cjs").entretien(supabase); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Trouver un pro — tâche du matin", e); }
+      }
+
       // ── Veille de marque — créneau SOIR : noms de domaine proches de Mongazon360 (veilleMarque.cjs) ──
       if (slot === "soir") {
         try { await require("./veilleMarque.cjs").veilleDomaines(today); }
@@ -1281,6 +1287,12 @@ module.exports = async function handler(req, res) {
   // POST /api/send?type=pro-attente { email, code_postal, travaux[], source, page, campagne } — public (Bearer Clerk facultatif)
   // ════════════════════════════════════════════════════════════════════════
   if (type === "pro-attente") return require("./trouverUnPro.cjs").handler(req, res);
+
+  // ═════════════════════════════════════════════════════════════════
+  // TROUVER UN PRO — demandes des particuliers (page /trouver-un-pro) et espace des paysagistes partenaires (page /pro) : api/pros.cjs
+  // POST /api/send?type=pro { action, jeton, … } — public ; chacun retrouve sa demande ou son espace par le jeton de ses emails
+  // ═════════════════════════════════════════════════════════════════
+  if (type === "pro") return require("./pros.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
   // EMAIL DU VENDREDI — « Le conseil de la semaine » (encart des articles Conseils, page /email) : api/emailSemaine.cjs
