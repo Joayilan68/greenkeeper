@@ -700,7 +700,9 @@
   la 1re année, 1/11→25/02 depuis la décision de Jordan du 28/10/2026, et 1/07→15/08). Source unique
   `src/lib/offreSaison.json`, partagée par l'app et le serveur ; prix Stripe dans les variables Vercel `STRIPE_PRICE_MONTHLY`
   et `STRIPE_PRICE_YEARLY` (prix de test en Preview, réels en Production), vérifiés à chaque abonnement (montant différent
-  → abonnement bloqué et alerte).
+  → abonnement bloqué et alerte). Paiement (STA, 25/12/2026) : jamais sans compte reconnu ; toujours en euros
+  (`adaptive_pricing` coupé, sinon Stripe propose la monnaie du pays avec des frais de change) ; produit nommé « Mongazon360
+  Premium » dans Stripe (`PRODUIT`, `api/create-checkout.js` : renommé au premier abonnement s'il porte un autre nom).
 - Niveaux (refonte, décisions de Jordan du 26/10/2026) : Visiteur, Gratuit, Premium ; contenu unique `src/lib/niveaux.json`
   (page « Choisir son niveau » `/subscribe`, carte « Avec Premium », consignes de Bob), une ligne par fonction réelle ; Premium
   présenté en 3 piliers sous une accroche (`accroche`, `piliers` : résultats, suivi, équipements ; argumentaire du 20/12/2026,
@@ -820,7 +822,10 @@
   pour passer devant : règle écrite sur les pages, dans les conditions et dans les CGU (6 h), à changer partout ensemble. Le montant des
   travaux n'est jamais demandé : une plateforme qui le connaît doit déclarer chaque entreprise aux impôts. Accord pour être appelé : case
   non cochée, texte et dates gardés 12 mois. Suspension d'une entreprise : motif envoyé par écrit ; conditions modifiées : partenaires
-  prévenus 15 jours avant (règlement européen 2019/1150).
+  prévenus 15 jours avant (règlement européen 2019/1150). Crédit d'impôt cité seulement pour les travaux qui y donnent droit
+  (`creditImpot` : petits travaux de jardinage, jamais une création) et une entreprise déclarée « services à la personne ».
+  Parcours complet essayé pour de vrai sur la STA le 25/12/2026 (accord de Jordan ; emails vers contact@, carte de test) : jamais
+  en production, et pas d'autre essai qui envoie des emails sans son accord.
 - Pilotage → Activité, carte « Trouver un pro » (`api/prosPilotage.cjs`, `src/components/TrouverUnProCard.jsx`) : prix d'un contact
   « entretien » ou « projet », gardés dans la base seulement (sans eux, rien n'est proposé, et une alerte part), envoi des
   conditions, SIRET vérifié dans l'annuaire officiel des entreprises, assurance, agrément, ouverture, suspension, chiffres par département

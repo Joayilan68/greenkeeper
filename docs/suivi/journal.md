@@ -2946,3 +2946,12 @@ du premier onglet).
   module de connexion.
 - 25/12/2026 — Presse : 37 rédactions retenues (adresses publiques seulement, liste hors du dépôt) ; tâche programmée le 15/02/2027 pour
   écrire les messages des radios et des journaux régionaux avec la date calculée de la première tonte de leurs villes.
+- 25/12/2026 (soir) — « Trouver un pro » : parcours complet essayé pour de vrai sur la STA, avec l'accord de Jordan (une entreprise et deux
+  particuliers fictifs, tous les emails vers contact@, carte de test) : formulaires, confirmation, acceptation, paiement, facture,
+  coordonnées, appel confirmé, année offerte, personne injoignable remboursée avec son avoir, annulation : tout marche. Corrigé le soir
+  même, sur STA : paiement toujours en euros (Stripe proposait la monnaie du pays du visiteur, avec des frais de change ; Premium
+  compris), adresse de l'éditeur sur la facture, avoir dans l'espace des entreprises, crédit d'impôt cité seulement pour les travaux qui
+  y donnent droit, phrases qui accordent mal avec une commune (« de Orléans »). Dans le paiement de Premium, repérés en même temps :
+  connexion expirée refusée avant le paiement, message d'échec clair dans les trois langues, ancien nom « GreenKeeper » remplacé sur la
+  page de paiement. Pas essayé : les boutons de Pilotage (compte administrateur) et l'arrivée des emails dans la boîte. À vérifier avant
+  l'ouverture : nom et adresse affichés par le compte Stripe réel sur les factures.
