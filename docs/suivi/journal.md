@@ -2861,3 +2861,9 @@ du premier onglet).
   langue. Un article pas encore traduit reste en français. En production, rien ne s'ouvre tant que Jordan n'a pas donné son go sur les
   langues : 71 pages du site comparées, aucun texte ne change ; les styles suppriment seulement un débordement sur les téléphones de
   320 à 340 pixels de large. Reste à faire : le domaine mongazon360.com, les textes légaux et la page calendrier dans les deux langues.
+- 25/12/2026 (nuit) — Traductions : 6 articles de plus en anglais et en allemand (taupes, engrais, chaulage, chaux et mousse,
+  anti-mousse, sol calcaire) : 28 sur 54. Points à signaler : en Allemagne, la taupe est protégée (la capturer ou la tuer est interdit) :
+  le piégeage est retiré de la version allemande, qui renvoie à l'autorité de protection de la nature ; il n'y a pas de taupes en
+  Irlande : la version anglaise le dit et vise la Grande-Bretagne, et 4 guides anglais déjà traduits sont corrigés ; l'article sur le
+  sulfate de fer devient, hors de France, un guide des anti-mousses autorisés aux jardiniers amateurs du pays, sans nommer de
+  substance (règle n° 13 de l'onglet « Pays et zones »).
