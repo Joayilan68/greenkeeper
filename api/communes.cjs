@@ -7,7 +7,8 @@
 const PAYS = require("../src/lib/zonesClimat.json").pays;
 const { PAYS_COUVERTS } = require("./parcoursEngine.cjs");
 
-// Pays où l'on parle la langue de l'utilisateur : ses communes d'abord (un code postal ou un nom existe souvent dans deux pays)
+// Pays où l'on parle la langue de l'utilisateur : ses communes d'abord (un code postal ou un nom existe souvent dans deux pays),
+// un code postal suivant l'ordre de la liste (« 1010 » en allemand : Vienne, puis Lausanne)
 const LANGUES = { fr: ["FR", "BE", "LU", "CH", "MC"], en: ["IE"], de: ["DE", "AT", "CH", "LU"], nl: ["BE"] };
 const couverte = (x) => PAYS_COUVERTS.includes(x.country_code);
 
@@ -50,7 +51,8 @@ async function chercherCommunes(texte, langue, apiKey) {
 
   // Pays couverts d'abord, code postal exact en tête ; un autre pays s'il répond le mieux au nom (« Montréal », « Londres »)
   const exact = (x) => Boolean(codes?.some((c) => x.postcodes?.includes(c))), sien = (x) => LANGUES[langue].includes(x.country_code);
-  const couvertes = trouvees.filter(couverte).sort((a, b) => exact(b) - exact(a) || sien(b) - sien(a));
+  const rang = (x) => codes ? LANGUES[langue].indexOf(x.country_code) : 0;
+  const couvertes = trouvees.filter(couverte).sort((a, b) => exact(b) - exact(a) || sien(b) - sien(a) || rang(a) - rang(b));
   const autres = !couvertes.length || (!codes && !couverte(trouvees[0])) ? trouvees.filter((x) => !couverte(x)).slice(0, 2) : [];
   const vues = new Set();
   const uniques = (l) => l.map((x) => commune(x, langue)).filter((c) => !vues.has(c.nom + c.detail) && vues.add(c.nom + c.detail));

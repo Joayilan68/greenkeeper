@@ -237,8 +237,8 @@ ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagn
 `;
 }
 
-// Pied de page dans une autre langue : guides, app, textes légaux (en français tant qu'ils ne sont pas traduits)
-const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${
+// Pied de page dans une autre langue : guides, calendrier, app, textes légaux (en français tant qu'ils ne sont pas traduits)
+const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${
   [["/mentions-legales", t("Mentions légales (en français)")], ["/confidentialite", t("Confidentialité (en français)")], ["/cookies", t("Cookies (en français)")]]
     .map(([chemin, nom]) => `<a href="${adresse(LANGUES_SITE[0], chemin)}" hreflang="fr">${nom}</a>`).join("")}`;
 

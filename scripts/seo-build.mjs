@@ -156,8 +156,8 @@ writeFileSync("dist/llms.txt", [
 
 
 // Articles de chaque langue ouverte ; un article traduit (« fr : » = son article français) garde les images et les thèmes de
-// l'article français, et ses liens vers les autres articles (écrits avec leur adresse française) mènent à leur version traduite,
-// ou restent du texte tant qu'elle n'existe pas
+// l'article français, et ses liens vers les autres articles et vers la page calendrier (écrits avec leur adresse française) mènent
+// à leur version traduite, ou restent du texte tant qu'elle n'existe pas
 const publies = { fr: articles };
 for (const { code } of LANGUES_SITE) if (code !== "fr") enLangue(code, () => {
   publies[code] = lireArticles(ARTICLES[code].dossier).map(a => {
@@ -168,7 +168,8 @@ for (const { code } of LANGUES_SITE) if (code !== "fr") enLangue(code, () => {
 });
 const source = (a) => a.original || a; // article français d'un article
 const LIEN_ARTICLE = /<a href="\/conseils\/([a-z0-9-]+)">([\s\S]*?)<\/a>/g;
-const lierArticles = (html, adresseDe) => html.replace(LIEN_ARTICLE, (_, slug, texte) => { const vers = adresseDe(slug); return vers ? `<a href="${vers}">${texte}</a>` : texte; });
+const lierArticles = (html, adresseDe) => html.replace(LIEN_ARTICLE, (_, slug, texte) => { const vers = adresseDe(slug); return vers ? `<a href="${vers}">${texte}</a>` : texte; })
+  .replaceAll('href="/calendrier-pelouse"', `href="${langueSite().calendrier}"`);
 
 // « À lire aussi » : les articles les plus liés à celui-ci (liens dans un sens ou dans l'autre), puis ceux de la même saison
 const liens = new Map(articles.map(a => [a.slug, new Set([...a.html.matchAll(LIEN_ARTICLE)].map(m => m[1]))]));
@@ -211,8 +212,12 @@ for (const [action, r] of Object.entries(ARTICLES_ACTIONS)) for (const s of [r.a
 
 mkdirSync("dist/a-propos", { recursive: true });
 writeFileSync("dist/a-propos/index.html", aProposPage(typo(marked.parse(readFileSync("content/a-propos.md", "utf8")))));
-mkdirSync("dist/calendrier-pelouse", { recursive: true });
-writeFileSync("dist/calendrier-pelouse/index.html", calendrierPage(articles.filter(surLeSite)));
+// « Le calendrier de ma pelouse » dans chaque langue
+const calendriers = Object.fromEntries(langues.map(l => [l.code, l.calendrier]));
+for (const { code, calendrier } of langues) {
+  if (!vercel.includes(`"${calendrier}/index.html"`) && code !== "fr") throw new Error(`[seo] ${calendrier} absent de vercel.json (rewrites)`);
+  enLangue(code, () => ecrire(`dist${calendrier}/index.html`, calendrierPage(publies[code].filter(a => surLeSite(source(a))), calendriers)));
+}
 mkdirSync("dist/telecharger", { recursive: true });
 writeFileSync("dist/telecharger/index.html", telechargerPage());
 verifierCalendriers();

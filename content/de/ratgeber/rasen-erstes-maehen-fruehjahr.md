@@ -34,6 +34,8 @@ Die Richttermine nach Regionen in einem normalen Jahr:
 
 Das sind Anhaltspunkte, **keine festen Termine**: Ein milder Winter zieht sie vor, ein kalter Frühling verschiebt sie nach hinten, je nach Jahr um einige Tage bis zwei Wochen. Ist das Gras schon deutlich gewachsen, mähe an einem trockenen Tag, auch vor dem Termin deiner Region. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
 
+Du bist dir bei deiner Region nicht sicher? [Dein Rasenkalender](/calendrier-pelouse) findet sie über deinen Ort oder deine Postleitzahl, mit den anderen Terminen im Frühjahr: Wartung des Mähers, Vertikutieren, Aussaat.
+
 > **Der richtige Test**: Wenn das Gras seit dem letzten Mähen im Herbst deutlich gewachsen ist und du über den Rasen gehen kannst, ohne nasse Spuren zu hinterlassen, ist es so weit.
 
 ## Die Bedingungen am Tag X
@@ -73,7 +75,7 @@ Beim **ersten Mähen nimmst du es auf**: Das Schnittgut ist länger und feucht, 
 - **Rhythmus**: **1 bis 2 Mal pro Woche** im Frühjahr, dann **2 bis 3 Mal pro Woche** in der Hauptwachstumszeit, ab Mai (siehe [wann man den Rasen mähen sollte](/conseils/quand-tondre-pelouse)).
 - **Vertikutieren oder aerifizieren** (nie beides am selben Tag): etwa 2 Wochen nach dem ersten Mähen, wenn der Rasen verfilzt oder verdichtet ist (siehe [Rasen vertikutieren](/conseils/scarifier-pelouse) und [Rasen aerifizieren](/conseils/aerer-pelouse-carottage)).
 - **Nachsäen** der vom Winter beschädigten Stellen, direkt nach dem Vertikutieren, sobald der Boden über 10 °C liegt (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)).
-- **Startdünger**: im März, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen, in Ostdeutschland, Bayern und Österreich etwa 10 Tage später (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)).
+- **Starterdünger**: im März, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen, in Ostdeutschland, Bayern und Österreich etwa 10 Tage später (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)).
 
 Das ganze Programm: [den Rasen auf das Frühjahr vorbereiten](/conseils/preparer-pelouse-printemps).
 

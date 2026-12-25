@@ -2,7 +2,7 @@
 // scripts/rubriqueConseils.mjs). Le texte français des gabarits sert de clé, comme dans l'app : t("Dans ce guide"). Traductions :
 // src/lib/traductions/site/<code>.json, sinon celles de l'app (src/lib/traductions/<code>.json) ; contrôle : scripts/traductions.mjs.
 // Une page est écrite dans une autre langue par enLangue(code, () => page), fonction synchrone.
-// Adresses de chaque langue : src/lib/langues.json (« site » et « guides »). L'app reste sur mongazon360.fr.
+// Adresses de chaque langue : src/lib/langues.json (« site », « guides », « calendrier »). L'app reste sur mongazon360.fr.
 import { readFileSync } from "node:fs";
 import { traduire, traduirePluriel } from "../src/lib/traduire.mjs";
 
@@ -26,7 +26,7 @@ export function enLangue(code, ecrire) {
   active = LANGUES_SITE.find((l) => l.code === code);
   try { return ecrire(); } finally { active = avant; }
 }
-export const langueSite = () => active; // { code, locale, site, guides }
+export const langueSite = () => active; // { code, locale, site, guides, calendrier }
 export const enFrancais = () => active.code === "fr";
 export const aTraduire = (texte) => texte; // texte défini hors d'une page, traduit par t() à l'affichage
 export const t = (texte, vars) => traduire(DICOS[active.code], texte, vars);

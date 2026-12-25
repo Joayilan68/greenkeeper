@@ -76,7 +76,7 @@ for (const nom of noms(CATALOGUE)) ajouter(nom);
 // Annonces aux utilisateurs, envoyées par la tâche du matin
 for (const a of JSON.parse(readFileSync(join(RACINE, "src/lib/annonces.json"), "utf8")).annonces) for (const texte of [a.titre, a.corps, a.corpsGratuit]) ajouter(texte, null, serveur);
 for (const { label } of JSON.parse(readFileSync(join(RACINE, "src/lib/themesConseils.json"), "utf8")).themes) ajouter(label, null, site);
-const PAGES_CONSEILS = ["scripts/conseils-template.mjs", "scripts/rubriqueConseils.mjs"].map((f) => join(RACINE, f));
+const PAGES_CONSEILS = ["scripts/conseils-template.mjs", "scripts/rubriqueConseils.mjs", "scripts/calendrierPelouse.mjs"].map((f) => join(RACINE, f));
 for (const fichier of [...["src", "api"].flatMap((dossier) => fichiers(join(RACINE, dossier))), ...PAGES_CONSEILS]) {
   // lignes de commentaire ignorées (exemples d'emploi dans les explications)
   const code = readFileSync(fichier, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l)).join("\n");

@@ -24,6 +24,8 @@ First of all, it's a question of **growth**:
 
 In Ireland the first mow comes around **15 March** in a normal year. It's a guide, **never a fixed date**: a mild winter brings it forward and a cold spring pushes it back, by a few days to two weeks depending on the year, and later still in the hills. If the grass has already clearly grown, mow on a dry day, even before then.
 
+[The lawn calendar for Ireland](/calendrier-pelouse) gives the other spring dates too: mower service, scarifying, sowing.
+
 > **The right test**: if the grass has clearly grown since the last mow of autumn and you can walk on the lawn without leaving wet footprints, it's time.
 
 ## Conditions on the day

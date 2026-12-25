@@ -355,7 +355,10 @@
   reçoit jamais (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
   vendredi »). Lien en bas des pages du site et bande de la page Conseils, cachée les semaines du quiz d'hiver sur ces dates
-  (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
+  (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`). Une page par langue (25/12/2026 ; fermées en production comme les articles
+  traduits) : `/en/lawn-calendar` pour l'Irlande, une seule zone, calendrier affiché d'office, et `/de/rasenkalender` pour
+  l'Allemagne, l'Autriche, le Luxembourg et la Suisse (`PAGES` de `scripts/calendrierPelouse.mjs` ; adresses : `calendrier` de
+  `langues.json`), sans calendrier à imprimer. Lien d'un article traduit : l'adresse française, remplacée au build.
 - Page « Télécharger l'app » `/telecharger` (demande de Jordan du 24/12/2026, sur STA depuis ce jour) : une seule adresse pour tous
   les supports (emails, publications, prospectus, codes à scanner : `?utm_source=…`), `scripts/telechargerApp.mjs`. Elle s'adapte à
   l'appareil : Google Play sur Android, ajout à l'écran d'accueil en 3 gestes sur iPhone (Safari ; libellés de l'aide d'Apple),

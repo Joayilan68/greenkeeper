@@ -13,7 +13,7 @@ Im April kommt der Rasen richtig in Fahrt: Das Gras wächst schnell, und der Ras
 > - **Mähen**: alle 5 bis 7 Tage, auf 5 bis 6 cm bei einem Universalrasen, nie mehr als ein Drittel der Halmlänge auf einmal; in Ostdeutschland, Bayern und Österreich kommt das erste Mähen um den 10. April, auf 6 cm.
 > - **Vertikutieren**: etwa 2 Wochen nach dem ersten Mähen, an einem trockenen Tag mit mindestens 10 °C; danach nachsäen, sobald das Aussaatfenster deiner Region offen ist.
 > - **Säen oder nachsäen**: bei mindestens 10 °C Bodentemperatur, ab dem 15. April im Südwesten, in Luxemburg und im Schweizer Mittelland, ab dem 25. April in Norddeutschland, Ostdeutschland, Bayern und Österreich.
-> - **Kein weiterer Dünger im April**: Der Startdünger kommt im März (in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April), der Sommerdünger im Mai oder Juni, frühestens 90 Tage später.
+> - **Kein weiterer Dünger im April**: Der Starterdünger kommt im März (in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April), der Sommerdünger im Mai oder Juni, frühestens 90 Tage später.
 > - **Moos und Unkraut**: Der April ist der letzte Monat für die Moosbehandlung vor dem September; das Unkrautjäten beginnt, von Hand, bei trockenem Wetter mit mindestens 10 °C.
 
 ## April: Der Rasen wächst schnell
@@ -60,7 +60,7 @@ Für einen neuen Rasen, ohne auf das Keimen zu warten, wird Rollrasen von März 
 
 ## Dünger: erst wieder im Mai oder Juni
 
-Der Startdünger kommt im März, in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April. Danach ist im April kein Dünger vorgesehen: Der nächste, der Sommerdünger, kommt im Mai oder Juni, frühestens 90 Tage nach dem letzten, also ein Dünger pro Saison (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)). Auf Flächen, die du im April säst oder nachsäst, kommt der erste Dünger 45 bis 60 Tage nach der Aussaat, wenn der junge Rasen dicht ist. Wenn du gekalkt hast, lass 3 bis 4 Wochen zwischen dem Kalk und einem Stickstoffdünger.
+Der Starterdünger kommt im März, in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April. Danach ist im April kein Dünger vorgesehen: Der nächste, der Sommerdünger, kommt im Mai oder Juni, frühestens 90 Tage nach dem letzten, also ein Dünger pro Saison (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)). Auf Flächen, die du im April säst oder nachsäst, kommt der erste Dünger 45 bis 60 Tage nach der Aussaat, wenn der junge Rasen dicht ist. Wenn du gekalkt hast, lass 3 bis 4 Wochen zwischen dem Kalk und einem Stickstoffdünger.
 
 Ein Biostimulans ist kein Dünger: Du kannst es von März bis Oktober verwenden, mit mindestens 30 Tagen Abstand (siehe [Biostimulanzien für den Rasen](/conseils/biostimulant-gazon)).
 
@@ -133,7 +133,7 @@ Ja, sobald der Boden 10 °C erreicht: ab dem 15. April im Südwesten, in Luxembu
 
 ### Soll man den Rasen im April düngen?
 
-In der Regel nicht: Der Startdünger kommt im März, in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April, und der Sommerdünger im Mai oder Juni, frühestens 90 Tage danach.
+In der Regel nicht: Der Starterdünger kommt im März, in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April, und der Sommerdünger im Mai oder Juni, frühestens 90 Tage danach.
 
 ### Ab wann entfernt man Unkraut aus dem Rasen?
 

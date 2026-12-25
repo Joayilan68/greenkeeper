@@ -199,12 +199,20 @@
       "destination": "/conseils/:slug/index.html"
     },
     {
+      "source": "/en/lawn-calendar",
+      "destination": "/en/lawn-calendar/index.html"
+    },
+    {
       "source": "/en/guides",
       "destination": "/en/guides/index.html"
     },
     {
       "source": "/en/guides/:slug",
       "destination": "/en/guides/:slug/index.html"
+    },
+    {
+      "source": "/de/rasenkalender",
+      "destination": "/de/rasenkalender/index.html"
     },
     {
       "source": "/de/ratgeber",

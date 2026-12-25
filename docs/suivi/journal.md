@@ -2873,3 +2873,8 @@ du premier onglet).
   codes postaux, heure irlandaise pour les appareils et les notifications, nom du lieu à la place de la zone (« Irlande », « Ardennes
   belges »), anti-mousse contrôlé dans les registres officiels. À proposer à Jordan : dans le nord-ouest de l'Allemagne, trente ans de
   mesures donnent une 1re tonte du 30 mars au 16 avril, la base dit 25 mars (date conseillée : 5 avril).
+- 25/12/2026 (nuit) — Page « Le calendrier de ma pelouse » en anglais (Irlande) et en allemand (Allemagne, Autriche, Luxembourg,
+  Suisse), prête sur la branche de travail : mêmes règles que la page française, inchangée ; lien dans les guides et les articles
+  traduits. Les articles allemands disent maintenant « Starterdünger », comme l'app. À trancher par Jordan : l'engrais de démarrage en
+  février dans l'Ouest, le Centre et en Corse. La matrice de la base et les articles disent mars, l'app et le calendrier février ou mars
+  (arbitrage du 05/10 : mars seulement en Nord et Nord-Est). Conseil : mars, février restant au Sud et au Sud-Ouest.

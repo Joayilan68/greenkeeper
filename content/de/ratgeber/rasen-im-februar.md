@@ -53,7 +53,7 @@ Im Februar braucht der Rasen kein Wasser: Gegossen wird erst ab dem Frühjahr, u
 
 ## Der erste Dünger: ab März
 
-Der **Startdünger** bringt das Wachstum im Frühjahr in Gang. Das Gras nimmt Stickstoff auf, sobald der Boden 8 °C erreicht:
+Der **Starterdünger** bringt das Wachstum im Frühjahr in Gang. Das Gras nimmt Stickstoff auf, sobald der Boden 8 °C erreicht:
 
 - **in Norddeutschland, im Südwesten, in Luxemburg und im Schweizer Mittelland** kommt er im März, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen;
 - **in Ostdeutschland, Bayern und Österreich** etwa 10 Tage später, Ende März bis Anfang April, unter denselben Bedingungen.
