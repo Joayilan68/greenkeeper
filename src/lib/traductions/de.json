@@ -1145,8 +1145,6 @@
  "au lieu de {prix} · jusqu'au {fin}": "statt {prix} · bis {fin}",
  "/an": "/Jahr",
  "Économisez {pourcentage} %": "Spare {pourcentage} %",
- "URL de paiement manquante": "Zahlungslink fehlt",
- "Erreur : {erreur}. Vérifiez la configuration Stripe.": "Fehler: {erreur}. Prüfe die Stripe-Konfiguration.",
  "🌿 Continuez à profiter de Mongazon360": "🌿 Nutze Mongazon360 weiter",
  "La gestion de votre abonnement Premium se fait depuis votre espace personnel sur notre site web.": "Dein Premium-Abo verwaltest du in deinem persönlichen Bereich auf unserer Website.",
  "← Retour à l'accueil": "← Zurück zur Startseite",
@@ -2574,5 +2572,9 @@
  "🧑‍🌾 Un jardinier près de chez toi, un an de Premium offert": "🧑‍🌾 Ein Gärtner in deiner Nähe, 1 Jahr Premium gratis",
  "Tonte, haies, regarnissage, nouvelle pelouse : décris tes travaux, {n} paysagistes au plus t'appellent. C'est gratuit, et ton année de Premium s'ouvre dès que l'un d'eux t'a appelé.": "Mähen, Hecken, Nachsaat, neuer Rasen: Beschreibe deine Arbeiten, höchstens {n} Landschaftsgärtner rufen dich an. Das ist kostenlos, und dein Jahr Premium beginnt, sobald einer von ihnen dich angerufen hat.",
  "Trouver un pro": "Profi finden",
- "Des paysagistes près de chez toi t'appellent, c'est gratuit": "Landschaftsgärtner in deiner Nähe rufen dich an, kostenlos"
+ "Des paysagistes près de chez toi t'appellent, c'est gratuit": "Landschaftsgärtner in deiner Nähe rufen dich an, kostenlos",
+ "Le paiement n'a pas pu s'ouvrir : rien n'a été débité. Réessayez dans quelques minutes, ou écrivez-nous à contact@mongazon360.fr.": "Die Bezahlseite konnte nicht geöffnet werden: Es wurde nichts abgebucht. Versuch es in ein paar Minuten noch einmal oder schreib uns an contact@mongazon360.fr.",
+ "Les CGV et le démarrage immédiat de Premium doivent être acceptés avant le paiement.": "Bitte stimme vor dem Bezahlen den AGB und dem sofortigen Start von Premium zu.",
+ "Votre connexion a expiré. Rechargez la page, puis réessayez.": "Deine Sitzung ist abgelaufen. Lade die Seite neu und versuch es noch einmal.",
+ "L'abonnement est momentanément indisponible. Merci de réessayer dans quelques minutes.": "Das Abo ist gerade nicht verfügbar. Bitte versuch es in ein paar Minuten noch einmal."
 }

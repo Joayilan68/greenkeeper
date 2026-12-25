@@ -71,7 +71,10 @@ module.exports = async function handler(req, res) {
           break;
         }
         const userId  = session.metadata?.userId;
-        if (!userId) break;
+        if (!userId) {
+          await require("./alerting.cjs").reportServerError("Paiement reçu sans compte : Premium à ouvrir ou à rembourser à la main", new Error(session.id));
+          break;
+        }
 
         const user = await clerk.users.updateUserMetadata(userId, {
           publicMetadata: { isSubscribed: true, subscriptionStatus: "active", contrat: await contrat.resumeContrat(session) },

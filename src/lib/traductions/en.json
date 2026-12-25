@@ -1145,8 +1145,6 @@
  "au lieu de {prix} · jusqu'au {fin}": "instead of {prix} · until {fin}",
  "/an": "/year",
  "Économisez {pourcentage} %": "Save {pourcentage}%",
- "URL de paiement manquante": "Payment link missing",
- "Erreur : {erreur}. Vérifiez la configuration Stripe.": "Error: {erreur}. Check the Stripe configuration.",
  "🌿 Continuez à profiter de Mongazon360": "🌿 Keep enjoying Mongazon360",
  "La gestion de votre abonnement Premium se fait depuis votre espace personnel sur notre site web.": "You manage your Premium subscription from your personal space on our website.",
  "← Retour à l'accueil": "← Back to home",
@@ -2574,5 +2572,9 @@
  "🧑‍🌾 Un jardinier près de chez toi, un an de Premium offert": "🧑‍🌾 A gardener near you, a year of Premium free",
  "Tonte, haies, regarnissage, nouvelle pelouse : décris tes travaux, {n} paysagistes au plus t'appellent. C'est gratuit, et ton année de Premium s'ouvre dès que l'un d'eux t'a appelé.": "Mowing, hedges, overseeding, a new lawn: describe the work and {n} landscapers at most will call you. It's free, and your year of Premium starts as soon as one of them has called you.",
  "Trouver un pro": "Find a pro",
- "Des paysagistes près de chez toi t'appellent, c'est gratuit": "Landscapers near you call you, free of charge"
+ "Des paysagistes près de chez toi t'appellent, c'est gratuit": "Landscapers near you call you, free of charge",
+ "Le paiement n'a pas pu s'ouvrir : rien n'a été débité. Réessayez dans quelques minutes, ou écrivez-nous à contact@mongazon360.fr.": "The payment page couldn't be opened: nothing has been charged. Please try again in a few minutes, or write to us at contact@mongazon360.fr.",
+ "Les CGV et le démarrage immédiat de Premium doivent être acceptés avant le paiement.": "Please accept the terms of sale and the immediate start of Premium before paying.",
+ "Votre connexion a expiré. Rechargez la page, puis réessayez.": "Your session has expired. Reload the page, then try again.",
+ "L'abonnement est momentanément indisponible. Merci de réessayer dans quelques minutes.": "Subscribing isn't possible right now. Please try again in a few minutes."
 }

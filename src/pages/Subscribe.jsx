@@ -9,7 +9,7 @@ import { enFrance } from "../lib/planEntretien";
 import NoteJardin from "../components/NoteJardin";
 import NIVEAUX from "../lib/niveaux.json";
 import { OFFRE, offreEnCours, enEuros } from "../lib/offreSaison";
-import { T, t, tn, langueActive } from "../lib/langue";
+import { T, t, tn, tMessage, langueActive } from "../lib/langue";
 
 // ════════════════════════════════════════════════════════════════════════════
 // CHOISIR SON NIVEAU — les 3 niveaux (refonte, décision de Jordan du 26/10/2026), puis la souscription Premium
@@ -94,6 +94,7 @@ export default function Subscribe() {
     setLoading(true);
     setError("");
 
+    const echec = t("Le paiement n'a pas pu s'ouvrir : rien n'a été débité. Réessayez dans quelques minutes, ou écrivez-nous à contact@mongazon360.fr.");
     try {
       const token = await getToken();
       const res = await fetch("/api/create-checkout", {
@@ -109,13 +110,11 @@ export default function Subscribe() {
           demarrage_immediat_at:     new Date().toISOString(),
         }),
       });
-      if (!res.ok) throw new Error(t("Erreur serveur"));
-      const { url, error: apiError } = await res.json();
-      if (apiError) throw new Error(apiError);
+      const { url, error: refus } = await res.json();
       if (url) window.location.href = url;
-      else throw new Error(t("URL de paiement manquante"));
-    } catch (e) {
-      setError(t("Erreur : {erreur}. Vérifiez la configuration Stripe.", { erreur: e.message }));
+      else setError(refus ? tMessage(refus) : echec);
+    } catch {
+      setError(echec);
     }
     setLoading(false);
   };
