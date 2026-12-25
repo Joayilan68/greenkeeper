@@ -23,7 +23,7 @@ Der Rasen wächst jetzt in allen Regionen im Tempo der Saison. Wenn du im April 
 ## Mähen im Mai
 
 - **Wie oft**: 2 bis 3 Mal pro Woche bei einem Universalrasen, etwa alle 4 Tage. Ein Schattenrasen wird alle 10 bis 12 Tage gemäht, ein robuster, pflegeleichter Rasen alle 2 bis 3 Wochen (siehe [wann man den Rasen mähen sollte](/conseils/quand-tondre-pelouse)).
-- **Schnitthöhe**: 5 bis 6 cm beim Universalrasen (1 cm mehr beim Ziel „Naturnaher Rasen“), 3,5 bis 4,5 cm beim Sportrasen, 6 bis 8 cm beim Schattenrasen, 7 bis 10 cm beim robusten Rasen, 2,5 bis 3,5 cm beim Zierrasen (siehe [die richtige Schnitthöhe](/conseils/hauteur-tonte-gazon)). Im Juni, wenn der Sommer kommt, mähst du höher: 6 bis 7 cm beim Universalrasen, 7 bis 8 cm bei einer Hitzewelle.
+- **Schnitthöhe**: 5 bis 6 cm beim Universalrasen (1 cm mehr beim Ziel „Naturnaher Rasen“), 3,5 bis 4,5 cm beim Sportrasen, 6 bis 8 cm beim Schattenrasen, 7 bis 10 cm beim robusten Rasen, 2,5 bis 3,5 cm beim Zierrasen (siehe [die richtige Schnitthöhe](/conseils/hauteur-tonte-gazon)). Im Juni, wenn der Sommer kommt, mähst du höher: 6 bis 7 cm beim Universalrasen, 7 bis 8 cm bei einer Hitzewelle (siehe [der Rasen im Juni](/conseils/pelouse-en-juin)).
 - **Die Drittel-Regel**: Schneide nie mehr als ein Drittel der Halmlänge auf einmal ab. Ist das Gras zu lang geworden, mähe in 2 Schritten mit 3 Tagen Abstand.
 - **Nie bei nassem Gras**: nicht mähen an einem Regentag, wenn für den Tag 2 mm Regen oder mehr angesagt sind, und nicht am Tag nach mehr als 10 mm Regen.
 
