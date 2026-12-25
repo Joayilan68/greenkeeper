@@ -284,8 +284,8 @@ async function etatDemande(sb, d) {
       delai: d.delai, message: d.message, telephone: d.telephone, ouverte_jusqu_au: d.confirmee_le && plusTard(d.confirmee_le, JOURS.ouverte * JOUR),
       proposee: contacts.filter((c) => !paye(c)).length, annee_offerte: !!d.annee_offerte_le, offre: await anneeAOffrir(sb, d) },
     contacts: contacts.filter(paye).map((c) => {
-      const { id, ...p } = pros[c.partenaire_id];
-      return { id: c.id, statut: c.statut, motif: c.motif, le: c.paye_le, relance: !!c.pas_appele_le, conteste: !!c.conteste_le, ...p, avis: c.avis_le ? { note: c.avis_note, choisi: c.avis_choisi } : null };
+      const { id, services_personne, ...p } = pros[c.partenaire_id];
+      return { id: c.id, statut: c.statut, motif: c.motif, le: c.paye_le, relance: !!c.pas_appele_le, conteste: !!c.conteste_le, ...p, credit_impot: emails.creditImpot({ services_personne }, d), avis: c.avis_le ? { note: c.avis_note, choisi: c.avis_choisi } : null };
     }),
   };
 }
@@ -543,11 +543,13 @@ const ACTIONS = {
       return etatPartenaire(sb, p);
     },
 
+    // Facture d'un contact, ou l'avoir qui l'annule quand il est remboursé
     async facture(sb, b) {
       const p = await partenaireDe(sb, b.jeton), c = await contactDe(sb, "partenaire_id", p.id, b.contact);
-      const s = c.paye_le && await stripeClient().checkout.sessions.retrieve(c.stripe_session, { expand: ["invoice"] });
-      if (!s?.invoice?.hosted_invoice_url) throw new Refus(404, `La facture n'est pas encore prête. Réessayez dans quelques minutes, ou écrivez-nous à ${EDITEUR.email}.`);
-      return { url: s.invoice.hosted_invoice_url };
+      const stripe = stripeClient(), facture = c.paye_le && (await stripe.checkout.sessions.retrieve(c.stripe_session, { expand: ["invoice"] })).invoice;
+      const url = facture && (b.avoir === true ? (await stripe.creditNotes.list({ invoice: facture.id, limit: 1 })).data[0]?.pdf : facture.hosted_invoice_url);
+      if (!url) throw new Refus(404, `Ce document n'est pas encore prêt. Réessayez dans quelques minutes, ou écrivez-nous à ${EDITEUR.email}.`);
+      return { url };
     },
 
     async quitter(sb, b, adresse) {

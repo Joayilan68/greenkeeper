@@ -67,7 +67,7 @@
         c.conteste ? petit("C'est noté : vous nous avez dit que l'appel a eu lieu. Nous regardons avec l'entreprise.") : bouton("Si, nous nous sommes parlé", "appel", { contact: c.id, oui: true }, { classe: "btn clair" }));
     } else return null;
     return el("section", { class: "carte", id: `c-${c.id}` }, el("h3", null, c.entreprise),
-      fiche([["Téléphone", tel(c.telephone)], ["Commune", c.commune], ["Crédit d'impôt", c.services_personne && "Entreprise déclarée « services à la personne » : possible pour la tonte et la taille des haies"]]), ...actions);
+      fiche([["Téléphone", tel(c.telephone)], ["Commune", c.commune], ["Crédit d'impôt", c.credit_impot && "Entreprise déclarée « services à la personne » : possible pour la tonte et la taille des haies"]]), ...actions);
   }
   function formulaireAvis(c) {
     const nom = `note-${c.id}`, texte = el("textarea", { rows: 3, maxlength: 800, "aria-label": "Votre avis" }), choisi = el("input", { type: "checkbox" });
@@ -117,6 +117,7 @@
       maintenant < des && petit(`Injoignable après deux essais ? Vous pourrez demander le remboursement ici à partir du ${heure(c.injoignable_des)}.`), accordEtFacture(c));
   }
   const accordEtFacture = (c) => el("div", { class: "pied" }, bouton("Ma facture", "facture", { contact: c.id }, { classe: "discret" }),
+    c.statut === "rembourse" && bouton("Mon avoir", "facture", { contact: c.id, avoir: true }, { classe: "discret" }),
     c.accord && replie("L'accord de la personne", petit(`« ${c.accord} » Donné le ${jour(c.accord_le)}, confirmé par email le ${jour(c.confirme_le)}. Ses coordonnées servent à cette demande seulement.`)));
   const issue = (c) => ({ appele: `appelé le ${c.appele_le && jour(c.appele_le)}`, rembourse: `${euros(c.prix)} remboursés`, refuse: "refusée" }[c.statut] || "plus disponible");
   const ligneFinie = (c) => el("li", { id: `c-${c.id}` }, el("b", null, c.prenom ? `${c.prenom}, ${c.commune}` : lieu(c)), ` : ${issue(c)}`, c.paye_le && accordEtFacture(c));

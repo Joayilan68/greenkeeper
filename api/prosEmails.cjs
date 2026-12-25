@@ -5,7 +5,7 @@
 // ni à une mesure.
 const { DE, REPONSE, esc, typo, bouton, para, pageEmail } = require("./cadreEmail.cjs");
 const SERVICES = require("../src/lib/servicesPartenaires.json");
-const { delais: DELAIS, jours: JOURS, remboursement: REMBOURSEMENT, projet: PROJET } = require("../src/lib/trouverUnPro.json");
+const { delais: DELAIS, jours: JOURS, remboursement: REMBOURSEMENT, projet: PROJET, creditImpot: CREDIT_IMPOT } = require("../src/lib/trouverUnPro.json");
 
 const JOUR = 864e5;
 const euros = (cents) => `${(cents / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;
@@ -49,8 +49,10 @@ const PIED_PRO = "Vous recevez cet email parce que votre entreprise a demandé �
 const personne = (d, contenu) => email(d.email, { pied: PIED_DEMANDE, ...contenu, blocs: [`Bonjour ${d.prenom},`, ...contenu.blocs] });
 const professionnel = (p, contenu) => email(p.email, { pied: PIED_PRO, pro: true, ...contenu, blocs: [`Bonjour ${p.contact},`, ...contenu.blocs] });
 
-const fichePro = (p) => ({ fiche: [["Entreprise", p.entreprise], ["Commune", p.commune], ["Téléphone", numeroEcrit(p.telephone)],
-  ["Services à la personne", p.services_personne ? "Entreprise déclarée : crédit d'impôt possible pour la tonte et la taille des haies" : ""]] });
+// Crédit d'impôt « services à la personne » : entreprise déclarée, et travaux qui y donnent droit
+const creditImpot = (p, d) => p.services_personne === true && d.travaux.some((x) => CREDIT_IMPOT.includes(x));
+const fichePro = (p, d) => ({ fiche: [["Entreprise", p.entreprise], ["Commune", p.commune], ["Téléphone", numeroEcrit(p.telephone)],
+  ["Crédit d'impôt", creditImpot(p, d) ? "Entreprise déclarée « services à la personne » : possible pour la tonte et la taille des haies" : ""]] });
 const ficheDemande = (d, message) => [["Travaux", majuscule(travaux(d.travaux))], ["Surface", d.surface_m2 ? `environ ${d.surface_m2.toLocaleString("fr-FR")} m²` : ""],
   ["Quand", DELAIS[d.delai]], ["Précisions", message]];
 
@@ -73,7 +75,7 @@ const dejaEnCours = (d, base) => personne(d, {
 
 const accepteePar = (d, p, base, offre) => personne(d, {
   objet: `${p.entreprise} va vous appeler`, titre: `${p.entreprise} a accepté votre demande`, accroche: `L'entreprise vous appelle sous ${JOURS.appel} jours ouvrés.`,
-  blocs: [`${p.entreprise} vous appelle sous ${JOURS.appel} jours ouvrés, au ${numeroEcrit(d.telephone)}, pour vos travaux : ${travaux(d.travaux)}.`, fichePro(p),
+  blocs: [`${p.entreprise} vous appelle sous ${JOURS.appel} jours ouvrés, au ${numeroEcrit(d.telephone)}, pour vos travaux : ${travaux(d.travaux)}.`, fichePro(p, d),
     "Vous choisissez librement : cet appel ne vous engage à rien. Avant de signer, demandez un devis écrit. Le devis, les travaux et leur paiement se règlent directement avec l'entreprise.",
     ...(offre ? ["Une fois l'appel passé, un an de Mongazon360 Premium vous est offert."] : [])],
   action: ["Suivre ma demande", lienDemande(base, d)], autre: ["Corriger mon numéro", lienDemande(base, d)],
@@ -88,7 +90,7 @@ const appelRecu = (d, c, p, base) => personne(d, {
 
 const injoignable = (d, p, base) => personne(d, {
   objet: `${p.entreprise} n'a pas réussi à vous joindre`, titre: "Un professionnel cherche à vous joindre", accroche: "Vérifiez votre numéro, ou rappelez l'entreprise.",
-  blocs: [`${p.entreprise} a essayé de vous appeler au ${numeroEcrit(d.telephone)}, sans réponse. Vous pouvez rappeler l'entreprise, ou corriger votre numéro s'il est faux.`, fichePro(p)],
+  blocs: [`${p.entreprise} a essayé de vous appeler au ${numeroEcrit(d.telephone)}, sans réponse. Vous pouvez rappeler l'entreprise, ou corriger votre numéro s'il est faux.`, fichePro(p, d)],
   action: ["Vérifier mon numéro", lienDemande(base, d)],
 });
 
@@ -194,7 +196,7 @@ const attendAppel = (p, c, d, base) => professionnel(p, {
 const MOTIFS = { injoignable: "La personne est injoignable.", annulee: "La personne a annulé sa demande avant votre appel.", complet: "3 professionnels avaient déjà accepté cette demande." };
 const contactRembourse = (p, c, d, base) => professionnel(p, {
   objet: `Contact remboursé : ${d.commune}`, titre: `${euros(c.prix_cents)} remboursés`, accroche: "Le remboursement arrive sur votre carte.",
-  blocs: [`${MOTIFS[c.motif]} Votre contact (${d.commune}) est remboursé : ${euros(c.prix_cents)} reviennent sur la carte utilisée, en général sous 5 à 10 jours ouvrés.`],
+  blocs: [`${MOTIFS[c.motif]} Votre contact (${d.commune}) est remboursé : ${euros(c.prix_cents)} reviennent sur la carte utilisée, en général sous 5 à 10 jours ouvrés. L'avoir est dans votre espace.`],
   action: ["Ouvrir mon espace", lienPro(base, p)],
 });
 
@@ -220,5 +222,5 @@ const conditionsAcceptees = (p) => email(REPONSE, {
   action: ["Ouvrir Pilotage", "https://mongazon360.fr/pilotage"], pied: "Message automatique de « Trouver un pro ».",
 });
 
-module.exports = { travaux, aConfirmer, dejaEnCours, accepteePar, appelRecu, injoignable, anneeOfferte, sansPro, avis, ouverture, conditionsTarifs, relanceConditions,
+module.exports = { travaux, creditImpot, aConfirmer, dejaEnCours, accepteePar, appelRecu, injoignable, anneeOfferte, sansPro, avis, ouverture, conditionsTarifs, relanceConditions,
   espaceOuvert, nouvelleDemande, coordonnees, nouveauNumero, attendAppel, contactRembourse, assuranceAFinir, suspension, conditionsAcceptees };
