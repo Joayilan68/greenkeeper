@@ -2937,3 +2937,12 @@ du premier onglet).
   commune » et cinq sujets de saison sur la page Presse. Liste des rédactions et messages prêts dans une page privée de Jordan ; envois
   en trois temps : magazines de jardinage début janvier, presse locale et maison connectée début février, radios et journaux régionaux
   mi-février avec la date calculée pour leurs villes. Rien n'est envoyé sans son accord.
+- 25/12/2026 — « Trouver un pro » construit sur STA (fermé en production), en avance sur le plan (11 au 29/01) : page de demande des
+  particuliers, espace de suivi des particuliers et des entreprises, conditions des partenaires, emails, paiement d'un contact par
+  carte avec facture et remboursement, année de Premium offerte après l'appel, lien que chaque entreprise offre à ses clients, carte de
+  Pilotage, entrées dans l'app, annonce du 1er mars, email aux abonnés du 23/03, textes légaux en français, anglais et allemand.
+  Tables créées sur les deux bases. Reste à Jordan, avant l'ouverture : les deux prix d'un contact, la relecture des conditions et des
+  textes légaux. Même jour : bandeau « Premium offert » d'un lien de parrainage affiché dès l'arrivée du visiteur, sans attendre le
+  module de connexion.
+- 25/12/2026 — Presse : 37 rédactions retenues (adresses publiques seulement, liste hors du dépôt) ; tâche programmée le 15/02/2027 pour
+  écrire les messages des radios et des journaux régionaux avec la date calculée de la première tonte de leurs villes.

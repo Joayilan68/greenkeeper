@@ -9,7 +9,7 @@ const DUREE_MS = 30 * 86400000;
 export const normCode = (c) => String(c || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
 export const codeDePro = (c) => /^PRO\d[A-Z0-9]{4}$/.test(c); // offert par un paysagiste : un an de Premium au lieu d'un mois
 
-// À l'arrivée sur le site : un nouveau lien remplace l'ancien code
+// À l'arrivée sur le site (main.jsx) : un nouveau lien remplace l'ancien code
 export function capturerCode() {
   try {
     const code = normCode(new URLSearchParams(window.location.search).get("p"));

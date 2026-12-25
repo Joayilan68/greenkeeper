@@ -803,8 +803,31 @@
   les problèmes) ; `POST /api/send?type=pro-attente` (`api/trouverUnPro.cjs`) : table `pros_attente` (serveur uniquement, RLS
   sans politique, une ligne par email, département calculé ; 12 mois au plus : politique de confidentialité 5.6) et email de
   confirmation ; comprise dans l'export et la suppression du compte (ligne du compte connecté ou de son email :
-  `api/rgpd-data.js`, correctif en prod le 19/12/2026, go de Jordan ; point 8 du registre V7). Coordonnées jamais transmises à un pro : à l'ouverture, chacun fait sa demande dans l'app. Synthèse par
-  département avec les demandes des pros : Pilotage → Activité (« Trouver un pro »).
+  `api/rgpd-data.js`, correctif en prod le 19/12/2026, go de Jordan ; point 8 du registre V7). Coordonnées jamais transmises à un pro : à l'ouverture, chacun est prévenu par email et fait sa demande sur
+  la page ; l'encart et la liste laissent alors leur place au service.
+- Service « Trouver un pro » (go de Jordan du 25/12/2026, construit le jour même ; STA, fermé en production : `trouverUnPro` de
+  `enAttente.json`) : pages du site `/trouver-un-pro` (demande d'un particulier), `/pro` (suivi d'une demande, ou espace d'une
+  entreprise : ouvert par le lien de ses emails, jeton après le « # », non indexé) et `/conditions-partenaires`
+  (`scripts/trouverUnPro.mjs`, `scripts/espacePro.js`, `content/conditions-partenaires.md`, date et version : `partenaires` de
+  `textesLegaux.json`) ; serveur `api/pros.cjs` (`POST /api/send?type=pro` ; relances, bilans et durées de conservation : `entretien`,
+  tâche du matin), emails `api/prosEmails.cjs`. Règles communes : `src/lib/trouverUnPro.json`. Tables `pros_demandes` et
+  `pros_contacts` (serveur uniquement, les deux bases).
+  Parcours : demande confirmée par email, proposée sans coordonnées aux entreprises du secteur ; 3 au plus l'acceptent, chacune en payant
+  le contact par carte (Stripe, facture dans son espace), et reçoivent alors le numéro ; l'appel, attendu sous 2 jours ouvrés, est confirmé
+  par l'entreprise ou par la personne : un an de Premium offert (demande envoyée du 1/03 au 30/06/2027, une fois par foyer) ; personne
+  injoignable : contact remboursé (avoir Stripe) ; aucune entreprise après 5 jours ouvrés : un mois offert et la demande reste ouverte.
+  Ordre des entreprises : le plus de travaux demandés, puis le moins de demandes sur 30 jours, puis la plus proche ; personne ne paie
+  pour passer devant : règle écrite sur les pages, dans les conditions et dans les CGU (6 h), à changer partout ensemble. Le montant des
+  travaux n'est jamais demandé : une plateforme qui le connaît doit déclarer chaque entreprise aux impôts. Accord pour être appelé : case
+  non cochée, texte et dates gardés 12 mois. Suspension d'une entreprise : motif envoyé par écrit ; conditions modifiées : partenaires
+  prévenus 15 jours avant (règlement européen 2019/1150).
+- Pilotage → Activité, carte « Trouver un pro » (`api/prosPilotage.cjs`, `src/components/TrouverUnProCard.jsx`) : prix d'un contact
+  « entretien » ou « projet », gardés dans la base seulement (sans eux, rien n'est proposé, et une alerte part), envoi des
+  conditions, SIRET vérifié dans l'annuaire officiel des entreprises, assurance, agrément, ouverture, suspension, chiffres par département
+  avec la liste d'attente. Lien qu'une entreprise offre à ses clients : code `PRO…`, un an de Premium, 50 clients par an
+  (`api/parrainage.cjs`). Entrées dans l'app (`src/lib/lienPro.js`, France métropolitaine) : carte d'accueil, « Mes outils », résultat du
+  diagnostic ; annonce du 1er au 14/03, email aux abonnés du 23/03. Ouverture : 5 partenaires au moins, prix saisis, conditions et textes
+  légaux validés par Jordan, puis `trouverUnPro` retiré de la liste.
 - Recrutement (décision de Jordan du 25/12/2026 : contacter les entreprises autrement que par un prospectus) : 1) email personnel,
   un par un, à 300 entreprises d'une zone pilote (département de Jordan et ses voisins), envoyé par Jordan depuis sa messagerie,
   15 par jour ouvré à partir du 1/02/2027 ; 2) message privé à la main sur les réseaux de celles qui ne publient pas d'email, 5 par
@@ -816,9 +839,8 @@
   email, un refus gardé pour toujours, arrêt au premier avertissement de la messagerie. Rien n'est envoyé sans l'accord de Jordan
   sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité et registre complétés avant.
 - Plan de mars 2027 (demande de Jordan du 24/12/2026, ses 4 décisions du 25/12) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF
-  (parcours, calendrier, budget de 105 à 210 €, règles, sources). « Trouver un pro » construit sur STA en janvier, ouverture visée le
-  1/03/2027 avec 5 partenaires au moins ; formulaire ouvert à toute la France ; un an de Premium offert au particulier dès qu'un
-  paysagiste l'a appelé.
+  (parcours, calendrier, budget de 105 à 210 €, règles, sources). Ouverture visée le 1/03/2027 avec 5 partenaires au moins ;
+  formulaire ouvert à toute la France ; contact direct des entreprises dans une zone pilote.
 - Feuille A5 recto verso des paysagistes (ni postée ni déposée : jointe à une réponse, ou visuel pour les groupes) :
   `scripts/prospectus.mjs` l'écrit dans `medias/prospectus` (hors du site : un PDF à lire, un PDF pour l'imprimeur) avec les textes de
   la page (`PARTENAIRES`, `scripts/conseils-template.mjs`) ; à refaire quand ils changent, jamais de tarif.
