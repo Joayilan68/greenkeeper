@@ -24,6 +24,8 @@ import { ARTICLES, enFrancais, enLangue, langueSite, LANGUES_SITE } from "./lang
 import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
 import { verifierCalendriers } from "./calendrierImprimer.mjs";
 import { telechargerPage } from "./telechargerApp.mjs";
+import { trouverUnProPage, espacePage, conditionsPage } from "./trouverUnPro.mjs";
+import ouverture from "../api/ouverture.cjs";
 import { accueilStatique } from "./accueilStatique.mjs";
 import { CATALOGUE, TONDEUSES } from "./materielArticle.mjs";
 
@@ -149,6 +151,7 @@ writeFileSync("dist/llms.txt", [
   "",
   `- [Télécharger l'app](${SITE}/telecharger): gratuite, sur Android avec Google Play et sur iPhone depuis le site`,
   `- [Qui sommes-nous](${SITE}/a-propos): l'application Mongazon360 et sa méthode`,
+  ...(ouverture.ouvert("trouverUnPro", "demandes") ? [`- [Trouver un pro](${SITE}/trouver-un-pro): demande gratuite de travaux (tonte, haies, regarnissage, création de pelouse) à des paysagistes de son secteur, partout en France`] : []),
   `- [Devenir partenaire](${SITE}/partenaires): pour les paysagistes et jardiniers professionnels`,
   `- [Presse](${SITE}/presse): présentation, chiffres clés, kit presse et contacts`,
   "",
@@ -223,6 +226,12 @@ writeFileSync("dist/telecharger/index.html", telechargerPage());
 verifierCalendriers();
 mkdirSync("dist/partenaires", { recursive: true });
 writeFileSync("dist/partenaires/index.html", partenairesPage());
+// « Trouver un pro » (scripts/trouverUnPro.mjs) : pages écrites seulement une fois le service ouvert (enAttente.json)
+const PRO_DEMANDES = ouverture.ouvert("trouverUnPro", "demandes"), PRO_PARTENAIRES = ouverture.ouvert("trouverUnPro", "partenaires");
+for (const [chemin, ouverte, html] of [["trouver-un-pro", PRO_DEMANDES, trouverUnProPage], ["pro", PRO_DEMANDES || PRO_PARTENAIRES, espacePage], ["conditions-partenaires", PRO_PARTENAIRES, conditionsPage]]) {
+  if (!vercel.includes(`|${chemin}`)) throw new Error(`[seo] /${chemin} absent de vercel.json (rewrites)`);
+  if (ouverte) ecrire(`dist/${chemin}/index.html`, html());
+}
 // Page « Presse » : nombre d'articles et poids du kit (public/presse, copié dans dist par Vite) écrits au build
 const KIT = "dist/presse/kit-presse-mongazon360.zip";
 if (!existsSync(KIT)) throw new Error("[seo] kit presse absent : public/presse/kit-presse-mongazon360.zip");
@@ -240,6 +249,7 @@ const urls  = [
   `  <url><loc>${SITE}/calendrier-pelouse</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
   `  <url><loc>${SITE}/telecharger</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
   `  <url><loc>${SITE}/a-propos</loc><lastmod>${today}</lastmod><priority>0.5</priority></url>`,
+  ...(PRO_DEMANDES ? [`  <url><loc>${SITE}/trouver-un-pro</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`] : []),
   `  <url><loc>${SITE}/partenaires</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
   `  <url><loc>${SITE}/presse</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
   ...articles.map(a => `  <url><loc>${SITE}/conseils/${a.slug}</loc><lastmod>${a.maj || a.date}</lastmod><priority>0.7</priority></url>`),

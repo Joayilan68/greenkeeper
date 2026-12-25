@@ -23,6 +23,8 @@ export async function accueilStatique(html, articles) {
       ["/src/pages/AccueilVisiteur.jsx", "/src/lib/conseilsApp.js", "/src/lib/connecteProbable.js", "/src/lib/langue.js", "/src/lib/langues.json"].map((m) => vite.ssrLoadModule(m)));
     const codes = (liste) => JSON.stringify(liste.map((l) => l.code));
     const articlesDuMoment = articlesVisiteur(articles);
+    // Construction de production : l'écran de mongazon360.fr, sans ce qui n'y est pas encore ouvert (enProduction lit l'adresse)
+    if (process.env.VERCEL_ENV === "production") globalThis.location = { hostname: "mongazon360.fr", pathname: "/", search: "", hash: "" };
     const accueil = renderToStaticMarkup(createElement(StaticRouter, { location: "/" }, createElement(AccueilVisiteur, { articlesDuMoment })));
     const cache = `<script>(function(){${connecteProbable};${langueAppareil};var enProduction=${enProduction};`
       + `if(connecteProbable()||langueAppareil(enProduction()?${codes(langues.filter((l) => l.production))}:${codes(langues)},${ROBOT_UA},new URLSearchParams(location.search).get("langue"))!=="fr")`
@@ -31,5 +33,5 @@ export async function accueilStatique(html, articles) {
     return remplacer(remplacer(html, "</head>", `${cache}\n  </head>`), '<div id="root"></div>',
       `<div id="root"><div id="accueil">${accueil}</div></div>\n    `
       + `<script type="application/json" id="articles-du-moment">${JSON.stringify(articlesDuMoment).replace(/</g, "\\u003c")}</script>`);
-  } finally { await vite.close(); }
+  } finally { delete globalThis.location; await vite.close(); }
 }

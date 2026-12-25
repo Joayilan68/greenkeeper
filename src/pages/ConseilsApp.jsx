@@ -16,7 +16,7 @@ import { chargerListe, chargerArticle, trier, saisonDe, jourParis, estNouveau, N
 import { langueActive, LANGUES_OUVERTES, t } from "../lib/langue";
 
 const THEMES = Object.fromEntries(ARGUMENTS.themes.map(theme => [theme.id, theme]));
-const PAGES_WEB = ["/a-propos", "/partenaires", "/presse", "/telecharger", ...LANGUES_OUVERTES.map((l) => l.calendrier)]; // pages statiques hors de l'app : chargement complet
+const PAGES_WEB = ["/a-propos", "/trouver-un-pro", "/partenaires", "/presse", "/telecharger", ...LANGUES_OUVERTES.map((l) => l.calendrier)]; // pages statiques hors de l'app : chargement complet
 
 const C = { text: "#F1F8F2", muted: "#A5D6A7", soft: "#81C784", faint: "#4a7c5c", accent: "#66BB6A" };
 const carte = { display: "block", width: "100%", boxSizing: "border-box", textAlign: "left", fontFamily: "inherit", color: "inherit",

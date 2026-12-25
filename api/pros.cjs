@@ -283,7 +283,7 @@ async function etatDemande(sb, d) {
       proposee: contacts.filter((c) => !paye(c)).length, annee_offerte: !!d.annee_offerte_le, offre: await anneeAOffrir(sb, d) },
     contacts: contacts.filter(paye).map((c) => {
       const { id, ...p } = pros[c.partenaire_id];
-      return { id: c.id, statut: c.statut, motif: c.motif, le: c.paye_le, relance: !!c.pas_appele_le, ...p, avis: c.avis_le ? { note: c.avis_note, choisi: c.avis_choisi } : null };
+      return { id: c.id, statut: c.statut, motif: c.motif, le: c.paye_le, relance: !!c.pas_appele_le, conteste: !!c.conteste_le, ...p, avis: c.avis_le ? { note: c.avis_note, choisi: c.avis_choisi } : null };
     }),
   };
 }

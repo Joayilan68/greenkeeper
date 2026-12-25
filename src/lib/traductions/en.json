@@ -2565,5 +2565,8 @@
  "Vous pouvez gérer ou résilier votre abonnement<0/>à tout moment depuis vos Paramètres.<0/>14 jours pour changer d'avis, remboursé en entier :<0/>bouton « Renoncer au contrat ici » de vos Paramètres.": "You can manage or cancel your subscription<0/>at any time from your Settings.<0/>14 days to change your mind, with a full refund:<0/>“Withdraw from contract here” button in your Settings.",
  "Reconnecte-toi, puis réessaie.": "Log in again, then try once more.",
  "Le délai pour renoncer à ce contrat est passé. Tu peux résilier à tout moment avec « Gérer ou résilier mon abonnement ».": "The time to withdraw from this contract has passed. You can cancel at any time with “Manage or cancel my subscription”.",
- "Ta déclaration n'a pas pu être enregistrée. Réessaie, ou écris-nous à {email} : c'est la date de ton message qui compte.": "Your statement couldn't be registered. Try again, or write to us at {email}: the date of your message is the one that counts."
+ "Ta déclaration n'a pas pu être enregistrée. Réessaie, ou écris-nous à {email} : c'est la date de ton message qui compte.": "Your statement couldn't be registered. Try again, or write to us at {email}: the date of your message is the one that counts.",
+ "Décris-les en deux minutes : {n} paysagistes au plus de ton secteur t'appellent. C'est gratuit et sans engagement.": "Describe it in two minutes: up to {n} landscapers near you will call you. It's free, with no obligation.",
+ "🎁 Un an de Premium t'est offert dès que l'un d'eux t'a appelé.": "🎁 You get a free year of Premium as soon as one of them has called you.",
+ "Décrire mes travaux": "Describe the work"
 }

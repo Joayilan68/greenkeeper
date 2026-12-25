@@ -1,19 +1,38 @@
 // src/components/BesoinPro.jsx
-// « Besoin d'un pro ? » sous le résultat du diagnostic (liste d'attente de « Trouver un pro », go de Jordan du 31/10/2026) :
-// email du compte prérempli, code postal, travaux cochés d'après les problèmes détectés → POST /api/send?type=pro-attente
-// (api/trouverUnPro.cjs, compte rattaché par le jeton Clerk) ; ouverture annoncée dans src/lib/trouverUnPro.json.
+// « Besoin d'un pro ? » sous le résultat du diagnostic. Service ouvert : bouton vers la page « Trouver un pro » du site, travaux
+// cochés d'après les problèmes détectés. Fermé (production, enAttente.json) : liste d'attente (go de Jordan du 31/10/2026), email
+// du compte prérempli, code postal, travaux → POST /api/send?type=pro-attente (api/trouverUnPro.cjs, compte rattaché par le jeton
+// Clerk) ; ouverture annoncée dans src/lib/trouverUnPro.json.
 import { useState } from "react";
 import { useUser, useAuth } from "@clerk/clerk-react";
 import SERVICES from "../lib/servicesPartenaires.json";
 import TROUVER_UN_PRO from "../lib/trouverUnPro.json";
 import { card, btn } from "../lib/styles";
+import { ouvert } from "../lib/ouverture";
 import { t, tMessage } from "../lib/langue";
 
 const PROPOSES = ["regarnissage", "scarification", "traitements", "creation", "tonte"];
 const champ = { width:"100%", boxSizing:"border-box", padding:"11px 12px", borderRadius:10, border:"1px solid rgba(165,214,167,0.3)",
   background:"rgba(255,255,255,0.06)", color:"#e8f5e9", fontSize:16, fontFamily:"inherit" };
 
+const cadre = { ...card(), background:"rgba(249,168,37,0.08)", border:"1px solid rgba(249,168,37,0.35)" };
+const Titre = () => <div style={{ fontSize:14, fontWeight:800, color:"#ffe082", marginBottom:4 }}>{t("🧑‍🌾 Besoin d'un pro pour ces travaux ?")}</div>;
+const texte = { fontSize:12, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 };
+
 export default function BesoinPro({ travauxDetectes = [] }) {
+  if (!ouvert("trouverUnPro", "demandes")) return <ListeAttente travauxDetectes={travauxDetectes} />;
+  const offre = new Date().toISOString().slice(0, 10) <= TROUVER_UN_PRO.offre.fin;
+  return (
+    <div data-carte="besoin-pro" style={cadre}>
+      <Titre />
+      <div style={texte}>{t("Décris-les en deux minutes : {n} paysagistes au plus de ton secteur t'appellent. C'est gratuit et sans engagement.", { n: TROUVER_UN_PRO.maxPros })}{offre && <><br />{t("🎁 Un an de Premium t'est offert dès que l'un d'eux t'a appelé.")}</>}</div>
+      <a href={`/trouver-un-pro?utm_source=app&utm_medium=diagnostic&utm_campaign=trouver-un-pro&page=diagnostic#travaux=${travauxDetectes.join(",")}`}
+        style={{ ...btn.primary, fontSize:14, padding:"12px", textAlign:"center", textDecoration:"none", boxSizing:"border-box" }}>{t("Décrire mes travaux")}</a>
+    </div>
+  );
+}
+
+function ListeAttente({ travauxDetectes }) {
   const { user } = useUser();
   const { getToken } = useAuth();
   const [ouvertLe, setOuvertLe] = useState(null);
@@ -43,12 +62,12 @@ export default function BesoinPro({ travauxDetectes = [] }) {
   };
 
   return (
-    <div data-carte="besoin-pro" style={{ ...card(), background:"rgba(249,168,37,0.08)", border:"1px solid rgba(249,168,37,0.35)" }}>
-      <div style={{ fontSize:14, fontWeight:800, color:"#ffe082", marginBottom:4 }}>{t("🧑‍🌾 Besoin d'un pro pour ces travaux ?")}</div>
+    <div data-carte="besoin-pro" style={cadre}>
+      <Titre />
       {etat.fait ? (
         <div style={{ fontSize:12.5, color:"#a5d6a7", lineHeight:1.6 }}>{t("✅ C'est noté : on te prévient dès l'ouverture de « Trouver un pro ».")}</div>
       ) : (<>
-        <div style={{ fontSize:12, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 }}>{t("« Trouver un pro » ouvre {ouverture} : un paysagiste ou un jardinier de ton secteur. Laisse ton email, on te prévient à l'ouverture.", { ouverture: t(TROUVER_UN_PRO.ouverture) })}</div>
+        <div style={texte}>{t("« Trouver un pro » ouvre {ouverture} : un paysagiste ou un jardinier de ton secteur. Laisse ton email, on te prévient à l'ouverture.", { ouverture: t(TROUVER_UN_PRO.ouverture) })}</div>
         {!ouvertLe ? (
           <button onClick={ouvrir} style={{ ...btn.ghost, fontSize:14, padding:"12px" }}>{t("Être prévenu")}</button>
         ) : (

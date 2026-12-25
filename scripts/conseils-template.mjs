@@ -7,6 +7,7 @@ import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
 import { blocMateriel } from "./materielArticle.mjs";
+import ouverture from "../api/ouverture.cjs";
 import { adresse, ARTICLES, aTraduire, ecranApp, enFrancais, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
 const SITE = "https://mongazon360.fr";
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
@@ -173,18 +174,18 @@ const IMAGE_SITE = { src: "/og-image.jpg", largeur: 1200, hauteur: 630 };
 // Bouton Google Play montré seulement dans le navigateur d'un téléphone Android (pas dans l'app installée)
 const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Android/i.test(u)&&!matchMedia("(display-mode: standalone)").matches&&(document.referrer||"").indexOf("android-app://${PAQUET_ANDROID}")!==0)document.querySelectorAll(".play").forEach(function(e){e.hidden=false;});})();</script>`;
 
-// style : CSS propre à la page. pro : page destinée aux professionnels : bouton d'en-tête vers son formulaire (#demande),
-// sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue), pour ne pas fausser la mesure de la refonte.
-// Pas de loupe de la rubrique sur une page pro : son bouton suffit.
+// style : CSS propre à la page. bouton ([lien, texte]) : page qui a son propre formulaire (« Devenir partenaire », « Trouver un
+// pro ») : son bouton remplace celui du diagnostic dans l'en-tête, sans loupe de la rubrique ni bouton fixe de l'app
 // noindex : page hors des moteurs de recherche (sans canonique) et de la mesure de Vercel (page /email : son adresse porte le
-// jeton de l'abonné) ; sobre : sans bouton de l'app ni mesure d'audience de l'app
+// jeton de l'abonné) ; sobre : sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue) : pages des
+// professionnels, de la presse, et celles ouvertes par le jeton d'un email
 // hub : page de la rubrique, plus large, avec la loupe de la recherche dans l'en-tête et son en-tête pleine largeur (avant)
 // au-dessus du contenu (scripts/rubriqueConseils.mjs) ; lecture : article, au même style (loupe vers la recherche de la
 // rubrique, barre de progression de la lecture sous l'en-tête) ; installable : page « Télécharger l'app », que l'iPhone ajoute
 // à l'écran d'accueil comme l'app (manifeste et icône), sans le bouton fixe de l'app
 // versions : adresse de la page dans chaque langue publiée ({ fr: "/conseils/…", en: "/en/guides/…" }), annoncée aux moteurs de
 // recherche (hreflang ; l'anglais pour les autres langues) et proposée au lecteur en bas de page
-export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, lecture = false, installable = false, avant = "", versions = {} }) {
+export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", bouton = null, noindex = false, sobre = false, hub = false, lecture = false, installable = false, avant = "", versions = {} }) {
   const { code, locale, site, guides } = langueSite();
   const url = site + path;
   const langues = LANGUES_SITE.filter(l => versions[l.code]);
@@ -222,17 +223,17 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <style>${CSS}${style}</style>${noindex ? "" : `
 <script defer src="/_vercel/insights/script.js"></script>`}
 </head>
-<body${hub ? ' class="hub"' : lecture ? ` class="lecture${pro ? "" : " loupe-on"}"` : ""}>
+<body${hub ? ' class="hub"' : lecture ? ` class="lecture${bouton ? "" : " loupe-on"}"` : ""}>
 <header><div class="bar"><a class="logo" href="${enFrancais() ? "/" : guides}"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
-  ? `<a class="loupe" href="#recherche" aria-label="${t("Rechercher un conseil")}" hidden>🔍</a>` : lecture && !pro
-  ? `<a class="loupe" href="${guides}#recherche" aria-label="${t("Rechercher un conseil")}">🔍</a>` : ""}${pro
-  ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">${t("Diagnostic gratuit")}</a>`}</div>${lecture
+  ? `<a class="loupe" href="#recherche" aria-label="${t("Rechercher un conseil")}" hidden>🔍</a>` : lecture && !bouton
+  ? `<a class="loupe" href="${guides}#recherche" aria-label="${t("Rechercher un conseil")}">🔍</a>` : ""}${bouton
+  ? `<a class="btn" href="${bouton[0]}">${bouton[1]}</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">${t("Diagnostic gratuit")}</a>`}</div>${lecture
   ? `<div class="avance" aria-hidden="true"><i></i></div>` : ""}</header>
 ${avant}<main>${body}</main>
-${pro || sobre ? "" : `${installable ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 ${t("Ouvrir l'app gratuite")}</a>${PRINTEMPS
+${sobre ? "" : `${installable || bouton ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 ${t("Ouvrir l'app gratuite")}</a>${PRINTEMPS
   ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(t(PRINTEMPS.bouton))}</a>${SCRIPT_HIVER}` : ""}`}
 ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
-<footer><div>${enFrancais() ? `<a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}` : piedTraduit(campagne)}${langues.length < 2 ? "" : `<br />${langues.filter(l => l.code !== code).map(l =>
+<footer><div>${enFrancais() ? `<a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a>${DEMANDES_OUVERTES ? `<a href="/trouver-un-pro">Trouver un paysagiste</a>` : ""}<a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}` : piedTraduit(campagne)}${langues.length < 2 ? "" : `<br />${langues.filter(l => l.code !== code).map(l =>
   `<a href="${adresse(l, versions[l.code])}" hreflang="${l.code}" lang="${l.code}">${l.nom}</a>`).join("")}`}<br />© ${new Date().getFullYear()} Mongazon360® — ${t("marque déposée et enregistrée à l'EUIPO")}</div></footer>
 </body>
 </html>
@@ -493,7 +494,7 @@ export const enTete = ({ id, photo, page, puces, titre, chapo, actions }) => typ
 <h1 id="${id}">${titre}</h1>
 <p class="chapo">${chapo}</p>
 <p class="actions">${actions}</p></div></section>`);
-const surCettePage = (parties) => `<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>${parties.map(([id, t]) => `<li><a href="#${id}">${typo(t)}</a></li>`).join("")}</ol></nav>`;
+export const surCettePage = (parties) => `<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>${parties.map(([id, t]) => `<li><a href="#${id}">${typo(t)}</a></li>`).join("")}</ol></nav>`;
 
 // « Qui sommes-nous » (content/a-propos.md) : qui édite Mongazon360, son année, d'où viennent ses conseils
 export function aProposPage(contenu) {
@@ -525,7 +526,7 @@ export function aProposPage(contenu) {
 // vue de la page comptée dans funnel_events (« partenaires_vue », 1 par onglet, robots exclus).
 const SERVICES_PARTENAIRES = JSON.parse(readFileSync(new URL("../src/lib/servicesPartenaires.json", import.meta.url), "utf8"));
 export const ICONES_SERVICES = { tonte: "✂️", scarification: "🧹", regarnissage: "🌱", creation: "🟩", arrosage: "💧", robot: "🤖", traitements: "🍄", jardin: "🌳" };
-const CSS_PARTENAIRES = `
+export const CSS_FORMULAIRE = `
 .etapes{counter-reset:e;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0;padding:0;list-style:none}
 .lecture article .etapes li{counter-increment:e;padding:16px;border:1px solid #dfe8e1;border-radius:18px;background:#fff;font-size:15.5px;line-height:1.5}
 .etapes li::before{content:counter(e);flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 0 10px;border-radius:50%;background:#43a047;color:#fff;font-weight:800}
@@ -639,7 +640,7 @@ ${champ("telephone", "Téléphone *", 'type="tel" required minlength="10" maxlen
 ${surCettePage(parties)}</aside>`;
   const body = `<div class="colonnes"><div class="col">${article}</div>${cote}</div>${SCRIPT_LECTURE}${scriptPartenaires()}`;
   return page({ title: "Paysagistes, jardiniers : recevez des demandes de travaux — Mongazon360®", description,
-    path: "/partenaires", ogType: "website", jsonLd, body, pro: true, lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_PARTENAIRES });
+    path: "/partenaires", ogType: "website", jsonLd, body, sobre: true, bouton: ["#demande", "Devenir partenaire"], lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_FORMULAIRE });
 }
 
 // ── Page « Presse » (décision de Jordan du 13/12/2026) : journalistes et marques d'équipements, au style des articles ───
@@ -766,9 +767,11 @@ ${surCettePage(parties)}
     lecture: true, sobre: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_PRESSE });
 }
 
-// ── « Besoin d'un pro ? » : liste d'attente de « Trouver un pro » (go de Jordan du 31/10/2026) ─────────────────────────
-// Dans les articles listés dans src/lib/trouverUnPro.json (travaux de l'article cochés) : email, code postal et travaux
-// → /api/send?type=pro-attente (api/trouverUnPro.cjs) ; source = origine de la visite, campagne = utm_campaign.
+// ── « Besoin d'un pro ? », dans les articles listés dans src/lib/trouverUnPro.json ─────────────────────────────────────
+// Service ouvert : bouton vers la page « Trouver un pro », travaux de l'article cochés. Fermé (production, enAttente.json) : liste
+// d'attente (go de Jordan du 31/10/2026), email, code postal et travaux → /api/send?type=pro-attente (api/trouverUnPro.cjs) ;
+// source = origine de la visite, campagne = utm_campaign.
+const DEMANDES_OUVERTES = ouverture.ouvert("trouverUnPro", "demandes");
 const TROUVER_UN_PRO = JSON.parse(readFileSync(new URL("../src/lib/trouverUnPro.json", import.meta.url), "utf8"));
 const CSS_PRO = `
 .pro{margin:28px 0;padding:18px;border-radius:16px;background:#fffdf5;border:1px solid #ecd9a8;border-left:5px solid #f9a825}
@@ -783,6 +786,9 @@ const CSS_PRO = `
 function encartPro(slug) {
   const travaux = TROUVER_UN_PRO.articles[slug];
   if (!travaux) return "";
+  if (DEMANDES_OUVERTES) return `<aside class="pro"><strong>🧑‍🌾 Pas le temps ou pas l'envie de le faire vous-même ?</strong>
+<p>Décrivez vos travaux en deux minutes : ${TROUVER_UN_PRO.maxPros} paysagistes au plus de votre secteur vous appellent. C'est gratuit et sans engagement.</p>
+<a class="btn" href="/trouver-un-pro?page=${slug}#travaux=${travaux.join(",")}">Décrire mes travaux</a></aside>`;
   return `<aside class="pro" data-page="conseils/${slug}"><strong>🧑‍🌾 Pas le temps ou pas l'envie de le faire vous-même ?</strong>
 <p>« Trouver un pro » ouvre ${TROUVER_UN_PRO.ouverture} dans Mongazon360 : un paysagiste ou un jardinier de votre secteur pour ces travaux. Laissez votre email, on vous prévient à l'ouverture.</p>
 <form><div class="pro-champs"><input type="email" name="email" placeholder="Votre email" aria-label="Votre email" required maxlength="120" autocomplete="email" />

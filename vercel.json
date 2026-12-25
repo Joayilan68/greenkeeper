@@ -107,6 +107,15 @@
       ]
     },
     {
+      "source": "/pro",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/calendrier/(.*)",
       "headers": [
         {
@@ -187,7 +196,7 @@
       "destination": "/sw.js"
     },
     {
-      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|calendrier-pelouse|telecharger|partenaires|presse|email)",
+      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|calendrier-pelouse|telecharger|trouver-un-pro|partenaires|conditions-partenaires|pro|presse|email)",
       "destination": "/:page/index.html"
     },
     {

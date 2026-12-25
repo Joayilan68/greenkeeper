@@ -13,6 +13,7 @@ import { articlesVisiteur, chargerListe, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
 import { enFrance, paysCouvert, zoneMeteo } from "../lib/planEntretien";
+import { ouvert } from "../lib/ouverture";
 import { chercherCommunes, communeEvidente, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
@@ -273,6 +274,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
                 <a href="/conseils">Conseils gazon</a>
                 <a href="/calendrier-pelouse">Calendrier de ma pelouse</a>
                 <a href="/telecharger">Télécharger l'app</a>
+                {ouvert("trouverUnPro", "demandes") && <a href="/trouver-un-pro">Trouver un paysagiste</a>}
                 <a href="/a-propos">Qui sommes-nous</a>
                 <a href="/presse">Presse</a>
               </div>
