@@ -3,7 +3,7 @@ title: Pelouse en février : que faire, et peut-on déjà tondre ?
 description: En février, le gazon sort du repos : pas encore de tonte, premier engrais dans le Sud, révision de la tondeuse. Les gestes du mois et les dates de votre région.
 saison: hiver
 date: 2026-11-13
-maj: 2026-12-11
+maj: 2026-12-25
 produits: engraisStarter
 ---
 
@@ -11,7 +11,7 @@ Février est le dernier mois du repos du gazon, et le premier du printemps dans 
 
 > **En bref**
 > - **Peut-on tondre en février ?** Non : la première tonte vient en mars (le 1er mars dans le Sud et en Corse, jusqu'au 1er avril dans le Nord-Est), un peu plus tôt seulement si le sol atteint déjà 8 °C.
-> - **Le premier engrais** peut partir dès février dans le Sud et le Sud-Ouest, quand les maximales atteignent 8 °C sans gel ; ailleurs, il attend mars.
+> - **Le premier engrais** peut partir dès février dans le Sud et le Sud-Ouest, quand les maximales atteignent 8 °C sans gel ; ailleurs, il attend mars, un peu plus tôt seulement après un hiver doux.
 > - **À faire** : dégager la pelouse un jour sec, étaler les taupinières et faire réviser la tondeuse 2 à 3 semaines avant la première tonte.
 > - **Pas encore** : ni anti-mousse, ni scarification ; les semis attendent un sol à 10 °C, fin février au plus tôt dans le Sud et en Corse.
 > - **À éviter** : marcher sur le gazon gelé, givré ou détrempé.
@@ -57,7 +57,7 @@ Dans le Sud, le Sud-Ouest et en Corse, l'arrosage peut reprendre dès février *
 L'**engrais de démarrage** relance la pousse au printemps. L'herbe commence à assimiler l'azote quand le sol atteint 8 °C :
 
 - **dans le Sud et le Sud-Ouest**, il peut partir dès février, quand les maximales atteignent 8 °C et qu'il ne gèle plus ;
-- **ailleurs**, il attend mars : quand les maximales atteignent 8 °C sans gel, et 10 °C dans le Nord et le Nord-Est.
+- **ailleurs**, il attend mars : quand les maximales atteignent 8 °C sans gel, et 10 °C dans le Nord et le Nord-Est. Après un hiver doux, si l'herbe repart déjà, il peut partir dans la deuxième quinzaine de février.
 
 Jamais sur un sol gelé. Sur des zones semées ou regarnies, attendez que le jeune gazon soit dense : leur premier engrais vient 45 à 60 jours après le semis (voir [engrais de printemps](/conseils/engrais-gazon-printemps)).
 
@@ -83,7 +83,7 @@ Ces dates sont indicatives : le bon jour dépend de la météo et de la tempéra
 | **Traiter la mousse** | Le sulfate de fer se passe en mars-avril (ou en septembre), sur un gazon humide et hors gel (voir [sulfate de fer sur la pelouse](/conseils/sulfate-de-fer-pelouse)). |
 | **Scarifier ou aérer** | En mars-avril : la scarification environ 2 semaines après la première tonte, et jamais le même jour qu'une aération (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)). |
 | **Semer sur un sol froid** | Sous 10 °C, les graines germent mal. |
-| **Mettre de l'engrais trop tôt** | Hors du Sud et du Sud-Ouest, il attend mars : sur un sol froid, l'herbe n'en profite pas. |
+| **Mettre de l'engrais trop tôt** | Hors du Sud et du Sud-Ouest, il attend mars une année normale : sur un sol froid, l'herbe n'en profite pas. |
 | **Marcher sur le gazon gelé, givré ou détrempé** | Les brins gelés cassent et le sol mouillé se tasse (voir [pelouse gelée : que faire ?](/conseils/gel-pelouse)). |
 
 ## Ce qu'il faut surveiller

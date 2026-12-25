@@ -9,7 +9,7 @@ fr: premiere-tonte-printemps
 An den ersten schönen Tagen juckt es in den Fingern, den Rasenmäher herauszuholen. Doch **das erste Mähen des Jahres ist das heikelste**: Zu früh oder zu kurz geschnitten, schwächt es einen Rasen, der gerade erst aus dem Winter kommt, und öffnet Moos und Unkraut die Tür. So gelingt es dir.
 
 > **Kurz gesagt**
-> - **Wann?** Je nach Region zwischen dem 25. März (Norddeutschland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), früher, wenn der Boden 8 °C erreicht, an einem trockenen Tag mit mindestens 10 °C.
+> - **Wann?** Je nach Region zwischen dem 1. April (Südwesten, Luxemburg, Schweizer Mittelland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), früher, wenn der Boden 8 °C erreicht, an einem trockenen Tag mit mindestens 10 °C.
 > - **Wie hoch?** Hoch: 6 cm bei einem Universalrasen, dann schrittweise tiefer.
 > - **Vorher**: Rasenmäher etwa 3 Wochen früher gewartet, Rasen von den Resten des Winters befreit.
 > - **Danach**: etwa 2 Wochen später vertikutieren, dann im Aussaatfenster nachsäen.
@@ -26,7 +26,7 @@ Die Richttermine nach Regionen in einem normalen Jahr:
 
 | Region | Erstes Mähen |
 |---|---|
-| Norddeutschland | 25. März |
+| Norddeutschland | um den 5. April |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 1. April |
 | Ostdeutschland, Bayern, Österreich | um den 10. April |
 
@@ -95,7 +95,7 @@ Nimm ihn **zur gleichen Zeit** wieder in Betrieb, zuerst auf **eine hohe Schnitt
 
 ### Wann mäht man den Rasen zum ersten Mal im Jahr?
 
-Wenn das Gras wieder wächst: in einem normalen Jahr je nach Region zwischen dem 25. März und etwa dem 10. April, früher nach einem milden Winter, später nach einem kalten Frühling. Das richtige Zeichen: Das Gras ist deutlich gewachsen. Mähe an einem trockenen Tag mit mindestens 10 °C.
+Wenn das Gras wieder wächst: in einem normalen Jahr je nach Region zwischen dem 1. und etwa dem 10. April, früher nach einem milden Winter, später nach einem kalten Frühling. Das richtige Zeichen: Das Gras ist deutlich gewachsen. Mähe an einem trockenen Tag mit mindestens 10 °C.
 
 ### Wie hoch mäht man beim ersten Mal?
 
@@ -107,7 +107,7 @@ Ja: Es ist lang und feucht, und der Rasen braucht Licht und Luft. Das Mulchen ko
 
 ### Darf man im Februar mähen?
 
-Nein: Gemäht wird je nach Region frühestens ab Ende März. Im Februar ruht der Rasen noch.
+Nein: Gemäht wird ab Anfang April, nach einem milden Winter ab Ende März. Im Februar ruht der Rasen noch.
 
 ## Mongazon360 begleitet dich ins Frühjahr
 

@@ -3,7 +3,7 @@ title: Préparer sa pelouse au printemps : les étapes dans le bon ordre
 description: Nettoyage, révision de la tondeuse, première tonte, scarification, regarnissage, engrais : préparer sa pelouse au printemps, dans l'ordre et aux bonnes dates.
 saison: printemps
 date: 2026-10-11
-maj: 2026-12-11
+maj: 2026-12-25
 produits: engraisStarter, verticut, regarnissage
 ---
 
@@ -63,7 +63,7 @@ Comptez environ 25 g de graines par m², en deux passages croisés, et gardez la
 
 ## Étape 7 : l'engrais de démarrage
 
-Le premier engrais de l'année, riche en azote, relance la pousse et la couleur. Il s'épand **en février-mars**, et en mars seulement dans le Nord et le Nord-Est, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est), sans gel, avant ou après la scarification. Les zones regarnies attendent que le jeune gazon soit dense, 45 à 60 jours après le semis (voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
+Le premier engrais de l'année, riche en azote, relance la pousse et la couleur. Il s'épand **en mars**, dès février dans le Sud et le Sud-Ouest, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est), sans gel, avant ou après la scarification. Les zones regarnies attendent que le jeune gazon soit dense, 45 à 60 jours après le semis (voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
 
 ## Étape 8 : reprendre le rythme
 

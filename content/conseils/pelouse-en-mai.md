@@ -3,7 +3,7 @@ title: Pelouse en mai : que faire ? Tonte, engrais d'été et arrosage
 description: En mai, la pelouse pousse vite : tonte 2 à 3 fois par semaine, engrais d'été, derniers semis dans le Nord, désherbage à la main et arrosage par temps sec. Les gestes et les dates du mois.
 saison: printemps
 date: 2026-12-18
-maj: 2026-12-18
+maj: 2026-12-25
 app: plan, meteo, semis
 produits: engraisEte, desherbage, regarnissage
 ---
@@ -34,7 +34,7 @@ Par temps sec, l'herbe finement coupée peut rester sur place (voir [le mulching
 
 Mai ouvre la période de l'engrais d'été, qui va jusqu'en juin. La règle : un engrais par saison, au moins **90 jours** après le précédent, 4 par an au plus.
 
-- **Si l'engrais de démarrage est passé en février** (possible partout sauf dans le Nord et le Nord-Est), l'engrais d'été peut venir en mai.
+- **Si l'engrais de démarrage est passé en février** (dans le Sud et le Sud-Ouest, ou ailleurs après un hiver doux), l'engrais d'été peut venir en mai.
 - **S'il est passé en mars**, comptez 90 jours : l'engrais d'été viendra en juin.
 - **Jamais sur un sol détrempé** : attendez si plus de 15 mm de pluie sont tombés.
 

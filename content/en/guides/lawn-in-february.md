@@ -10,7 +10,7 @@ February is the last month of the lawn's winter rest. **You don't mow yet**, but
 
 > **In short**
 > - **Can you mow in February?** No: in Ireland the first mow comes around mid-March, a little earlier only if the soil already reaches 8 °C.
-> - **The first fertiliser** waits until March, once daytime highs reach 8 °C with no frost.
+> - **The first fertiliser** waits until March, once daytime highs reach 8 °C with no frost, a little earlier only after a mild winter.
 > - **To do**: clear the lawn on a dry day and get the mower serviced 2 to 3 weeks before the first mow.
 > - **Not yet**: no moss treatment and no scarifying; sowing waits for soil at 10 °C, from early April.
 > - **Avoid**: walking on frozen, frosty or waterlogged grass.
@@ -53,7 +53,7 @@ In Ireland the lawn doesn't need watering in February: watering only resumes fro
 
 ## The first fertiliser: in March
 
-The **starter fertiliser** kick-starts growth in spring. Grass starts taking up nitrogen when the soil reaches 8 °C: in Ireland it goes on **in March, once daytime highs reach 8 °C with no frost**.
+The **starter fertiliser** kick-starts growth in spring. Grass starts taking up nitrogen when the soil reaches 8 °C: in Ireland it goes on **in March, once daytime highs reach 8 °C with no frost**. After a mild winter, if the grass is already growing, it can go on in the second half of February.
 
 Never on frozen ground. On areas you have sown or overseeded, wait until the young grass is dense: their first fertiliser comes 45 to 60 days after sowing (see [spring fertiliser](/conseils/engrais-gazon-printemps)).
 

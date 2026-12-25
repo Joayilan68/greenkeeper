@@ -3,7 +3,7 @@ title: Pelouse en avril : que faire ? Tonte, scarification et semis
 description: En avril, la pelouse pousse vite : tonte tous les 5 à 7 jours, scarification, semis ou regarnissage selon votre région, anti-mousse et désherbage. Les gestes et les dates du mois.
 saison: printemps
 date: 2026-12-11
-maj: 2026-12-11
+maj: 2026-12-25
 app: semis, plan, diagnostic
 produits: verticut, regarnissage, desherbage
 ---
@@ -14,7 +14,7 @@ Avril, c'est le mois où la pelouse entre vraiment dans la saison : l'herbe pous
 > - **La tonte** : tous les 5 à 7 jours, à 5-6 cm pour un gazon universel, jamais plus d'un tiers de la hauteur ; dans le Nord-Est, la première tonte arrive vers le 1er avril, à 6 cm.
 > - **Scarifier** : environ 2 semaines après la première tonte, un jour sec avec au moins 10 °C ; regarnir juste après, une fois la fenêtre de semis de votre région ouverte.
 > - **Semer ou regarnir** : avec un sol à 10 °C au moins, jusqu'au 10 avril dans le Sud et en Corse, jusqu'au 15 avril dans le Sud-Ouest ; à partir du 1er avril dans l'Ouest, du 15 avril dans le Centre et le Nord-Est, du 25 avril dans le Nord.
-> - **Pas d'engrais en avril** : l'engrais de démarrage passe en mars, l'engrais d'été en mai-juin, au moins 90 jours plus tard.
+> - **Pas d'engrais en avril** : l'engrais de démarrage passe en mars (au début d'avril si le printemps a tardé), l'engrais d'été en mai-juin, au moins 90 jours plus tard.
 > - **Mousse et mauvaises herbes** : avril est le dernier mois de l'anti-mousse avant septembre ; le désherbage commence, à la main, par temps sec avec au moins 10 °C.
 
 ## Avril : la pelouse pousse vite
@@ -64,7 +64,7 @@ Pour une pelouse neuve sans attendre la levée des graines, le gazon en plaques 
 
 ## L'engrais : pas en avril
 
-Le calendrier ne prévoit pas d'engrais en avril. L'engrais de démarrage passe en mars (dès février dans le Sud et le Sud-Ouest) ; le suivant, l'engrais d'été, vient en mai-juin, au moins 90 jours après le précédent : un engrais par saison (voir [engrais de printemps](/conseils/engrais-gazon-printemps)). Sur les zones que vous semez ou regarnissez en avril, le premier engrais vient 45 à 60 jours après le semis, quand le jeune gazon est dense. Si vous avez chaulé, gardez 3 à 4 semaines entre la chaux et un engrais azoté.
+Une année normale, le calendrier ne prévoit pas d'engrais en avril. L'engrais de démarrage passe en mars (dès février dans le Sud et le Sud-Ouest), et jusqu'à la mi-avril seulement quand le printemps a tardé ; le suivant, l'engrais d'été, vient en mai-juin, au moins 90 jours après le précédent : un engrais par saison (voir [engrais de printemps](/conseils/engrais-gazon-printemps)). Sur les zones que vous semez ou regarnissez en avril, le premier engrais vient 45 à 60 jours après le semis, quand le jeune gazon est dense. Si vous avez chaulé, gardez 3 à 4 semaines entre la chaux et un engrais azoté.
 
 Le biostimulant, lui, n'est pas un engrais : il peut s'utiliser de mars à octobre, avec au moins 30 jours entre deux apports (voir [biostimulant pour gazon](/conseils/biostimulant-gazon)).
 
@@ -139,7 +139,7 @@ Oui, dès que le sol atteint 10 °C : à partir du 1er avril dans l'Ouest, du 15
 
 ### Faut-il mettre de l'engrais en avril ?
 
-Non : l'engrais de démarrage passe en mars, et l'engrais d'été vient en mai-juin, au moins 90 jours après.
+Non, sauf au début du mois si le printemps a tardé : l'engrais de démarrage passe en mars, et l'engrais d'été vient en mai-juin, au moins 90 jours après.
 
 ### Quand commencer à désherber la pelouse ?
 

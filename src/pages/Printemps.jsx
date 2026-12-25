@@ -14,6 +14,7 @@ import { jourMois, nomMois, T, t } from "../lib/langue";
 
 const quand = (e) => e.date
   ? t("vers le {date}", { date: jourMois(e.date, "short") })
+  : e.periode ? t("du {debut} au {fin}", { debut: jourMois(e.periode.debut, "short"), fin: jourMois(e.periode.fin, "short") })
   : e.mois.length > 1 ? `${nomMois(e.mois[0])}-${nomMois(e.mois[e.mois.length - 1])}` : t("en {mois}", { mois: nomMois(e.mois[0]) });
 
 // Plan de printemps : calendrier et liste d'achats (liens partenaires Amazon), du tableau de bord

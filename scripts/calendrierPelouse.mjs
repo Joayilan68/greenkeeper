@@ -32,8 +32,8 @@ const PAGES = {
     ouest: { ou: "Dans l'Ouest" }, centre: { ou: "Dans le Centre" }, nord: { ou: "Dans le Nord" }, nord_est: { ou: "Dans le Nord-Est" } } },
   en: { pays: ["IE"], zones: { ouest: { nom: aTraduire("Irlande"), ou: aTraduire("En Irlande") } } },
   de: { pays: ["DE", "AT", "CH", "LU"], zones: {
-    nord: { nom: aTraduire("Allemagne du Nord"), ou: aTraduire("En Allemagne du Nord") },
     nord_est: { nom: aTraduire("Allemagne du Sud-Ouest, Luxembourg, Suisse"), ou: aTraduire("En Allemagne du Sud-Ouest, au Luxembourg et en Suisse"), plus: aTraduire("Luxembourg, Plateau suisse") },
+    nord_allemagne: { nom: aTraduire("Allemagne du Nord"), ou: aTraduire("En Allemagne du Nord") },
     continental: { nom: aTraduire("Est de l'Allemagne, Bavière, Autriche"), ou: aTraduire("Dans l'est de l'Allemagne, en Bavière et en Autriche"), plus: aTraduire("Autriche") } } },
 };
 const laPage = () => PAGES[langueSite().code], zonesPage = () => Object.keys(laPage().zones);
@@ -158,7 +158,7 @@ export function gestes(cle, m) {
   if ((m === 7 || m === 8) && !semis.length) geste("🚫", t("Ni semis, ni engrais"), t("La chaleur et la sécheresse font échouer la levée ; le prochain engrais attend septembre."));
   if (a("engrais_starter")) {
     const min = froid ? 10 : 8;
-    geste("🌱", t("Engrais de démarrage"), moisDe("engrais_starter", cle).length === 1 ? t("Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel.", { min })
+    geste("🌱", t("Engrais de démarrage"), moisDe("engrais_starter", cle).length === 1 ? t("Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel : un peu plus tôt après un hiver doux, plus tard quand le printemps tarde.", { min })
       : m === 2 ? t("Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel ; sinon en mars.", { min })
       : t("Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel, s'il n'a pas été fait en février.", { min }));
   }
@@ -185,7 +185,7 @@ const blocMois = (cle) => `<h3>${t("Les gestes, mois par mois")}</h3><div class=
 // ── Questions fréquentes (texte brut, repris tel quel dans les données structurées FAQPage) ───────────────────────────────
 const jours = (cle) => jour(DATES[cle].tonte);
 function questions() {
-  const zones = zonesPage(), demarrages = new Set(zones.map((c) => moisDe("engrais_starter", c).length));
+  const zones = zonesPage();
   const dates = enFrancais() ? `Du ${jours("sud")} dans le Sud et en Corse au ${jours("nord_est")} dans le Nord-Est : ${zones.slice(2, -1).map((c) => `le ${jours(c)} ${minuscule(dansZone(c))}`).join(", ")}`
     : majuscule(zones.map((c) => t("vers le {date} {ou}", { date: jours(c), ou: minuscule(dansZone(c)) })).join(", "));
   const semis = (ou, c) => `${libelle(ou, t("{printemps}, puis {automne}", { printemps: periode(DATES[c].printemps), automne: periode(DATES[c].automne) }))}.`;
@@ -194,7 +194,7 @@ function questions() {
     [t("Quand semer ou regarnir sa pelouse ?"), t("Quand le sol dépasse 10 °C, au printemps ou à l'automne. {periodes} Jamais en plein été ni en hiver.", { periodes: (enFrancais() ? [["Dans le Centre et en Île-de-France", "centre"], ["Dans le Sud", "sud"]] : zones.map((c) => [dansZone(c), c])).map(([ou, c]) => semis(ou, c)).join(" ") })],
     [t("Quand scarifier le gazon ?"), t("Environ 2 semaines après la première tonte, ou en septembre, seulement s'il y a de la mousse ou du feutre. Laissez au moins 6 mois entre deux scarifications, et ne scarifiez pas un gazon d'ombre : aérez-le.")],
     [t("Quels engrais mettre, et quand ?"), t("Quatre apports au plus dans l'année : démarrage {demarrage}, été en mai ou en juin, automne en septembre ou en octobre, hiver en novembre. Il faut au moins 90 jours entre deux apports, sauf pour l'engrais d'hiver : 45 jours après celui d'automne. Après un semis, attendez 45 à 60 jours.", {
-      demarrage: enFrancais() ? "en février ou en mars (en mars dans le Nord et le Nord-Est)" : demarrages.has(2) ? t("en février ou en mars") : t("en mars") })],
+      demarrage: enFrancais() ? "en mars (dès février dans le Sud et le Sud-Ouest)" : t("en mars") })],
     [t("Ces dates valent-elles pour tous les gazons ?"), t("Oui pour les gazons courants ; c'est la hauteur de coupe qui change. Au printemps : {universel} pour un gazon universel, {sport} pour un gazon de sport, {ombre} à l'ombre, {rustique} pour un gazon rustique. Un gazon de climat chaud, comme le bermuda, dort de novembre à mars.",
       { universel: cm(TONTE.printemps), sport: cm(GAZONS.sport.printemps), ombre: cm(GAZONS.ombre.printemps), rustique: cm(GAZONS.rustique.printemps) })],
     [t("Et en montagne ?"), t("Au-dessus de {altitude} m, le printemps arrive plus tard : ces dates ne conviennent pas. Fiez-vous au sol : à 8 °C, l'herbe repart ; à 10 °C, vous pouvez semer.", { altitude: CLIMAT.altitudeMax })],

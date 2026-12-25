@@ -25,6 +25,7 @@
     "regions": "Nord-Pas-de-Calais",
     "voisins": "Belgique",
     "froid": true,
+    "humide": true,
     "soilMin": 10,
     "soilMax": 25,
     "solPousse": 8,
@@ -44,6 +45,7 @@
   "ouest": {
     "label": "Ouest",
     "regions": "Bretagne, Normandie, Pays de la Loire, côte atlantique",
+    "humide": true,
     "soilMin": 10,
     "soilMax": 26,
     "solPousse": 8,
@@ -154,5 +156,26 @@
     },
     "premiereTonte": [4, 10],
     "eau": { "printemps": "15-20", "ete": "25-30", "canicule": "35-40", "automne": "10-15" }
+  },
+  "nord_allemagne": {
+    "label": "Nord",
+    "horsFrance": true,
+    "froid": true,
+    "humide": true,
+    "soilMin": 10,
+    "soilMax": 25,
+    "solPousse": 8,
+    "automne": {
+      "debutPossible": [8, 15],
+      "debutOptimal": [8, 15],
+      "finOptimal": [9, 10]
+    },
+    "printemps": {
+      "debutPossible": [4, 25],
+      "debutOptimal": [4, 25],
+      "finOptimal": [6, 10]
+    },
+    "premiereTonte": [4, 5],
+    "eau": { "printemps": "15-20", "ete": "22-28", "canicule": "30-35", "automne": "10-15" }
   }
 }

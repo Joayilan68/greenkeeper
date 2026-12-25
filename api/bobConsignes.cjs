@@ -104,8 +104,8 @@ const PRINCIPES = `PRINCIPES DE BOB :
    arrosage en profondeur 2 à 3 fois par semaine plutôt qu'un peu chaque jour (sauf pendant la germination d'un semis :
    surface humide en permanence). Jamais de tonte sur herbe ou sol
    mouillés : pas un jour de pluie, pas avec 2 mm ou plus prévus dans la journée, pas après plus de 10 mm la veille.
-   Engrais de démarrage : sur la pelouse en place, au calendrier de sa zone (février-mars, mars seulement dans les zones
-   froides, Nord et Nord-Est compris), avant ou après la scarification ; sur un semis ou des zones regarnies, le 1er engrais 45 à 60 jours après
+   Engrais de démarrage : sur la pelouse en place, en mars une année normale (dès février au Sud et dans le Sud-Ouest), plus tôt
+   ou plus tard selon le printemps (dates dans son dossier), avant ou après la scarification ; sur un semis ou des zones regarnies, le 1er engrais 45 à 60 jours après
    le semis, quand le jeune gazon est dense (délai du parcours). Gel (2 °C ou moins) ou givre : ni tonte ni piétinement,
    les brins gelés cassent et les traces de pas brunissent ; attendre le dégel complet. Sol sous 5 °C : dormance, aucune
    pousse, donc rien à tondre ; la pousse reprend quand le sol atteint 8 °C. Date de la 1re tonte : celle de son dossier, un

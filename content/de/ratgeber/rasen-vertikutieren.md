@@ -50,7 +50,7 @@ Es gibt **zwei günstige Zeiten**, in denen der Rasen kräftig wächst und sich 
 
 | Region | Vertikutieren im Frühjahr | Aussaat im Frühjahr | Aussaat im Spätsommer |
 |---|---|---|---|
-| Norddeutschland | um den 8. April | 25. April bis 10. Juni | 15. August bis 10. September |
+| Norddeutschland | um den 19. April | 25. April bis 10. Juni | 15. August bis 10. September |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | um den 15. April | 15. April bis 31. Mai | 25. August bis 15. September |
 | Ostdeutschland, Bayern, Österreich | um den 24. April | 25. April bis 31. Mai | 15. August bis 5. September |
 

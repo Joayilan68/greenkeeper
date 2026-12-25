@@ -22,8 +22,8 @@ export function planAnnuel(profile, annee) {
   const z = ZONES[cle];
   const mois = (id) => moisCalendrier(id, cle, profile);
   const naturel = profile?.objectif === "naturel", organique = engraisOrganique(profile);
-  // Gazon rustique : 2 engrais par an au plus (base, « Gazons Spécifiques »)
-  const parSaison = typesGazon(profile).includes("rustique") ? t("2 fois par an au plus sur ton gazon.") : t("Une application sur la période.");
+  // Gazon rustique : 2 engrais organiques par an (base, « Gazons Spécifiques »)
+  const parSaison = typesGazon(profile).includes("rustique") ? t("2 par an sur ton gazon : un au printemps, un à l'automne.") : t("Une application sur la période.");
   const robot = hasRobotTondeuse(profile);
   const gazon = TONTE.types[TONTE.alias[profile?.pelouse] || "universel"];
   const hauteur = (m, entreParentheses) => {

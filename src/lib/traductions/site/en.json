@@ -118,7 +118,6 @@
  "{periode}, sur un sol à {min} °C au moins, gardé humide jusqu'à la levée.": "{periode}, on soil at {min} °C or more, kept moist until the grass comes up.",
  "Ni semis, ni engrais": "No sowing, no fertiliser",
  "La chaleur et la sécheresse font échouer la levée ; le prochain engrais attend septembre.": "In heat and drought the seed fails; the next fertiliser waits until September.",
- "Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel.": "On the established lawn, in mild weather (at least {min} °C in the afternoon) with no frost.",
  "Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel ; sinon en mars.": "On the established lawn, in mild weather (at least {min} °C in the afternoon) with no frost; otherwise in March.",
  "Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel, s'il n'a pas été fait en février.": "On the established lawn, in mild weather (at least {min} °C in the afternoon) with no frost, if it wasn't done in February.",
  "En mai ou en juin, au moins 90 jours après le précédent, jamais sur un sol détrempé.": "In May or June, at least 90 days after the last one, never on waterlogged soil.",
@@ -150,7 +149,6 @@
  "Environ 2 semaines après la première tonte, ou en septembre, seulement s'il y a de la mousse ou du feutre. Laissez au moins 6 mois entre deux scarifications, et ne scarifiez pas un gazon d'ombre : aérez-le.": "About 2 weeks after the first mow, or in September, and only if there is moss or thatch. Leave at least 6 months between two rounds, and don't scarify a shade lawn: aerate it.",
  "Quels engrais mettre, et quand ?": "Which fertilisers, and when?",
  "Quatre apports au plus dans l'année : démarrage {demarrage}, été en mai ou en juin, automne en septembre ou en octobre, hiver en novembre. Il faut au moins 90 jours entre deux apports, sauf pour l'engrais d'hiver : 45 jours après celui d'automne. Après un semis, attendez 45 à 60 jours.": "Four a year at most: starter fertiliser {demarrage}, summer fertiliser in May or June, autumn fertiliser in September or October, winter fertiliser in November. Leave at least 90 days between two of them, except for the winter one: 45 days after the autumn one. After sowing, wait 45 to 60 days.",
- "en février ou en mars": "in February or March",
  "en mars": "in March",
  "Ces dates valent-elles pour tous les gazons ?": "Do these dates apply to every lawn?",
  "Oui pour les gazons courants ; c'est la hauteur de coupe qui change. Au printemps : {universel} pour un gazon universel, {sport} pour un gazon de sport, {ombre} à l'ombre, {rustique} pour un gazon rustique. Un gazon de climat chaud, comme le bermuda, dort de novembre à mars.": "Yes, for common lawns; it's the cutting height that changes. In spring: {universel} for an all-purpose lawn, {sport} for a sports lawn, {ombre} in the shade, {rustique} for a hard-wearing, low-maintenance lawn.",
@@ -199,5 +197,6 @@
  "En Allemagne du Sud-Ouest, au Luxembourg et en Suisse": "In South-West Germany, Luxembourg and Switzerland",
  "Luxembourg, Plateau suisse": "Luxembourg, Swiss Plateau",
  "Est de l'Allemagne, Bavière, Autriche": "Eastern Germany, Bavaria, Austria",
- "Dans l'est de l'Allemagne, en Bavière et en Autriche": "In Eastern Germany, Bavaria and Austria"
+ "Dans l'est de l'Allemagne, en Bavière et en Autriche": "In Eastern Germany, Bavaria and Austria",
+ "Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel : un peu plus tôt après un hiver doux, plus tard quand le printemps tarde.": "On the existing lawn, in mild weather (at least {min} °C in the afternoon) with no frost: a little earlier after a mild winter, later when spring is slow to arrive."
 }

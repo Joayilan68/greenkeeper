@@ -118,7 +118,6 @@
  "{periode}, sur un sol à {min} °C au moins, gardé humide jusqu'à la levée.": "{periode}, bei mindestens {min} °C Bodentemperatur; halte den Boden bis zum Auflaufen feucht.",
  "Ni semis, ni engrais": "Weder säen noch düngen",
  "La chaleur et la sécheresse font échouer la levée ; le prochain engrais attend septembre.": "Bei Hitze und Trockenheit geht die Saat nicht auf; der nächste Dünger wartet bis September.",
- "Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel.": "Auf dem bestehenden Rasen, bei mildem Wetter (nachmittags mindestens {min} °C) und ohne Frost.",
  "Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel ; sinon en mars.": "Auf dem bestehenden Rasen, bei mildem Wetter (nachmittags mindestens {min} °C) und ohne Frost; sonst im März.",
  "Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel, s'il n'a pas été fait en février.": "Auf dem bestehenden Rasen, bei mildem Wetter (nachmittags mindestens {min} °C) und ohne Frost, falls im Februar nicht geschehen.",
  "En mai ou en juin, au moins 90 jours après le précédent, jamais sur un sol détrempé.": "Im Mai oder Juni, mindestens 90 Tage nach dem letzten Dünger, nie auf durchnässtem Boden.",
@@ -150,7 +149,6 @@
  "Environ 2 semaines après la première tonte, ou en septembre, seulement s'il y a de la mousse ou du feutre. Laissez au moins 6 mois entre deux scarifications, et ne scarifiez pas un gazon d'ombre : aérez-le.": "Etwa 2 Wochen nach dem ersten Mähen oder im September, und nur bei Moos oder Filz. Lass mindestens 6 Monate zwischen zwei Durchgängen, und vertikutiere keinen Schattenrasen: Aerifiziere ihn.",
  "Quels engrais mettre, et quand ?": "Welcher Dünger, und wann?",
  "Quatre apports au plus dans l'année : démarrage {demarrage}, été en mai ou en juin, automne en septembre ou en octobre, hiver en novembre. Il faut au moins 90 jours entre deux apports, sauf pour l'engrais d'hiver : 45 jours après celui d'automne. Après un semis, attendez 45 à 60 jours.": "Höchstens vier Gaben im Jahr: Starterdünger {demarrage}, Sommerdünger im Mai oder Juni, Herbstdünger im September oder Oktober, Winterdünger im November. Zwischen zwei Gaben liegen mindestens 90 Tage; nur beim Winterdünger reichen 45 Tage nach dem Herbstdünger. Nach einer Aussaat wartest du 45 bis 60 Tage.",
- "en février ou en mars": "im Februar oder März",
  "en mars": "im März",
  "Ces dates valent-elles pour tous les gazons ?": "Gelten diese Termine für jeden Rasen?",
  "Oui pour les gazons courants ; c'est la hauteur de coupe qui change. Au printemps : {universel} pour un gazon universel, {sport} pour un gazon de sport, {ombre} à l'ombre, {rustique} pour un gazon rustique. Un gazon de climat chaud, comme le bermuda, dort de novembre à mars.": "Ja, für die üblichen Rasen; was sich ändert, ist die Schnitthöhe. Im Frühjahr: {universel} für einen Universalrasen, {sport} für einen Sportrasen, {ombre} im Schatten, {rustique} für einen robusten, pflegeleichten Rasen.",
@@ -199,5 +197,6 @@
  "En Allemagne du Sud-Ouest, au Luxembourg et en Suisse": "In Südwestdeutschland, Luxemburg und der Schweiz",
  "Luxembourg, Plateau suisse": "Luxemburg, Schweizer Mittelland",
  "Est de l'Allemagne, Bavière, Autriche": "Ostdeutschland, Bayern, Österreich",
- "Dans l'est de l'Allemagne, en Bavière et en Autriche": "In Ostdeutschland, Bayern und Österreich"
+ "Dans l'est de l'Allemagne, en Bavière et en Autriche": "In Ostdeutschland, Bayern und Österreich",
+ "Sur la pelouse en place, par temps doux ({min} °C au moins l'après-midi) et sans gel : un peu plus tôt après un hiver doux, plus tard quand le printemps tarde.": "Auf dem bestehenden Rasen, bei mildem Wetter (nachmittags mindestens {min} °C) und ohne Frost: nach einem milden Winter etwas früher, bei spätem Frühling etwas später."
 }

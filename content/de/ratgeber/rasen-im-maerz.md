@@ -9,7 +9,7 @@ fr: pelouse-en-mars
 Der März ist der Neustart: Der Boden erwärmt sich, der Rasen wächst wieder, und der Rasenmäher kommt wieder heraus. Es ist auch der arbeitsreichste Monat des Jahres für den Rasen: erstes Mähen, Starterdünger, Moos bekämpfen und vertikutieren. Hier erfährst du, was zu tun ist, in welcher Reihenfolge und wann in deiner Region.
 
 > **Kurz gesagt**
-> - **Das erste Mähen**: je nach Region zwischen dem 25. März (Norddeutschland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), an einem trockenen Tag mit mindestens 10 °C, auf 6 cm bei einem Universalrasen.
+> - **Das erste Mähen**: in einem normalen Jahr je nach Region zwischen dem 1. April (Südwesten, Luxemburg, Schweizer Mittelland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), nach einem milden Winter schon Ende März; an einem trockenen Tag mit mindestens 10 °C, auf 6 cm bei einem Universalrasen.
 > - **Der Starterdünger**: im März, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen, in Ostdeutschland, Bayern und Österreich etwa 10 Tage später; auf gesäten oder nachgesäten Flächen 45 bis 60 Tage nach der Aussaat.
 > - **Moos**: März und April sind die Monate, um Moos zu bekämpfen, mit mindestens 30 Tagen zwischen zwei Behandlungen.
 > - **Vertikutieren oder aerifizieren**: im Frühjahr; vertikutiert wird etwa 2 Wochen nach dem ersten Mähen, und nie am selben Tag wie aerifiziert.
@@ -21,7 +21,7 @@ Der Rasen wächst wieder, sobald der Boden dauerhaft über **8 °C** liegt; unte
 
 ## Das erste Mähen des Jahres
 
-Der Termin hängt von deiner Region ab: der **25. März** in Norddeutschland, der 1. April im Südwesten, in Luxemburg und im Schweizer Mittelland, um den **10. April** in Ostdeutschland, Bayern und Österreich. Es kann etwas früher kommen, wenn der Boden schon 8 °C erreicht.
+Der Termin hängt von deiner Region ab: der **1. April** im Südwesten, in Luxemburg und im Schweizer Mittelland, um den **5. April** in Norddeutschland, um den **10. April** in Ostdeutschland, Bayern und Österreich. Nach einem milden Winter, wenn der Boden schon 8 °C erreicht, kommt es früher: dann ist Ende März Mähzeit.
 
 - **Ein trockener Tag mit mindestens 10 °C**: nicht mähen an einem Regentag, wenn für den Tag 2 mm Regen oder mehr angesagt sind, und nicht am Tag nach starkem Regen (mehr als 10 mm).
 - **Hoch**: 6 cm bei einem Universalrasen, ohne je mehr als ein Drittel der Halmlänge abzuschneiden.
@@ -65,7 +65,7 @@ Gegossen wird im März nur bei Trockenheit: Der Regen vom Vortag zählt mit dem 
 
 | Region | Erstes Mähen | Starterdünger | Aussaat ab |
 |---|---|---|---|
-| Norddeutschland | 25. März | März, Höchstwerte 10 °C | 25. April |
+| Norddeutschland | um den 5. April | März, Höchstwerte 10 °C | 25. April |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 1. April | März, Höchstwerte 10 °C | 15. April |
 | Ostdeutschland, Bayern, Österreich | um den 10. April | Ende März bis Anfang April | 25. April |
 
@@ -90,7 +90,7 @@ Im April stellt sich der Rhythmus ein: regelmäßiges Mähen, Vertikutieren, Nac
 
 ### Darf man den Rasen im März mähen?
 
-In Norddeutschland ja, ab dem 25. März; im Südwesten, in Luxemburg und im Schweizer Mittelland ab dem 1. April, in Ostdeutschland, Bayern und Österreich um den 10. April, etwas früher, wenn der Boden schon 8 °C erreicht. Wähle einen trockenen Tag mit mindestens 10 °C und mähe auf 6 cm.
+Nach einem milden Winter ja, am Monatsende, wenn der Boden schon 8 °C erreicht und das Gras deutlich gewachsen ist. In einem normalen Jahr wartest du bis April: ab dem 1. im Südwesten, in Luxemburg und im Schweizer Mittelland, um den 5. in Norddeutschland, um den 10. in Ostdeutschland, Bayern und Österreich. Wähle einen trockenen Tag mit mindestens 10 °C und mähe auf 6 cm.
 
 ### Wann kommt der Frühjahrsdünger?
 

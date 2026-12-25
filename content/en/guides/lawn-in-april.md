@@ -13,7 +13,7 @@ April is the month when the lawn really gets into its season: the grass grows fa
 > - **Mowing**: every 5 to 7 days, at 5–6 cm for an all-purpose lawn, never more than a third of the height at once.
 > - **Scarifying**: about 2 weeks after the first mow, on a dry day of at least 10 °C; then overseed straight away: the sowing window opens in early April.
 > - **Sowing or overseeding**: from 1 April to 15 May in Ireland, once the soil reaches at least 10 °C.
-> - **No fertiliser in April**: the starter fertiliser goes on in March, the summer fertiliser in May–June, at least 90 days later.
+> - **No fertiliser in April**: the starter fertiliser goes on in March (early April if spring was late), the summer fertiliser in May–June, at least 90 days later.
 > - **Moss and weeds**: April is the last month for treating moss before September; weeding begins, by hand, in dry weather of at least 10 °C.
 
 ## April: the lawn grows fast
@@ -58,7 +58,7 @@ For a new lawn without waiting for seed to come up, turf can be laid from March 
 
 ## Fertiliser: not in April
 
-There is no fertiliser on April's calendar. The starter fertiliser goes on in March; the next one, the summer fertiliser, comes in May–June, at least 90 days after the last: one fertiliser per season (see [spring fertiliser](/conseils/engrais-gazon-printemps)). On areas you sow or overseed in April, the first fertiliser comes 45 to 60 days after sowing, when the young grass is dense. If you have limed, leave 3 to 4 weeks between the lime and a nitrogen fertiliser.
+In a normal year there is no fertiliser on April's calendar. The starter fertiliser goes on in March, and until mid-April only when spring has been late; the next one, the summer fertiliser, comes in May–June, at least 90 days after the last: one fertiliser per season (see [spring fertiliser](/conseils/engrais-gazon-printemps)). On areas you sow or overseed in April, the first fertiliser comes 45 to 60 days after sowing, when the young grass is dense. If you have limed, leave 3 to 4 weeks between the lime and a nitrogen fertiliser.
 
 A biostimulant isn't a fertiliser: you can use one from March to October, with at least 30 days between two applications (see [lawn biostimulants](/conseils/biostimulant-gazon)).
 
@@ -132,7 +132,7 @@ Yes: in Ireland the spring sowing window runs from 1 April to 15 May, once the s
 
 ### Should you fertilise the lawn in April?
 
-No: the starter fertiliser goes on in March, and the summer fertiliser comes in May–June, at least 90 days later.
+No, except early in the month if spring was late: the starter fertiliser goes on in March, and the summer fertiliser comes in May–June, at least 90 days later.
 
 ### When should you start weeding the lawn?
 
