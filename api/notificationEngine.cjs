@@ -27,6 +27,7 @@
 
 const { zoneDuJardin, fuseauJardin, paysCouvert, ZONES, canSow } = require("./parcoursEngine.cjs");
 const { decimale, enLangue, jourMois, langueActive, nomMois, pourcent, t, tn } = require("./langue.cjs");
+const { ouvert } = require("./ouverture.cjs");
 const CALENDRIER = require("../src/lib/calendrierActions.json");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const PLUIE_TONTE = TONTE_GAZON.pluie;
@@ -637,16 +638,17 @@ function conseilDuJour(today, month, astucesLigue = []) {
 }
 
 // ── Annonces aux utilisateurs (src/lib/annonces.json) ─────────────────────
-// Annonce en cours ce jour-là (dates de Paris, bornes incluses)
+// Annonce en cours ce jour-là (dates de Paris, bornes incluses) ; celle d'une fonction attend son ouverture (enAttente.json)
 function annonceDuJour(today) {
-  return ANNONCES.find(a => today >= a.debut && today <= a.fin) || null;
+  return ANNONCES.find(a => today >= a.debut && today <= a.fin && (!a.ouvert || ouvert(...a.ouvert))) || null;
 }
 
-// Texte de l'annonce pour un compte : seulement les comptes créés avant l'annonce ; l'offre de saison pour un compte
-// sans Premium quand elle est en cours ({ prixOffre, finOffre }), sinon le texte général
-function annoncePour(annonce, { creeLe, premium, offre }) {
+// Texte de l'annonce pour un compte : seulement les comptes créés avant l'annonce, et les jardins de son pays si elle en a un ;
+// l'offre de saison pour un compte sans Premium quand elle est en cours ({ prixOffre, finOffre }), sinon le texte général
+function annoncePour(annonce, { creeLe, premium, offre, pays }) {
   if (!annonce || !creeLe || new Date(creeLe).toISOString().slice(0, 10) >= annonce.comptesAvant) return null;
-  const corps = !premium && offre ? t(annonce.corpsGratuit, offre) : t(annonce.corps);
+  if (annonce.pays && (pays || "FR") !== annonce.pays) return null;
+  const corps = !premium && offre && annonce.corpsGratuit ? t(annonce.corpsGratuit, offre) : t(annonce.corps);
   return { id: annonce.id, titre: t(annonce.titre), corps, url: annonce.url };
 }
 

@@ -77,7 +77,7 @@ for (const [fichier, extraire] of Object.entries(JSON_A_TRADUIRE)) {
 const noms = (x) => Object.entries(x || {}).flatMap(([cle, v]) => cle === "label" ? [v] : typeof v === "object" ? noms(v) : []);
 for (const nom of noms(CATALOGUE)) ajouter(nom);
 // Annonces aux utilisateurs, envoyées par la tâche du matin
-for (const a of JSON.parse(readFileSync(join(RACINE, "src/lib/annonces.json"), "utf8")).annonces) for (const texte of [a.titre, a.corps, a.corpsGratuit]) ajouter(texte, null, serveur);
+for (const a of JSON.parse(readFileSync(join(RACINE, "src/lib/annonces.json"), "utf8")).annonces) for (const texte of [a.titre, a.corps, a.corpsGratuit].filter(Boolean)) ajouter(texte, null, serveur);
 for (const { label } of JSON.parse(readFileSync(join(RACINE, "src/lib/themesConseils.json"), "utf8")).themes) ajouter(label, null, site);
 const PAGES_CONSEILS = ["scripts/conseils-template.mjs", "scripts/rubriqueConseils.mjs", "scripts/calendrierPelouse.mjs"].map((f) => join(RACINE, f));
 const TEXTES_LEGAUX = join(RACINE, "src/pages/Legal.jsx");

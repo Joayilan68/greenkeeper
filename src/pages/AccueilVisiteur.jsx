@@ -6,7 +6,7 @@
 // de propre au navigateur (window, document, localStorage) hors des effets, des clics et des lectures protégées.
 import { useEffect, useState } from "react";
 import { trackFunnel, trackFunnelOncePerSession } from "../lib/funnel";
-import { codeRecu } from "../lib/codeParrainage";
+import { codeDePro, codeRecu } from "../lib/codeParrainage";
 import { periodeLigue, dateLongue } from "../lib/ligueHiver";
 import { RESEAUX } from "../lib/reseaux";
 import { articlesVisiteur, chargerListe, insecables } from "../lib/conseilsApp";
@@ -57,7 +57,7 @@ function conseilDuJour() {
 }
 
 export default function AccueilVisiteur({ articlesDuMoment }) {
-  const code = codeRecu(); // arrivé par un lien de parrainage ou de créateur
+  const code = codeRecu(); // arrivé par un lien de parrainage, de créateur ou de paysagiste
   const ligue = periodeLigue();
   const saison = SAISONS[Number(jourParis().slice(5, 7))];
   const conseil = conseilDuJour();
@@ -146,12 +146,12 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         <h1 style={{ fontSize:"clamp(19px,5.6vw,24px)", fontWeight:900, lineHeight:1.2, margin:"0 2px 6px", textWrap:"balance" }}>{t("Une belle pelouse, jour après jour")}</h1>
         <p style={{ fontSize:14, lineHeight:1.5, color:G.muted, margin:"0 2px 16px" }}>{t("L'app d'entretien du gazon : Bob te dit quoi faire et quand, selon ta météo et ta région. Gratuit.")}</p>
 
-        {/* ── Code de parrainage ou créateur reçu par lien ── */}
+        {/* ── Code reçu par lien ── */}
         {code && (
           <Lien data-tuile="visiteur-code" {...versSignup("code")} style={{ ...carte, display:"block", background:"linear-gradient(135deg,rgba(249,168,37,0.22),rgba(13,43,26,0.6))",
             border:"1px solid rgba(249,168,37,0.45)", textAlign:"center" }}>
-            <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>{t("🎁 Code {code} : 1 mois de Premium offert", { code })}</div>
-            <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>{t("Crée ton compte, le mois offert s'active tout seul.")}</div>
+            <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>{codeDePro(code) ? t("🎁 Cadeau de ton paysagiste : 1 an de Premium offert") : t("🎁 Code {code} : 1 mois de Premium offert", { code })}</div>
+            <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>{codeDePro(code) ? t("Crée ton compte, l'année offerte s'active toute seule.") : t("Crée ton compte, le mois offert s'active tout seul.")}</div>
           </Lien>
         )}
 

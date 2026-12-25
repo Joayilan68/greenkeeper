@@ -129,7 +129,19 @@
       el("p", null, lien("Lire les conditions des partenaires", "/conditions-partenaires")),
       el("label", { class: "case" }, case_, "J'ai lu et j'accepte les conditions des partenaires et ces tarifs."), bouton("Accepter", "conditions", () => ({ accepte: case_.checked })));
   }
-  function vuePartenaire({ partenaire: p, tarifs, contacts }) {
+  // Lien à envoyer à ses clients : un an de Premium offert (api/parrainage.cjs)
+  function carteCadeau(c) {
+    const message = el("textarea", { rows: 5, readonly: true, "aria-label": "Message à envoyer à vos clients" }), etat = el("p", { class: "etat", role: "status" });
+    message.value = `Bonjour, merci de votre confiance. Pour garder une belle pelouse après nos travaux, je vous offre un an de Mongazon360 Premium, l'app qui dit quoi faire dans votre jardin et quand : ${c.lien}`;
+    return el("section", { class: "carte" }, el("h2", null, "Un an de Premium à offrir à vos clients"),
+      para("Après un chantier, envoyez ce message à votre client : il crée son compte avec votre lien et son année est offerte. Vous ne payez rien, lui non plus."), message,
+      el("div", { class: "action" }, el("button", { type: "button", class: "btn clair", onclick: async () => {
+        message.select();
+        try { await navigator.clipboard.writeText(message.value); etat.textContent = fr("Message copié."); } catch { etat.textContent = fr("Message sélectionné : copiez-le."); }
+      } }, "Copier le message"), etat),
+      petit(`Réservé à vos clients : ${c.parAn} par an au plus. ${c.clients ? `${plusieurs(c.clients, "1 client l'a utilisé", "clients l'ont utilisé")} ces 12 derniers mois.` : ""}`));
+  }
+  function vuePartenaire({ partenaire: p, tarifs, cadeau, contacts }) {
     const aAccepter = p.conditions !== p.version && p.statut !== "terminee";
     if (p.statut === "terminee") return [p.entreprise, para("Votre partenariat est terminé : vous ne recevez plus de demandes."), historique(contacts)];
     if (p.statut === "contactee") return [p.entreprise, aAccepter ? conditions(p, tarifs) : el("section", { class: "carte" }, el("h2", null, "Conditions acceptées"),
@@ -145,6 +157,7 @@
       !inactif && (nouvelles.length ? nouvelles.map(carteDemande) : para(`Aucune pour l'instant. La prochaine demande à moins de ${p.rayon} km de ${p.commune} vous arrivera par email.`)),
       clients.length > 0 && el("h2", null, `Clients à appeler (${clients.length})`), clients.map(carteClient),
       historique(contacts.filter((c) => !clients.includes(c) && !nouvelles.includes(c))),
+      cadeau && carteCadeau(cadeau),
       replie("Mon entreprise et mes réglages", fiche([["Services", travaux(p.services)], ["Secteur", `${p.rayon} km autour de ${p.commune}`], ["Assurance", p.assurance_fin && `valable jusqu'au ${new Date(p.assurance_fin).toLocaleDateString("fr-FR")}`],
         ["Contact « entretien »", tarifs && euros(tarifs.entretien)], ["Contact « projet »", tarifs && euros(tarifs.projet)], ["Conditions", p.conditions_le && `acceptées le ${new Date(p.conditions_le).toLocaleDateString("fr-FR")}`]]),
         para("Un changement ? Écrivez-nous à ", lien(MODELE.email, `mailto:${MODELE.email}`), ". ", lien("Conditions des partenaires", "/conditions-partenaires")),

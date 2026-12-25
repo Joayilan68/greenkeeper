@@ -44,6 +44,7 @@ function Partenaire({ p, agir, occupe }) {
         {p.message && <><br />« {p.message} »</>}
         {p.annuaire && <><br />Annuaire officiel : {p.annuaire.actif ? `✅ ${p.annuaire.nom}, ${p.annuaire.commune} (${p.annuaire.activite})` : "❌ établissement introuvable ou fermé"}</>}
         {p.proposes > 0 && <><br />{p.proposes} demande(s) proposée(s), {p.payes} acceptée(s), {p.appeles} appel(s), {p.rembourses} remboursée(s), {euros(p.encaisse)} encaissés</>}
+        {p.clients > 0 && <><br />{p.clients} client(s) inscrit(s) avec son lien « un an de Premium »</>}
         {p.suspension_motif && <><br />Motif de la suspension : {p.suspension_motif}</>}
       </div>
       {suivie && (

@@ -185,7 +185,7 @@ export function espacePage() {
 export function conditionsPage() {
   const [, tete, texte] = readFileSync(new URL("../content/conditions-partenaires.md", import.meta.url), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   const [titre, description] = ["title", "description"].map((c) => tete.match(new RegExp(`^${c}: (.+)$`, "m"))[1]);
-  const valeurs = { ...EDITEUR, ...JOURS, ...REGLES.remboursement, maxPros: MAX };
+  const valeurs = { ...EDITEUR, ...JOURS, ...REGLES.remboursement, maxPros: MAX, parAn: REGLES.cadeau.parAn };
   const html = marked.parse(texte.replace(/\{(\w+)\}/g, (_, c) => { if (!(c in valeurs)) throw new Error(`[seo] conditions des partenaires : {${c}} inconnu`); return valeurs[c]; }));
   const jsonLd = { "@context": "https://schema.org", "@type": "WebPage", name: titre, url: `${SITE}/conditions-partenaires`, inLanguage: "fr", description };
   return page({ title: `${titre} — Mongazon360®`, description, path: "/conditions-partenaires", ogType: "website", noindex: true, sobre: true, jsonLd,

@@ -66,7 +66,11 @@ Votre nom d'entreprise et votre commune figurent dans la liste publique de nos p
 
 Dans votre espace, vous voyez vos demandes, vos contacts payés et vos factures. Nous gardons aussi des chiffres sur le service (demandes, acceptations, remboursements) et l'avis que nous demandons aux clients un mois après l'appel. Cet avis n'est pas publié ; s'il nous conduit à une décision vous concernant, nous vous disons pourquoi. Le détail de vos données et de vos droits est dans notre [politique de confidentialité](/confidentialite).
 
-## 9. Pause, suspension et fin
+## 9. Un an de Premium à offrir à vos clients
+
+Votre espace contient un lien à envoyer à vos clients après un chantier. Celui qui crée son compte avec ce lien reçoit un an de Mongazon360 Premium, sans carte ni renouvellement automatique. Ce cadeau est gratuit pour vous et pour lui, dans la limite de {parAn} clients par an. Il est réservé à vos clients : ne le publiez pas. Le lien s'arrête avec votre partenariat, sans effet sur les années déjà offertes.
+
+## 10. Pause, suspension et fin
 
 **Vous** pouvez suspendre l'envoi des demandes ou quitter le service à tout moment, dans votre espace, sans frais ni préavis. Un contact déjà payé reste à appeler.
 
@@ -74,11 +78,11 @@ Dans votre espace, vous voyez vos demandes, vos contacts payés et vos factures.
 
 Nous pouvons mettre fin au partenariat avec un préavis de 30 jours et un motif écrit. Ce préavis ne s'applique pas si la loi nous oblige à arrêter plus tôt ou si vous avez manqué plusieurs fois à ces conditions.
 
-## 10. Changement de ces conditions ou des tarifs
+## 11. Changement de ces conditions ou des tarifs
 
 Nous vous prévenons par email au moins 15 jours avant, et davantage si le changement vous demande une adaptation importante. Vous pouvez refuser en quittant le service avant cette date. Un contact déjà proposé garde son prix.
 
-## 11. Responsabilité, désaccord et droit applicable
+## 12. Responsabilité, désaccord et droit applicable
 
 Nous répondons du bon fonctionnement du service : transmettre des demandes confirmées par la personne et rembourser les contacts dans les cas prévus. Nous ne garantissons ni la signature d'un devis, ni le montant des travaux.
 

@@ -9,6 +9,7 @@ import SERVICES from "../lib/servicesPartenaires.json";
 import TROUVER_UN_PRO from "../lib/trouverUnPro.json";
 import { card, btn } from "../lib/styles";
 import { ouvert } from "../lib/ouverture";
+import { anneeOfferte, lienPro, proOuvert } from "../lib/lienPro";
 import { t, tMessage } from "../lib/langue";
 
 const PROPOSES = ["regarnissage", "scarification", "traitements", "creation", "tonte"];
@@ -19,14 +20,14 @@ const cadre = { ...card(), background:"rgba(249,168,37,0.08)", border:"1px solid
 const Titre = () => <div style={{ fontSize:14, fontWeight:800, color:"#ffe082", marginBottom:4 }}>{t("🧑‍🌾 Besoin d'un pro pour ces travaux ?")}</div>;
 const texte = { fontSize:12, color:"#a5d6a7", lineHeight:1.6, marginBottom:10 };
 
-export default function BesoinPro({ travauxDetectes = [] }) {
+export default function BesoinPro({ profile, travauxDetectes = [] }) {
   if (!ouvert("trouverUnPro", "demandes")) return <ListeAttente travauxDetectes={travauxDetectes} />;
-  const offre = new Date().toISOString().slice(0, 10) <= TROUVER_UN_PRO.offre.fin;
+  if (!proOuvert(profile)) return null; // outre-mer
   return (
     <div data-carte="besoin-pro" style={cadre}>
       <Titre />
-      <div style={texte}>{t("Décris-les en deux minutes : {n} paysagistes au plus de ton secteur t'appellent. C'est gratuit et sans engagement.", { n: TROUVER_UN_PRO.maxPros })}{offre && <><br />{t("🎁 Un an de Premium t'est offert dès que l'un d'eux t'a appelé.")}</>}</div>
-      <a href={`/trouver-un-pro?utm_source=app&utm_medium=diagnostic&utm_campaign=trouver-un-pro&page=diagnostic#travaux=${travauxDetectes.join(",")}`}
+      <div style={texte}>{t("Décris-les en deux minutes : {n} paysagistes au plus de ton secteur t'appellent. C'est gratuit et sans engagement.", { n: TROUVER_UN_PRO.maxPros })}{anneeOfferte() && <><br />{t("🎁 Un an de Premium t'est offert dès que l'un d'eux t'a appelé.")}</>}</div>
+      <a href={lienPro("diagnostic", travauxDetectes)}
         style={{ ...btn.primary, fontSize:14, padding:"12px", textAlign:"center", textDecoration:"none", boxSizing:"border-box" }}>{t("Décrire mes travaux")}</a>
     </div>
   );

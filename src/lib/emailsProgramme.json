@@ -1,5 +1,5 @@
 {
-  "_source": "Programme d'emails aux abonnés sans compte (demande de Jordan du 24/12/2026 : les recontacter selon un programme de communication), lu par le serveur seulement (api/emailsProgramme.cjs). « bienvenue » : 3 emails automatiques après la confirmation. « campagnes » : emails de saison, un mardi, inscrits d'avance dans Pilotage → Réseaux et validés par Jordan ; avec « attente », rien n'est inscrit tant que ce qui manque n'est pas fait. Conseils tirés de la base de connaissances et des articles, fonctions en prod seulement, textes en « vous ». Un paragraphe avec « mois » ne paraît que ces mois-là ; avec « offre », seulement pendant l'offre de saison (src/lib/offreSaison.json, qui donne aussi {prixMensuel}, {prixAnnuel}, {prixOffre} et {finOffre}).",
+  "_source": "Programme d'emails aux abonnés sans compte (demande de Jordan du 24/12/2026 : les recontacter selon un programme de communication), lu par le serveur seulement (api/emailsProgramme.cjs). « bienvenue » : 3 emails automatiques après la confirmation. « campagnes » : emails de saison, un mardi, inscrits d'avance dans Pilotage → Réseaux et validés par Jordan ; avec « attente », rien n'est inscrit tant que ce qui manque n'est pas fait. Avec « ouvert », rien n'est inscrit tant que cette fonction n'est pas ouverte en production (enAttente.json). Conseils tirés de la base de connaissances et des articles, fonctions en prod seulement, textes en « vous ». Un paragraphe avec « mois » ne paraît que ces mois-là ; avec « offre », seulement pendant l'offre de saison (src/lib/offreSaison.json, qui donne aussi {prixMensuel}, {prixAnnuel}, {prixOffre} et {finOffre}) ; {finAnneePro} : dernier jour de l'année offerte de « Trouver un pro » (src/lib/trouverUnPro.json).",
   "bienvenue": [
     {
       "jours": 2,
@@ -79,9 +79,17 @@
       "bouton": { "texte": "Savoir quand tondre chez moi", "lien": "/signup" }
     },
     {
-      "date": "2027-04-06",
-      "objet": "« Trouver un pro » est ouvert",
-      "attente": "texte à écrire à l'ouverture de « Trouver un pro » dans l'app"
+      "date": "2027-03-23",
+      "ouvert": ["trouverUnPro", "demandes"],
+      "objet": "Un paysagiste vous appelle, un an de Premium offert",
+      "accroche": "Décrivez vos travaux en deux minutes : c'est gratuit et sans engagement.",
+      "titre": "🧑‍🌾 « Trouver un pro » est ouvert",
+      "paragraphes": [
+        "Créer une pelouse, la regarnir, tailler les haies : certains chantiers demandent du temps ou du matériel. « Trouver un pro » est fait pour eux.",
+        "Décrivez vos travaux en deux minutes. Votre demande est proposée, sans vos coordonnées, à 3 paysagistes au plus de votre secteur. Ceux qui l'acceptent vous appellent, et vous choisissez librement.",
+        "🎁 Jusqu'au {finAnneePro}, un an de Mongazon360 Premium vous est offert dès que l'un d'eux vous a appelé."
+      ],
+      "bouton": { "texte": "Décrire mes travaux", "lien": "/trouver-un-pro" }
     },
     {
       "date": "2027-05-11",

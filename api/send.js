@@ -290,7 +290,7 @@ module.exports = async function handler(req, res) {
             const pm = u.public_metadata || {};
             const premium = pm.isSubscribed === true || ["active", "trialing"].includes(pm.subscriptionStatus)
               || clerkGuestActive(pm) || essaiActif(u.created_at);
-            annonceParCompte[u.id] = enLangue(langueDuProfil(u.id), () => annoncePour(annonce, { creeLe: u.created_at, premium,
+            annonceParCompte[u.id] = enLangue(langueDuProfil(u.id), () => annoncePour(annonce, { creeLe: u.created_at, premium, pays: profileMap[u.id]?.pays,
               offre: offre && { prixOffre: prix(OFFRE.prixOffre), finOffre: finOffre(offre) } }));
           }
         } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — annonce aux utilisateurs", e); }

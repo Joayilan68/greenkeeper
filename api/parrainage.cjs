@@ -5,9 +5,13 @@
 //   - Filleul : 1 mois de Premium offert à l'inscription (Premium offert, règle unique api/premium.cjs).
 //   - Parrain : 1 mois offert par filleul actif (2 jours d'utilisation de l'app), 12 par an au plus ;
 //     abonné → crédit Stripe d'un mois sur la prochaine facture. Récompenses versées par la tâche du matin.
+//   - Partenaire de « Trouver un pro » : un code (PRO7K3QF) pour offrir un an de Premium à ses clients, 50 par an au plus
+//     (« cadeau » de trouverUnPro.json) ; il ne marche que tant que son espace est ouvert.
 // Conditions publiées dans les CGV (article « Parrainage et codes créateurs »).
 
+const { randomInt } = require("crypto");
 const { aTraduire, langueDuCompte } = require("./langue.cjs");
+const { cadeau: CADEAU } = require("../src/lib/trouverUnPro.json");
 
 const MOIS_OFFERT_JOURS = 30;
 const RECOMPENSES_PAR_AN = 12;
@@ -16,6 +20,7 @@ const JOURS_FILLEUL_ACTIF = 2; // filleul actif : app utilisée au moins 2 jours
 
 const normCode = (c) => String(c || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
 const codeValide = (c) => /^[A-Z0-9]{3,16}$/.test(c);
+const codeDePro = (c) => /^PRO\d[A-Z0-9]{4}$/.test(c); // même règle dans l'app (src/lib/codeParrainage.js)
 const lien = (code) => `https://mongazon360.fr/?p=${code}`;
 
 const clerkClient = () => require("@clerk/backend").createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
@@ -87,12 +92,40 @@ async function monCode(sb, userId) {
   };
 }
 
-// Code saisi ou reçu par lien à l'inscription : 1 mois offert au filleul. Erreurs lisibles par l'utilisateur.
+// Clients d'un partenaire inscrits avec son code au cours des 12 derniers mois
+const clientsOfferts = async (sb, code) => {
+  const { count, error } = await sb.from("parrainages").select("filleul_id", { count: "exact", head: true })
+    .eq("code", code).gte("created_at", new Date(Date.now() - 365 * 86400000).toISOString());
+  if (error) throw error;
+  return count || 0;
+};
+// Code d'un partenaire, créé à la première ouverture de son espace
+async function codeDuPartenaire(sb, partenaireId) {
+  const lire = async () => (await sb.from("codes").select("code").eq("partenaire_id", partenaireId).maybeSingle()).data?.code;
+  let code = await lire();
+  for (let i = 0; i < 5 && !code; i++) {
+    const signes = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ", nouveau = `PRO${randomInt(2, 10)}${Array.from({ length: 4 }, () => signes[randomInt(signes.length)]).join("")}`;
+    const { error } = await sb.from("codes").insert({ code: nouveau, type: "pro", partenaire_id: partenaireId });
+    if (!error) code = nouveau;
+    else if (error.code !== "23505") throw error;
+    else code = await lire(); // créé au même moment par un autre onglet
+  }
+  if (!code) throw new Error("Code du partenaire impossible à créer");
+  return { lien: lien(code), clients: await clientsOfferts(sb, code), parAn: CADEAU.parAn };
+}
+// Le code d'un partenaire marche tant que son espace est ouvert, dans la limite de l'année
+async function codeProValable(sb, c) {
+  const { data: p } = await sb.from("partenaires_demandes").select("statut, suspendu_le").eq("id", c.partenaire_id).maybeSingle();
+  return p?.statut === "acceptee" && !p.suspendu_le && await clientsOfferts(sb, c.code) < CADEAU.parAn;
+}
+
+// Code saisi ou reçu par lien à l'inscription : 1 mois offert au filleul, 1 an au client d'un partenaire. Erreurs lisibles
+// par l'utilisateur.
 async function utiliserCode(sb, userId, brut) {
   const code = normCode(brut);
   if (!codeValide(code)) throw new Error(aTraduire("Code invalide"));
-  const { data: c } = await sb.from("codes").select("code, type, user_id, actif").eq("code", code).maybeSingle();
-  if (!c || !c.actif) throw new Error(aTraduire("Ce code n'existe pas ou n'est plus actif"));
+  const { data: c } = await sb.from("codes").select("code, type, user_id, actif, partenaire_id").eq("code", code).maybeSingle();
+  if (!c || !c.actif || (c.type === "pro" && !await codeProValable(sb, c))) throw new Error(aTraduire("Ce code n'existe pas ou n'est plus actif"));
   if (c.user_id === userId) throw new Error(aTraduire("Tu ne peux pas utiliser ton propre code"));
   const u = await clerkClient().users.getUser(userId);
   if (Date.now() - u.createdAt > 7 * 86400000) throw new Error(aTraduire("Le code se saisit dans les 7 jours qui suivent l'inscription"));
@@ -101,7 +134,8 @@ async function utiliserCode(sb, userId, brut) {
   const { error } = await sb.from("parrainages").insert({ filleul_id: userId, code });
   if (error) throw error;
   const subscribed = u.publicMetadata?.isSubscribed === true;
-  const until = subscribed ? null : await offrirJours(sb, userId, MOIS_OFFERT_JOURS, `${c.type === "createur" ? "Code créateur" : "Parrainage"} ${code}`);
+  const libelle = { createur: "Code créateur", pro: "Cadeau d'un paysagiste" }[c.type] || "Parrainage";
+  const until = subscribed ? null : await offrirJours(sb, userId, c.type === "pro" ? CADEAU.jours : MOIS_OFFERT_JOURS, `${libelle} ${code}`);
   return { code, type: c.type, until };
 }
 
@@ -203,10 +237,11 @@ async function statsCodes(sb, clerkUsers) {
 async function enregistrerCreateur(sb, { code, nom, email, commissionPct, dureeMois, actif }) {
   const c = normCode(code);
   if (!codeValide(c)) throw new Error("Code : 3 à 16 lettres ou chiffres");
+  if (codeDePro(c)) throw new Error("PRO suivi d'un chiffre : réservé aux codes des paysagistes partenaires");
   const pct = Number(commissionPct);
   if (!(pct >= 0 && pct <= 100)) throw new Error("Commission entre 0 et 100 %");
   const { data: existant } = await sb.from("codes").select("type").eq("code", c).maybeSingle();
-  if (existant && existant.type !== "createur") throw new Error("Ce code est déjà pris par un parrain");
+  if (existant && existant.type !== "createur") throw new Error("Ce code est déjà pris");
   const { error } = await sb.from("codes").upsert({
     code: c, type: "createur", nom: String(nom || "").slice(0, 80) || null, email: String(email || "").slice(0, 120) || null,
     commission_pct: pct, duree_mois: Number(dureeMois) > 0 ? Number(dureeMois) : 12, actif: actif !== false,
@@ -214,4 +249,4 @@ async function enregistrerCreateur(sb, { code, nom, email, commissionPct, dureeM
   if (error) throw error;
 }
 
-module.exports = { normCode, monCode, utiliserCode, recompenserParrains, statsCodes, enregistrerCreateur, offrirJours, crediterAbonne };
+module.exports = { normCode, monCode, codeDuPartenaire, utiliserCode, recompenserParrains, statsCodes, enregistrerCreateur, offrirJours, crediterAbonne };

@@ -18,6 +18,7 @@ import CompteARebours from "../components/CompteARebours";
 import { PaysNonCouvert } from "../components/HorsCalendrier";
 import AvecPremium from "../components/AvecPremium";
 import CarteNouveautes from "../components/CarteNouveautes";
+import CarteTrouverUnPro from "../components/CarteTrouverUnPro";
 import MaPelouse from "../components/MaPelouse";
 import QuestionExperience from "../components/ExperienceJardinier";
 import QuestionAvis from "../components/AvisApp";
@@ -140,8 +141,9 @@ export default function Dashboard() {
 
       <div style={scroll}>
 
-        {/* ── NOUVEAUTÉS DU 22/11 (comptes créés avant cette mise en prod) ── */}
+        {/* ── NOUVEAUTÉS DE LA DERNIÈRE MISE EN PROD, « TROUVER UN PRO » ── */}
         <CarteNouveautes />
+        <CarteTrouverUnPro profile={profile} />
 
         {/* ── NOTIF PUSH ────────────────────────────────────────────────────── */}
         {isSupported && showPushBanner && (

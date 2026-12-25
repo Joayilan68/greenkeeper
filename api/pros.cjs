@@ -48,13 +48,14 @@ function numero(v) {
 // Précisions montrées à un pro avant son paiement : sans numéro, adresse email ni lien
 const masquer = (m) => (m || "").replace(/[^\s@]+@[^\s@]+/g, "•••").replace(/(https?:\/\/|www\.)\S+/gi, "•••").replace(/(\+?\d[\s.()/-]*){8,}/g, "••• ").trim();
 
-// Jour de Paris (« AAAA-MM-JJ »), n jours ouvrés en France après une date
+const jourParis = (le) => new Date(le).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }); // « AAAA-MM-JJ »
+// Jour de Paris, n jours ouvrés en France après une date
 const FERIES = ["01-01", "05-01", "05-08", "07-14", "08-15", "11-01", "11-11", "12-25"];
 async function joursOuvres(le, n) {
   const { ajouter, paques } = await import("../src/lib/retractation.mjs");
   const chome = (j) => [0, 6].includes(new Date(`${j}T12:00:00Z`).getUTCDay()) || FERIES.includes(j.slice(5))
     || [1, 39, 50].some((k) => ajouter(paques(Number(j.slice(0, 4))), k) === j); // lundi de Pâques, Ascension, lundi de Pentecôte
-  let jour = new Date(le).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+  let jour = jourParis(le);
   for (let i = 0; i < n; i++) do jour = ajouter(jour, 1); while (chome(jour));
   return jour;
 }
@@ -78,7 +79,8 @@ async function lireTarifs() {
   return t?.entretien > 0 && t?.projet > 0 ? t : null;
 }
 const typeDe = (travaux) => (travaux.some((t) => REGLES.projet.includes(t)) ? "projet" : "entretien");
-const offreEnCours = () => process.env.VERCEL_ENV !== "production" || (todayParis() >= OFFRE.debut && todayParis() <= OFFRE.fin);
+// Année offerte : demande envoyée pendant l'offre, même si l'appel vient après son dernier jour
+const pendantOffre = (d) => process.env.VERCEL_ENV !== "production" || (jourParis(d.created_at) >= OFFRE.debut && jourParis(d.created_at) <= OFFRE.fin);
 
 const ouverte = (d) => d.statut === "confirmee" && depuis(d.confirmee_le) < JOURS.ouverte * JOUR;
 const paye = (c) => ["paye", "appele", "rembourse"].includes(c.statut);
@@ -200,7 +202,7 @@ async function dejaOfferte(sb, d) {
   const trouvees = await Promise.all(champs.map(([c, v]) => lire(sb.from("pros_demandes").select("id").eq(c, v).not("annee_offerte_le", "is", null).limit(1))));
   return trouvees.some((l) => l.length);
 }
-const anneeAOffrir = async (sb, d) => offreEnCours() && !await dejaOfferte(sb, d);
+const anneeAOffrir = async (sb, d) => pendantOffre(d) && !await dejaOfferte(sb, d);
 
 // L'appel a eu lieu, d'après le pro ou la personne : le contact est clos, l'année de Premium est offerte
 async function appelConfirme(sb, c, d, par, adresse) {
@@ -309,6 +311,7 @@ async function etatPartenaire(sb, p) {
     partenaire: { entreprise: p.entreprise, commune: p.commune || p.code_postal, rayon: p.rayon_km || RAYON_KM, services: sesServices(p), statut: p.statut, pause: p.pause,
       suspendu: p.suspendu_le && p.suspension_motif, assurance_fin: p.assurance_fin, conditions: p.conditions_version, conditions_le: p.conditions_acceptees_le, version: VERSION_CONDITIONS },
     tarifs: await lireTarifs(),
+    cadeau: p.statut === "acceptee" && !p.suspendu_le ? await require("./parrainage.cjs").codeDuPartenaire(sb, p.id) : null,
     contacts: contacts.map((c) => vueContact(c, d[c.demande_id], tous.filter((x) => x.demande_id === c.demande_id))),
   };
 }

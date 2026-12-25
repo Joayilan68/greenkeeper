@@ -568,26 +568,33 @@ fetch("/api/send?type=partenaire",{method:"POST",headers:{"Content-Type":"applic
 .catch(function(e){bouton.disabled=false;etat.textContent=e.message||"L'envoi n'a pas abouti. Réessayez dans un instant ou écrivez-nous à contact@mongazon360.fr.";});
 });})();</script>`;
 
+// « Trouver un pro » ouvert aux particuliers (en production : enAttente.json) : textes des pros, encarts des articles, liens
+const DEMANDES_OUVERTES = ouverture.ouvert("trouverUnPro", "demandes");
 // Textes communs à la page « Devenir partenaire » et au prospectus A5 (scripts/prospectus.mjs), où le formulaire est sur le site
 export const PARTENAIRES = {
   titre: ["Paysagistes, jardiniers", "recevez des demandes de travaux près de chez vous"],
-  chapo: "Au printemps 2027, l'application Mongazon360 ouvre « Trouver un pro ». Nous choisissons dès maintenant les entreprises qui recevront les demandes de leur secteur.",
+  chapo: DEMANDES_OUVERTES ? "Avec « Trouver un pro », les particuliers de votre secteur décrivent leurs travaux sur Mongazon360. Vous recevez leur demande, et vous choisissez celles qui vous conviennent."
+    : "Au printemps 2027, l'application Mongazon360 ouvre « Trouver un pro ». Nous choisissons dès maintenant les entreprises qui recevront les demandes de leur secteur.",
   bref: ["Mongazon360 aide les particuliers à entretenir leur pelouse : diagnostic photo, conseils selon la météo de leur commune, plan d'entretien saison par saison.",
     "Avec « Trouver un pro », ils demandent un professionnel de leur secteur quand un chantier dépasse ce qu'ils peuvent faire eux-mêmes.",
     "Vous payez seulement les contacts que vous acceptez, sans abonnement ni commission.",
+    "Vous offrez un an de Mongazon360 Premium à vos clients, par un lien à leur envoyer après le chantier.",
     "Nous répondons à chaque entreprise sous 2 jours ouvrés, avec nos conditions et nos tarifs."],
   etapes: (formulaire) => [["Vous présentez votre entreprise", `${formulaire} : vos services, votre zone d'intervention, vos coordonnées.`],
     ["Nous vous répondons", "sous 2 jours ouvrés, avec nos conditions et nos tarifs."],
     ["Vous recevez les demandes", "de votre secteur, avec le besoin du client et sa commune, et vous acceptez celles qui vous conviennent."]],
   conditions: [["📩", "Vous payez les contacts acceptés", "seulement, sans abonnement ni commission."],
     ["↩️", "Un contact injoignable", "vous est remboursé."],
+    ["🎁", "Un an de Premium à offrir à vos clients", "par un lien à leur envoyer après le chantier."],
     ["📋", "Nos tarifs", "vous sont envoyés en détail avec notre réponse."]],
   questions: [
-    ["Quand arriveront les premières demandes ?", "À l'ouverture de « Trouver un pro », au printemps 2027. D'ici là, nous étudions votre demande et vous recevez nos conditions."],
-    ["Quelles demandes vais-je recevoir ?", "Celles de votre secteur, selon votre rayon d'intervention, qui correspondent à vos services. Chaque demande précise le besoin du client et sa commune."],
-    ["Qui fait ces demandes ?", "Des particuliers qui entretiennent leur pelouse avec Mongazon360 et qui ont besoin d'un professionnel. Leurs coordonnées ne sont transmises qu'à leur demande."],
+    ["Quand arriveront les premières demandes ?", DEMANDES_OUVERTES ? "Dès que votre espace est ouvert et qu'un particulier de votre secteur demande l'un de vos services. Nous ne promettons pas un nombre de demandes : il dépend de votre secteur."
+      : "À l'ouverture de « Trouver un pro », au printemps 2027. D'ici là, nous étudions votre demande et vous recevez nos conditions."],
+    ["Quelles demandes vais-je recevoir ?", "Celles de votre secteur, selon votre rayon d'intervention, qui correspondent à vos services. Chaque demande précise le besoin du client et sa commune, et 3 entreprises au plus peuvent l'accepter."],
+    ["Qui fait ces demandes ?", "Des particuliers qui décrivent leurs travaux sur Mongazon360 et confirment leur demande par email. Vous recevez leurs coordonnées quand vous l'acceptez."],
     ["Combien ça coûte ?", "Vous payez chaque contact que vous acceptez, et un contact injoignable vous est remboursé. Ni abonnement, ni commission sur vos chantiers. Nos tarifs vous sont envoyés avec notre réponse."],
     ["Suis-je engagé en envoyant ma demande ?", "Non. Vous recevez d'abord nos conditions et nos tarifs, puis vous décidez."],
+    ["Comment choisissez-vous les entreprises prévenues ?", "Parmi celles qui couvrent la commune du client, d'abord celles qui font le plus de travaux demandés, puis celles qui ont reçu le moins de demandes ce mois-ci, puis les plus proches. Personne ne peut payer pour passer devant."],
   ],
 };
 
@@ -617,6 +624,7 @@ ${PARTENAIRES.bref.map(t => `<li>${t}</li>`).join("\n")}</ul></blockquote>
 <div class="services">${services.map(([cle, libelle]) => `<a href="#demande" data-service="${cle}"><span aria-hidden="true">${ICONES_SERVICES[cle] || "🌿"}</span>${esc(libelle)}</a>`).join("")}</div>
 <h2 id="conditions">Nos conditions</h2>
 <ul class="fonctions">${PARTENAIRES.conditions.map(([icone, fort, texte]) => `<li><span aria-hidden="true">${icone}</span><div><b>${fort}</b> ${texte}</div></li>`).join("\n")}</ul>
+${ouverture.ouvert("trouverUnPro", "partenaires") ? '<p><a href="/conditions-partenaires">Lire les conditions des partenaires</a></p>' : ""}
 <h2 id="demande">Devenir partenaire</h2>
 <form id="demande-form" class="form">
 ${champ("entreprise", "Entreprise *", 'required maxlength="120" autocomplete="organization"')}
@@ -749,7 +757,7 @@ ${texteCommunique}</div>
 <h2 id="partenaires">Marques et professionnels</h2>
 <div class="duo"><section class="carte"><h3>Marques d'équipements</h3><p>Mongazon360 se connecte aux robots tondeuses et à l'arrosage Husqvarna et Gardena, et aux stations météo Ecowitt (offre Premium). Votre marque veut être compatible ?</p>
 <p><a class="lien" href="mailto:${EDITEUR.email}?subject=Partenariat%20marque">Écrivez-nous ›</a></p></section>
-<section class="carte"><h3>Paysagistes et jardiniers</h3><p>Recevez des demandes de clients près de chez vous avec « Trouver un pro », qui ouvre au printemps 2027.</p>
+<section class="carte"><h3>Paysagistes et jardiniers</h3><p>Recevez des demandes de clients près de chez vous avec « Trouver un pro »${DEMANDES_OUVERTES ? "" : ", qui ouvre au printemps 2027"}.</p>
 <p><a class="lien" href="/partenaires">Devenir partenaire ›</a></p></section></div>
 <h2 id="questions">Questions fréquentes</h2>
 <div class="faq"><div class="qr"><h3>L'application est-elle gratuite ?</h3><p>Oui. Sans compte : la météo du jour de sa commune, le conseil de Bob du jour, un diagnostic photo d'essai et tous les articles. Le compte gratuit ajoute le plan d'entretien jour par jour, les conseils et alertes, et les parcours semis et regarnissage. Premium (${euros(PRIX.prixMensuel)} par mois ou ${euros(PRIX.prixAnnuel)} par an) ajoute le diagnostic photo, le plan annuel complet, la météo complète et les équipements connectés.</p></div>
@@ -771,7 +779,6 @@ ${surCettePage(parties)}
 // Service ouvert : bouton vers la page « Trouver un pro », travaux de l'article cochés. Fermé (production, enAttente.json) : liste
 // d'attente (go de Jordan du 31/10/2026), email, code postal et travaux → /api/send?type=pro-attente (api/trouverUnPro.cjs) ;
 // source = origine de la visite, campagne = utm_campaign.
-const DEMANDES_OUVERTES = ouverture.ouvert("trouverUnPro", "demandes");
 const TROUVER_UN_PRO = JSON.parse(readFileSync(new URL("../src/lib/trouverUnPro.json", import.meta.url), "utf8"));
 const CSS_PRO = `
 .pro{margin:28px 0;padding:18px;border-radius:16px;background:#fffdf5;border:1px solid #ecd9a8;border-left:5px solid #f9a825}

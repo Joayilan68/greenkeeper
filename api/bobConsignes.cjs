@@ -12,6 +12,7 @@ const { liensAmazon, PAYS_COUVERTS } = require("./parcoursEngine.cjs");
 const { permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
 const { dictionnaire, MOTS_JUSTES } = require("./langue.cjs");
 const { ouvert } = require("./ouverture.cjs");
+const TROUVER_UN_PRO = require("../src/lib/trouverUnPro.json");
 
 const SITE = "https://mongazon360.fr";
 const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
@@ -21,6 +22,18 @@ const liste = (noms, mot = "ou") => noms.length < 2 ? noms.join("") : `${noms.sl
 
 const PAYS = liste(PAYS_COUVERTS.filter((code) => code !== "MC").map((code) => code === "FR" ? "France métropolitaine"
   : new Intl.DisplayNames(["fr"], { type: "region" }).of(code)), "et");
+
+// ── « Trouver un pro » : ouvert, ou liste d'attente (src/lib/enAttente.json) ─────────────────────────────────────────────
+const PRO = ouvert("trouverUnPro", "demandes")
+  ? `- « Trouver un pro » (jardins en France métropolitaine ; depuis « Mon gazon », ou sous le résultat d'un diagnostic qui trouve
+  des problèmes) : l'utilisateur décrit ses travaux (tonte, haies, scarification, regarnissage, création, arrosage, robot,
+  traitements) et confirme par email ; ${TROUVER_UN_PRO.maxPros} paysagistes partenaires au plus de son secteur l'appellent, gratuitement et sans
+  engagement${TROUVER_UN_PRO.offre.fin >= new Date().toISOString().slice(0, 10) ? " ; un an de Premium lui est offert dès que l'un d'eux l'a appelé" : ""}. Ne recommande jamais une entreprise toi-même.`
+  : `- « Besoin d'un pro pour ces travaux ? » (jardins en France ; sous le résultat d'un diagnostic qui trouve des problèmes, et
+  dans les articles Conseils des gros travaux : création, gazon en plaques, semis, scarification, arrosage automatique,
+  robot) : liste d'attente de « Trouver un pro », qui ouvre ${TROUVER_UN_PRO.ouverture} (un paysagiste ou un jardinier de son
+  secteur) ; l'utilisateur laisse son email, son code postal et ses travaux, et il est prévenu à l'ouverture. Avant
+  l'ouverture, aucun pro n'est proposé ni recommandé.`;
 
 // ── Équipements connectables ici : en production, pas ceux de src/lib/enAttente.json ────────────────────────────────────
 const STATIONS = liste([
@@ -70,11 +83,7 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   sol, son gazon et son équipement), en PDF, inclus dans Premium.
 - « Mes équipements » (depuis « Mon gazon », inclus dans Premium) : ${APPAREILS} à connecter à l'app ; elle
   s'en sert pour ses conseils et propose une commande au robot ou à l'arrosage, envoyée seulement si l'utilisateur la valide.
-- « Besoin d'un pro pour ces travaux ? » (jardins en France ; sous le résultat d'un diagnostic qui trouve des problèmes, et
-  dans les articles Conseils des gros travaux : création, gazon en plaques, semis, scarification, arrosage automatique,
-  robot) : liste d'attente de « Trouver un pro », qui ouvre au printemps 2027 (un paysagiste ou un jardinier de son
-  secteur) ; l'utilisateur laisse son email, son code postal et ses travaux, et il est prévenu à l'ouverture. Avant
-  l'ouverture, aucun pro n'est proposé ni recommandé.
+${PRO}
 - Parcours guidés « Création » (nouveau gazon) et « Regarnissage » : fenêtre de semis selon la température du sol, étapes et
   arrosages jour par jour.
 - Notifications (ou emails) de conseils, jusqu'à 2 par jour ; alertes gel et canicule ; thèmes, rythme et heure à régler dans

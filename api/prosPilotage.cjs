@@ -28,13 +28,17 @@ function resumer(contacts) {
 }
 
 async function etat(sb) {
-  const [attente, partenaires, contacts, demandes, tarifs] = await Promise.all([
+  const [attente, partenaires, contacts, demandes, tarifs, codes] = await Promise.all([
     lire(sb.from("pros_attente").select("departement, travaux, prevenu_le").limit(5000)),
     lire(sb.from("partenaires_demandes").select("*").order("created_at", { ascending: false }).limit(1000)),
     lire(sb.from("pros_contacts").select("*").order("created_at", { ascending: false }).limit(5000)),
     lire(sb.from("pros_demandes").select("id, created_at, statut, confirmee_le, commune, departement, travaux, source, campagne, annee_offerte_le").order("created_at", { ascending: false }).limit(1000)),
     lireTarifs(),
+    lire(sb.from("codes").select("code, partenaire_id").eq("type", "pro").limit(1000)),
   ]);
+  // Clients inscrits avec le lien d'un partenaire (un an de Premium offert)
+  const inscrits = codes.length ? await lire(sb.from("parrainages").select("code").in("code", codes.map((c) => c.code)).limit(5000)) : [];
+  const clients = (partenaire) => inscrits.filter((i) => i.code === codes.find((c) => c.partenaire_id === partenaire)?.code).length;
   const parDep = {}, travaux = {};
   const ligne = (d) => (parDep[d] ||= { departement: d, particuliers: 0, demandes: 0, pros: 0, actifs: 0 });
   for (const a of attente) { ligne(a.departement).particuliers++; for (const t of a.travaux) travaux[t] = (travaux[t] || 0) + 1; }
@@ -46,7 +50,7 @@ async function etat(sb) {
     departements: Object.values(parDep).sort((a, b) => b.demandes - a.demandes || b.particuliers - a.particuliers || b.pros - a.pros),
     total: { ...resumer(contacts), demandes: demandes.length, confirmees: demandes.filter((d) => d.confirmee_le).length, annees: demandes.filter((d) => d.annee_offerte_le).length,
       contestes: contacts.filter((c) => c.conteste_le).length, avis: notes.length, moyenne: notes.length ? notes.reduce((s, n) => s + n, 0) / notes.length : null },
-    partenaires: partenaires.map(({ jeton, stripe_client, lat, lon, ...p }) => ({ ...p, situee: lat !== null, actif: actif({ ...p, lat }), ...resumer(contacts.filter((c) => c.partenaire_id === p.id)) })),
+    partenaires: partenaires.map(({ jeton, stripe_client, lat, lon, ...p }) => ({ ...p, situee: lat !== null, actif: actif({ ...p, lat }), clients: clients(p.id), ...resumer(contacts.filter((c) => c.partenaire_id === p.id)) })),
     demandes: demandes.slice(0, 30).map((d) => ({ ...d, ...resumer(contacts.filter((c) => c.demande_id === d.id)) })),
   };
 }
