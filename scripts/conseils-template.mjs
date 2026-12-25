@@ -1,6 +1,7 @@
 // scripts/conseils-template.mjs — gabarit HTML statique de la rubrique « Conseils gazon »
 // (pages complètes sans JavaScript : lisibles par Google et par les aperçus de partage).
 import { readFileSync, existsSync } from "node:fs";
+import { marked } from "marked";
 import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID } from "../src/lib/platform.js";
 import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
@@ -657,7 +658,9 @@ const CSS_PRESSE = `
 .visuels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
 .visuels .fiche img{aspect-ratio:1/1;object-fit:contain;background:#eef3ef}
 .lecture article .note{font-size:14px;color:#5b6f61}
-@media(max-width:640px){.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}.visuels{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lecture article .communique{padding:24px 26px 12px}.lecture article .communique .note{margin:0}.lecture article .communique h3{margin:6px 0 14px;font-size:22px;line-height:1.25;color:#1a4731}
+.communique blockquote{margin:18px 0;padding:14px 18px;border-left:4px solid #2e7d32;font-style:italic}.communique blockquote p:last-child{font-style:normal;font-size:15px;color:#5b6f61}
+@media(max-width:640px){.lecture article .communique{padding:18px 18px 8px}.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}.visuels{grid-template-columns:repeat(2,minmax(0,1fr))}
 .visuels .fiche{flex-direction:column}.visuels .fiche img{width:100%;min-width:0;height:auto;aspect-ratio:1/1}}`;
 
 const VISUELS_PRESSE = [
@@ -669,6 +672,21 @@ const VISUELS_PRESSE = [
   { fichier: "pelouse-mongazon360.jpg", nom: "Notre pelouse", detail: "Photo, 2016 × 908" },
 ];
 const KIT_PRESSE = "/presse/kit-presse-mongazon360.zip";
+// Communiqué (demande de Jordan du 25/12/2026) : texte dans content/communique.md, prix et nombre de guides écrits au build
+const communique = nbArticles => {
+  const [, tete, texte] = readFileSync(new URL("../content/communique.md", import.meta.url), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const [titre, date] = ["title", "date"].map(c => tete.match(new RegExp(`^${c}: (.+)$`, "m"))[1]);
+  const valeurs = { guides: nbArticles, prixMensuel: euros(PRIX.prixMensuel), prixAnnuel: euros(PRIX.prixAnnuel) };
+  return { titre, date, html: marked.parse(texte.replace(/\{(\w+)\}/g, (_, c) => { if (!(c in valeurs)) throw new Error(`[seo] communiqué : {${c}} inconnu`); return valeurs[c]; })) };
+};
+// Sujets proposés aux rédactions : mois des travaux et guides qui les traitent
+export const SUJETS_PRESSE = [
+  ["🌱", "Mars : la première tonte", "la date région par région, la hauteur à garder, l'herbe mouillée", "premiere-tonte-printemps"],
+  ["🍀", "Mars et avril : la mousse", "pourquoi elle revient, ce qui la fait vraiment reculer", "mousse-pelouse"],
+  ["🧹", "Avril : la scarification", "quand la faire, à quelle profondeur, et quand s'en passer", "scarifier-pelouse"],
+  ["💧", "De juin à août : arroser moins, arroser mieux", "la bonne dose selon le sol, et les heures à éviter", "combien-arroser-pelouse"],
+  ["🍂", "De fin août à octobre : regarnir", "une pelouse clairsemée redevient dense, étape par étape", "regarnir-gazon-automne"],
+];
 const vignettePresse = f => `/images/presse/vignettes/${f.replace(/\.\w+$/, ".webp")}`;
 
 const scriptPresse = () => `<script>(function(){
@@ -693,14 +711,15 @@ export function pressePage(nbArticles, tailleKitMo) {
       founder: { "@type": "Person", name: "Jordan" }, sameAs: RESEAUX.map(r => r.url) } };
   const kit = `Télécharger le kit presse${tailleKitMo ? ` (ZIP, ${String(tailleKitMo).replace(".", ",")} Mo)` : ""}`;
   const avant = enTete({ id: "titre-presse", photo: "/images/presse/bandeau.webp", page: "Presse",
-    puces: [["visuels", "📰 Espace presse"], ["partenaires", "🤝 Marques et pros"]], titre: "Mongazon360 pour la presse",
-    chapo: "Présentation, chiffres clés, visuels à télécharger et contacts : tout pour parler de Mongazon360, l'application qui guide l'entretien du gazon.",
+    puces: [["communique", "📰 Le communiqué"], ["sujets", "🌱 Des sujets de saison"], ["partenaires", "🤝 Marques et pros"]], titre: "Mongazon360 pour la presse",
+    chapo: "Communiqué, sujets de saison, chiffres clés, visuels à télécharger et contact : tout pour parler de Mongazon360, l'application qui guide l'entretien du gazon.",
     actions: `<a class="btn" href="${KIT_PRESSE}" download data-kit="kit">📦 ${kit}</a><a class="sec" href="#contact">Contact presse</a>` });
   for (const v of VISUELS_PRESSE) for (const f of [`public/presse/${v.fichier}`, `public${vignettePresse(v.fichier)}`]) {
     if (!existsSync(f)) throw new Error(`[seo] page Presse : ${f} introuvable`);
   }
   const visuels = VISUELS_PRESSE.map(v => `<a class="fiche" href="/presse/${v.fichier}" download data-kit="${v.fichier}"><img src="${vignettePresse(v.fichier)}" alt="${esc(v.nom)}" loading="lazy" width="480" height="480" /><span class="c"><span class="et">Télécharger</span><b>${esc(v.nom)}</b><span class="d">${esc(v.detail)}</span></span></a>`).join("");
-  const parties = [["application", "Ce que fait l'application"], ["visuels", "Visuels à télécharger"], ["partenaires", "Marques et professionnels"],
+  const { titre: titreCommunique, date: dateCommunique, html: texteCommunique } = communique(nbArticles);
+  const parties = [["communique", "Le communiqué"], ["sujets", "Des sujets de saison"], ["application", "Ce que fait l'application"], ["visuels", "Visuels à télécharger"], ["partenaires", "Marques et professionnels"],
     ["questions", "Questions fréquentes"], ["contact", "Contact presse"]];
   const article = typo(`<article>
 <blockquote class="bref"><p><strong>En bref</strong></p><ul>
@@ -710,6 +729,12 @@ export function pressePage(nbArticles, tailleKitMo) {
 <li>Créée en France par Jordan, son fondateur.</li></ul></blockquote>
 <div class="chiffres"><div><b>${nbArticles}</b><span>guides de conseils gratuits</span></div><div><b>7</b><span>zones climatiques de France</span></div>
 <div><b>Gratuit</b><span>Premium dès ${euros(PRIX.prixMensuel)} par mois</span></div><div><b>Android</b><span>sur Google Play, et sur le web</span></div></div>
+<h2 id="communique">Le communiqué</h2>
+<div class="carte communique"><p class="note">${esc(dateCommunique)}</p><h3>${esc(titreCommunique)}</h3>
+${texteCommunique}</div>
+<h2 id="sujets">Des sujets de saison pour vos pages</h2>
+<p>Nos guides sont écrits à partir d'une base agronomique, avec des dates par région. Vous pouvez en reprendre les conseils en citant « Mongazon360 ». Un chiffre, une date pour votre région, une question d'auditeur ou de lecteur : <a href="#contact">écrivez-nous</a>.</p>
+<ul class="fonctions">${SUJETS_PRESSE.map(([icone, titre, detail, slug]) => `<li><span aria-hidden="true">${icone}</span><div><b>${esc(titre)}</b> : ${esc(detail)}. <a href="/conseils/${slug}">Le guide</a></div></li>`).join("\n")}</ul>
 <h2 id="application">Ce que fait l'application</h2>
 <ul class="fonctions"><li><span aria-hidden="true">📅</span>Un plan d'entretien personnalisé et les actions du jour, selon la météo</li>
 <li><span aria-hidden="true">📸</span>Le diagnostic photo de la pelouse par Bob, l'assistant</li>

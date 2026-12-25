@@ -2932,3 +2932,8 @@ du premier onglet).
   comptes créés de septembre à novembre n'est revenu une semaine ou plus après son inscription (août : 8 sur 33) : à suivre à la reprise.
   Tableau des articles : une visite qui ouvre plus de 30 pages Conseils est une relecture de tout le site, elle n'est plus comptée
   (65 lectures au lieu de 118).
+- 25/12/2026 — Go de Jordan pour la suite prévue : janvier pour la presse, LawnMaster et les paysagistes, aucune fonction nouvelle avant
+  mars sauf « Trouver un pro ». Presse, sur STA : communiqué « Première tonte : une application française calcule la date, commune par
+  commune » et cinq sujets de saison sur la page Presse. Liste des rédactions et messages prêts dans une page privée de Jordan ; envois
+  en trois temps : magazines de jardinage début janvier, presse locale et maison connectée début février, radios et journaux régionaux
+  mi-février avec la date calculée pour leurs villes. Rien n'est envoyé sans son accord.

@@ -402,6 +402,12 @@
   `offreSaison.json`. Marques citées : seulement celles qu'on peut citer (jamais Netatmo, Davis ni Rachio sans leur accord
   écrit). Vue et téléchargements comptés dans `funnel_events` au premier geste (`presse_vue`, `presse_kit`), robots exclus.
   La capture de l'accueil montre la ligue d'hiver : à refaire en février.
+  Communiqué (`content/communique.md` ; prix et nombre de guides écrits au build) et sujets de saison (`SUJETS_PRESSE`) sur la même
+  page (demande de Jordan du 25/12/2026 ; STA). Rédactions contactées à la main par Jordan, une par une, avec sa page privée « Emails à
+  envoyer » (claude.ai : adresse publique ou formulaire de chaque rédaction, objet et texte à copier, suivi) : magazines de jardinage en
+  janvier, presse locale et maison connectée début février, radios et journaux régionaux mi-février avec la date de la première tonte
+  de leurs villes. Seulement des adresses lues sur les pages publiques des rédactions ; la liste reste hors du dépôt ; rien ne part
+  sans l'accord de Jordan sur les textes.
 - L'app dans les pages Conseils (en prod depuis le 22/11/2026, décisions de Jordan des 28, 30 et 31/10/2026) : catalogue unique
   `src/lib/argumentsApp.json` (fonctions en prod seulement, textes en « vous », jamais de promesse fausse) ; dans chaque
   article, un bandeau sous le titre qui ne cache pas le texte, 3 encarts (après « En bref », au milieu, à la fin), un

@@ -18,7 +18,7 @@
 //    lue dans l'app, au nom de l'article français (dist/conseils-app/<langue>/<slug français>.json).
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, rmSync } from "node:fs";
 import { marked } from "marked";
-import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
+import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, SUJETS_PRESSE, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
 import { ARTICLES, enFrancais, enLangue, langueSite, LANGUES_SITE } from "./langueSite.mjs";
 import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
@@ -204,7 +204,7 @@ for (const a of articles) if (!surLeSite(a)) for (const dossier of ["vignettes",
 
 // « Lire l'article » des actions d'Aujourd'hui : chaque article cité doit exister
 const slugs = new Set(articles.map(a => a.slug));
-for (const [liste, l] of Object.entries({ ARTICLES_STA, GUIDES_PRINTEMPS, GUIDES_CALENDRIER })) for (const s of l) if (!slugs.has(s)) throw new Error(`[seo] article inconnu « ${s} » (${liste})`);
+for (const [liste, l] of Object.entries({ ARTICLES_STA, GUIDES_PRINTEMPS, GUIDES_CALENDRIER, SUJETS_PRESSE: SUJETS_PRESSE.map(s => s[3]) })) for (const s of l) if (!slugs.has(s)) throw new Error(`[seo] article inconnu « ${s} » (${liste})`);
 const ARTICLES_ACTIONS = JSON.parse(readFileSync("src/lib/articlesActions.json", "utf8")).actions;
 for (const [action, r] of Object.entries(ARTICLES_ACTIONS)) for (const s of [r.article, ...Object.values(r.mois || {})]) {
   if (!slugs.has(s)) throw new Error(`[seo] src/lib/articlesActions.json : article inconnu « ${s} » (action ${action})`);
