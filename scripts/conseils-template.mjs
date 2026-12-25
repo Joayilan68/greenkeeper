@@ -20,6 +20,7 @@ export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;
 const INSECABLE = "\u00a0";
 export const typo = (html) => String(html).split(/(<[^>]*>)/).map(s => s.startsWith("<") ? s : s
   .replace(/ ([?!:;»])/g, `${INSECABLE}$1`).replace(/« /g, `«${INSECABLE}`)
+  .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${INSECABLE}`)
   .replace(/(\d) (°C|%|€|m²|km\/h|mm\/h|mm|cm|km|kg|L|h|g|m)(?![\wÀ-ÿ²/])/g, `$1${INSECABLE}$2`)).join("");
 
 const CSS = `

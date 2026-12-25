@@ -334,7 +334,7 @@
 - Rubrique « Conseils gazon » : un article = un fichier `content/conseils/<slug>.md` (en-tête title, description,
   saison, date). Les paragraphes « Mongazon360 » ne citent que des fonctions qui existent réellement dans l'app.
   La liste des articles est publiée dans `/conseils.json` : Bob (api/ai-assistant.js) y renvoie automatiquement.
-  Espaces insécables (avant ? ! : ; », après «, entre un nombre et son unité) ajoutées au build dans le texte affiché
+  Espaces insécables (avant ? ! : ; », après «, dans « 2 500 », entre un nombre et son unité) ajoutées au build dans le texte affiché
   (`typo`, `scripts/conseils-template.mjs` ; titres, descriptions et balises de référencement inchangés) : ne pas en saisir
   dans les articles.
   Photo d'article facultative (en-tête `image` et `image_alt`, fichier dans `public/images/conseils`, 1200 × 800, sans
@@ -537,7 +537,8 @@
   `medias/pinterest/<slug>.jpg` du dépôt (hors du site), déposé dans le stockage de Supabase (`pinterest/<slug>.jpg`,
   `scripts/medias.mjs` ; levier 9 du plan de stockage, en prod depuis le 21/12/2026) et servi à
   `https://mongazon360.fr/images/pinterest/<slug>.jpg`, l'adresse lue par Pinterest : ne jamais le supprimer ni le renommer.
-  Nouvel article : créer son épingle au même format, la déposer et vérifier son adresse, puis sa vignette et sa photo
+  Nouvel article : créer son épingle (`scripts/epingle-conseils.py <slug> <photo> [cadrage]` : titre et saison lus dans
+  l'article ; jamais deux fois la même photo), la déposer et vérifier son adresse, puis sa vignette et sa photo
   d'en-tête (photo du sujet et de la saison, sinon `/usr/bin/python3 scripts/vignettes-conseils.py`), et importer l'épingle
   dans Pinterest (fichier .csv), lien vers l'article suivi de
   `?utm_source=pinterest&utm_medium=social&utm_campaign=<slug>` (source « pinterest » dans Pilotage → Activité).

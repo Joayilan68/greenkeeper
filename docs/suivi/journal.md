@@ -2922,3 +2922,13 @@ du premier onglet).
   un robot prêté pour la saison contre un test honnête sur nos deux pelouses, et non des publications payées (audience trop petite
   aujourd'hui). Email prêt sur sa page d'actions. Même jour, demande de Jordan : contacter la presse régionale, nationale et
   spécialisée d'ici le 2/02 (communiqué, liste et emails à préparer en janvier).
+- 25/12/2026 — Article du vendredi : « Pelouse en juin : que faire ? Arrosage, tonte haute et engrais » (français, anglais, allemand ; prod,
+  main b240435). Hauteurs d'été par type de gazon, arrosage par sol et par région, dernier mois de l'engrais d'été, semis jusqu'au 10 juin
+  dans le Nord seulement, canicule. 55 articles, dont 29 traduits. Veille des forums : mousse en décembre, tonte en hiver, trous à
+  combler : déjà couverts. Épingles des nouveaux articles créées désormais par `scripts/epingle-conseils.py`.
+- 25/12/2026 — Point des stats (partie « Point du 25/12 » du bilan, tableau des articles, catalogue des réponses de groupe). Du 10 au 24/12 :
+  76 visites (129 avant ; trajectoire : 190 par semaine), Google 50, page Facebook 3 (27 avant) ; 19 entrées dans l'app, 0 inscription,
+  0 Premium. Search Console, 8 → 23/12 : 56 clics (59), 5 207 affichages, position 17,0 ; 54 articles sur 54 dans Google. Aucun des 14
+  comptes créés de septembre à novembre n'est revenu une semaine ou plus après son inscription (août : 8 sur 33) : à suivre à la reprise.
+  Tableau des articles : une visite qui ouvre plus de 30 pages Conseils est une relecture de tout le site, elle n'est plus comptée
+  (65 lectures au lieu de 118).
