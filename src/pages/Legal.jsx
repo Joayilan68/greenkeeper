@@ -4,17 +4,22 @@ import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
 import { card, scroll, btn } from "../lib/styles";
 import MAJ from "../lib/textesLegaux.json";
 import EDITEUR from "../lib/editeur.json";
+import TROUVER_UN_PRO from "../lib/trouverUnPro.json";
 import { dateEcrite, langueActive, t, T } from "../lib/langue";
 import { ouvert } from "../lib/ouverture";
 
 // Textes légaux : mentions légales, confidentialité, CGU, CGV, cookies. Écrits à partir des documents du cabinet d'avocats
 // (juin 2026), tenus à jour par nous depuis (décision de Jordan du 10/11/2026) ; ils ne disent que ce que l'app fait vraiment.
 // Le français est la version de référence ; traductions à part, chargées avec ces pages : src/lib/traductions/legal.
-// Équipements et boutiques cités : seulement ceux qui sont ouverts ici (src/lib/enAttente.json).
+// Équipements, boutiques et services cités : seulement ceux qui sont ouverts ici (src/lib/enAttente.json).
 
 // Date de mise à jour de chaque texte : src/lib/textesLegaux.json (celle des CGV est aussi la version notée avec chaque
 // abonnement, api/create-checkout.js)
 const miseAJour = (texte) => t("Mise à jour : {date}", { date: dateEcrite(new Date(MAJ[texte] + "T12:00:00"), { day:"numeric", month:"long", year:"numeric" }) });
+
+// « 1er mars 2027 »
+const leJour = (jour) => dateEcrite(new Date(jour + "T12:00:00"), { day:"numeric", month:"long", year:"numeric" });
+const PRO = { ...TROUVER_UN_PRO.offre, n: TROUVER_UN_PRO.maxPros };
 
 // « a, b ou c »
 const ou = (noms) => {
@@ -203,6 +208,7 @@ export function Confidentialite() {
             <T texte={"• <0>Géolocalisation</0> (météo locale) — Base légale : consentement"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Connexion d'équipements</0> ({equipements}, à la demande de l'utilisateur dans « Mes équipements ») — Base légale : exécution du contrat"}
               vars={{ equipements: ou([t("station météo"), t("robot tondeuse"), t("arrosage¦équipement"), ouvert("camera") && t("caméra"), ouvert("box") && t("box domotique")]) }} balises={[GRAS]} /><br/>
+            {ouvert("trouverUnPro", "demandes") && <><T texte={"• <0>« Trouver un pro »</0> (transmission de votre demande de travaux à des paysagistes partenaires, qui vous appellent, article 5.6) — Base légale : consentement"} balises={[GRAS]} /><br/></>}
             <T texte={"• <0>Partage de données anonymisées avec partenaires jardinage</0> — Base légale : consentement"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Mesure d'audience anonyme</0> (Vercel Web Analytics et compteurs internes, sans cookie ; identifiant de visite effacé à la fermeture de l'onglet) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Mesure de l'efficacité de nos messages</0> (ouverture des notifications et clics sur les liens de nos emails, rattachés au compte, pour améliorer leur contenu et leur fréquence) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
@@ -218,7 +224,8 @@ export function Confidentialite() {
             <T texte={"<0>Données techniques :</0> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), application installée ou non (écran d'accueil ou Google Play), langue."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de paiement :</0> en cas d'abonnement Premium, les données de paiement sont traitées directement par Stripe — Mongazon360 n'a pas accès aux numéros de carte bancaire."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de géolocalisation :</0> coordonnées GPS approximatives (avec votre consentement uniquement)."} balises={[GRAS]} /><br/><br/>
-            <T texte={"<0>Données de parrainage :</0> votre code de parrainage, le code utilisé à votre inscription et sa date, le nombre de vos filleuls et les mois offerts. Un créateur partenaire ne reçoit que des chiffres globaux (nombre d'inscrits, d'abonnés, montant de sa commission), jamais votre identité."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Données de parrainage :</0> votre code de parrainage, le code utilisé à votre inscription et sa date, le nombre de vos filleuls et les mois offerts. Un créateur partenaire ne reçoit que des chiffres globaux (nombre d'inscrits, d'abonnés, montant de sa commission), jamais votre identité."} balises={[GRAS]} />{ouvert("trouverUnPro", "partenaires") && <>{" "}{t("Un paysagiste partenaire voit seulement le nombre de comptes créés avec son lien.")}</>}<br/><br/>
+            {ouvert("trouverUnPro", "demandes") && <><T texte={"<0>Données de votre demande de travaux</0> (seulement si vous utilisez « Trouver un pro », article 5.6) : prénom, téléphone, adresse email, commune et code postal du jardin, travaux souhaités, surface, délai et précisions."} balises={[GRAS]} /><br/><br/></>}
             <T texte={"<0>Données d'équipements connectés</0> (seulement si vous en connectez un) : marque, nom et identifiant de l'appareil, clés ou jetons d'accès à votre compte chez le fabricant{box} (conservés chiffrés){virgule} et dernier relevé (température, humidité, pluie, vent, humidité du sol ; pour un robot : activité, batterie, prochaine tonte, hauteur de coupe ; pour un arrosage : nom et état des zones)."}
               vars={{ box: ouvert("box") && t(", ou adresse et clé de votre box domotique"), virgule: ouvert("box") && "," }} balises={[GRAS]} />
           </SubSection>
@@ -237,6 +244,7 @@ export function Confidentialite() {
             <T texte={"• <0>Parrainage :</0> tant que le compte est actif (supprimé avec le compte)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Équipements connectés :</0> jusqu'à leur déconnexion ou la suppression du compte ; seule la dernière mesure est conservée (chaque relevé remplace le précédent)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Emails sans compte (« Le conseil de la semaine », nouveautés et offres) :</0> jusqu'à la désinscription, et 3 ans au plus après la confirmation ; demande non confirmée : 30 jours ; après la désinscription, adresse effacée au bout de 30 jours (article 5.7)"} balises={[GRAS]} /><br/>
+            {ouvert("trouverUnPro", "demandes") && <><T texte={"• <0>« Trouver un pro » :</0> demande non confirmée 30 jours, demande confirmée 12 mois, puis suppression automatique (article 5.6)"} balises={[GRAS]} /><br/></>}
             <T texte={"• <0>Avis sur l'application :</0> 2 ans après la réponse, puis suppression automatique ; supprimé avec le compte (article 5.8)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Statistiques de mesure d'audience (anonymes) :</0> 25 mois"} balises={[GRAS]} />
           </SubSection>
@@ -248,17 +256,30 @@ export function Confidentialite() {
 
           <SubSection title={t("5.5 Demandes de partenariat des professionnels")}>
             {t("Les professionnels (paysagistes, jardiniers) qui demandent à devenir partenaires depuis la page « Devenir partenaire » (mongazon360.fr/partenaires) nous transmettent : nom de l'entreprise, SIRET (facultatif), nom de la personne à contacter, email, téléphone, code postal, rayon d'intervention, services proposés, message éventuel et page ou campagne d'origine de la demande.")}<br/><br/>
+            {ouvert("trouverUnPro", "partenaires") ? <>
+            {t("Quand un partenariat est conclu, nous y ajoutons : le résultat de la vérification de l'entreprise dans l'annuaire officiel des entreprises, la fin de validité de son assurance, son agrément pour les traitements, la date et la version des conditions acceptées, les demandes proposées et acceptées, les paiements et leurs factures, et le nombre de comptes créés avec le lien que l'entreprise offre à ses clients.")}<br/><br/>
+            <T texte={"<0>Finalités :</0> étudier la demande, y répondre avec nos conditions et nos tarifs, puis gérer le partenariat (demandes proposées, contacts payés ou remboursés, vérifications) — Base légale : mesures précontractuelles prises à la demande du professionnel, puis exécution du contrat."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Conservation :</0> 3 ans à compter de la demande ou, si un partenariat est conclu, de sa fin, puis suppression automatique (factures : 10 ans)."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Destinataires :</0> l'équipe Mongazon360, avec ses prestataires techniques Supabase (base de données), Resend (envoi des emails) et Stripe (paiements et factures). Le nom et la commune des entreprises partenaires figurent sur la page « Trouver un pro » ; leur nom, leur commune et leur téléphone sont donnés aux personnes dont elles ont accepté la demande."} balises={[GRAS]} />
+            </> : <>
             <T texte={"<0>Finalité :</0> étudier la demande, y répondre avec nos conditions et nos tarifs, puis gérer le partenariat — Base légale : mesures précontractuelles prises à la demande du professionnel."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Conservation :</0> 3 ans à compter de la demande, puis suppression automatique ; si le partenariat est conclu, pendant sa durée, puis selon nos obligations légales (factures : 10 ans)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Destinataires :</0> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails)."} balises={[GRAS]} />
+            </>}
           </SubSection>
 
-          <SubSection title={t("5.6 Liste d'attente « Trouver un pro »")}>
+          {ouvert("trouverUnPro", "demandes") ? <SubSection id="trouver-un-pro" title={t("5.6 « Trouver un pro » : demandes de travaux des particuliers")}>
+            {t("Les personnes qui font une demande sur la page « Trouver un pro » (mongazon360.fr/trouver-un-pro) nous transmettent : prénom, téléphone, adresse email, commune et code postal du jardin, travaux souhaités, délai et, si elles le souhaitent, surface et précisions. Nous enregistrons aussi le texte de la case cochée, la date de la demande et celle de sa confirmation, la page et l'origine de la visite, les entreprises qui ont reçu ou accepté la demande, l'appel confirmé ou non, l'avis de la personne si elle en donne un et, quand un avantage Premium lui est offert, l'identifiant du compte qui porte son adresse.")}<br/><br/>
+            <T texte={"<0>Finalités :</0> proposer la demande à des entreprises partenaires du secteur, transmettre les coordonnées à celles qui l'acceptent, vérifier que l'appel a eu lieu, donner l'avantage Premium et compter les demandes par département (chiffres globaux) — Base légale : consentement à être appelé (case non cochée par défaut, puis confirmation par un clic dans l'email reçu)."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Destinataires :</0> avant d'accepter, une entreprise voit seulement la commune et le code postal du jardin, les travaux, la surface, le délai et les précisions, sans prénom, numéro ni adresse email. Trois entreprises au plus peuvent accepter la demande : elles seules reçoivent le prénom, le téléphone et l'adresse email, pour cette demande uniquement. La liste des entreprises partenaires est sur la page « Trouver un pro ». En dehors d'elles : l'équipe Mongazon360, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Le prestataire de paiement des entreprises ne reçoit rien sur la personne."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Vos choix :</0> le lien reçu par email permet à tout moment de corriger le numéro ou d'annuler la demande, qui n'est alors plus proposée ; pour la faire effacer, ou pour toute question : contact@mongazon360.fr. Une entreprise qui a déjà reçu les coordonnées est responsable de l'usage qu'elle en fait : elle doit les effacer si la personne le lui demande."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Conservation :</0> demande non confirmée : 30 jours ; demande confirmée : 12 mois ; puis suppression automatique. Les personnes inscrites à la liste d'attente du service sont prévenues de son ouverture, et leur inscription est effacée 30 jours après cet email."} balises={[GRAS]} />
+          </SubSection> : <SubSection title={t("5.6 Liste d'attente « Trouver un pro »")}>
             {t("Les personnes qui demandent à être prévenues de l'ouverture de « Trouver un pro » (encart « Besoin d'un pro ? » des articles Conseils ou du résultat d'un diagnostic) nous transmettent : adresse email, code postal, travaux souhaités, page d'origine et, si elles sont connectées, l'identifiant de leur compte.")}<br/><br/>
             <T texte={"<0>Finalités :</0> les prévenir par email de l'ouverture du service, et compter les demandes par département et par type de travaux (chiffres globaux, sans coordonnées) pour recruter des professionnels là où ils sont attendus — Base légale : consentement (inscription volontaire, retirable à tout moment en répondant à l'email de confirmation ou en écrivant à contact@mongazon360.fr)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Conservation :</0> jusqu'à l'ouverture du service, et 12 mois au plus après l'inscription, puis suppression automatique."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Destinataires :</0> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Les coordonnées ne sont jamais transmises à un professionnel : à l'ouverture, chacun fait lui-même sa demande."} balises={[GRAS]} />
-          </SubSection>
+          </SubSection>}
 
           <SubSection title={t("5.7 Emails sans compte : « Le conseil de la semaine », nouveautés et offres")}>
             {t("Les personnes qui s'inscrivent à nos emails sans créer de compte (encart des articles Conseils, sur le site ou dans l'application, ou de la page « Le calendrier de ma pelouse ») nous transmettent leur adresse email. Nous enregistrons aussi le texte de la case cochée, la date de la demande et celle de la confirmation, la page et l'origine de l'inscription (par exemple un moteur de recherche ou un réseau social), la date du dernier email reçu, le nombre d'emails de bienvenue reçus et, le cas échéant, la date et le moyen de la désinscription.")}<br/><br/>
@@ -303,6 +324,7 @@ export function Confidentialite() {
             <T texte={"Si vous acceptez, le lien passe par <0>AWIN AG</0> (Otto-Ostrowski-Straße 1A, 10249 Berlin, Allemagne), qui dépose des cookies sur votre terminal et traite des données pseudonymes (clic et sa date, site et produit d'origine, pays, appareil, montant d'une éventuelle commande) afin d'attribuer l'achat. Ce traitement est effectué par Awin en qualité de responsable de traitement indépendant, conformément à <1>sa politique de confidentialité</1>. Si vous refusez, la boutique s'ouvre directement : Mongazon360 ne transmet rien à Awin."} balises={[GRAS, <a href="https://www.awin.com/fr/politique-de-confidentialite" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }} />]} /><br/><br/>
             {t("Mongazon360 reçoit d'Awin des relevés de clics et de commissions (dates, montants), qui ne lui permettent pas de vous identifier. La boutique est responsable des données que vous lui confiez pour un achat. Le détail des cookies et le moyen de changer votre choix figurent dans la Politique de cookies.")}
             </>}
+            {ouvert("trouverUnPro", "demandes") && <><br/><br/><T texte={"<0>Paysagistes et jardiniers partenaires (« Trouver un pro »)</0> : si vous faites une demande de travaux, les entreprises partenaires qui l'acceptent, trois au plus, reçoivent vos coordonnées pour vous appeler (article 5.6). Chacune est responsable de ses propres traitements ; nos conditions lui interdisent tout autre usage."} balises={[FORT]} /></>}
           </SubSection>
 
           <SubSection title={t("6.3 Fabricants des équipements connectés")}>
@@ -494,6 +516,15 @@ export function CGU() {
             <T texte={"<0>Dotation :</0> le participant qui totalise le plus de points d'assiduité le samedi 30 janvier 2027 à 23 h 59 (heure de Paris) gagne un an d'abonnement Premium (valeur : 24,99 €). Un point est attribué pour chaque défi et pour chaque quiz faits pendant leur semaine, soit 26 points au maximum ; le nombre de bonnes réponses n'est pas pris en compte. En cas d'égalité, les critères de départage s'appliquent dans l'ordre suivant : premièrement, le type de compte constaté le 30 janvier 2027 à 23 h 59 (un compte disposant de l'accès Premium, par abonnement, essai ou Premium offert, passe devant un Compte Free) ; deuxièmement, l'ancienneté (compte le plus ancien favorisé). Le gagnant est désigné au plus tard le 7 février 2027 et prévenu par email, à l'adresse de son compte, au plus tard le 10 février 2027 ; sans réponse de sa part dans les 30 jours, la dotation est attribuée au participant suivant, désigné selon les mêmes règles. Si le gagnant est déjà abonné, les douze prochains mois de son abonnement lui sont offerts. La dotation est personnelle : elle ne peut être ni échangée contre sa valeur en argent, ni cédée."} balises={[FORT]} /><br/><br/>
             <T texte={"<0>Données :</0> les défis faits et les réponses au quiz sont conservés jusqu'au 31 juillet 2027, puis supprimés. Le prénom du gagnant n'est publié qu'avec son accord. L'Éditeur peut modifier ou interrompre la Ligue d'hiver en cas de force majeure ou de fraude ; les Utilisateurs en sont alors informés dans l'Application."} balises={[FORT]} />
           </SubSection>
+
+          {ouvert("trouverUnPro", "demandes") && <SubSection title={t("h. « Trouver un pro » : mise en relation avec un paysagiste")}>
+            {t("Sur la page « Trouver un pro » (mongazon360.fr/trouver-un-pro), une personne majeure peut décrire les travaux souhaités pour un jardin situé en France métropolitaine, avec ou sans compte. Une fois confirmée par email, sa demande est proposée à des entreprises partenaires de son secteur ; {n} au plus peuvent l'accepter et l'appeler. Le service est gratuit pour elle et ne l'engage à rien.", { n: PRO.n })}<br/><br/>
+            <T texte={"<0>Rôle de Mongazon360 :</0> Mongazon360 transmet la demande et n'est pas partie au contrat conclu avec l'entreprise. Le devis, les travaux, leur paiement, les garanties et l'assurance relèvent de l'entreprise seule. Avant d'ouvrir le service à une entreprise, Mongazon360 vérifie son activité dans l'annuaire officiel des entreprises, son assurance de responsabilité civile professionnelle et, pour les traitements, son agrément. Mongazon360 ne garantit ni la disponibilité d'une entreprise, ni le résultat des travaux."} balises={[FORT]} /><br/><br/>
+            <T texte={"<0>Choix des entreprises et rémunération :</0> chaque entreprise paie à Mongazon360 un prix fixe par demande acceptée, jamais une part des travaux. La demande est proposée d'abord aux entreprises qui font le plus de travaux demandés, puis à celles qui ont reçu le moins de demandes au cours des 30 derniers jours, puis aux plus proches. Aucune ne peut payer pour passer devant."} balises={[FORT]} /><br/><br/>
+            <T texte={"<0>Avantage Premium :</0> pour une demande envoyée du {debut} au {fin}, un an d'accès Premium est offert dès que l'appel d'une entreprise est confirmé, par elle ou par la personne ; si aucune entreprise n'a accepté la demande après cinq jours ouvrés, un mois est offert. L'avantage est donné au Compte qui porte l'adresse email de la demande, une seule fois par foyer, sans moyen de paiement ni renouvellement ; un Compte déjà abonné reçoit un crédit équivalent, déduit de ses prochaines factures. Il n'est ni cessible ni convertible en argent, et peut être refusé en cas d'abus (demandes fictives, adresses multiples)."}
+              vars={{ debut: leJour(PRO.debut), fin: leJour(PRO.fin) }} balises={[FORT]} /><br/><br/>
+            <T texte={"<0>Réclamation :</0> toute difficulté avec une entreprise peut être signalée à contact@mongazon360.fr ; Mongazon360 peut suspendre une entreprise qui ne tient pas ses engagements. La personne peut aussi saisir le médiateur de la consommation dont relève l'entreprise."} balises={[FORT]} />
+          </SubSection>}
         </Section>
 
         <Section title={t("7. Évolution du service")}>
@@ -672,6 +703,7 @@ export function CGV() {
           {t("Chaque Utilisateur dispose d'un code de parrainage personnel (Mon Gazon → Parraine tes amis). Des créateurs de contenu partenaires peuvent également disposer d'un code.")}<br/><br/>
           <T texte={"<0>Filleul :</0> l'Utilisateur qui s'inscrit avec un code (lien de parrainage ou saisie dans les 7 jours qui suivent l'inscription) bénéficie d'un mois d'accès Premium offert, sans engagement ni moyen de paiement. Un seul code peut être utilisé par compte, et pas son propre code."} balises={[FORT]} /><br/><br/>
           <T texte={"<0>Parrain :</0> le parrain reçoit un mois d'accès Premium offert pour chaque filleul ayant utilisé l'Application au moins deux jours différents, dans la limite de douze mois par période de douze mois. S'il est abonné Premium, ce mois prend la forme d'un crédit équivalent au prix d'un mois d'abonnement, déduit de ses prochaines factures."} balises={[FORT]} /><br/><br/>
+          {ouvert("trouverUnPro", "partenaires") && <><T texte={"<0>Client d'un paysagiste partenaire :</0> l'Utilisateur qui s'inscrit avec le lien envoyé par une entreprise partenaire de « Trouver un pro » bénéficie d'un an d'accès Premium offert, sans engagement, sans moyen de paiement et sans renouvellement, aux mêmes conditions que le filleul (un seul code par compte, dans les 7 jours qui suivent l'inscription). Une entreprise peut l'offrir à {parAn} clients par période de douze mois."} vars={{ parAn: TROUVER_UN_PRO.cadeau.parAn }} balises={[FORT]} /><br/><br/></>}
           {t("Ces avantages ne sont ni cessibles ni convertibles en argent. MONGAZON360 peut annuler un avantage obtenu de manière abusive (comptes multiples, comptes fictifs) et modifier ou arrêter le programme à tout moment, sans effet sur les avantages déjà acquis.")}
         </Section>
 

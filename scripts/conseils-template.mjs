@@ -594,7 +594,7 @@ export const PARTENAIRES = {
     ["Qui fait ces demandes ?", "Des particuliers qui décrivent leurs travaux sur Mongazon360 et confirment leur demande par email. Vous recevez leurs coordonnées quand vous l'acceptez."],
     ["Combien ça coûte ?", "Vous payez chaque contact que vous acceptez, et un contact injoignable vous est remboursé. Ni abonnement, ni commission sur vos chantiers. Nos tarifs vous sont envoyés avec notre réponse."],
     ["Suis-je engagé en envoyant ma demande ?", "Non. Vous recevez d'abord nos conditions et nos tarifs, puis vous décidez."],
-    ["Comment choisissez-vous les entreprises prévenues ?", "Parmi celles qui couvrent la commune du client, d'abord celles qui font le plus de travaux demandés, puis celles qui ont reçu le moins de demandes ce mois-ci, puis les plus proches. Personne ne peut payer pour passer devant."],
+    ["Comment choisissez-vous les entreprises prévenues ?", "Parmi celles qui couvrent la commune du client, d'abord celles qui font le plus de travaux demandés, puis celles qui ont reçu le moins de demandes ces 30 derniers jours, puis les plus proches. Personne ne peut payer pour passer devant."],
   ],
 };
 
@@ -638,7 +638,7 @@ ${champ("telephone", "Téléphone *", 'type="tel" required minlength="10" maxlen
     `<label class="case"><input type="checkbox" name="services" value="${cle}" />${esc(libelle)}</label>`).join("")}</fieldset>
 <label><span>Votre message <small>(facultatif)</small></span><textarea name="message" rows="4" maxlength="1500" placeholder="Votre activité, votre équipe, vos disponibilités…"></textarea></label>
 <label class="piege" aria-hidden="true">Ne pas remplir<input name="piege" tabindex="-1" autocomplete="off" /></label>
-<p class="rgpd">Vos informations servent uniquement à étudier votre demande et à vous répondre. Elles sont conservées 3 ans au plus. <a href="/confidentialite">Politique de confidentialité</a></p>
+<p class="rgpd">Vos informations servent à étudier votre demande et à vous répondre, puis à notre partenariat s'il se conclut. Sans suite, elles sont effacées au bout de 3 ans. <a href="/confidentialite">Politique de confidentialité</a></p>
 <button class="btn" type="submit">Envoyer ma demande</button><p class="etat" role="status" aria-live="polite"></p></form>
 <div id="merci" class="merci" hidden>✅ <b>Demande envoyée, merci !</b> Nous revenons vers vous sous 2 jours ouvrés avec nos conditions et nos tarifs. Une confirmation part aussi par email.</div>
 <h2 id="questions">Questions fréquentes</h2>

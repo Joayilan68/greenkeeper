@@ -585,9 +585,15 @@ async function entretien(sb = base(), adresse = SITE) {
   const demandes = () => sb.from("pros_demandes").select("*"), contacts = () => sb.from("pros_contacts").select("*"), partenaires = () => sb.from("partenaires_demandes").select("*");
   const noter = (table, id, champs) => lire(sb.from(table).update(champs).eq("id", id));
 
-  // Durées de la politique de confidentialité (5.6) : demande non confirmée 30 jours, 12 mois ensuite
-  await etape("demandes non confirmées effacées", sb.from("pros_demandes").delete().eq("statut", "a_confirmer").lt("created_at", avant(JOURS.confirmation)).select("id"), () => true);
-  await etape("demandes de plus d'un an effacées", sb.from("pros_demandes").delete().lt("created_at", avant(365)).select("id"), () => true);
+  // Durées de la politique de confidentialité (5.5 et 5.6) : demande d'un particulier non confirmée 30 jours, 12 mois ensuite ; liste
+  // d'attente 12 mois au plus, 30 jours après l'email d'ouverture ; entreprise 3 ans après sa demande, ou après la fin du partenariat
+  const effacer = (nom, requete) => etape(`${nom} : effacement`, requete.select("id"), () => true);
+  await effacer("demandes non confirmées", sb.from("pros_demandes").delete().eq("statut", "a_confirmer").lt("created_at", avant(JOURS.confirmation)));
+  await effacer("demandes", sb.from("pros_demandes").delete().lt("created_at", avant(365)));
+  await effacer("liste d'attente", sb.from("pros_attente").delete().lt("created_at", avant(365)));
+  await effacer("liste d'attente prévenue", sb.from("pros_attente").delete().lt("prevenu_le", avant(30)));
+  await effacer("entreprises", sb.from("partenaires_demandes").delete().in("statut", ["nouvelle", "contactee", "refusee"]).lt("created_at", avant(3 * 365)));
+  await effacer("anciens partenaires", sb.from("partenaires_demandes").delete().eq("statut", "terminee").lt("terminee_le", avant(3 * 365)));
 
   await etape("liste d'attente prévenue", sb.from("pros_attente").select("*").is("prevenu_le", null).order("created_at").limit(40), async (a) =>
     ouvert("trouverUnPro", "demandes") && await prevenir("ouverture", emails.ouverture(a, adresse)) && (await noter("pros_attente", a.id, { prevenu_le: maintenant() }), true));

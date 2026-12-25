@@ -6,7 +6,7 @@
 //   services[], message, source, campagne, piege, duree }
 // Anti-robots : « piege » (champ caché) rempli ou formulaire envoyé moins de 3 s après l'ouverture de la page (« duree », ms)
 // → réponse « ok » sans rien enregistrer ; 20 demandes par heure au plus (l'accusé de réception ne doit pas servir à
-// envoyer des emails en masse).
+// envoyer des emails en masse). Durées de conservation : tâche du matin (entretien, api/pros.cjs).
 const { reportServerError } = require("./alerting.cjs");
 const { envoyerEmail } = require("./resend.cjs");
 const SERVICES = require("../src/lib/servicesPartenaires.json");
@@ -108,9 +108,6 @@ async function handler(req, res) {
 
     const { data: ligneEnregistree, error } = await supabase.from("partenaires_demandes").insert(demande).select("id").single();
     if (error) throw error;
-    // Conservation (politique de confidentialité, 5.5) : 3 ans après la demande, sauf partenariat conclu
-    await supabase.from("partenaires_demandes").delete()
-      .lt("created_at", new Date(Date.now() - 3 * 365.25 * 864e5).toISOString()).neq("statut", "acceptee");
 
     try {
       await envoyerEmail(emailInterne(demande));
