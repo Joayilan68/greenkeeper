@@ -20,7 +20,7 @@ A beautiful lawn doesn't necessarily take more work than an ordinary one: it tak
 
 | Month | This month's jobs |
 |---|---|
-| January | Rest: no mowing and no nitrogen fertiliser; spread out molehills, note where puddles form |
+| January | Rest: no mowing and no nitrogen fertiliser; note where puddles form |
 | February | Rest; mower service at the end of the month |
 | March | First mow, moss treatment, aerating, starter fertiliser, scarifying at the end of the month |
 | April | Mowing 1 to 2 times a week, sowing and overseeding, the first weeding by hand |
@@ -39,7 +39,7 @@ When the soil drops below 5 °C, the grass goes dormant: it stops growing. This 
 
 - **No mowing** in December, January and February, and **no nitrogen fertiliser** all winter.
 - **Keep off frozen or frosty grass**: the blades snap and leave brown marks (see [frozen lawn: what to do](/conseils/gel-pelouse)).
-- **Molehills**: spread them out with a rake as soon as they appear (see [molehills in the lawn](/conseils/taupes-pelouse)). **Snow**: let it melt without packing it down. **Puddles**: note where the water stands; those are the places to aerate in spring.
+- **Molehills**, in Great Britain (there are no moles in Ireland): spread them out with a rake as soon as they appear (see [molehills in the lawn](/conseils/taupes-pelouse)). **Snow**: let it melt without packing it down. **Puddles**: note where the water stands; those are the places to aerate in spring.
 - **Equipment**: have the mower serviced (sharpened blade, oil change, filter) **about 3 weeks before the first mow**, so between 22 February and 1 March.
 
 ## March: growth restarts

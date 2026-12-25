@@ -84,7 +84,7 @@ As a guide, in dry weather a lawn in Ireland needs **10 to 15 mm a week** in spr
 - **Small straw-coloured spots**, 5 to 8 cm across: dollar spot, from April to October, common in damp climates.
 - **A white powder on the blades**, in shade: powdery mildew, from April to June.
 - **Small mounds of fine soil**: ants, active from April to September, often a sign of dry soil (see [ants in the lawn](/conseils/fourmis-pelouse)).
-- **Molehills**: spread them out with a rake (see [molehills in the lawn](/conseils/taupes-pelouse)).
+- **Molehills**, in Great Britain (there are no moles in Ireland): spread them out with a rake (see [molehills in the lawn](/conseils/taupes-pelouse)).
 - **Birds pecking at the lawn**: they are after grubs, often leatherjackets, which stay in the soil until April (see [birds pecking the lawn](/conseils/oiseaux-picorent-pelouse)).
 
 Fungicides aren't recommended for home gardens: prevention and the right diagnosis come first (see [lawn diseases](/conseils/maladies-gazon)).

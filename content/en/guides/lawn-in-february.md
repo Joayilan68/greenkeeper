@@ -11,7 +11,7 @@ February is the last month of the lawn's winter rest. **You don't mow yet**, but
 > **In short**
 > - **Can you mow in February?** No: in Ireland the first mow comes around mid-March, a little earlier only if the soil already reaches 8 °C.
 > - **The first fertiliser** waits until March, once daytime highs reach 8 °C with no frost.
-> - **To do**: clear the lawn on a dry day, spread out molehills and get the mower serviced 2 to 3 weeks before the first mow.
+> - **To do**: clear the lawn on a dry day and get the mower serviced 2 to 3 weeks before the first mow.
 > - **Not yet**: no moss treatment and no scarifying; sowing waits for soil at 10 °C, from early April.
 > - **Avoid**: walking on frozen, frosty or waterlogged grass.
 
@@ -35,9 +35,9 @@ Have **the blade sharpened and the mower serviced about 3 weeks before the first
 
 On a dry day, pick up the **leaves, branches and debris** left by winter: underneath, the grass lacks light, and moss and fusarium patch set in (see [raking up fallen leaves](/conseils/feuilles-mortes-pelouse)).
 
-### 3. Spread out molehills
+### 3. Rake out molehills (in Great Britain)
 
-February and March are the moles' breeding season, and they are very active: new molehills appear. **Spread the soil out with a rake** so that it doesn't smother the grass (see [molehills: what to do](/conseils/taupes-pelouse)).
+There are no moles in Ireland, so you can skip this job there. In Great Britain, February and March are their breeding season, and new molehills appear: **spread the soil out with a rake** so that it doesn't smother the grass (see [molehills: what to do](/conseils/taupes-pelouse)).
 
 ### 4. Note what needs doing in March
 

@@ -6,7 +6,7 @@ date: 2026-12-21
 fr: preparer-pelouse-printemps
 ---
 
-At the end of winter, the lawn often looks sorry for itself: yellowed grass, moss, thatch, bare patches, molehills. That's normal, and it can all be put right in spring, as long as you do **the right jobs in the right order**. Mow too early, scarify on cold soil or sow before the soil is ready, and you lose weeks. Here's the full programme, step by step.
+At the end of winter, the lawn often looks sorry for itself: yellowed grass, moss, thatch, bare patches. That's normal, and it can all be put right in spring, as long as you do **the right jobs in the right order**. Mow too early, scarify on cold soil or sow before the soil is ready, and you lose weeks. Here's the full programme, step by step.
 
 > **In short**
 > - **The order**: clear up, service the mower, first mow, then scarify about 2 weeks later and overseed; the starter fertiliser at the right date for your area.
@@ -19,7 +19,7 @@ At the end of winter, the lawn often looks sorry for itself: yellowed grass, mos
 As soon as the soil has dried out, walk round the garden:
 
 - **pick up the leaves, branches, stones and rubbish** left by winter: they smother the grass and damage the blade;
-- **spread out molehills** with a rake (see [molehills in the lawn](/conseils/taupes-pelouse));
+- in Great Britain, **spread out molehills** with a rake (there are no moles in Ireland: see [molehills in the lawn](/conseils/taupes-pelouse));
 - **spot the problems**: mossy areas, yellow patches, bare spots, puddles that won't drain. They will decide what comes next.
 
 Don't walk on frozen or waterlogged grass: you would compact it.
