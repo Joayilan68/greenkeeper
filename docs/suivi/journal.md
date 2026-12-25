@@ -2882,3 +2882,14 @@ du premier onglet).
   travail : le texte français est inchangé et reste la référence. Ces pages ne se chargent plus qu'à leur ouverture : l'app est plus
   légère d'environ 30 Ko au premier chargement, pour tout le monde. Les pages du site et les emails d'abonnement mènent au texte dans
   la langue ; le titre de l'onglet du navigateur suit aussi la langue de l'app.
+- 25/12/2026 — Jordan a coché « kDrive protégé » (double validation, remplace Bitwarden et la ligne « Sécuriser les secrets » de la
+  roadmap) et « Factures électroniques activées » (réception obligatoire depuis le 1/09/2026 ; émission et ventes aux particuliers à
+  préparer avant le 1/09/2027).
+- 25/12/2026 — Points de droit contrôlés sur les sources officielles, proposés à Jordan (fiche « Répondre à 6 questions courtes », de A
+  à F ; aucun texte changé sans son accord) : rétractation de 14 jours pour Premium, service numérique d'après l'arrêt C-234/25 du
+  9/07/2026 et le considérant 30 de la directive 2019/2161, avec la fonction « Renoncer au contrat ici » exigée depuis le 19/06/2026
+  (article L. 221-21) ; annuel sans renouvellement automatique hors de France (Allemagne : § 309 n° 9 du BGB ; Belgique : article VI.91
+  du Code de droit économique, rappel obligatoire à partir du 1/05/2027) ; bouton de résiliation accessible sans connexion en Allemagne
+  (§ 312k du BGB), à construire avant mars ; clause de loi française à compléter (arrêt C-191/15) ; phrases dépassées des CGU 3. Trois
+  points d'agronomie dans la même fiche : engrais de démarrage de l'Ouest, du Centre et de Corse, engrais du gazon sec, 1re tonte du
+  nord-ouest de l'Allemagne.
