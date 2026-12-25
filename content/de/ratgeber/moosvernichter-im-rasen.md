@@ -20,7 +20,7 @@ Ein Moosvernichter lässt das Moos in ein bis zwei Wochen absterben, und viele M
 
 Er **trocknet das Moos aus und verbrennt es**: Nach ein bis zwei Wochen wird es schwarz oder braun. In der richtigen Menge verträgt das Gras die Behandlung. Zu viel davon schadet auch dem Rasen.
 
-Nimm nur **ein Mittel, das in deinem Land für den Haus- und Kleingarten zugelassen ist**: Das steht auf dem Etikett, zusammen mit der Menge und den Vorsichtsmaßnahmen. In der Schweiz ist zurzeit kein Moosvernichter für Privatgärten zugelassen (Stand: Dezember 2026). Dort, und überall, wo du ohne Mittel auskommen willst, holst du das Moos mit dem Rechen oder dem Vertikutierer heraus: Das ist mühsamer, aber alles Weitere in diesem Ratgeber gilt genauso.
+Nimm nur **ein Mittel, das in deinem Land für den Haus- und Kleingarten zugelassen ist**: Das steht auf dem Etikett, zusammen mit der Menge und den Vorsichtsmaßnahmen. Nicht jedes Land lässt solche Mittel für Privatgärten zu, in der Schweiz zum Beispiel ist die Auswahl sehr klein (Stand: Dezember 2026). Gibt es bei dir keines oder willst du ohne Mittel auskommen, holst du das Moos mit dem Rechen oder dem Vertikutierer heraus: Das ist mühsamer, aber alles Weitere in diesem Ratgeber gilt genauso.
 
 ## Wann kommt der Moosvernichter auf den Rasen?
 
