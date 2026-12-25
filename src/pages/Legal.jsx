@@ -4,7 +4,7 @@ import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
 import { card, scroll, btn } from "../lib/styles";
 import MAJ from "../lib/textesLegaux.json";
 import EDITEUR from "../lib/editeur.json";
-import { dateEcrite, t, T } from "../lib/langue";
+import { dateEcrite, langueActive, t, T } from "../lib/langue";
 import { ouvert } from "../lib/ouverture";
 
 // Textes légaux : mentions légales, confidentialité, CGU, CGV, cookies. Écrits à partir des documents du cabinet d'avocats
@@ -352,16 +352,22 @@ export function Confidentialite() {
           <T texte={"• du droit de <0>retirer son consentement</0> à tout moment."} balises={[GRAS]} /><br/><br/>
           {t("Pour les traitements fondés sur l'intérêt légitime de Mongazon360, la personne concernée dispose du droit de s'opposer à tout moment au traitement de ses données. En cas d'opposition, Mongazon360 devra démontrer l'existence de motifs légitimes et impérieux pour la poursuite du traitement, qui prévalent sur les intérêts, droits et libertés de la personne concernée, ou établir que le traitement est nécessaire à la constatation, à l'exercice ou à la défense de droits en justice.")}<br/><br/>
           {t("Le droit à la portabilité s'applique uniquement aux données fournies par la personne concernée dans le cadre de traitements fondés sur le contrat ou le consentement. Dans le cadre de l'application Mongazon360, ce droit concerne notamment les données du compte utilisateur et les données du profil gazon.")}<br/><br/>
-          {t("La demande devra indiquer les nom et prénom, adresse email ou postale de la personne concernée, et être signée et accompagnée d'un justificatif d'identité en cours de validité. Mongazon360 s'engage à répondre dans un délai d'un mois à compter de la réception de la demande. Ce délai peut être prorogé de deux mois supplémentaires en cas de demande complexe ou de nombre élevé de demandes ; la personne concernée en sera informée dans le mois suivant la réception.")}<br/><br/>
+          {t("La demande indique les nom et prénom de la personne concernée, et l'adresse email ou postale où lui répondre. Un justificatif d'identité n'est demandé qu'en cas de doute raisonnable sur l'identité de la personne (article 12 du RGPD). Mongazon360 s'engage à répondre dans un délai d'un mois à compter de la réception de la demande. Ce délai peut être prorogé de deux mois supplémentaires en cas de demande complexe ou de nombre élevé de demandes ; la personne concernée en sera informée dans le mois suivant la réception.")}<br/><br/>
           <T texte={"<0>Exercice des droits</0> :"} balises={[FORT]} /><br/>
           {t("Email : contact@mongazon360.fr")}<br/><br/>
           <T texte={"Vous pouvez également exporter et supprimer vos données directement depuis l'application : <0>Paramètres → Mes données</0>."} balises={[EM]} />
         </Section>
 
         <Section title={t("11. Réclamation")}>
-          {t("La personne concernée par un traitement a le droit d'introduire une réclamation auprès de l'autorité de protection des données :")}<br/><br/>
-          <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }}>
+          {t("La personne concernée par un traitement a le droit d'introduire une réclamation auprès de l'autorité de protection des données, celle du pays où elle vit ou celle de la France :")}<br/><br/>
+          • <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }}>
             {t("CNIL — Commission Nationale de l'Informatique et des Libertés")}
+          </a><br/>
+          • <a href={`https://www.edpb.europa.eu/about-edpb/our-members_${langueActive()}`} target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }}>
+            {t("Autorités des autres pays de l'Union européenne et de l'Espace économique européen")}
+          </a><br/>
+          • <a href={`https://www.edoeb.admin.ch/${langueActive()}`} target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }}>
+            {t("Suisse : Préposé fédéral à la protection des données et à la transparence")}
           </a>
         </Section>
 
@@ -399,13 +405,13 @@ export function CGU() {
         </Section>
 
         <Section title={t("3. Compte utilisateur")}>
-          {t("Avant l'utilisation de l'Application Mongazon360, l'Utilisateur est invité à créer un compte utilisateur depuis l'URL : https://accounts.mongazon360.fr/sign-in ou depuis l'application, téléchargeable depuis les plateformes habituelles (App Store, Google Play).")}<br/><br/>
-          <T texte={"<0>1/</0> en renseignant nom, prénom, adresse email et un mot de passe robuste, ou en se connectant via son compte Google ;"} balises={[GRAS]} /><br/>
+          {t("L'accueil, les articles et un diagnostic photo d'essai sont accessibles sans compte. Pour utiliser le reste de l'Application Mongazon360, l'Utilisateur crée un compte utilisateur, à l'adresse https://mongazon360.fr/signup ou depuis l'application disponible sur Google Play :")}<br/><br/>
+          <T texte={"<0>1/</0> en renseignant son adresse email (vérifiée par un code), un mot de passe robuste et, s'il le souhaite, son prénom, ou en se connectant via son compte Google ;"} balises={[GRAS]} /><br/>
           <T texte={"<0>2/</0> en acceptant les documents contractuels (CGU/CGV et politique de confidentialité)."} balises={[GRAS]} /><br/><br/>
           {t("L'Utilisateur pourra mettre à jour ses informations personnelles à tout moment depuis son espace utilisateur.")}<br/><br/>
           {t("Les identifiants de connexion sont personnels et confidentiels. L'Utilisateur est seul responsable de leur conservation et de leur protection contre la perte et l'accès non autorisé. Toute utilisation de l'Application réalisée à partir des identifiants de l'Utilisateur est réputée effectuée par ce dernier.")}<br/><br/>
           {t("L'Utilisateur s'engage à informer Mongazon360, par tout moyen et dans les meilleurs délais, en cas de vol ou de perte de ses identifiants, ou en cas de vol ou de perte de son terminal, pouvant permettre à un tiers d'accéder à l'Application par le biais de ses identifiants.")}<br/><br/>
-          {t("L'Utilisateur peut demander la clôture de son compte à tout moment en adressant sa demande à l'adresse suivante : contact@mongazon360.fr. La suppression du compte intervient dans un délai de 45 jours à compter de la demande, sous réserve de l'abonnement Premium en cours le cas échéant.")}<br/><br/>
+          {t("L'Utilisateur peut supprimer son compte à tout moment depuis l'Application (Paramètres → Supprimer définitivement mon compte) : la suppression est immédiate. Il peut aussi la demander par email à l'adresse contact@mongazon360.fr : elle est faite sans retard, et au plus tard un mois après la demande. La suppression du compte met fin aussitôt à l'abonnement Premium en cours, sans remboursement de la période déjà payée, sauf rétractation (article 8 des CGV).")}<br/><br/>
           {t("Lorsque l'abonnement Premium aura été souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store, ces canaux de souscription étant rendus disponibles dans l'Application, la suppression du compte n'emportera pas résiliation de l'abonnement. L'Utilisateur devra procéder séparément à la résiliation de son abonnement depuis les réglages de la plateforme concernée, conformément à l'article 5d des présentes.")}<br/><br/>
           {t("En cas d'inactivité du compte pendant une durée de 24 mois, Mongazon360 adresse un email à l'Utilisateur pour l'informer de la suppression prochaine de son compte. En l'absence de réponse dans un délai de 45 jours, le compte et les données associées sont supprimés.")}
         </Section>
@@ -560,14 +566,14 @@ export function CGU() {
         </Section>
 
         <Section title={t("18. Droit applicable — Médiation — Juridiction compétente")}>
-          {t("La version française des présentes CGU/CGV fait foi et prime sur toute autre version rédigée en langue étrangère. Le Contrat est régi par le droit français.")}<br/><br/>
+          {t("La version française des présentes CGU/CGV fait foi et prime sur toute autre version rédigée en langue étrangère. Le Contrat est régi par le droit français. L'Utilisateur consommateur qui réside dans un autre pays garde toutefois la protection que lui donnent les règles impératives de la loi de ce pays, auxquelles le Contrat ne peut pas déroger.")}<br/><br/>
           {t("Conformément aux articles L. 611-1 et suivants du Code de la consommation, l'Utilisateur a le droit de recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable d'un litige l'opposant à Mongazon360.")}<br/><br/>
           <strong style={{ color:"#a5d6a7" }}>{t("Mongazon360 adhère au service du médiateur suivant :")}</strong><br/>
           {t("CM2C — Centre de la Médiation et de la Consommation de Conciliateurs de Justice")}<br/>
           {t("49 Rue de Ponthieu, 75008 Paris")}<br/>
           <a href="https://www.cm2c.net" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }}>www.cm2c.net</a><br/><br/>
           {t("Après démarche préalable écrite de l'Utilisateur auprès de Mongazon360 restée infructueuse, le service du médiateur peut être saisi pour tout litige de consommation dont le règlement n'aurait pas abouti.")}<br/><br/>
-          {t("En cas de litige non réglé amiablement, la compétence est attribuée au tribunal du lieu de résidence du défendeur, conformément à l'article 42 du Code de procédure civile, ou, au choix de l'Utilisateur, au lieu d'exécution du service, conformément à l'article 46 du Code de procédure civile.")}
+          {t("En cas de litige non réglé amiablement, la compétence est attribuée au tribunal du lieu de résidence du défendeur, conformément à l'article 42 du Code de procédure civile, ou, au choix de l'Utilisateur, au lieu d'exécution du service, conformément à l'article 46 du Code de procédure civile. L'Utilisateur consommateur peut toujours saisir les tribunaux du lieu où il réside, y compris dans un autre pays.")}
         </Section>
 
         <BackToSettings />
@@ -609,7 +615,7 @@ export function CGV() {
             {t("L'Utilisateur accepte de recevoir un exemplaire du présent Contrat de manière électronique.")}<br/><br/>
             <T texte={"<0>Lorsque l'abonnement est souscrit depuis le site web ou l'application web</0>, les étapes de la commande sont les suivantes :"} balises={[FORT]} /><br/><br/>
             {t("1° Depuis la page « Choisir son niveau », sélection de l'abonnement Premium et de sa durée (mensuelle ou annuelle) ;")}<br/>
-            {t("2° Prise de connaissance et acceptation des présentes CGV, et demande expresse de fourniture immédiate du service (cases à cocher), les CGU et la politique de confidentialité ayant été acceptées à la création du compte ;")}<br/>
+            {t("2° Prise de connaissance et acceptation des présentes CGV, et demande expresse que Premium démarre dès le paiement (cases à cocher), sans perte du droit de rétractation (article 8), les CGU et la politique de confidentialité ayant été acceptées à la création du compte ;")}<br/>
             <T texte={"3° Clic sur le bouton <0>« 💳 S'abonner — [montant][période] »</0>, qui ouvre la page de paiement sécurisée de Stripe ;"} balises={[GRAS]} /><br/>
             {t("4° Saisie des informations de paiement et confirmation du paiement sur cette page.")}<br/><br/>
             {t("Jusqu'à l'étape du paiement, l'Utilisateur peut modifier sa commande, notamment les éventuelles erreurs commises lors de la saisie de ses données, en retournant sur les écrans précédents. L'acceptation définitive de la commande s'effectue en confirmant le paiement.")}<br/><br/>
@@ -637,11 +643,12 @@ export function CGV() {
             {t("L'abonnement Premium prend effet à la date du paiement.")}<br/><br/>
             <T texte={"<0>Abonnement mensuel :</0> sans durée minimale d'engagement, il se renouvelle automatiquement chaque mois, à la même date, jusqu'à sa résiliation."} balises={[FORT]} /><br/><br/>
             <T texte={"<0>Abonnement annuel :</0> conclu pour une durée d'un an, il se renouvelle automatiquement par périodes d'un an, sauf résiliation. Le renouvellement est facturé au tarif annuel en vigueur, sans l'éventuel tarif préférentiel de la première année (article 5 b)."} balises={[FORT]} /><br/><br/>
+            <T texte={"<0>Abonnement annuel hors de France :</0> lorsque le jardin de l'Utilisateur ou son adresse de paiement se trouve dans un autre pays, l'abonnement annuel ne se renouvelle pas. Il prend fin de lui-même au bout d'un an, sans démarche ni autre paiement, et un email propose à l'Utilisateur de le reprendre."} balises={[FORT]} /><br/><br/>
             <strong style={{ color:"#a5d6a7" }}>{t("Lorsque l'abonnement est souscrit depuis le site web ou l'application web (PWA) :")}</strong><br/>
             {t("L'Utilisateur peut résilier son abonnement à tout moment, sans préavis, jusqu'à la date de son renouvellement. La résiliation prend effet à la fin de la période en cours, déjà payée, et l'abonnement n'est pas renouvelé (article 5 d).")}<br/><br/>
             <strong style={{ color:"#a5d6a7" }}>{t("Lorsque l'abonnement est souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store :")}</strong><br/>
             {t("Le renouvellement automatique peut être désactivé par l'Utilisateur à tout moment depuis les réglages de la plateforme concernée (Réglages > [identifiant Apple] > Abonnements sur iOS, ou Google Play > Paiements et abonnements sur Android). La désactivation du renouvellement automatique prend effet à l'issue de la période d'abonnement en cours. Pour les abonnements souscrits via l'Apple App Store, les conditions d'utilisation de la plateforme imposent que le renouvellement automatique soit désactivé avant un délai défini par Apple précédant la fin de la période en cours, faute de quoi la période suivante sera facturée. L'Utilisateur est invité à consulter les conditions d'utilisation de l'App Store pour connaître le délai exact applicable. Les modalités de résiliation prévues ci-dessus pour le canal web ne s'appliquent pas aux abonnements souscrits via les stores.")}<br/><br/>
-            <T texte={"<0>Rappel avant le renouvellement de l'abonnement annuel :</0> conformément à l'article L. 215-1 du Code de la consommation, Mongazon360 informe l'Utilisateur par email, au plus tôt trois mois et au plus tard un mois avant la fin de chaque période annuelle, de la possibilité de ne pas reconduire l'abonnement et de la date jusqu'à laquelle il peut le résilier."} balises={[GRAS]} />
+            <T texte={"<0>Rappel avant le renouvellement de l'abonnement annuel :</0> conformément à l'article L. 215-1 du Code de la consommation, Mongazon360 informe l'Utilisateur dont l'abonnement se renouvelle, par email, au plus tôt trois mois et au plus tard un mois avant la fin de chaque période annuelle, de la possibilité de ne pas reconduire l'abonnement et de la date jusqu'à laquelle il peut le résilier."} balises={[GRAS]} />
           </SubSection>
 
           <SubSection title={t("d. Résiliation de l'abonnement par l'Utilisateur")}>
@@ -669,25 +676,22 @@ export function CGV() {
         </Section>
 
         <Section title={t("8. Droit de rétractation")}>
-          <T texte={"L'Utilisateur a le droit de se rétracter du Contrat sans donner de motif dans un délai de <0>quatorze (14) jours</0> à compter de la conclusion du contrat d'abonnement Premium."} balises={[GRAS]} /><br/><br/>
-          {t("Pour exercer le droit de rétractation, l'Utilisateur doit notifier au Prestataire sa décision de rétractation du Contrat au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). L'Utilisateur peut utiliser le modèle de formulaire de rétractation ci-dessous mais ce n'est pas obligatoire.")}<br/><br/>
+          <T texte={"L'Utilisateur a le droit de se rétracter du Contrat sans donner de motif dans un délai de <0>quatorze (14) jours</0> à compter de la conclusion du contrat d'abonnement Premium. Le jour de la conclusion ne compte pas, et un délai qui se termine un samedi, un dimanche ou un jour férié est prolongé jusqu'au jour ouvrable suivant. Le dernier jour est indiqué dans l'email de confirmation de la commande et dans l'Application."} balises={[GRAS]} /><br/><br/>
+          <T texte={"<0>Fonction de rétractation en ligne :</0> pendant tout ce délai, l'Utilisateur peut se rétracter dans l'Application, avec le bouton <1>« Renoncer au contrat ici »</1> de ses Paramètres. Il indique ou confirme son nom, le contrat et l'adresse email où recevoir l'accusé de réception, puis appuie sur <1>« Confirmer la rétractation »</1>. Un accusé de réception, qui reprend le contenu, la date et l'heure de sa déclaration, lui est envoyé aussitôt par email."} balises={[FORT, GRAS]} /><br/><br/>
+          {t("L'Utilisateur peut aussi notifier au Prestataire sa décision de rétractation du Contrat au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). L'Utilisateur peut utiliser le modèle de formulaire de rétractation ci-dessous mais ce n'est pas obligatoire.")}<br/><br/>
           <strong style={{ color:"#a5d6a7" }}>{t("Destinataire :")}</strong><br/>
           {EDITEUR.nom} — {EDITEUR.adresse}<br/>
           {t("Email de contact : {email}", { email: EDITEUR.email })}<br/><br/>
           {t("Pour que le délai de rétractation soit respecté, il suffit que l'Utilisateur transmette sa communication relative à l'exercice du droit de rétractation avant l'expiration du délai de quatorze (14) jours.")}<br/><br/>
-          {t("En cas de rétractation, le Prestataire remboursera l'Utilisateur de tous les paiements reçus de lui, sans retard excessif et, en tout état de cause, au plus tard quatorze (14) jours à compter du jour où le Prestataire est informé de sa décision de rétractation du Contrat. Le Prestataire procèdera au remboursement en utilisant le même moyen de paiement que celui que le Client aura utilisé pour la transaction initiale, sauf si l'Utilisateur convient expressément d'un moyen différent ; en tout état de cause, ce remboursement n'occasionnera pas de frais pour l'Utilisateur.")}<br/><br/>
+          {t("En cas de rétractation, l'abonnement Premium s'arrête et le compte de l'Utilisateur redevient un Compte Free, avec toutes ses données. Le Prestataire remboursera l'Utilisateur de tous les paiements reçus de lui, sans retard excessif et, en tout état de cause, au plus tard quatorze (14) jours à compter du jour où le Prestataire est informé de sa décision de rétractation du Contrat. Le Prestataire procèdera au remboursement en utilisant le même moyen de paiement que celui que le Client aura utilisé pour la transaction initiale, sauf si l'Utilisateur convient expressément d'un moyen différent ; en tout état de cause, ce remboursement n'occasionnera pas de frais pour l'Utilisateur.")}<br/><br/>
           {t("Lorsque l'abonnement Premium a été souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store, le remboursement en cas de rétractation est traité par la plateforme concernée, selon ses propres procédures. L'Utilisateur est invité à adresser sa demande de remboursement directement auprès d'Apple (via l'historique des achats accessible depuis https://reportaproblem.apple.com) ou de Google (via le Centre d'aide Google Play), selon la plateforme utilisée. MONGAZON360 s'engage à coopérer avec la plateforme concernée pour garantir l'effectivité du droit de rétractation de l'Utilisateur.")}<br/><br/>
           {t("Indépendamment du droit de rétractation, l'Utilisateur est informé que l'Apple App Store et le Google Play Store disposent de leurs propres politiques de remboursement, qui peuvent permettre un remboursement dans des conditions distinctes de celles prévues au présent article.")}<br/><br/>
-          <T texte={"<0>Renonciation au droit de rétractation :</0> conformément à l'article L.221-28 du Code de la consommation, le droit de rétractation ne peut être exercé pour les contrats de fourniture d'un contenu numérique sans support matériel si l'exécution a commencé avant la fin du délai de rétractation, après :"} balises={[<strong style={{ color:"#fbbf24" }} />]} /><br/><br/>
-          {t("• l'accord préalable exprès de l'Utilisateur pour commencer l'exécution immédiatement, et")}<br/>
-          {t("• sa renonciation expresse au droit de rétractation.")}<br/><br/>
-          {t("L'abonnement Premium donnant un accès immédiat au service dès la confirmation du paiement, l'Utilisateur est invité, lors de la souscription, à consentir expressément à l'exécution immédiate du service et à reconnaître qu'il perd en conséquence son droit de rétractation.")}<br/><br/>
-          {t("À défaut d'un tel accord et d'une telle renonciation, le Prestataire n'entamera pas l'exécution avant l'expiration du délai de rétractation. Si l'exécution débutait sans ces formalités, l'Utilisateur conserverait son droit de rétractation et aucune somme ne pourrait lui être réclamée à ce titre.")}
+          <T texte={"<0>Démarrage immédiat :</0> l'abonnement Premium est un service numérique, fourni pendant toute sa durée. Lors de la commande, l'Utilisateur demande expressément qu'il démarre dès le paiement, avant la fin du délai de rétractation (article L. 221-25 du Code de la consommation). Cette demande ne lui fait pas perdre son droit de rétractation et, s'il l'exerce, aucune somme ne lui est réclamée pour les jours pendant lesquels il a utilisé Premium."} balises={[FORT]} />
 
           <SubSection title={t("Modèle de formulaire de rétractation")}>
             <em>{t("(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)")}</em><br/><br/>
             {t("À l'attention de {nom} – {adresse} – {email}", { nom: EDITEUR.nom, adresse: EDITEUR.adresse, email: EDITEUR.email })}<br/><br/>
-            {t("Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la fourniture de contenus numériques ci-dessous :")}<br/><br/>
+            {t("Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la prestation de services ci-dessous : abonnement Mongazon360 Premium")}<br/><br/>
             {t("Commandé le (*) :")}<br/>
             {t("Nom du (des) consommateur(s) :")}<br/>
             {t("Adresse du (des) consommateur(s) :")}<br/>

@@ -15,6 +15,7 @@
 //   • signup_completed  → il a créé son compte (nouvel utilisateur)
 //   • page_view, tuile  → mesure d'usage des pages et des tuiles (voir mesure.js)
 //   • premium_souscrit  → abonnement payant pris (écrit par le webhook Stripe, api/webhook.js)
+//   • premium_retracte  → abonnement remboursé dans les 14 jours (« Renoncer au contrat ici », api/contratPremium.cjs)
 //   • conseils_vue      → page Conseils lue (écrit par les pages Conseils, scripts/conseils-template.mjs)
 //   • app_telecharger   → page « Télécharger l'app » (scripts/telechargerApp.mjs) : vue, clic vers Google Play, app ouverte
 //                         (meta.action, meta.appareil)

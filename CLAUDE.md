@@ -78,7 +78,7 @@
   solde « Points plus anciens ». Toute règle changée = migration sur les deux projets. Journal compris dans l'export
   et la suppression des données (`api/rgpd-data.js`).
 - Suppression d'un compte : seulement depuis Paramètres → « Supprimer définitivement mon compte » (`api/rgpd-data.js` :
-  photos, base, compte Clerk). Section « Supprimer le compte » du profil Clerk masquée (`APPARENCE_CLERK`, `src/main.jsx`,
+  abonnement Premium arrêté, STA, 25/12/2026 ; photos, base, compte Clerk). Section « Supprimer le compte » du profil Clerk masquée (`APPARENCE_CLERK`, `src/main.jsx`,
   go de Jordan du 22/11/2026) : elle effaçait le compte sans ses données. Un compte supprimé dans le tableau de bord de
   Clerk garde ses données dans la base : les effacer ensuite (toutes les tables qui portent son identifiant).
 
@@ -90,9 +90,25 @@
   `src/lib/traductions/legal/<code>.json`, à corriger dans le même changement que le texte français. Pages chargées à la demande avec
   leur traduction (`texteLegal`, `src/App.jsx`), liées dans la langue par les pages du site et les emails d'abonnement (`?langue=`).
 - Date de chaque texte : `src/lib/textesLegaux.json`, à changer avec le texte. La date des CGV est la version notée avec
-  chaque abonnement : le serveur refuse le paiement sans les deux cases de « Choisir son niveau » (CGV acceptées ; fourniture
-  immédiate demandée et renonciation à la rétractation) et garde leur date dans les métadonnées Stripe de l'abonnement
-  (`cgv_acceptees_le`, `cgv_version`, `retractation_renoncee_le` : `api/create-checkout.js`).
+  chaque abonnement : le serveur refuse le paiement sans les deux cases de « Choisir son niveau » (CGV acceptées ; démarrage
+  immédiat demandé, article L. 221-25) et garde leur date dans les métadonnées Stripe de l'abonnement
+  (`cgv_acceptees_le`, `cgv_version`, `demarrage_immediat_le` : `api/create-checkout.js`).
+- Règles de chaque pays (décision de Jordan du 25/12/2026) : c'est à nous de nous adapter aux règles des pays où l'app est
+  proposée, jamais l'inverse, et d'être le plus propre possible envers les utilisateurs ; Jordan est tenu informé ; un point trop
+  lourd ou trop complexe pour nous : on choisit de ne pas le faire. À construire avant l'ouverture de l'Allemagne : résiliation et
+  rétractation accessibles sans connexion (§ 312k et § 356a du BGB).
+- 14 jours pour changer d'avis (réponse de Jordan du 25/12/2026 ; STA) : Premium est un service numérique (arrêt C-234/25 de la Cour
+  de justice de l'UE, 9/07/2026), le démarrage immédiat ne fait donc plus perdre le droit de rétractation. Carte de Paramètres
+  (`src/components/RenoncerContrat.jsx`) : « Renoncer au contrat ici », puis « Confirmer la rétractation » (fonction obligatoire
+  depuis le 19/06/2026, article L. 221-21) → `POST /api/send?type=retractation` (`api/contratPremium.cjs`) : accusé de réception par
+  email, abonnement arrêté, remboursement complet (avoir Stripe), retour au compte gratuit ; une étape en échec n'arrête pas les
+  autres, elle est signalée dans Pilotage → Bugs et se finit à la main. Dernier jour : `src/lib/retractation.mjs` (14 jours après
+  celui du paiement, reporté s'il tombe un samedi, un dimanche ou un jour férié d'un des pays couverts), noté dans le compte à
+  l'abonnement (`publicMetadata.contrat`), affiché par l'app et par l'email de confirmation.
+- Annuel hors de France (réponse de Jordan du 25/12/2026 ; STA) : jardin ou adresse de paiement dans un autre pays : l'abonnement
+  annuel ne se renouvelle pas (reconduction d'un an interdite en Allemagne, § 309 n° 9 du BGB ; rappel obligatoire en Belgique à
+  partir du 1/05/2027). Fin programmée dès le paiement, reprogrammée si le client la retire dans le portail Stripe ; au bout de
+  l'année, un email propose de le reprendre (`api/contratPremium.cjs`). Mensuel et France : inchangés.
 - Identité de l'éditeur (nom, forme, SIRET, adresse, email, téléphone) : source unique `src/lib/editeur.json` (textes légaux,
   email de confirmation). Réponses de Jordan du 16/11/2026 : téléphone ajouté, numéro d'immatriculation laissé tel quel,
   adhésion au médiateur CM2C signée. Téléphone corrigé le 8/12/2026 (go de Jordan), toujours écrit avec l'indicatif +33,
@@ -102,11 +118,12 @@
   par email avant chaque renouvellement annuel (article L. 215-1, CGV 5 c) : à construire avant le 1/08/2027 (premiers
   renouvellements annuels en novembre 2027).
 - Email de confirmation d'abonnement (décision de Jordan du 16/11/2026, article L. 221-13) : `api/confirmationAbonnement.cjs`,
-  envoyé par le webhook Stripe après le paiement (récapitulatif, résiliation, confirmation de la renonciation à la
-  rétractation, version des CGV, identité de l'éditeur) ; un échec est signalé dans Pilotage → Bugs, à envoyer à la main.
+  envoyé par le webhook Stripe après le paiement (récapitulatif, résiliation, 14 jours pour changer d'avis et modèle
+  de formulaire, version des CGV, identité de l'éditeur) ; un échec est signalé dans Pilotage → Bugs, à envoyer à la main.
   Même module, email de confirmation de la résiliation (article L. 215-1-1) : date de la demande, date de fin et effets ;
   envoyé quand le client programme la fin de son abonnement (portail Stripe réglé par Jordan le 16/11/2026 : annulation à
-  la fin de la période de facturation), ou quand l'abonnement est arrêté tout de suite à sa demande.
+  la fin de la période de facturation), ou quand l'abonnement est arrêté tout de suite, à sa demande ou avec son compte. Même
+  module aussi : accusé de réception d'une rétractation, fin d'un annuel hors de France (STA, 25/12/2026).
 - Meta Pixel et bandeau cookies retirés (décision de Jordan du 16/11/2026, en prod depuis le 22/11/2026) : le script était bloqué par la
   politique de sécurité du site depuis le 26/09. À remettre, réparé (`Content-Security-Policy` de `vercel.json` :
   connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app
@@ -175,14 +192,21 @@
   scarification et verticut 2 semaines après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps`
   (`src/lib/planEntretien.js`). Sol mesuré sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale,
   en le disant. Zone Continental (Est de l'Allemagne, Bavière, Autriche) : courbe de chaleur normale tirée de 31 stations du
-  Deutscher Wetterdienst et de GeoSphere Austria, 1997-2026 (25/12/2026). Une nouvelle zone doit avoir la sienne.
+  Deutscher Wetterdienst et de GeoSphere Austria, 1997-2026 (25/12/2026). Zone Allemagne du Nord (`nord_allemagne`, réponse de Jordan
+  du 25/12/2026 ; STA) : vers le 5 avril une année normale, ajusté par la météo de l'année comme ailleurs (7 stations). Une nouvelle
+  zone doit avoir sa courbe.
+- Engrais de démarrage (réponse de Jordan du 25/12/2026 : mars « comme conseil général », « à adapter selon la météo réelle de
+  l'année en cours » ; base, « Règles complémentaires » n° 23 ; STA) : mars une année normale, février et mars dans le Sud et le
+  Sud-Ouest ; la période s'ouvre plus tôt ou se ferme plus tard, du même nombre de jours que la 1re tonte, 15 au plus
+  (`suitLaSaison` de `calendrierActions.json`), jamais avant le 1er février. Règle commune à l'app, aux notifications, à Bob, au plan
+  de printemps et au score (`periodeStarter`, `planEntretien.js` et `api/notificationEngine.cjs`).
 - Type de gazon (en prod depuis le 25/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
   Précise » ; « Sec » = rustique, « Gazon chaud » = bermuda, « Je ne sais pas » = universel : `alias` de `tonteGazon.json`), les
   mêmes pour l'app, les notifications, Bob, le diagnostic et le score. Mois des actions et repos : `calendrierActions.json`
   (`gazons`, `_repos`, `pluieSuffit`) ; rythme, hauteurs et températures de tonte : `tonteGazon.json` ; dose d'eau : `LAWN_COEFF`
   (`src/lib/lawn.js`) ; graines : `gazons` de la catégorie `regarnissage` (`amazonProducts.js`) ; consignes données aux modèles :
-  `src/lib/reglesGazon.json`. Gazon sec : engrais organique seulement, « 2 fois par an au plus » ; les deux saisons ne sont pas dans
-  la base (à trancher par Jordan ; conseil : printemps et automne).
+  `src/lib/reglesGazon.json`. Gazon sec et objectif naturel : engrais organiques seulement, conseillés et notés comme les autres ;
+  gazon sec : 2 par an, un au printemps et un en automne (réponse de Jordan du 25/12/2026 ; STA).
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 
@@ -279,9 +303,10 @@
   France seulement : « Trouver un pro », les paysagistes partenaires et la ligue d'hiver 2026-2027, cachée pour un jardin
   dans un autre pays. Pilotage reste en français.
 - Irlande, Allemagne et Autriche couvertes (25/12/2026 ; fermées en production : `pays` de `enAttente.json`, à ouvrir avec l'anglais
-  et l'allemand) : zone du pays, ou celle de sa région (`regions` de `zonesClimat.json` : Land allemand, Ardennes belges) ; zone
-  Continental de `zonesGazon.json` (`horsFrance` : absente de la page calendrier, des calendriers à imprimer et de l'email du
-  vendredi) ; `froid` : zones où l'engrais de démarrage attend mars et 10 °C. Hors de France, la zone s'affiche sous le nom du lieu
+  et l'allemand) : zone du pays, ou celle de sa région (`regions` de `zonesClimat.json` : Land allemand, Ardennes belges) ; zones
+  Continental et Allemagne du Nord de `zonesGazon.json` (`horsFrance` : absentes de la page calendrier, des calendriers à imprimer et
+  de l'email du vendredi) ; `froid` : zones où l'engrais de démarrage attend 10 °C ; `humide` : zones où l'anti-mousse est conseillé
+  plus tôt. Hors de France, la zone s'affiche sous le nom du lieu
   (`noms` : « Irlande », « en Irlande » ; `zoneEcrite`, `planEntretien.js` ; `nomDeZone`, `api/parcoursEngine.cjs`). Heure du jardin
   (`fuseau`, une heure de moins en Irlande) : robot, arrosage et heure choisie des notifications. Communes du pays de la langue
   d'abord (`api/communes.cjs`). Anti-mousse autorisé aux particuliers dans les trois pays (base, « Pays et zones » n° 13) ; aucun
@@ -899,7 +924,8 @@
   7/12/2026, après les pics de robots non déclarés du 30/11 au 7/12) → entrées dans l'app (diagnostic d'essai, création de compte, démo avant le 1/11 : `page_view`
   des visiteurs dans `funnel_events`, mesuré depuis le 9/10) → inscriptions gratuites (date de création du
   compte, admins exclus ; un ancien compte qui revient n'en est pas une : décision de Jordan du 22/11/2026) → abonnements Premium payants (`premium_souscrit`, écrit dans `funnel_events` par le
-  webhook Stripe depuis la mise en prod de la refonte ; avant : chiffre de Pilotage → Finances). En plus : vues de « Choisir
+  webhook Stripe depuis la mise en prod de la refonte ; avant : chiffre de Pilotage → Finances ; `premium_retracte` : remboursé
+  dans les 14 jours). En plus : vues de « Choisir
   son niveau », abonnements annuels pris avec l'offre, et articles qui mènent à l'app (`conseils_vue`, écrit par les pages
   Conseils avec l'identifiant de visite de l'app : lecture d'un article puis entrée dans l'app au cours de la même visite).
 - Pilotage → Activité, carte « Parcours d'acquisition » (refaite le 31/10/2026, constat de Jordan) : les 4 indicateurs sur les

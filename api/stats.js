@@ -690,7 +690,7 @@ async function fetchParcours() {
     const [visites, evenements, attente] = await Promise.all([
       lire(() => sb.from("site_visits").select("path, source, pays, langue, created_at").eq("signed_in", false).gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("funnel_events").select("step, path, meta, visite, created_at")
-        .in("step", ["page_view", "conseils_vue", "premium_souscrit", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER, "app_telecharger"])
+        .in("step", ["page_view", "conseils_vue", "premium_souscrit", "premium_retracte", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER, "app_telecharger"])
         .gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("pros_attente").select("source, created_at").gte("created_at", depuis).order("created_at")),
     ]);
@@ -739,7 +739,7 @@ function parcoursAcquisition(brut, comptes, profils) {
     visites.sources[source] = (visites.sources[source] || 0) + 1;
   }
 
-  const entrees = compteur("entrees"), niveau = compteur("niveau"), premium = { ...compteur("premium"), offre: 0 };
+  const entrees = compteur("entrees"), niveau = compteur("niveau"), premium = { ...compteur("premium"), offre: 0, retractes: 0 };
   const lectures = new Map(), entreesParVisite = new Map();
   for (const e of brut.evenements) {
     const j = jour(e.created_at), p = periode(j);
@@ -749,6 +749,7 @@ function parcoursAcquisition(brut, comptes, profils) {
     }
     if (e.step === "page_view" && e.path === "/subscribe") ajouter(niveau, p);
     if (e.step === "premium_souscrit") { ajouter(premium, p); if (p === "n" && e.meta?.offre) premium.offre++; }
+    if (e.step === "premium_retracte" && p === "n") premium.retractes++;
     if (e.step === "conseils_vue" && p === "n" && e.visite && !lectures.has(e.visite)) lectures.set(e.visite, e.created_at);
   }
   // Articles qui mènent à l'app : visite qui lit un article puis entre dans l'app (même identifiant de visite)

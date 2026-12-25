@@ -871,6 +871,7 @@ export default function Pilotage() {
                     {p.telecharger?.visites > 0 && <>📲 Télécharger l'app : {p.telecharger.visites} visite{p.telecharger.visites > 1 ? "s" : ""} ({p.telecharger.appareils.map(([k, v]) => `${k} ${v}`).join(", ")}) · vers Google Play {p.telecharger.googlePlay} · app ouverte {p.telecharger.ouvertures} — {p.telecharger.sources.map(([k, v]) => `${k} ${v}`).join(", ")}<br /></>}
                     🧭 Vues de « Choisir son niveau » : {p.niveau.n} {p.niveau.avant != null && <span style={{ color:"#4a7c5c" }}>({p.niveau.avant} avant)</span>}<br />
                     💳 Abonnés Premium payants actifs aujourd'hui : {revenue?.totalPremium ?? "—"}{p.premium.offre > 0 && ` · ${p.premium.offre} pris avec l'offre de saison (30 j)`}
+                    {p.premium.retractes > 0 && ` · ${p.premium.retractes} remboursé(s) dans les 14 jours (30 j)`}
                   </div>
                   {p.etapesInscription && (() => {
                     // Étapes de l'inscription (30 derniers jours, une fois par visite ; demande de Jordan du 21/12/2026)

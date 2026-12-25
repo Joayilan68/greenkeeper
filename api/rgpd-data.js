@@ -7,6 +7,7 @@
 // DELETE /api/rgpd-data → Suppression cascade complète (RGPD Art. 17 — Effacement)
 //
 // CASCADE DE SUPPRESSION :
+//   0. Abonnement Premium arrêté chez Stripe (api/contratPremium.cjs)
 //   1. Photos Cloudinary (folder mg360-diagnostics/<user_id>)
 //   2. Toutes les tables Supabase du compte (liste supabaseTables ci-dessous), et la liste d'attente « Trouver un pro »
 //      inscrite avec l'email du compte sans être connecté (export compris)
@@ -274,6 +275,7 @@ module.exports = async function handler(req, res) {
       success:           true,
       timestamp:         new Date().toISOString(),
       user_id:           userId,
+      abonnements_premium: null,
       cloudinary:        null,
       supabase_tables:   {},
       clerk_account:     null,
@@ -283,6 +285,14 @@ module.exports = async function handler(req, res) {
     try {
       // Email du compte, lu avant la suppression du compte Clerk (liste d'attente inscrite sans être connecté)
       const email = await getClerkUserEmail(userId);
+
+      // ── Étape 0 : abonnement Premium arrêté avec le compte, sinon il serait encore prélevé (un email le confirme) ──
+      try { report.abonnements_premium = `✅ ${await require("./contratPremium.cjs").arreterPourSuppression(userId)} arrêté(s)`; }
+      catch (e) {
+        await require("./alerting.cjs").reportServerError("RGPD — compte supprimé, abonnement Premium à arrêter à la main dans Stripe", e, { "Utilisateur": userId });
+        report.abonnements_premium = `⚠️ ${e.message}`;
+        report.errors.push(`Stripe: ${e.message}`);
+      }
 
       // ── Étape 1 : Cloudinary (photos diagnostics) ──────────────────────────
       report.cloudinary = await deleteCloudinaryFolder(userId);

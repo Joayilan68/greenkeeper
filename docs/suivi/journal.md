@@ -2900,3 +2900,11 @@ du premier onglet).
   « Télécharger l'app », emails de bienvenue et de saison aux abonnés, textes légaux (confidentialité, CGU, cookies). Restent cachés et
   refusés en production : anglais et allemand, caméras, box domotiques, nouvelles marques d'arrosage, email à la marque d'un robot,
   Netatmo et Davis.
+- 25/12/2026 — Réponses de Jordan aux six questions du matin, construites sur STA le jour même (prod avec un nouveau go) : 1) Premium :
+  14 jours pour changer d'avis, remboursement complet, bouton « Renoncer au contrat ici » dans Paramètres ; 2) engrais de démarrage :
+  mars comme conseil général, période avancée ou reculée selon la météo de l'année ; 3) gazon sec : deux engrais organiques, un au
+  printemps et un en automne ; 4) nord-ouest de l'Allemagne : 1re tonte vers le 5 avril une année normale, ajustée par la météo ;
+  5) hors de France, l'annuel ne se renouvelle pas tout seul ; 6) phrases dépassées des textes légaux corrigées (CGU 3 et 18, CGV 5 et 8,
+  confidentialité 10 et 11), en français, en anglais et en allemand. Règle générale : on s'adapte aux règles de chaque pays, Jordan est
+  tenu informé, et on renonce à ce qui est trop lourd pour nous. Dans le même lot : la suppression d'un compte arrête aussi son
+  abonnement Premium (aucun compte concerné à ce jour).

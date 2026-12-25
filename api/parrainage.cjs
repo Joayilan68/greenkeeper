@@ -170,7 +170,8 @@ async function statsCodes(sb, clerkUsers) {
         if (!client) continue;
         const fin = new Date(f.created_at); fin.setMonth(fin.getMonth() + c.duree_mois);
         const factures = await stripeGet(`invoices?customer=${client}&status=paid&limit=100`);
-        ca += (factures.data || []).filter(i => i.created * 1000 <= fin.getTime()).reduce((s, i) => s + (i.amount_paid || 0), 0);
+        ca += (factures.data || []).filter(i => i.created * 1000 <= fin.getTime())
+          .reduce((s, i) => s + (i.amount_paid || 0) - (i.post_payment_credit_notes_amount || 0), 0); // remboursé (avoir) : déduit
       } catch (e) { console.warn("[parrainage] CA créateur :", e.message); }
     }
     const jours = await Promise.all(liste.map(f => joursUtilisation(sb, f.filleul_id)));

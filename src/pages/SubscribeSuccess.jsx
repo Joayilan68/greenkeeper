@@ -35,7 +35,7 @@ export default function SubscribeSuccess() {
       <button onClick={() => navigate("/")} style={{ ...btn.primary, width:"auto", padding:"14px 40px" }}>{t("🌿 Commencer")}</button>
 
       {/* Rappel résiliation */}
-      <div style={{ fontSize:11, color:"#81c784", marginTop:16, opacity:0.8, lineHeight:1.6 }}><T texte={"Vous pouvez gérer ou résilier votre abonnement<0/>à tout moment depuis vos Paramètres."} balises={[<br/>]} /></div>
+      <div style={{ fontSize:11, color:"#81c784", marginTop:16, opacity:0.8, lineHeight:1.6 }}><T texte={"Vous pouvez gérer ou résilier votre abonnement<0/>à tout moment depuis vos Paramètres.<0/>14 jours pour changer d'avis, remboursé en entier :<0/>bouton « Renoncer au contrat ici » de vos Paramètres."} balises={[<br/>]} /></div>
 
       {/* Mention marque déposée EUIPO */}
       <div style={{ fontSize:9, color:"#3a5c44", marginTop:32, lineHeight:1.6 }}><T texte={"© {annee} Mongazon360<0>®</0> — Marque déposée et enregistrée à l'EUIPO"} vars={{ annee: new Date().getFullYear() }} balises={[<sup style={{ fontSize:7 }} />]} /></div>

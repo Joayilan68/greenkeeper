@@ -12,6 +12,7 @@ import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
 import { CommuneDuJardin } from "../components/ChoixCommune";
 import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
+import RenoncerContrat from "../components/RenoncerContrat";
 import { ouvert } from "../lib/ouverture";
 import { dateEcrite, langueActive, LANGUES_OUVERTES, localeActive, T, t, tMessage, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
@@ -49,6 +50,9 @@ export default function Settings() {
   const { signOut } = useClerk();
   const { getToken } = useAuth();
   const { isPaid, isAdmin, refresh } = useSubscription();
+  // Abonné, même en retard de paiement (carte à mettre à jour) ; ni essai, ni Premium offert
+  const { isSubscribed: actif, subscriptionStatus: statut } = user?.publicMetadata || {};
+  const abonne = !isAdmin && (actif === true || (!!statut && statut !== "canceled"));
   const { history } = useHistory();
   const { profile, saveProfile } = useProfile();
   // Préférences des notifications (src/lib/preferencesNotifs.json) : champ « notifs » du profil, lu par la tâche du matin
@@ -596,14 +600,14 @@ export default function Settings() {
 
         {/* ═══════════════════════════════════════════════════════════════ */}
         {/* MENTION 10 AVOCAT — Gérer mon abonnement Stripe Customer Portal */}
-        {/* Visible uniquement si l'utilisateur a un abonnement Premium     */}
-        {/* (les admins n'ont pas de Stripe customer attaché → caché)       */}
+        {/* Visible uniquement si l'utilisateur a un abonnement Premium,    */}
+        {/* même en retard de paiement ; ni essai, ni Premium offert        */}
         {/* ═══════════════════════════════════════════════════════════════ */}
-        {isPaid && !isAdmin && (
+        {abonne && (
           <div style={{ ...card(), background:"rgba(33,150,243,0.04)", border:"1px solid rgba(33,150,243,0.2)" }}>
             <div style={cardTitle}><span>{t("💳 Mon abonnement Premium")}</span></div>
-            <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Gérez votre abonnement Mongazon360<0>®</0> Premium en toute autonomie via le portail sécurisé Stripe :"} balises={[<sup style={{ fontSize:7 }} />]} /></div>
-            <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Voir et télécharger vos factures<0/>• Mettre à jour votre moyen de paiement<1/>• Modifier votre adresse de facturation<2/>• <3>Résilier votre abonnement en 1 clic</3>"} balises={[<br/>, <br/>, <br/>, <strong style={{ color:"#90caf9" }} />]} />
+            <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Gère ton abonnement Mongazon360<0>®</0> Premium sur le portail sécurisé de Stripe :"} balises={[<sup style={{ fontSize:7 }} />]} /></div>
+            <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Voir et télécharger tes factures<0/>• Mettre à jour ton moyen de paiement<1/>• Modifier ton adresse de facturation<2/>• <3>Résilier ton abonnement en 1 clic</3>"} balises={[<br/>, <br/>, <br/>, <strong style={{ color:"#90caf9" }} />]} />
             </div>
 
             {portalError && (
@@ -628,9 +632,10 @@ export default function Settings() {
               {portalLoading ? t("⏳ Ouverture...") : t("🔑 Gérer ou résilier mon abonnement")}
             </button>
 
-            <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, textAlign:"center", lineHeight:1.5 }}>{t("🔒 Portail sécurisé hébergé par Stripe — Vous serez redirigé puis ramené ici")}</div>
+            <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, textAlign:"center", lineHeight:1.5 }}>{t("🔒 Portail sécurisé hébergé par Stripe : tu reviens ici ensuite")}</div>
           </div>
         )}
+        <RenoncerContrat />
 
         {/* ── SUPPRESSION DONNÉES LOCALES (cache navigateur uniquement) ── */}
         <div style={{ ...card(), background:"rgba(198,40,40,0.06)", border:"1px solid rgba(198,40,40,0.2)" }}>
@@ -657,6 +662,9 @@ export default function Settings() {
           <div style={cardTitle}><span>{t("❌ Supprimer mon compte (RGPD Art. 17)")}</span></div>
           <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Suppression <0>définitive et irréversible</0> de l'ensemble de vos données :"} balises={[<strong style={{ color:"#ef9a9a" }} />]} /></div>
           <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Profil, historique, diagnostics photo<0/>• GreenPoints, streak, classements<1/>• Photos stockées (Cloudinary)<2/>• Compte d'authentification (Clerk)<3/>• Préférences, rappels, consentements"} balises={[<br/>, <br/>, <br/>, <br/>]} /></div>
+          {abonne && (
+            <div style={{ fontSize:12, color:"#ffcc80", marginBottom:14, lineHeight:1.6 }}>{t("💳 Ton abonnement Premium s'arrête aussi, tout de suite, et la période déjà payée n'est pas remboursée. Pour en profiter jusqu'au bout, résilie d'abord avec « Gérer ou résilier mon abonnement ». Dans les 14 jours qui suivent l'abonnement, « Renoncer au contrat ici » te rembourse en entier.")}</div>
+          )}
 
           {!showAccountDeleteConfirm && !deleteReport ? (
             <button onClick={() => setShowAccountDeleteConfirm(true)} style={{ background:"rgba(198,40,40,0.15)", border:"1px solid #c62828", borderRadius:10, padding:"12px", color:"#ef9a9a", fontSize:13, cursor:"pointer", width:"100%", fontWeight:700 }}>{t("❌ Supprimer définitivement mon compte")}</button>
