@@ -20,7 +20,7 @@ import { calcLawnScore } from "../lib/lawnScore";
 import { paysCouvert } from "../lib/planEntretien";
 import { useHistory } from "../lib/useHistory";
 import { useDiagnostics } from "../lib/useDiagnostics";
-import TexteBob from "./TexteBob";
+import TexteBob, { citeAmazon } from "./TexteBob";
 
 // Questions suggérées selon la saison
 const SUGGESTIONS = {
@@ -287,7 +287,7 @@ export default function AIAssistant() {
                   whiteSpace: m.role === "user" ? "pre-wrap" : "normal",
                 }}>
                   {m.role === "assistant" ? <TexteBob text={i ? m.content : t(m.content)} /> : m.content}
-                  {m.role === "assistant" && AMAZON.test(m.content) && (
+                  {m.role === "assistant" && citeAmazon(m.content) && (
                     <div style={{ fontSize:10, color:"#81c784", marginTop:6, fontStyle:"italic" }}>
                       {t("Lien partenaire Amazon : en tant que Partenaire Amazon, Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût pour toi.")}
                     </div>

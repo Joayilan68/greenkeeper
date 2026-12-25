@@ -8,6 +8,7 @@ const URL_OK = "https:\\/\\/(?:mongazon360\\.fr\\/|www\\.amazon\\.fr\\/s\\?[^\\s
 const LIEN   = new RegExp(`\\[([^\\]]+)\\]\\((${URL_OK})\\)`);
 const DECOUPE = new RegExp(`(\\*\\*[^*]+\\*\\*|\\[[^\\]]+\\]\\(${URL_OK}\\))`, "g");
 const AMAZON = /www\.amazon\.fr\/s\?[^\s)]*tag=mongazon360-21/;
+export const citeAmazon = (texte) => AMAZON.test(texte); // mention Partenaire Amazon à afficher sous le texte
 function inline(text) {
   return text.split(DECOUPE).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
