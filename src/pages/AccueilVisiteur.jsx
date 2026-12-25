@@ -9,7 +9,7 @@ import { trackFunnel, trackFunnelOncePerSession } from "../lib/funnel";
 import { codeRecu } from "../lib/codeParrainage";
 import { periodeLigue, dateLongue } from "../lib/ligueHiver";
 import { RESEAUX } from "../lib/reseaux";
-import { articlesVisiteur, insecables } from "../lib/conseilsApp";
+import { articlesVisiteur, chargerListe, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
 import { enFrance, paysCouvert, zoneMeteo } from "../lib/planEntretien";
@@ -40,9 +40,9 @@ const boutonVert = { background:"linear-gradient(135deg,#43A047,#2E7D32)", color
 const titreCarte = { fontSize:15, fontWeight:800 };
 const centre = { display:"flex", alignItems:"center", justifyContent:"center" };
 
-// Lus dans la page écrite au build, que l'app remplace : commune déjà tapée et articles du moment
+// Lus dans la page écrite au build, que l'app remplace : commune déjà tapée et articles du moment (en français)
 const dansLaPage = (id) => typeof document === "undefined" ? null : document.getElementById(id);
-const articlesDeLaPage = () => { try { return JSON.parse(dansLaPage("articles-du-moment").textContent); } catch { return []; } };
+const articlesDeLaPage = () => { try { return langueActive() === "fr" ? JSON.parse(dansLaPage("articles-du-moment").textContent) : []; } catch { return []; } };
 
 const jourParis = () => new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
 const SAISONS = { 12:"hiver", 1:"hiver", 2:"hiver", 3:"printemps", 4:"printemps", 5:"printemps", 6:"ete", 7:"ete", 8:"ete", 9:"automne", 10:"automne", 11:"automne" };
@@ -72,9 +72,9 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   // Haut d'entonnoir : le prospect (non connecté) voit l'accueil
   useEffect(() => { trackFunnelOncePerSession("landing_view"); }, []);
 
-  // Articles Conseils du moment, à jour (/conseils.json)
+  // Articles Conseils du moment, à jour (/conseils.json ; dans une autre langue, les articles traduits)
   useEffect(() => {
-    fetch("/conseils.json").then(r => r.json())
+    (langueActive() === "fr" ? fetch("/conseils.json").then(r => r.json()) : chargerListe())
       .then(liste => setArticles(articlesVisiteur(liste)))
       .catch(() => {});
   }, [saison]);
@@ -236,9 +236,9 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         <div data-tuile="visiteur-articles" style={{ ...carte, display:"flex", flexDirection:"column", gap:4 }}>
           <h2 style={{ ...titreCarte, marginBottom:4 }}>{t(TITRE_SAISON[saison])}</h2>
           {articles.map(a => (
-            <Lien key={a.slug} vers={`/lire/${a.slug}`} web={`/conseils/${a.slug}`} style={{ fontSize:14, lineHeight:1.45, color:G.muted, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>{insecables(a.title)}</Lien>
+            <Lien key={a.slug} vers={`/lire/${a.slug}`} web={langueActive() === "fr" ? `/conseils/${a.slug}` : undefined} style={{ fontSize:14, lineHeight:1.45, color:G.muted, padding:"8px 0", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>{insecables(a.title)}</Lien>
           ))}
-          <Lien vers="/lire" web="/conseils" style={{ fontSize:13, fontWeight:800, color:G.accent, paddingTop:8 }}>{t("Tous les conseils gazon →")}</Lien>
+          <Lien vers="/lire" web={langueActive() === "fr" ? "/conseils" : undefined} style={{ fontSize:13, fontWeight:800, color:G.accent, paddingTop:8 }}>{t("Tous les conseils gazon →")}</Lien>
         </div>
 
         {/* ── Ce que fait l'app : catalogue unique des arguments, aussi sur les pages Conseils (src/lib/argumentsApp.json) ── */}

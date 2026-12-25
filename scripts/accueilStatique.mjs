@@ -25,7 +25,7 @@ export async function accueilStatique(html, articles) {
     const articlesDuMoment = articlesVisiteur(articles);
     const accueil = renderToStaticMarkup(createElement(StaticRouter, { location: "/" }, createElement(AccueilVisiteur, { articlesDuMoment })));
     const cache = `<script>(function(){${connecteProbable};${langueAppareil};var enProduction=${enProduction};`
-      + `if(connecteProbable()||langueAppareil(enProduction()?${codes(langues.filter((l) => l.production))}:${codes(langues)},${ROBOT_UA})!=="fr")`
+      + `if(connecteProbable()||langueAppareil(enProduction()?${codes(langues.filter((l) => l.production))}:${codes(langues)},${ROBOT_UA},new URLSearchParams(location.search).get("langue"))!=="fr")`
       + `document.documentElement.classList.add("sans-accueil")})()</script>`
       + "<style>.sans-accueil #accueil{display:none}</style>";
     return remplacer(remplacer(html, "</head>", `${cache}\n  </head>`), '<div id="root"></div>',

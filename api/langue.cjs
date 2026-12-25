@@ -66,5 +66,5 @@ const MOTS_JUSTES = {
   de: "Rasen, Nachsaat (regarnissage), Aussaat (semis), Saatfenster, aerifizieren (aération), vertikutieren (scarification), leichtes Vertikutieren (verticut), Rasenfilz (feutre), Starterdünger, Moosvernichter, Rasenmäher, Mähroboter, Bewässerung",
 };
 
-module.exports = { aTraduire, dateEcrite, dateLongue, decimale, dictionnaire, enLangue, jourMois, langueActive, langueDe, langueDuCompte, MOTS_JUSTES,
+module.exports = { aTraduire, dateEcrite, dateLongue, decimale, dictionnaire, enLangue, jourMois, LANGUES, langueActive, langueDe, langueDuCompte, MOTS_JUSTES,
   nomMois, pourcent, prix, REDACTION, t, tn };

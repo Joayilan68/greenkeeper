@@ -1,5 +1,5 @@
 {
-  "_source": "Catalogue unique des arguments de l'app (chantier « l'app sur toutes les pages », décision de Jordan du 28/10/2026) : encarts, bandeau et grille des pages Conseils (scripts/conseils-template.mjs). Seulement des fonctions en prod (niveaux.json de main), textes en « vous » comme les articles, jamais de promesse fausse ni de règle qui contredise la base de connaissances. Thèmes d'un article : en-tête « app » facultatif (ids séparés par des virgules), sinon mots-clés cherchés dans l'adresse, le titre et la description ; « fin » = dernier jour d'affichage ; « appli » = page de l'app ouverte depuis l'encart par un compte connecté qui lit un article dans l'app (« bob » ouvre Bob).",
+  "_source": "Catalogue unique des arguments de l'app (chantier « l'app sur toutes les pages », décision de Jordan du 28/10/2026) : encarts, bandeau et grille des pages Conseils (scripts/conseils-template.mjs). Seulement des fonctions en prod (niveaux.json de main), textes en « vous » comme les articles, jamais de promesse fausse ni de règle qui contredise la base de connaissances. Thèmes d'un article : en-tête « app » facultatif (ids séparés par des virgules), sinon mots-clés cherchés dans l'adresse, le titre et la description ; « fin » = dernier jour d'affichage ; « france » = thème des pages en français seulement ; « appli » = page de l'app ouverte depuis l'encart par un compte connecté qui lit un article dans l'app (« bob » ouvre Bob).",
   "themes": [
     {
       "id": "diagnostic",
@@ -124,6 +124,7 @@
     },
     {
       "id": "quiz",
+      "france": true,
       "icone": "🧠",
       "court": "Quiz d'hiver",
       "ligne": "3 questions par semaine jusqu'au 30 janvier",

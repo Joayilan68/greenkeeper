@@ -6,6 +6,7 @@
 import { cloneElement, createElement, Fragment, useSyncExternalStore } from "react";
 import LANGUES from "./langues.json";
 import { traduire, traduireMessage, traduirePluriel } from "./traduire.mjs";
+import { connecteProbable } from "./connecteProbable";
 import { enProduction, ROBOT_UA } from "./platform";
 import { chargerTraductionClerk } from "./traductionsClerk";
 
@@ -20,13 +21,14 @@ let langue = "fr";
 let dico = null;
 const abonnes = new Set();
 
-// Langue de cet appareil : celle qui y a été choisie (Paramètres, pages de connexion), sinon la première du téléphone parmi
-// les langues ouvertes, sinon le français. Google et les autres robots déclarés lisent les pages avec un navigateur en
-// anglais : ce site reste en français pour eux. Copiée telle quelle dans l'accueil écrit dans la page au build
-// (scripts/accueilStatique.mjs) : ni import, ni constante du module.
-export function langueAppareil(ouvertes, robots) {
+// Langue de cet appareil : celle qui y a été choisie (Paramètres, pages de connexion), sinon celle de la page anglaise ou
+// allemande du site qui ouvre l'app (demandee), sinon la première du téléphone parmi les langues ouvertes, sinon le français.
+// Google et les autres robots déclarés lisent les pages avec un navigateur en anglais : ce site reste en français pour eux.
+// Copiée telle quelle dans l'accueil écrit dans la page au build (scripts/accueilStatique.mjs) : ni import, ni constante du module.
+export function langueAppareil(ouvertes, robots, demandee) {
   try { const choisie = localStorage.getItem("mg360_langue"); if (ouvertes.includes(choisie)) return choisie; } catch { /* stockage indisponible */ }
   if (robots.test(navigator.userAgent || "")) return "fr";
+  if (ouvertes.includes(demandee)) return demandee;
   const preferees = navigator.languages?.length ? navigator.languages : [navigator.language];
   return preferees.map((p) => String(p || "").slice(0, 2).toLowerCase()).find((code) => ouvertes.includes(code)) || "fr";
 }
@@ -54,9 +56,12 @@ export function langueChoisieSurAppareil() {
   try { const gardee = localStorage.getItem(CLE); return ouverte(gardee) ? gardee : null; } catch { return null; }
 }
 
-// Au démarrage (src/main.jsx, avant le premier affichage)
+// Au démarrage (src/main.jsx, avant le premier affichage). Langue de la page du site qui ouvre l'app (« ?langue=en » :
+// scripts/langueSite.mjs) : gardée sur l'appareil d'un visiteur ; un compte garde la sienne
 export function demarrerLangue() {
-  return choisirLangue(langueAppareil(LANGUES_OUVERTES.map((l) => l.code), ROBOT_UA), { garder: false }).catch(() => {});
+  const demandee = connecteProbable() ? null : new URLSearchParams(window.location.search).get("langue");
+  const code = langueAppareil(LANGUES_OUVERTES.map((l) => l.code), ROBOT_UA, demandee);
+  return choisirLangue(code, { garder: code === demandee }).catch(() => {});
 }
 
 const abonner = (f) => { abonnes.add(f); return () => abonnes.delete(f); };

@@ -201,5 +201,5 @@ export function usePilotage() {
   }, []);
 }
 
-// Utilisé hors hook (ErrorBoundary de main.jsx)
+// Utilisé hors hook (ErrorBoundary.jsx)
 export { sendBugAlert };

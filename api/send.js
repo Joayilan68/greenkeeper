@@ -3,7 +3,7 @@
 // GET  /api/send → cron quotidien 8h00 (Vercel cron, en-tête Authorization: Bearer CRON_SECRET obligatoire)
 
 const { envoyerEmail } = require("./resend.cjs");
-const { aTraduire, enLangue, langueDe, langueDuCompte, prix, t } = require("./langue.cjs");
+const { aTraduire, enLangue, LANGUES, langueDe, langueDuCompte, prix, t } = require("./langue.cjs");
 const { avecMesure, jetonOuverture } = require("./notifOpen.cjs");
 const emailsCompte = require("./emailsCompte.cjs"); // emails aux comptes, dans la langue de leur profil
 
@@ -303,17 +303,21 @@ module.exports = async function handler(req, res) {
       catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ligue d'hiver", e); }
 
       // Le conseil de la semaine, le matin (même article que la carte de l'accueil : src/lib/conseilSemaine.mjs), sans les
-      // articles du défi et du quiz d'hiver de la semaine et de la suivante ; liste des articles publiée sur le site
-      let articleSemaine = null;
+      // articles du défi et du quiz d'hiver de la semaine et de la suivante ; dans chaque langue ouverte, liste des articles
+      // publiée sur le site
+      const articlesSemaine = {};
       if (slot === "matin") {
+        const signaler = (e) => require("./alerting.cjs").reportServerError("Tâche planifiée — conseil de la semaine", e);
         try {
           const { conseilDeLaSemaine, articlesDuQuiz } = await import("../src/lib/conseilSemaine.mjs");
-          const r = await fetch("https://mongazon360.fr/conseils-app/index.json", { signal: AbortSignal.timeout(10000) });
-          if (!r.ok) throw new Error(`liste des articles : HTTP ${r.status}`);
           const exclus = articlesDuQuiz(require("../src/lib/ligueHiver.json").programme, ligueHiver.semaineDe(today));
-          const choix = conseilDeLaSemaine(await r.json(), today, exclus);
-          if (choix) articleSemaine = { slug: choix.article.slug, titre: choix.article.title, nouveau: choix.nouveau };
-        } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — conseil de la semaine", e); }
+          await Promise.all(LANGUES.map(async (langue) => {
+            const r = await fetch(`https://mongazon360.fr/conseils-app/${langue === "fr" ? "" : `${langue}/`}index.json`, { signal: AbortSignal.timeout(10000) });
+            if (!r.ok) throw new Error(`liste des articles (${langue}) : HTTP ${r.status}`);
+            const choix = conseilDeLaSemaine(await r.json(), today, exclus);
+            if (choix) articlesSemaine[langue] = { slug: choix.article.slug, titre: choix.article.title, nouveau: choix.nouveau };
+          }).map((lecture) => lecture.catch(signaler)));
+        } catch (e) { await signaler(e); }
       }
 
       // Cache météo par zone arrondie (1 fetch/zone/exécution → protège le quota)
@@ -520,7 +524,7 @@ module.exports = async function handler(req, res) {
           joursInactif: joursInactifMap[user_id] ?? 0,
           ligue: ligueCtx?.pour(user_id, profile) || null,
           annonce: annonceParCompte[user_id] || null,
-          article: articleSemaine,
+          article: articlesSemaine[langueDe(profile?.langue)] || null,
           bilanMois: bilansMois[user_id] || null,
         });
 

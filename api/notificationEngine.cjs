@@ -528,6 +528,7 @@ function checkTravauxHiver(profile, weather, history, month, notifLog, today) {
     ? t("{date}, {n} jours plus tôt qu'une année normale", { date: jourMois(new Date(tonte)), n: -ecart })
     : t("{date}, {n} jours plus tard qu'une année normale", { date: jourMois(new Date(tonte)), n: ecart });
 
+  const lire = (slug) => `/${langueActive() === "fr" ? "conseils" : "lire"}/${slug}`; // article traduit : lu dans l'app
   const travaux = [
     [10, 11, 12].includes(month) && typeof temp_min === "number" && temp_min > 2 && temp_min <= 5 && {
       type: "hiver_arrosage", title: t("🚿 Premières gelées en vue"),
@@ -537,21 +538,21 @@ function checkTravauxHiver(profile, weather, history, month, notifLog, today) {
     [10, 11, 12].includes(month) && sec && {
       type: "hiver_feuilles", title: t("🍂 Journée sèche{ici} : ramasse les feuilles", { ici: ici(profile) }),
       body: t("Sous un tapis de feuilles, le gazon s'asphyxie et la mousse s'installe. Tondeuse en ramassage ou râteau."),
-      url: "/conseils/feuilles-mortes-pelouse" },
+      url: lire("feuilles-mortes-pelouse") },
     month === 11 && !robot && sec && (temp_max || 0) >= 10 && !gazonAuRepos(profile, month) && {
       type: "hiver_derniere_tonte", title: t("✂️ Dernière tonte de l'année"),
       body: t("Temps sec et doux : une dernière tonte à 5-6 cm aide le gazon à passer l'hiver."),
-      url: "/conseils/preparer-gazon-hiver" },
+      url: lire("preparer-gazon-hiver") },
     month === 11 && jour >= 15 && {
       type: "hiver_materiel", title: robot ? t("🧰 Hiverne ton robot tondeuse") : t("🧰 Hiverne ta tondeuse"),
       body: robot
         ? t("La saison de tonte est finie : robot nettoyé sans jet d'eau, lames contrôlées, batterie chargée selon la notice, rangé au sec et hors gel.")
         : t("La saison de tonte est finie : carter nettoyé, lame vérifiée, batterie rentrée hors gel, tondeuse rangée au sec."),
-      url: "/conseils/hiverner-tondeuse-robot-arrosage" },
+      url: lire("hiverner-tondeuse-robot-arrosage") },
     month === 10 && jour <= 12 && profile?.sol !== "calcaire" && {
       type: "hiver_ph", title: t("🧪 Mesure le pH de ton sol"),
       body: t("Sous pH 6, le sol est acide : l'automne est le moment de chauler (chaux, ou chaux dolomitique entre 5 et 6). Un test de jardinerie suffit."),
-      url: "/conseils/chaulage-ph-pelouse" },
+      url: lire("chaulage-ph-pelouse") },
     reprise >= -35 && reprise <= -22 && {
       type: "printemps_liste", title: t("🌱 Ton plan de printemps est prêt"),
       body: t("Tes dates, que l'app ajuste à la météo de ton jardin, et ta liste d'achats (engrais, semences, matériel) pour ta surface."),
@@ -567,7 +568,7 @@ function checkTravauxHiver(profile, weather, history, month, notifLog, today) {
       body: robot
         ? t("L'herbe repart : relance le robot avec une hauteur de coupe haute, puis descends par paliers.")
         : t("Temps sec et doux : si ton gazon a nettement poussé, 1re tonte en haut de la fourchette de printemps (6 cm pour un gazon universel), sans couper plus d'un tiers."),
-      url: "/conseils/premiere-tonte-printemps" },
+      url: lire("premiere-tonte-printemps") },
   ].filter(Boolean);
 
   const h = (notifLog && Array.isArray(notifLog.history)) ? notifLog.history : [];
@@ -636,13 +637,13 @@ function checkAnnonce(annonce, notifLog) {
 }
 
 // NIVEAU 4 — Le conseil de la semaine (même article que la carte de l'accueil, src/lib/conseilSemaine.mjs, choisi par
-// send.js : { slug, titre, nouveau }) : une fois par semaine, du lundi au dimanche, à partir du mardi ; lu dans l'app ; en
-// français seulement, tant que les articles traduits ne sont pas en ligne
+// send.js dans la langue du compte : { slug, titre, nouveau }) : une fois par semaine, du lundi au dimanche, à partir du mardi ;
+// lu dans l'app
 function checkArticleSemaine(article, notifLog, today) {
-  if (!article || !today || langueActive() !== "fr") return null;
+  if (!article || !today) return null;
   const jour = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7; // 0 = lundi
   if (jour === 0 || envoyeeDepuis(notifLog, "article_semaine", today, jour + 1)) return null;
-  return { priority: 4, type: "article_semaine", title: article.nouveau ? "📖 Nouveau conseil gazon" : "📖 Le conseil de la semaine",
+  return { priority: 4, type: "article_semaine", title: article.nouveau ? t("📖 Nouveau conseil gazon") : t("📖 Le conseil de la semaine"),
     body: article.titre, url: `/lire/${article.slug}` };
 }
 

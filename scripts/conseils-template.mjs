@@ -6,6 +6,7 @@ import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
 import { blocMateriel } from "./materielArticle.mjs";
+import { adresse, ARTICLES, aTraduire, ecranApp, enFrancais, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
 const SITE = "https://mongazon360.fr";
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
 // Règles de l'app (src/lib/origineVisite.json) écrites dans les pages : source d'une visite, pays et langue du visiteur
@@ -48,9 +49,10 @@ article img{max-width:100%;height:auto;border-radius:12px;display:block}.hero{ma
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}figcaption{grid-column:1/-1;font-size:13px;color:#5b6f61;margin-top:4px}
 .card{display:block;background:#fff;border:1px solid #dfe8e1;border-radius:14px;padding:16px;text-decoration:none;color:#1f2d24}.card b{color:#1a4731;font-size:17px}
 .card span{display:block;font-size:14px;color:#5b6f61;margin-top:4px}
-footer{border-top:1px solid #dfe8e1;background:#fff}footer div{max-width:760px;margin:0 auto;padding:18px 20px;font-size:12px;color:#5b6f61}footer a{color:#5b6f61;margin-right:12px}
+footer{border-top:1px solid #dfe8e1;background:#fff;overflow:hidden}footer div{max-width:760px;margin:0 auto;padding:18px 20px;font-size:12px;color:#5b6f61}footer a{color:#5b6f61;margin-right:12px}
 @media(max-width:520px){h1{font-size:26px}.bar .btn{padding:8px 12px;font-size:13px}.app{flex-direction:column;gap:8px}article table{display:block;overflow-x:auto}
-body{padding-bottom:76px}.fixe{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:10;padding:14px;border-radius:14px;font-size:16px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}}`;
+body{padding-bottom:76px}.fixe{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:10;padding:14px;border-radius:14px;font-size:16px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}}
+@media(max-width:380px){.bar{gap:6px;padding:12px}.logo{gap:6px;font-size:15px}.logo img{width:28px;height:28px}.bar .btn{padding:8px 10px;font-size:12px}}`;
 
 // ── L'app dans les pages Conseils (chantier « l'app sur toutes les pages », décision de Jordan du 28/10/2026) ──
 // Arguments du catalogue unique src/lib/argumentsApp.json. Chaque lien vers l'app est balisé : « encart » = thème et
@@ -63,10 +65,11 @@ export const THEMES = ARGUMENTS.themes.filter(t => !t.fin || t.fin >= aujourdhui
 // catalogue, tant qu'il est en cours) ; les éléments [data-hiver] s'échangent dans la page
 export const PRINTEMPS = THEMES.find(t => t.id === "printemps");
 const SCRIPT_HIVER = `<script>(function(){var m=+new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}).slice(5,7);if(m===12||m<=2)document.querySelectorAll("[data-hiver]").forEach(function(e){e.hidden=!e.hidden;});})();</script>`;
+export const themesLangue = () => THEMES.filter(t => enFrancais() || !t.france);
 export const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
 export const lien = (cible, encart, campagne) =>
-  `${cible}?encart=${encart}&amp;utm_source=conseils&amp;utm_medium=article&amp;utm_campaign=${campagne}`;
+  `${ecranApp(cible)}encart=${encart}&amp;utm_source=conseils&amp;utm_medium=article&amp;utm_campaign=${campagne}`;
 export const PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`;
 
 // Mesure d'audience des pages Conseils (même logique que l'app, sans cookie ni donnée personnelle) :
@@ -120,8 +123,9 @@ body:JSON.stringify({path:location.pathname,os:ios?"ios":/Android/i.test(ua)?"an
 });
 }catch(e){}})();</script>`;
 
-export const SAISONS = { automne: "🍂 Automne", hiver: "❄️ Hiver", printemps: "🌱 Printemps", ete: "☀️ Été" };
-const frDate = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+export const SAISONS = { automne: aTraduire("🍂 Automne"), hiver: aTraduire("❄️ Hiver"), printemps: aTraduire("🌱 Printemps"), ete: aTraduire("☀️ Été") };
+export const nomSaison = (cle) => t(SAISONS[cle] || "");
+const dateLongue = (d) => new Date(d).toLocaleDateString(langueSite().locale, { day: "numeric", month: "long", year: "numeric" });
 
 // Thèmes de la rubrique (src/lib/themesConseils.json) : puces et étiquettes de la page /conseils, en-tête et « À lire aussi »
 // des articles. Un article prend chaque thème dont le motif est dans son adresse (au moins un, vérifié par seo-build.mjs).
@@ -131,8 +135,8 @@ export const themesRubrique = (slug) => RUBRIQUE.themes.filter(t => new RegExp(t
 // d'en-tête 1200 × 750 (public/images/conseils/bandeaux)
 export const aImage = (dossier, slug) => existsSync(new URL(`../public/images/conseils/${dossier}/${slug}.webp`, import.meta.url));
 // Étiquette d'une carte d'article (thème principal, puis la saison s'il n'en est pas une) et icône de son thème
-export const etiquette = (ids, saison) => { const t = RUBRIQUE.themes.find(r => r.id === ids[0]);
-  return t ? `${t.icone} ${esc(t.label)}${t.id === saison ? "" : ` · ${SAISONS[saison] || ""}`}` : SAISONS[saison] || ""; };
+export const etiquette = (ids, saison) => { const theme = RUBRIQUE.themes.find(r => r.id === ids[0]);
+  return theme ? `${theme.icone} ${esc(t(theme.label))}${theme.id === saison ? "" : ` · ${nomSaison(saison)}`}` : nomSaison(saison); };
 export const iconeTheme = (ids) => RUBRIQUE.themes.find(r => r.id === ids[0])?.icone || "🌱";
 
 // Styles communs à la page de la rubrique (scripts/rubriqueConseils.mjs) et aux articles (demande de Jordan du 12/12/2026 :
@@ -176,17 +180,23 @@ const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Andro
 // au-dessus du contenu (scripts/rubriqueConseils.mjs) ; lecture : article, au même style (loupe vers la recherche de la
 // rubrique, barre de progression de la lecture sous l'en-tête) ; installable : page « Télécharger l'app », que l'iPhone ajoute
 // à l'écran d'accueil comme l'app (manifeste et icône), sans le bouton fixe de l'app
-export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, lecture = false, installable = false, avant = "" }) {
-  const url = SITE + path;
+// versions : adresse de la page dans chaque langue publiée ({ fr: "/conseils/…", en: "/en/guides/…" }), annoncée aux moteurs de
+// recherche (hreflang ; l'anglais pour les autres langues) et proposée au lecteur en bas de page
+export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, lecture = false, installable = false, avant = "", versions = {} }) {
+  const { code, locale, site, guides } = langueSite();
+  const url = site + path;
+  const langues = LANGUES_SITE.filter(l => versions[l.code]);
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${code}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
 ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" content="index, follow, max-image-preview:large" />
-<link rel="canonical" href="${url}" />`}
+<link rel="canonical" href="${url}" />`}${langues.length < 2 ? "" : langues.map(l => `
+<link rel="alternate" hreflang="${l.code}" href="${l.site}${versions[l.code]}" />${l.code === "en" ? `
+<link rel="alternate" hreflang="x-default" href="${l.site}${versions[l.code]}" />` : ""}`).join("")}
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />${installable ? `
 <link rel="manifest" href="/manifest.json" />
@@ -197,43 +207,52 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <meta property="og:url" content="${url}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
-<meta property="og:image" content="${SITE}${image.src}" />
+<meta property="og:image" content="${site}${image.src}" />
 <meta property="og:image:width" content="${image.largeur}" />
 <meta property="og:image:height" content="${image.hauteur}" />
-<meta property="og:locale" content="fr_FR" />
+<meta property="og:locale" content="${locale.replace("-", "_")}" />
 <meta property="og:site_name" content="Mongazon360®" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
-<meta name="twitter:image" content="${SITE}${image.src}" />
+<meta name="twitter:image" content="${site}${image.src}" />
 <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
 <style>${CSS}${style}</style>${noindex ? "" : `
 <script defer src="/_vercel/insights/script.js"></script>`}
 </head>
 <body${hub ? ' class="hub"' : lecture ? ` class="lecture${pro ? "" : " loupe-on"}"` : ""}>
-<header><div class="bar"><a class="logo" href="/"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
-  ? `<a class="loupe" href="#recherche" aria-label="Rechercher un conseil" hidden>🔍</a>` : lecture && !pro
-  ? `<a class="loupe" href="/conseils#recherche" aria-label="Rechercher un conseil">🔍</a>` : ""}${pro
-  ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">Diagnostic gratuit</a>`}</div>${lecture
+<header><div class="bar"><a class="logo" href="${enFrancais() ? "/" : guides}"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
+  ? `<a class="loupe" href="#recherche" aria-label="${t("Rechercher un conseil")}" hidden>🔍</a>` : lecture && !pro
+  ? `<a class="loupe" href="${guides}#recherche" aria-label="${t("Rechercher un conseil")}">🔍</a>` : ""}${pro
+  ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">${t("Diagnostic gratuit")}</a>`}</div>${lecture
   ? `<div class="avance" aria-hidden="true"><i></i></div>` : ""}</header>
 ${avant}<main>${body}</main>
-${pro || sobre ? "" : `${installable ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 Ouvrir l'app gratuite</a>${PRINTEMPS
-  ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(PRINTEMPS.bouton)}</a>${SCRIPT_HIVER}` : ""}`}
+${pro || sobre ? "" : `${installable ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 ${t("Ouvrir l'app gratuite")}</a>${PRINTEMPS
+  ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(t(PRINTEMPS.bouton))}</a>${SCRIPT_HIVER}` : ""}`}
 ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
-<footer><div><a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}<br />© ${new Date().getFullYear()} Mongazon360® — marque déposée et enregistrée à l'EUIPO</div></footer>
+<footer><div>${enFrancais() ? `<a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}` : piedTraduit(campagne)}${langues.length < 2 ? "" : `<br />${langues.filter(l => l.code !== code).map(l =>
+  `<a href="${adresse(l, versions[l.code])}" hreflang="${l.code}" lang="${l.code}">${l.nom}</a>`).join("")}`}<br />© ${new Date().getFullYear()} Mongazon360® — ${t("marque déposée et enregistrée à l'EUIPO")}</div></footer>
 </body>
 </html>
 `;
 }
 
+// Pied de page dans une autre langue : guides, app, textes légaux (en français tant qu'ils ne sont pas traduits)
+const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${
+  [["/mentions-legales", t("Mentions légales (en français)")], ["/confidentialite", t("Confidentialité (en français)")], ["/cookies", t("Cookies (en français)")]]
+    .map(([chemin, nom]) => `<a href="${adresse(LANGUES_SITE[0], chemin)}" hreflang="fr">${nom}</a>`).join("")}`;
+
 // avantQuiz : encart caché pendant la ligue d'hiver, quand la question de la semaine prend sa place (scripts/quizArticle.mjs)
-const encart = (t, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${t.icone}</span><div>
-<strong>${typo(esc(t.titre))}</strong><p>${typo(esc(t.texte))}</p><a class="btn" href="${lien(t.cible, `${t.id}-${position}`, campagne)}">${esc(t.bouton)}</a>${
-  t.mention ? `<small><a href="${esc(t.mention.lien)}">${esc(t.mention.texte)}</a></small>` : ""}</div></aside>`;
+const encart = (theme, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${theme.icone}</span><div>
+<strong>${typo(esc(t(theme.titre)))}</strong><p>${typo(esc(t(theme.texte)))}</p><a class="btn" href="${lien(theme.cible, `${theme.id}-${position}`, campagne)}">${esc(t(theme.bouton))}</a>${
+  theme.mention ? `<small><a href="${esc(theme.mention.lien)}">${esc(theme.mention.texte)}</a></small>` : ""}</div></aside>`;
 
 // Bandeau sous le titre d'un article, sans cacher le texte (version validée par Jordan le 31/10/2026) ; de décembre à février,
 // la promesse d'hiver du plan de printemps (PRINTEMPS, ci-dessus)
-const bandeau = (campagne) => `<div class="bandeau"><p data-hiver>📱 <b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.</p>${PRINTEMPS ? `<p data-hiver hidden>${PRINTEMPS.icone} <b>${typo(esc(PRINTEMPS.titre))}</b> : ${typo(esc(PRINTEMPS.texte.charAt(0).toLowerCase() + PRINTEMPS.texte.slice(1)))}</p>` : ""}<div><a class="btn" data-hiver href="${lien("/", "app-bandeau", campagne)}">Ouvrir l'app</a>${PRINTEMPS ? `<a class="btn" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bandeau", campagne)}">${esc(PRINTEMPS.bouton)}</a>` : ""}<a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a></div></div>`;
+const bandeau = (campagne) => {
+  const promesse = PRINTEMPS && t(PRINTEMPS.texte), suite = promesse && (enFrancais() ? promesse.charAt(0).toLowerCase() + promesse.slice(1) : promesse);
+  return `<div class="bandeau"><p data-hiver>📱 ${t("<b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.")}</p>${PRINTEMPS ? `<p data-hiver hidden>${PRINTEMPS.icone} <b>${typo(esc(t(PRINTEMPS.titre)))}</b>${enFrancais() ? " : " : ". "}${typo(esc(suite))}</p>` : ""}<div><a class="btn" data-hiver href="${lien("/", "app-bandeau", campagne)}">${t("Ouvrir l'app")}</a>${PRINTEMPS ? `<a class="btn" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bandeau", campagne)}">${esc(t(PRINTEMPS.bouton))}</a>` : ""}${enFrancais() ? `<a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a>` : ""}</div></div>`;
+};
 
 // Grille « Ce que fait l'app » : rubrique Conseils et Qui sommes-nous
 const grille = (campagne) => `<section class="grille"><h2>Ce que fait l'app Mongazon360</h2><div>${THEMES.map(t =>
@@ -242,8 +261,10 @@ const grille = (campagne) => `<section class="grille"><h2>Ce que fait l'app Mong
 
 // 3 thèmes par article : ceux de l'en-tête « app », puis 2 au plus trouvés par mots-clés (le sujet, adresse et titre,
 // compte triple), puis une rotation propre à l'article pour varier les arguments sur l'ensemble du site
-export const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-export function themesArticle(a) {
+// Article traduit : thèmes de l'article français, sans ceux réservés à la France (« france » du catalogue)
+export const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").toLowerCase();
+export function themesArticle(article) {
+  const a = article.original || article, THEMES = themesLangue();
   const choisis = (a.app || "").split(",").map(x => THEMES.find(t => t.id === x.trim())).filter(Boolean);
   const sujet = sansAccent(`${a.slug} ${a.title}`), resume = sansAccent(a.description);
   const score = (t) => t.motsCles.reduce((n, m) => n + (sujet.includes(sansAccent(m)) ? 3 : resume.includes(sansAccent(m)) ? 1 : 0), 0);
@@ -260,11 +281,11 @@ export function themesArticle(a) {
 
 // Ancre de chaque intertitre d'un article (h2, h3 : « Peut-on marcher sur une pelouse gelée ? » → #peut-on-marcher-sur-une-
 // pelouse-gelee) : la recherche de la rubrique ouvre l'article à la question qui répond
+const ancre = (titre) => sansAccent(titre).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70).replace(/-+$/, "");
 export function ancres(html) {
   const vus = new Map();
   return html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (balise, n, contenu) => {
-    let id = sansAccent(contenu.replace(/<[^>]+>/g, "").replace(/&[a-z]+;|&#\d+;/g, " ")).replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "").slice(0, 70).replace(/-+$/, "");
+    let id = ancre(contenu.replace(/<[^>]+>/g, "").replace(/&[a-z]+;|&#\d+;/g, " "));
     if (!id) return balise;
     const k = vus.get(id) || 0;
     vus.set(id, k + 1);
@@ -276,7 +297,7 @@ export function ancres(html) {
 // Places des encarts dans un article (pages web et lecture dans l'app) : après le bloc « En bref », puis avant
 // l'intertitre du milieu s'il y a au moins 2 intertitres ; le 3e encart suit l'article
 export function decouper(html) {
-  const bref = html.search(/<blockquote>\s*<p><strong>En bref<\/strong>/);
+  const bref = html.search(new RegExp(`<blockquote>\\s*<p><strong>${ARTICLES[langueSite().code].bref}</strong>`));
   const apresBref = bref >= 0 ? html.indexOf("</blockquote>", bref) + "</blockquote>".length : html.indexOf("</p>") + 4;
   const h2 = [...html.matchAll(/<h2[ >]/g)].map(m => m.index).filter(i => i > apresBref);
   const centre = h2.length >= 2 ? h2[Math.floor(h2.length / 2)] : -1;
@@ -287,16 +308,17 @@ export function decouper(html) {
 // apresBref : bloc placé juste après « En bref », avant le 1er encart (sommaire de l'article sur téléphone)
 function avecEncarts(html, [haut, milieu], campagne, apresBref = "") {
   const [debut, suite, fin] = decouper(html);
-  const quiz = blocQuiz({ lienJouer: lien("/signup", "quiz-question", campagne), url: SUPABASE_URL, anon: SUPABASE_ANON, page: campagne });
-  return debut + apresBref + encart(haut, "haut", campagne, false, true) + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
+  const quiz = enFrancais() ? blocQuiz({ lienJouer: lien("/signup", "quiz-question", campagne), url: SUPABASE_URL, anon: SUPABASE_ANON, page: campagne }) : "";
+  return debut + apresBref + encart(haut, "haut", campagne, false, enFrancais()) + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
 }
 
 // Mise en forme des articles au style de la rubrique : « En bref » en carte, tableaux dans un cadre qui défile sur téléphone,
 // questions fréquentes en cartes (texte inchangé : les données structurées FAQPage reprennent le même texte)
 function enCartes(html) {
-  return html.replace(/<blockquote>(\s*<p><strong>En bref<\/strong>)/, '<blockquote class="bref">$1')
+  const { bref, faq } = ARTICLES[langueSite().code];
+  return html.replace(new RegExp(`<blockquote>(\\s*<p><strong>${bref}</strong>)`), '<blockquote class="bref">$1')
     .replace(/<table>/g, '<div class="tableau"><table>').replace(/<\/table>/g, "</table></div>")
-    .replace(/(<h2 id="questions-frequentes[^"]*">[\s\S]*?<\/h2>)([\s\S]*?)(?=<h2[ >]|$)/, (_, titre, suite) => `${titre}<div class="faq">${suite
+    .replace(new RegExp(`(<h2 id="${ancre(faq)}[^"]*">[\\s\\S]*?</h2>)([\\s\\S]*?)(?=<h2[ >]|$)`), (_, titre, suite) => `${titre}<div class="faq">${suite
       .split(/(?=<h3[ >])/).map(b => b.trim()).filter(Boolean).map(b => b.startsWith("<h3") ? `<div class="qr">${b}</div>` : b).join("")}</div>`);
 }
 
@@ -304,7 +326,7 @@ function enCartes(html) {
 // texte brut pour les données structurées FAQPage, lues par Google, Bing et les assistants IA (décision de Jordan du
 // 8/12/2026) ; le texte affiché reste celui de la page.
 export function faqArticle(md) {
-  const section = String(md).split(/^## Questions fréquentes.*$/m)[1];
+  const section = String(md).split(new RegExp(`^## ${ARTICLES[langueSite().code].faq}.*$`, "m"))[1];
   if (!section) return [];
   const brut = (t) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*|__|`/g, "").replace(/^\s*[-*]\s+/gm, "")
     .replace(/\s+/g, " ").trim();
@@ -383,54 +405,60 @@ function demande(){if(!attente){attente=true;requestAnimationFrame(maj);}}
 addEventListener("scroll",demande,{passive:true});addEventListener("resize",demande);maj();})();</script>`;
 
 // Photo d'article (en-tête « image » et « image_alt ») : public/images/conseils, 1200 × 800 px, sans métadonnées
-export function articlePage(a, autres) {
-  const path = `/conseils/${a.slug}`;
+// Article traduit : « original » = l'article français, dont il garde les thèmes, les images (à son nom) et les encarts ; sans
+// ce qui n'existe qu'en France ou en français (quiz d'hiver, « Besoin d'un pro ? », matériel, email du vendredi, page de l'équipe).
+// versions : adresse de l'article dans chaque langue publiée
+const cle = (a) => a.original?.slug || a.slug;
+export function articlePage(a, autres, versions) {
+  const { code, site, guides } = langueSite();
+  const path = `${guides}/${a.slug}`;
   const image = a.image ? { src: a.image, largeur: 1200, hauteur: 800 } : IMAGE_SITE;
   const jsonLd = { "@context": "https://schema.org", "@graph": [
-    { "@type": "Article", headline: a.title, description: a.description, image: `${SITE}${image.src}`,
-      datePublished: a.date, dateModified: a.maj || a.date, inLanguage: "fr",
+    { "@type": "Article", headline: a.title, description: a.description, image: `${site}${image.src}`,
+      datePublished: a.date, dateModified: a.maj || a.date, inLanguage: code,
       author: { "@type": "Organization", name: "Mongazon360", url: `${SITE}/a-propos` },
       publisher: { "@type": "Organization", name: "Mongazon360", logo: { "@type": "ImageObject", url: `${SITE}/icon-512x512.png` } },
-      mainEntityOfPage: `${SITE}${path}` },
+      mainEntityOfPage: `${site}${path}` },
     { "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: "Conseils gazon", item: `${SITE}/conseils` },
-      { "@type": "ListItem", position: 3, name: a.title, item: `${SITE}${path}` } ] },
+      ...(enFrancais() ? [{ name: "Accueil", item: `${SITE}/` }] : []), { name: t("Conseils gazon"), item: `${site}${guides}` },
+      { name: a.title, item: `${site}${path}` } ].map((x, i) => ({ "@type": "ListItem", position: i + 1, ...x })) },
     ...(a.faq?.length ? [{ "@type": "FAQPage", mainEntity: a.faq.map(q => ({ "@type": "Question", name: q.question,
       acceptedAnswer: { "@type": "Answer", text: q.reponse } })) }] : []) ] };
   const themes = themesArticle(a);
-  const rubriques = themesRubrique(a.slug);
+  const rubriques = themesRubrique(cle(a));
   // Sommaire : les intertitres de l'article, sans la partie sur l'app
   const parties = [...a.html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].filter(m => !/mongazon360/i.test(m[2]));
   const liste = `<ol>${parties.map(m => `<li><a href="#${m[1]}">${m[2]}</a></li>`).join("")}</ol>`;
-  const sommaire = parties.length < 3 ? "" : `<nav class="sommaire" aria-label="Sommaire de l'article"><p>Dans ce guide</p>${liste}</nav>`;
-  const sommaireTel = parties.length < 3 ? "" : `<details class="sommaire sommaire-tel"><summary>📑 Dans ce guide · ${parties.length} parties</summary>${liste}</details>`;
+  const sommaire = parties.length < 3 ? "" : `<nav class="sommaire" aria-label="${t("Sommaire de l'article")}"><p>${t("Dans ce guide")}</p>${liste}</nav>`;
+  const sommaireTel = parties.length < 3 ? "" : `<details class="sommaire sommaire-tel"><summary>📑 ${t("Dans ce guide · {n} parties", { n: parties.length })}</summary>${liste}</details>`;
   const minutes = Math.max(2, Math.round(a.html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 230));
-  const fond = aImage("bandeaux", a.slug)
-    ? `<img class="fond" src="/images/conseils/bandeaux/${a.slug}.webp" alt="" width="1200" height="750" fetchpriority="high" />` : "";
+  const fond = aImage("bandeaux", cle(a))
+    ? `<img class="fond" src="/images/conseils/bandeaux/${cle(a)}.webp" alt="" width="1200" height="750" fetchpriority="high" />` : "";
   const avant = `<section class="ent lec" aria-labelledby="titre-article">${fond}<div class="in">
-<nav class="crumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/conseils">Conseils gazon</a>${rubriques[0]
-  ? ` › <a href="/conseils?theme=${rubriques[0].id}">${esc(rubriques[0].label)}</a>` : ""}</nav>
-<p class="puces-art">${SAISONS[a.saison] ? `<a href="/conseils?saison=${a.saison}">${SAISONS[a.saison]}</a>` : ""}${rubriques
-  .filter(r => r.id !== a.saison).map(r => `<a href="/conseils?theme=${r.id}">${r.icone} ${esc(r.label)}</a>`).join("")}</p>
+<nav class="crumb" aria-label="${t("Fil d'Ariane")}">${enFrancais() ? `<a href="/">Accueil</a> › ` : ""}<a href="${guides}">${t("Conseils gazon")}</a>${rubriques[0]
+  ? ` › <a href="${guides}?theme=${rubriques[0].id}">${esc(t(rubriques[0].label))}</a>` : ""}</nav>
+<p class="puces-art">${SAISONS[a.saison] ? `<a href="${guides}?saison=${a.saison}">${nomSaison(a.saison)}</a>` : ""}${rubriques
+  .filter(r => r.id !== a.saison).map(r => `<a href="${guides}?theme=${r.id}">${r.icone} ${esc(t(r.label))}</a>`).join("")}</p>
 <h1 id="titre-article">${typo(esc(a.title))}</h1><p class="chapo">${typo(esc(a.description))}</p>
-<p class="meta">Mis à jour le ${frDate(a.maj || a.date)} · ${minutes} min de lecture · Par <a href="/a-propos">l'équipe Mongazon360</a></p>
+<p class="meta">${t("Mis à jour le {date} · {minutes} min de lecture · Par {auteur}", { date: dateLongue(a.maj || a.date), minutes,
+  auteur: enFrancais() ? `<a href="/a-propos">l'équipe Mongazon360</a>` : t("l'équipe Mongazon360") })}</p>
 ${bandeau(a.slug)}</div></section>`;
   // Colonne de l'ordinateur : l'app (plan jour par jour, plan de printemps de décembre à février)
-  const carteApp = (t, cle, hiver) => `<div class="appcote" data-hiver${hiver ? " hidden" : ""}><span aria-hidden="true">${t.icone}</span><b>${esc(t.court)}</b><p>${typo(esc(t.ligne))}</p><a class="btn" href="${lien(t.cible, `${cle}-sommaire`, a.slug)}">${esc(t.bouton)}</a></div>`;
+  const carteApp = (theme, nom, hiver) => `<div class="appcote" data-hiver${hiver ? " hidden" : ""}><span aria-hidden="true">${theme.icone}</span><b>${esc(t(theme.court))}</b><p>${typo(esc(t(theme.ligne)))}</p><a class="btn" href="${lien(theme.cible, `${nom}-sommaire`, a.slug)}">${esc(t(theme.bouton))}</a></div>`;
   const cote = `<aside class="cote">${sommaire}${carteApp(THEME.plan, "plan", false)}${PRINTEMPS ? carteApp(PRINTEMPS, "printemps", true) : ""}</aside>`;
-  const lies = autres.length ? `<section class="lies"><h2>À lire aussi</h2><div class="cartes-lies">${autres.map(o => {
-    const ids = themesRubrique(o.slug).map(r => r.id);
-    const img = aImage("vignettes", o.slug) ? `<img src="/images/conseils/vignettes/${o.slug}.webp" alt="" loading="lazy" width="480" height="300" />`
+  const lies = autres.length ? `<section class="lies"><h2>${t("À lire aussi")}</h2><div class="cartes-lies">${autres.map(o => {
+    const ids = themesRubrique(cle(o)).map(r => r.id);
+    const img = aImage("vignettes", cle(o)) ? `<img src="/images/conseils/vignettes/${cle(o)}.webp" alt="" loading="lazy" width="480" height="300" />`
       : `<span class="vignette" aria-hidden="true">${iconeTheme(ids)}</span>`;
-    return `<a class="fiche" href="/conseils/${o.slug}">${img}<span class="c"><span class="et">${etiquette(ids, o.saison)}</span><b>${typo(esc(o.title))}</b><span class="d">${typo(esc(o.description))}</span></span></a>`;
+    return `<a class="fiche" href="${guides}/${o.slug}">${img}<span class="c"><span class="et">${etiquette(ids, o.saison)}</span><b>${typo(esc(o.title))}</b><span class="d">${typo(esc(o.description))}</span></span></a>`;
   }).join("")}</div></section>` : "";
   const body = `<div class="colonnes"><div class="col">
 <article>${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" />` : ""}
-${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel))}</article>${encartPro(a.slug)}${blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug))}${encartEmail(`conseils/${a.slug}`)}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
+${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel))}</article>${enFrancais()
+  ? encartPro(a.slug) + blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug)) + encartEmail(`conseils/${a.slug}`) : ""}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
 ${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
-    lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") });
+    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (enFrancais() ? CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
 }
 
 // ── Pages « Qui sommes-nous », « Devenir partenaire » et « Presse », au style des articles ────────────────────────────
@@ -511,8 +539,7 @@ const CSS_PARTENAIRES = `
 .lecture article .rgpd{font-size:13px;line-height:1.5;color:#5b6f61;margin:0}.form button{border:0;cursor:pointer;font-size:16px;padding:13px 22px;justify-self:start}.form button:disabled{opacity:.6}
 .lecture article .etat{margin:0;font-size:15px;color:#b3261e}.lecture article .etat:empty{display:none}.merci{margin:16px 0;padding:20px;border-radius:16px;background:#e8f5e9;border:1px solid #a5d6a7;font-size:17px}
 @media(max-width:640px){.etapes,.services{grid-template-columns:1fr}.lecture article .etapes li{display:flex;gap:14px}}
-@media(max-width:520px){.form{padding:18px 16px}.form .duo2{grid-template-columns:1fr}.form button{justify-self:stretch}}
-@media(max-width:380px){.bar{gap:8px;padding:14px 14px}.logo{gap:8px;font-size:16px}}`;
+@media(max-width:520px){.form{padding:18px 16px}.form .duo2{grid-template-columns:1fr}.form button{justify-self:stretch}}`;
 
 const scriptPartenaires = () => `<script>(function(){
 var f=document.getElementById("demande-form"),etat=f.querySelector(".etat"),bouton=f.querySelector("button"),ouvert=Date.now();

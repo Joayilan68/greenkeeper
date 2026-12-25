@@ -2,9 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { ClerkProvider } from "@clerk/clerk-react";
 import App from "./App";
-import { sendBugAlert } from "./lib/usePilotage";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { traductionClerk } from "./lib/traductionsClerk";
-import { demarrerLangue, t, useLangue } from "./lib/langue";
+import { demarrerLangue, useLangue } from "./lib/langue";
 import "./index.css";
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -63,51 +63,6 @@ try {
     window.history.replaceState(window.history.state, "", adresse.pathname + adresse.search + adresse.hash);
   }
 } catch { /* navigateur ancien : clic non mesuré */ }
-
-// ── Error Boundary ────────────────────────────────────────────────────────────
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { error: null };
-  }
-  static getDerivedStateFromError(error) {
-    return { error };
-  }
-  componentDidCatch(error, info) {
-    console.error("[MG360] Erreur capturée:", error.message, info);
-    // Plantage d'écran : ces erreurs n'atteignent pas window.onerror → signalement explicite
-    sendBugAlert("Plantage d'écran", error?.message || String(error), {
-      "Stack":      String(error?.stack || "").substring(0, 500),
-      "Composants": String(info?.componentStack || "").substring(0, 500),
-    });
-  }
-  render() {
-    if (this.state.error) {
-      return (
-        <div style={{
-          minHeight: "100vh", background: "#0f2419",
-          display: "flex", flexDirection: "column",
-          alignItems: "center", justifyContent: "center",
-          padding: "24px", fontFamily: "monospace",
-        }}>
-          <div style={{ fontSize: 40, marginBottom: 16 }}>⚠️</div>
-          <div style={{ color: "#ef9a9a", fontSize: 14, fontWeight: 700, marginBottom: 8 }}>
-            {t("Erreur de chargement")}
-          </div>
-          <div style={{
-            color: "#ffcc80", fontSize: 12,
-            background: "rgba(255,255,255,0.05)",
-            padding: "12px 16px", borderRadius: 8,
-            maxWidth: 400, wordBreak: "break-all",
-          }}>
-            {this.state.error.message}
-          </div>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
 
 // ── Service Worker ────────────────────────────────────────────────────────────
 if ("serviceWorker" in navigator) {

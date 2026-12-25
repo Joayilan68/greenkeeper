@@ -169,6 +169,16 @@
       "source": "/demo",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/en",
+      "destination": "/en/guides",
+      "permanent": false
+    },
+    {
+      "source": "/de",
+      "destination": "/de/ratgeber",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -187,6 +197,22 @@
     {
       "source": "/conseils/:slug",
       "destination": "/conseils/:slug/index.html"
+    },
+    {
+      "source": "/en/guides",
+      "destination": "/en/guides/index.html"
+    },
+    {
+      "source": "/en/guides/:slug",
+      "destination": "/en/guides/:slug/index.html"
+    },
+    {
+      "source": "/de/ratgeber",
+      "destination": "/de/ratgeber/index.html"
+    },
+    {
+      "source": "/de/ratgeber/:slug",
+      "destination": "/de/ratgeber/:slug/index.html"
     },
     {
       "source": "/images/reseaux/:chemin*",

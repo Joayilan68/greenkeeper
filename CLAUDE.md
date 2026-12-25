@@ -58,6 +58,9 @@
   orphelins ni de commentaires périmés.
 - Avant toute suppression, vérifier qu'il n'existe aucune dépendance (imports, routes, appels d'API,
   vercel.json, robots.txt ; en base : clés étrangères, vues, fonctions, triggers, cron).
+- Un nom utilisé mais défini nulle part arrête le build (`scripts/noms-definis.mjs`, 25/12/2026 : une constante oubliée en déplaçant
+  du code faisait planter la fenêtre de Bob sur la STA, sans gêner la construction). Après avoir déplacé du code d'un composant,
+  rouvrir l'écran dans un navigateur avant d'envoyer.
 
 ## Données des utilisateurs
 - Décision de Jordan du 10/11/2026 : aucune donnée d'un utilisateur ne doit être perdue ; tout est listé et tracé. Aucun
@@ -123,7 +126,9 @@
   (dédoublonnage 6 h, 20 emails/h max) ; consultation : Pilotage → Bugs.
 - Côté serveur : dans chaque `catch` critique d'une fonction `api/`, appeler `reportServerError(kind, err, details)`
   plutôt qu'un simple `console.error`.
-- Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `ErrorBoundary`).
+- Côté app : erreurs globales et plantages d'écran remontés automatiquement (`usePilotage.js`, `src/components/ErrorBoundary.jsx`).
+  Un plantage de la fenêtre de Bob retire son bouton rond sans toucher au reste de l'app (`repli`, `Layout.jsx`) ; l'écran de
+  secours propose « Réessayer » (STA, 25/12/2026).
 - Emails : toujours envoyés par `envoyerEmail` (`api/resend.cjs`), qui lève une erreur avec la raison donnée par Resend quand
   un envoi est refusé ; elle est signalée (`reportServerError`), et un email n'est noté « envoyé » qu'une fois accepté
   (en prod depuis le 23/12/2026). Tout point d'entrée de `api/` vérifie qui l'appelle (jeton Clerk, admin, secret d'une tâche) ; un
@@ -201,7 +206,7 @@
   et les messages d'erreur des équipements, « Besoin d'un pro ? », parcours de semis et de regarnissage, Produits (noms du
   catalogue compris), kit de saison, dépenses, bilan de saison et son image, plan annuel et son PDF, raisons des actions du jour,
   recommandation du jour, classement, badges et niveaux, image du score, activation des notifications, fenêtre de Bob et ses
-  réponses, lecture des conseils dans l'app (le texte des articles reste en français), codes de parrainage et codes d'accès ; dans
+  réponses, lecture des conseils dans l'app, codes de parrainage et codes d'accès ; dans
   une autre langue, l'accueil visiteur cache la ligue d'hiver et « Devenir partenaire » (France seulement). Le slogan déposé reste
   en français partout. Reste en français pour l'instant : le texte des articles.
 - Résultat du diagnostic photo rédigé dans la langue de l'app (`langue` envoyée avec la photo ; STA, 24/12/2026) : consignes
@@ -213,28 +218,33 @@
 - Bob répond dans la langue de l'app (`langue` envoyée avec la question ; STA, 24/12/2026) : ses consignes et le dossier de
   l'utilisateur restent en français, comme la base de connaissances ; les noms d'écrans et de boutons, écrits entre « », y sont
   remplacés par ceux que l'app affiche dans cette langue (`nommer`, `api/bobConsignes.cjs`) : les écrire exactement comme dans l'app.
-  Ni article ni adresse de page dans une autre langue tant que les versions traduites ne sont pas en ligne.
+  Articles proposés : ceux de la langue, ouverts dans l'app (`/lire/<slug>` ; STA, 25/12/2026), choisis avec les mots vides et les
+  synonymes de la recherche des guides (`recherche` de `src/lib/themesConseils.json`) ; un lien inventé perd son adresse.
 - Notifications et emails aux comptes dans la langue du profil (`data.langue` ; STA, 24/12/2026) : textes écrits en français dans
   `api/` avec `t` et `tn` (`api/langue.cjs`), toujours à l'intérieur de `enLangue(langue, () => …)` ; traductions dans
   `src/lib/traductions/serveur/<code>.json` (jamais chargées par l'app), un texte commun avec l'app gardant la traduction de l'app.
   Emails aux comptes : un seul module et un seul cadre, `api/emailsCompte.cjs` ; abonnement et résiliation :
   `api/confirmationAbonnement.cjs` (CGV et CGU liées en français tant que les textes légaux ne sont pas traduits). Un problème du
   diagnostic n'est cité que s'il est écrit dans la langue du compte. Restent en français : ligue d'hiver, « Besoin d'un pro ? »,
-  partenaires, emails aux abonnés sans compte, notification de l'article de la semaine (jusqu'à la mise en ligne des articles
-  traduits), alertes à Jordan.
+  partenaires, emails aux abonnés sans compte, alertes à Jordan. Conseil de la semaine : l'article de la langue du compte, parmi
+  ceux déjà traduits.
 - Langue de l'utilisateur : celle du téléphone parmi les langues ouvertes, sinon le français (toujours le français pour un robot
   déclaré : Google lit les pages avec un navigateur en anglais) ; choix en bas des pages de
   connexion et dans Paramètres → Langue ; gardée sur l'appareil et dans le profil (`data.langue`, pour les notifications et
   les emails) ; formulaires de Clerk dans la même langue (`src/lib/traductionsClerk.js`, « du » pour les textes principaux).
   Traduction automatique du navigateur refusée (`translate="no"`, `choisirLangue`) quand l'app est dans une autre langue
   que le français ou dans la langue choisie sur l'appareil (constat de Jordan du 19/12/2026 : Chrome retraduisait l'app en
-  français) ; possible quand l'app reste en français faute de la langue du téléphone.
+  français) ; possible quand l'app reste en français faute de la langue du téléphone. Un lien du site vers l'app porte la langue de
+  la page (`?langue=en` : `demarrerLangue`), suivie et gardée pour un visiteur seulement : un compte garde la sienne.
 - Articles en anglais et en allemand (décisions de Jordan du 19/12/2026 : tous les articles traduits, et désormais tout nouvel
   article écrit dans les 3 langues ; traductions des articles terminées avant celles de Bob ; domaine mongazon360.com à
   Jordan) : `content/en/guides/<slug-en>.md` et `content/de/ratgeber/<slug-de>.md` (adresse dans la langue), même en-tête que
-  l'article français plus `fr: <slug français>` (obligatoire), sans `produits` ; publiés sur mongazon360.com/en/guides et
-  /de/ratgeber, et lus dans l'app dans la langue de l'utilisateur, avec la version multilingue (à construire sur STA ; prod
-  avec le go de Jordan, en même temps que les langues de l'app). Adaptés, pas seulement traduits (onglet « Pays et zones » de
+  l'article français plus `fr: <slug français>` (obligatoire), sans `produits`. Publiés avec leur rubrique (`/en/guides`,
+  `/de/ratgeber`) et lus dans l'app dans la langue de l'utilisateur, un article pas encore traduit y restant en français (STA,
+  25/12/2026 ; prod avec le go de Jordan, en même temps que les langues de l'app : seules les langues ouvertes dans `langues.json`
+  sont écrites en production ; reste à faire : le domaine mongazon360.com). Pages du site dans les 3 langues avec les mêmes
+  gabarits : `scripts/langueSite.mjs` (texte français = clé, dictionnaires `src/lib/traductions/site/<code>.json` puis ceux de
+  l'app), chaque page écrite dans `enLangue(code, () => …)`. Adaptés, pas seulement traduits (onglet « Pays et zones » de
   la base) : anglais pour l'Irlande (zone Ouest), allemand pour l'Allemagne, l'Autriche, la Suisse et le Luxembourg (zones
   Nord, Nord-Est et Continental) ; aucune région française ; produit de traitement cité seulement s'il est autorisé aux
   jardiniers amateurs du pays, sinon le geste sans produit ; « you » (anglais britannique) et « du » ; mêmes blocs :
@@ -249,7 +259,7 @@
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
-  `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails).
+  `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails ; `site` : pages Conseils).
 - Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
   (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (STA, 24/12/2026). Pays non couvert et
   outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent
@@ -930,15 +940,16 @@
   Plan de stockage sur 3 ans (décisions de Jordan du 21/12/2026 : https://claude.ai/artifact/HZTeJQmLS7iUq6z7s5PrUT).
   `vercel.json` : les branches `claude/…` ne sont pas déployées (`git.deploymentEnabled`) et un envoi qui ne touche que
   `docs/`, `CLAUDE.md`, `.github/`, `medias/` ou les articles traduits (`content/en`, `content/de`) n'est pas construit
-  (`ignoreCommand`, comparé au dernier déploiement réussi de la branche) ; la construction qui publiera les articles traduits
-  retire `content/en` et `content/de` de cette liste (le build échoue sinon). Conservation réglée dans Vercel par Jordan
+  (`ignoreCommand`, comparé au dernier déploiement réussi de la branche : la STA prend les nouvelles traductions à sa construction
+  suivante) ; le jour où une langue s'ouvre en production, retirer `content/en` et `content/de` de cette liste (le build de prod
+  échoue sinon). Conservation réglée dans Vercel par Jordan
   (projet → Settings → Deployment Retention Policy, 21/12/2026) : préversions et production 1 semaine, annulées et en
   erreur 1 jour ; retour arrière par Vercel sur 7 jours, au-delà revert sur `main`. Fichiers lourds hors du site : visuels et
   vidéos des réseaux, épingles Pinterest dans le stockage de Supabase (`scripts/medias.mjs`, `api/medias.cjs`), jamais dans
   `public/images/reseaux` ni `public/images/pinterest` (le build refuse). Journal des tâches pg_cron
   (`cron.job_run_details`) gardé 1 an, comme les erreurs (tâche `mongazon360-retention-journal-taches`, levier 7, décision
   de Jordan du 21/12/2026). Site de STA réduit (préversions, `VERCEL_ENV`
-  « preview ») : 4 articles de test (`ARTICLES_STA` de `scripts/seo-build.mjs`), sans le kit presse ; l'app de STA reste
+  « preview ») : 4 articles de test par langue (`ARTICLES_STA` de `scripts/seo-build.mjs`), sans le kit presse ; l'app de STA reste
   identique à la prod ; sortie de prod inchangée. Contrôle après chaque mise en prod (`.github/workflows/controle-prod.yml`,
   `scripts/controle-prod.mjs`) : pages clés, app, articles, épingles, calendrier à imprimer et lien de l'app Android ; une
   adresse en erreur : alerte (Pilotage → Bugs, email) et tâche GitHub en échec.

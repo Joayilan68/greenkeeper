@@ -302,12 +302,13 @@ minéraux naturels, semences ou outils. Pour citer un produit, écris exactement
 catalogue.`;
 const SANS_PRODUIT = "Ne recommande aucun produit précis dans cette réponse (pas de catalogue joint) : aucune marque, aucun prix.";
 
-// ── Articles Conseils (en français seulement, tant que leurs traductions ne sont pas en ligne) ──────────────────────────
-const texteArticles = (articles, langue) => langue !== "fr" ? "ARTICLES : ils sont en français pour l'instant ; n'en propose aucun, même à un débutant, et ne donne aucune adresse de page."
-  : `ARTICLES « CONSEILS GAZON » DE MONGAZON360 :
-${articles.map((a) => `- ${a.title} — ${SITE}/conseils/${a.slug}`).join("\n") || "- (aucun article ne correspond à cette question)"}
+// ── Articles Conseils, dans la langue de la réponse : pages du site en français, lecture dans l'app dans une autre langue ───
+const rubrique = (langue) => `${SITE}/${langue === "fr" ? "conseils" : "lire"}`;
+const POUR_ALLER_PLUS_LOIN = { fr: "👉 Pour aller plus loin : [titre de l'article](adresse exacte ci-dessus)", en: "👉 Read more: [article title](exact address above)", de: "👉 Mehr dazu: [Titel des Ratgebers](genaue Adresse oben)" };
+const texteArticles = (articles, langue) => `ARTICLES « CONSEILS GAZON » DE MONGAZON360 :
+${articles.map((a) => `- ${a.title} — ${rubrique(langue)}/${a.slug}`).join("\n") || "- (aucun article ne correspond à cette question)"}
 Quand un de ces articles correspond directement à la question, termine ta réponse par UNE seule ligne :
-« 👉 Pour aller plus loin : [titre de l'article](adresse exacte ci-dessus) ». Jamais plus d'un lien, jamais
+« ${POUR_ALLER_PLUS_LOIN[langue]} ». Jamais plus d'un lien, jamais
 d'autre adresse que celles de cette liste, et aucun lien si aucun article ne correspond vraiment.`;
 
 // Message complet : le commun, les détails des sujets de la conversation (recents : ses 3 derniers messages), puis le dossier
@@ -325,13 +326,13 @@ function consignes({ langue, recents, articles, produits, dossier }) {
 
 // ── Réponse du modèle ───────────────────────────────────────────────────────────────────────────────────────────────────
 const traduit = (texte, langue) => dictionnaire(langue)?.[texte] || texte;
-// Liens vers nos articles : gardés s'ils mènent à la rubrique ou à un article existant ; aucun dans une autre langue que le français
-const ARTICLE = "https://mongazon360\\.fr/conseils(?:/([a-z0-9-]+))?/?";
+// Liens vers nos articles : gardés s'ils mènent à la rubrique ou à un article existant
+const ARTICLE = "https://mongazon360\\.fr/(?:conseils|lire)(?:/([a-z0-9-]+))?/?";
 function verifierLiens(texte, slugs, langue) {
-  const existe = (slug) => langue === "fr" && (!slug || slugs.has(slug));
-  return (langue === "fr" ? texte : texte.replace(new RegExp(`^👉.*${ARTICLE}.*\\n?`, "gm"), "").trim())
-    .replace(new RegExp(`\\[([^\\]]+)\\]\\(${ARTICLE}\\)`, "g"), (lien, titre, slug) => (existe(slug) ? lien : titre))
-    .replace(new RegExp(`(^|[^(])${ARTICLE}`, "g"), (lien, avant, slug) => (existe(slug) ? lien : langue === "fr" ? `${avant}${SITE}/conseils` : avant));
+  const adresse = (slug) => `${rubrique(langue)}${slug && slugs.has(slug) ? `/${slug}` : ""}`;
+  return texte
+    .replace(new RegExp(`\\[([^\\]]+)\\]\\(${ARTICLE}\\)`, "g"), (_, titre, slug) => (slug && !slugs.has(slug) ? titre : `[${titre}](${adresse(slug)})`))
+    .replace(new RegExp(`(^|[^(])${ARTICLE}`, "g"), (_, avant, slug) => avant + adresse(slug));
 }
 // [[produit:cle:gamme]] écrit par Bob → lien affilié Amazon (les jetons inconnus sont retirés)
 const lierProduits = (texte, produits, langue) => texte.replace(/\[\[produit:([a-zA-Z]+):([a-z]+)\]\]/g, (_, cle, gamme) => {

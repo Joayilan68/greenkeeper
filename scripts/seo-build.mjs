@@ -13,10 +13,14 @@
 //    (présentation du site et liste des articles pour les assistants IA, format llmstxt.org).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
 //    places des encarts, thèmes de l'app, « À lire aussi »), chargés à la demande par src/pages/ConseilsApp.jsx.
+// 5. Articles traduits (content/en/guides, content/de/ratgeber), dans chaque langue ouverte (scripts/langueSite.mjs ; aucune en
+//    production tant que Jordan n'a pas donné son go) : dist/en/guides et dist/de/ratgeber (rubrique et articles), et leur version
+//    lue dans l'app, au nom de l'article français (dist/conseils-app/<langue>/<slug français>.json).
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, rmSync } from "node:fs";
 import { marked } from "marked";
 import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
+import { ARTICLES, enFrancais, enLangue, langueSite, LANGUES_SITE } from "./langueSite.mjs";
 import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
 import { verifierCalendriers } from "./calendrierImprimer.mjs";
 import { telechargerPage } from "./telechargerApp.mjs";
@@ -88,14 +92,15 @@ for (const page of pages) {
 // tondeuses facultatif = « mulching » ou « robot » : celles que propose l'encadré d'un article sur la tonte,
 // image facultative = photo de public/images/conseils avec son texte de remplacement image_alt,
 // app facultatif = thèmes des encarts de l'app, ids de src/lib/argumentsApp.json séparés par des virgules).
-const articles = readdirSync("content/conseils").filter(f => f.endsWith(".md")).map(f => {
-  const [, head, md] = readFileSync(`content/conseils/${f}`, "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
+const lireArticles = (dossier) => readdirSync(dossier).filter(f => f.endsWith(".md")).map(f => {
+  const [, head, md] = readFileSync(`${dossier}/${f}`, "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
     || (() => { throw new Error(`[seo] en-tête manquant : ${f}`); })();
   const meta = Object.fromEntries(head.split("\n").map(l => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
   for (const k of ["title", "description", "saison", "date"]) if (!meta[k]) throw new Error(`[seo] ${f} : « ${k} » manquant`);
   if (meta.image && (!existsSync(`public${meta.image}`) || !meta.image_alt)) throw new Error(`[seo] ${f} : image introuvable ou sans image_alt`);
   return { ...meta, slug: f.replace(/\.md$/, ""), html: typo(ancres(marked.parse(md))), faq: faqArticle(md) };
 }).filter(a => a.brouillon !== "oui").sort((a, b) => a.date.localeCompare(b.date));
+const articles = lireArticles(ARTICLES.fr.dossier);
 
 // Catalogue proposé par Bob (scripts/materielArticle.mjs)
 writeFileSync("dist/produits.json", JSON.stringify(CATALOGUE));
@@ -117,8 +122,6 @@ for (const a of articles) {
   for (const dossier of ["vignettes", "bandeaux"])
     if (!existsSync(`public/images/conseils/${dossier}/${a.slug}.webp`)) console.warn(`[seo] ${a.slug} : image absente (public/images/conseils/${dossier})`);
 }
-mkdirSync("dist/conseils", { recursive: true });
-writeFileSync("dist/conseils/index.html", indexPage(articles.filter(surLeSite)));
 const listeConseils = articles.map(({ slug, title, saison }) => ({ slug, title, saison }));
 writeFileSync("dist/conseils.json", JSON.stringify(listeConseils));
 writeFileSync("dist/index.html", await accueilStatique(readFileSync("dist/app.html", "utf8"), listeConseils));
@@ -152,27 +155,51 @@ writeFileSync("dist/llms.txt", [
 ].join("\n"));
 
 
+// Articles de chaque langue ouverte ; un article traduit (« fr : » = son article français) garde les images et les thèmes de
+// l'article français, et ses liens vers les autres articles (écrits avec leur adresse française) mènent à leur version traduite,
+// ou restent du texte tant qu'elle n'existe pas
+const publies = { fr: articles };
+for (const { code } of LANGUES_SITE) if (code !== "fr") enLangue(code, () => {
+  publies[code] = lireArticles(ARTICLES[code].dossier).map(a => {
+    const original = articles.find(o => o.slug === a.fr);
+    if (!original) throw new Error(`[seo] ${ARTICLES[code].dossier}/${a.slug}.md : article français inconnu « ${a.fr} » (en-tête « fr »)`);
+    return { ...a, original };
+  });
+});
+const source = (a) => a.original || a; // article français d'un article
+const LIEN_ARTICLE = /<a href="\/conseils\/([a-z0-9-]+)">([\s\S]*?)<\/a>/g;
+const lierArticles = (html, adresseDe) => html.replace(LIEN_ARTICLE, (_, slug, texte) => { const vers = adresseDe(slug); return vers ? `<a href="${vers}">${texte}</a>` : texte; });
+
 // « À lire aussi » : les articles les plus liés à celui-ci (liens dans un sens ou dans l'autre), puis ceux de la même saison
-const liens = new Map(articles.map(a => [a.slug, new Set([...a.html.matchAll(/href="\/conseils\/([a-z0-9-]+)"/g)].map(m => m[1]))]));
+const liens = new Map(articles.map(a => [a.slug, new Set([...a.html.matchAll(LIEN_ARTICLE)].map(m => m[1]))]));
 const proximite = (a, o) => (liens.get(a.slug).has(o.slug) ? 2 : 0) + (liens.get(o.slug).has(a.slug) ? 2 : 0) + (o.saison === a.saison ? 1 : 0);
-// Conseils en mode app : fiche de chaque article (liste) et article complet, sans les encarts des pages web (l'app place
-// les siens aux mêmes endroits, selon les thèmes de l'article)
-mkdirSync("dist/conseils-app", { recursive: true });
-const fiche = (a) => ({ slug: a.slug, title: typo(a.title), description: typo(a.description), saison: a.saison, date: a.date,
-  maj: a.maj || a.date, image: a.image || null, image_alt: a.image_alt || null });
-writeFileSync("dist/conseils-app/index.json", JSON.stringify(articles.map(fiche)));
-for (const a of articles) {
-  const autres = articles.filter(o => o.slug !== a.slug)
-    .sort((x, y) => proximite(a, y) - proximite(a, x) || (y.maj || y.date).localeCompare(x.maj || x.date)).slice(0, 3);
-  if (surLeSite(a)) {
-    mkdirSync(`dist/conseils/${a.slug}`, { recursive: true });
-    writeFileSync(`dist/conseils/${a.slug}/index.html`, articlePage(a, autres));
-  } else {
-    for (const dossier of ["vignettes", "bandeaux"]) rmSync(`dist/images/conseils/${dossier}/${a.slug}.webp`, { force: true });
+// Pages et articles lus dans l'app, langue par langue. Conseils en mode app : fiche de chaque article (liste) et article complet,
+// sans les encarts des pages web (l'app place les siens aux mêmes endroits, selon les thèmes de l'article) ; dans toutes les
+// langues, un article y garde le nom de l'article français
+const ecrire = (chemin, contenu) => { mkdirSync(chemin.slice(0, chemin.lastIndexOf("/")), { recursive: true }); writeFileSync(chemin, contenu); };
+const langues = LANGUES_SITE.filter(({ code }) => publies[code].length);
+for (const { code } of langues) enLangue(code, () => {
+  const { guides } = langueSite(), liste = publies[code], app = `dist/conseils-app${enFrancais() ? "" : `/${code}`}`;
+  if (!JSON.parse(vercel).rewrites.some(r => r.source === `${guides}/:slug`)) throw new Error(`[seo] ${guides}/:slug absent de vercel.json (rewrites)`);
+  const traduit = new Map(liste.map(a => [source(a).slug, a]));
+  const versions = (a) => Object.fromEntries(langues.map(l => [l, publies[l.code].find(o => source(o) === source(a))]).filter(([, o]) => o)
+    .map(([l, o]) => [l.code, `${l.guides}/${o.slug}`]));
+  const fiche = (a) => ({ slug: source(a).slug, title: typo(a.title), description: typo(a.description), saison: a.saison, date: a.date,
+    maj: a.maj || a.date, image: a.image || null, image_alt: a.image_alt || null });
+  ecrire(`dist${guides}/index.html`, indexPage(liste.filter(a => surLeSite(source(a))), Object.fromEntries(langues.map(l => [l.code, l.guides]))));
+  ecrire(`${app}/index.json`, JSON.stringify(liste.map(fiche)));
+  for (const a of liste) {
+    const autres = (parmi) => parmi.filter(o => o !== a).sort((x, y) => proximite(source(a), source(y)) - proximite(source(a), source(x))
+      || (y.maj || y.date).localeCompare(x.maj || x.date)).slice(0, 3);
+    if (surLeSite(source(a))) ecrire(`dist${guides}/${a.slug}/index.html`, articlePage(
+      enFrancais() ? a : { ...a, html: lierArticles(a.html, slug => traduit.has(slug) && `${guides}/${traduit.get(slug).slug}`) },
+      autres(liste.filter(o => surLeSite(source(o)))), versions(a)));
+    const html = enFrancais() ? a.html : lierArticles(a.html, slug => traduit.has(slug) && `/lire/${slug}`);
+    ecrire(`${app}/${source(a).slug}.json`, JSON.stringify({ ...fiche(a), parties: decouper(html),
+      themes: themesArticle(a).map(t => t.id), autres: autres(liste).map(o => ({ slug: source(o).slug, title: typo(o.title), description: typo(o.description), date: o.date })) }));
   }
-  writeFileSync(`dist/conseils-app/${a.slug}.json`, JSON.stringify({ ...fiche(a), parties: decouper(a.html),
-    themes: themesArticle(a).map(t => t.id), autres: autres.map(({ slug, title, description, date }) => ({ slug, title: typo(title), description: typo(description), date })) }));
-}
+});
+for (const a of articles) if (!surLeSite(a)) for (const dossier of ["vignettes", "bandeaux"]) rmSync(`dist/images/conseils/${dossier}/${a.slug}.webp`, { force: true });
 
 // « Lire l'article » des actions d'Aujourd'hui : chaque article cité doit exister
 const slugs = new Set(articles.map(a => a.slug));
@@ -214,9 +241,9 @@ const urls  = [
 ];
 writeFileSync("dist/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
-// Articles traduits (levier 1 du plan de stockage, décision de Jordan du 21/12/2026) : tant que le site ne les publie pas,
-// vercel.json ne reconstruit pas pour content/en et content/de ; la construction qui les publie doit retirer cette exclusion
-const traduitsPublies = ["dist/en", "dist/de", "dist/conseils-app/en", "dist/conseils-app/de"].filter(existsSync);
-if (traduitsPublies.length && /content\/(en|de)/.test(JSON.parse(vercel).ignoreCommand || ""))
-  throw new Error(`[seo] ${traduitsPublies.join(", ")} : retirer content/en et content/de de l'ignoreCommand de vercel.json`);
-console.log(`[seo] ${pages.length} pages, ${articles.length} articles${PREVERSION ? ` (site de STA : ${articles.filter(surLeSite).length})` : ""}, sitemap : ${urls.length} adresses`);
+// Articles traduits (levier 1 du plan de stockage, décision de Jordan du 21/12/2026) : tant qu'aucune autre langue n'est ouverte en
+// production, vercel.json ne reconstruit pas pour content/en et content/de (la STA les prend à sa construction suivante) ; la
+// première construction de production qui les publie doit retirer cette exclusion
+if (langues.length > 1 && process.env.VERCEL_ENV === "production" && /content\/(en|de)/.test(JSON.parse(vercel).ignoreCommand || ""))
+  throw new Error("[seo] articles traduits publiés en production : retirer content/en et content/de de l'ignoreCommand de vercel.json");
+console.log(`[seo] ${pages.length} pages, articles : ${langues.map(({ code }) => `${publies[code].length} ${code}`).join(", ")}${PREVERSION ? ` (site de STA : ${ARTICLES_STA.length} par langue)` : ""}, sitemap : ${urls.length} adresses`);

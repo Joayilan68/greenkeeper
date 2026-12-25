@@ -12,32 +12,45 @@ const { aTraduire, langueDe } = require("./langue.cjs");
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
-// Articles « Conseils gazon » et catalogue Amazon (publiés au build : /conseils.json, /produits.json),
-// gardés 1 h en mémoire
+// Articles « Conseils gazon » et catalogue Amazon (publiés au build : /conseils.json, articles traduits
+// /conseils-app/<langue>/index.json, /produits.json), gardés 1 h en mémoire ; sur la STA, lus sur son propre site, où sont les
+// articles traduits pas encore ouverts en production
+const SITE = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : process.env.SELF_BASE_URL || "https://mongazon360.fr";
 const publies = {};
 async function publie(fichier, vide) {
   const c = publies[fichier];
   if (c && Date.now() - c.at < 3600e3) return c.data;
   try {
-    const base = process.env.SELF_BASE_URL || "https://mongazon360.fr";
-    const r = await fetch(`${base}/${fichier}`, { signal: AbortSignal.timeout(3000) });
+    const r = await fetch(`${SITE}/${fichier}`, { signal: AbortSignal.timeout(3000) });
     if (r.ok) publies[fichier] = { at: Date.now(), data: await r.json() };
   } catch (e) { console.warn(`[bob] ${fichier} :`, e.message); }
   return publies[fichier]?.data || vide;
 }
 
 // Articles joints au message de Bob : les 4 plus proches de la conversation (racines communes avec le titre et
-// l'adresse) plutôt que la liste complète (environ 1 500 jetons) ; les liens de sa réponse sont ensuite vérifiés.
+// l'adresse) plutôt que la liste complète (environ 1 500 jetons) ; les liens de sa réponse sont ensuite vérifiés. Dans une autre
+// langue : mots vides et synonymes de la recherche des guides (src/lib/themesConseils.json), sur le titre (qui compte double) et le
+// résumé ; à égalité, le titre le plus court, donc le plus précis, d'abord.
+const RECHERCHE = require("../src/lib/themesConseils.json").recherche;
 const MOTS_VIDES = new Set(("les des une est qui que quoi pour avec dans mon mes son ses ton tes sur par pas aux moi toi "
   + "plus comment quand quel quelle quels quelles faut faire peut puis cette ces elle elles ils nous vous mais tout tous "
   + "bien tres gazon pelouse jardin").split(" "));
 const RACINES = [[/^tond|^tont/, "tonte"], [/^sem(?!ain)|^sèm/, "semis"], [/^jaun/, "jaune"], [/^taup/, "taupe"], [/^aer/, "aerer"]];
-const racines = (texte) => new Set(texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/)
-  .filter(m => m.length >= 3 && !MOTS_VIDES.has(m)).map(m => RACINES.find(([re]) => re.test(m))?.[1] || m.slice(0, 5)));
-function articlesProches(articles, texte, n = 4) {
-  const q = racines(texte);
-  return articles.map(a => ({ a, score: [...racines(`${a.title} ${a.slug.replace(/-/g, " ")}`)].filter(r => q.has(r)).length }))
-    .filter(x => x.score > 0).sort((x, y) => y.score - x.score).slice(0, n).map(x => x.a);
+const mots = (texte) => texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-zß]+/).filter(m => m.length >= 3);
+const racines = (texte) => new Set(mots(texte).filter(m => !MOTS_VIDES.has(m)).map(m => RACINES.find(([re]) => re.test(m))?.[1] || m.slice(0, 5)));
+function racinesTraduites(texte, langue, synonymes = {}) {
+  const vides = new Set(mots(RECHERCHE[langue].vides));
+  const proches = Object.fromEntries(Object.entries(synonymes).map(([m, liste]) => [mots(m)[0], liste.flatMap(mots)]));
+  return new Set(mots(texte).filter(m => !vides.has(m)).flatMap(m => [m, ...(proches[m] || proches[m.replace(/s$/, "")] || [])]).map(m => m.slice(0, 5)));
+}
+function articlesProches(articles, texte, langue, n = 4) {
+  const francais = langue === "fr", q = francais ? racines(texte) : racinesTraduites(texte, langue, RECHERCHE[langue].synonymes);
+  const communs = (sujet) => [...sujet].filter(r => q.has(r)).length;
+  return articles.map(a => {
+    if (francais) return { a, score: communs(racines(`${a.title} ${a.slug.replace(/-/g, " ")}`)), longueur: 0 };
+    const titre = racinesTraduites(a.title, langue);
+    return { a, score: 2 * communs(titre) + communs(racinesTraduites(a.description, langue)), longueur: titre.size };
+  }).filter(x => x.score > 0).sort((x, y) => y.score - x.score || x.longueur - y.longueur).slice(0, n).map(x => x.a);
 }
 
 module.exports = async function handler(req, res) {
@@ -122,7 +135,7 @@ module.exports = async function handler(req, res) {
     const question = messages.filter(m => m.role === "user").slice(-1)[0]?.content || "";
     const recents = messages.filter(m => m.role === "user").slice(-3).map(m => m.content).join(" ");
     const choisir = choixProduits(question, profile);
-    const [articles, catalogue] = await Promise.all([langue === "fr" ? publie("conseils.json", []) : [], choisir ? publie("produits.json", {}) : {}]);
+    const [articles, catalogue] = await Promise.all([publie(langue === "fr" ? "conseils.json" : `conseils-app/${langue}/index.json`, []), choisir ? publie("produits.json", {}) : {}]);
     const produits = choisir && choisir(catalogue);
     let dossier;
     try {
@@ -132,7 +145,7 @@ module.exports = async function handler(req, res) {
       dossier = `- ${score === null ? "" : `Score de santé : ${score}/100 · `}Profil : ${JSON.stringify(profile).slice(0, 400)}`;
     }
 
-    const systeme = consignes({ langue, recents, dossier, produits, articles: articlesProches(articles, recents) });
+    const systeme = consignes({ langue, recents, dossier, produits, articles: articlesProches(articles, recents, langue) });
 
     // Au plus 12 s d'attente quand la limite de la minute est atteinte
     const { brut, data, limite } = await demander({

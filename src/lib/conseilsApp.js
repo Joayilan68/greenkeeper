@@ -1,11 +1,12 @@
 // src/lib/conseilsApp.js
 // Conseils en mode app (chantier du 22/11, demandes de Jordan des 29 et 30/10/2026) : les articles de content/conseils lus
 // dans l'app, chargés à la demande (dist/conseils-app, écrit par scripts/seo-build.mjs), sans poids en plus au premier
-// chargement ; les pages web /conseils restent celles de Google, Pinterest et Facebook. Aussi : le conseil de la semaine
-// de l'accueil connecté (choix commun avec la notification de la semaine : ./conseilSemaine.mjs) et l'article de chaque
-// action du plan (« Lire l'article » d'Aujourd'hui).
+// chargement ; les pages web /conseils restent celles de Google, Pinterest et Facebook. Dans une autre langue, les articles
+// traduits (dossier de la langue, même nom que l'article français), sinon l'article en français. Aussi : le conseil de la
+// semaine de l'accueil connecté (choix commun avec la notification de la semaine : ./conseilSemaine.mjs) et l'article de
+// chaque action du plan (« Lire l'article » d'Aujourd'hui).
 import ARTICLES_ACTIONS from "./articlesActions.json";
-import { aTraduire, dateEcrite } from "./langue";
+import { aTraduire, dateEcrite, langueActive } from "./langue";
 import { jourParis, saisonDe, duMoment } from "./conseilSemaine.mjs";
 
 export { jourParis, saisonDe, duMoment, estNouveau, conseilDeLaSemaine, articlesDuQuiz } from "./conseilSemaine.mjs";
@@ -19,8 +20,12 @@ function charger(url) {
   }
   return memoire.get(url);
 }
-export const chargerListe = () => charger("/conseils-app/index.json");
-export const chargerArticle = (slug) => charger(`/conseils-app/${encodeURIComponent(slug)}.json`);
+const dossier = () => langueActive() === "fr" ? "" : `${langueActive()}/`;
+export const chargerListe = () => charger(`/conseils-app/${dossier()}index.json`);
+export const chargerArticle = (slug) => {
+  const fichier = `${encodeURIComponent(slug)}.json`;
+  return charger(`/conseils-app/${dossier()}${fichier}`).catch((e) => { if (!dossier()) throw e; return charger(`/conseils-app/${fichier}`); });
+};
 
 export const NOMS_SAISONS = { hiver: aTraduire("Hiver"), printemps: aTraduire("Printemps"), ete: aTraduire("Été"), automne: aTraduire("Automne") };
 export const dateLongue = (jour) => dateEcrite(new Date(`${jour}T12:00:00`), { day: "numeric", month: "long", year: "numeric" });

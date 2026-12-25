@@ -1,8 +1,8 @@
 {
-  "_source": "Langues de l'app (plan des langues, décisions de Jordan des 7/11 et 12/12/2026). Le français est la langue du code ; chaque autre langue a son dictionnaire src/lib/traductions/<code>.json (texte français → traduction, ton informel : you, du). « production » : langue ouverte sur mongazon360.fr (go de Jordan) ; sinon ouverte seulement sur la STA et les préversions.",
+  "_source": "Langues de l'app (plan des langues, décisions de Jordan des 7/11 et 12/12/2026). Le français est la langue du code ; chaque autre langue a son dictionnaire src/lib/traductions/<code>.json (texte français → traduction, ton informel : you, du). « production » : langue ouverte sur mongazon360.fr (go de Jordan) ; sinon ouverte seulement sur la STA et les préversions. « site » et « guides » : adresse des pages publiques et des articles dans cette langue (scripts/langueSite.mjs).",
   "langues": [
-    { "code": "fr", "nom": "Français", "production": true },
-    { "code": "en", "nom": "English", "production": false },
-    { "code": "de", "nom": "Deutsch", "production": false }
+    { "code": "fr", "nom": "Français", "production": true, "locale": "fr-FR", "site": "https://mongazon360.fr", "guides": "/conseils" },
+    { "code": "en", "nom": "English", "production": false, "locale": "en-GB", "site": "https://mongazon360.com", "guides": "/en/guides" },
+    { "code": "de", "nom": "Deutsch", "production": false, "locale": "de-DE", "site": "https://mongazon360.com", "guides": "/de/ratgeber" }
   ]
 }

@@ -266,5 +266,6 @@
  "« {nom} » a confirmé sa fermeture : tout est rentré dans l'ordre.": "“{nom}” has confirmed that it is closed: everything is back to normal.",
  "⚠️ Vérifie ta vanne d'arrosage": "⚠️ Check your watering valve",
  "« {nom} » n'a pas confirmé sa fermeture après l'arrosage : vérifie qu'elle est fermée, sinon ferme le robinet. L'app continue de lui envoyer l'arrêt.": "“{nom}” hasn't confirmed that it closed after watering: check that it is closed, otherwise turn off the tap. The app keeps sending it the stop command.",
- "C'est activé ! Bob t'enverra ses conseils ici.": "You're all set! Bob will send you his tips here."
+ "C'est activé ! Bob t'enverra ses conseils ici.": "You're all set! Bob will send you his tips here.",
+ "📖 Nouveau conseil gazon": "📖 New lawn guide"
 }

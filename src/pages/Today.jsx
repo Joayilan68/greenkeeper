@@ -24,7 +24,7 @@ import { card, cardTitle, scroll } from "../lib/styles";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
 import { conseilApresAction } from "../lib/conseilsApresAction";
-import { articleDeLAction } from "../lib/conseilsApp";
+import { articleDeLAction, chargerArticle } from "../lib/conseilsApp";
 import { experienceDe } from "../components/ExperienceJardinier";
 import { dateEcrite, localeActive, nombre, T, t, tn } from "../lib/langue";
 
@@ -44,8 +44,7 @@ function LireArticle({ actionId, month, debutant }) {
     if (bref !== null) return setBref(null);
     setBref("");
     try {
-      const a = await (await fetch(`/conseils-app/${slug}.json`)).json();
-      const bloc = a.parties?.[0]?.match(/<blockquote>\s*<p><strong>En bref<\/strong>[\s\S]*?<\/blockquote>/)?.[0];
+      const bloc = (await chargerArticle(slug)).parties[0].match(/<blockquote>[\s\S]*<\/blockquote>$/)?.[0];
       if (!bloc) throw new Error("En bref absent");
       setBref(bloc);
     } catch { setBref(null); navigate(`/lire/${slug}`); }

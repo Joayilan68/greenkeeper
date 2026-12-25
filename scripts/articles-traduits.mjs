@@ -7,6 +7,7 @@
 // (« In short » / « Kurz gesagt » en tête, questions fréquentes), un lien vers un article qui n'existe pas ou un mot français.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { ARTICLES } from "./langueSite.mjs";
 
 const args = process.argv.slice(2);
 const suivants = args.includes("--suivants") ? Number(args[args.indexOf("--suivants") + 1]) || 3 : 0;
@@ -28,10 +29,7 @@ export const ORDRE = [
   "pelouse-detrempee-flaques", "pelouse-en-decembre", "pelouse-en-janvier",
 ];
 
-export const LANGUES = {
-  en: { dossier: "content/en/guides", bref: "In short", faq: "Frequently asked questions" },
-  de: { dossier: "content/de/ratgeber", bref: "Kurz gesagt", faq: "Häufige Fragen" },
-};
+const { fr: _, ...LANGUES } = ARTICLES; // dossier et titres des blocs de chaque langue
 const SAISONS = ["hiver", "printemps", "ete", "automne"];
 // Mots français qui ne s'écrivent pas dans la langue (oubli de traduction) ; « des » et « du » sont aussi allemands
 const MOTS_FR = "le|la|les|une|vous|votre|vos|est|pour|avec|dans|sur|pas|gazon|pelouse|tonte|engrais";

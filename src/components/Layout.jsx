@@ -1,5 +1,6 @@
 import BottomNav from "./BottomNav";
 import AIAssistant from "./AIAssistant";
+import ErrorBoundary from "./ErrorBoundary";
 import TrialBanner from "./TrialBanner";
 import { appShell } from "../lib/styles";
 import { t, T } from "../lib/langue";
@@ -31,7 +32,7 @@ export default function Layout({ children }) {
       {children}
       <BrandFooter />
       <BottomNav />
-      <AIAssistant />
+      <ErrorBoundary repli={null}><AIAssistant /></ErrorBoundary>
     </div>
   );
 }

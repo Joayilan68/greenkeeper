@@ -7,13 +7,15 @@
 // « Le calendrier de ma pelouse » (scripts/calendrierPelouse.mjs).
 // Vignette de chaque article : public/images/conseils/vignettes/<slug>.webp (480 × 300, photo de son sujet et de sa saison),
 // sinon l'icône de son thème. Styles communs avec les articles (en-tête, cartes) : CSS_MAGAZINE, scripts/conseils-template.mjs.
+// En anglais (/en/guides) et en allemand (/de/ratgeber), même page avec les articles traduits (scripts/langueSite.mjs), sans le quiz
+// d'hiver ni l'outil du calendrier, en français seulement ; mots vides et synonymes de chaque langue : src/lib/themesConseils.json.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, THEMES, THEME, PLAY, SAISONS, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
+import { page, lien, esc, typo, themesLangue, THEME, PLAY, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
   etiquette, iconeTheme, CSS_MAGAZINE } from "./conseils-template.mjs";
+import { ARTICLES, enFrancais, langueSite, t, tn } from "./langueSite.mjs";
 import { blocQuiz, CSS_QUIZ, SEMAINE_LIGUE } from "./quizArticle.mjs";
 import { duMoment, moisDe, saisonDe, jourParis } from "../src/lib/conseilSemaine.mjs";
 
-const SITE = "https://mongazon360.fr";
 const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
 const DIAG = lire("../src/lib/diagnosticExemple.json");
 const LIGUE = lire("../src/lib/ligueHiver.json");
@@ -37,7 +39,7 @@ const DATES_OUTIL = ["premiere-tonte-printemps", "semer-gazon-printemps", "engra
 const texte = (html) => html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
   .replace(/ /g, " ").trim();
 const intertitres = (html) => [...html.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)].map(m => [m[2], texte(m[3])])
-  .filter(([, t]) => !/^(questions fréquentes|à lire aussi|en bref)$/i.test(t) && !/mongazon360/i.test(t));
+  .filter(([, titre]) => ![ARTICLES[langueSite().code].faq, t("À lire aussi")].includes(titre) && !/mongazon360/i.test(titre));
 
 // Mois où un article est « du moment » (même règle que le conseil de la semaine : src/lib/conseilSemaine.mjs)
 const MOIS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -125,116 +127,126 @@ const CSS_RUBRIQUE = `
 .bobfin{flex-direction:column;text-align:center;padding:22px 18px}.bobfin img{width:92px}}
 @media(max-width:520px){.reprise .plan{display:none}}`; // le bouton fixe du téléphone mène déjà au plan de printemps
 
-export function indexPage(articles) {
+// versions : adresse de la rubrique dans chaque langue publiée. Article traduit : « original » = l'article français, dont il garde les
+// thèmes, le mois et la vignette
+export function indexPage(articles, versions) {
+  const { code, site, guides: rubrique } = langueSite();
   const jour = jourParis();
   const mois = Number(jour.slice(5, 7));
-  const fiches = articles.map(a => ({ a, h: themesRubrique(a.slug).map(t => t.id), v: aImage("vignettes", a.slug) }));
+  const fiches = articles.map(a => { const o = a.original || a; return { a, o, h: themesRubrique(o.slug).map(t => t.id), v: aImage("vignettes", o.slug) }; });
   // Index de la recherche, écrit dans la page : textes publics des articles seulement
-  const index = fiches.map(({ a, h, v }) => ({ u: a.slug, t: a.title, d: a.description, s: a.saison, h, k: intertitres(a.html),
-    n: a.date, m: a.maj || a.date, mm: MOIS.filter(m => duMoment(a, deMois(m))), mo: moisDe(a.slug) || 0, v: v ? 1 : 0 }));
-  const parSlug = Object.fromEntries(index.map(x => [x.u, x]));
+  const index = fiches.map(({ a, o, h, v }) => ({ u: a.slug, ...(o === a ? {} : { c: o.slug }), t: a.title, d: a.description, s: a.saison, h, k: intertitres(a.html),
+    n: a.date, m: a.maj || a.date, mm: MOIS.filter(m => duMoment(o, deMois(m))), mo: moisDe(o.slug) || 0, v: v ? 1 : 0 }));
+  const parSlug = Object.fromEntries(index.map(x => [x.c || x.u, x]));
   const saison = saisonDe(jour);
   const moment = (x) => x.mm.includes(mois);
   const defaut = (x, y) => (y.s === saison) - (x.s === saison) || moment(y) - moment(x) || y.m.localeCompare(x.m);
   const enUne = index.filter(moment).sort((x, y) => (y.mo === mois) - (x.mo === mois) || y.m.localeCompare(x.m)).slice(0, 3);
 
-  const image = (x) => x.v ? `<img src="/images/conseils/vignettes/${x.u}.webp" alt="" loading="lazy" width="480" height="300" />`
+  const image = (x) => x.v ? `<img src="/images/conseils/vignettes/${x.c || x.u}.webp" alt="" loading="lazy" width="480" height="300" />`
     : `<span class="vignette" aria-hidden="true">${iconeTheme(x.h)}</span>`;
-  const carte = (x, classe) => `<a class="${classe}" href="/conseils/${x.u}" data-slug="${x.u}">${image(x)}<span class="c"><span class="et">${etiquette(x.h, x.s)}</span><b>${typo(esc(x.t))}</b><span class="d">${typo(esc(x.d))}</span></span></a>`;
+  const carte = (x, classe) => `<a class="${classe}" href="${rubrique}/${x.u}" data-slug="${x.u}">${image(x)}<span class="c"><span class="et">${etiquette(x.h, x.s)}</span><b>${typo(esc(x.t))}</b><span class="d">${typo(esc(x.d))}</span></span></a>`;
 
   // Préparez le printemps : guides et saison choisis par le script qui suit l'outil, avant leur affichage (rien ne bouge) ;
   // clics comptés comme ceux de la recherche (filtre « bloc-printemps »)
   const guides = GUIDES_PRINTEMPS.map(s => parSlug[s]).filter(Boolean);
-  const guide = (x, i) => `<a class="guide"${i < GUIDES_MONTRES ? "" : " hidden"} href="/conseils/${x.u}" data-slug="${x.u}" data-quiz="${semainesCachees(x.u)}" data-recherche="bloc-printemps" data-n="${GUIDES_MONTRES}">${image(x)}<b>${typo(esc(x.t))}</b></a>`;
+  const guide = (x, i) => `<a class="guide"${i < GUIDES_MONTRES ? "" : " hidden"} href="${rubrique}/${x.u}" data-slug="${x.u}" data-quiz="${enFrancais() ? semainesCachees(x.u) : ""}" data-recherche="bloc-printemps" data-n="${GUIDES_MONTRES}">${image(x)}<b>${typo(esc(x.t))}</b></a>`;
   const reprise = PRINTEMPS ? `<section class="reprise"${saison === "hiver" ? "" : " hidden"} aria-labelledby="titre-reprise"><div class="tete"><div>
-<h2 id="titre-reprise">🌱 Préparez le printemps</h2><p>${typo("Tonte, engrais, semis, scarification : les guides à lire maintenant pour bien préparer votre pelouse au printemps.")}</p></div>
-<div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(PRINTEMPS.bouton)}</a><small>${typo(`${esc(PRINTEMPS.ligne)}, avec un compte gratuit`)}</small></div></div>
+<h2 id="titre-reprise">🌱 ${t("Préparez le printemps")}</h2><p>${typo(t("Tonte, engrais, semis, scarification : les guides à lire maintenant pour bien préparer votre pelouse au printemps."))}</p></div>
+<div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(t(PRINTEMPS.bouton))}</a><small>${typo(t("{ligne}, avec un compte gratuit", { ligne: esc(t(PRINTEMPS.ligne)) }))}</small></div></div>
 <div class="guides">${guides.map(guide).join("")}</div></section>` : "";
   // Outil « Le calendrier de ma pelouse » : la commune passe dans le fragment de l'adresse, jamais envoyé au serveur
-  const outil = `<section class="outil" data-quiz="${semainesCachees(...DATES_OUTIL)}" aria-labelledby="titre-outil"><div><h2 id="titre-outil">📅 Le calendrier de ma pelouse</h2>
+  const outil = enFrancais() && `<section class="outil" data-quiz="${semainesCachees(...DATES_OUTIL)}" aria-labelledby="titre-outil"><div><h2 id="titre-outil">📅 Le calendrier de ma pelouse</h2>
 <p>${typo("Première tonte, semis, engrais, scarification : les dates de votre commune.")}</p></div>
 <form action="/calendrier-pelouse#regions" method="get"><label class="sr" for="ville">Votre commune ou votre code postal</label><input id="ville" type="search" placeholder="Votre commune" autocomplete="off" enterkeyhint="go" required minlength="2" maxlength="80" /><button class="btn" type="submit">Voir mes dates</button></form></section>
-<script>(function(){${SEMAINE_LIGUE}
+`;
+  const tri = `<script>(function(){${SEMAINE_LIGUE}
 var s=document.querySelector(".reprise"),o=document.querySelector(".outil"),m=+jourParis().slice(5,7),n=String(semaineLigue()),k=0;
 function quiz(e){return e.getAttribute("data-quiz").split(" ").indexOf(n)>=0;}
 if(s){[].forEach.call(s.querySelectorAll(".guide"),function(g){g.hidden=k>=${GUIDES_MONTRES}||quiz(g);if(!g.hidden)k++;});s.hidden=!k||(m>2&&m<12);}
-o.hidden=quiz(o);o.querySelector("form").addEventListener("submit",function(e){e.preventDefault();location.href="/calendrier-pelouse#commune="+encodeURIComponent(this.querySelector("input").value.trim());});})();</script>`;
+if(o){o.hidden=quiz(o);o.querySelector("form").addEventListener("submit",function(e){e.preventDefault();location.href="/calendrier-pelouse#commune="+encodeURIComponent(this.querySelector("input").value.trim());});}})();</script>`;
 
   const bob = lien(THEME.bob.cible, "bob-rubrique", CAMPAGNE);
-  const probleme = (p) => `<li>⚠️ ${esc(p.nom)}</li>`;
+  const probleme = (p) => `<li>⚠️ ${esc(t(p.nom))}</li>`;
   const avant = `<section class="ent" aria-labelledby="titre-rubrique">
 <img class="fond" src="/images/conseils/pelouse-en-tete-800.webp" srcset="/images/conseils/pelouse-en-tete-800.webp 800w, /images/conseils/pelouse-en-tete-1600.webp 1600w" sizes="100vw" alt="" fetchpriority="high" />
-<img class="bob" src="/images/conseils/bob.webp" alt="Bob, l'assistant gazon de Mongazon360" width="387" height="440" />
-<div class="in"><p class="sur">🌿 ${articles.length} guides gratuits, de nouveaux chaque semaine</p>
-<h1 id="titre-rubrique">Conseils gazon</h1>
-<p class="chapo">${typo("Tonte, arrosage, semis, mousse, engrais : le bon geste au bon moment, expliqué simplement. Et dans l'app Mongazon360, ces conseils deviennent le plan de votre pelouse.")}</p>
-<div class="cherche" id="recherche"><form role="search" action="/conseils" method="get"><span aria-hidden="true">🔍</span><label class="sr" for="q">Rechercher parmi les conseils gazon</label>
-<input id="q" name="q" type="search" placeholder="Mousse, tonte, taupes, semis…" autocomplete="off" enterkeyhint="search" aria-controls="sugg" aria-autocomplete="list" />
-<button type="button" class="effacer" aria-label="Effacer la recherche" hidden>✕</button></form>
-<div class="sugg" id="sugg" role="listbox" aria-label="Articles trouvés" hidden></div></div>
-<div class="puces" role="group" aria-label="Thèmes">${RUBRIQUE.themes.map(t => `<button type="button" data-theme="${t.id}" aria-pressed="false">${t.icone} ${esc(t.label)}</button>`).join("")}</div>
+<img class="bob" src="/images/conseils/bob.webp" alt="${t("Bob, l'assistant gazon de Mongazon360")}" width="387" height="440" />
+<div class="in"><p class="sur">🌿 ${t("{n} guides gratuits, de nouveaux chaque semaine", { n: articles.length })}</p>
+<h1 id="titre-rubrique">${t("Conseils gazon")}</h1>
+<p class="chapo">${typo(t("Tonte, arrosage, semis, mousse, engrais : le bon geste au bon moment, expliqué simplement. Et dans l'app Mongazon360, ces conseils deviennent le plan de votre pelouse."))}</p>
+<div class="cherche" id="recherche"><form role="search" action="${rubrique}" method="get"><span aria-hidden="true">🔍</span><label class="sr" for="q">${t("Rechercher parmi les conseils gazon")}</label>
+<input id="q" name="q" type="search" placeholder="${t("Mousse, tonte, taupes, semis…")}" autocomplete="off" enterkeyhint="search" aria-controls="sugg" aria-autocomplete="list" />
+<button type="button" class="effacer" aria-label="${t("Effacer la recherche")}" hidden>✕</button></form>
+<div class="sugg" id="sugg" role="listbox" aria-label="${t("Articles trouvés")}" hidden></div></div>
+<div class="puces" role="group" aria-label="${t("Thèmes")}">${RUBRIQUE.themes.filter(theme => index.some(x => x.h.includes(theme.id))).map(theme => `<button type="button" data-theme="${theme.id}" aria-pressed="false">${theme.icone} ${esc(t(theme.label))}</button>`).join("")}</div>
 </div></section>`;
 
   const appli = `<section class="appli" aria-labelledby="titre-appli"><div class="haut"><div>
-<p class="sur">📱 L'app gratuite</p><h2 id="titre-appli">Ce que fait l'app Mongazon360</h2>
-<p>${typo("Les conseils de cette page, appliqués à votre pelouse : votre région, la météo de votre commune, votre sol. Chaque jour, l'app vous dit quoi faire, et Bob répond à vos questions.")}</p>
-<div class="ctas"><a class="btn grand" href="${lien(THEME.diagnostic.cible, "diagnostic-rubrique", CAMPAGNE)}">📸 Diagnostic photo gratuit</a><a class="btn grand clair" href="${lien(THEME.plan.cible, "plan-rubrique", CAMPAGNE)}">Créer mon compte gratuit</a><a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Drubrique%26utm_campaign%3D${CAMPAGNE}">Télécharger sur Google Play</a></div>
-<p class="petit">${typo("Le premier diagnostic est offert, sans créer de compte.")}</p></div>
-<figure class="tel"><div class="ecran"><img src="${esc(DIAG.photo)}" alt="Notre pelouse clairsemée, avant le regarnissage" loading="lazy" width="1200" height="800" />
-<div class="res"><p class="titre">📸 Diagnostic de Bob</p><div class="score"><b>${DIAG.analysis.score_visuel}</b><span>/100 · ${esc(DIAG.analysis.etat_general)} ${DIAG.analysis.emoji}</span></div>
-<ul>${DIAG.analysis.problemes.slice(0, 2).map(probleme).join("")}<li>✅ ${esc(DIAG.analysis.points_positifs[1] || DIAG.analysis.points_positifs[0])}</li></ul></div></div>
-<figcaption>Le vrai diagnostic de Bob sur notre pelouse</figcaption></figure></div>
-<div class="tuiles">${THEMES.map(t => `<a class="tuile" href="${lien(t.cible, `${t.id}-grille`, CAMPAGNE)}"><span aria-hidden="true">${t.icone}</span><b>${esc(t.court)}</b><small>${typo(esc(t.ligne))}</small></a>`).join("")}</div></section>`;
+<p class="sur">📱 ${t("L'app gratuite")}</p><h2 id="titre-appli">${t("Ce que fait l'app Mongazon360")}</h2>
+<p>${typo(t("Les conseils de cette page, appliqués à votre pelouse : votre région, la météo de votre commune, votre sol. Chaque jour, l'app vous dit quoi faire, et Bob répond à vos questions."))}</p>
+<div class="ctas"><a class="btn grand" href="${lien(THEME.diagnostic.cible, "diagnostic-rubrique", CAMPAGNE)}">📸 ${t("Diagnostic photo gratuit")}</a><a class="btn grand clair" href="${lien(THEME.plan.cible, "plan-rubrique", CAMPAGNE)}">${t("Créer mon compte gratuit")}</a>${enFrancais() ? `<a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Drubrique%26utm_campaign%3D${CAMPAGNE}">Télécharger sur Google Play</a>` : ""}</div>
+<p class="petit">${typo(t("Le premier diagnostic est offert, sans créer de compte."))}</p></div>
+<figure class="tel"><div class="ecran"><img src="${esc(DIAG.photo)}" alt="${t("Notre pelouse clairsemée, avant le regarnissage")}" loading="lazy" width="1200" height="800" />
+<div class="res"><p class="titre">📸 ${t("Diagnostic de Bob")}</p><div class="score"><b>${DIAG.analysis.score_visuel}</b><span>/100 · ${esc(t(DIAG.analysis.etat_general))} ${DIAG.analysis.emoji}</span></div>
+<ul>${DIAG.analysis.problemes.slice(0, 2).map(probleme).join("")}<li>✅ ${esc(t(DIAG.analysis.points_positifs[1] || DIAG.analysis.points_positifs[0]))}</li></ul></div></div>
+<figcaption>${t("Le vrai diagnostic de Bob sur notre pelouse")}</figcaption></figure></div>
+<div class="tuiles">${themesLangue().map(theme => `<a class="tuile" href="${lien(theme.cible, `${theme.id}-grille`, CAMPAGNE)}"><span aria-hidden="true">${theme.icone}</span><b>${esc(t(theme.court))}</b><small>${typo(esc(t(theme.ligne)))}</small></a>`).join("")}</div></section>`;
 
-  const une = `<section class="une" aria-labelledby="titre-une"><h2 class="titre" id="titre-une">${SAISONS[saison]} · En ce moment</h2>
+  const une = `<section class="une" aria-labelledby="titre-une"><h2 class="titre" id="titre-une">${nomSaison(saison)} · ${t("En ce moment")}</h2>
 <div class="cartes">${enUne.map(x => carte(x, "grande")).join("")}</div></section>`;
-  const quiz = blocQuiz({ lienJouer: lien("/signup", "quiz-question", CAMPAGNE), url: SUPABASE_URL, anon: SUPABASE_ANON, page: CAMPAGNE });
-  const tous = `<section class="tous" id="guides" aria-labelledby="titre-tous"><div class="tete"><h2 class="titre" id="titre-tous">Tous les guides</h2>
-<div class="saisons" role="group" aria-label="Saison">${[["", "Toutes"], ...["printemps", "ete", "automne", "hiver"].map(k => [k, SAISONS[k]])].map(([k, l]) => `<button type="button" data-saison="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div>
-<p class="etat" aria-live="polite">${articles.length} guides, ceux de la saison en premier</p>
+  const quiz = !enFrancais() ? "" : blocQuiz({ lienJouer: lien("/signup", "quiz-question", CAMPAGNE), url: SUPABASE_URL, anon: SUPABASE_ANON, page: CAMPAGNE });
+  const tous = `<section class="tous" id="guides" aria-labelledby="titre-tous"><div class="tete"><h2 class="titre" id="titre-tous">${t("Tous les guides")}</h2>
+<div class="saisons" role="group" aria-label="${t("Saison")}">${[["", t("Toutes¦saisons")], ...["printemps", "ete", "automne", "hiver"].map(k => [k, nomSaison(k)])].map(([k, l]) => `<button type="button" data-saison="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div>
+<p class="etat" aria-live="polite">${t("{n} guides, ceux de la saison en premier", { n: articles.length })}</p>
 <div class="liste">${[...index].sort(defaut).map(x => carte(x, "fiche")).join("")}</div>
-<div class="vide" hidden><p>${typo("Aucun guide ne répond encore à cette recherche. Bob, l'assistant de l'app, peut vous répondre.")}</p><a class="btn" href="${lien(THEME.bob.cible, "bob-recherche", CAMPAGNE)}">${esc(THEME.bob.bouton)}</a></div></section>`;
+<div class="vide" hidden><p>${typo(t("Aucun guide ne répond encore à cette recherche. Bob, l'assistant de l'app, peut vous répondre."))}</p><a class="btn" href="${lien(THEME.bob.cible, "bob-recherche", CAMPAGNE)}">${esc(t(THEME.bob.bouton))}</a></div></section>`;
   const bobFin = `<section class="bobfin"><img src="/images/conseils/bob.webp" alt="" width="387" height="440" loading="lazy" /><div>
-<h2>${typo(esc(THEME.bob.titre))}</h2><p>${typo(esc(THEME.bob.texte))}</p><a class="btn grand" href="${bob}">${esc(THEME.bob.bouton)}</a></div></section>`;
+<h2>${typo(esc(t(THEME.bob.titre)))}</h2><p>${typo(esc(t(THEME.bob.texte)))}</p><a class="btn grand" href="${bob}">${esc(t(THEME.bob.bouton))}</a></div></section>`;
 
-  // Données du script : thèmes, synonymes, saison de chaque mois, articles du défi et du quiz de chaque semaine de la ligue
+  // Données du script : textes de la page, thèmes, mots vides et synonymes de la langue, saison de chaque mois, articles du défi et du
+  // quiz de chaque semaine de la ligue
+  const { vides, synonymes } = RUBRIQUE.recherche[code];
+  const compte = (n) => tn("{n} guide", "{n} guides", n, { n: "{n}" });
   const donnees = {
-    A: index, T: Object.fromEntries(RUBRIQUE.themes.map(t => [t.id, { i: t.icone, l: t.label }])), SYN: RUBRIQUE.synonymes,
-    SM: Object.fromEntries(MOIS.map(m => [m, saisonDe(deMois(m))])), SN: SAISONS, BOB: lien(THEME.bob.cible, "bob-recherche", CAMPAGNE).replace(/&amp;/g, "&"),
-    Q: ARTICLES_QUIZ,
+    L: { un: compte(1), plus: compte(2), pour: t(" pour « {q} »"), tous: t("{n} guides, ceux de la saison en premier"), raz: t("✕ Tout afficher"), nouveau: t("Nouveau"),
+      moment: t("En ce moment"), voir: t("Voir les {n} guides"), rien: t("Aucun guide ne parle encore de « {q} »."), bob: t("Posez la question à Bob ›") },
+    A: index, T: Object.fromEntries(RUBRIQUE.themes.map(theme => [theme.id, { i: theme.icone, l: t(theme.label) }])), VIDES: vides, SYN: synonymes,
+    SM: Object.fromEntries(MOIS.map(m => [m, saisonDe(deMois(m))])), SN: Object.fromEntries(Object.keys(SAISONS).map(k => [k, nomSaison(k)])),
+    BOB: lien(THEME.bob.cible, "bob-recherche", CAMPAGNE).replace(/&amp;/g, "&"), Q: enFrancais() ? ARTICLES_QUIZ : [],
   };
   const script = `<script>(function(){${SEMAINE_LIGUE}
 var D=${JSON.stringify(donnees).replace(/</g, "\\u003c")};
 var A=D.A,T=D.T,jour=jourParis(),mois=+jour.slice(5,7),saison=D.SM[mois];
-function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]+/g," ").trim();}
+function L(k,v){return D.L[k].replace(/\\{(\\w)\\}/g,function(_,x){return v[x];});}
+function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/œ/g,"oe").replace(/ß/g,"ss")${code === "de" ? '.replace(/([aou])e/g,"$1")' : ""}.replace(/[^a-z0-9]+/g," ").trim();}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
-var VIDES=" le la les de des du un une et ou en au aux ma mon mes ta ton tes sa son ses sur pour par que qui quoi quel quelle quels quelles quand comment pourquoi faut faire il elle est on je ce cette avec dans pas plus ne nos vos mais pelouse pelouses gazon gazons ";
+var VIDES=" "+norm(D.VIDES)+" ",SYN={};for(var s in D.SYN)SYN[norm(s)]=D.SYN[s].map(norm);
 var CARTE={};[].forEach.call(document.querySelectorAll(".liste .fiche"),function(c){CARTE[c.getAttribute("data-slug")]=c;});
 A.forEach(function(a){a.nt=norm(a.t);a.nd=norm(a.d);a.nh=a.h.map(function(id){return norm(T[id].l);}).join(" ");a.nk=a.k.map(function(k){return norm(k[1]);});});
 function moment(a){return a.mm.indexOf(mois)>=0;}
 function recent(x,y){return y.m>x.m?1:y.m<x.m?-1:0;}
 function defaut(x,y){return (y.s===saison)-(x.s===saison)||moment(y)-moment(x)||recent(x,y);}
 function nouveau(a){var d=(Date.parse(jour)-Date.parse(a.n))/864e5;return d>=0&&d<=7;}
-function racine(w){return w.length>=6?w.slice(0,-2):w.replace(/s$/,"");}
-function mots(q){return norm(q).split(" ").filter(function(w){return w.length>1&&VIDES.indexOf(" "+w+" ")<0;}).map(function(w){var s=w.replace(/s$/,"");return [racine(w)].concat((D.SYN[w]||D.SYN[s]||[]).map(racine));});}
-function dans(t,alt){for(var i=0;i<alt.length;i++)if(new RegExp("(^| )"+alt[i]).test(t))return true;return false;}
+function racine(w){${code === "de" ? 'w=w.replace(/^rasen(?=.{4})/,"");' : ""}return w.length>=6?w.slice(0,-2):w.replace(/s$/,"");}
+function mots(q){return norm(q).split(" ").filter(function(w){return w.length>1&&VIDES.indexOf(" "+w+" ")<0;}).map(function(w){var s=w.replace(/s$/,"");return [racine(w)].concat((SYN[w]||SYN[s]||[]).map(racine));});}
+function dans(t,alt){for(var i=0;i<alt.length;i++)if(new RegExp(${code === "de" ? '(alt[i].length>3?"":"(^| )")' : '"(^| )"'}+alt[i]).test(t))return true;return false;}
 function note(a,ms){var s=0,k=-1;for(var i=0;i<ms.length;i++){var m=ms[i],b=0;
 if(dans(a.nt,m))b=6;else if(dans(a.nd,m))b=4;else if(dans(a.nh,m))b=3;else for(var j=0;j<a.nk.length;j++)if(dans(a.nk[j],m)){b=2;if(k<0)k=j;break;}
 if(!b)return null;s+=b;}return {s:s,k:k};}
 function chercher(q){var ms=mots(q),l=[];if(!ms.length)return {ms:ms,l:null};
 A.forEach(function(a){var r=note(a,ms);if(r)l.push({a:a,s:r.s,k:r.k});});l.sort(function(x,y){return y.s-x.s||defaut(x.a,y.a);});return {ms:ms,l:l};}
-function surligne(t,ms){return t.split(/(\\s+)/).map(function(w){var n=norm(w);for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].length;j++)if(n&&(" "+n).indexOf(" "+ms[i][j])>=0)return "<mark>"+esc(w)+"</mark>";return esc(w);}).join("");}
-function image(a){return a.v?'<img src="/images/conseils/vignettes/'+a.u+'.webp" alt="" loading="lazy" width="480" height="300">':'<span class="vignette" aria-hidden="true">'+T[a.h[0]].i+'</span>';}
-function badge(c,a){if(nouveau(a)&&!c.querySelector(".nouveau")){var e=c.querySelector(".et");if(e)e.insertAdjacentHTML("beforeend",'<i class="nouveau">Nouveau</i>');}}
+function surligne(t,ms){return t.split(/(\\s+)/).map(function(w){var n=norm(w);for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].length;j++)if(n&&dans(n,[ms[i][j]]))return "<mark>"+esc(w)+"</mark>";return esc(w);}).join("");}
+function image(a){return a.v?'<img src="/images/conseils/vignettes/'+(a.c||a.u)+'.webp" alt="" loading="lazy" width="480" height="300">':'<span class="vignette" aria-hidden="true">'+T[a.h[0]].i+'</span>';}
+function badge(c,a){if(nouveau(a)&&!c.querySelector(".nouveau")){var e=c.querySelector(".et");if(e)e.insertAdjacentHTML("beforeend",'<i class="nouveau">'+D.L.nouveau+'</i>');}}
 var BY={};A.forEach(function(a){BY[a.u]=a;});
 // À la une : les articles du moment, ceux du mois en tête, sans ceux du quiz d'hiver de cette semaine et de la suivante
-var sem=semaineLigue(),EX=sem?D.Q[sem-1].concat(D.Q[sem]||[]):[];
+var sem=semaineLigue(),EX=sem&&D.Q[sem-1]?D.Q[sem-1].concat(D.Q[sem]||[]):[];
 var une=document.querySelector(".une .cartes");
 if(une){var l=A.filter(function(a){return moment(a)&&EX.indexOf(a.u)<0;}).sort(function(x,y){return (y.mo===mois)-(x.mo===mois)||nouveau(y)-nouveau(x)||recent(x,y);});
 if(l.length<3)l=l.concat(A.filter(function(a){return a.s===saison&&l.indexOf(a)<0&&EX.indexOf(a.u)<0;}).sort(defaut));
 l=l.slice(0,3);if(l.map(function(a){return a.u;}).join()!==[].map.call(une.children,function(c){return c.getAttribute("data-slug");}).join()){
 une.innerHTML=l.map(function(a){var c=CARTE[a.u].cloneNode(true);c.className="grande";return c.outerHTML;}).join("");}
-var t=document.getElementById("titre-une");if(t)t.textContent=D.SN[saison]+" · En ce moment";
+var t=document.getElementById("titre-une");if(t)t.textContent=D.SN[saison]+" · "+D.L.moment;
 [].forEach.call(une.children,function(c){badge(c,BY[c.getAttribute("data-slug")]);});}
 [].forEach.call(document.querySelectorAll(".liste .fiche"),function(c){badge(c,BY[c.getAttribute("data-slug")]);});
 // Liste : filtres (recherche, thème, saison), dans l'adresse de la page pour la partager
@@ -244,7 +256,7 @@ var ordre=r&&r.l?r.l.map(function(x){return x.a;}).filter(garde):A.filter(garde)
 ordre.forEach(function(a){vu[a.u]=1;liste.appendChild(CARTE[a.u]);});
 A.forEach(function(a){var c=CARTE[a.u];c.hidden=!vu[a.u];if(!vu[a.u])liste.appendChild(c);if(f){c.setAttribute("data-recherche",f);c.setAttribute("data-n",ordre.length);}else{c.removeAttribute("data-recherche");c.removeAttribute("data-n");}});
 vide.hidden=ordre.length>0;
-etat.innerHTML=f?ordre.length+" guide"+(ordre.length>1?"s":"")+(F.q?" pour « "+esc(F.q)+" »":"")+(F.theme?" · "+T[F.theme].i+" "+esc(T[F.theme].l):"")+(F.saison?" · "+D.SN[F.saison]:"")+' <button type="button" data-raz>✕ Tout afficher</button>':A.length+" guides, ceux de la saison en premier";
+etat.innerHTML=f?L(new Intl.PluralRules("${code}").select(ordre.length)==="one"?"un":"plus",{n:ordre.length})+(F.q?L("pour",{q:esc(F.q)}):"")+(F.theme?" · "+T[F.theme].i+" "+esc(T[F.theme].l):"")+(F.saison?" · "+D.SN[F.saison]:"")+' <button type="button" data-raz>'+D.L.raz+'</button>':L("tous",{n:A.length});
 [].forEach.call(document.querySelectorAll(".puces button"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-theme")===F.theme));});
 [].forEach.call(document.querySelectorAll(".saisons button"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-saison")===F.saison));});
 try{var p=new URLSearchParams(location.search);["q","theme","saison"].forEach(function(k){if(F[k])p.set(k,F[k]);else p.delete(k);});var s=p.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash);}catch(e){}
@@ -254,9 +266,9 @@ var champ=document.getElementById("q"),zone=document.getElementById("recherche")
 function liens(){return sugg.querySelectorAll("a");}
 function fermer(){sugg.hidden=true;actif=-1;champ.removeAttribute("aria-activedescendant");}
 function proposer(){var v=champ.value.trim();eff.hidden=!v;if(!v)return fermer();var r=chercher(v);if(!r.ms.length)return fermer();var l=r.l;
-var h=l.slice(0,6).map(function(x,i){var a=x.a,k=x.k>=0?a.k[x.k]:null;return '<a role="option" id="s'+i+'" href="/conseils/'+a.u+(k?"#"+k[0]:"")+'" data-recherche="recherche" data-slug="'+a.u+'" data-n="'+l.length+'">'+image(a)+'<span><b>'+surligne(a.t,r.ms)+'</b><small>'+(k?"↳ "+surligne(k[1],r.ms):esc(a.d))+'</small></span></a>';}).join("");
-if(l.length>6)h+='<a class="tout" href="#guides" data-tout>Voir les '+l.length+' guides</a>';
-if(!l.length)h='<p class="rien">Aucun guide ne parle encore de « '+esc(v)+' ». <a href="'+esc(D.BOB)+'">Posez la question à Bob ›</a></p>';
+var h=l.slice(0,6).map(function(x,i){var a=x.a,k=x.k>=0?a.k[x.k]:null;return '<a role="option" id="s'+i+'" href="${rubrique}/'+a.u+(k?"#"+k[0]:"")+'" data-recherche="recherche" data-slug="'+a.u+'" data-n="'+l.length+'">'+image(a)+'<span><b>'+surligne(a.t,r.ms)+'</b><small>'+(k?"↳ "+surligne(k[1],r.ms):esc(a.d))+'</small></span></a>';}).join("");
+if(l.length>6)h+='<a class="tout" href="#guides" data-tout>'+L("voir",{n:l.length})+'</a>';
+if(!l.length)h='<p class="rien">'+L("rien",{q:esc(v)})+' <a href="'+esc(D.BOB)+'">'+D.L.bob+'</a></p>';
 sugg.innerHTML=h;sugg.hidden=false;actif=-1;}
 function tout(){F.q=champ.value.trim();F.theme="";fermer();appliquer(true);}
 champ.addEventListener("input",function(){clearTimeout(minuterie);minuterie=setTimeout(proposer,100);});
@@ -281,11 +293,11 @@ if(F.q){champ.value=F.q;eff.hidden=false;}
 appliquer(!!(F.q||F.theme||F.saison));
 if(location.hash==="#recherche")setTimeout(function(){champ.focus();},200);})();</script>`;
 
-  const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", name: "Conseils gazon", url: `${SITE}/conseils`, inLanguage: "fr",
+  const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", name: t("Conseils gazon"), url: site + rubrique, inLanguage: code,
     mainEntity: { "@type": "ItemList", numberOfItems: articles.length, itemListElement: [...index].sort(defaut).map((x, i) => (
-      { "@type": "ListItem", position: i + 1, url: `${SITE}/conseils/${x.u}`, name: parSlug[x.u].t })) } };
-  return page({ title: "Conseils gazon : entretien de la pelouse saison par saison — Mongazon360®",
-    description: "Guides pratiques pour une belle pelouse toute l'année : regarnissage, scarification, mousse, engrais, tonte et arrosage, saison par saison.",
-    path: "/conseils", ogType: "website", jsonLd, campagne: CAMPAGNE, hub: true, avant,
-    body: `${reprise}${outil}${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE + CSS_QUIZ });
+      { "@type": "ListItem", position: i + 1, url: `${site}${rubrique}/${x.u}`, name: x.t })) } };
+  return page({ title: t("Conseils gazon : entretien de la pelouse saison par saison — Mongazon360®"),
+    description: t("Guides pratiques pour une belle pelouse toute l'année : regarnissage, scarification, mousse, engrais, tonte et arrosage, saison par saison."),
+    path: rubrique, ogType: "website", jsonLd, campagne: CAMPAGNE, hub: true, avant, versions,
+    body: `${reprise}${outil || ""}${tri}${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE + (enFrancais() ? CSS_QUIZ : "") });
 }

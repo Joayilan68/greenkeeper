@@ -2846,3 +2846,18 @@ du premier onglet).
   décembre et en juin), 57 refus et accès du serveur des équipements, 61 pages du site, 3 971 notifications et emails de 16 journées
   simulées (mêmes destinataires, même ordre). Rien ne change en dehors des nouveautés et des corrections déjà notées. Base de PROD
   déjà prête. Aucune mise en prod sans le go de Jordan.
+- 25/12/2026 — Go de Jordan pour la prod, après son test de la STA : « Qui sommes-nous », page « Télécharger l'app », emails aux
+  abonnés, boutique LawnMaster, textes légaux et tout ce qui part en même temps (points 2 à 7 de sa fiche). Le point 1 (Bob et la
+  recommandation du jour) n'est pas validé : la fenêtre de Bob plantait à l'ouverture, et l'app était en anglais. Tout partant d'un
+  seul bloc, la mise en prod attend un nouvel essai de Bob par Jordan.
+- 25/12/2026 — Plantage de la fenêtre de Bob (STA seulement, « AMAZON is not defined ») : une constante oubliée en déplaçant du code le
+  24/12. Corrigé dans la nuit. Trois garde-fous ajoutés : un nom utilisé mais défini nulle part arrête désormais la construction ; un
+  plantage de Bob n'emporte plus toute l'app (son bouton disparaît, l'alerte part) ; l'écran de secours propose « Réessayer ». Anglais :
+  la STA garde la langue choisie sur le téléphone ou dans le compte (Paramètres → Langue pour revenir au français) ; en prod, l'anglais
+  et l'allemand sont fermés.
+- 25/12/2026 — Articles en anglais et en allemand sur la STA : rubriques `/en/guides` et `/de/ratgeber` au même style que les Conseils
+  (recherche avec les mots de chaque langue, thèmes, saisons, questions fréquentes, liens entre les langues pour Google), lecture dans
+  l'app dans la langue de l'utilisateur, « L'essentiel » d'Aujourd'hui, conseil de la semaine et articles proposés par Bob dans la
+  langue. Un article pas encore traduit reste en français. En production, rien ne s'ouvre tant que Jordan n'a pas donné son go sur les
+  langues : 71 pages du site comparées, aucun texte ne change ; les styles suppriment seulement un débordement sur les téléphones de
+  320 à 340 pixels de large. Reste à faire : le domaine mongazon360.com, les textes légaux et la page calendrier dans les deux langues.
