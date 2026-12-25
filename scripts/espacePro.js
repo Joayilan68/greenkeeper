@@ -131,13 +131,13 @@
   }
   // Lien à envoyer à ses clients : un an de Premium offert (api/parrainage.cjs)
   function carteCadeau(c) {
-    const message = el("textarea", { rows: 5, readonly: true, "aria-label": "Message à envoyer à vos clients" }), etat = el("p", { class: "etat", role: "status" });
-    message.value = `Bonjour, merci de votre confiance. Pour garder une belle pelouse après nos travaux, je vous offre un an de Mongazon360 Premium, l'app qui dit quoi faire dans votre jardin et quand : ${c.lien}`;
+    const texte = `Bonjour, merci de votre confiance. Pour garder une belle pelouse après nos travaux, je vous offre un an de Mongazon360 Premium, l'app qui dit quoi faire dans votre jardin et quand : ${c.lien}`;
+    const message = el("p", { class: "message" }, texte), etat = petit("");
     return el("section", { class: "carte" }, el("h2", null, "Un an de Premium à offrir à vos clients"),
       para("Après un chantier, envoyez ce message à votre client : il crée son compte avec votre lien et son année est offerte. Vous ne payez rien, lui non plus."), message,
       el("div", { class: "action" }, el("button", { type: "button", class: "btn clair", onclick: async () => {
-        message.select();
-        try { await navigator.clipboard.writeText(message.value); etat.textContent = fr("Message copié."); } catch { etat.textContent = fr("Message sélectionné : copiez-le."); }
+        try { await navigator.clipboard.writeText(texte); etat.textContent = "✅ Message copié."; }
+        catch { window.getSelection().selectAllChildren(message); etat.textContent = fr("Message sélectionné : copiez-le."); }
       } }, "Copier le message"), etat),
       petit(`Réservé à vos clients : ${c.parAn} par an au plus. ${c.clients ? `${plusieurs(c.clients, "1 client l'a utilisé", "clients l'ont utilisé")} ces 12 derniers mois.` : ""}`));
   }
