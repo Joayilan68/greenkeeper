@@ -154,11 +154,11 @@
         : p.pause ? el("section", { class: "carte alerte" }, el("h2", null, "En pause"), para("Vous ne recevez pas de demande pour le moment."), bouton("Reprendre les demandes", "pause", { pause: false })) : null,
       aAccepter && conditions(p, tarifs),
       !inactif && el("h2", null, nouvelles.length ? `Demandes à étudier (${nouvelles.length})` : "Demandes à étudier"),
-      !inactif && (nouvelles.length ? nouvelles.map(carteDemande) : para(`Aucune pour l'instant. La prochaine demande à moins de ${p.rayon} km de ${p.commune} vous arrivera par email.`)),
+      !inactif && (nouvelles.length ? nouvelles.map(carteDemande) : para(`Aucune pour l'instant. La prochaine demande de votre secteur (${p.commune} et ${p.rayon} km autour) vous arrivera par email.`)),
       clients.length > 0 && el("h2", null, `Clients à appeler (${clients.length})`), clients.map(carteClient),
       historique(contacts.filter((c) => !clients.includes(c) && !nouvelles.includes(c))),
       cadeau && carteCadeau(cadeau),
-      replie("Mon entreprise et mes réglages", fiche([["Services", travaux(p.services)], ["Secteur", `${p.rayon} km autour de ${p.commune}`], ["Assurance", p.assurance_fin && `valable jusqu'au ${new Date(p.assurance_fin).toLocaleDateString("fr-FR")}`],
+      replie("Mon entreprise et mes réglages", fiche([["Services", travaux(p.services)], ["Secteur", `${p.commune} et ${p.rayon} km autour`], ["Assurance", p.assurance_fin && `valable jusqu'au ${new Date(p.assurance_fin).toLocaleDateString("fr-FR")}`],
         ["Contact « entretien »", tarifs && euros(tarifs.entretien)], ["Contact « projet »", tarifs && euros(tarifs.projet)], ["Conditions", p.conditions_le && `acceptées le ${new Date(p.conditions_le).toLocaleDateString("fr-FR")}`]]),
         para("Un changement ? Écrivez-nous à ", lien(MODELE.email, `mailto:${MODELE.email}`), ". ", lien("Conditions des partenaires", "/conditions-partenaires")),
         !inactif && bouton("Me mettre en pause", "pause", { pause: true }, { classe: "btn clair" }), bouton("Quitter « Trouver un pro »", "quitter", {}, { classe: "discret", sur: "Oui, arrêter le partenariat" }))];

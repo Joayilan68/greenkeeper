@@ -59,7 +59,7 @@ const ficheDemande = (d, message) => [["Travaux", majuscule(travaux(d.travaux))]
 const aConfirmer = (d, base) => personne(d, {
   objet: "Confirmez votre demande de paysagiste", titre: "Plus qu'un clic",
   accroche: "Un clic, et votre demande part aux professionnels de votre secteur.",
-  blocs: [`Vous cherchez un professionnel près de ${d.commune} : ${travaux(d.travaux)}.`,
+  blocs: [`Vous cherchez un professionnel pour votre jardin (${d.commune}) : ${travaux(d.travaux)}.`,
     "Confirmez votre demande : elle part alors à des paysagistes partenaires de votre secteur, sans votre nom ni vos coordonnées. Seuls ceux qui l'acceptent, 3 au plus, reçoivent votre numéro pour vous appeler."],
   action: ["Confirmer ma demande", lienDemande(base, d)],
   suite: [`Ce n'est pas vous ? Ne faites rien : sans confirmation, la demande est effacée au bout de ${JOURS.confirmation} jours.`],
@@ -67,7 +67,7 @@ const aConfirmer = (d, base) => personne(d, {
 
 const dejaEnCours = (d, base) => personne(d, {
   objet: "Votre demande est déjà en cours", titre: "Votre demande est déjà en cours", accroche: "Suivez-la, corrigez votre numéro ou annulez-la.",
-  blocs: [`Vous avez déjà une demande près de ${d.commune} : ${travaux(d.travaux)}. Il n'y a rien à renvoyer.`],
+  blocs: [`Vous avez déjà une demande en cours (${d.commune}) : ${travaux(d.travaux)}. Il n'y a rien à renvoyer.`],
   action: ["Suivre ma demande", lienDemande(base, d)],
 });
 
@@ -107,8 +107,8 @@ const anneeOfferte = (d, cadeau, base) => personne(d, {
 });
 
 const sansPro = (d, offert, cadeau, base) => personne(d, {
-  objet: `Pas encore de paysagiste disponible près de ${d.commune}`, titre: "Pas encore de professionnel disponible", accroche: "Nous gardons votre demande.",
-  blocs: [`Aucun de nos partenaires n'a encore pris votre demande près de ${d.commune}. Nous la gardons jusqu'au ${plusTard(d.confirmee_le, JOURS.ouverte)} : si un professionnel l'accepte, nous vous prévenons aussitôt.`,
+  objet: "Pas encore de paysagiste disponible près de chez vous", titre: "Pas encore de professionnel disponible", accroche: "Nous gardons votre demande.",
+  blocs: [`Aucun de nos partenaires n'a encore pris votre demande. Nous la gardons jusqu'au ${plusTard(d.confirmee_le, JOURS.ouverte)} : si un professionnel l'accepte, nous vous prévenons aussitôt.`,
     ...(offert ? [`En attendant, un mois de Mongazon360 Premium vous est offert. ${cadeauEcrit(d, cadeau, "un mois")}`] : [])],
   action: offert ? actionCadeau(cadeau, base) : ["Suivre ma demande", lienDemande(base, d)],
   autre: ["J'ai trouvé ailleurs : annuler ma demande", lienDemande(base, d)],
@@ -138,7 +138,7 @@ const typesDeContact = (tarifs) => {
 
 const conditionsTarifs = (p, tarifs, base) => professionnel(p, {
   objet: "Mongazon360 : nos conditions et nos tarifs", titre: "Nos conditions et nos tarifs", accroche: "Vous payez seulement les contacts que vous acceptez.",
-  blocs: [`Merci pour la demande de ${p.entreprise}. Voici comment fonctionne « Trouver un pro » :`,
+  blocs: ["Merci pour votre demande. Voici comment fonctionne « Trouver un pro » :",
     { liste: ["Un particulier de votre secteur décrit ses travaux. Vous recevez sa demande par email : travaux, surface, commune, délai.",
       "Elle vous convient ? Vous l'acceptez, vous payez le contact par carte et vous recevez aussitôt ses coordonnées. 3 professionnels au plus par demande.",
       "La personne est injoignable ? Le contact vous est remboursé.", "Sans abonnement ni commission : vos devis et vos chantiers ne regardent que vous et votre client."] },
@@ -156,7 +156,7 @@ const relanceConditions = (p, base) => professionnel(p, {
 
 const espaceOuvert = (p, base) => professionnel(p, {
   objet: "Vous êtes partenaire de Mongazon360", titre: "Votre espace partenaire est ouvert", accroche: "Vous recevrez par email les demandes de votre secteur.",
-  blocs: [`${p.entreprise} est maintenant partenaire de Mongazon360. Vous recevrez par email les demandes qui correspondent à vos services, dans un rayon de ${p.rayon_km} km autour de ${p.commune}.`,
+  blocs: [`${p.entreprise} est maintenant partenaire de Mongazon360. Vous recevrez par email les demandes qui correspondent à vos services dans votre secteur : ${p.commune} et ${p.rayon_km} km autour.`,
     "Votre espace garde vos demandes, vos contacts et vos factures. Vous pouvez y suspendre l'envoi des demandes, pendant vos congés par exemple."],
   action: ["Ouvrir mon espace", lienPro(base, p)],
 });
@@ -180,21 +180,21 @@ const coordonnees = (p, c, d, base, offre) => professionnel(p, {
 });
 
 const nouveauNumero = (p, c, d, base) => professionnel(p, {
-  objet: `Nouveau numéro de ${d.prenom}, à ${d.commune}`, titre: "Le numéro de votre client a changé", accroche: `Appelez le ${numeroEcrit(d.telephone)}.`,
-  blocs: [`${d.prenom}, à ${d.commune}, a corrigé son numéro de téléphone. Voici le bon :`, { fiche: [["Téléphone", numeroEcrit(d.telephone)]] }],
+  objet: `Nouveau numéro de votre client : ${d.prenom}, ${d.commune}`, titre: "Le numéro de votre client a changé", accroche: `Appelez le ${numeroEcrit(d.telephone)}.`,
+  blocs: [`${d.prenom} (${d.commune}) a corrigé son numéro de téléphone. Voici le bon :`, { fiche: [["Téléphone", numeroEcrit(d.telephone)]] }],
   action: ["Confirmer mon appel", lienPro(base, p, c)],
 });
 
 const attendAppel = (p, c, d, base) => professionnel(p, {
-  objet: `${d.prenom}, à ${d.commune}, attend votre appel`, titre: `${d.prenom} attend votre appel`, accroche: "La personne nous dit que l'appel n'a pas encore eu lieu.",
-  blocs: [`Vous avez accepté la demande de ${d.prenom}, à ${d.commune}. D'après cette personne, l'appel n'a pas encore eu lieu.`, { fiche: [["Téléphone", numeroEcrit(d.telephone)]] }],
+  objet: `${d.prenom} (${d.commune}) attend votre appel`, titre: `${d.prenom} attend votre appel`, accroche: "La personne nous dit que l'appel n'a pas encore eu lieu.",
+  blocs: [`Vous avez accepté cette demande : ${d.prenom}, ${d.commune}. D'après la personne, l'appel n'a pas encore eu lieu.`, { fiche: [["Téléphone", numeroEcrit(d.telephone)]] }],
   action: ["Confirmer mon appel", lienPro(base, p, c)],
 });
 
 const MOTIFS = { injoignable: "La personne est injoignable.", annulee: "La personne a annulé sa demande avant votre appel.", complet: "3 professionnels avaient déjà accepté cette demande." };
 const contactRembourse = (p, c, d, base) => professionnel(p, {
   objet: `Contact remboursé : ${d.commune}`, titre: `${euros(c.prix_cents)} remboursés`, accroche: "Le remboursement arrive sur votre carte.",
-  blocs: [`${MOTIFS[c.motif]} Votre contact à ${d.commune} est remboursé : ${euros(c.prix_cents)} reviennent sur la carte utilisée, en général sous 5 à 10 jours ouvrés.`],
+  blocs: [`${MOTIFS[c.motif]} Votre contact (${d.commune}) est remboursé : ${euros(c.prix_cents)} reviennent sur la carte utilisée, en général sous 5 à 10 jours ouvrés.`],
   action: ["Ouvrir mon espace", lienPro(base, p)],
 });
 

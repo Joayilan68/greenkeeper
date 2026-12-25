@@ -483,7 +483,7 @@ const ACTIONS = {
       return etatPartenaire(sb, a);
     },
 
-    // Page de paiement de Stripe ; la même est rendue tant qu'elle est ouverte
+    // Page de paiement de Stripe, toujours en euros ; la même est rendue tant qu'elle est ouverte
     async accepter(sb, b, adresse) {
       const p = await partenaireDe(sb, b.jeton), c = await contactDe(sb, "partenaire_id", p.id, b.contact), d = await demandeDuContact(sb, c);
       if (!actif(p)) throw new Refus(403, "Votre espace ne peut pas recevoir de contact pour le moment.");
@@ -502,16 +502,16 @@ const ACTIONS = {
         if (autres.filter(paye).length >= MAX_PROS) throw new Refus(409, "3 professionnels ont déjà accepté cette demande.");
         if (autres.filter((x) => paye(x) || enPaiement(x)).length >= MAX_PROS) throw new Refus(409, "D'autres professionnels sont en train d'accepter cette demande. Réessayez dans une demi-heure.");
 
-        const objet = `Contact « Trouver un pro » à ${d.commune} : ${emails.travaux(d.travaux)}`, metadata = { type: "contact_pro", contact: c.id };
+        const objet = `Contact « Trouver un pro », ${d.commune} : ${emails.travaux(d.travaux)}`, metadata = { type: "contact_pro", contact: c.id };
         const retour = `${adresse}/pro#partenaire=${p.jeton}&contact=${c.id}`;
         const session = await stripe.checkout.sessions.create({
-          mode: "payment", payment_method_types: ["card"], locale: "fr", expires_at: Math.floor((Date.now() + SESSION_MS) / 1000),
+          mode: "payment", payment_method_types: ["card"], adaptive_pricing: { enabled: false }, locale: "fr", expires_at: Math.floor((Date.now() + SESSION_MS) / 1000),
           customer: await clientDuPro(sb, stripe, p), customer_update: { address: "auto" }, billing_address_collection: "required",
           line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: c.prix_cents, product_data: { name: objet.slice(0, 250) } } }],
           metadata, payment_intent_data: { metadata },
           invoice_creation: { enabled: true, invoice_data: { description: "Prestation de services : mise en relation avec un particulier.", metadata,
             ...(p.siret && { custom_fields: [{ name: "SIRET du client", value: p.siret }] }),
-            footer: `${EDITEUR.nom}, ${EDITEUR.forme}, SIRET ${EDITEUR.siret}. TVA non applicable, article 293 B du CGI. Payée par carte à la commande, sans escompte. `
+            footer: `${EDITEUR.nom}, ${EDITEUR.forme}, ${EDITEUR.adresse}, SIRET ${EDITEUR.siret}. TVA non applicable, article 293 B du CGI. Payée par carte à la commande, sans escompte. `
               + "En cas de retard de paiement : pénalités de trois fois le taux d'intérêt légal et indemnité forfaitaire de 40 € pour frais de recouvrement." } },
           success_url: retour, cancel_url: retour,
         });

@@ -78,7 +78,7 @@ function accuseReception(d) {
     subject: "Votre demande de partenariat Mongazon360",
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1f2d24;line-height:1.6;max-width:600px">
 <p>Bonjour ${esc(d.contact)},</p>
-<p>Merci pour la demande de partenariat de <strong>${esc(d.entreprise)}</strong>. Elle est bien arrivée.</p>
+<p>Merci pour votre demande de partenariat (<strong>${esc(d.entreprise)}</strong>). Elle est bien arrivée.</p>
 <p>Nous l'étudions et revenons vers vous sous 2 jours ouvrés avec nos conditions et nos tarifs.</p>
 <p>Pour toute question, répondez simplement à cet email.</p>
 <p>L'équipe Mongazon360<br/><a href="https://mongazon360.fr" style="color:#2e7d32">mongazon360.fr</a></p></div>`,

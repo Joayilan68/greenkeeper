@@ -53,6 +53,7 @@ module.exports = async function handler(req, res) {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       payment_method_types: ["card"],
+      adaptive_pricing: { enabled: false }, // prix payé = prix affiché, en euros, même depuis un pays qui a une autre monnaie
       line_items: [{ price: priceId, quantity: 1 }],
       ...(discounts ? { discounts } : {}),
       customer_email: email,
