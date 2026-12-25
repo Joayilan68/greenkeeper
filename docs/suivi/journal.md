@@ -2953,5 +2953,6 @@ du premier onglet).
   compris), adresse de l'éditeur sur la facture, avoir dans l'espace des entreprises, crédit d'impôt cité seulement pour les travaux qui
   y donnent droit, phrases qui accordent mal avec une commune (« de Orléans »). Dans le paiement de Premium, repérés en même temps :
   connexion expirée refusée avant le paiement, message d'échec clair dans les trois langues, ancien nom « GreenKeeper » remplacé sur la
-  page de paiement. Pas essayé : les boutons de Pilotage (compte administrateur) et l'arrivée des emails dans la boîte. À vérifier avant
-  l'ouverture : nom et adresse affichés par le compte Stripe réel sur les factures.
+  page de paiement. Emails bien arrivés et lignes d'essai supprimées de la base de STA avec l'accord de Jordan. Pas essayé : les
+  boutons de Pilotage (compte administrateur) et l'année offerte sur un vrai compte. À vérifier avant l'ouverture : nom et adresse
+  affichés par le compte Stripe réel sur les factures.
