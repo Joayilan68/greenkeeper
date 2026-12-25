@@ -3,7 +3,7 @@ title: Première tonte de printemps : quand et à quelle hauteur ?
 description: Trop tôt, trop court, sur herbe mouillée : la première tonte conditionne la saison. Le bon moment selon votre région, la bonne hauteur et les bons gestes.
 saison: printemps
 date: 2026-09-25
-maj: 2026-12-24
+maj: 2026-12-25
 produits: engraisStarter
 ---
 
