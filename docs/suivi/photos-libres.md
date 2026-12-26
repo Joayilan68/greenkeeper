@@ -27,6 +27,7 @@ observation au niveau « research » (identification confirmée).
 | 12/12/2026 | Vidéo de Bob « Taupinières : que faire ? » du 23/12 (bas de l'image et couverture : une taupinière sur une pelouse, *Talpa europaea*, observation iNaturalist 245452059 confirmée ; recadrée en bande, sans personne ni enseigne) | `scripts/video-bob/decors/taupinieres.jpg` | CC0 1.0 (lue par l'API d'iNaturalist) | https://www.inaturalist.org/photos/437943232 |
 | 19/12/2026 | Vidéo de Bob « Neige sur la pelouse : le bon réflexe » du 30/12 (bas de l'image et couverture : jardin enneigé avec un tas de neige déblayée, recadré en bande, sans personne ni enseigne) | `scripts/video-bob/decors/neige.jpg` | CC0 1.0 | https://wordpress.org/photos/photo/3956939e34/ |
 | 19/12/2026 | Publication du 28/12 « En janvier, ta pelouse se repose » (perce-neige sur une pelouse de parc, même photo que la vignette `pelouse-en-janvier` ci-dessous) | `public/images/reseaux/2026-12-27/2-pelouse-en-janvier.jpg` (main) | CC0 1.0 | https://wordpress.org/photos/photo/24466d9a84/ |
+| 26/12/2026 | Vidéo de Bob « Chien et taches jaunes » du 6/01 (bas de l'image et couverture ; labrador couché dans l'herbe d'un jardin) | `scripts/video-bob/decors/chien.jpg` | CC0 1.0 | https://wordpress.org/photos/photo/2316734aba/ |
 
 Repérée pour la suite (CC0, mêmes vérifications) : tapis de feuilles https://wordpress.org/photos/photo/41061f40e8/.
 
