@@ -2956,3 +2956,8 @@ du premier onglet).
   page de paiement. Emails bien arrivés et lignes d'essai supprimées de la base de STA avec l'accord de Jordan. Pas essayé : les
   boutons de Pilotage (compte administrateur) et l'année offerte sur un vrai compte. À vérifier avant l'ouverture : nom et adresse
   affichés par le compte Stripe réel sur les factures.
+- 26/12/2026 — Analyse stratégique reçue de Jordan (« Bilan stratégique et cadrage des orientations », 24/12/2026) : les 52 questions du
+  document et ses tableaux ont leur réponse dans un fichier Word ; un second Word compare ses orientations aux nôtres, propose un plan de
+  janvier à juin (faire venir et faire revenir d'abord) et liste 12 questions à trancher. Deux autres documents attendus de Jordan : même
+  travail, puis une seule liste de décisions. D'ici là, rien ne change dans le plan ; la résiliation sans connexion pour l'Allemagne
+  attend sa réponse à la question 8 (allemand et anglais en gratuit d'abord).
