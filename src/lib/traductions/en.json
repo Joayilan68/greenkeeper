@@ -2613,5 +2613,10 @@
  "Vérifier ma demande": "Check my request",
  "Abonné depuis moins de 14 jours ? Vous pouvez être remboursé en entier : <0>Renoncer au contrat ici</0>": "Subscribed less than 14 days ago? You can get a full refund: <0>Withdraw from contract here</0>",
  "Les 14 jours sont passés ? <0>Résilier mon contrat</0>": "More than 14 days ago? <0>Cancel my contract</0>",
- "Votre déclaration n'a pas pu être enregistrée. Réessayez, ou écrivez-nous à {email} : c'est la date de votre message qui compte.": "Your statement couldn't be registered. Try again, or write to us at {email}: the date of your message is the one that counts."
+ "Votre déclaration n'a pas pu être enregistrée. Réessayez, ou écrivez-nous à {email} : c'est la date de votre message qui compte.": "Your statement couldn't be registered. Try again, or write to us at {email}: the date of your message is the one that counts.",
+ "Gel possible — pas d'arrosage aujourd'hui": "Frost possible — no watering today",
+ "Gel possible : pas d'arrosage aujourd'hui.": "Frost possible: no watering today.",
+ "Gel possible : les programmes ne devraient pas arroser aujourd'hui.": "Frost possible: the schedules shouldn't water today.",
+ "Gel possible demain matin : attends un matin plus doux pour arroser.": "Frost possible tomorrow morning: wait for a milder morning to water.",
+ "Le portail de Stripe ne répond pas. Réessaie dans quelques minutes.": "The Stripe portal isn't responding. Try again in a few minutes."
 }

@@ -6,7 +6,8 @@
 //   connecté, sinon celui de l'adresse déclarée. Accusé de réception envoyé aussitôt à cette adresse, avec une copie pour contact@. Sans
 //   connexion, la réponse est la même que l'adresse ait un contrat ou non : seul cet email le dit ;
 // - annuel hors de France (jardin ou adresse de paiement) : jamais renouvelé tout seul, il s'arrête au bout d'un an ;
-// - compte supprimé : son abonnement s'arrête avec lui (api/rgpd-data.js).
+// - compte supprimé : son abonnement s'arrête avec lui (api/rgpd-data.js) ;
+// - portail de Stripe ouvert depuis Paramètres (« Gérer ou résilier mon abonnement »).
 // Fins et arrêts décidés ici sont marqués dans Stripe, pour que le webhook (api/webhook.js) n'envoie pas aussi son email de résiliation.
 
 const Stripe = require("stripe");
@@ -92,19 +93,22 @@ async function etape(quoi, faire, details) {
   catch (e) { await reportServerError(`Contrat Premium — ${quoi} : à faire à la main`, e, details); }
 }
 
+// Abonnement en cours d'un compte : celui noté au paiement, sinon celui que Stripe rattache à ce compte
+const enCours = (liste) => liste.find((s) => EN_COURS.includes(s.status));
+async function contratDuCompte(stripe, user) {
+  const id = user.privateMetadata?.abonnement;
+  const sub = enCours(id ? [await stripe.subscriptions.retrieve(id, { expand: ["latest_invoice"] })]
+    : (await stripe.subscriptions.search({ query: `metadata['userId']:'${user.id}'`, expand: ["data.latest_invoice"] })).data);
+  return sub && { sub, user };
+}
+
 // Contrat visé : celui du compte connecté, sinon celui de l'adresse déclarée (compte Clerk, puis client Stripe) ; null : aucun en cours
 async function trouverContrat(stripe, clerk, userId, email) {
-  const adresse = email.toLowerCase(), enCours = (liste) => liste.find((s) => EN_COURS.includes(s.status));
-  const duCompte = async (user) => {
-    const id = user.privateMetadata?.abonnement;
-    const sub = enCours(id ? [await stripe.subscriptions.retrieve(id, { expand: ["latest_invoice"] })]
-      : (await stripe.subscriptions.search({ query: `metadata['userId']:'${user.id}'`, expand: ["data.latest_invoice"] })).data);
-    return sub && { sub, user };
-  };
-  const sien = userId && await duCompte(await clerk.users.getUser(userId));
+  const adresse = email.toLowerCase();
+  const sien = userId && await contratDuCompte(stripe, await clerk.users.getUser(userId));
   if (sien) return { ...sien, connecte: true };
   for (const user of (await clerk.users.getUserList({ emailAddress: [adresse] })).data) {
-    const contrat = await duCompte(user);
+    const contrat = await contratDuCompte(stripe, user);
     if (contrat) return contrat;
   }
   for (const { id } of (await stripe.customers.list({ email: adresse, limit: 10 })).data) {
@@ -198,4 +202,24 @@ async function handler(req, res) {
   return res.json({ success: true, le: le.toISOString(), ...(trouve.connecte ? suite : {}) });
 }
 
-module.exports = { arreterPourSuppression, finirAuBoutDeLAnnee, finProgrammee, handler, motifArret, resumeContrat, sansRenouvellementHorsDeFrance };
+// Portail de Stripe (résiliation, carte, factures) : client de l'abonnement du compte connecté, quelle que soit son adresse email
+// d'aujourd'hui ; sans abonnement en cours, client Stripe de son adresse vérifiée (factures passées)
+async function portail(req, res) {
+  const userId = await verifiedUserId(req);
+  if (!userId) return res.status(401).json({ error: aTraduire("Votre connexion a expiré. Rechargez la page, puis réessayez.") });
+  try {
+    const stripe = stripeClient(), user = await clerkClient().users.getUser(userId);
+    const contrat = await contratDuCompte(stripe, user);
+    const adresse = user.emailAddresses.find((e) => e.id === user.primaryEmailAddressId && e.verification?.status === "verified")?.emailAddress;
+    const client = contrat?.sub.customer || (adresse && (await stripe.customers.list({ email: adresse.toLowerCase(), limit: 1 })).data[0]?.id);
+    if (!client) return res.status(404).json({ error: aTraduire("Aucun abonnement trouvé pour ton adresse email") });
+    const { url } = await stripe.billingPortal.sessions.create({ customer: client, return_url: `${process.env.VITE_APP_URL || "https://mongazon360.fr"}/parametres` });
+    return res.json({ url });
+  } catch (e) {
+    // Le portail est une des voies de résiliation promises par les CGV (article 5 d) : une panne doit être connue
+    await reportServerError("Abonnement — portail de gestion et de résiliation indisponible", e);
+    return res.status(500).json({ error: aTraduire("Le portail de Stripe ne répond pas. Réessaie dans quelques minutes.") });
+  }
+}
+
+module.exports = { arreterPourSuppression, finirAuBoutDeLAnnee, finProgrammee, handler, motifArret, portail, resumeContrat, sansRenouvellementHorsDeFrance };

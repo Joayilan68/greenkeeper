@@ -2613,5 +2613,10 @@
  "Vérifier ma demande": "Angaben prüfen",
  "Abonné depuis moins de 14 jours ? Vous pouvez être remboursé en entier : <0>Renoncer au contrat ici</0>": "Vor weniger als 14 Tagen abgeschlossen? Du kannst den gesamten Betrag zurückbekommen: <0>Vertrag widerrufen</0>",
  "Les 14 jours sont passés ? <0>Résilier mon contrat</0>": "Sind die 14 Tage vorbei? <0>Verträge hier kündigen</0>",
- "Votre déclaration n'a pas pu être enregistrée. Réessayez, ou écrivez-nous à {email} : c'est la date de votre message qui compte.": "Deine Erklärung konnte nicht gespeichert werden. Versuch es noch einmal oder schreib uns an {email}: Es zählt das Datum deiner Nachricht."
+ "Votre déclaration n'a pas pu être enregistrée. Réessayez, ou écrivez-nous à {email} : c'est la date de votre message qui compte.": "Deine Erklärung konnte nicht gespeichert werden. Versuch es noch einmal oder schreib uns an {email}: Es zählt das Datum deiner Nachricht.",
+ "Gel possible — pas d'arrosage aujourd'hui": "Frost möglich — heute nicht bewässern",
+ "Gel possible : pas d'arrosage aujourd'hui.": "Frost möglich: heute nicht bewässern.",
+ "Gel possible : les programmes ne devraient pas arroser aujourd'hui.": "Frost möglich: Die Programme sollten heute nicht bewässern.",
+ "Gel possible demain matin : attends un matin plus doux pour arroser.": "Morgen früh ist Frost möglich: Warte mit dem Bewässern auf einen milderen Morgen.",
+ "Le portail de Stripe ne répond pas. Réessaie dans quelques minutes.": "Das Stripe-Portal antwortet gerade nicht. Versuch es in ein paar Minuten noch einmal."
 }

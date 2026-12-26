@@ -43,7 +43,8 @@
   jour après chaque décision. Ces règles passent avant le texte des tâches programmées.
 - Cap initial gardé : pas de gel (altitude, rapport mensuel de Bob, Homey et widget à leur date), 4 publications par semaine, inscription
   et hébergement inchangés, Premium vendu en allemand et en anglais dès l'ouverture (mi-mars), tous les revenus testés ensemble. Rien
-  d'ajouté sur l'iPhone ni sous le diagnostic. La presse d'abord : 37 rédactions, puis 20 de plus avant le 29/01.
+  d'ajouté sur l'iPhone ni sous le diagnostic. La presse d'abord : 59 rédactions en 4 vagues, du 5/01 au 26/02 (les 22
+  dernières le 26/12 : Belgique, Luxembourg, Alsace, Corse, maison, seniors, numérique).
 - Une seule promesse partout : « Le bon geste, au bon moment, pour ta pelouse » (« votre pelouse » dans les textes en « vous ») ; le
   slogan déposé et le sous-titre « Votre expert gazon » restent.
 - Cible de la communication (publications, vidéos, articles, emails, presse ; pas l'app) à partir du 15/01/2027 : ceux qui sèment ou
@@ -130,6 +131,7 @@
   dans la langue de la page, copie à contact@ gardée 5 ans comme preuve (politique de confidentialité, 5.3). Fin de la période payée,
   ou de celle où tombe la date demandée. Motif légitime ou contrat introuvable : signalé dans Pilotage → Bugs, réponse promise sous
   2 jours ouvrés. 30 déclarations sans connexion par heure au plus (`rate_limits`), alerte au-delà.
+  Portail de Stripe (Paramètres, `portail` du même fichier) : ouvert sur l'abonnement du compte connecté, même si son adresse a changé.
 - 14 jours pour changer d'avis (réponse de Jordan du 25/12/2026 ; STA) : Premium est un service numérique (arrêt C-234/25 de la Cour
   de justice de l'UE, 9/07/2026), le démarrage immédiat ne fait donc plus perdre le droit de rétractation. Carte de Paramètres
   (`src/components/RenoncerContrat.jsx`) : dernier jour et lien vers `/renoncer`. Rétractation reçue à temps : accusé de réception par
@@ -236,6 +238,9 @@
   Sud-Ouest ; la période s'ouvre plus tôt ou se ferme plus tard, du même nombre de jours que la 1re tonte, 15 au plus
   (`suitLaSaison` de `calendrierActions.json`), jamais avant le 1er février. Règle commune à l'app, aux notifications, à Bob, au plan
   de printemps et au score (`periodeStarter`, `planEntretien.js` et `api/notificationEngine.cjs`).
+- Gel possible (base, « Règles Notifications », règle du gel ; appliquée aussi à l'arrosage, STA, 26/12/2026) : minimum du jour sous 4 °C
+  (`_gelPossible` de `calendrierActions.json`), ni engrais, ni semis, ni arrosage conseillés par l'app, les notifications (le soir, le
+  minimum de demain), l'arrosage connecté et Bob. Un semis en cours s'arrose quand même chaque jour ; l'engrais d'hiver n'attend pas.
 - Type de gazon (en prod depuis le 25/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
   Précise » ; « Sec » = rustique, « Gazon chaud » = bermuda, « Je ne sais pas » = universel : `alias` de `tonteGazon.json`), les
   mêmes pour l'app, les notifications, Bob, le diagnostic et le score. Mois des actions et repos : `calendrierActions.json`
@@ -906,7 +911,7 @@
   email, un refus gardé pour toujours, arrêt au premier avertissement de la messagerie. Rien n'est envoyé sans l'accord de Jordan
   sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité et registre complétés avant.
 - Plan de mars 2027 (demande de Jordan du 24/12/2026, ses 4 décisions du 25/12) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF
-  (parcours, calendrier, budget de 105 à 210 €, règles, sources). Ouverture visée le 1/03/2027 avec 5 partenaires au moins ;
+  (parcours, calendrier, budget de 100 € en février et mars, règles, sources). Ouverture visée le 1/03/2027 avec 5 partenaires au moins ;
   formulaire ouvert à toute la France ; contact direct des entreprises dans une zone pilote.
 - Feuille A5 recto verso des paysagistes (ni postée ni déposée : jointe à une réponse, ou visuel pour les groupes) :
   `scripts/prospectus.mjs` l'écrit dans `medias/prospectus` (hors du site : un PDF à lire, un PDF pour l'imprimeur) avec les textes de

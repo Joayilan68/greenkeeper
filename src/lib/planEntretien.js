@@ -5,7 +5,7 @@
 // Utilisé par Aujourd'hui, le score, le plan annuel, le kit de saison et les équipements : mêmes règles partout
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import { MONTHLY_PLAN, pluieUtile, solSecSansPluie, typesGazon } from "./lawn";
+import { MONTHLY_PLAN, gelPossible, pluieUtile, solSecSansPluie, typesGazon } from "./lawn";
 import CALENDRIER from "./calendrierActions.json";
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
@@ -53,7 +53,6 @@ export function zoneEcrite(lieu) {
 }
 
 // ── Helpers météo ─────────────────────────────────────────────────────────────
-const gelPossible = (w) => w?.temp_min !== undefined && w.temp_min < 4;
 const tropFroid   = (w, s = 10) => w?.temp_max !== undefined && w.temp_max < s;
 const pluiePrevue = (w, s = 5)  => w?.precip   !== undefined && w.precip > s;
 const solDetrempé = (w) => w?.precip !== undefined && w.precip > 15;
@@ -568,6 +567,9 @@ export function buildActions(profile, weather, history, score, month, arros) {
       if (reason === "sol_humide") {
         return { ...base, status: "blocked", daysLeft: null,
           blockedReason: t("Sol encore humide ({humidite} % mesurés) — arrosage inutile aujourd'hui", { humidite: nombre(arros.capteur.humidite) }) };
+      }
+      if (reason === "gel") {
+        return { ...base, status: "blocked", daysLeft: null, blockedReason: t("Gel possible — pas d'arrosage aujourd'hui") };
       }
       // Gazon rustique : la pluie suffit, sauf en canicule
       if (reason === "pluie_suffit") {

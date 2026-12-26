@@ -21,6 +21,7 @@ export function demandeDuJour({ profile, weather, month, score, arrosRaw, recomm
   const arrosage = !arrosRaw ? null
     : !arrosRaw.skip ? `Arrosage calculé: ${arrosRaw.mm}mm/session ${arrosRaw.minutes}min ${arrosRaw.freq}x/sem.`
     : arrosRaw.reason === "recency" ? `Arrosage non nécessaire aujourd'hui (arrosage récent — prochain dans ${arrosRaw.joursRestants ?? 1}j).`
+    : arrosRaw.reason === "gel" ? "Pas d'arrosage aujourd'hui — gel possible."
     : ["precip", "precip_partial", "pluie_suffit"].includes(arrosRaw.reason) ? "Pas d'arrosage aujourd'hui — la pluie suffit." : null;
   const actions = recommended.map(({ action }) => t(action.label));
   const bloquees = actionStatuses.filter(({ status }) => status === "blocked" || status === "too_soon")

@@ -6,7 +6,7 @@ import { useParcours, phaseParcours } from "../lib/useParcours";
 import { useHistory } from "../lib/useHistory";
 import { useDiagnostics } from "../lib/useDiagnostics";
 import { useSubscription } from "../lib/useSubscription";
-import { MONTHLY_PLAN, calcArrosageSemis, getWMO } from "../lib/lawn";
+import { MONTHLY_PLAN, calcArrosageSemis, gelPossible, getWMO } from "../lib/lawn";
 import { zoneClimatique, zoneEcrite, hasRobotTondeuse, hasArrosageAuto, moisCalendrier } from "../lib/planEntretien";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { useEquipements } from "../lib/useEquipements";
@@ -80,7 +80,7 @@ const ACTION_TO_AMAZON = {
 
 export default function Today() {
   const navigate = useNavigate();
-  const { weather, alerts: rawAlerts } = useWeather();
+  const { weather, week, alerts: rawAlerts } = useWeather();
   const alerts = Array.isArray(rawAlerts) ? rawAlerts : [];
   const { profile }         = useProfile();
   const experience          = experienceDe(profile);
@@ -402,7 +402,7 @@ export default function Today() {
         {robotEq.donnees?.arrosage && (
           <CarteArrosage arrosage={robotEq.donnees.arrosage} envoi={robotEq.envoi}
             proposition={propositionsArrosage(robotEq.donnees.arrosage, {
-              arros, arrosSkip, profile, horsSaison: !moisCalendrier("arrosage", zone, profile).includes(month) })}
+              arros, arrosSkip, profile, gelDemain: gelPossible(week?.[1]), horsSaison: !moisCalendrier("arrosage", zone, profile).includes(month) })}
             onFin={robotEq.charger}
             onCommande={async ({ commande, zone: z, minutes }) => {
               const d = await robotEq.action({ action:"arrosage", commande, zone: z, minutes });

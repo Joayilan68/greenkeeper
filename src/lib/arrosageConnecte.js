@@ -14,25 +14,27 @@ export function heuresArrosage(sol) {
   return { debut: Number(debut), fin: Number(fin) };
 }
 
-// eq = état de l'arrosage (api/objets.js) ; arros / arrosSkip = calcArrosage du jour ; horsSaison = hors des mois d'arrosage
-export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, profile, heure = heureJardin(profile) }) {
+// eq = état de l'arrosage (api/objets.js) ; arros / arrosSkip = calcArrosage du jour ; gelDemain = gel possible demain matin ;
+// horsSaison = hors des mois d'arrosage
+export function propositionsArrosage(eq, { arros, arrosSkip, gelDemain, horsSaison, profile, heure = heureJardin(profile) }) {
   if (!eq?.zones?.length || eq.en_cours || eq.vannes_ouvertes?.length) return null; // arrêt proposé par la carte
   const { commandes, pause, arretAuto } = MARQUES[eq.marque];
   const programmes = commandes.includes("suspendre"); // programmes de la marque pilotables par l'app
   const pluie = ["precip", "precip_partial", "pluie_suffit"].includes(arrosSkip?.reason); // pluie du jour, ou gazon rustique
   const solHumide = arrosSkip?.reason === "sol_humide"; // capteur de sol (base, « Température Sol & ET0 »)
+  const gel = arrosSkip?.reason === "gel";
   if (horsSaison) return !programmes || eq.suspendu === "veille" ? null
     : { message: t("Hors saison d'arrosage dans ta zone."), boutons: [{ commande: "veille", label: t("💤 Mettre l'arrosage en veille pour l'hiver") }] };
-  if (eq.suspendu === "veille" || (eq.suspendu && !eq.pause_fin && !pluie && !solHumide)) return {
+  if (eq.suspendu === "veille" || (eq.suspendu && !eq.pause_fin && !pluie && !solHumide && !gel)) return {
     message: eq.suspendu === "veille" ? t("La saison d'arrosage a repris.") : t("Plus rien ne justifie la pause : les programmes peuvent reprendre."),
     boutons: [{ commande: "reprendre", label: t("▶️ Reprendre les programmes") }],
   };
-  if (pluie || solHumide) {
+  if (pluie || solHumide || gel) {
     if (eq.suspendu) return null;
     const raison = solHumide ? t("Sol encore humide ({humidite} % mesurés)", { humidite: nombre(arrosSkip.capteur.humidite) }) : t("La pluie suffit aujourd'hui");
-    if (!programmes) return { message: t("{raison} : inutile d'arroser.", { raison }), boutons: [] };
+    if (!programmes) return { message: gel ? t("Gel possible : pas d'arrosage aujourd'hui.") : t("{raison} : inutile d'arroser.", { raison }), boutons: [] };
     return {
-      message: t("{raison} : inutile que les programmes arrosent.", { raison }),
+      message: gel ? t("Gel possible : les programmes ne devraient pas arroser aujourd'hui.") : t("{raison} : inutile que les programmes arrosent.", { raison }),
       boutons: [{ commande: "suspendre", label: pause === "24 h" ? t("⏸️ Suspendre 24 h") : pause === "jour" ? t("⏸️ Suspendre pour aujourd'hui") : t("⏸️ Suspendre les programmes") }],
     };
   }
@@ -46,6 +48,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, profile
   const lances = (z) => eq.lances?.zones?.[z.id] || 0;
   const aArroser = eq.zones.filter(z => lances(z) < passages);
   if (!aArroser.length) return { message: t("Arrosage du jour fait sur toutes tes zones : note-le dans « Journaliser » pour que l'app en tienne compte."), boutons: [] };
+  if (heure >= fin && gelDemain) return { message: t("Gel possible demain matin : attends un matin plus doux pour arroser."), boutons: [] };
   if (heure < debut || heure >= fin) return {
     message: programmes ? t("Arrosage conseillé demain matin entre {debut} h et {fin} h : {dose}. Ton programmateur peut s'en charger, ou valide-le ici à ce moment-là.", { debut, fin, dose })
       : t("Arrosage conseillé demain matin entre {debut} h et {fin} h : {dose}. Valide-le ici à ce moment-là.", { debut, fin, dose }),

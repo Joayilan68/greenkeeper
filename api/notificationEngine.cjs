@@ -49,6 +49,9 @@ function pluieSuffit(p, weather) {
   return types.length > 0 && types.every(g => CALENDRIER.arrosage.pluieSuffit.includes(g)) && !(weather?.temp_max >= CALENDRIER._canicule);
 }
 
+// Gel possible : ni engrais, ni arrosage (comme gelPossible de src/lib/lawn.js)
+const gelPossible = (min) => typeof min === "number" && min < CALENDRIER._gelPossible;
+
 // Mois où une action est proposée : même calendrier et mêmes exceptions que le plan d'entretien de l'app
 // (moisCalendrier de src/lib/planEntretien.js) — une notification ne propose jamais une action hors saison, ni un produit
 // que les particuliers ne peuvent pas utiliser dans leur pays
@@ -351,7 +354,7 @@ function checkParcoursActif(parcoursState, weather, slot) {
 // sol sec et moins de 3 mm de pluie → arrosage demain matin.
 // ─────────────────────────────────────────────────────────────────────────────
 function decideArrosageSoir(weather, profile) {
-  if (!weather) return null;
+  if (!weather || gelPossible(weather.temp_min_demain ?? weather.temp_min)) return null; // arrosage de demain matin
   const et0 = weather.et0;      // mm/j (premium)
   const pluie = weather.precip; // mm 24h
   // Arrosage automatique/programmateur déclaré → on parle de RÉGLER, pas d'arroser.
@@ -418,6 +421,7 @@ function checkEntretienDu(profile, reminderPrefs, history, month, weather, today
     if (id === "fongicide" ? !MOIS_MALADIES.includes(month) || gazonAuRepos(profile, month) : !deSaison(SAISON_RAPPEL[id], { profile, weather, history, month, today })) continue;
     if (id === "tonte" && (avantPremiereTonte(profile, weather, history, today) || tonteMouillee(weather)
       || tonteContraire(weather, profile))) continue;
+    if (id === "engrais" && gelPossible(weather?.temp_min) && !deSaison(["engrais_hiver"], { profile, weather, month, today })) continue;
     // Robot déclaré → on ne rappelle pas "tondez" mais une SUPERVISION espacée (14j) :
     // filet de sécurité si le robot ne tond pas (panne / débranché / non connecté).
     const robotTonte = id === "tonte" && hasRobotTondeuse(profile);
@@ -706,7 +710,9 @@ function choisirNotification(ctx) {
 
   // ── Plafond 2/jour (hors urgence niveau 1) ────────────────────────────────
   // L'urgence niveau 1 peut s'ajouter même si le plafond est atteint.
-  let urgence = checkUrgenceMeteo(weather, profile, parcoursState);
+  // Le soir, « cette nuit » est la nuit qui vient : minimum de demain
+  const nuit = slot === "soir" && weather?.temp_min <= 2 ? { ...weather, temp_min: weather.temp_min_demain ?? weather.temp_min } : weather;
+  let urgence = checkUrgenceMeteo(nuit, profile, parcoursState);
   if (urgence && synth && urgence.type !== "urgence_canicule") urgence = null;
   // Repos d'hiver sans parcours de semis : on ne tond pas et rien n'est à protéger, l'alerte gel repart au plus tous les
   // 7 jours (première nuit de gel d'une vague de froid, puis rappel chaque semaine s'il dure)

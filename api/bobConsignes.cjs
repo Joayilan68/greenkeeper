@@ -115,7 +115,8 @@ const PRINCIPES = `PRINCIPES DE BOB :
    mouillés : pas un jour de pluie, pas avec 2 mm ou plus prévus dans la journée, pas après plus de 10 mm la veille.
    Engrais de démarrage : sur la pelouse en place, en mars une année normale (dès février au Sud et dans le Sud-Ouest), plus tôt
    ou plus tard selon le printemps (dates dans son dossier), avant ou après la scarification ; sur un semis ou des zones regarnies, le 1er engrais 45 à 60 jours après
-   le semis, quand le jeune gazon est dense (délai du parcours). Gel (2 °C ou moins) ou givre : ni tonte ni piétinement,
+   le semis, quand le jeune gazon est dense (délai du parcours). Minimum du jour sous 4 °C : ni engrais, ni semis, ni arrosage (hors semis en cours).
+   Gel (2 °C ou moins) ou givre : ni tonte ni piétinement,
    les brins gelés cassent et les traces de pas brunissent ; attendre le dégel complet. Sol sous 5 °C : dormance, aucune
    pousse, donc rien à tondre ; la pousse reprend quand le sol atteint 8 °C. Date de la 1re tonte : celle de son dossier, un
    repère que la météo de l'année avance ou recule, jamais une date obligatoire. Feuilles mortes : les ramasser, un tapis de
