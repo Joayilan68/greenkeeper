@@ -510,7 +510,7 @@ export function aProposPage(contenu) {
   const partie = (motif) => { const p = parties.find(([, t]) => motif.test(t)); if (!p) throw new Error(`[seo] Qui sommes-nous : partie ${motif} introuvable`); return p[0]; };
   const avant = enTete({ id: "titre-a-propos", photo: "/images/presse/bandeau.webp", page: "Qui sommes-nous",
     puces: [[partie(/travail/), "🤖 Vos équipements connectés"], [partie(/année/), "📅 Notre année 2026"], [partie(/conseils/), "🔬 Notre méthode"]], titre: "Qui sommes-nous ?",
-    chapo: "Mongazon360 est une application française qui aide chacun à entretenir sa pelouse : jour après jour, quoi faire et quand, selon la météo de votre commune, votre type de gazon et votre sol. Et vos équipements connectés font le travail à votre place.",
+    chapo: "Le bon geste, au bon moment, pour votre pelouse : c'est la promesse de Mongazon360, une application française. Jour après jour, quoi faire et quand, selon la météo de votre commune, votre type de gazon et votre sol. Et vos équipements connectés font le travail à votre place.",
     actions: `<a class="btn" href="${lien("/", "app-bandeau", "a-propos")}">Ouvrir l'app gratuite</a><a class="sec" href="/conseils">Lire les conseils</a>` });
   const cote = `<aside class="cote">${surCettePage(parties)}<div class="appcote"><span aria-hidden="true">📱</span><b>${esc(THEME.plan.court)}</b><p>${typo(esc(THEME.plan.ligne))}</p><a class="btn" href="${lien(THEME.plan.cible, "plan-sommaire", "a-propos")}">${esc(THEME.plan.bouton)}</a></div></aside>`;
   const body = `<div class="colonnes"><div class="col"><article>${html}</article>${grille("a-propos")}</div>${cote}</div>${SCRIPT_LECTURE}`;
@@ -721,7 +721,7 @@ export function pressePage(nbArticles, tailleKitMo) {
   const kit = `Télécharger le kit presse${tailleKitMo ? ` (ZIP, ${String(tailleKitMo).replace(".", ",")} Mo)` : ""}`;
   const avant = enTete({ id: "titre-presse", photo: "/images/presse/bandeau.webp", page: "Presse",
     puces: [["communique", "📰 Le communiqué"], ["sujets", "🌱 Des sujets de saison"], ["partenaires", "🤝 Marques et pros"]], titre: "Mongazon360 pour la presse",
-    chapo: "Communiqué, sujets de saison, chiffres clés, visuels à télécharger et contact : tout pour parler de Mongazon360, l'application qui guide l'entretien du gazon.",
+    chapo: "Communiqué, sujets de saison, chiffres clés, visuels à télécharger et contact : tout pour parler de Mongazon360, l'application qui donne le bon geste, au bon moment, pour chaque pelouse.",
     actions: `<a class="btn" href="${KIT_PRESSE}" download data-kit="kit">📦 ${kit}</a><a class="sec" href="#contact">Contact presse</a>` });
   for (const v of VISUELS_PRESSE) for (const f of [`public/presse/${v.fichier}`, `public${vignettePresse(v.fichier)}`]) {
     if (!existsSync(f)) throw new Error(`[seo] page Presse : ${f} introuvable`);

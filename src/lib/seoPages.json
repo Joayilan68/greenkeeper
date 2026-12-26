@@ -1,7 +1,7 @@
 [
   { "path": "/", "priority": "1.0",
     "title": "Mongazon360® — Appli d'entretien de gazon et diagnostic photo",
-    "description": "Bob, ton expert gazon : diagnostic photo gratuit, arrosage calculé selon ta météo, tonte, engrais et alertes gel ou canicule. Essaie gratuitement." },
+    "description": "Le bon geste, au bon moment, pour ta pelouse : tonte, arrosage, engrais et alertes gel ou canicule, selon ta météo. Diagnostic photo gratuit par Bob." },
   { "path": "/essai", "priority": "0.9",
     "title": "Diagnostic gazon gratuit par photo — Mongazon360®",
     "description": "Prends ta pelouse en photo : Bob repère mousse, jaunissement, maladies et carences, et te dit quoi faire. Gratuit et sans inscription." },

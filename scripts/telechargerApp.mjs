@@ -97,7 +97,7 @@ export function telechargerPage() {
       { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Télécharger l'app", item: `${SITE}${CHEMIN}` }] }] };
   const avant = APPAREIL + enTete({ id: "titre-telecharger", photo: "/images/presse/bandeau.webp", page: "Télécharger l'app",
-    puces: [["android", "🤖 Android"], ["iphone", "🍏 iPhone"], ["ordinateur", "💻 Ordinateur"]], titre: "Votre pelouse, dans votre poche",
+    puces: [["android", "🤖 Android"], ["iphone", "🍏 iPhone"], ["ordinateur", "💻 Ordinateur"]], titre: "Le bon geste, au\u00a0bon\u00a0moment, pour\u00a0votre\u00a0pelouse",
     chapo: "Chaque jour, l'app vous dit quoi faire et quand, selon la météo de votre commune. Elle vous prévient avant le gel, la canicule et la pluie. Gratuite, sans carte bancaire.",
     actions: BOUTONS + ouvrir("Essayer sans installer", "sec", 'data-sans="app"') });
   const article = typo(`<article>
@@ -116,7 +116,7 @@ export function telechargerPage() {
 ${ouvrir("Ouvrir l'app ici", "btn")}</div></div></section></div>
 <h2 id="chaque-jour">Ce qu'elle fait pour vous, chaque jour</h2>
 <div class="poche"><figure class="telephone"><img src="/images/app/aujourdhui.webp" alt="L'écran Aujourd'hui de l'app : météo du jour, arrosage recommandé, tonte à 5-6 cm" width="600" height="954" loading="lazy" /><figcaption>Un jour de mai, avec Premium</figcaption></figure>
-<ul class="fonctions"><li><span aria-hidden="true">📅</span><div><b>Le bon geste, le bon jour.</b> Tonte, engrais, semis : l'app attend la bonne météo avant de vous le proposer.</div></li>
+<ul class="fonctions"><li><span aria-hidden="true">📅</span><div><b>Le bon geste, au bon moment.</b> Tonte, engrais, semis : l'app attend la bonne météo avant de vous le proposer.</div></li>
 <li><span aria-hidden="true">🔔</span><div><b>Prévenu avant qu'il soit trop tard.</b> Gel, canicule, forte pluie : l'alerte arrive sur votre téléphone, même app fermée.</div></li>
 <li><span aria-hidden="true">📸</span><div><b>Une tache suspecte ?</b> Une photo, et Bob vous dit ce que c'est et quoi faire. Le premier diagnostic est offert, sans compte.</div></li>
 <li><span aria-hidden="true">🤖</span><div><b>Vos équipements travaillent pour vous.</b> Robot et arrosage connectés suivent la météo de votre jardin, avec Premium.</div></li></ul></div>

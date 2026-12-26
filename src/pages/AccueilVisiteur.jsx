@@ -143,7 +143,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         </header>
 
         {/* ── Présentation ── */}
-        <h1 style={{ fontSize:"clamp(19px,5.6vw,24px)", fontWeight:900, lineHeight:1.2, margin:"0 2px 6px", textWrap:"balance" }}>{t("Une belle pelouse, jour après jour")}</h1>
+        <h1 style={{ fontSize:"clamp(19px,5.6vw,24px)", fontWeight:900, lineHeight:1.2, margin:"0 2px 6px", maxWidth:"15.5em" }}>{t("Le bon geste, au bon moment, pour ta pelouse")}</h1>
         <p style={{ fontSize:14, lineHeight:1.5, color:G.muted, margin:"0 2px 16px" }}>{t("L'app d'entretien du gazon : Bob te dit quoi faire et quand, selon ta météo et ta région. Gratuit.")}</p>
 
         {/* ── Code reçu par lien ── */}

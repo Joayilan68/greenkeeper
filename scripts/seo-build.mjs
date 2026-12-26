@@ -135,7 +135,7 @@ for (const a of articles) if (!SAISONS.some(([cle]) => cle === a.saison)) SAISON
 writeFileSync("dist/llms.txt", [
   "# Mongazon360",
   "",
-  "> Application française d'entretien de la pelouse : chaque jour, le bon geste selon la région, la saison, la météo et le sol (tonte, arrosage, engrais, semis), avec un diagnostic photo et Bob, l'assistant gazon. Les conseils viennent d'une base de connaissances agronomique.",
+  "> Application française d'entretien de la pelouse : le bon geste, au bon moment, selon la région, la saison, la météo et le sol (tonte, arrosage, engrais, semis), avec un diagnostic photo et Bob, l'assistant gazon. Les conseils viennent d'une base de connaissances agronomique.",
   "",
   `Guides pratiques gratuits, en français, pour les pelouses de France : ${SITE}/conseils`,
   "",

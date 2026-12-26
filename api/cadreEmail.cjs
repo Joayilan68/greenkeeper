@@ -34,7 +34,7 @@ function blocApp(base, campagne, discret) {
   return {
     html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f8f2;border-radius:14px;margin:6px 0 18px"><tr>
 <td width="60" style="padding:16px 0 12px 16px"><img src="${SITE}/apple-touch-icon.png" width="56" height="56" alt="" style="display:block;border-radius:13px"></td>
-<td style="padding:16px 16px 12px 14px;font-size:14px;line-height:1.5;color:#2f4a38"><strong style="font-size:16px;color:#1a4731">Votre pelouse, dans votre poche</strong><br/>L'app gratuite${typo(" :")} sur Google Play pour Android, en 3 gestes sur iPhone.</td></tr>
+<td style="padding:16px 16px 12px 14px;font-size:14px;line-height:1.5;color:#2f4a38"><strong style="font-size:16px;color:#1a4731">Le bon geste, au bon moment, pour votre pelouse</strong><br/>L'app gratuite${typo(" :")} sur Google Play pour Android, en 3 gestes sur iPhone.</td></tr>
 <tr><td colspan="2" align="center" style="padding:0 16px 16px">${bouton(liens.telecharger, "📲 Télécharger l'app", discret)}
 <div style="margin-top:10px;font-size:13px;color:#64776a">Déjà installée${typo(" ?")} <a href="${esc(liens.ouvrir)}" style="color:#2e7d32">Ouvrir l'app</a></div></td></tr></table>`,
     texte: [`Télécharger l'app, gratuite (Google Play pour Android, 3 gestes sur iPhone) : ${liens.telecharger}`, `Déjà installée ? Ouvrir l'app : ${liens.ouvrir}`],

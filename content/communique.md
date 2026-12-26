@@ -8,7 +8,7 @@ Une année normale, la première tonte se fait vers le 1er mars en Provence, ver
 
 À partir du 1er février, Mongazon360 additionne donc chaque jour la chaleur reçue dans la commune et la compare à celle d'une année normale, tirée de 30 ans de relevés de 35 stations de Météo-France. La date de la première tonte avance ou recule avec elle, et les travaux qui suivent, comme la scarification, se décalent aussi.
 
-**Le bon geste, le bon jour.** L'application tient compte de la zone climatique, du type de gazon et du sol. Elle propose les actions du jour, prévient avant le gel ou la canicule, et guide pas à pas un semis ou un regarnissage.
+**Le bon geste, au bon moment.** L'application tient compte de la zone climatique, du type de gazon et du sol. Elle propose les actions du jour, prévient avant le gel ou la canicule, et guide pas à pas un semis ou un regarnissage.
 
 **Moins d'eau, sans produits interdits.** Elle ne conseille d'arroser que si la pluie ne suffit pas, tôt le matin, avec la dose qui convient au sol. Les désherbants et les fongicides de synthèse étant interdits aux particuliers depuis 2019, elle mise sur la prévention et les gestes mécaniques.
 
