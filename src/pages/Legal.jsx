@@ -240,6 +240,7 @@ export function Confidentialite() {
             • <strong>Équipements connectés :</strong> jusqu'à leur déconnexion ou la suppression du compte ; seule la dernière mesure est conservée (chaque relevé remplace le précédent)<br/>
             • <strong>Emails sans compte (« Le conseil de la semaine », nouveautés et offres) :</strong> jusqu'à la désinscription, et 3 ans au plus après la confirmation ; demande non confirmée : 30 jours ; après la désinscription, adresse effacée au bout de 30 jours (article 5.7)<br/>
             • <strong>Avis sur l'application :</strong> 2 ans après la réponse, puis suppression automatique ; supprimé avec le compte (article 5.8)<br/>
+            • <strong>Copies de sauvegarde :</strong> chaque nuit, une copie chiffrée de la base de données est faite pour pouvoir la remettre en état après une panne ; elle est gardée 30 jours. Une donnée supprimée de l'application disparaît donc aussi des copies, 30 jours plus tard au plus<br/>
             • <strong>Statistiques de mesure d'audience (anonymes) :</strong> 25 mois
           </SubSection>
 
@@ -287,7 +288,7 @@ export function Confidentialite() {
             • <strong>Clerk Inc.</strong> (authentification)<br/>
             • <strong>Stripe Inc.</strong> (traitement des paiements)<br/>
             • <strong>Groq Inc.</strong> (inférence IA : assistant conversationnel, analyse des photos de diagnostic, génération des recommandations personnalisées)<br/>
-            • <strong>Cloudinary Ltd</strong> (hébergement et traitement des photos de diagnostic)<br/>
+            • <strong>Cloudinary Ltd</strong> (hébergement et traitement des photos de diagnostic ; conservation des copies de sauvegarde de la base de données, chiffrées et illisibles pour ce prestataire)<br/>
             • <strong>Plus Five Five Inc. (Resend)</strong> (envoi des emails transactionnels)<br/>
             • <strong>Vercel Inc.</strong> (hébergement frontend et mesure d'audience anonyme sans cookie)<br/>
             • <strong>Open-Meteo</strong> (données météorologiques et recherche de commune : notre serveur lui transmet le nom ou le code postal que vous tapez et les coordonnées de votre jardin, sans lien avec votre compte)<br/>
@@ -318,7 +319,7 @@ export function Confidentialite() {
 
         <Section title="7. Transferts de données hors Union européenne">
           Les données personnelles des Utilisateurs sont stockées en Union européenne (Supabase, Irlande).<br/><br/>
-          Des transferts de données personnelles en dehors de l'Union européenne ne peuvent cependant être totalement exclus dans le cadre de l'utilisation de l'application, par l'intermédiaire des sous-traitants suivants notamment : <strong>Clerk Inc.</strong> (authentification), <strong>Stripe LLC</strong> (paiement), <strong>Groq Inc.</strong> (inférence IA : assistant conversationnel, analyse des photos de diagnostic, recommandations personnalisées), <strong>Cloudinary Ltd</strong> (traitement d'images), <strong>Plus Five Five, Inc./Resend</strong> (envoi d'emails), <strong>Vercel Inc.</strong> (hébergement frontend et mesure d'audience), <strong>Google LLC/Gmail</strong> (support email) et <strong>Anthropic, PBC</strong> (assistant d'intelligence artificielle de maintenance). Des données personnelles pourraient alors être stockées et/ou des transferts de données pourraient intervenir en dehors de l'Union européenne, notamment aux États-Unis.<br/><br/>
+          Des transferts de données personnelles en dehors de l'Union européenne ne peuvent cependant être totalement exclus dans le cadre de l'utilisation de l'application, par l'intermédiaire des sous-traitants suivants notamment : <strong>Clerk Inc.</strong> (authentification), <strong>Stripe LLC</strong> (paiement), <strong>Groq Inc.</strong> (inférence IA : assistant conversationnel, analyse des photos de diagnostic, recommandations personnalisées), <strong>Cloudinary Ltd</strong> (traitement d'images, copies de sauvegarde chiffrées), <strong>Plus Five Five, Inc./Resend</strong> (envoi d'emails), <strong>Vercel Inc.</strong> (hébergement frontend et mesure d'audience), <strong>Google LLC/Gmail</strong> (support email) et <strong>Anthropic, PBC</strong> (assistant d'intelligence artificielle de maintenance). Des données personnelles pourraient alors être stockées et/ou des transferts de données pourraient intervenir en dehors de l'Union européenne, notamment aux États-Unis.<br/><br/>
           De plus, <strong>Supabase Inc.</strong> est une société de droit américain. Bien que les données soient hébergées en Union européenne (Irlande), un accès distant depuis les États-Unis ou Singapour ne peut être exclu (support, maintenance).<br/><br/>
           Le responsable de traitement s'engage à ce que ces transferts soient réalisés :<br/>
           • vers des pays présentant un niveau de protection dit adéquat au sens des autorités européennes de protection des données, ou<br/>
@@ -335,6 +336,7 @@ export function Confidentialite() {
         <Section title="9. Mesures de sécurité">
           Le responsable de traitement met en œuvre les mesures techniques et organisationnelles appropriées afin de garantir un niveau de sécurité adapté au risque.<br/><br/>
           Le responsable de traitement prend des mesures afin de garantir que toute personne physique agissant sous son autorité ou sous celle du sous-traitant, qui a accès à des données à caractère personnel, ne les traite pas, à moins d'y être obligée.<br/><br/>
+          Une copie de la base de données est faite chaque nuit. Elle est chiffrée avant d'être confiée à un autre prestataire (article 6.1), qui n'a pas la clé pour la lire, puis elle est relue et contrôlée.<br/><br/>
           En cas de violation de données à caractère personnel, Mongazon360 procède à la notification de la violation à la CNIL dans les conditions prévues par l'article 33 du RGPD. Lorsque la violation est susceptible d'engendrer un risque élevé pour les droits et libertés des personnes concernées, celles-ci en sont également informées conformément à l'article 34 du RGPD.
         </Section>
 

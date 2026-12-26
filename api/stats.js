@@ -1249,7 +1249,14 @@ async function handleServices(req, res) {
       const mo = Math.round(Number(data) / 1048576);
       return { status: mo > 400 ? "warn" : "ok", detail: `Base : ${mo} Mo / 500 Mo (${Math.round(mo / 5)} %)` };
     }),
-    check({ name: "Cloudinary", role: "Photos de diagnostic", cost: "Palier gratuit (25 crédits/mois)" }, async () => {
+    check({ name: "Sauvegarde de la base", role: "Copie chiffrée chaque nuit, gardée 30 jours", cost: "Gratuit (rangée chez Cloudinary)" }, async () => {
+      const { value: v } = await require("./alerting.cjs").getStatus("sauvegarde") || {};
+      if (!v) return { status: process.env.VERCEL_ENV === "production" ? "ko" : "info", detail: "Aucune copie pour l'instant" };
+      const h = Math.round((Date.now() - new Date(v.at).getTime()) / 3600e3);
+      return { status: h > 30 && process.env.VERCEL_ENV === "production" ? "ko" : "ok",
+        detail: `Dernière copie il y a ${h} h, relue et contrôlée : ${v.lignes} lignes, ${Math.ceil(v.octets / 1024)} Ko · ${v.copies} gardée${v.copies > 1 ? "s" : ""}` };
+    }),
+    check({ name: "Cloudinary", role: "Photos de diagnostic, copies de la base", cost: "Palier gratuit (25 crédits/mois)" }, async () => {
       if (!envOk("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")) return { status: "ko", detail: "Variables Cloudinary absentes" };
       const auth = Buffer.from(`${process.env.CLOUDINARY_API_KEY}:${process.env.CLOUDINARY_API_SECRET}`).toString("base64");
       const r = await fetch(`https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/usage`, { headers: { Authorization: `Basic ${auth}` } });

@@ -656,6 +656,7 @@ export default function Settings() {
           <div style={cardTitle}><span>{t("❌ Supprimer mon compte (RGPD Art. 17)")}</span></div>
           <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Suppression <0>définitive et irréversible</0> de l'ensemble de vos données :"} balises={[<strong style={{ color:"#ef9a9a" }} />]} /></div>
           <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Profil, historique, diagnostics photo<0/>• GreenPoints, streak, classements<1/>• Photos stockées (Cloudinary)<2/>• Compte d'authentification (Clerk)<3/>• Préférences, rappels, consentements"} balises={[<br/>, <br/>, <br/>, <br/>]} /></div>
+          <div style={{ fontSize:11, color:"#81c784", marginBottom:14, lineHeight:1.6 }}>{t("Les copies de sauvegarde chiffrées s'effacent ensuite d'elles-mêmes, en 30 jours au plus.")}</div>
 
           {!showAccountDeleteConfirm && !deleteReport ? (
             <button onClick={() => setShowAccountDeleteConfirm(true)} style={{ background:"rgba(198,40,40,0.15)", border:"1px solid #c62828", borderRadius:10, padding:"12px", color:"#ef9a9a", fontSize:13, cursor:"pointer", width:"100%", fontWeight:700 }}>{t("❌ Supprimer définitivement mon compte")}</button>
