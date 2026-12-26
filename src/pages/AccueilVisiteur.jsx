@@ -21,6 +21,7 @@ import ARGUMENTS from "../lib/argumentsApp.json";
 import AlerteTonte from "../components/AlerteTonte";
 import BarreVisiteur from "../components/BarreVisiteur";
 import Lien from "../components/Lien";
+import LiensContrat from "../components/LiensContrat";
 import NoteJardin from "../components/NoteJardin";
 import { aTraduire, jourMois, langueActive, T, t } from "../lib/langue";
 
@@ -288,6 +289,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
             <a href="/confidentialite" style={{ color:G.soft, textDecoration:"none" }}>{t("Confidentialité")}</a>
             <a href="/cgu" style={{ color:G.soft, textDecoration:"none" }}>{t("CGU")}</a>
           </div>
+          <LiensContrat />
           <div style={{ display:"flex", gap:16, justifyContent:"center", flexWrap:"wrap", fontSize:12, marginTop:10 }}>
             {RESEAUX.map(r => (
               <a key={r.nom} href={r.url} target="_blank" rel="me noopener" style={{ color:G.soft, textDecoration:"none" }}>{r.nom}</a>

@@ -52,7 +52,7 @@ article img{max-width:100%;height:auto;border-radius:12px;display:block}.hero{ma
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}figcaption{grid-column:1/-1;font-size:13px;color:#5b6f61;margin-top:4px}
 .card{display:block;background:#fff;border:1px solid #dfe8e1;border-radius:14px;padding:16px;text-decoration:none;color:#1f2d24}.card b{color:#1a4731;font-size:17px}
 .card span{display:block;font-size:14px;color:#5b6f61;margin-top:4px}
-footer{border-top:1px solid #dfe8e1;background:#fff;overflow:hidden}footer div{max-width:760px;margin:0 auto;padding:18px 20px;font-size:12px;color:#5b6f61}footer a{color:#5b6f61;margin-right:12px}
+footer{border-top:1px solid #dfe8e1;background:#fff;overflow:hidden}footer div{max-width:760px;margin:0 auto;padding:18px 20px;font-size:12px;color:#5b6f61}footer a{display:inline-block;color:#5b6f61;margin-right:12px}footer .contrat{font-weight:700}
 @media(max-width:520px){h1{font-size:26px}.bar .btn{padding:8px 12px;font-size:13px}.app{flex-direction:column;gap:8px}article table{display:block;overflow-x:auto}
 body{padding-bottom:76px}.fixe{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:10;padding:14px;border-radius:14px;font-size:16px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}}
 @media(max-width:380px){.bar{gap:6px;padding:12px}.logo{gap:6px;font-size:15px}.logo img{width:28px;height:28px}.bar .btn{padding:8px 10px;font-size:12px}}`;
@@ -232,7 +232,7 @@ ${avant}<main>${body}</main>
 ${sobre ? "" : `${installable || bouton ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 ${t("Ouvrir l'app gratuite")}</a>${PRINTEMPS
   ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(t(PRINTEMPS.bouton))}</a>${SCRIPT_HIVER}` : ""}`}
 ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
-<footer><div>${enFrancais() ? `<a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a>${DEMANDES_OUVERTES ? `<a href="/trouver-un-pro">Trouver un paysagiste</a>` : ""}<a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}` : piedTraduit(campagne)}${langues.length < 2 ? "" : `<br />${langues.filter(l => l.code !== code).map(l =>
+<footer><div>${enFrancais() ? `<a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a>${DEMANDES_OUVERTES ? `<a href="/trouver-un-pro">Trouver un paysagiste</a>` : ""}<a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a>${liensLegaux()}<br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}` : piedTraduit(campagne)}${langues.length < 2 ? "" : `<br />${langues.filter(l => l.code !== code).map(l =>
   `<a href="${adresse(l, versions[l.code])}" hreflang="${l.code}" lang="${l.code}">${l.nom}</a>`).join("")}`}<br />© ${new Date().getFullYear()} Mongazon360® — ${t("marque déposée et enregistrée à l'EUIPO")}</div></footer>
 </body>
 </html>
@@ -242,10 +242,13 @@ ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagn
 // Texte légal (écran de l'app), dans la langue de la page
 const pageLegale = (chemin) => enFrancais() ? chemin : `${adresse(LANGUES_SITE[0], chemin)}?langue=${langueSite().code}`;
 
-// Pied de page dans une autre langue : guides, calendrier, app, textes légaux (écrans de l'app, dans la langue de la page)
-const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${
-  [["/mentions-legales", t("Mentions légales")], ["/confidentialite", t("Confidentialité")], ["/cookies", t("Cookies")]]
-    .map(([chemin, nom]) => `<a href="${pageLegale(chemin)}">${nom}</a>`).join("")}`;
+// Textes légaux, résiliation et rétractation sans connexion (écrans de l'app), en bas de toutes les pages
+const liensLegaux = () => [["/mentions-legales", t("Mentions légales")], ["/confidentialite", t("Confidentialité")], ["/cookies", t("Cookies")]]
+  .map(([chemin, nom]) => `<a href="${pageLegale(chemin)}">${nom}</a>`).join("") + "<br />" + [["/resilier", t("Résilier mon contrat")], ["/renoncer", t("Renoncer au contrat ici")]]
+  .map(([chemin, nom]) => `<a class="contrat" href="${pageLegale(chemin)}">${nom}</a>`).join("");
+
+// Pied de page dans une autre langue : guides, calendrier, app
+const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${liensLegaux()}`;
 
 // avantQuiz : encart caché pendant la ligue d'hiver, quand la question de la semaine prend sa place (scripts/quizArticle.mjs)
 export const encart = (theme, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${theme.icone}</span><div>

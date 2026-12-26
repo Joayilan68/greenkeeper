@@ -119,14 +119,23 @@
   (`cgv_acceptees_le`, `cgv_version`, `demarrage_immediat_le` : `api/create-checkout.js`).
 - Règles de chaque pays (décision de Jordan du 25/12/2026) : c'est à nous de nous adapter aux règles des pays où l'app est
   proposée, jamais l'inverse, et d'être le plus propre possible envers les utilisateurs ; Jordan est tenu informé ; un point trop
-  lourd ou trop complexe pour nous : on choisit de ne pas le faire. À construire avant l'ouverture de l'Allemagne : résiliation et
-  rétractation accessibles sans connexion (§ 312k et § 356a du BGB).
+  lourd ou trop complexe pour nous : on choisit de ne pas le faire.
+- Résiliation et rétractation sans connexion (STA, 26/12/2026 ; obligatoires en France, articles L. 215-1-1 et L. 221-21, et en
+  Allemagne, § 312k et § 356a du BGB) : pages `/resilier` et `/renoncer` (`src/pages/Contrat.jsx`, 3 langues), liées en bas des pages du
+  site, de l'accueil, de la connexion et de « Choisir son niveau » (`LiensContrat.jsx`), et dans Paramètres. Libellés demandés par la
+  loi, à ne pas changer : « Résilier mon contrat » puis « Confirmer la résiliation » (« Verträge hier kündigen » puis « jetzt
+  kündigen », sans étape entre les deux en allemand) ; « Renoncer au contrat ici » puis « Confirmer la rétractation » (« Vertrag
+  widerrufen », « Widerruf bestätigen »). `POST /api/send?type=contrat` (`api/contratPremium.cjs`) : contrat du compte connecté, sinon
+  cherché par l'email (Clerk, puis Stripe) ; sans connexion, l'écran ne dit jamais si un compte existe. Accusé de réception par email
+  dans la langue de la page, copie à contact@ gardée 5 ans comme preuve (politique de confidentialité, 5.3). Fin de la période payée,
+  ou de celle où tombe la date demandée. Motif légitime ou contrat introuvable : signalé dans Pilotage → Bugs, réponse promise sous
+  2 jours ouvrés. 30 déclarations sans connexion par heure au plus (`rate_limits`), alerte au-delà.
 - 14 jours pour changer d'avis (réponse de Jordan du 25/12/2026 ; STA) : Premium est un service numérique (arrêt C-234/25 de la Cour
   de justice de l'UE, 9/07/2026), le démarrage immédiat ne fait donc plus perdre le droit de rétractation. Carte de Paramètres
-  (`src/components/RenoncerContrat.jsx`) : « Renoncer au contrat ici », puis « Confirmer la rétractation » (fonction obligatoire
-  depuis le 19/06/2026, article L. 221-21) → `POST /api/send?type=retractation` (`api/contratPremium.cjs`) : accusé de réception par
+  (`src/components/RenoncerContrat.jsx`) : dernier jour et lien vers `/renoncer`. Rétractation reçue à temps : accusé de réception par
   email, abonnement arrêté, remboursement complet (avoir Stripe), retour au compte gratuit ; une étape en échec n'arrête pas les
-  autres, elle est signalée dans Pilotage → Bugs et se finit à la main. Dernier jour : `src/lib/retractation.mjs` (14 jours après
+  autres, elle est signalée dans Pilotage → Bugs et se finit à la main ; reçue trop tard : un email le dit et propose la résiliation.
+  Dernier jour : `src/lib/retractation.mjs` (14 jours après
   celui du paiement, reporté s'il tombe un samedi, un dimanche ou un jour férié d'un des pays couverts), noté dans le compte à
   l'abonnement (`publicMetadata.contrat`), affiché par l'app et par l'email de confirmation.
 - Annuel hors de France (réponse de Jordan du 25/12/2026 ; STA) : jardin ou adresse de paiement dans un autre pays : l'abonnement
@@ -147,7 +156,7 @@
   Même module, email de confirmation de la résiliation (article L. 215-1-1) : date de la demande, date de fin et effets ;
   envoyé quand le client programme la fin de son abonnement (portail Stripe réglé par Jordan le 16/11/2026 : annulation à
   la fin de la période de facturation), ou quand l'abonnement est arrêté tout de suite, à sa demande ou avec son compte. Même
-  module aussi : accusé de réception d'une rétractation, fin d'un annuel hors de France (STA, 25/12/2026).
+  module aussi : accusés de réception des pages `/resilier` et `/renoncer`, fin d'un annuel hors de France (STA, 26/12/2026).
 - Meta Pixel et bandeau cookies retirés (décision de Jordan du 16/11/2026, en prod depuis le 22/11/2026) : le script était bloqué par la
   politique de sécurité du site depuis le 26/09. À remettre, réparé (`Content-Security-Policy` de `vercel.json` :
   connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app

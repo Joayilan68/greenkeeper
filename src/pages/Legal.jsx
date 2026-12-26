@@ -198,7 +198,7 @@ export function Confidentialite() {
 
           <SubSection title={t("5.1 Finalités et bases légales des traitements")}>
             <T texte={"• <0>Création et gestion du compte utilisateur</0> — Base légale : exécution du contrat (CGU/CGV)"} balises={[GRAS]} /><br/>
-            <T texte={"• <0>Souscription et gestion de l'abonnement Premium</0> — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Souscription et gestion de l'abonnement Premium</0>, résiliation et rétractation en ligne comprises — Base légale : exécution du contrat et obligation légale"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Fourniture des fonctionnalités d'entretien du gazon</0> (journal, GreenScore, recommandations) — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Ligue d'hiver</0> (défis, quiz et désignation du gagnant de la dotation, CGU article 6 g) — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Envoi d'emails liés au service</0> (bienvenue, confirmation, conseils et rappels d'entretien, alertes météo ; désactivables dans Paramètres ou depuis chaque email) — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
@@ -224,6 +224,7 @@ export function Confidentialite() {
             <T texte={"<0>Données d'activité :</0> historique des interventions, GreenPoints, streak, classement, défis faits et réponses au quiz de la Ligue d'hiver, photos de diagnostic, messages envoyés (notifications et emails) avec leur ouverture ou le clic sur leur lien, et votre avis sur l'application si vous répondez à la question qu'elle vous pose (article 5.8)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données techniques :</0> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), application installée ou non (écran d'accueil ou Google Play), langue."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de paiement :</0> en cas d'abonnement Premium, les données de paiement sont traitées directement par Stripe — Mongazon360 n'a pas accès aux numéros de carte bancaire."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Données de résiliation ou de rétractation</0> (seulement si vous utilisez ces fonctions) : nom, adresse email, contrat indiqué, date et heure de la déclaration, fin souhaitée et motif éventuel."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de géolocalisation :</0> coordonnées GPS approximatives (avec votre consentement uniquement)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de parrainage :</0> votre code de parrainage, le code utilisé à votre inscription et sa date, le nombre de vos filleuls et les mois offerts. Un créateur partenaire ne reçoit que des chiffres globaux (nombre d'inscrits, d'abonnés, montant de sa commission), jamais votre identité."} balises={[GRAS]} />{ouvert("trouverUnPro", "partenaires") && <>{" "}{t("Un paysagiste partenaire voit seulement le nombre de comptes créés avec son lien.")}</>}<br/><br/>
             {ouvert("trouverUnPro", "demandes") && <><T texte={"<0>Données de votre demande de travaux</0> (seulement si vous utilisez « Trouver un pro », article 5.6) : prénom, téléphone, adresse email, commune et code postal du jardin, travaux souhaités, surface, délai et précisions."} balises={[GRAS]} /><br/><br/></>}
@@ -235,6 +236,7 @@ export function Confidentialite() {
             <T texte={"• <0>Compte actif :</0> tant que le compte est actif"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Compte inactif :</0> 24 mois après dernière connexion, puis suppression après notification par email et 45 jours sans réponse"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Données de facturation :</0> 10 ans (obligation comptable)"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Déclarations de résiliation ou de rétractation :</0> 5 ans, dans notre messagerie, comme preuve de votre demande"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Données de prospection commerciale :</0> 3 ans à compter du dernier contact"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Logs techniques :</0> 1 an"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Compteurs d'utilisation</0> (questions posées à Bob, diagnostics photo) : 1 an, et supprimés avec le compte"} balises={[GRAS]} /><br/>
@@ -593,7 +595,7 @@ export function CGU() {
         </Section>
 
         <Section title={t("15. Résiliation")}>
-          {t("En cas de manquement par une partie à l'une de ses obligations au titre des présentes, l'autre partie aura la faculté, 15 jours après mise en demeure envoyée par lettre recommandée avec avis de réception restée sans effet, de mettre fin au Contrat de plein droit sans préjudice de tout dommage et intérêt auquel elle pourrait prétendre du fait des manquements invoqués.")}
+          {t("En cas de manquement par une partie à l'une de ses obligations au titre des présentes, l'autre partie aura la faculté, 15 jours après une mise en demeure écrite (email ou courrier) restée sans effet, de mettre fin au Contrat de plein droit sans préjudice de tout dommage et intérêt auquel elle pourrait prétendre du fait des manquements invoqués.")}
         </Section>
 
         <Section title={t("16. Données personnelles")}>
@@ -697,10 +699,12 @@ export function CGV() {
           <SubSection title={t("d. Résiliation de l'abonnement par l'Utilisateur")}>
             {t("L'Utilisateur peut résilier son abonnement Premium à tout moment. La résiliation prend effet à la fin de la période d'abonnement en cours. L'Utilisateur conserve l'accès aux fonctionnalités Premium jusqu'à cette date.")}<br/><br/>
             <strong style={{ color:"#a5d6a7" }}>{t("Modalités de résiliation :")}</strong><br/><br/>
+            <T texte={"• en ligne, à tout moment et sans connexion : <0>« Résilier mon contrat »</0>, en bas des pages du site et de l'accueil de l'Application (mongazon360.fr/resilier). L'Utilisateur indique son nom, l'adresse email de son compte, le contrat et la fin souhaitée, vérifie sa demande, puis appuie sur <0>« Confirmer la résiliation »</0>. Un accusé de réception, qui reprend le contenu, la date et l'heure de sa déclaration ainsi que la date de fin de l'abonnement, lui est envoyé aussitôt par email ;"} balises={[EM]} /><br/>
             <T texte={"• depuis l'Application : <0>Paramètres → Gérer ou résilier mon abonnement</0> (portail sécurisé de Stripe) ;"} balises={[EM]} /><br/>
             {t("• par courrier électronique adressé à : {email} ;", { email: EDITEUR.email })}<br/>
             {t("• lorsque l'abonnement a été souscrit par l'intermédiaire de l'Apple App Store, depuis les réglages de l'appareil (Réglages > [identifiant Apple] > Abonnements), conformément aux conditions de la plateforme ;")}<br/>
             {t("• lorsque l'abonnement a été souscrit par l'intermédiaire du Google Play Store, depuis l'application Google Play (Paiements et abonnements > Abonnements), conformément aux conditions de la plateforme.")}<br/><br/>
+            {t("L'Utilisateur peut demander une date de fin plus lointaine : l'abonnement se renouvelle alors normalement (article 5 c) et s'arrête à la fin de la période où tombe cette date. Il peut aussi demander que l'abonnement s'arrête tout de suite, pour un motif légitime : le Prestataire lui répond sous deux jours ouvrés et, si ce motif est retenu, l'abonnement s'arrête à la date de sa déclaration et la période non utilisée lui est remboursée.")}<br/><br/>
             {t("L'Utilisateur est informé que, pour les abonnements souscrits via l'Apple App Store ou le Google Play Store, la résiliation effectuée depuis l'espace utilisateur de l'Application ou par courrier électronique ne dispense pas de la désactivation du renouvellement automatique depuis les réglages de la plateforme concernée, cette dernière étant seule compétente pour interrompre le prélèvement.")}<br/><br/>
             {t("À l'issue de l'abonnement, le compte de l'Utilisateur est automatiquement basculé en Compte Free. Les données générées par l'Utilisateur dans le cadre de l'utilisation des fonctionnalités Premium (notamment l'historique des diagnostics photo, les recommandations personnalisées et les échanges avec l'assistant conversationnel « Bob ») sont conservées et restent consultables depuis le Compte Free, dans les conditions prévues par la politique de confidentialité, jusqu'à la suppression du compte par l'Utilisateur.")}
           </SubSection>
@@ -721,7 +725,7 @@ export function CGV() {
 
         <Section title={t("8. Droit de rétractation")}>
           <T texte={"L'Utilisateur a le droit de se rétracter du Contrat sans donner de motif dans un délai de <0>quatorze (14) jours</0> à compter de la conclusion du contrat d'abonnement Premium. Le jour de la conclusion ne compte pas, et un délai qui se termine un samedi, un dimanche ou un jour férié est prolongé jusqu'au jour ouvrable suivant. Le dernier jour est indiqué dans l'email de confirmation de la commande et dans l'Application."} balises={[GRAS]} /><br/><br/>
-          <T texte={"<0>Fonction de rétractation en ligne :</0> pendant tout ce délai, l'Utilisateur peut se rétracter dans l'Application, avec le bouton <1>« Renoncer au contrat ici »</1> de ses Paramètres. Il indique ou confirme son nom, le contrat et l'adresse email où recevoir l'accusé de réception, puis appuie sur <1>« Confirmer la rétractation »</1>. Un accusé de réception, qui reprend le contenu, la date et l'heure de sa déclaration, lui est envoyé aussitôt par email."} balises={[FORT, GRAS]} /><br/><br/>
+          <T texte={"<0>Fonction de rétractation en ligne :</0> pendant tout ce délai, l'Utilisateur peut se rétracter sans connexion, avec <1>« Renoncer au contrat ici »</1>, en bas des pages du site et de l'accueil de l'Application (mongazon360.fr/renoncer) et dans ses Paramètres. Il indique ou confirme son nom, le contrat et l'adresse email où recevoir l'accusé de réception, puis appuie sur <1>« Confirmer la rétractation »</1>. Un accusé de réception, qui reprend le contenu, la date et l'heure de sa déclaration, lui est envoyé aussitôt par email."} balises={[FORT, GRAS]} /><br/><br/>
           {t("L'Utilisateur peut aussi notifier au Prestataire sa décision de rétractation du Contrat au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). L'Utilisateur peut utiliser le modèle de formulaire de rétractation ci-dessous mais ce n'est pas obligatoire.")}<br/><br/>
           <strong style={{ color:"#a5d6a7" }}>{t("Destinataire :")}</strong><br/>
           {EDITEUR.nom} — {EDITEUR.adresse}<br/>

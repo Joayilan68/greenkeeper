@@ -1356,10 +1356,10 @@ module.exports = async function handler(req, res) {
   if (type === "avis") return require("./avis.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
-  // RÉTRACTATION — « Renoncer au contrat ici » (Paramètres), 14 jours après l'abonnement : api/contratPremium.cjs
-  // POST /api/send?type=retractation { nom, email } — Bearer Clerk obligatoire
+  // CONTRAT PREMIUM — résiliation (/resilier) et rétractation (/renoncer), sans connexion : api/contratPremium.cjs
+  // POST /api/send?type=contrat { geste, nom, email, contrat, fin, date, motif, langue, piege } — Bearer Clerk facultatif
   // ════════════════════════════════════════════════════════════════════════
-  if (type === "retractation") return require("./contratPremium.cjs").handler(req, res);
+  if (type === "contrat") return require("./contratPremium.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
   // CUSTOMER-PORTAL — Lien Stripe Customer Portal (mention 10 avocat)

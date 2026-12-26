@@ -3014,3 +3014,10 @@ du premier onglet).
 - 26/12/2026 — LawnMaster : présentation en anglais (11 diapos, fichier PowerPoint gardé hors du dépôt, sur le modèle de celle de Mammotion) et texte de
   l'email remis à Jordan, qui les envoie. Un robot prêté pour la saison contre un test honnête sur nos deux pelouses (un article, 3 vidéos,
   4 publications, de mars à mai), sans paiement ; une diapo dit aux équipes techniques ce qu'il faut à l'app pour se connecter à leur robot.
+- 26/12/2026 — LawnMaster : email et présentation envoyés par Jordan. Relance prête le 15/01 s'il n'y a pas de réponse.
+- 26/12/2026 — Résiliation et rétractation sans connexion, construites sur STA (réponse 8 de Jordan : Premium vendu en allemand et en anglais dès
+  l'ouverture de mars ; prévues pour le 15/01) : deux pages dans les 3 langues, liées en bas du site, de l'accueil, de la connexion et de
+  « Choisir son niveau », avec les libellés demandés par les lois française et allemande ; accusé de réception immédiat par email, déclaration à
+  enregistrer sur son téléphone, abonnement arrêté tout seul à la fin de la période payée, ou remboursé en entier dans les 14 jours. CGV (5 d et
+  8), CGU (15 : une mise en demeure par email suffit, plus de lettre recommandée), politique de confidentialité (déclarations gardées 5 ans),
+  email de confirmation d'abonnement et Bob mis à jour. Textes à valider par Jordan avant la production.

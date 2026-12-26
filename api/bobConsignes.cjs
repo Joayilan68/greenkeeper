@@ -241,10 +241,10 @@ const DETAILS = [
   ${avantages(NIVEAUX.premium)}). Offre de saison : l'annuel à ${euros(OFFRE.prixOffre)} la 1re année,
   ${OFFRE.fenetres.map((f) => `du ${jourMois(f.debut)} au ${jourMois(f.fin)}`).join(" et ")}.
 - Chaque nouveau compte a 7 jours d'essai Premium, sans carte bancaire.
-- Abonné : « Paramètres », « Gérer ou résilier mon abonnement » (portail sécurisé de Stripe ; résiliation sans préavis, effective à
-  la fin de la période déjà payée, confirmée par email).
-- Changer d'avis : 14 jours après l'abonnement, « Paramètres », « Renoncer au contrat ici » ; Premium s'arrête tout de suite,
-  remboursement en entier. Hors de France, l'annuel ne se renouvelle pas : il s'arrête tout seul au bout d'un an.
+- Abonné : « Paramètres », « Gérer ou résilier mon abonnement » (portail sécurisé de Stripe), ou, sans connexion, « Résilier mon
+  contrat » en bas de l'accueil et du site ; sans préavis, effet à la fin de la période déjà payée, confirmation par email.
+- Changer d'avis : 14 jours après l'abonnement, « Renoncer au contrat ici », au même endroit et dans « Paramètres » ; Premium
+  s'arrête tout de suite, remboursement en entier. Hors de France, l'annuel ne se renouvelle pas : il s'arrête tout seul au bout d'un an.
 - « Parraine tes amis » (« Mon gazon ») : code et lien à partager ; l'ami a 1 mois de Premium offert à l'inscription, le parrain
   1 mois offert dès que l'ami utilise l'app (12 par an au plus ; crédit sur la facture s'il est abonné). Un code reçu (ami ou
   créateur) se saisit à l'inscription ou dans les 7 jours, dans la même carte.` },

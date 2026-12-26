@@ -23,6 +23,7 @@ import MaPelouse from "../components/MaPelouse";
 import QuestionExperience from "../components/ExperienceJardinier";
 import QuestionAvis from "../components/AvisApp";
 import NoterApp from "../components/NoterApp";
+import LiensContrat from "../components/LiensContrat";
 import { anneeDuBilan, bilanDisponible } from "../lib/bilanSaison";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { paysCouvert } from "../lib/planEntretien";
@@ -425,9 +426,10 @@ export default function Dashboard() {
             { label:t("CGU"),              route:"/cgu" },
             { label:t("CGV"),              route:"/cgv" },
           ].map(({ label, route }) => (
-            <span key={route} onClick={() => navigate(route)} style={{ fontSize:10, color:"#4a7c5c", cursor:"pointer", textDecoration:"underline" }}>{label}</span>
+            <span key={route} onClick={() => navigate(route)} style={{ fontSize:12, color:"#81c784", cursor:"pointer", textDecoration:"underline" }}>{label}</span>
           ))}
         </div>
+        <LiensContrat />
 
         {/* ✅ Signature finale avec ® + slogan + mention marque (enregistrée EUIPO le 22/09/2026) */}
         <div style={{ textAlign:"center", padding:"8px 0 24px" }}>

@@ -5,9 +5,11 @@
 //   bouton de l'app, formulaire), version des CGV acceptée ;
 // - confirmation de la résiliation (article L. 215-1-1) : date de la demande, date de fin et effets ;
 // - fin d'un abonnement annuel qui ne se renouvelle pas (hors de France), avec le lien pour le reprendre ;
-// et par api/contratPremium.cjs : accusé de réception de la rétractation, abonnement arrêté avec le compte.
+// et par api/contratPremium.cjs : accusés de réception des déclarations faites sur /resilier et /renoncer (contenu, date, heure et
+// effets ; envoyés à l'adresse déclarée, copie pour contact@), abonnement arrêté avec le compte.
 // Identité de l'éditeur : src/lib/editeur.json. Un échec ne bloque jamais l'abonnement : il est signalé dans Pilotage →
-// Bugs pour un envoi à la main. Emails dans la langue du compte (messages écrits dans enLangue, api/langue.cjs).
+// Bugs pour un envoi à la main. Emails dans la langue du compte, ou de la page où la déclaration est faite (messages écrits dans
+// enLangue, api/langue.cjs).
 
 const { envoyerEmail } = require("./resend.cjs");
 const { dateLongue, enLangue, langueActive, langueDuCompte, prix, t } = require("./langue.cjs");
@@ -67,29 +69,34 @@ ${ligne(t("Renouvellement"), renouvellement)}
 </table>
 ${titre(sansRenouvellement ? t("Fin de votre abonnement") : t("Résilier"))}
 <p style="margin:0">${sansRenouvellement ? t("Rien à faire : votre abonnement s'arrête tout seul le {date}, sans autre paiement. Premium reste actif jusque-là, puis votre compte repasse en compte gratuit, avec toutes vos données ; un email vous proposera de le reprendre. Vos factures sont dans l'app : <em>Paramètres → Gérer ou résilier mon abonnement</em>.", { date: dateUnix(fin) })
-    : t("À tout moment, sans préavis : dans l'app, <em>Paramètres → Gérer ou résilier mon abonnement</em>, ou par email à {email}. La résiliation prend effet à la fin de la période déjà payée : Premium reste actif jusque-là, puis votre compte repasse en compte gratuit, avec toutes vos données. Vos factures sont au même endroit, dans <em>Gérer ou résilier mon abonnement</em>.", { email: esc(EDITEUR.email) })}</p>
+    : lien(t("À tout moment, sans préavis et sans connexion : <a>Résilier mon contrat</a>, ou par email à {email}. Dans l'app : <em>Paramètres → Gérer ou résilier mon abonnement</em>, où se trouvent aussi vos factures. La résiliation prend effet à la fin de la période déjà payée : Premium reste actif jusque-là, puis votre compte repasse en compte gratuit, avec toutes vos données.", { email: esc(EDITEUR.email) }), "resilier")}</p>
 ${titre(t("14 jours pour changer d'avis"))}
-<p style="margin:0">${t("Vous pouvez renoncer à ce contrat, sans donner de raison, jusqu'au <strong>{date}</strong> inclus : dans l'app, <em>Paramètres → Renoncer au contrat ici</em>, ou par email à {email}, ou par courrier à l'adresse ci-dessous. Premium s'arrête alors tout de suite et nous vous remboursons la totalité du montant payé, sans frais, sur la même carte, au plus tard sous 14 jours. Premium a démarré dès le paiement, comme vous l'avez demandé : les jours utilisés ne vous sont pas comptés (CGV, article 8).", { date: dateJour(renoncer), email: esc(EDITEUR.email) })}</p>
+<p style="margin:0">${lien(t("Vous pouvez renoncer à ce contrat, sans donner de raison, jusqu'au <strong>{date}</strong> inclus : <a>Renoncer au contrat ici</a> (sans connexion), par email à {email}, ou par courrier à l'adresse ci-dessous. Premium s'arrête alors tout de suite et nous vous remboursons la totalité du montant payé, sans frais, sur la même carte, au plus tard sous 14 jours. Premium a démarré dès le paiement, comme vous l'avez demandé : les jours utilisés ne vous sont pas comptés (CGV, article 8).", { date: dateJour(renoncer), email: esc(EDITEUR.email) }), "renoncer")}</p>
 <p style="margin:8px 0 0;color:#5b6f61;font-size:13px">${t("Modèle de formulaire, pour un email ou un courrier (facultatif) : « À l'attention de {nom}, {adresse}, {email} : je vous notifie par la présente ma rétractation du contrat portant sur l'abonnement Mongazon360 Premium, commandé le {date}. Nom : … Adresse : … Date : … Signature (seulement sur papier) : … »", { nom: esc(EDITEUR.nom), adresse: esc(EDITEUR.adresse), email: esc(EDITEUR.email), date: dateUnix(session.created || Date.now() / 1000) })}</p>
 ${titre(t("Vos conditions"))}
 <p style="margin:0">${lien(conditions, "cgv")}${lien(t(", avec les <a>conditions générales d'utilisation</a> : garanties légales de conformité (CGV, article 9) et médiateur de la consommation (CGU, article 18)."), "cgu")}</p>
 <p style="margin-top:20px">${t("Bonne saison avec votre gazon,<br/>L'équipe Mongazon360")}</p>`);
 }
 
-// Résiliation demandée (customer.subscription.updated) : l'abonnement s'arrête à la fin de la période payée. Résiliation
-// immédiate (customer.subscription.deleted, à la demande du client, ou avec la suppression du compte) : Premium s'arrête le
-// jour même.
-function messageResiliation(sub, email, prenom, immediate, compteSupprime) {
-  if (!email) return null;
-  const demande = sub.canceled_at || Date.now() / 1000;
-  const vars = { date: dateUnix(immediate ? (sub.ended_at || demande) : (sub.cancel_at || finPeriode(sub))) }, annuel = estAnnuel(sub);
-  const effets = compteSupprime
+// Ce que la résiliation change : date de fin, Premium jusque-là ou arrêté le jour même, plus rien de prélevé
+function effetsResiliation(sub, fin, immediate, compteSupprime) {
+  const vars = { date: dateUnix(fin) }, annuel = estAnnuel(sub);
+  return compteSupprime
     ? t("Votre abonnement Mongazon360 Premium est <strong>résilié depuis le {date}</strong>, avec la suppression de votre compte. Aucun autre paiement ne sera prélevé.", vars)
     : immediate
     ? annuel ? t("Votre abonnement Premium annuel est <strong>résilié depuis le {date}</strong>. Votre compte est repassé en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars)
       : t("Votre abonnement Premium mensuel est <strong>résilié depuis le {date}</strong>. Votre compte est repassé en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars)
     : annuel ? t("Votre abonnement Premium annuel prendra fin le <strong>{date}</strong>, à la fin de la période déjà payée : Premium reste actif jusque-là. Ensuite, votre compte repassera en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars)
       : t("Votre abonnement Premium mensuel prendra fin le <strong>{date}</strong>, à la fin de la période déjà payée : Premium reste actif jusque-là. Ensuite, votre compte repassera en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars);
+}
+
+// Résiliation demandée dans le portail Stripe (customer.subscription.updated) : l'abonnement s'arrête à la fin de la période payée.
+// Résiliation immédiate (customer.subscription.deleted, à la demande du client, ou avec la suppression du compte) : Premium
+// s'arrête le jour même.
+function messageResiliation(sub, email, prenom, immediate, compteSupprime) {
+  if (!email) return null;
+  const demande = sub.canceled_at || Date.now() / 1000;
+  const effets = effetsResiliation(sub, immediate ? (sub.ended_at || demande) : (sub.cancel_at || finPeriode(sub)), immediate, compteSupprime);
   const contact = { email: esc(EDITEUR.email) };
   return message(email, t("Votre résiliation Mongazon360 Premium est enregistrée"), prenom, `<p>${t("Nous avons bien reçu votre demande de résiliation le {date}.", { date: dateUnix(demande) })}</p>
 <p style="margin:0">${effets}</p>
@@ -99,21 +106,55 @@ function messageResiliation(sub, email, prenom, immediate, compteSupprime) {
 <p style="margin-top:20px">${t("Merci d'avoir choisi Premium,<br/>L'équipe Mongazon360")}</p>`);
 }
 
-// Accusé de réception de « Renoncer au contrat ici » (article L. 221-21) : contenu de la déclaration, date et heure
-function messageRetractation({ nom, email, le, contrat, montant, user }) {
-  const heure = le.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
-  const souscrit = { date: dateParis(new Date(contrat.le)) };
-  return message(email, t("Votre rétractation est enregistrée"), user?.firstName, `<p>${t("Nous avons bien reçu votre déclaration : <strong>vous renoncez à votre abonnement Mongazon360 Premium</strong>.")}</p>
-<table style="border-collapse:collapse;font-size:14px">
-${ligne(t("Reçue le"), t("{date} à {heure} (heure de Paris)", { date: dateParis(le), heure }))}
-${ligne(t("Nom"), esc(nom) || "—")}
-${ligne(t("Contrat"), contrat.formule === "annuel" ? t("Premium annuel, souscrit le {date}", souscrit) : t("Premium mensuel, souscrit le {date}", souscrit))}
-${ligne(t("Accusé de réception envoyé à"), esc(email))}
-${montant ? ligne(t("Montant remboursé"), euros(montant)) : ""}
-</table>
-<p>${t("Votre abonnement est arrêté : aucun autre paiement ne sera prélevé. Nous vous remboursons la totalité du montant payé, sans frais, sur la carte utilisée : selon votre banque, il apparaît sur votre compte en 5 à 10 jours ouvrés. Votre compte est repassé en compte gratuit, avec toutes vos données.")}</p>
+// ── Déclarations faites sur /resilier et /renoncer (d : { geste, nom, email, contrat, fin, date, motif, langue, le, connecte }) ──
+// Texte tapé par la personne : une espace sans largeur après chaque point ou barre, pour qu'aucune adresse n'y devienne un lien
+const saisi = (v) => esc(v).replace(/([./:@])(?=\S)/g, "$1&#8203;") || "—";
+const declaration = (d, contrat) => `<table style="border-collapse:collapse;font-size:14px">
+${ligne(t("Reçue le"), t("{date} à {heure} (heure de Paris)", { date: dateParis(d.le), heure: d.le.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }) }))}
+${ligne(t("Nom"), saisi(d.nom))}
+${ligne(t("Contrat"), `${saisi(d.contrat)}${!contrat ? "" : `<br/>${contrat.formule === "annuel" ? t("Premium annuel, souscrit le {date}", { date: dateParis(new Date(contrat.le)) })
+  : t("Premium mensuel, souscrit le {date}", { date: dateParis(new Date(contrat.le)) })}`}`)}
+${d.geste === "renoncer" ? "" : ligne(t("Fin demandée"), d.fin === "date" ? dateJour(d.date) : d.fin === "motif" ? t("Tout de suite, pour un motif légitime") : t("Au plus tôt, à la fin de la période déjà payée"))}
+${d.fin === "motif" ? ligne(t("Motif"), saisi(d.motif)) : ""}
+${ligne(t("Accusé de réception envoyé à"), esc(d.email))}
+</table>`;
+const accuse = (d, sujet, prenom, corps) => ({ ...message(d.email, sujet, prenom, corps), bcc: [EDITEUR.email] });
+const pasVous = (d) => (d.connecte ? "" : `<p>${t("Cette demande ne vient pas de vous ? Répondez à cet email : nous remettons votre abonnement en place.")}</p>`);
+
+function messageResiliationDeclaree(d, { sub, user, fin, immediate, contrat }) {
+  const payee = finPeriode(sub);
+  return accuse(d, t("Votre résiliation Mongazon360 Premium est enregistrée"), user.firstName, `<p>${t("Nous avons bien reçu votre déclaration : <strong>vous résiliez votre abonnement Mongazon360 Premium</strong>.")}</p>
+${declaration(d, contrat)}
+<p>${!immediate && fin > payee
+    ? t("Votre abonnement prendra fin le <strong>{date}</strong> : c'est la fin de la période où tombe la date que vous avez choisie. Il se renouvelle normalement jusque-là. Pour l'arrêter dès le {payee}, à la fin de la période déjà payée, répondez simplement à cet email.", { date: dateUnix(fin), payee: dateUnix(payee) })
+    : effetsResiliation(sub, fin, immediate)}</p>
+${d.fin === "motif" ? `<p>${t("Nous examinons votre motif et vous répondons sous 2 jours ouvrés ; pour joindre un justificatif, répondez à cet email. S'il est retenu, votre abonnement s'arrête à la date de votre déclaration et la période non utilisée vous est remboursée.")}</p>` : ""}
+${pasVous(d)}
+<p style="margin-top:20px">${t("Merci d'avoir choisi Premium,<br/>L'équipe Mongazon360")}</p>`);
+}
+
+function messageRetractation(d, { contrat, montant, user }) {
+  return accuse(d, t("Votre rétractation est enregistrée"), user.firstName, `<p>${t("Nous avons bien reçu votre déclaration : <strong>vous renoncez à votre abonnement Mongazon360 Premium</strong>.")}</p>
+${declaration(d, contrat)}
+<p>${t("Votre abonnement est arrêté : aucun autre paiement ne sera prélevé. Votre compte est repassé en compte gratuit, avec toutes vos données.")}${montant
+    ? ` ${t("Nous vous remboursons la totalité du montant payé, <strong>{montant}</strong>, sans frais, sur la carte utilisée : selon votre banque, il apparaît sur votre compte en 5 à 10 jours ouvrés.", { montant: euros(montant) })}` : ""}</p>
 <p>${t("Vous pouvez reprendre Premium à tout moment depuis <em>Choisis ton niveau</em> dans l'app. Une question : écrivez-nous à {email}.", { email: esc(EDITEUR.email) })}</p>
+${pasVous(d)}
 <p style="margin-top:20px">${t("Merci d'avoir essayé Premium,<br/>L'équipe Mongazon360")}</p>`);
+}
+
+// Déclaration reçue, sans effet immédiat. etat : « introuvable » (aucun abonnement en cours à cette adresse), « a_traiter » (recherche
+// du contrat en panne : fini à la main), « delai » (rétractation après le dernier jour)
+function messageDeclaration(d, etat, { contrat, user } = {}) {
+  const le = { date: dateParis(d.le) };
+  return accuse(d, t("Nous avons reçu votre déclaration"), user?.firstName, `<p>${d.geste === "renoncer"
+    ? t("Nous avons bien reçu votre déclaration : vous renoncez à votre abonnement Mongazon360 Premium.") : t("Nous avons bien reçu votre déclaration : vous résiliez votre abonnement Mongazon360 Premium.")}</p>
+${declaration(d, contrat)}
+<p>${etat === "delai" ? lien(t("Le délai de 14 jours pour changer d'avis s'est terminé le {date} : votre abonnement continue. Pour l'arrêter à la fin de la période déjà payée : <a>Résilier mon contrat</a>.", { date: dateJour(contrat.renoncer) }), "resilier")
+    : etat === "a_traiter" ? t("Nous nous occupons de votre contrat et vous écrivons sous 2 jours ouvrés. Votre déclaration compte à partir du {date}.", le)
+    : `${t("Nous ne trouvons aucun abonnement Premium en cours à cette adresse email. Si vous en avez un, répondez à cet email avec l'adresse de votre compte Mongazon360 ou le numéro d'une facture : votre déclaration compte à partir du {date}.", le)}</p>
+<p>${t("Pas d'abonnement, ou cette demande ne vient pas de vous ? Il n'y a rien à faire.")}`}</p>
+<p style="margin-top:20px">${t("L'équipe Mongazon360")}</p>`);
 }
 
 // Abonnement annuel hors de France arrivé au bout de son année : il ne s'est pas renouvelé (CGV, article 5 c)
@@ -168,8 +209,10 @@ async function envoyerFinAnnee(stripe, sub, user) {
   }
 }
 
-// Une erreur remonte à api/contratPremium.cjs, qui la signale
-const envoyerRetractation = async (d) => envoyer(enLangue(await langueDe(d.user), () => messageRetractation(d)), `retractation-${d.id}`);
+// Déclarations de /resilier et /renoncer, dans la langue de la page ; une erreur remonte à api/contratPremium.cjs, qui la signale
+const envoyerDeclaration = (d, etat, suite) => envoyer(enLangue(d.langue, () => messageDeclaration(d, etat, suite)));
+const envoyerResiliationDeclaree = (d, suite) => envoyer(enLangue(d.langue, () => messageResiliationDeclaree(d, suite)));
+const envoyerRetractation = (d, suite) => envoyer(enLangue(d.langue, () => messageRetractation(d, suite)), `retractation-${suite.id}`);
 
 // La résiliation vient d'être demandée : fin de période programmée (cancel_at_period_end, ou cancel_at selon la version de
 // l'API Stripe), absente avant l'événement
@@ -179,5 +222,6 @@ const resiliationDemandee = (sub, avant = {}) =>
 const resiliationImmediate = (sub) =>
   sub.cancellation_details?.reason === "cancellation_requested" && !!sub.canceled_at && Math.abs((sub.ended_at || 0) - sub.canceled_at) < 600;
 
-module.exports = { messageConfirmation, messageFinAnnee, messageResiliation, messageRetractation, envoyerConfirmation, envoyerFinAnnee, envoyerResiliation,
-  envoyerRetractation, resiliationDemandee, resiliationImmediate };
+module.exports = { messageConfirmation, messageDeclaration, messageFinAnnee, messageResiliation, messageResiliationDeclaree, messageRetractation,
+  envoyerConfirmation, envoyerDeclaration, envoyerFinAnnee, envoyerResiliation, envoyerResiliationDeclaree, envoyerRetractation, estAnnuel, finPeriode,
+  resiliationDemandee, resiliationImmediate };

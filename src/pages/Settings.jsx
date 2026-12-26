@@ -559,6 +559,8 @@ export default function Settings() {
             { label:t("CGU"),                          route:"/cgu" },
             { label:t("CGV"),                          route:"/cgv" },
             { label:t("Politique de cookies"),         route:"/cookies" },
+            { label:t("Résilier mon contrat"),         route:"/resilier" },
+            { label:t("Renoncer au contrat ici"),      route:"/renoncer" },
           ].map(({ label, route }) => (
             <div key={route} onClick={() => navigate(route)} style={{ display:"flex", justifyContent:"space-between", padding:"10px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", cursor:"pointer", fontSize:13 }}>
               <span>{label}</span>

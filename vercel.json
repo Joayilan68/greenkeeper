@@ -214,7 +214,7 @@
       "destination": "/sw.js"
     },
     {
-      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|calendrier-pelouse|telecharger|trouver-un-pro|partenaires|conditions-partenaires|pro|presse|alerte|email)",
+      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|resilier|renoncer|login|signup|a-propos|calendrier-pelouse|telecharger|trouver-un-pro|partenaires|conditions-partenaires|pro|presse|alerte|email)",
       "destination": "/:page/index.html"
     },
     {

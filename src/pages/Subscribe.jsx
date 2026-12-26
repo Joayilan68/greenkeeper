@@ -6,6 +6,7 @@ import { isAndroidTWA } from "../lib/platform";
 import { useSubscription } from "../lib/useSubscription";
 import { useProfile } from "../lib/useProfile";
 import { enFrance } from "../lib/planEntretien";
+import LiensContrat from "../components/LiensContrat";
 import NoteJardin from "../components/NoteJardin";
 import NIVEAUX from "../lib/niveaux.json";
 import { OFFRE, offreEnCours, enEuros } from "../lib/offreSaison";
@@ -17,7 +18,7 @@ import { T, t, tn, tMessage, langueActive } from "../lib/langue";
 // ════════════════════════════════════════════════════════════════════════════
 // Deux cases, décochées par défaut : CGV acceptées ; démarrage de Premium dès le paiement, demandé expressément (article
 // L. 221-25 du Code de la consommation) sans perdre les 14 jours pour changer d'avis (Premium est un service numérique :
-// CGV, article 8 ; « Renoncer au contrat ici », src/components/RenoncerContrat.jsx).
+// CGV, article 8 ; « Renoncer au contrat ici », src/pages/Contrat.jsx).
 // Hors de France, l'annuel ne se renouvelle pas tout seul : il s'arrête au bout d'un an (CGV, article 5 c ; api/contratPremium.cjs).
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -281,6 +282,8 @@ export default function Subscribe() {
 
       {/* ── Mentions de paiement ────────────────────────────────────────────── */}
       <div style={{ textAlign:"center", fontSize:11, color:"#81c784", marginTop:10, opacity:0.7, lineHeight:1.6 }}><T texte={"🔒 Paiement sécurisé par Stripe<0/>Résiliation possible à tout moment depuis vos Paramètres"} balises={[<br/>]} /></div>
+
+      <LiensContrat />
 
       {/* ── Champ obligatoire ──────────────────────────────────────────────── */}
       <div style={{ textAlign:"center", fontSize:10, color:"#4a7c5c", marginTop:8 }}>

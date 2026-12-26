@@ -20,6 +20,12 @@
   { "path": "/cookies", "priority": "0.2",
     "title": "Politique cookies — Mongazon360®",
     "description": "Cookies et traceurs utilisés par Mongazon360® et gestion de ton consentement." },
+  { "path": "/resilier", "priority": "0.2",
+    "title": "Résilier mon contrat — Mongazon360®",
+    "description": "Résilier un abonnement Mongazon360® Premium en ligne, sans connexion et sans préavis : formulaire et accusé de réception immédiat." },
+  { "path": "/renoncer", "priority": "0.2",
+    "title": "Renoncer au contrat — Mongazon360®",
+    "description": "14 jours pour changer d'avis après un abonnement Mongazon360® Premium : formulaire en ligne, sans connexion, et remboursement en entier." },
   { "path": "/login", "noindex": true, "title": "Connexion — Mongazon360®", "description": "Connecte-toi à ton compte Mongazon360®." },
   { "path": "/signup", "noindex": true, "title": "Créer un compte — Mongazon360®", "description": "Crée ton compte Mongazon360® gratuitement." }
 ]
