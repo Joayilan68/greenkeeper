@@ -107,6 +107,24 @@
       ]
     },
     {
+      "source": "/alerte",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/:langue(en|de)/alerte",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/pro",
       "headers": [
         {
@@ -196,7 +214,7 @@
       "destination": "/sw.js"
     },
     {
-      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|calendrier-pelouse|telecharger|trouver-un-pro|partenaires|conditions-partenaires|pro|presse|email)",
+      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|login|signup|a-propos|calendrier-pelouse|telecharger|trouver-un-pro|partenaires|conditions-partenaires|pro|presse|alerte|email)",
       "destination": "/:page/index.html"
     },
     {
@@ -206,6 +224,10 @@
     {
       "source": "/conseils/:slug",
       "destination": "/conseils/:slug/index.html"
+    },
+    {
+      "source": "/:langue(en|de)/alerte",
+      "destination": "/:langue/alerte/index.html"
     },
     {
       "source": "/en/lawn-calendar",

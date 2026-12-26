@@ -13,7 +13,9 @@
 import { readFileSync } from "node:fs";
 import { page, lien, esc, typo, THEME, PRINTEMPS, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE, CSS_EMAIL, SCRIPT_LECTURE,
   encartEmail, CALENDRIER_OFFERT, themesRubrique, aImage, etiquette, iconeTheme } from "./conseils-template.mjs";
+import { CSS_ALERTE, encartAlerte, scriptAlerte } from "./alerteTonte.mjs";
 import { aTraduire, enFrancais, langueSite, t } from "./langueSite.mjs";
+import ouverture from "../api/ouverture.cjs";
 import { zoneDe, zoneDuLieu } from "../src/lib/zoneClimat.mjs";
 import { ROBOT_UA } from "../src/lib/platform.js";
 
@@ -38,6 +40,7 @@ const PAGES = {
 };
 const laPage = () => PAGES[langueSite().code], zonesPage = () => Object.keys(laPage().zones);
 export const parCommune = () => zonesPage().length > 1; // plusieurs zones : la commune donne la sienne
+const avecAlerte = () => parCommune() && ouverture.ouvert("alerteTonte"); // alerte « première tonte » par email (scripts/alerteTonte.mjs)
 const paysDe = (code) => Object.fromEntries(PAGES[code].pays.map((p) => [p, { zone: CLIMAT.pays[p].zone, regions: CLIMAT.pays[p].regions }]));
 export const ORDRE = Object.keys(PAGES.fr.zones), PAYS = paysDe("fr"); // calendriers à imprimer, en français
 export const ancre = (cle) => cle.replace("_", "-");
@@ -301,7 +304,7 @@ const recherche = () => `var C=${JSON.stringify({ france: enFrancais() ? CLIMAT.
 ${zoneDe}
 ${zoneDuLieu}
 var K="mg360_visiteur_commune",f=q("#commune"),champ=q("#ville"),choix=q("#communes"),etat=q("#etat-commune"),numero=0,minuteur;
-var ancre=location.hash.slice(1),demande="",origine=/\\/conseils$/.test(document.referrer.split(/[?#]/)[0])?"rubrique":"lien";
+var ancre=location.hash.slice(1),demande="",avant=document.referrer.split(/[?#]/)[0],origine=/\\/(conseils|ratgeber)$/.test(avant)?"rubrique":/\\/(conseils|ratgeber)\\/[^/]+$/.test(avant)?"article":"lien";
 if(/^commune=/.test(ancre)){try{demande=decodeURIComponent(ancre.slice(8)).trim().slice(0,80);}catch(e){}history.replaceState(null,"",location.pathname+location.search);}
 if("IntersectionObserver" in window)new IntersectionObserver(function(e){document.body.classList.toggle("commune-vue",e[0].isIntersecting);}).observe(f);
 function dire(t){etat.textContent=t;}
@@ -312,13 +315,14 @@ function placer(zone){if(actuel===zone)return;["dates","annee"].forEach(function
 qa(".zone .ici").forEach(function(e){e.hidden=e.parentNode.id!=="z-"+zone;});actuel=zone;}
 /* Région envoyée avec la demande du calendrier à imprimer (encart « recevoir ») */
 function regionEncart(zone){var e=q("#recevoir"),r=e&&q(".offre",e);if(!e)return;if(zone)e.setAttribute("data-region",zone.replace("_","-"));else e.removeAttribute("data-region");if(r){r.hidden=!zone;if(zone)q("span",r).textContent=Z[zone].l;}}
+${avecAlerte() ? scriptAlerte(CLIMAT.altitudeMax) : ""}
 function afficher(lieu,acces){var zone=lieu.zone||zoneDuLieu(C,lieu);dire("");choix.hidden=true;lieuActuel=lieu;regionEncart(zone);
 res.classList.toggle("sans-antimousse",!!lieu.pays&&C.antimousse.indexOf(lieu.pays)<0);q(".suite",res).hidden=!zone;q(".zone-nom",res).hidden=!zone;q("#montagne").hidden=!(zone&&lieu.alt>=${CLIMAT.altitudeMax});q("#non-couvert").hidden=!!zone;
 if(!zone){titre.textContent=M.hors.replace("{nom}",lieu.nom);}
 else{placer(zone);entete(lieu.nom?a(lieu.nom):Z[zone].ou);
 q(".zone-nom",res).textContent=(${enFrancais() ? `lieu.pays&&lieu.pays!=="FR"?"Mêmes dates que notre zone "+Z[zone].l+" ("+Z[zone].r+").":"Zone "+Z[zone].l+" : "+Z[zone].r+"."` : `Z[zone].l+" ("+Z[zone].r+")."`})+" "+M.normale;
 if(lieu.alt>=${CLIMAT.altitudeMax})q("#montagne").textContent=M.montagne.replace("{nom}",lieu.nom).replace("{alt}",Math.round(lieu.alt)+"\\u00a0m");}
-res.hidden=false;if(lieu.nom){champ.value=lieu.nom;if(lieu.lat)try{localStorage.setItem(K,JSON.stringify(lieu));}catch(e){}}
+${avecAlerte() ? "proposerAlerte(lieu,zone);" : ""}res.hidden=false;if(lieu.nom){champ.value=lieu.nom;if(lieu.lat)try{localStorage.setItem(K,JSON.stringify(lieu));}catch(e){}}
 if(acces!=="memoire"){res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});titre.focus({preventScroll:true});}
 compter(zone,lieu.pays||null,acces);}
 /* Recherche de commune de l'app (api/communes.cjs) : nom ou code postal, pays couverts d'abord */
@@ -386,7 +390,7 @@ export function calendrierPage(articles, versions) {
   const resultat = `<section class="resultat" id="mon-calendrier" aria-labelledby="titre-resultat"${plusieurs ? " hidden" : ""}><h2 id="titre-resultat" tabindex="-1">${plusieurs ? "" : typo(`${dansZone(seule)}: ${esc(cles(seule)[1].phrase)}`)}</h2><p class="zone-nom">${plusieurs ? "" : typo(t("Dates d'une année normale : un hiver doux les avance, un printemps froid les retarde."))}</p>
 ${plusieurs ? `<p class="avis" id="montagne" hidden></p><p class="avis" id="non-couvert" hidden>${typo(enFrancais() ? "Nos dates sont faites pour la France métropolitaine, la Belgique, le Luxembourg et la Suisse. Pour les bons gestes, quel que soit votre jardin :"
     : t("Ce calendrier est fait pour l'Allemagne, l'Autriche, le Luxembourg et la Suisse. Pour les bons gestes, quel que soit votre jardin :"))} <a href="${guides}">${t("lire nos guides")}</a>.</p>
-` : ""}<div class="suite"><div data-place="dates">${plusieurs ? "" : blocDates(seule)}</div>${appel(THEME.plan, false)}${PRINTEMPS ? appel(PRINTEMPS, true) : ""}
+` : ""}<div class="suite"><div data-place="dates">${plusieurs ? "" : blocDates(seule)}</div>${avecAlerte() ? encartAlerte() : ""}${appel(THEME.plan, false)}${PRINTEMPS ? appel(PRINTEMPS, true) : ""}
 <div data-place="annee">${plusieurs ? "" : typo(annee(seule))}</div><p class="partage"><button type="button">${t("📤 Partager ce calendrier")}</button>${imprimer ? `<a href="#recevoir">🖨️ Le recevoir à imprimer</a>` : ""}<span role="status"></span></p></div></section>`;
 
   const tableau = () => `<div class="tableau"><table><thead><tr><th>${t("Région")}</th><th>${t("1re tonte")}</th><th>${t("Scarification")}</th><th>${t("Semis de printemps")}</th><th>${t("Semis d'automne")}</th></tr></thead><tbody>${zones.map((c) => `<tr><td><a href="#${ancre(c)}" data-zone="${c}">${nomZone(c)}</a><small>${esc(regions(c))}</small></td><td>${jour(DATES[c].tonte)}</td><td>${jour(DATES[c].scarif)}</td><td>${periode(DATES[c].printemps)}</td><td>${periode(DATES[c].automne)}</td></tr>`).join("")}</tbody></table></div>`;
@@ -414,5 +418,5 @@ ${encartEmail(CAMPAGNE, true)}` : ""}
 ${enFrancais() && !imprimer ? encartEmail(CAMPAGNE) : ""}</article>
 <section class="lies"><h2>${t("À lire aussi")}</h2><div class="cartes-lies">${lies}</div></section>${script()}${SCRIPT_LECTURE}`;
   return page({ title: `${titre} — Mongazon360®`, description, path: chemin, ogType: "website", jsonLd, body, campagne: CAMPAGNE, lecture: true, avant, versions,
-    style: CSS_MAGAZINE + CSS_LECTURE + (enFrancais() ? CSS_EMAIL : "") + CSS_CALENDRIER });
+    style: CSS_MAGAZINE + CSS_LECTURE + (enFrancais() || avecAlerte() ? CSS_EMAIL : "") + (avecAlerte() ? CSS_ALERTE : "") + CSS_CALENDRIER });
 }

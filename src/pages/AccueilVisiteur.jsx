@@ -12,12 +12,13 @@ import { RESEAUX } from "../lib/reseaux";
 import { articlesVisiteur, chargerListe, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
-import { enFrance, paysCouvert, zoneMeteo } from "../lib/planEntretien";
+import { enFrance, enMontagne, paysCouvert, zoneMeteo } from "../lib/planEntretien";
 import { ouvert } from "../lib/ouverture";
 import { chercherCommunes, communeEvidente, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
 import ARGUMENTS from "../lib/argumentsApp.json";
+import AlerteTonte from "../components/AlerteTonte";
 import BarreVisiteur from "../components/BarreVisiteur";
 import Lien from "../components/Lien";
 import NoteJardin from "../components/NoteJardin";
@@ -211,6 +212,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
                 vars={{ nom: commune.nom, date: jourMois(printemps.tonte) }} balises={[<b />]} />
             </Lien>
           )}
+          {printemps?.jours > 0 && !enMontagne(commune) && ouvert("alerteTonte") && <AlerteTonte key={commune.nom} lieu={commune} jours={printemps.jours} />}
           {commune && <NoteJardin lieu={commune} style={{ margin:"12px 0 0" }} />}
         </div>
 

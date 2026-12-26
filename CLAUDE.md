@@ -687,6 +687,26 @@
 - Offre gratuite de Resend : 100 emails par jour et 3 000 par mois (à vérifier sur le compte de Jordan) ; la carte prévient
   à partir de 80 abonnés.
 
+## Alerte « première tonte »
+- Décision de Jordan du 26/12/2026 (STA ; fermée en production : `alerteTonte` de `enAttente.json` ; ouverture prévue le 1/02/2027, avec
+  son go) : sans compte, une personne laisse son adresse et sa commune, confirme d'un clic, puis reçoit 3 emails au plus dans le
+  printemps, chacun à son moment d'après la météo de sa commune : 3 semaines avant la 1re tonte (révision de la tondeuse), quand
+  l'herbe est prête et qu'un jour favorable arrive, quand le sol est assez chaud pour semer (vers le parcours de semis guidé).
+  Français, anglais, allemand. Règles de la base, celles de l'app : textes des emails à relire quand une règle change.
+- `api/alerteTonte.cjs` (`POST /api/send?type=premiere-tonte`), table `alertes_tonte` (serveur uniquement, les deux bases). Envois par le
+  passage de pg_cron des publications (PROD seulement : sur STA, rien ne part, sauf la confirmation et les aperçus), du 1/02 au 30/06, de
+  9 h à 18 h, 40 par jour au plus, 2 jours entre deux emails. Adresse et commune effacées dès le dernier email ou l'arrêt, au plus tard le
+  30/06 (politique de confidentialité 5.9) ; comprise dans l'export et la suppression du compte qui porte la même adresse. Case facultative
+  de l'email du vendredi, en français seulement : inscrit avec la même confirmation.
+- Où la demander : page « Le calendrier de ma pelouse » en français et en allemand, sous les dates de la commune (`scripts/alerteTonte.mjs`) ;
+  accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). « Les dates
+  de votre commune » mène à cette page depuis 11 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
+  place du 1er encart ; cachée par le quiz d'hiver. Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
+  en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
+- Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le
+  serveur. Pilotage → Activité : part des lectures qui mènent à l'app ou à un email laissé (objectif du 30/06 : 12 %) ; Pilotage → Réseaux,
+  carte « 📬 Email du vendredi » : chiffres, exemples des emails et aperçus.
+
 ## Ligue d'hiver
 - Décision de Jordan du 19/10/2026 : du dimanche 1er novembre 2026 au samedi 30 janvier 2027, 13 semaines du dimanche au
   samedi (heure de Paris), un défi et un quiz de 3 questions par semaine, sans classement ; mise en prod en avance, seule,

@@ -667,7 +667,7 @@ async function fetchParcours() {
     const [visites, evenements, attente] = await Promise.all([
       lire(() => sb.from("site_visits").select("path, source, pays, langue, created_at").eq("signed_in", false).gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("funnel_events").select("step, path, meta, visite, created_at")
-        .in("step", ["page_view", "conseils_vue", "premium_souscrit", "premium_retracte", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER, "app_telecharger"])
+        .in("step", ["page_view", "conseils_vue", "premium_souscrit", "premium_retracte", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER, ...ETAPES_EMAIL, "app_telecharger"])
         .gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("pros_attente").select("source, created_at").gte("created_at", depuis).order("created_at")),
     ]);
@@ -685,7 +685,7 @@ async function fetchParcours() {
 // Premium payants (premium_souscrit).
 // Une mesure née pendant la période précédente n'a pas de comparaison (« avant » vide).
 const ENTREES_APP = ["/essai", "/signup", "/demo"];
-const MESURE_DEPUIS = { entrees: "2026-10-09", niveau: "2026-10-09", premium: "2026-10-31", articles: "2026-10-31", nouveautes: "2026-11-22",
+const MESURE_DEPUIS = { entrees: "2026-10-09", niveau: "2026-10-09", premium: "2026-10-31", nouveautes: "2026-11-22",
   inscription: "2026-12-22" };
 // Mesures de la mise en prod du 22/11 : photo d'exemple et ce qu'elle donne, partages en image, clics vers Amazon et, depuis,
 // vers la boutique LawnMaster (partenaire_clic)
@@ -696,6 +696,8 @@ const ETAPES_INSCRIPTION = ["auth_screen_view", "inscription_formulaire", "inscr
   "signup_completed"];
 // Outil « Le calendrier de ma pelouse » (page /calendrier-pelouse, scripts/calendrierPelouse.mjs)
 const ETAPES_CALENDRIER = ["calendrier_pelouse", "partage_calendrier"];
+// Email laissé par un visiteur : email du vendredi, alerte « première tonte » (demandes acceptées, comptées par la page)
+const ETAPES_EMAIL = ["email_demande", "alerte_demande"];
 const plusFrequents = (o, n = 6) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
 // comptes : identifiant → date de création ; profils : identifiant → données du profil
 function parcoursAcquisition(brut, comptes, profils) {
@@ -717,7 +719,7 @@ function parcoursAcquisition(brut, comptes, profils) {
   }
 
   const entrees = compteur("entrees"), niveau = compteur("niveau"), premium = { ...compteur("premium"), offre: 0, retractes: 0 };
-  const lectures = new Map(), entreesParVisite = new Map();
+  const lectures = new Map(), entreesParVisite = new Map(), emailsParVisite = new Map();
   for (const e of brut.evenements) {
     const j = jour(e.created_at), p = periode(j);
     if (e.step === "page_view" && e.meta?.niveau === "visiteur" && ENTREES_APP.includes(e.path)) {
@@ -728,9 +730,12 @@ function parcoursAcquisition(brut, comptes, profils) {
     if (e.step === "premium_souscrit") { ajouter(premium, p); if (p === "n" && e.meta?.offre) premium.offre++; }
     if (e.step === "premium_retracte" && p === "n") premium.retractes++;
     if (e.step === "conseils_vue" && p === "n" && e.visite && !lectures.has(e.visite)) lectures.set(e.visite, e.created_at);
+    if (ETAPES_EMAIL.includes(e.step) && p === "n" && e.visite) emailsParVisite.set(e.visite, e.created_at);
   }
-  // Articles qui mènent à l'app : visite qui lit un article puis entre dans l'app (même identifiant de visite)
-  const articles = { lecteurs: lectures.size, versApp: [...lectures].filter(([v, t]) => entreesParVisite.get(v) >= t).length, depuis: MESURE_DEPUIS.articles };
+  // Articles qui mènent à l'app ou à un email laissé : visite qui lit un article, puis entre dans l'app ou s'inscrit à un email
+  // (même identifiant de visite) ; utiles : l'un ou l'autre (objectif du 30/06/2027 : 12 % des lectures, CLAUDE.md)
+  const suivies = (...parVisite) => [...lectures].filter(([v, t]) => parVisite.some((suite) => suite.get(v) >= t)).length;
+  const articles = { lecteurs: lectures.size, versApp: suivies(entreesParVisite), emails: suivies(emailsParVisite), utiles: suivies(entreesParVisite, emailsParVisite) };
 
   const inscriptions = compteur(null);
   for (const creeLe of comptes.values()) ajouter(inscriptions, periode(jour(creeLe)));
@@ -738,7 +743,7 @@ function parcoursAcquisition(brut, comptes, profils) {
   return { debut, visites: { ...visites, sources: Object.entries(visites.sources).sort((a, b) => b[1] - a[1]).slice(0, 5) },
     entrees, inscriptions, premium, niveau, articles, nouveautes: nouveautes2211(brut, periode, jour),
     lieux: parcoursParLieu(brut, comptes, profils, debut, jour),
-    etapesInscription: etapesInscription(brut, debut, jour), calendrier: calendrierPelouse(brut, periode, jour, entreesParVisite),
+    etapesInscription: etapesInscription(brut, debut, jour), calendrier: calendrierPelouse(brut, periode, jour, entreesParVisite, emailsParVisite),
     telecharger: pageTelecharger(brut, periode, jour) };
 }
 
@@ -768,7 +773,7 @@ function parcoursParLieu(brut, comptes, profils, debut, jour) {
 
 // Outil « Le calendrier de ma pelouse » sur les 30 derniers jours : visites où un calendrier a été affiché, celles qui entrent
 // ensuite dans l'app, zones et moyens d'accès (une fois par zone et par onglet), pays autres que la France, partages
-function calendrierPelouse(brut, periode, jour, entreesParVisite) {
+function calendrierPelouse(brut, periode, jour, entreesParVisite, emailsParVisite) {
   const visites = new Map(), zones = {}, acces = {}, pays = {};
   let partages = 0;
   for (const e of brut.evenements) {
@@ -778,7 +783,7 @@ function calendrierPelouse(brut, periode, jour, entreesParVisite) {
     for (const [o, v] of [[zones, m.zone], [acces, m.acces], [pays, m.pays !== "FR" && m.pays]]) if (v) o[v] = (o[v] || 0) + 1;
     if (e.visite && !visites.has(e.visite)) visites.set(e.visite, e.created_at);
   }
-  return { visites: visites.size, versApp: [...visites].filter(([v, t]) => entreesParVisite.get(v) >= t).length, partages,
+  return { visites: visites.size, versApp: [...visites].filter(([v, t]) => entreesParVisite.get(v) >= t).length, emails: [...visites.keys()].filter((v) => emailsParVisite.has(v)).length, partages,
     zones: plusFrequents(zones, 8), acces: plusFrequents(acces), pays: plusFrequents(pays) };
 }
 

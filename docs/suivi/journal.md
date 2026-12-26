@@ -2997,3 +2997,9 @@ du premier onglet).
   et les partages, image de partage, encarts des articles, page Télécharger, Qui sommes-nous, Presse et kit presse, communiqué, emails, calendrier
   à imprimer refait ; en anglais « The right job, at the right time, for your lawn », en allemand « Das Richtige zur richtigen Zeit für deinen
   Rasen »). Titres pour Google, slogan déposé et sous-titre inchangés. À faire par Jordan : la présentation des réseaux et de Google Play.
+- 26/12/2026 — Alerte « première tonte » par email, sans compte (réponse 4 de Jordan), construite sur STA : demande depuis la page « Le calendrier
+  de ma pelouse », l'accueil visiteur de l'app et, par la nouvelle recherche « Les dates de votre commune », 11 articles de printemps ; 3 emails au
+  plus, en français, en anglais ou en allemand, dont un pour le semis (réponse 13). Politique de confidentialité : article 5.9, à valider par
+  Jordan. Fermée en production jusqu'à son go (ouverture prévue le 1/02). Pilotage : chiffres et exemples des emails, et part des lectures qui
+  mènent à l'app ou à un email laissé. Au passage : l'email du vendredi (`email_abonnes`) entre dans l'export et la suppression du compte qui
+  porte la même adresse.

@@ -204,6 +204,7 @@ export function Confidentialite() {
             <T texte={"• <0>Envoi d'emails liés au service</0> (bienvenue, confirmation, conseils et rappels d'entretien, alertes météo ; désactivables dans Paramètres ou depuis chaque email) — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Envoi d'emails de prospection commerciale</0> — Base légale : consentement (case optionnelle à l'inscription)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Emails sans compte</0> : « Le conseil de la semaine », avec un calendrier à imprimer offert, puis les nouveautés et les offres de Mongazon360 (inscription depuis les articles Conseils ou la page « Le calendrier de ma pelouse », article 5.7) — Base légale : consentement"} balises={[GRAS]} /><br/>
+            {ouvert("alerteTonte") && <><T texte={"• <0>Alerte « première tonte » par email, sans compte</0> (article 5.9) — Base légale : consentement"} balises={[GRAS]} /><br/></>}
             <T texte={"• <0>Notifications push</0> — Base légale : consentement"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Géolocalisation</0> (météo locale) — Base légale : consentement"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Connexion d'équipements</0> ({equipements}, à la demande de l'utilisateur dans « Mes équipements ») — Base légale : exécution du contrat"}
@@ -244,6 +245,7 @@ export function Confidentialite() {
             <T texte={"• <0>Parrainage :</0> tant que le compte est actif (supprimé avec le compte)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Équipements connectés :</0> jusqu'à leur déconnexion ou la suppression du compte ; seule la dernière mesure est conservée (chaque relevé remplace le précédent)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Emails sans compte (« Le conseil de la semaine », nouveautés et offres) :</0> jusqu'à la désinscription, et 3 ans au plus après la confirmation ; demande non confirmée : 30 jours ; après la désinscription, adresse effacée au bout de 30 jours (article 5.7)"} balises={[GRAS]} /><br/>
+            {ouvert("alerteTonte") && <><T texte={"• <0>Alerte « première tonte » :</0> demande non confirmée 30 jours ; adresse email et commune effacées dès le dernier email ou l'arrêt de l'alerte, au plus tard le 30 juin (article 5.9)"} balises={[GRAS]} /><br/></>}
             {ouvert("trouverUnPro", "demandes") && <><T texte={"• <0>« Trouver un pro » :</0> demande non confirmée 30 jours, demande confirmée 12 mois, puis suppression automatique (article 5.6)"} balises={[GRAS]} /><br/></>}
             <T texte={"• <0>Avis sur l'application :</0> 2 ans après la réponse, puis suppression automatique ; supprimé avec le compte (article 5.8)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Copies de sauvegarde :</0> chaque nuit, une copie chiffrée de la base de données est faite pour pouvoir la remettre en état après une panne ; elle est gardée 30 jours. Une donnée supprimée de l'application disparaît donc aussi des copies, 30 jours plus tard au plus"} balises={[GRAS]} /><br/>
@@ -296,6 +298,14 @@ export function Confidentialite() {
             <T texte={"<0>Conservation :</0> 2 ans après la réponse, puis suppression automatique ; votre avis est supprimé avec votre compte."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Destinataires :</0> l'équipe Mongazon360 uniquement, avec son prestataire technique Supabase (base de données). Votre avis n'est jamais publié."} balises={[GRAS]} />
           </SubSection>
+
+          {ouvert("alerteTonte") && <SubSection title={t("5.9 Alerte « première tonte » par email, sans compte")}>
+            {t("Les personnes qui demandent à être prévenues de leur première tonte, sans créer de compte (page « Le calendrier de ma pelouse » ou accueil de l'application), nous transmettent leur adresse email et leur commune. Nous enregistrons aussi les coordonnées, le pays et la zone climatique de cette commune, la langue de la page, les dates de la demande, de la confirmation et des emails envoyés, la page et l'origine de la visite et, si la case facultative est cochée, l'inscription au « Conseil de la semaine » (article 5.7).")}<br/><br/>
+            <T texte={"<0>Finalité :</0> envoyer trois emails au plus au printemps, au bon moment d'après la météo de la commune (préparer la tondeuse, première tonte, semis) ; ces emails présentent aussi l'application — Base légale : consentement (demande de la personne, puis confirmation par un clic dans l'email reçu)."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Arrêt :</0> à tout moment, en un clic, par le lien présent dans chaque email ou par le bouton de désinscription de votre messagerie, ou en écrivant à contact@mongazon360.fr. Les visites du site venues de ces emails sont comptées sans être rattachées à votre adresse."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Conservation :</0> demande non confirmée : 30 jours, puis suppression automatique ; alerte confirmée : l'adresse email, la commune et ses coordonnées sont effacées dès le dernier email ou l'arrêt de l'alerte, au plus tard le 30 juin. Seules restent alors des dates, la langue, le pays, la zone climatique et la page de la demande, sans donnée permettant de vous identifier."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Destinataires :</0> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Open-Meteo reçoit seulement les coordonnées de la commune, pour sa météo, jamais votre adresse. Votre adresse n'est jamais vendue ni transmise à un partenaire."} balises={[GRAS]} />
+          </SubSection>}
         </Section>
 
         <Section title={t("6. Destinataires de vos données")}>

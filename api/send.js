@@ -997,6 +997,12 @@ module.exports = async function handler(req, res) {
         }
       } catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — tâche planifiée", e, { "Créneau": slot }); }
 
+      // ── Alerte « première tonte », le MATIN : durées de conservation (alerteTonte.cjs) ──
+      if (slot === "matin") {
+        try { await require("./alerteTonte.cjs").entretien(supabase); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Alerte première tonte — tâche du matin", e); }
+      }
+
       // ── « Trouver un pro », le MATIN : demandes proposées aux pros suivants, relances, Premium offert, durées de conservation (pros.cjs) ──
       if (slot === "matin") {
         try { await require("./pros.cjs").entretien(supabase); }
@@ -1058,6 +1064,12 @@ module.exports = async function handler(req, res) {
         // Emails de bienvenue des nouveaux abonnés (api/emailsProgramme.cjs)
         try { emails += await require("./emailsProgramme.cjs").envoyerBienvenue(supabase); }
         catch (e) { await require("./alerting.cjs").reportServerError("Emails de bienvenue des abonnés — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
+      }
+      // Alertes « première tonte » du jour, d'après la météo de chaque commune (api/alerteTonte.cjs)
+      const resteAlertes = Math.min(20000, 45000 - (Date.now() - debut));
+      if (resteAlertes > 5000) {
+        try { emails += await require("./alerteTonte.cjs").envoyerDu(supabase, { budgetMs: resteAlertes }); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Alerte première tonte — envois du jour", e, { "Déclencheur": "pg_cron" }); }
       }
       // Statistiques des réseaux, une fois par jour à partir de 21 h (heure de Paris), dans le temps qui reste (reseaux.cjs)
       let stats = null;
@@ -1329,6 +1341,13 @@ module.exports = async function handler(req, res) {
   // POST /api/send?type=email&action=desinscrire&jeton=… — désinscription en un clic des messageries (RFC 8058)
   // ════════════════════════════════════════════════════════════════════════
   if (type === "email") return require("./emailSemaine.cjs").handler(req, res);
+
+  // ════════════════════════════════════════════════════════════════════════
+  // ALERTE « PREMIÈRE TONTE » — par email, sans compte (page « Le calendrier de ma pelouse », accueil visiteur) : api/alerteTonte.cjs
+  // POST /api/send?type=premiere-tonte { action: "demander" | "confirmer" | "arreter", … } — public ; …&action=arreter&jeton=… :
+  // arrêt en un clic des messageries (RFC 8058)
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "premiere-tonte") return require("./alerteTonte.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
   // AVIS SUR L'APP — carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours d'utilisation : api/avis.cjs

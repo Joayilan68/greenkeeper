@@ -240,15 +240,32 @@ ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagn
 `;
 }
 
+// Texte légal (écran de l'app), dans la langue de la page
+const pageLegale = (chemin) => enFrancais() ? chemin : `${adresse(LANGUES_SITE[0], chemin)}?langue=${langueSite().code}`;
+
 // Pied de page dans une autre langue : guides, calendrier, app, textes légaux (écrans de l'app, dans la langue de la page)
 const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${
   [["/mentions-legales", t("Mentions légales")], ["/confidentialite", t("Confidentialité")], ["/cookies", t("Cookies")]]
-    .map(([chemin, nom]) => `<a href="${adresse(LANGUES_SITE[0], chemin)}?langue=${langueSite().code}">${nom}</a>`).join("")}`;
+    .map(([chemin, nom]) => `<a href="${pageLegale(chemin)}">${nom}</a>`).join("")}`;
 
 // avantQuiz : encart caché pendant la ligue d'hiver, quand la question de la semaine prend sa place (scripts/quizArticle.mjs)
-const encart = (theme, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${theme.icone}</span><div>
+export const encart = (theme, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${theme.icone}</span><div>
 <strong>${typo(esc(t(theme.titre)))}</strong><p>${typo(esc(t(theme.texte)))}</p><a class="btn" href="${lien(theme.cible, `${theme.id}-${position}`, campagne)}">${esc(t(theme.bouton))}</a>${
   theme.mention ? `<small><a href="${esc(theme.mention.lien)}">${esc(theme.mention.texte)}</a></small>` : ""}</div></aside>`;
+
+// Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart
+// et ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
+// ouverte. Pas en anglais, dont la page n'a qu'une zone, sans recherche.
+export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
+  "calendrier-entretien-pelouse", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
+const avecDates = (slug) => ouverture.ouvert("alerteTonte") && langueSite().code !== "en" && ARTICLES_DATES.includes(slug);
+const datesCommune = () => `<aside class="app dates-commune" hidden><span class="ico" aria-hidden="true">📅</span><div><strong>${t("Les dates de votre commune")}</strong>
+<p>${typo(t("Première tonte, semis, engrais : tapez votre commune ou votre code postal. Vous pourrez aussi demander à être prévenu par email, au bon moment."))}</p>
+<form><input type="search" placeholder="${t("Orléans, 45000…")}" aria-label="${t("Votre commune ou votre code postal")}" required minlength="2" maxlength="80" autocomplete="off" enterkeyhint="search" /><button class="btn" type="submit">${t("Voir mes dates")}</button></form></div></aside>`;
+const CSS_DATES = `
+.dates-commune>div{flex:1}.dates-commune form{display:flex;flex-wrap:wrap;gap:8px}.dates-commune input{flex:1 1 190px;min-width:0;padding:10px 12px;border:1px solid #b9d3bd;border-radius:10px;background:#fff;font:inherit;font-size:16px;color:#1f2d24}.dates-commune .btn{border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}`;
+const scriptDates = () => `<script>(function(){var e=document.currentScript.previousElementSibling,b=e.previousElementSibling,m=+new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}).slice(5,7);
+if(m>4&&m<11)return;b.hidden=false;e.hidden=true;b.querySelector("form").addEventListener("submit",function(ev){ev.preventDefault();var v=b.querySelector("input").value.trim();if(v.length>1)location.href=${JSON.stringify(langueSite().calendrier)}+"#commune="+encodeURIComponent(v);});})();</script>`;
 
 // Bandeau sous le titre d'un article, sans cacher le texte (version validée par Jordan le 31/10/2026) ; de décembre à février,
 // la promesse d'hiver du plan de printemps (PRINTEMPS, ci-dessus)
@@ -308,11 +325,14 @@ export function decouper(html) {
     : [html.slice(0, apresBref), html.slice(apresBref)];
 }
 
-// apresBref : bloc placé juste après « En bref », avant le 1er encart (sommaire de l'article sur téléphone)
-function avecEncarts(html, [haut, milieu], campagne, apresBref = "") {
+// apresBref : bloc placé juste après « En bref », avant le 1er encart (sommaire de l'article sur téléphone) ; dates : article avec la
+// recherche de commune (ARTICLES_DATES)
+function avecEncarts(html, [haut, milieu], campagne, apresBref = "", dates = false) {
   const [debut, suite, fin] = decouper(html);
   const quiz = enFrancais() ? blocQuiz({ lienJouer: lien("/signup", "quiz-question", campagne), url: SUPABASE_URL, anon: SUPABASE_ANON, page: campagne }) : "";
-  return debut + apresBref + encart(haut, "haut", campagne, false, enFrancais()) + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
+  const premier = dates ? `<div${enFrancais() ? " data-avant-quiz" : ""}>${datesCommune()}${encart(haut, "haut", campagne)}${scriptDates()}</div>`
+    : encart(haut, "haut", campagne, false, enFrancais());
+  return debut + apresBref + premier + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
 }
 
 // Mise en forme des articles au style de la rubrique : « En bref » en carte, tableaux dans un cadre qui défile sur téléphone,
@@ -457,11 +477,11 @@ ${bandeau(a.slug)}</div></section>`;
   }).join("")}</div></section>` : "";
   const body = `<div class="colonnes"><div class="col">
 <article>${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" />` : ""}
-${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel))}</article>${enFrancais()
+${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel, avecDates(cle(a))))}</article>${enFrancais()
   ? encartPro(a.slug) + blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug)) + encartEmail(`conseils/${a.slug}`) : ""}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
 ${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
-    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (enFrancais() ? CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
+    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (avecDates(cle(a)) ? CSS_DATES : "") + (enFrancais() ? CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
 }
 
 // ── Pages « Qui sommes-nous », « Devenir partenaire » et « Presse », au style des articles ────────────────────────────
@@ -845,32 +865,38 @@ export const CSS_EMAIL = `
 .email.cadeau img{grid-column:2;grid-row:1/4;align-self:center;width:150px;height:auto;margin:0 6px 0 0;border-radius:6px;box-shadow:0 8px 22px rgba(26,71,49,.24);transform:rotate(2deg)}
 @media(max-width:620px){.email button{width:100%}.email.cadeau{display:block}.email.cadeau img{float:right;width:96px;margin:4px 0 10px 16px}.email.cadeau form{clear:both}}`;
 
-export function encartEmail(page, calendrier = false) {
-  const t = EMAIL_SEMAINE, c = CALENDRIER_OFFERT && CALENDRIER, x = calendrier && c ? c.page : t;
-  const tete = `<strong>${x === t ? "📬" : "🖨️"} ${typo(esc(x.titre))}</strong><p>${typo(esc(annee(x.texte)))}</p>${
-    !c ? "" : x === t ? `<p class="offre">🎁 ${typo(esc(annee(c.cadeau)))}</p>` : `<p class="offre" hidden>📍 Votre région : <span></span></p>`}`;
-  return `<aside class="email${c ? " cadeau" : ""}"${x === t ? "" : ` id="recevoir"`} data-page="${esc(page)}">${
-    c ? `<img src="${annee(c.apercu)}" alt="${typo(`Aperçu du calendrier ${c.annee} de la pelouse à imprimer`)}" loading="lazy" width="420" height="594" />` : ""}<div>${tete}</div>
-<form><input type="email" name="email" placeholder="${esc(t.champ)}" aria-label="${esc(t.champ)}" required maxlength="120" autocomplete="email" />
-<label class="email-accord"><input type="checkbox" name="accord" /><span>${typo(esc(t.accord))}</span></label>
-<label class="piege" aria-hidden="true">Ne pas remplir<input name="piege" tabindex="-1" autocomplete="off" /></label>
-<button class="btn" type="submit">${esc(x.bouton)}</button>
+// Formulaire d'un encart « .email » (email du vendredi, alerte « première tonte » : scripts/alerteTonte.mjs), puis son envoi à
+// /api/send?type=<type>. propre(formulaire) : ce que l'encart ajoute à la demande, ou le message qui l'arrête. Demande acceptée comptée
+// à part (étape de funnel_events, avec la visite) : l'adresse email n'accompagne jamais la mesure
+export const formulaireEmail = ({ accord, facultatif, bouton, petit, merci }) => `<form><input type="email" name="email" placeholder="${t("Votre email")}" aria-label="${t("Votre email")}" required maxlength="120" autocomplete="email" />
+${accord ? `<label class="email-accord"><input type="checkbox" name="accord" /><span>${facultatif ? "<b>Facultatif :</b> " : ""}${typo(esc(accord))}</span></label>
+` : ""}<label class="piege" aria-hidden="true">${t("Ne pas remplir")}<input name="piege" tabindex="-1" autocomplete="off" /></label>
+<button class="btn" type="submit">${esc(bouton)}</button>
 <p class="email-etat" role="status" aria-live="polite"></p>
-<small>${typo(esc((c || t).petit))} <a href="/confidentialite">Confidentialité</a></small></form>
-<p class="email-merci" hidden>📬 ${typo(esc((c || t).merci))}</p></aside>
-<script>(function(){
-var a=document.querySelector(".email"),f=a.querySelector("form"),etat=a.querySelector(".email-etat"),b=f.querySelector("button"),ouvert=Date.now();
-f.addEventListener("submit",function(ev){ev.preventDefault();var d=new FormData(f),p=new URLSearchParams(location.search),cap=null;
-try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-var corps={action:"inscription",email:String(d.get("email")||"").trim(),accord:f.querySelector("[name=accord]").checked,piege:String(d.get("piege")||""),
-duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null,region:a.getAttribute("data-region")||undefined};
-if(!corps.accord){etat.textContent=${JSON.stringify(typo(t.sansAccord))};return;}
-b.disabled=true;etat.textContent="Envoi en cours…";
-fetch("/api/send?type=email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)})
-.then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"");});})
-.then(function(){f.hidden=true;a.querySelector(".email-merci").hidden=false;})
-.catch(function(e){b.disabled=false;etat.textContent=e.message||"L'inscription n'a pas abouti. Réessayez dans un instant.";});
-});})();</script>`;
+<small>${typo(esc(petit))} <a href="${pageLegale("/confidentialite")}">${t("Confidentialité")}</a></small></form>
+<p class="email-merci" hidden>📬 ${typo(esc(merci))}</p>`;
+export const scriptInscription = () => `function inscrire(a,type,etape,propre){var f=a.querySelector("form"),etat=a.querySelector(".email-etat"),b=f.querySelector("button"),ouvert=Date.now(),U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
+f.addEventListener("submit",function(ev){ev.preventDefault();var p=new URLSearchParams(location.search),cap=null,vis=null,ajout=propre(f);
+if(typeof ajout==="string"){etat.textContent=ajout;return;}
+try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));vis=sessionStorage.getItem("mg360_visite");}catch(e){}
+var d={email:f.email.value.trim(),piege:f.piege.value,duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null};
+b.disabled=true;etat.textContent=${JSON.stringify(t("Envoi en cours…"))};
+fetch("/api/send?type="+type,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign(d,ajout))})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw {refus:j.error};});})
+.then(function(){b.disabled=false;etat.textContent="";f.hidden=true;a.querySelector(".email-merci").hidden=false;
+if(U&&A&&!navigator.webdriver&&!${ROBOT_UA}.test(navigator.userAgent))fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({step:etape,meta:{page:d.page,source:d.source},path:location.pathname,visite:vis})}).catch(function(){});})
+.catch(function(e){b.disabled=false;etat.textContent=e.refus||${JSON.stringify(t("L'inscription n'a pas abouti. Réessayez dans un instant."))};});});}`;
+
+export function encartEmail(page, calendrier = false) {
+  const e = EMAIL_SEMAINE, c = CALENDRIER_OFFERT && CALENDRIER, x = calendrier && c ? c.page : e;
+  const tete = `<strong>${x === e ? "📬" : "🖨️"} ${typo(esc(x.titre))}</strong><p>${typo(esc(annee(x.texte)))}</p>${
+    !c ? "" : x === e ? `<p class="offre">🎁 ${typo(esc(annee(c.cadeau)))}</p>` : `<p class="offre" hidden>📍 Votre région : <span></span></p>`}`;
+  return `<aside class="email${c ? " cadeau" : ""}"${x === e ? "" : ` id="recevoir"`} data-page="${esc(page)}">${
+    c ? `<img src="${annee(c.apercu)}" alt="${typo(`Aperçu du calendrier ${c.annee} de la pelouse à imprimer`)}" loading="lazy" width="420" height="594" />` : ""}<div>${tete}</div>
+${formulaireEmail({ accord: e.accord, bouton: x.bouton, petit: (c || e).petit, merci: (c || e).merci })}</aside>
+<script>(function(){var a=document.currentScript.previousElementSibling;
+${scriptInscription()}
+inscrire(a,"email","email_demande",function(f){return f.accord.checked?{action:"inscription",accord:true,region:a.getAttribute("data-region")||undefined}:${JSON.stringify(typo(e.sansAccord))};});})();</script>`;
 }
 
 // Page /email : le lien de confirmation ou de désinscription de nos emails (?confirmer=<jeton> ou ?desinscrire=<jeton>)

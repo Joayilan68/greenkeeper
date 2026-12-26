@@ -2578,5 +2578,12 @@
  "Le paiement n'a pas pu s'ouvrir : rien n'a été débité. Réessayez dans quelques minutes, ou écrivez-nous à contact@mongazon360.fr.": "Die Bezahlseite konnte nicht geöffnet werden: Es wurde nichts abgebucht. Versuch es in ein paar Minuten noch einmal oder schreib uns an contact@mongazon360.fr.",
  "Les CGV et le démarrage immédiat de Premium doivent être acceptés avant le paiement.": "Bitte stimme vor dem Bezahlen den AGB und dem sofortigen Start von Premium zu.",
  "Votre connexion a expiré. Rechargez la page, puis réessayez.": "Deine Sitzung ist abgelaufen. Lade die Seite neu und versuch es noch einmal.",
- "L'abonnement est momentanément indisponible. Merci de réessayer dans quelques minutes.": "Das Abo ist gerade nicht verfügbar. Bitte versuch es in ein paar Minuten noch einmal."
+ "L'abonnement est momentanément indisponible. Merci de réessayer dans quelques minutes.": "Das Abo ist gerade nicht verfügbar. Bitte versuch es in ein paar Minuten noch einmal.",
+ "🔔 Pas de compte ? Sois prévenu par email, au bon moment ›": "🔔 Kein Konto? Lass dir per E-Mail Bescheid sagen, zur richtigen Zeit ›",
+ "D'après la météo de ta commune, un email 3 semaines avant ta première tonte (le temps de faire réviser la tondeuse), un autre quand ton gazon est prêt, le dernier quand le sol est assez chaud pour semer.": "Je nach Wetter an deinem Ort: eine E-Mail 3 Wochen vor dem ersten Mähen (rechtzeitig für die Wartung des Rasenmähers), eine weitere, wenn dein Rasen bereit ist, und die letzte, wenn der Boden warm genug für die Aussaat ist.",
+ "D'après la météo de ta commune, un email quand ton gazon est prêt à tondre, un autre quand le sol est assez chaud pour semer.": "Je nach Wetter an deinem Ort: eine E-Mail, wenn dein Rasen bereit zum Mähen ist, und eine, wenn der Boden warm genug für die Aussaat ist.",
+ "Me prévenir": "Sag mir Bescheid",
+ "Presque fini : confirme ton alerte avec le lien reçu par email (pense à regarder dans les indésirables).": "Fast geschafft: Bestätige deine Erinnerung mit dem Link in der E-Mail (schau auch im Spam-Ordner nach).",
+ "Gratuit et sans compte, 3 emails au plus. L'alerte ne compte qu'après ton clic dans l'email de confirmation. Ces emails présentent aussi l'app. Ton adresse et ta commune sont effacées après le dernier.": "Kostenlos und ohne Konto, höchstens 3 E-Mails. Die Erinnerung gilt erst nach deinem Klick in der Bestätigungs-E-Mail. Diese E-Mails stellen auch die App vor. Deine Adresse und dein Ort werden nach der letzten gelöscht.",
+ "Envoi en cours…": "Wird gesendet…"
 }

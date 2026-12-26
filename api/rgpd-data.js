@@ -43,7 +43,9 @@ async function getClerkUserEmail(userId) {
   }
 }
 
-// ── Liste d'attente « Trouver un pro » : ligne du compte connecté ou de son email (une ligne par email, en minuscules) ──
+// ── Données rattachées à l'email du compte (gardé en minuscules) : liste d'attente « Trouver un pro », alerte « première tonte »,
+// email du vendredi ──
+const PAR_EMAIL = ["pros_attente", "alertes_tonte", "email_abonnes"];
 const CHAMPS_PROS = "id, email, code_postal, departement, travaux, page, source, campagne, created_at, updated_at, email_envoye, prevenu_le";
 const avecEmail = (email, requete) => (email ? requete(email.toLowerCase()) : Promise.resolve({ data: [] }));
 
@@ -185,6 +187,8 @@ module.exports = async function handler(req, res) {
         prosEmailRes,
         demandesProRes,
         avisRes,
+        alerteRes,
+        vendrediRes,
       ] = await Promise.allSettled([
         supabase.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
         supabase.from("histories").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
@@ -207,6 +211,8 @@ module.exports = async function handler(req, res) {
         avecEmail(email, (e) => supabase.from("pros_attente").select(CHAMPS_PROS).eq("email", e)),
         require("./pros.cjs").sesDemandes(supabase, { userId, email }).then((data) => ({ data })),
         supabase.from("avis_utilisateurs").select("note, manque, langue, premium, anciennete_jours, created_at").eq("user_id", userId),
+        avecEmail(email, (e) => supabase.from("alertes_tonte").select("commune, langue, statut, demande_le, confirme_le, envois").eq("email", e)),
+        avecEmail(email, (e) => supabase.from("email_abonnes").select("statut, accord, demande_le, confirme_le, desinscrit_le").eq("email", e)),
       ]);
 
       const getData = (r) => (r.status === "fulfilled" ? r.value?.data : null);
@@ -258,6 +264,8 @@ module.exports = async function handler(req, res) {
         liste_attente_trouver_un_pro: prosAttente,
         demandes_trouver_un_pro: getData(demandesProRes) || [],
         avis_sur_l_app:      getData(avisRes) || [],
+        alerte_premiere_tonte: getData(alerteRes) || [],
+        email_du_vendredi:   getData(vendrediRes) || [],
         abonnement_push:     getData(pushSubRes) ? "Présent (détails masqués pour sécurité)" : "Aucun",
       });
     } catch (e) {
@@ -341,9 +349,11 @@ module.exports = async function handler(req, res) {
         }
       });
 
-      const { error: errProsEmail } = await avecEmail(email, (e) => supabase.from("pros_attente").delete().eq("email", e));
-      if (email) report.supabase_tables["pros_attente (email du compte)"] = errProsEmail ? `⚠️ ${errProsEmail.message}` : "✅ supprimé";
-      if (errProsEmail) report.errors.push(`Supabase.pros_attente (email): ${errProsEmail.message}`);
+      for (const table of email ? PAR_EMAIL : []) {
+        const { error } = await avecEmail(email, (e) => supabase.from(table).delete().eq("email", e));
+        report.supabase_tables[`${table} (email du compte)`] = error ? `⚠️ ${error.message}` : "✅ supprimé";
+        if (error) report.errors.push(`Supabase.${table} (email): ${error.message}`);
+      }
 
       // Demandes « Trouver un pro » (compte ou email) : annulées, contacts pas encore appelés remboursés au pro, puis effacées
       try {

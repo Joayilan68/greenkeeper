@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import BarreVisiteur from "../components/BarreVisiteur";
+import FormulaireEmail from "../components/FormulaireEmail";
 import ARGUMENTS from "../lib/argumentsApp.json";
 import EMAIL_SEMAINE from "../lib/emailSemaine.json";
 import { chargerListe, chargerArticle, trier, saisonDe, jourParis, estNouveau, NOMS_SAISONS, dateLongue, insecables } from "../lib/conseilsApp";
@@ -86,29 +87,6 @@ function InscriptionEmail({ slug }) {
   const { encart, calendrier } = EMAIL_SEMAINE, { annee } = calendrier;
   const cadeau = annee >= Number(jourParis().slice(0, 4)) ? calendrier : null;
   const { petit, merci } = cadeau || encart;
-  const [ouvert] = useState(() => Date.now());
-  const [email, setEmail] = useState("");
-  const [accord, setAccord] = useState(false);
-  const [etat, setEtat] = useState({ envoi: false, message: "", fait: false });
-  const champ = { width: "100%", boxSizing: "border-box", fontFamily: "inherit", fontSize: 16, padding: "10px 12px", borderRadius: 12,
-    border: "1px solid rgba(165,214,167,0.35)", background: "rgba(0,0,0,0.25)", color: C.text };
-  async function envoyer(ev) {
-    ev.preventDefault();
-    if (!accord) return setEtat({ envoi: false, message: insecables(encart.sansAccord), fait: false });
-    setEtat({ envoi: true, message: "Envoi en cours…", fait: false });
-    let cap = null;
-    try { cap = JSON.parse(sessionStorage.getItem("mg360_utm_capture")); } catch { /* origine inconnue */ }
-    try {
-      const r = await fetch("/api/send?type=email", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "inscription", email: email.trim(), accord, duree: Date.now() - ouvert, page: `lire/${slug}`,
-          source: String(cap?.source || "direct").slice(0, 40), campagne: cap?.campaign ? String(cap.campaign).slice(0, 80) : null }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || "");
-      setEtat({ envoi: false, message: "", fait: true });
-    } catch (e) {
-      setEtat({ envoi: false, message: e.message || "L'inscription n'a pas abouti. Réessayez dans un instant.", fait: false });
-    }
-  }
   return (
     <aside data-tuile="lire-email" style={{ ...encadre, display: "block" }}>
       <div style={{ fontSize: 15, fontWeight: 800, color: "#fff", lineHeight: 1.35 }}>📬 {insecables(encart.titre)}</div>
@@ -120,20 +98,8 @@ function InscriptionEmail({ slug }) {
           <p style={{ fontSize: 14, color: C.text, lineHeight: 1.5, margin: 0 }}>🎁 {insecables(cadeau.cadeau.replace("{annee}", annee))}</p>
         </div>
       )}
-      {etat.fait ? <p style={{ fontSize: 14, fontWeight: 800, color: C.accent, margin: 0 }}>📬 {insecables(merci)}</p> : (
-        <form onSubmit={envoyer}>
-          <input type="email" required maxLength={120} autoComplete="email" placeholder={encart.champ} aria-label={encart.champ}
-            value={email} onChange={e => setEmail(e.target.value)} style={champ} />
-          <label style={{ display: "flex", alignItems: "flex-start", gap: 9, marginTop: 10, fontSize: 13, color: C.text, lineHeight: 1.45, cursor: "pointer" }}>
-            <input type="checkbox" checked={accord} onChange={e => setAccord(e.target.checked)} style={{ width: 18, height: 18, flex: "none", margin: "1px 0 0" }} />
-            <span>{insecables(encart.accord)}</span>
-          </label>
-          <button type="submit" disabled={etat.envoi} style={{ ...boutonVert, width: "100%", marginTop: 10, opacity: etat.envoi ? 0.6 : 1 }}>{encart.bouton}</button>
-          {etat.message && <p role="status" style={{ fontSize: 13, color: etat.envoi ? C.muted : "#ef9a9a", margin: "8px 0 0" }}>{etat.message}</p>}
-          <p style={{ fontSize: 11, color: C.soft, lineHeight: 1.5, margin: "10px 0 0" }}>{insecables(petit)}{" "}
-            <a href="/confidentialite" style={{ color: C.soft }}>Confidentialité</a></p>
-        </form>
-      )}
+      <FormulaireEmail type="email" etape="email_demande" page={`lire/${slug}`} champ={encart.champ} accord={encart.accord} sansAccord={encart.sansAccord}
+        bouton={encart.bouton} petit={petit} merci={merci} ajout={(accord) => ({ action: "inscription", accord })} />
     </aside>
   );
 }

@@ -23,6 +23,9 @@
 //                         Conseils ; « app », boutons « 🛒 Amazon » (BoutonAmazon.jsx) ; « bob », liens de Bob
 //   • partenaire_clic   → clic vers la boutique LawnMaster (meta.origine : « article » ou « app » ; meta.produit ;
 //                         meta.cookie : cookie d'Awin accepté ou non, src/lib/cookieBoutique.mjs)
+//   • email_demande, alerte_demande → inscription à l'email du vendredi ou à l'alerte « première tonte » acceptée (meta.page,
+//                         meta.source ; FormulaireEmail.jsx et pages du site, jamais l'adresse) ; alerte_confirmee : lien de
+//                         confirmation cliqué (écrit par le serveur, api/alerteTonte.cjs)
 //
 // Les vues (landing_view, auth_screen_view) sont limitées à 1 par SESSION de
 // navigateur pour que l'entonnoir soit comparable étape par étape. Les clics
