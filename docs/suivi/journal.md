@@ -3006,3 +3006,6 @@ du premier onglet).
 - 26/12/2026 — Invitation à noter l'app sur Google Play (réponse 15 de Jordan), sur STA : une carte de l'accueil, la même pour tous, dans l'app du
   Google Play, après 14 jours et 3 actions notées ; « Plus tard » la reporte de 60 jours, 2 fois au plus. Rien n'est ajouté sous le diagnostic ni
   sur l'iPhone. Fermée en production jusqu'au go de Jordan.
+- 26/12/2026 — Plan « Trouver un pro » de mars mis au budget de 50 € par mois : 10 jours de pub en février, 10 en mars, les autres pubs attendent. Fiche
+  Google Play : nouvelle description prête à coller par Jordan début février (promesse unique en tête, semis plus haut, ligue d'hiver et
+  « température réelle du sol » retirées). Premier bilan de la cible « semer ou regarnir » programmé le 30/04.
