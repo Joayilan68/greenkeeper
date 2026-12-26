@@ -38,6 +38,24 @@
   Paiement de Premium dans l'app Android (Google Play) : en attente tant que les téléchargements ne décollent pas (décision de
   Jordan du 23/12/2026) ; nombre affiché sur la fiche publique lu dans le point du lundi (10+ le 23/12), Jordan prévenu à 100+.
 
+## Plan de janvier à juin 2027
+- 16 réponses de Jordan du 26/12/2026 ; plan : https://claude.ai/artifact/VRcZKFJ7CRMxEr6fyERkH9 (dates, qui fait quoi, budget, objectifs), à tenir à
+  jour après chaque décision. Ces règles passent avant le texte des tâches programmées.
+- Cap initial gardé : pas de gel (altitude, rapport mensuel de Bob, Homey et widget à leur date), 4 publications par semaine, inscription
+  et hébergement inchangés, Premium vendu en allemand et en anglais dès l'ouverture (mi-mars), tous les revenus testés ensemble. Rien
+  d'ajouté sur l'iPhone ni sous le diagnostic. La presse d'abord : 37 rédactions, puis 20 de plus avant le 29/01.
+- Une seule promesse partout : « Le bon geste, au bon moment, pour ta pelouse » (« votre pelouse » dans les textes en « vous ») ; le
+  slogan déposé et le sous-titre « Votre expert gazon » restent.
+- Cible de la communication (publications, vidéos, articles, emails, presse ; pas l'app) à partir du 15/01/2027 : ceux qui sèment ou
+  regarnissent, pour 2 publications sur 4 au moins ; bilan le 30/04. Articles : calendrier du journal (26/12/2026).
+- Pub : 50 € par mois au plus jusqu'à fin juin, une seule à la fois, 5 € par jour pendant 10 jours : paysagistes (8/02), « Trouver un pro »
+  autour de la zone pilote (8/03), semis (12/04), puis la meilleure ; jusqu'à 250 € le mois suivant si elle amène des abonnés. Les autres
+  pubs attendent. Jordan donne 15 h par semaine en février et mars.
+- Objectifs du 30/06/2027, à la place de ceux du 15/02 et du 1/03, comparés chaque lundi (alerte entre parenthèses) : 300 visites par semaine
+  de mars à juin (150) ; 12 % des lectures mènent à l'app ou à un email laissé (6 %) ; 150 nouveaux comptes de mars à juin (75) ; 35 % de
+  comptes revenus après une semaine (20 %) ; 40 comptes actifs par semaine (20) ; 5 abonnés Premium (2) ; 30 demandes « Trouver un
+  pro » (10) ; 10 équipements connectés (3).
+
 ## Échanges avec Jordan
 - Demande de Jordan du 12/12/2026 : toujours dire précisément ce qui est attendu de lui (quoi faire, où, ce qu'il doit voir,
   quoi répondre, si possible avec un modèle de réponse à compléter) et donner le lien complet de chaque page à vérifier

@@ -2980,3 +2980,20 @@ du premier onglet).
   et soir, utilisateur prévenu puis rassuré ; 3) la température du sol n'est plus dite « réelle » : c'est une estimation, sauf avec un
   capteur connecté (« Choisir son niveau », compte à rebours, parcours de semis). Trouvé en relançant tous les essais et corrigé : une
   conversation avec Bob trop longue pour la limite de Groq restait sans réponse ; il répond maintenant à la dernière question seule.
+- 26/12/2026 — Les 16 décisions de Jordan. Oui : une seule promesse partout (« Le bon geste, au bon moment, pour ta pelouse ») ; alerte
+  « première tonte » par email, sans compte ; objectifs du 30/06 à la place de ceux du 15/02 et du 1/03 ; communication tournée vers ceux qui
+  sèment ou regarnissent ; invitation à noter l'app sur Google Play. Non : gel des fonctions, inscription allégée, 2 publications par
+  semaine, un seul revenu testé, allemand et anglais en gratuit seulement, hébergement payant pour l'instant, relecture par un
+  professionnel, mention de l'iPhone, question sous le diagnostic, entretiens avec des utilisateurs (la presse d'abord). Moyens : 15 h par
+  semaine en février et mars, 50 € de pub par mois, cinq fois plus si les résultats amènent des abonnés. Plan de janvier à juin remis le jour
+  même (lien dans CLAUDE.md).
+- 26/12/2026 — Articles tournés vers le semis à partir du 15/01 (décision du jour ; ce calendrier remplace celui de la tâche « Articles
+  d'hiver ») : vendredis 15/01 « Regarnir sa pelouse au printemps », 22/01 « Combien de graines de gazon au m² », 29/01 « Arroser un semis de
+  gazon », 5/02 « Gazon qui ne lève pas », puis la fin de la série des mois (octobre, novembre, septembre) les 12, 19 et 26/02 ; mardis 19/01
+  creer-pelouse, 26/01 temps-pousse-gazon ou quand-semer-gazon selon les chiffres, 2/02 semer-gazon-printemps, 9/02 premiere-tonte-printemps,
+  16/02 scarifier-pelouse, 23/02 aerer-pelouse-carottage ; gazon-ombre en mars. Réserves des quiz : ni seuils de température du sol ni engrais
+  de démarrage dans ce qui paraît du 17 au 30/01.
+- 26/12/2026 — Une seule promesse sur STA : « Le bon geste, au bon moment, pour ta pelouse » (accueil visiteur, description du site pour Google
+  et les partages, image de partage, encarts des articles, page Télécharger, Qui sommes-nous, Presse et kit presse, communiqué, emails, calendrier
+  à imprimer refait ; en anglais « The right job, at the right time, for your lawn », en allemand « Das Richtige zur richtigen Zeit für deinen
+  Rasen »). Titres pour Google, slogan déposé et sous-titre inchangés. À faire par Jordan : la présentation des réseaux et de Google Play.
