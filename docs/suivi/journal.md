@@ -2961,3 +2961,7 @@ du premier onglet).
   janvier à juin (faire venir et faire revenir d'abord) et liste 12 questions à trancher. Deux autres documents attendus de Jordan : même
   travail, puis une seule liste de décisions. D'ici là, rien ne change dans le plan ; la résiliation sans connexion pour l'Allemagne
   attend sa réponse à la question 8 (allemand et anglais en gratuit d'abord).
+- 26/12/2026 (nuit) — Articles traduits : gazon à l'ombre, mulching, biostimulant, pelouse naturelle, pelouse jaune, maladies (35 sur 55 en
+  anglais et en allemand). Adaptations : « Gazon à l'ombre » donne les dates où la loi limite la taille des haies (Irlande : 1er mars au
+  31 août, article 40 du Wildlife Act ; Allemagne : 1er mars au 30 septembre, § 39 du BNatSchG) ; « Pelouse naturelle » et « Maladies » ne
+  citent ni vinaigre, ni bicarbonate, ni purin, ni soufre contre l'oïdium (produits pas contrôlés dans les registres de ces pays).
