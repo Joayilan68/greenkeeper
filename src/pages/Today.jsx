@@ -26,6 +26,7 @@ import { useStreak } from "../lib/useStreak";
 import { conseilApresAction } from "../lib/conseilsApresAction";
 import { articleDeLAction, chargerArticle } from "../lib/conseilsApp";
 import { experienceDe } from "../components/ExperienceJardinier";
+import MeteoGardee from "../components/MeteoGardee";
 import { dateEcrite, localeActive, nombre, T, t, tn } from "../lib/langue";
 
 // « Lire l'article » d'une action (src/lib/articlesActions.json), lu dans l'app (chantier du 22/11, demande de Jordan du 30/10).
@@ -275,6 +276,8 @@ export default function Today() {
             <div style={{fontSize:10,color:"#81c784",opacity:0.6,marginTop:10,textAlign:"right"}}><T texte={"Données météo : <0>Open-Meteo.com</0> · CC BY 4.0"} balises={[<a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer" style={{color:"#81c784",textDecoration:"underline"}} />]} /></div>
           </div>
         ); })()}
+
+        <MeteoGardee />
 
         {/* Alertes météo */}
         {isPaid && alerts.map((a,i) => <AlertBanner key={i} alert={a} />)}

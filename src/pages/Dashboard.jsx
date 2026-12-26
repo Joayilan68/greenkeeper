@@ -31,6 +31,7 @@ import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
 import { useClassement } from "../lib/useClassement";
 import { useDiagnostics } from "../lib/useDiagnostics";
+import MeteoGardee from "../components/MeteoGardee";
 import { dateEcrite, localeActive, nombre, T, t, tn } from "../lib/langue";
 
 export default function Dashboard() {
@@ -337,6 +338,8 @@ export default function Dashboard() {
             </div>
           )}
         </div>
+
+        <MeteoGardee />
 
         {/* ── ALERTES MÉTÉO ─────────────────────────────────────────────────── */}
         {isPaid && alerts.map((a, i) => <AlertBanner key={i} alert={a} />)}

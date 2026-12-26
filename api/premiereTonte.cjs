@@ -47,15 +47,17 @@ function dateAjustee(zone, an, cumul) {
 }
 
 // Températures du lieu depuis le 1er février (Open-Meteo : mesures, puis 7 jours de prévision). null hors saison, dans un pays
-// non couvert (zone « hors »), ou si elles manquent (erreur signalée) : la météo part quand même.
+// non couvert (zone « hors »). Températures manquantes (erreur signalée) : date calculée il y a moins de 7 jours pour ce lieu,
+// sinon null ; la météo part quand même.
 async function premiereTonte({ supabase, lat, lon, zone, apiKey, maintenant = new Date() }) {
   const jourParis = maintenant.toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
   const [an, mois, jour] = jourParis.split("-").map(Number);
   if (zone === "hors" || mois < 2 || mois > 4 || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
   if (!(zone in ZONES)) zone = zoneFromLatLon(lat, lon);
   const cle = `${lat.toFixed(2)}_${lon.toFixed(2)}_tonte_${zone}`;
+  let gardee = null;
   try {
-    const gardee = supabase && (await supabase.from("weather_cache").select("data").eq("cache_key", cle).maybeSingle()).data?.data;
+    gardee = supabase && (await supabase.from("weather_cache").select("data").eq("cache_key", cle).maybeSingle()).data?.data;
     if (gardee?.jour === jourParis) return gardee;
     const r = await fetch(`https://customer-api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
       + `&daily=temperature_2m_max,temperature_2m_min&timezone=auto&past_days=${rang(an, [mois, jour]) + 1}&forecast_days=7`
@@ -67,7 +69,7 @@ async function premiereTonte({ supabase, lat, lon, zone, apiKey, maintenant = ne
     return tonte;
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Météo — date de la 1re tonte", e);
-    return null;
+    return gardee?.jour > new Date(maintenant.getTime() - 7 * JOUR).toISOString().slice(0, 10) ? gardee : null;
   }
 }
 

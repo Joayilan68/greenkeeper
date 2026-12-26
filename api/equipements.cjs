@@ -403,7 +403,7 @@ async function commandeRobot(supabase, userId, commande, niveau) {
     await commandeMowerGardena(await accesHusqvarna(supabase, eq), eq.appareil, COMMANDES_GARDENA[commande]);
     // Gardena ne connaît pas de repos d'une durée donnée : le planning est relancé demain par la tâche du matin
     const reprise = commande === "repos_journee" ? jourParis(Date.now() + 86400000) : null;
-    await supabase.from("equipements").update({ mesures: { ...eq.mesures, reprise }, mesures_at: null }).eq("id", eq.id);
+    await supabase.from("equipements").update({ mesures: { ...eq.mesures, reprise, reprise_alerte: null }, mesures_at: null }).eq("id", eq.id);
     return;
   }
   await appelHusqvarna(await accesHusqvarna(supabase, eq), `mowers/${eq.appareil}/actions`, COMMANDES[commande]());
@@ -494,7 +494,7 @@ async function actualiserGardena(supabase, eq, at) {
     let mesures = null;
     if (e.type === "arrosage" && e.appareil === jardin) mesures = { ...arrosage, nom: e.mesures?.nom || arrosage.nom, ...suiviArrosage(e.mesures) };
     const robot = e.type === "robot" && e.mesures?.jardin === jardin && robots.find(r => r.id === e.appareil);
-    if (robot) mesures = { ...robot, reprise: e.mesures?.reprise || null };
+    if (robot) mesures = { ...robot, reprise: e.mesures?.reprise || null, reprise_alerte: e.mesures?.reprise_alerte || null };
     if (!mesures) continue;
     await supabase.from("equipements").update({ mesures, mesures_at: at, statut: "connecte", erreur: null }).eq("id", e.id);
     if (e.id === eq.id) lu = mesures;
@@ -509,19 +509,25 @@ const commandeMowerGardena = (acces, id, command) =>
   appelGardena(acces, `command/${id}`, { data: { id: crypto.randomUUID(), type: "MOWER_CONTROL", attributes: { command } } });
 const jourParis = (ms) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 
-// Tâche du matin : planning relancé pour les robots Gardena mis au repos la veille (« jusqu'à demain matin »)
-async function reprendreRobotsGardena(supabase) {
+// Tâches du matin et du soir : planning relancé pour les robots Gardena mis au repos la veille (« jusqu'à demain matin »).
+// Commande refusée : nouvel essai à la tâche suivante, utilisateur prévenu au premier échec, puis quand le robot est relancé
+async function reprendreRobotsGardena(supabase, prevenir) {
   const { data } = await supabase.from("equipements").select("*").eq("type", "robot").eq("marque", "gardena").not("mesures->>reprise", "is", null);
   let n = 0;
   for (const eq of data || []) {
-    if (eq.mesures.reprise > jourParis(Date.now())) continue;
+    const { reprise, reprise_alerte: alerte } = eq.mesures;
+    if (reprise > jourParis(Date.now())) continue;
+    let relance = false;
     try {
       await commandeMowerGardena(await accesHusqvarna(supabase, eq), eq.appareil, "START_DONT_OVERRIDE");
-      await supabase.from("equipements").update({ mesures: { ...eq.mesures, reprise: null }, mesures_at: null }).eq("id", eq.id);
+      relance = true;
       n++;
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Robot Gardena — reprise du planning non envoyée", e, { "Utilisateur": eq.user_id });
     }
+    const suite = relance ? { mesures: { ...eq.mesures, reprise: null, reprise_alerte: null }, mesures_at: null } : { mesures: { ...eq.mesures, reprise_alerte: true } };
+    await supabase.from("equipements").update(suite).eq("id", eq.id);
+    if (relance === Boolean(alerte)) await prevenir(eq, relance);
   }
   return n;
 }

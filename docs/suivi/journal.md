@@ -2965,3 +2965,18 @@ du premier onglet).
   anglais et en allemand). Adaptations : « Gazon à l'ombre » donne les dates où la loi limite la taille des haies (Irlande : 1er mars au
   31 août, article 40 du Wildlife Act ; Allemagne : 1er mars au 30 septembre, § 39 du BNatSchG) ; « Pelouse naturelle » et « Maladies » ne
   citent ni vinaigre, ni bicarbonate, ni purin, ni soufre contre l'oïdium (produits pas contrôlés dans les registres de ces pays).
+- 26/12/2026 — Lot de comm du 3 au 9/01 déposé, à valider par Jordan dans Pilotage → Réseaux : quiz de la semaine 10 (vidéo), soldes d'hiver
+  et robot tondeuse, chien et taches jaunes (vidéo de Bob), avant / après de notre pelouse.
+- 26/12/2026 — Analyses stratégiques : les deux autres documents de Jordan (« Bilan stratégique provisoire et dossier de challenge
+  collectif », « Analyse neutre de Mongazon360 ») ont chacun leur Word de réponses, et une analyse commune réunit les trois. Une seule liste
+  de 16 décisions attend ses réponses (rythme des publications avant le 1/01, les autres pressées avant le 4/01) ; d'ici là, le plan ne
+  change pas. Seule décision déjà prise : la copie de sauvegarde chiffrée.
+- 26/12/2026 — Copie de sauvegarde chiffrée de la base, chaque nuit (go de Jordan du matin), construite et essayée sur la STA : copie
+  déposée chez Cloudinary, relue, déchiffrée et contrôlée ; 862 lignes sur 862 et la structure retrouvées à l'identique. Deux lignes de
+  test de 2024 ajoutées le jour même : le ménage de la nuit les efface, elles seront remises depuis la copie le lendemain. En production avec
+  le go de Jordan ; politique de confidentialité et écran de suppression du compte complétés dans les trois langues.
+- 26/12/2026 — Trois correctifs promis dans les réponses, sur STA : 1) Open-Meteo en panne : dernière météo reçue, de moins de 2 jours, au lieu
+  de rien, et l'app le dit ; 2) robot Gardena mis au repos « jusqu'à demain matin » que l'app n'arrive pas à relancer : nouvel essai matin
+  et soir, utilisateur prévenu puis rassuré ; 3) la température du sol n'est plus dite « réelle » : c'est une estimation, sauf avec un
+  capteur connecté (« Choisir son niveau », compte à rebours, parcours de semis). Trouvé en relançant tous les essais et corrigé : une
+  conversation avec Bob trop longue pour la limite de Groq restait sans réponse ; il répond maintenant à la dernière question seule.

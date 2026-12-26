@@ -47,7 +47,7 @@ function raisonDuVerdict({ motif, saison, date, sol, estime }, profile) {
   else phrases.push(automne
     ? t("Nous sommes en pleine fenêtre d'automne pour votre zone ({zone}) : c'est le moment idéal pour semer.", z)
     : t("Nous sommes en pleine fenêtre de printemps pour votre zone ({zone}) : c'est le moment idéal pour semer.", z));
-  if (estime) phrases.push(t("(analyse basée sur les moyennes saisonnières de votre zone ; la mesure réelle du sol est disponible en Premium)"));
+  if (estime) phrases.push(t("(analyse basée sur les moyennes saisonnières de votre zone ; avec Premium et un capteur de sol connecté, elle suit la température mesurée dans votre jardin)"));
   return phrases.join(" ");
 }
 

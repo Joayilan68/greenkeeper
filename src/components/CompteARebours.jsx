@@ -48,10 +48,10 @@ export default function CompteARebours({ profile, weather, history, enAttente, i
 
       <div style={{ fontSize:11, color:"#a5d6a7", marginTop:8, lineHeight:1.5 }}>
         {typeof soilTemp === "number"
-          ? t("🌡️ Sol aujourd'hui : {sol}°C — l'herbe repart vers {pousse}°C.", { sol: Math.round(soilTemp), pousse: c.solPousse })
+          ? t("🌡️ Sol aujourd'hui : environ {sol}°C — l'herbe repart vers {pousse}°C.", { sol: Math.round(soilTemp), pousse: c.solPousse })
             + (solChaud && c.jours > 0 && c.jours <= 30 ? " " + t("Ça se réchauffe : dès que l'herbe a nettement poussé, tonds un jour sec, même avant cette date.") : "")
           : isPaid ? t("🌡️ Température du sol indisponible pour le moment.")
-          : t("🌡️ En Premium, suis la température réelle de ton sol pour savoir quand l'herbe repart.")}
+          : t("🌡️ En Premium, suis chaque jour la température estimée de ton sol pour savoir quand l'herbe repart.")}
       </div>
       <button onClick={() => navigate("/printemps")} style={{ marginTop:10, width:"100%", background:"rgba(67,160,71,0.25)", border:"1px solid rgba(129,199,132,0.4)", borderRadius:10, padding:"9px 12px", color:"#e8f5e9", fontSize:12, fontWeight:700, cursor:"pointer" }}>{t("📋 Mon plan de printemps et ma liste d'achats →")}</button>
     </div>

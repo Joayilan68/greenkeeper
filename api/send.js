@@ -49,28 +49,37 @@ async function contactDuCompte(userId) {
   return { email, prenom: u?.first_name };
 }
 
-// Vanne ouverte par l'app qui ne confirme pas sa fermeture, puis la confirme (api/equipements.cjs) : utilisateur prévenu
-// tout de suite, par notification, sinon par email, quelles que soient ses préférences de conseils
-async function alerterVanne(supabase, userId, nom, fermee) {
+// Équipement connecté à vérifier (genre : « vanne » ou « robot ») : utilisateur prévenu tout de suite, par notification, sinon
+// par email, quelles que soient ses préférences de conseils
+async function alerterEquipement(supabase, userId, genre, ecrire) {
   try {
     const langue = await langueDuCompte(supabase, userId);
-    const { title, body } = enLangue(langue, () => fermee
-      ? { title: t("✅ Vanne fermée"), body: t("« {nom} » a confirmé sa fermeture : tout est rentré dans l'ordre.", { nom }) }
-      : { title: t("⚠️ Vérifie ta vanne d'arrosage"),
-          body: t("« {nom} » n'a pas confirmé sa fermeture après l'arrosage : vérifie qu'elle est fermée, sinon ferme le robinet. L'app continue de lui envoyer l'arrêt.", { nom }) });
+    const { title, body } = enLangue(langue, ecrire);
     const { data: sub } = await supabase.from("push_subscriptions").select("subscription").eq("user_id", userId).maybeSingle();
     if (sub?.subscription) {
       try {
-        return await initWebpush().sendNotification(sub.subscription, JSON.stringify({ title, body, icon: "/icon-192.png", tag: "vanne-arrosage",
+        return await initWebpush().sendNotification(sub.subscription, JSON.stringify({ title, body, icon: "/icon-192.png", tag: `equipement-${genre}`,
           url: "/today", actionRoute: "/today" }), { urgency: "high" });
       } catch (e) { await supprimerAbonnementMort(supabase, e, userId); } // notification impossible : email
     }
     const { email, prenom } = await contactDuCompte(userId);
-    if (email) await envoyerEmail(emailsCompte.messageCourt({ langue, email, prenom, titre: title, texte: body, genre: "vanne" }));
+    if (email) await envoyerEmail(emailsCompte.messageCourt({ langue, email, prenom, titre: title, texte: body, genre }));
   } catch (e) {
-    await require("./alerting.cjs").reportServerError("Arrosage — alerte de la vanne non envoyée", e, { "Utilisateur": userId });
+    await require("./alerting.cjs").reportServerError(`Équipement connecté — alerte non envoyée (${genre})`, e, { "Utilisateur": userId });
   }
 }
+
+// Vanne ouverte par l'app qui ne confirme pas sa fermeture, puis la confirme (api/equipements.cjs)
+const alerterVanne = (supabase, userId, nom, fermee) => alerterEquipement(supabase, userId, "vanne", () => fermee
+  ? { title: t("✅ Vanne fermée"), body: t("« {nom} » a confirmé sa fermeture : tout est rentré dans l'ordre.", { nom }) }
+  : { title: t("⚠️ Vérifie ta vanne d'arrosage"),
+      body: t("« {nom} » n'a pas confirmé sa fermeture après l'arrosage : vérifie qu'elle est fermée, sinon ferme le robinet. L'app continue de lui envoyer l'arrêt.", { nom }) });
+
+// Robot Gardena mis au repos « jusqu'à demain matin » que l'app n'arrive pas à relancer, puis relancé (api/equipements.cjs)
+const alerterRobot = (supabase, userId, nom, relance) => alerterEquipement(supabase, userId, "robot", () => relance
+  ? { title: t("✅ Ton robot a repris son planning"), body: t("« {nom} » est relancé : tout est rentré dans l'ordre.", { nom }) }
+  : { title: t("⚠️ Ton robot est resté au repos"),
+      body: t("L'app n'a pas réussi à relancer « {nom} » après son repos. Relance-le dans l'app Gardena, sinon Mongazon360 réessaie matin et soir.", { nom }) });
 
 // Appel d'une tâche pg_cron de la base : secret de Supabase Vault « tache_publications » dans l'en-tête Authorization
 async function tacheDeLaBase(req, supabase) {
@@ -847,12 +856,10 @@ module.exports = async function handler(req, res) {
         catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — récompenses de parrainage", e); }
       }
 
-      // ── ROBOTS GARDENA MIS AU REPOS LA VEILLE — créneau MATIN (planning relancé) ──
+      // ── ROBOTS GARDENA MIS AU REPOS LA VEILLE : planning relancé le matin, nouvel essai le soir ──
       let robotsRelances = 0;
-      if (slot === "matin") {
-        try { robotsRelances = await require("./equipements.cjs").reprendreRobotsGardena(supabase); }
-        catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — reprise des robots Gardena", e); }
-      }
+      try { robotsRelances = await require("./equipements.cjs").reprendreRobotsGardena(supabase, (eq, relance) => alerterRobot(supabase, eq.user_id, eq.nom, relance)); }
+      catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — reprise des robots Gardena", e); }
 
       // ── VISUELS ET VIDÉOS DES RÉSEAUX DE PLUS DE 3 SEMAINES — créneau MATIN (stockage de Supabase, api/medias.cjs) ──
       let mediasRetires = 0;

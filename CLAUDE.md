@@ -166,6 +166,9 @@
   12/11/2024, puis environ une version par mois) porte « 🤖 Robot très probable » et sa raison, dans l'objet et en tête de
   l'email et dans Pilotage → Bugs (`diagnosticRobot`, `api/alerting.cjs` ; plateforme envoyée par `usePilotage.js`). Rien
   n'est filtré. Les alertes de la STA portent « [STA] » dans l'objet.
+- Open-Meteo ne répond pas (STA, 26/12/2026) : l'app, les notifications et Bob se servent de la dernière météo reçue pour ce lieu
+  (`weather_cache`, moins de 2 jours, ramenée à aujourd'hui ; date de la 1re tonte : moins de 7 jours) ; l'app l'écrit
+  (`src/components/MeteoGardee.jsx`) et la panne est signalée (`api/weather.js`).
 - Module de connexion (Clerk) pas chargé au bout de 10 s (connexion lente, bloqueur de publicités, panne) : message de
   secours avec « Réessayer » et un lien vers les Conseils au lieu de la roue seule (`LoadingScreen`, `src/App.jsx` ; go de
   Jordan du 3/12/2026, en prod depuis le 14/12/2026), compté dans `funnel_events` (étape `chargement_lent`).
@@ -447,7 +450,8 @@
   jetons par minute à l'entrée, et une photo en prend environ 3 000 : deux diagnostics par minute pour toute l'app. Tout appel passe
   par `api/groq.cjs` (en prod depuis le 25/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
   pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
-  dans combien de minutes réessayer. Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
+  dans combien de minutes réessayer. Conversation trop longue à elle seule (413) : Bob repose la dernière question sans les
+  précédentes (STA, 26/12/2026). Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
   Groq, à chiffrer avant les publicités de mars.
 - Recommandation du jour (« Aujourd'hui », Premium ; refaite le 24/12/2026, en prod depuis le 25/12/2026) : demande préparée par l'app
   (`src/lib/recommandationBob.js` : profil, météo, actions et blocages du jour, règles de la base pour son gazon et son sol), carte
@@ -932,7 +936,8 @@
   plage du modèle ; modèles à réglage manuel ou absents de la liste : pas de proposition.
 - Robot Gardena SILENO : même connexion Husqvarna Group (une connexion Gardena enregistre l'arrosage et le robot du
   compte, jetons partagés : renouvelés et révoqués ensemble). Gardena n'a pas de repos d'une durée donnée : « repos jusqu'à
-  demain matin » = repos jusqu'à nouvel ordre puis planning relancé par la tâche du matin (`reprendreRobotsGardena`).
+  demain matin » = repos jusqu'à nouvel ordre puis planning relancé par la tâche du matin (`reprendreRobotsGardena`) ; relance
+  refusée : nouvel essai matin et soir, utilisateur prévenu au premier échec, puis quand le robot est relancé (STA, 26/12/2026).
 - Robot Mammotion : usage commercial refusé par Mammotion le 13/11/2026 (produits et services réservés à l'usage
   personnel et résidentiel) ; connecteur retiré de la STA le 13/11 (go de Jordan), jamais parti en prod. Ne pas le
   remettre sans leur autorisation écrite ; son code se retrouve dans l'historique (dernier état : commit `7f8ce04`).
@@ -950,6 +955,7 @@
   (« Température Sol & ET0 ») et seuils par type de sol dans `src/lib/capteurSol.json`, partagés par l'app (calcul
   d'arrosage) et le serveur (notification du soir, Bob). Sol humide → pas d'arrosage, sol sec → arrosage conseillé,
   ignorés pendant un parcours de semis ; température du sol mesurée → jour 0 de la météo et fenêtre de semis du jour.
+  Sans capteur, la température du sol est une estimation d'Open-Meteo : jamais « réelle » ni « mesurée » dans un texte.
 
 ## Fichier de suivi (roadmap)
 - Google Sheet « MG360_Suivi_Projet » (premier onglet), lu en direct par Pilotage → Roadmap.

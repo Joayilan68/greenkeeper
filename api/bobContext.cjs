@@ -65,7 +65,7 @@ async function meteo(profile, premium) {
     const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&zone=${zoneMeteo(profile)}${premium ? "&premium=true" : ""}`,
       { signal: AbortSignal.timeout(4000) });
     if (!r.ok) return null;
-    const d = (await r.json()).daily || {};
+    const { daily: d = {}, recue_le: recueLe } = await r.json();
     const jours = (d.time || []).slice(0, 5).map((jour, i) => {
       const val = (k, n = 0) => typeof d[k]?.[i] === "number" ? Number(d[k][i].toFixed(n)) : null;
       const parts = [`${jour.slice(8, 10)}/${jour.slice(5, 7)}`, `${val("temperature_2m_min")}/${val("temperature_2m_max")}°C`,
@@ -74,7 +74,7 @@ async function meteo(profile, premium) {
       if (premium && val("et0", 1) !== null) parts.push(`évaporation ${val("et0", 1)} mm`);
       return parts.join(", ");
     });
-    return { jours, premiereTonte: d.premiere_tonte };
+    return { jours, recueLe, premiereTonte: d.premiere_tonte };
   } catch { return null; }
 }
 
@@ -155,7 +155,8 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
     l.push(`Parcours ${pc.type} prévu, en attente de la bonne fenêtre de semis${pc.date_prevue ? ` (date visée ${pc.date_prevue})` : ""}.`);
   }
 
-  l.push(m?.jours.length ? `Météo des 5 prochains jours : ${m.jours.join(" | ")}` : "Météo : non disponible.");
+  const reserve = m?.recueLe ? ` (le service météo ne répond pas : prévisions reçues le ${m.recueLe.slice(0, 10).split("-").reverse().join("/")}, dis-le)` : "";
+  l.push(m?.jours.length ? `Météo des 5 prochains jours${reserve} : ${m.jours.join(" | ")}` : "Météo : non disponible.");
   const [st, robot] = await Promise.all([mesuresStation(supabase, userId).catch(() => null), etatRobot(supabase, userId).catch(() => null)]);
   const arrosage = await etatArrosage(supabase, userId).catch(() => null); // après le robot : un jardin Gardena commun n'est relu qu'une fois
   if (arrosage?.zones.length) {
