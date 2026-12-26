@@ -9,8 +9,8 @@ fr: pelouse-en-fevrier
 Der Februar ist der letzte Monat der Winterruhe des Rasens. **Gemäht wird noch nicht**, aber jetzt wird alles vorbereitet: der Rasenmäher, ein aufgeräumter Rasen und die Liste der Arbeiten für das Frühjahr.
 
 > **Kurz gesagt**
-> - **Darf man im Februar mähen?** Nein: Das erste Mähen kommt je nach Region zwischen dem 25. März (Norddeutschland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), etwas früher nur, wenn der Boden schon 8 °C erreicht.
-> - **Der erste Dünger** wartet bis März, bis die Tageshöchstwerte 10 °C ohne Frost erreichen; in Ostdeutschland, Bayern und Österreich etwa 10 Tage später.
+> - **Darf man im Februar mähen?** Nein: Das erste Mähen kommt je nach Region zwischen dem 1. April (Südwesten, Luxemburg, Schweizer Mittelland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), etwas früher nur, wenn der Boden schon 8 °C erreicht.
+> - **Der erste Dünger** wartet bis März, bis die Tageshöchstwerte 10 °C ohne Frost erreichen; in Ostdeutschland, Bayern und Österreich etwa 10 Tage später. Nur nach einem milden Winter kommt er etwas früher.
 > - **Zu tun**: den Rasen an einem trockenen Tag aufräumen, Maulwurfshügel verteilen und den Mäher 2 bis 3 Wochen vor dem ersten Mähen warten lassen.
 > - **Noch nicht**: weder Moos bekämpfen noch vertikutieren; gesät wird erst bei 10 °C Bodentemperatur, ab Mitte bis Ende April.
 > - **Vermeiden**: gefrorenen, bereiften oder durchnässten Rasen betreten.
@@ -21,7 +21,7 @@ Solange der Boden unter 5 °C bleibt, ist der Rasen in **Winterruhe**: Er wächs
 
 ## Darf man im Februar mähen?
 
-**Nein.** Von Dezember bis Februar wird nicht gemäht: Das Gras wächst kaum, und der Boden ist oft gefroren oder durchnässt. Das erste Mähen des Jahres kommt je nach Region zwischen Ende März und etwa dem 10. April (Tabelle unten). Es kann ein paar Tage früher kommen, wenn der Boden schon 8 °C erreicht und das Gras wieder wächst.
+**Nein.** Von Dezember bis Februar wird nicht gemäht: Das Gras wächst kaum, und der Boden ist oft gefroren oder durchnässt. Das erste Mähen des Jahres kommt je nach Region zwischen dem 1. und etwa dem 10. April (Tabelle unten). Es kann ein paar Tage früher kommen, wenn der Boden schon 8 °C erreicht und das Gras wieder wächst.
 
 Wähle dann **einen trockenen Tag mit mindestens 10 °C** und mähe hoch: 6 cm bei einem Universalrasen, ohne mehr als ein Drittel der Halmlänge abzuschneiden (siehe [das erste Mähen im Frühjahr](/conseils/premiere-tonte-printemps)).
 
@@ -53,7 +53,7 @@ Im Februar braucht der Rasen kein Wasser: Gegossen wird erst ab dem Frühjahr, u
 
 ## Der erste Dünger: ab März
 
-Der **Startdünger** bringt das Wachstum im Frühjahr in Gang. Das Gras nimmt Stickstoff auf, sobald der Boden 8 °C erreicht:
+Der **Starterdünger** bringt das Wachstum im Frühjahr in Gang. Das Gras nimmt Stickstoff auf, sobald der Boden 8 °C erreicht:
 
 - **in Norddeutschland, im Südwesten, in Luxemburg und im Schweizer Mittelland** kommt er im März, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen;
 - **in Ostdeutschland, Bayern und Österreich** etwa 10 Tage später, Ende März bis Anfang April, unter denselben Bedingungen.
@@ -64,7 +64,7 @@ Nie auf gefrorenen Boden. Auf frisch gesäten oder nachgesäten Flächen wartest
 
 | Region | Mäher-Wartung | Erstes Mähen | Aussaat ab |
 |---|---|---|---|
-| Norddeutschland | 4. bis 11. März | 25. März | 25. April |
+| Norddeutschland | 15. bis 22. März | um den 5. April | 25. April |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 11. bis 18. März | 1. April | 15. April |
 | Ostdeutschland, Bayern, Österreich | 21. bis 28. März | um den 10. April | 25. April |
 
@@ -76,7 +76,7 @@ Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bo
 
 | Vermeiden | Warum |
 |---|---|
-| **Mähen** | Das Gras wächst kaum: Das erste Mähen wartet bis Ende März oder April, auf trockenem Boden. |
+| **Mähen** | Das Gras wächst kaum: Das erste Mähen wartet bis April, nach einem milden Winter bis Ende März, auf trockenem Boden. |
 | **Moos bekämpfen** | Das kommt im März und April (oder im September), auf feuchtem Rasen und ohne Frost, und nur mit einem Mittel, das in deinem Land für den Haus- und Kleingarten zugelassen ist; halte dich an das Etikett. |
 | **Vertikutieren oder aerifizieren** | Im Frühjahr: Vertikutieren etwa 2 Wochen nach dem ersten Mähen, und nie am selben Tag wie das Aerifizieren (siehe [Rasen vertikutieren](/conseils/scarifier-pelouse)). |
 | **Auf kalten Boden säen** | Unter 10 °C keimen die Samen schlecht. |
@@ -92,7 +92,7 @@ Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bo
 
 ### Darf man den Rasen im Februar mähen?
 
-Nein: Von Dezember bis Februar wird nicht gemäht. Das erste Mähen kommt je nach Region zwischen Ende März und etwa dem 10. April, an einem trockenen Tag mit mindestens 10 °C.
+Nein: Von Dezember bis Februar wird nicht gemäht. Das erste Mähen kommt je nach Region zwischen dem 1. und etwa dem 10. April, an einem trockenen Tag mit mindestens 10 °C.
 
 ### Wann kommt der erste Dünger des Jahres?
 

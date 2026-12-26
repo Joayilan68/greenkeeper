@@ -14,6 +14,7 @@ import { jourMois, nomMois, T, t } from "../lib/langue";
 
 const quand = (e) => e.date
   ? t("vers le {date}", { date: jourMois(e.date, "short") })
+  : e.periode ? t("du {debut} au {fin}", { debut: jourMois(e.periode.debut, "short"), fin: jourMois(e.periode.fin, "short") })
   : e.mois.length > 1 ? `${nomMois(e.mois[0])}-${nomMois(e.mois[e.mois.length - 1])}` : t("en {mois}", { mois: nomMois(e.mois[0]) });
 
 // Plan de printemps : calendrier et liste d'achats (liens partenaires Amazon), du tableau de bord
@@ -52,7 +53,7 @@ export default function Printemps() {
     <div>
       <div style={{ padding:"48px 20px 16px" }}>
         <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("🌱 Mon plan de printemps {annee}", { annee: plan.annee })}</div>
-        <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{t("Zone {zone} · {surface} m²", { zone: t(plan.zone), surface: plan.surface })}</div>
+        <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{plan.zone} · {plan.surface} m²</div>
       </div>
       <div style={scroll}>
         <div style={card()}>

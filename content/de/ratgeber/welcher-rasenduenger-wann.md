@@ -10,7 +10,7 @@ Rasen ist hungrig: Bei jedem Mähen nimmst du einen Teil dessen mit, was er aus 
 
 > **Kurz gesagt**
 > - **Wie oft?** Höchstens viermal im Jahr, einmal pro Jahreszeit, mit mindestens 90 Tagen Abstand.
-> - **Wann?** Startdünger im März, Sommerdünger im Mai oder Juni, Herbstdünger im September oder Oktober, Winterdünger im November.
+> - **Wann?** Starterdünger im März, Sommerdünger im Mai oder Juni, Herbstdünger im September oder Oktober, Winterdünger im November.
 > - **Welcher?** Im Frühjahr reich an Stickstoff, im Sommer, Herbst und Winter reich an Kalium.
 > - **Niemals**: auf gefrorenem oder durchnässtem Boden, und kein Stickstoff kurz vor dem Winter.
 
@@ -30,12 +30,12 @@ Merk dir eine einfache Regel: **Stickstoff lässt wachsen, Kalium härtet ab.** 
 
 | Dünger | Wann | Warum | Welcher |
 |---|---|---|---|
-| **Startdünger** | März, bei Höchstwerten ab 10 °C; in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April | Wachstum und Farbe nach dem Winter zurückbringen | Reich an Stickstoff, zum Beispiel NPK 20-10-10 |
+| **Starterdünger** | März, bei Höchstwerten ab 10 °C; in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April | Wachstum und Farbe nach dem Winter zurückbringen | Reich an Stickstoff, zum Beispiel NPK 20-10-10 |
 | **Sommerdünger** | Mai oder Juni | Die Farbe erhalten und den Rasen durch den Sommer bringen | Reich an Kalium, zum Beispiel NPK 15-5-20 |
 | **Herbstdünger** | September oder Oktober | Wurzeln und Reserven vor dem Winter aufbauen | Reich an Kalium, wenig Stickstoff |
 | **Winterdünger** | November, frühestens 45 Tage nach dem Herbstdünger | Die Frosthärte stärken | Reich an Kalium, ohne Stickstoff |
 
-### Der Startdünger im März
+### Der Starterdünger im März
 
 Alle Einzelheiten stehen im Ratgeber [Rasen düngen im Frühjahr](/conseils/engrais-gazon-printemps).
 
@@ -43,7 +43,7 @@ Er weckt den Rasen auf. Warte auf den März und auf Höchstwerte von mindestens 
 
 ### Der Sommerdünger im Mai oder Juni
 
-Er erhält die Farbe und bereitet den Rasen auf die Hitze vor, frühestens 90 Tage nach dem Startdünger: bei einer Düngung im März also im Juni. Nicht auf durchnässtem Boden und nie mitten in einer Hitzewelle auf vertrocknetem Rasen: Warte auf eine mildere Phase oder auf Regen (siehe [der Rasen bei Hitze](/conseils/pelouse-canicule)).
+Er erhält die Farbe und bereitet den Rasen auf die Hitze vor, frühestens 90 Tage nach dem Starterdünger: bei einer Düngung im März also im Juni. Nicht auf durchnässtem Boden und nie mitten in einer Hitzewelle auf vertrocknetem Rasen: Warte auf eine mildere Phase oder auf Regen (siehe [der Rasen bei Hitze](/conseils/pelouse-canicule)).
 
 ### Der Herbstdünger im September oder Oktober
 
@@ -104,7 +104,7 @@ Ja, leicht, wenn in den nächsten 2 bis 3 Tagen kein Regen angesagt ist: Das Was
 
 ### Muss man nach dem Vertikutieren düngen?
 
-Nicht unbedingt direkt danach: Auf dem bestehenden Rasen kommt der Dünger der Jahreszeit zum Termin deiner Region (Startdünger im Frühjahr, Herbstdünger im September oder Oktober), vor oder nach dem Vertikutieren. Auf nachgesäten Flächen wartest du, bis der junge Rasen dicht ist, 45 bis 60 Tage nach der Aussaat.
+Nicht unbedingt direkt danach: Auf dem bestehenden Rasen kommt der Dünger der Jahreszeit zum Termin deiner Region (Starterdünger im Frühjahr, Herbstdünger im September oder Oktober), vor oder nach dem Vertikutieren. Auf nachgesäten Flächen wartest du, bis der junge Rasen dicht ist, 45 bis 60 Tage nach der Aussaat.
 
 ### Wie lange nach der Aussaat darf man düngen?
 

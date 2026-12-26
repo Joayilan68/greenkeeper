@@ -5,7 +5,7 @@
 // POST /api/send?type=pro-attente   corps : { email, code_postal, travaux[], source, page, campagne, piege, duree }
 // Authorization: Bearer <jeton Clerk> facultatif (compte rattaché). Anti-robots sans compte : « piege » (champ caché) rempli
 // ou envoi moins de 2 s après l'ouverture du formulaire (« duree », ms) → « ok » sans rien enregistrer ; 50 inscriptions
-// par heure au plus.
+// par heure au plus. Durées de conservation : tâche du matin (entretien, api/pros.cjs).
 const { reportServerError } = require("./alerting.cjs");
 const { envoyerEmail } = require("./resend.cjs");
 const { aTraduire } = require("./langue.cjs");
@@ -80,8 +80,6 @@ async function handler(req, res) {
     const { data: ligne, error } = await supabase.from("pros_attente").insert({ ...inscription, user_id: userId }).select("id").single();
     if (error?.code === "23505") return res.json({ ok: true }); // même email envoyé deux fois en même temps
     if (error) throw error;
-    // Conservation (politique de confidentialité, 5.6) : 12 mois au plus
-    await supabase.from("pros_attente").delete().lt("created_at", new Date(Date.now() - 365.25 * 864e5).toISOString());
 
     try {
       await envoyerEmail(confirmation(inscription));

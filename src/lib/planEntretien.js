@@ -12,6 +12,7 @@ import TONTE from "./tonteGazon.json";
 import CLIMAT from "./zonesClimat.json";
 import { zoneDe, zoneDuJardin } from "./zoneClimat.mjs";
 import { aTraduire, decimales, jourMois, nombre, t } from "./langue";
+import { ouvert } from "./ouverture";
 
 // ── Équipement déclaré (profil) — adapte les recommandations ─────────────────
 // Robot tondeuse → la tonte est gérée par le robot (on retire l'action tonte).
@@ -35,7 +36,7 @@ export function zoneClimatique(profile) {
 }
 
 // Pays du jardin (base, onglet « Pays et zones ») : hors de la liste, ni dates ni calendrier ; inconnu, comme en France
-export const paysCouvert = (lieu) => !lieu?.pays || lieu.pays in CLIMAT.pays;
+export const paysCouvert = (lieu) => !lieu?.pays || (lieu.pays in CLIMAT.pays && ouvert("pays", lieu.pays));
 export const zoneMeteo = (lieu) => (paysCouvert(lieu) ? zoneClimatique(lieu) : "hors"); // pour la date de 1re tonte (api/weather.js)
 // Jardin au-dessus de 800 m : les dates de l'app ne sont pas faites pour lui
 export const enMontagne = (lieu) => paysCouvert(lieu) && lieu?.alt >= CLIMAT.altitudeMax;
@@ -43,8 +44,13 @@ export const enMontagne = (lieu) => paysCouvert(lieu) && lieu?.alt >= CLIMAT.alt
 export const enFrance = (lieu) => !lieu?.pays || lieu.pays === "FR" || CLIMAT.outreMer.includes(lieu.pays);
 export const liensAmazon = (lieu) => enFrance(lieu) || Boolean(CLIMAT.pays[lieu.pays]?.amazon);
 
-// ── Label zone pour affichage ─────────────────────────────────────────────────
-export const ZONE_LABELS = Object.fromEntries(Object.entries(ZONES).map(([zone, { label }]) => [zone, label]));
+// ── Zone du jardin dans les textes (traduite) : hors de France, le nom du lieu, que « Ouest » ne dirait pas ─────────
+// nom : « Nord-Est », « Irlande » ; ou : « en zone Nord-Est », « en Irlande » ; titre : « Zone Nord-Est », « Irlande »
+export function zoneEcrite(lieu) {
+  const cle = zoneClimatique(lieu), [nom, ou] = CLIMAT.pays[lieu?.pays]?.noms?.[cle] || [], zone = t(ZONES[cle].label);
+  return nom ? { nom: t(nom), ou: t(ou), titre: t(nom) }
+    : { nom: zone, ou: t("en zone {zone}", { zone }), titre: t("Zone {zone}", { zone }) };
+}
 
 // ── Helpers météo ─────────────────────────────────────────────────────────────
 const gelPossible = (w) => w?.temp_min !== undefined && w.temp_min < 4;
@@ -101,19 +107,21 @@ function tonteNotee(history, an) {
 // 1re tonte : celle que l'utilisateur a notée ; sinon la date ajustée à la météo du jardin, servie avec la météo du 1er février
 // au 30 avril (api/premiereTonte.cjs) ; sinon la date de la zone, celle d'une année normale.
 // ecart : jours par rapport à la date de la zone (négatif = en avance), null si la date n'est pas ajustée.
+// decalage : avance (négatif) ou retard de l'herbe au jardin sur une année normale, en jours ; une tonte notée ne compte que comme avance.
 export function repriseDuPrintemps(zone, w, an, history) {
   const z = ZONES[zone] || ZONES.centre;
   const le = ([m, j]) => new Date(an, m - 1, j);
   const notee = tonteNotee(history, an);
-  const a = w?.premiere_tonte;
-  const ajustee = !notee && a?.zone === zone && a.date.startsWith(`${an}-`);
-  const tonte = notee || (ajustee ? new Date(`${a.date}T00:00:00`) : le(z.premiereTonte));
+  const a = w?.premiere_tonte, meteo = a?.zone === zone && a.date.startsWith(`${an}-`) ? a : null;
+  const normale = le(z.premiereTonte), ajustee = !notee && meteo;
+  const tonte = notee || (ajustee ? new Date(`${a.date}T00:00:00`) : normale);
+  const decalage = Math.min(meteo?.ecart || 0, notee ? Math.round((notee - normale) / 86400000) : Infinity);
   const apres = (d, jours) => new Date(an, d.getMonth(), d.getDate() + jours);
   // Scarification 2 semaines après la 1re tonte, en mars ou en avril (calendrier des actions)
   const scarif = new Date(Math.min(Math.max(apres(tonte, 14), le([3, 1])), le([4, 30])));
   // Regarnissage juste après, jamais avant l'ouverture de la fenêtre de semis
   const regarnissage = new Date(Math.max(le(z.printemps.debutOptimal), apres(scarif, 2)));
-  return { faite: Boolean(notee), ecart: ajustee ? a.ecart : null, revision: apres(tonte, -21), tonte, scarif, regarnissage };
+  return { faite: Boolean(notee), ecart: ajustee ? a.ecart : null, decalage, revision: apres(tonte, -21), tonte, scarif, regarnissage };
 }
 
 // Au printemps, pas encore de tonte : plus de 3 jours avant la 1re tonte (même marge que la notification), ou herbe encore
@@ -177,23 +185,51 @@ function conseilTonte(profile, month) {
 // partagé avec les notifications (même fonction, api/notificationEngine.cjs) ; exception du sol, sinon de la zone, puis limites du
 // type de gazon (mois permis, repos complet du bermuda) ; rien dans un pays où le produit n'est pas autorisé aux particuliers
 export const permisDansLePays = (id, profile) => !CALENDRIER[id].pays || !profile?.pays || CALENDRIER[id].pays.includes(profile.pays);
-export function moisCalendrier(id, zone, profile, sol = profile?.sol) {
+export function moisCalendrier(id, zone, profile) {
   const c = CALENDRIER[id];
   if (!c || !permisDansLePays(id, profile)) return [];
   const types = typesGazon(profile);
   const permis = (m, g) => !CALENDRIER._repos[g]?.includes(m) && (!c.gazons?.[g] || c.gazons[g].includes(m));
-  return (c.sols?.[sol] || c.zones?.[zone] || c.mois).filter(m => types.every(g => permis(m, g)));
+  return (c.sols?.[profile?.sol] || c.zones?.[zone] || c.mois).filter(m => types.every(g => permis(m, g)));
 }
 
-// Engrais organique seulement : objectif naturel, ou gazon rustique (base, « Gazons Spécifiques » : 2 par an au plus)
+// Engrais de démarrage (base, « Règles complémentaires » n° 23) : ses mois au calendrier sont ceux d'une année normale. La période
+// suit l'avance ou le retard de l'herbe au jardin (« suitLaSaison » : jours au plus) : elle s'ouvre plus tôt, jamais avant février ni
+// pendant le repos du bermuda, ou s'ouvre et se ferme plus tard. Même règle pour les notifications et Bob (api/notificationEngine.cjs).
+export function periodeStarter(zone, profile, w, an, history) {
+  const mois = moisCalendrier("engrais_starter", zone, profile), max = CALENDRIER.engrais_starter.suitLaSaison;
+  if (!mois.length) return null;
+  const decalage = Math.max(-max, Math.min(max, repriseDuPrintemps(zone, w, an, history).decalage));
+  const tot = typesGazon(profile).some(g => CALENDRIER._repos[g]?.includes(2)) ? 2 : 1;
+  return { decalage, fin: new Date(an, mois[mois.length - 1], Math.max(0, decalage)),
+    debut: new Date(Math.max(new Date(an, mois[0] - 1, 1 + decalage), new Date(an, tot, 1))) };
+}
+
+// Action de saison ce jour-là : ses mois au calendrier, ou la période de l'engrais de démarrage cette année
+export function enSaison(id, zone, profile, w, history, jour = new Date()) {
+  if (!CALENDRIER[id].suitLaSaison) return moisCalendrier(id, zone, profile).includes(jour.getMonth() + 1);
+  const p = periodeStarter(zone, profile, w, jour.getFullYear(), history), j = new Date(jour.getFullYear(), jour.getMonth(), jour.getDate());
+  return !!p && j >= p.debut && j <= p.fin;
+}
+
+// Engrais organique seulement (objectif naturel ; gazon rustique : un au printemps, un à l'automne) : mêmes mois et même météo que
+// l'engrais minéral, autre produit (base, « Règles Objectifs » et « Gazons Spécifiques »)
 export const engraisOrganique = (profile) => isObjectifNaturel(profile) || typesGazon(profile).includes("rustique");
-const engraisBloque = (profile, raisonNaturel) => engraisOrganique(profile) && { blocked: true, raison: isObjectifNaturel(profile) ? raisonNaturel
-  : t("Engrais organique — ton gazon n'en reçoit pas d'autre, et 2 fois par an au plus (farine de corne, guano)") };
+const ORGANIQUES = {
+  engrais_starter: { label: aTraduire("Engrais organique de printemps 🌱"), detail: () => t("Farine de corne ou guano, à la dose de l'emballage") },
+  engrais_ete:     { label: aTraduire("Engrais organique d'été ☀️"),        detail: () => t("Algues marines, acides humiques, à la dose de l'emballage") },
+  engrais_automne: { label: aTraduire("Engrais organique d'automne 🍂"),    detail: () => t("Engrais organique riche en potassium, à la dose de l'emballage") },
+  engrais_hiver:   { label: aTraduire("Engrais organique d'hiver ❄️"),      detail: () => t("Engrais organique riche en potassium (résistance au gel)") },
+};
+const actionPour = (action, profile) => engraisOrganique(profile) && ORGANIQUES[action.id] ? { ...action, ...ORGANIQUES[action.id] } : action;
 
 // Biostimulant (base, « Gazons Spécifiques » et « Zones x Mois ») : score en dessous duquel il est conseillé et chaleur de l'été qui
 // suffit ; ombre et ornement : toute la saison
 const BIOSTIMULANT = { universel: { score: 80, chaleur: 25 }, sport: { score: 85 }, rustique: { score: 70 }, bermuda: { chaleur: 22 },
   ombre: { score: Infinity }, ornement: { score: Infinity } };
+
+// Anti-mousse : score en dessous duquel il est conseillé, plus haut dans les zones humides (base, « Zones x Mois »)
+const seuilMousse = (zone) => ZONES[zone]?.humide ? 75 : 65;
 
 // Graines qui conviennent au gazon en place (base, « Gazons Spécifiques », semences compatibles)
 const SEMENCES = { ombre: aTraduire("mélange ombre/mi-ombre"), sport: aTraduire("ray-grass résistant"), rustique: aTraduire("fétuque sécheresse"),
@@ -207,7 +243,6 @@ export const ACTIONS_PLAN = [
     label: aTraduire("Tonte ✂️"),
     gp:    "tonte",
     // Mars → novembre, jamais en février (base) ; pas avant la 1re tonte de l'année
-    getMois: (zone, sol, profile) => moisCalendrier("tonte", zone, profile, sol),
     getInterval: (month, profile) => joursEntreTontes(profile, month),
     getBlocked: (w, profile, zone, score, history) => {
       const premiere = avantPremiereTonte(w, zone, history);
@@ -236,7 +271,6 @@ export const ACTIONS_PLAN = [
     label: aTraduire("Arrosage 💧"),
     gp:    "arrosage",
     // Zone Sud/SO/Corse : dès février (~65x/an). Autres : mars-octobre (~50x/an)
-    getMois: (zone, sol, profile) => moisCalendrier("arrosage", zone, profile, sol),
     // Intervalle = floor(7 / fréquence_mensuelle) jours
     getInterval: (month) => {
       const freq = MONTHLY_PLAN[month]?.arrosage_freq || 2;
@@ -264,20 +298,16 @@ export const ACTIONS_PLAN = [
   },
 
   // ── 3. ENGRAIS STARTER 🌱 ─────────────────────────────────────────────────
-  // Fenêtre : fév-mars. Zone Nord-Est/Nord : mars uniquement (sol trop froid en fév)
+  // En mars (dès février au Sud et dans le Sud-Ouest) une année normale ; la période suit l'avance ou le retard du printemps
   {
     id:    "engrais_starter",
     label: aTraduire("Engrais Starter 🌱"),
     gp:    "engrais",
-    getMois: (zone, sol, profile) => moisCalendrier("engrais_starter", zone, profile, sol),
     getInterval: () => 90,
     getBlocked: (w, profile, zone) => {
-      const organique = engraisBloque(profile, t("Objectif Naturel — utilisez un engrais organique (farine de corne, guano)"));
-      if (organique) return organique;
       if (gelPossible(w))   return { blocked: true, raison: t("Gel possible — engrais brûlerait le gazon") };
-      if (tropFroid(w, 8))  return { blocked: true, raison: t("Trop froid (<8°C) — engrais inefficace") };
-      if ((zone === "nord_est" || zone === "nord") && tropFroid(w, 10))
-        return { blocked: true, raison: t("Trop froid (<10°C) — engrais inefficace en zone Nord ou Nord-Est") };
+      const seuil = ZONES[zone]?.froid ? 10 : 8;
+      if (tropFroid(w, seuil)) return { blocked: true, raison: t("Trop froid (<{seuil}°C) — engrais inefficace", { seuil }) };
       return { blocked: false };
     },
     keywords:     ["engrais starter", "engrais 🌱", "engrais"],
@@ -291,11 +321,8 @@ export const ACTIONS_PLAN = [
     id:    "engrais_ete",
     label: aTraduire("Engrais Été ☀️"),
     gp:    "engrais",
-    getMois: (zone, sol, profile) => moisCalendrier("engrais_ete", zone, profile, sol),
     getInterval: () => 90,
     getBlocked: (w, profile) => {
-      const organique = engraisBloque(profile, t("Objectif Naturel — utilisez un engrais organique d'été (algues marines, acides humiques)"));
-      if (organique) return organique;
       if (typesGazon(profile).includes("ombre") && profile?.exposition === "ombrage")
         return { blocked: true, raison: t("Trop d'ombre — pas d'engrais d'été sur une pelouse très ombragée") };
       if (solDetrempé(w)) return { blocked: true, raison: t("Sol détrempé (>15mm) — lessivage immédiat") };
@@ -312,11 +339,8 @@ export const ACTIONS_PLAN = [
     id:    "engrais_automne",
     label: aTraduire("Engrais Automne 🍂"),
     gp:    "engrais",
-    getMois: (zone, sol, profile) => moisCalendrier("engrais_automne", zone, profile, sol),
     getInterval: () => 90,
     getBlocked: (w, profile) => {
-      const organique = engraisBloque(profile, t("Objectif Naturel — utilisez un engrais organique d'automne"));
-      if (organique) return organique;
       if (gelPossible(w)) return { blocked: true, raison: t("Gel possible — engrais non absorbé") };
       if (solDetrempé(w)) return { blocked: true, raison: t("Sol détrempé — lessivage") };
       return { blocked: false };
@@ -332,12 +356,10 @@ export const ACTIONS_PLAN = [
     id:    "engrais_hiver",
     label: aTraduire("Engrais Hiver ❄️"),
     gp:    "engrais",
-    getMois: (zone, sol, profile) => moisCalendrier("engrais_hiver", zone, profile, sol),
     getInterval: () => 45, // exception de la base : 45 j après l'engrais d'automne
     getBlocked: () => ({ blocked: false }),
     keywords:     ["engrais hiver", "engrais ❄️", "engrais"],
-    detail:       (plan, arros, profile) => engraisOrganique(profile)
-      ? t("Engrais organique riche en potassium (résistance au gel)") : t(MONTHLY_PLAN[11].engrais),
+    detail:       () => t(MONTHLY_PLAN[11].engrais),
     exclusive:    [],
   },
 
@@ -348,7 +370,6 @@ export const ACTIONS_PLAN = [
     id:    "verticut",
     label: aTraduire("Verticut 🔧"),
     gp:    "verticut",
-    getMois: (zone, sol, profile) => moisCalendrier("verticut", zone, profile, sol),
     getInterval: () => 180,
     getBlocked: (w, profile, zone, score, history) => {
       const attendre = attendreScarification(w, zone, history);
@@ -371,7 +392,6 @@ export const ACTIONS_PLAN = [
     id:    "aeration",
     label: aTraduire("Aération 🌀"),
     gp:    "aeration",
-    getMois: (zone, sol, profile) => moisCalendrier("aeration", zone, profile, sol),
     getInterval: () => 90,
     getBlocked: (w, profile) => {
       if (solDetrempé(w)) return { blocked: true, raison: t("Sol détrempé — attendre que ça sèche") };
@@ -395,7 +415,6 @@ export const ACTIONS_PLAN = [
     id:    "scarification",
     label: aTraduire("Scarification 🔩"),
     gp:    "scarification",
-    getMois: (zone, sol, profile) => moisCalendrier("scarification", zone, profile, sol),
     getInterval: () => 180,
     getBlocked: (w, profile, zone, score, history) => {
       const attendre = attendreScarification(w, zone, history);
@@ -418,7 +437,6 @@ export const ACTIONS_PLAN = [
     id:    "desherbage",
     label: aTraduire("Désherbage 🪴"),
     gp:    "desherbage",
-    getMois: (zone, sol, profile) => moisCalendrier("desherbage", zone, profile, sol),
     getInterval: () => 14,
     // Désherbage MANUEL pour tous (désherbants chimiques interdits aux particuliers depuis 2019) ;
     // un semis récent est protégé par le parcours (Today.jsx)
@@ -436,13 +454,12 @@ export const ACTIONS_PLAN = [
     id:    "antimousse",
     label: aTraduire("Anti-mousse 💊"),
     gp:    "anti_mousse",
-    getMois: (zone, sol, profile) => moisCalendrier("antimousse", zone, profile, sol),
     getInterval: () => 30,
     getBlocked: (w, profile) => {
       return { blocked: false };
     },
     conditionActive: (profile, score, weather, zone) => {
-      const seuil   = (zone === "ouest" || zone === "nord") ? 75 : 65;
+      const seuil   = seuilMousse(zone);
       const humid   = weather?.humidity > 70 && weather?.temp_max < 18;
       return profile?.sol === "argileux"        ||
              profile?.sol === "compacte"         ||
@@ -453,8 +470,7 @@ export const ACTIONS_PLAN = [
     },
     keywords:     ["anti_mousse", "anti-mousse", "mousse", "fongicide"],
     detail:       (plan, arros, profile, month, zone) => {
-      const seuil = (zone === "ouest" || zone === "nord") ? 75 : 65;
-      return t("Traitement anti-mousse · seuil score <{seuil} en zone {zone}", { seuil, zone: t(ZONE_LABELS[zone]) });
+      return t("Traitement anti-mousse · seuil score <{seuil} {ou}", { seuil: seuilMousse(zone), ou: zoneEcrite(profile).ou });
     },
     exclusive:    [],
   },
@@ -465,7 +481,6 @@ export const ACTIONS_PLAN = [
     id:    "biostimulant",
     label: aTraduire("Biostimulant 🌿"),
     gp:    "biostimulant",
-    getMois: (zone, sol, profile) => moisCalendrier("biostimulant", zone, profile, sol),
     getInterval: () => 30,
     getBlocked: (w, profile) => {
       if (gelPossible(w)) return { blocked: true, raison: t("Gel possible — biostimulant non absorbé") };
@@ -493,7 +508,6 @@ export const ACTIONS_PLAN = [
     id:    "regarnissage",
     label: aTraduire("Regarnissage 🌾"),
     gp:    "semences",
-    getMois: (zone, sol, profile) => moisCalendrier("regarnissage", zone, profile, sol),
     getInterval: () => 60,
     getBlocked: (w, profile, zone) => {
       const attendre = attendreSemis(w, zone);
@@ -517,13 +531,12 @@ export const ACTIONS_PLAN = [
 //           | "blocked" | "exclusive"
 // ══════════════════════════════════════════════════════════════════════════════
 export function buildActions(profile, weather, history, score, month, arros) {
-  const sol     = profile?.sol;
   const zone    = zoneClimatique(profile);
   const plan    = MONTHLY_PLAN[month];
   const sc      = score ?? 70;
 
-  const statuts = ACTIONS_PLAN.map(action => {
-    const mois     = action.getMois(zone, sol, profile);
+  const statuts = ACTIONS_PLAN.map(a => {
+    const action   = actionPour(a, profile);
     const since    = daysSince(history, action.keywords);
     // Robot déclaré → cadence de supervision de la tonte espacée (14j) au lieu du rythme de tonte manuelle.
     const interval = (action.id === "tonte" && hasRobotTondeuse(profile))
@@ -534,14 +547,12 @@ export function buildActions(profile, weather, history, score, month, arros) {
     const base = { action, since, zone, plan };
 
     // ── 1. Hors saison ────────────────────────────────────────────────────
-    if (!mois.includes(month)) {
+    if (!enSaison(action.id, zone, profile, weather, history)) {
       return { ...base, status: "off_season", daysLeft: null };
     }
 
     // ── 2. Arrosage piloté par météo ──────────────────────────────────────
     if (action.weatherDriven && (!arros || arros?.skip)) {
-      if (!mois.includes(month)) return { ...base, status: "off_season", daysLeft: null };
-
       const reason = arros?.reason;
 
       // Arrosage trop récent — on sait exactement combien de jours

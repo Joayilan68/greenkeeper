@@ -15,7 +15,7 @@ export function heuresArrosage(sol) {
 }
 
 // eq = état de l'arrosage (api/objets.js) ; arros / arrosSkip = calcArrosage du jour ; horsSaison = hors des mois d'arrosage
-export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, heure = heureJardin() }) {
+export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, profile, heure = heureJardin(profile) }) {
   if (!eq?.zones?.length || eq.en_cours || eq.vannes_ouvertes?.length) return null; // arrêt proposé par la carte
   const { commandes, pause, arretAuto } = MARQUES[eq.marque];
   const programmes = commandes.includes("suspendre"); // programmes de la marque pilotables par l'app
@@ -37,9 +37,9 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
     };
   }
   if (!arros?.minutes) return null;
-  const { debut, fin } = heuresArrosage(sol);
+  const { debut, fin } = heuresArrosage(profile?.sol);
   // Au-delà d'une heure par zone, la dose est donnée en 2 passages (aussi la règle des sols argileux et compactés)
-  const passages = arros.minutes > 60 || ["argileux", "compacte"].includes(sol) ? 2 : 1;
+  const passages = arros.minutes > 60 || ["argileux", "compacte"].includes(profile?.sol) ? 2 : 1;
   const minutes = Math.min(60, Math.ceil(arros.minutes / passages));
   const mm = nombre(arros.mm);
   const dose = passages > 1 ? t("{mm} mm, soit 2 passages de {minutes} min par zone", { mm, minutes }) : t("{mm} mm, soit {minutes} min par zone", { mm, minutes });
@@ -53,7 +53,7 @@ export function propositionsArrosage(eq, { arros, arrosSkip, horsSaison, sol, he
   };
   return {
     message: [
-      ARROSAGE[sol] ? t("Besoin du jour : {dose} (repère pour ton sol : {repere}).", { dose, repere: t(ARROSAGE[sol].split(",")[0]) }) : t("Besoin du jour : {dose}.", { dose }),
+      ARROSAGE[profile?.sol] ? t("Besoin du jour : {dose} (repère pour ton sol : {repere}).", { dose, repere: t(ARROSAGE[profile.sol].split(",")[0]) }) : t("Besoin du jour : {dose}.", { dose }),
       passages > 1 ? t("Lance une zone à la fois, puis relance-la une 2e fois avant {fin} h.", { fin }) : t("Lance une zone à la fois."),
       arretAuto && t("Cette vanne s'ouvre sans durée : l'app programme son arrêt avant d'ouvrir l'eau et te prévient si elle ne confirme pas sa fermeture."),
     ].filter(Boolean).join(" "),

@@ -1,5 +1,15 @@
 {
+  "_source": "« Trouver un pro » : plan de mars 2027, décisions de Jordan du 25/12/2026. Règles communes aux pages du site (scripts/trouverUnPro.mjs), au serveur (api/pros.cjs) et à l'app. Le prix des contacts est gardé dans la base seulement (Pilotage → Activité), jamais ici. cadeau : lien d'un partenaire pour offrir Premium à ses clients (api/parrainage.cjs). jours : jours ouvrés en France, sauf avis, ouverte, confirmation et remboursement (jours du calendrier).",
   "ouverture": "au printemps 2027",
+  "maxPros": 3,
+  "jours": { "reponse": 3, "appel": 2, "question": 3, "sansPro": 5, "relance": 5, "avis": 30, "ouverte": 60, "confirmation": 30 },
+  "remboursement": { "apresHeures": 24, "avantJours": 14 },
+  "offre": { "debut": "2027-03-01", "fin": "2027-06-30", "jours": 365, "joursSansPro": 30 },
+  "cadeau": { "jours": 365, "parAn": 50 },
+  "accord": "J'accepte que 3 paysagistes partenaires au plus m'appellent pour cette demande.",
+  "delais": { "vite": "Dès que possible", "mois": "Dans le mois", "saison": "Dans les 3 mois" },
+  "projet": ["creation", "arrosage", "robot"],
+  "creditImpot": ["tonte", "jardin"],
   "articles": {
     "creer-pelouse": ["creation"],
     "gazon-en-plaques": ["creation"],

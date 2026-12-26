@@ -38,6 +38,24 @@
   Paiement de Premium dans l'app Android (Google Play) : en attente tant que les téléchargements ne décollent pas (décision de
   Jordan du 23/12/2026) ; nombre affiché sur la fiche publique lu dans le point du lundi (10+ le 23/12), Jordan prévenu à 100+.
 
+## Plan de janvier à juin 2027
+- 16 réponses de Jordan du 26/12/2026 ; plan : https://claude.ai/artifact/VRcZKFJ7CRMxEr6fyERkH9 (dates, qui fait quoi, budget, objectifs), à tenir à
+  jour après chaque décision. Ces règles passent avant le texte des tâches programmées.
+- Cap initial gardé : pas de gel (altitude, rapport mensuel de Bob, Homey et widget à leur date), 4 publications par semaine, inscription
+  et hébergement inchangés, Premium vendu en allemand et en anglais dès l'ouverture (mi-mars), tous les revenus testés ensemble. Rien
+  d'ajouté sur l'iPhone ni sous le diagnostic. La presse d'abord : 37 rédactions, puis 20 de plus avant le 29/01.
+- Une seule promesse partout : « Le bon geste, au bon moment, pour ta pelouse » (« votre pelouse » dans les textes en « vous ») ; le
+  slogan déposé et le sous-titre « Votre expert gazon » restent.
+- Cible de la communication (publications, vidéos, articles, emails, presse ; pas l'app) à partir du 15/01/2027 : ceux qui sèment ou
+  regarnissent, pour 2 publications sur 4 au moins ; bilan le 30/04. Articles : calendrier du journal (26/12/2026).
+- Pub : 50 € par mois au plus jusqu'à fin juin, une seule à la fois, 5 € par jour pendant 10 jours : paysagistes (8/02), « Trouver un pro »
+  autour de la zone pilote (8/03), semis (12/04), puis la meilleure ; jusqu'à 250 € le mois suivant si elle amène des abonnés. Les autres
+  pubs attendent. Jordan donne 15 h par semaine en février et mars.
+- Objectifs du 30/06/2027, à la place de ceux du 15/02 et du 1/03, comparés chaque lundi (alerte entre parenthèses) : 300 visites par semaine
+  de mars à juin (150) ; 12 % des lectures mènent à l'app ou à un email laissé (6 %) ; 150 nouveaux comptes de mars à juin (75) ; 35 % de
+  comptes revenus après une semaine (20 %) ; 40 comptes actifs par semaine (20) ; 5 abonnés Premium (2) ; 30 demandes « Trouver un
+  pro » (10) ; 10 équipements connectés (3).
+
 ## Échanges avec Jordan
 - Demande de Jordan du 12/12/2026 : toujours dire précisément ce qui est attendu de lui (quoi faire, où, ce qu'il doit voir,
   quoi répondre, si possible avec un modèle de réponse à compléter) et donner le lien complet de chaque page à vérifier
@@ -79,11 +97,12 @@
   et la suppression des données (`api/rgpd-data.js`).
 - Copie de sauvegarde (go de Jordan et prod le 26/12/2026) : chaque nuit, toute la base de production, chiffrée puis déposée chez
   Cloudinary en fichier privé, relue et contrôlée aussitôt, gardée 30 jours (politique de confidentialité, 5.3) ; une nouvelle table y
-  entre toute seule. `api/sauvegarde.cjs`, tâche pg_cron `mongazon360-sauvegarde` (PROD seulement ; 2 h 40 UTC, et 4 h 40
-  si la première a échoué), contrôle par la tâche du matin, état dans Pilotage → Services. Remettre des lignes ou refaire la base : `docs/sauvegarde.md` ;
-  avant une migration importante, en commander une. Clé tirée de `EQUIPEMENTS_SECRET` : la changer rend les copies illisibles.
+  entre toute seule. `api/sauvegarde.cjs`, tâche pg_cron `mongazon360-sauvegarde` (PROD seulement ; à 2 h 40 UTC, puis à 4 h 40 si la
+  première a échoué), contrôle par la tâche du matin, état dans Pilotage → Services. Remettre des lignes ou refaire la base :
+  `docs/sauvegarde.md` ; avant une migration importante, en commander une. Clé tirée de `EQUIPEMENTS_SECRET` : la changer rend les
+  copies illisibles.
 - Suppression d'un compte : seulement depuis Paramètres → « Supprimer définitivement mon compte » (`api/rgpd-data.js` :
-  photos, base, compte Clerk). Section « Supprimer le compte » du profil Clerk masquée (`APPARENCE_CLERK`, `src/main.jsx`,
+  abonnement Premium arrêté, STA, 25/12/2026 ; photos, base, compte Clerk). Section « Supprimer le compte » du profil Clerk masquée (`APPARENCE_CLERK`, `src/main.jsx`,
   go de Jordan du 22/11/2026) : elle effaçait le compte sans ses données. Un compte supprimé dans le tableau de bord de
   Clerk garde ses données dans la base : les effacer ensuite (toutes les tables qui portent son identifiant).
 
@@ -91,10 +110,38 @@
 - Décision de Jordan du 10/11/2026 : plus de relecture par un avocat ; les textes (`src/pages/Legal.jsx` : mentions légales,
   confidentialité, CGU, CGV, cookies) sont tenus à jour par nous et ne disent que ce que l'app fait vraiment. Une correction
   part en prod avec le go de Jordan.
+- Anglais et allemand (25/12/2026) : le français est la version de référence (CGU, article 18) ; traductions dans
+  `src/lib/traductions/legal/<code>.json`, à corriger dans le même changement que le texte français. Pages chargées à la demande avec
+  leur traduction (`texteLegal`, `src/App.jsx`), liées dans la langue par les pages du site et les emails d'abonnement (`?langue=`).
 - Date de chaque texte : `src/lib/textesLegaux.json`, à changer avec le texte. La date des CGV est la version notée avec
-  chaque abonnement : le serveur refuse le paiement sans les deux cases de « Choisir son niveau » (CGV acceptées ; fourniture
-  immédiate demandée et renonciation à la rétractation) et garde leur date dans les métadonnées Stripe de l'abonnement
-  (`cgv_acceptees_le`, `cgv_version`, `retractation_renoncee_le` : `api/create-checkout.js`).
+  chaque abonnement : le serveur refuse le paiement sans les deux cases de « Choisir son niveau » (CGV acceptées ; démarrage
+  immédiat demandé, article L. 221-25) et garde leur date dans les métadonnées Stripe de l'abonnement
+  (`cgv_acceptees_le`, `cgv_version`, `demarrage_immediat_le` : `api/create-checkout.js`).
+- Règles de chaque pays (décision de Jordan du 25/12/2026) : c'est à nous de nous adapter aux règles des pays où l'app est
+  proposée, jamais l'inverse, et d'être le plus propre possible envers les utilisateurs ; Jordan est tenu informé ; un point trop
+  lourd ou trop complexe pour nous : on choisit de ne pas le faire.
+- Résiliation et rétractation sans connexion (STA, 26/12/2026 ; obligatoires en France, articles L. 215-1-1 et L. 221-21, et en
+  Allemagne, § 312k et § 356a du BGB) : pages `/resilier` et `/renoncer` (`src/pages/Contrat.jsx`, 3 langues), liées en bas des pages du
+  site, de l'accueil, de la connexion et de « Choisir son niveau » (`LiensContrat.jsx`), et dans Paramètres. Libellés demandés par la
+  loi, à ne pas changer : « Résilier mon contrat » puis « Confirmer la résiliation » (« Verträge hier kündigen » puis « jetzt
+  kündigen », sans étape entre les deux en allemand) ; « Renoncer au contrat ici » puis « Confirmer la rétractation » (« Vertrag
+  widerrufen », « Widerruf bestätigen »). `POST /api/send?type=contrat` (`api/contratPremium.cjs`) : contrat du compte connecté, sinon
+  cherché par l'email (Clerk, puis Stripe) ; sans connexion, l'écran ne dit jamais si un compte existe. Accusé de réception par email
+  dans la langue de la page, copie à contact@ gardée 5 ans comme preuve (politique de confidentialité, 5.3). Fin de la période payée,
+  ou de celle où tombe la date demandée. Motif légitime ou contrat introuvable : signalé dans Pilotage → Bugs, réponse promise sous
+  2 jours ouvrés. 30 déclarations sans connexion par heure au plus (`rate_limits`), alerte au-delà.
+- 14 jours pour changer d'avis (réponse de Jordan du 25/12/2026 ; STA) : Premium est un service numérique (arrêt C-234/25 de la Cour
+  de justice de l'UE, 9/07/2026), le démarrage immédiat ne fait donc plus perdre le droit de rétractation. Carte de Paramètres
+  (`src/components/RenoncerContrat.jsx`) : dernier jour et lien vers `/renoncer`. Rétractation reçue à temps : accusé de réception par
+  email, abonnement arrêté, remboursement complet (avoir Stripe), retour au compte gratuit ; une étape en échec n'arrête pas les
+  autres, elle est signalée dans Pilotage → Bugs et se finit à la main ; reçue trop tard : un email le dit et propose la résiliation.
+  Dernier jour : `src/lib/retractation.mjs` (14 jours après
+  celui du paiement, reporté s'il tombe un samedi, un dimanche ou un jour férié d'un des pays couverts), noté dans le compte à
+  l'abonnement (`publicMetadata.contrat`), affiché par l'app et par l'email de confirmation.
+- Annuel hors de France (réponse de Jordan du 25/12/2026 ; STA) : jardin ou adresse de paiement dans un autre pays : l'abonnement
+  annuel ne se renouvelle pas (reconduction d'un an interdite en Allemagne, § 309 n° 9 du BGB ; rappel obligatoire en Belgique à
+  partir du 1/05/2027). Fin programmée dès le paiement, reprogrammée si le client la retire dans le portail Stripe ; au bout de
+  l'année, un email propose de le reprendre (`api/contratPremium.cjs`). Mensuel et France : inchangés.
 - Identité de l'éditeur (nom, forme, SIRET, adresse, email, téléphone) : source unique `src/lib/editeur.json` (textes légaux,
   email de confirmation). Réponses de Jordan du 16/11/2026 : téléphone ajouté, numéro d'immatriculation laissé tel quel,
   adhésion au médiateur CM2C signée. Téléphone corrigé le 8/12/2026 (go de Jordan), toujours écrit avec l'indicatif +33,
@@ -104,11 +151,12 @@
   par email avant chaque renouvellement annuel (article L. 215-1, CGV 5 c) : à construire avant le 1/08/2027 (premiers
   renouvellements annuels en novembre 2027).
 - Email de confirmation d'abonnement (décision de Jordan du 16/11/2026, article L. 221-13) : `api/confirmationAbonnement.cjs`,
-  envoyé par le webhook Stripe après le paiement (récapitulatif, résiliation, confirmation de la renonciation à la
-  rétractation, version des CGV, identité de l'éditeur) ; un échec est signalé dans Pilotage → Bugs, à envoyer à la main.
+  envoyé par le webhook Stripe après le paiement (récapitulatif, résiliation, 14 jours pour changer d'avis et modèle
+  de formulaire, version des CGV, identité de l'éditeur) ; un échec est signalé dans Pilotage → Bugs, à envoyer à la main.
   Même module, email de confirmation de la résiliation (article L. 215-1-1) : date de la demande, date de fin et effets ;
   envoyé quand le client programme la fin de son abonnement (portail Stripe réglé par Jordan le 16/11/2026 : annulation à
-  la fin de la période de facturation), ou quand l'abonnement est arrêté tout de suite à sa demande.
+  la fin de la période de facturation), ou quand l'abonnement est arrêté tout de suite, à sa demande ou avec son compte. Même
+  module aussi : accusés de réception des pages `/resilier` et `/renoncer`, fin d'un annuel hors de France (STA, 26/12/2026).
 - Meta Pixel et bandeau cookies retirés (décision de Jordan du 16/11/2026, en prod depuis le 22/11/2026) : le script était bloqué par la
   politique de sécurité du site depuis le 26/09. À remettre, réparé (`Content-Security-Policy` de `vercel.json` :
   connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app
@@ -146,6 +194,9 @@
   12/11/2024, puis environ une version par mois) porte « 🤖 Robot très probable » et sa raison, dans l'objet et en tête de
   l'email et dans Pilotage → Bugs (`diagnosticRobot`, `api/alerting.cjs` ; plateforme envoyée par `usePilotage.js`). Rien
   n'est filtré. Les alertes de la STA portent « [STA] » dans l'objet.
+- Open-Meteo ne répond pas (STA, 26/12/2026) : l'app, les notifications et Bob se servent de la dernière météo reçue pour ce lieu
+  (`weather_cache`, moins de 2 jours, ramenée à aujourd'hui ; date de la 1re tonte : moins de 7 jours) ; l'app l'écrit
+  (`src/components/MeteoGardee.jsx`) et la panne est signalée (`api/weather.js`).
 - Module de connexion (Clerk) pas chargé au bout de 10 s (connexion lente, bloqueur de publicités, panne) : message de
   secours avec « Réessayer » et un lien vers les Conseils au lieu de la roue seule (`LoadingScreen`, `src/App.jsx` ; go de
   Jordan du 3/12/2026, en prod depuis le 14/12/2026), compté dans `funnel_events` (étape `chargement_lent`).
@@ -176,14 +227,22 @@
   l'utilisateur la remplace (son herbe a repris) : bouton « J'ai déjà tondu » d'Aujourd'hui. Tout ce qui en dépend (révision,
   scarification et verticut 2 semaines après, regarnissage dans la fenêtre de semis) : une seule règle, `repriseDuPrintemps`
   (`src/lib/planEntretien.js`). Sol mesuré sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale,
-  en le disant. Une nouvelle zone (« Continental ») doit avoir sa courbe de chaleur normale.
+  en le disant. Zone Continental (Est de l'Allemagne, Bavière, Autriche) : courbe de chaleur normale tirée de 31 stations du
+  Deutscher Wetterdienst et de GeoSphere Austria, 1997-2026 (25/12/2026). Zone Allemagne du Nord (`nord_allemagne`, réponse de Jordan
+  du 25/12/2026 ; STA) : vers le 5 avril une année normale, ajusté par la météo de l'année comme ailleurs (7 stations). Une nouvelle
+  zone doit avoir sa courbe.
+- Engrais de démarrage (réponse de Jordan du 25/12/2026 : mars « comme conseil général », « à adapter selon la météo réelle de
+  l'année en cours » ; base, « Règles complémentaires » n° 23 ; STA) : mars une année normale, février et mars dans le Sud et le
+  Sud-Ouest ; la période s'ouvre plus tôt ou se ferme plus tard, du même nombre de jours que la 1re tonte, 15 au plus
+  (`suitLaSaison` de `calendrierActions.json`), jamais avant le 1er février. Règle commune à l'app, aux notifications, à Bob, au plan
+  de printemps et au score (`periodeStarter`, `planEntretien.js` et `api/notificationEngine.cjs`).
 - Type de gazon (en prod depuis le 25/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
   Précise » ; « Sec » = rustique, « Gazon chaud » = bermuda, « Je ne sais pas » = universel : `alias` de `tonteGazon.json`), les
   mêmes pour l'app, les notifications, Bob, le diagnostic et le score. Mois des actions et repos : `calendrierActions.json`
   (`gazons`, `_repos`, `pluieSuffit`) ; rythme, hauteurs et températures de tonte : `tonteGazon.json` ; dose d'eau : `LAWN_COEFF`
   (`src/lib/lawn.js`) ; graines : `gazons` de la catégorie `regarnissage` (`amazonProducts.js`) ; consignes données aux modèles :
-  `src/lib/reglesGazon.json`. Gazon sec : engrais organique seulement, « 2 fois par an au plus » ; les deux saisons ne sont pas dans
-  la base (à trancher par Jordan ; conseil : printemps et automne).
+  `src/lib/reglesGazon.json`. Gazon sec et objectif naturel : engrais organiques seulement, conseillés et notés comme les autres ;
+  gazon sec : 2 par an, un au printemps et un en automne (réponse de Jordan du 25/12/2026 ; STA).
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 
@@ -229,7 +288,7 @@
   `api/` avec `t` et `tn` (`api/langue.cjs`), toujours à l'intérieur de `enLangue(langue, () => …)` ; traductions dans
   `src/lib/traductions/serveur/<code>.json` (jamais chargées par l'app), un texte commun avec l'app gardant la traduction de l'app.
   Emails aux comptes : un seul module et un seul cadre, `api/emailsCompte.cjs` ; abonnement et résiliation :
-  `api/confirmationAbonnement.cjs` (CGV et CGU liées en français tant que les textes légaux ne sont pas traduits). Un problème du
+  `api/confirmationAbonnement.cjs` (CGV et CGU liées dans la langue du compte). Un problème du
   diagnostic n'est cité que s'il est écrit dans la langue du compte. Restent en français : ligue d'hiver, « Besoin d'un pro ? »,
   partenaires, emails aux abonnés sans compte, alertes à Jordan. Conseil de la semaine : l'article de la langue du compte, parmi
   ceux déjà traduits.
@@ -264,7 +323,8 @@
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
-  `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails ; `site` : pages Conseils).
+  `node scripts/traductions.mjs --manquants <code>` (`serveur` à la suite : notifications et emails ; `site` : pages Conseils ;
+  `legal` : textes légaux).
 - Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
   (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (en prod depuis le 25/12/2026, sans annonce avant février). Pays non couvert et
   outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent
@@ -275,9 +335,18 @@
   réservé aux usages non commerciaux). Le profil garde le pays, le département ou la province et l'altitude, jamais la
   zone ; les anciens comptes sont complétés tout seuls (`useProfile.js`). Selon le pays : anti-mousse seulement là où il
   est autorisé aux particuliers (`calendrierActions.json` ; registres officiels contrôlés le 24/12/2026 : Belgique oui,
-  Suisse non, Luxembourg à ne pas citer) et liens Amazon.fr (`zonesClimat.json` : ni Suisse, ni Irlande). Restent en
+  Suisse non, Luxembourg à ne pas citer) et liens Amazon.fr (`zonesClimat.json` : Belgique et Luxembourg). Restent en
   France seulement : « Trouver un pro », les paysagistes partenaires et la ligue d'hiver 2026-2027, cachée pour un jardin
   dans un autre pays. Pilotage reste en français.
+- Irlande, Allemagne et Autriche couvertes (25/12/2026 ; fermées en production : `pays` de `enAttente.json`, à ouvrir avec l'anglais
+  et l'allemand) : zone du pays, ou celle de sa région (`regions` de `zonesClimat.json` : Land allemand, Ardennes belges) ; zones
+  Continental et Allemagne du Nord de `zonesGazon.json` (`horsFrance` : absentes de la page calendrier, des calendriers à imprimer et
+  de l'email du vendredi) ; `froid` : zones où l'engrais de démarrage attend 10 °C ; `humide` : zones où l'anti-mousse est conseillé
+  plus tôt. Hors de France, la zone s'affiche sous le nom du lieu
+  (`noms` : « Irlande », « en Irlande » ; `zoneEcrite`, `planEntretien.js` ; `nomDeZone`, `api/parcoursEngine.cjs`). Heure du jardin
+  (`fuseau`, une heure de moins en Irlande) : robot, arrosage et heure choisie des notifications. Communes du pays de la langue
+  d'abord (`api/communes.cjs`). Anti-mousse autorisé aux particuliers dans les trois pays (base, « Pays et zones » n° 13) ; aucun
+  lien Amazon ni LawnMaster pour l'instant.
 - TVA (décision de Jordan du 12/12/2026, sans comptable) : sous 10 000 € par an de ventes aux particuliers des autres pays de
   l'UE (tous pays confondus, année civile en cours et précédente), rien ne change (franchise de l'article 293 B) ; au-delà,
   étudier sur les sites officiels le régime européen des petites entreprises et le guichet unique (OSS) avant d'atteindre le
@@ -301,7 +370,7 @@
 - Rubrique « Conseils gazon » : un article = un fichier `content/conseils/<slug>.md` (en-tête title, description,
   saison, date). Les paragraphes « Mongazon360 » ne citent que des fonctions qui existent réellement dans l'app.
   La liste des articles est publiée dans `/conseils.json` : Bob (api/ai-assistant.js) y renvoie automatiquement.
-  Espaces insécables (avant ? ! : ; », après «, entre un nombre et son unité) ajoutées au build dans le texte affiché
+  Espaces insécables (avant ? ! : ; », après «, dans « 2 500 », entre un nombre et son unité) ajoutées au build dans le texte affiché
   (`typo`, `scripts/conseils-template.mjs` ; titres, descriptions et balises de référencement inchangés) : ne pas en saisir
   dans les articles.
   Photo d'article facultative (en-tête `image` et `image_alt`, fichier dans `public/images/conseils`, 1200 × 800, sans
@@ -351,7 +420,10 @@
   reçoit jamais (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
   vendredi »). Lien en bas des pages du site et bande de la page Conseils, cachée les semaines du quiz d'hiver sur ces dates
-  (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`).
+  (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`). Une page par langue (25/12/2026 ; fermées en production comme les articles
+  traduits) : `/en/lawn-calendar` pour l'Irlande, une seule zone, calendrier affiché d'office, et `/de/rasenkalender` pour
+  l'Allemagne, l'Autriche, le Luxembourg et la Suisse (`PAGES` de `scripts/calendrierPelouse.mjs` ; adresses : `calendrier` de
+  `langues.json`), sans calendrier à imprimer. Lien d'un article traduit : l'adresse française, remplacée au build.
 - Page « Télécharger l'app » `/telecharger` (demande de Jordan du 24/12/2026, en prod depuis le 25/12/2026) : une seule adresse pour tous
   les supports (emails, publications, prospectus, codes à scanner : `?utm_source=…`), `scripts/telechargerApp.mjs`. Elle s'adapte à
   l'appareil : Google Play sur Android, ajout à l'écran d'accueil en 3 gestes sur iPhone (Safari ; libellés de l'aide d'Apple),
@@ -366,6 +438,12 @@
   `offreSaison.json`. Marques citées : seulement celles qu'on peut citer (jamais Netatmo, Davis ni Rachio sans leur accord
   écrit). Vue et téléchargements comptés dans `funnel_events` au premier geste (`presse_vue`, `presse_kit`), robots exclus.
   La capture de l'accueil montre la ligue d'hiver : à refaire en février.
+  Communiqué (`content/communique.md` ; prix et nombre de guides écrits au build) et sujets de saison (`SUJETS_PRESSE`) sur la même
+  page (demande de Jordan du 25/12/2026 ; STA). Rédactions contactées à la main par Jordan, une par une, avec sa page privée « Emails à
+  envoyer » (claude.ai : adresse publique ou formulaire de chaque rédaction, objet et texte à copier, suivi) : magazines de jardinage en
+  janvier, presse locale et maison connectée début février, radios et journaux régionaux mi-février avec la date de la première tonte
+  de leurs villes. Seulement des adresses lues sur les pages publiques des rédactions ; la liste reste hors du dépôt ; rien ne part
+  sans l'accord de Jordan sur les textes.
 - L'app dans les pages Conseils (en prod depuis le 22/11/2026, décisions de Jordan des 28, 30 et 31/10/2026) : catalogue unique
   `src/lib/argumentsApp.json` (fonctions en prod seulement, textes en « vous », jamais de promesse fausse) ; dans chaque
   article, un bandeau sous le titre qui ne cache pas le texte, 3 encarts (après « En bref », au milieu, à la fin), un
@@ -400,7 +478,8 @@
   jetons par minute à l'entrée, et une photo en prend environ 3 000 : deux diagnostics par minute pour toute l'app. Tout appel passe
   par `api/groq.cjs` (en prod depuis le 25/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
   pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
-  dans combien de minutes réessayer. Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
+  dans combien de minutes réessayer. Conversation trop longue à elle seule (413) : Bob repose la dernière question sans les
+  précédentes (STA, 26/12/2026). Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
   Groq, à chiffrer avant les publicités de mars.
 - Recommandation du jour (« Aujourd'hui », Premium ; refaite le 24/12/2026, en prod depuis le 25/12/2026) : demande préparée par l'app
   (`src/lib/recommandationBob.js` : profil, météo, actions et blocages du jour, règles de la base pour son gazon et son sol), carte
@@ -501,7 +580,8 @@
   `medias/pinterest/<slug>.jpg` du dépôt (hors du site), déposé dans le stockage de Supabase (`pinterest/<slug>.jpg`,
   `scripts/medias.mjs` ; levier 9 du plan de stockage, en prod depuis le 21/12/2026) et servi à
   `https://mongazon360.fr/images/pinterest/<slug>.jpg`, l'adresse lue par Pinterest : ne jamais le supprimer ni le renommer.
-  Nouvel article : créer son épingle au même format, la déposer et vérifier son adresse, puis sa vignette et sa photo
+  Nouvel article : créer son épingle (`scripts/epingle-conseils.py <slug> <photo> [cadrage]` : titre et saison lus dans
+  l'article ; jamais deux fois la même photo), la déposer et vérifier son adresse, puis sa vignette et sa photo
   d'en-tête (photo du sujet et de la saison, sinon `/usr/bin/python3 scripts/vignettes-conseils.py`), et importer l'épingle
   dans Pinterest (fichier .csv), lien vers l'article suivi de
   `?utm_source=pinterest&utm_medium=social&utm_campaign=<slug>` (source « pinterest » dans Pilotage → Activité).
@@ -547,7 +627,10 @@
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
   produit, cookie accepté ou non). Autre marchand d'Awin (ManoMano et My Bleen n'ont pas répondu) : même fenêtre et mêmes textes
-  légaux, à compléter.
+  légaux, à compléter. Collaboration de contenu proposée à LawnMaster (demande de Jordan du 25/12/2026, après la réponse de la personne
+  qui gère l'affiliation pour la France) : un robot prêté pour la saison (AMD18i-800 Plus, coupe de 2 à 8 cm), contre un test honnête
+  sur nos deux pelouses ; ni publication payée ni exclusivité, mention « Collaboration commerciale » sur chaque contenu, contrat écrit
+  à partir de 1 000 € par an, avantages en nature compris ; les conseils de l'app ne changent pas.
 - Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
   minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
   `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le
@@ -614,6 +697,26 @@
 - Offre gratuite de Resend : 100 emails par jour et 3 000 par mois (à vérifier sur le compte de Jordan) ; la carte prévient
   à partir de 80 abonnés.
 
+## Alerte « première tonte »
+- Décision de Jordan du 26/12/2026 (STA ; fermée en production : `alerteTonte` de `enAttente.json` ; ouverture prévue le 1/02/2027, avec
+  son go) : sans compte, une personne laisse son adresse et sa commune, confirme d'un clic, puis reçoit 3 emails au plus dans le
+  printemps, chacun à son moment d'après la météo de sa commune : 3 semaines avant la 1re tonte (révision de la tondeuse), quand
+  l'herbe est prête et qu'un jour favorable arrive, quand le sol est assez chaud pour semer (vers le parcours de semis guidé).
+  Français, anglais, allemand. Règles de la base, celles de l'app : textes des emails à relire quand une règle change.
+- `api/alerteTonte.cjs` (`POST /api/send?type=premiere-tonte`), table `alertes_tonte` (serveur uniquement, les deux bases). Envois par le
+  passage de pg_cron des publications (PROD seulement : sur STA, rien ne part, sauf la confirmation et les aperçus), du 1/02 au 30/06, de
+  9 h à 18 h, 40 par jour au plus, 2 jours entre deux emails. Adresse et commune effacées dès le dernier email ou l'arrêt, au plus tard le
+  30/06 (politique de confidentialité 5.9) ; comprise dans l'export et la suppression du compte qui porte la même adresse. Case facultative
+  de l'email du vendredi, en français seulement : inscrit avec la même confirmation.
+- Où la demander : page « Le calendrier de ma pelouse » en français et en allemand, sous les dates de la commune (`scripts/alerteTonte.mjs`) ;
+  accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). « Les dates
+  de votre commune » mène à cette page depuis 11 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
+  place du 1er encart ; cachée par le quiz d'hiver. Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
+  en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
+- Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le
+  serveur. Pilotage → Activité : part des lectures qui mènent à l'app ou à un email laissé (objectif du 30/06 : 12 %) ; Pilotage → Réseaux,
+  carte « 📬 Email du vendredi » : chiffres, exemples des emails et aperçus.
+
 ## Ligue d'hiver
 - Décision de Jordan du 19/10/2026 : du dimanche 1er novembre 2026 au samedi 30 janvier 2027, 13 semaines du dimanche au
   samedi (heure de Paris), un défi et un quiz de 3 questions par semaine, sans classement ; mise en prod en avance, seule,
@@ -654,7 +757,9 @@
   la 1re année, 1/11→25/02 depuis la décision de Jordan du 28/10/2026, et 1/07→15/08). Source unique
   `src/lib/offreSaison.json`, partagée par l'app et le serveur ; prix Stripe dans les variables Vercel `STRIPE_PRICE_MONTHLY`
   et `STRIPE_PRICE_YEARLY` (prix de test en Preview, réels en Production), vérifiés à chaque abonnement (montant différent
-  → abonnement bloqué et alerte).
+  → abonnement bloqué et alerte). Paiement (STA, 25/12/2026) : jamais sans compte reconnu ; toujours en euros
+  (`adaptive_pricing` coupé, sinon Stripe propose la monnaie du pays avec des frais de change) ; produit nommé « Mongazon360
+  Premium » dans Stripe (`PRODUIT`, `api/create-checkout.js` : renommé au premier abonnement s'il porte un autre nom).
 - Niveaux (refonte, décisions de Jordan du 26/10/2026) : Visiteur, Gratuit, Premium ; contenu unique `src/lib/niveaux.json`
   (page « Choisir son niveau » `/subscribe`, carte « Avec Premium », consignes de Bob), une ligne par fonction réelle ; Premium
   présenté en 3 piliers sous une accroche (`accroche`, `piliers` : résultats, suivi, équipements ; argumentaire du 20/12/2026,
@@ -736,6 +841,11 @@
   (moyenne sans les comptes de test, Premium et gratuit, commentaires ; jamais d'email ni de nom). Politique de
   confidentialité 5.1, 5.2, 5.3 et 5.8 complétée (en prod le 20/12/2026, texte validé par Jordan) ; registre des traitements
   V8 du 20/12/2026 (ligne 32).
+- Noter l'app sur Google Play (accord de Jordan du 26/12/2026 ; STA, fermée en production : `noterApp` de `enAttente.json`) : carte de
+  l'accueil (`src/components/NoterApp.jsx`), la même pour tous, dans l'app du Google Play seulement (elle seule permet de noter), après
+  14 jours et 3 actions notées ; « Plus tard » : 60 jours après, 2 fois au plus. Règles de Google : jamais de question avant (la carte de
+  l'avis est passée depuis 7 jours, sa réponse n'est pas regardée), rien en échange, pas d'insistance. Hors production, montrée à tous
+  pour être essayée. Adresse de la fiche : `LIEN_PLAY` (`src/lib/platform.js`), pour l'app et le site.
 - Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
   (go de Jordan du 10/12/2026, en prod depuis le 14/12/2026, texte daté de ce jour).
 
@@ -748,29 +858,59 @@
   (`api/partenaires.cjs`, services dans `src/lib/servicesPartenaires.json`) : table `partenaires_demandes` (serveur uniquement,
   RLS sans politique ; 3 ans, sauf partenariat conclu : politique de confidentialité 5.5), email à contact@mongazon360.fr
   (« répondre » va à l'entreprise) et accusé de réception (réponse promise sous 2 jours ouvrés, avec conditions et tarifs).
-- Modèle : aucune gratuité ; fournisseur de leads payant au contact, puis commission au contrat signé ; tarifs envoyés avec la
-  réponse, jamais sur la page ni dans le dépôt public (grille validée par Jordan le 31/10/2026). « Trouver un pro » annoncé aux pros pour le printemps 2027, pour tous les comptes.
+- Modèle (décision de Jordan du 25/12/2026) : aucune gratuité pour les pros, qui paient seulement chaque contact accepté, par carte,
+  remboursé si la personne est injoignable ; pas de commission au départ ; tarifs envoyés avec la réponse, jamais sur la page ni dans
+  le dépôt public (grille validée par Jordan le 31/10/2026). « Trouver un pro » annoncé aux pros pour le printemps 2027, pour tous les comptes.
 - Liste d'attente « Trouver un pro » (go de Jordan du 31/10/2026, en prod depuis le 22/11/2026) : encart « Besoin d'un pro ? »
   dans les articles listés dans `src/lib/trouverUnPro.json` (travaux de l'article cochés ; date d'ouverture annoncée) et sous le
   résultat du diagnostic d'un compte connecté qui trouve des problèmes (`src/components/BesoinPro.jsx`, travaux cochés d'après
   les problèmes) ; `POST /api/send?type=pro-attente` (`api/trouverUnPro.cjs`) : table `pros_attente` (serveur uniquement, RLS
   sans politique, une ligne par email, département calculé ; 12 mois au plus : politique de confidentialité 5.6) et email de
   confirmation ; comprise dans l'export et la suppression du compte (ligne du compte connecté ou de son email :
-  `api/rgpd-data.js`, correctif en prod le 19/12/2026, go de Jordan ; point 8 du registre V7). Coordonnées jamais transmises à un pro : à l'ouverture, chacun fait sa demande dans l'app. Synthèse par
-  département avec les demandes des pros : Pilotage → Activité (« Trouver un pro »).
-- Recrutement : publications de Jordan dans ses groupes de pros (lien suivi `utm_campaign=groupe-<nom>`), puis petite pub
-  Facebook vers la page en février 2027, un mois avant la reprise des entretiens (décision de Jordan du 9/11/2026). Contact
-  direct des entreprises demandé par Jordan le 24/12/2026 (remplace « pas de démarchage » du 31/10) : relais de la profession
-  dans toute la France et zone pilote pour les emails, écrits un par un ; jamais d'envoi en nombre (interdit par Resend et par la
-  messagerie), jamais d'adresse devinée (CNIL), une phrase de refus dans chaque email ; rien n'est envoyé sans l'accord de Jordan.
-- Plan de mars 2027 (demande de Jordan du 24/12/2026 : processus de bout en bout pour les paysagistes et les particuliers, 1 an
-  de Premium offert contre un formulaire rempli) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF (parcours, calendrier, budget,
-  règles, sources). « Trouver un pro » construit sur STA en janvier, ouverture visée le 1/03/2027. Réponses de Jordan attendues
-  avant le 8/01 sur 4 points : année offerte après l'appel du pro, zone pilote, contact payé seul (sans commission), budget de
-  250 € au plus. Le modèle ci-dessus reste en vigueur jusque-là.
-- Prospectus A5 recto verso des paysagistes (demande de Jordan du 24/12/2026 : identique à la page) : `scripts/prospectus.mjs`
-  l'écrit dans `medias/prospectus` (hors du site : un PDF à lire, un PDF pour l'imprimeur avec 3 mm de fonds perdus) avec les
-  textes de la page (`PARTENAIRES`, `scripts/conseils-template.mjs`) ; à refaire quand ils changent, jamais de tarif.
+  `api/rgpd-data.js`, correctif en prod le 19/12/2026, go de Jordan ; point 8 du registre V7). Coordonnées jamais transmises à un pro : à l'ouverture, chacun est prévenu par email et fait sa demande sur
+  la page ; l'encart et la liste laissent alors leur place au service.
+- Service « Trouver un pro » (go de Jordan du 25/12/2026, construit le jour même ; STA, fermé en production : `trouverUnPro` de
+  `enAttente.json`) : pages du site `/trouver-un-pro` (demande d'un particulier), `/pro` (suivi d'une demande, ou espace d'une
+  entreprise : ouvert par le lien de ses emails, jeton après le « # », non indexé) et `/conditions-partenaires`
+  (`scripts/trouverUnPro.mjs`, `scripts/espacePro.js`, `content/conditions-partenaires.md`, date et version : `partenaires` de
+  `textesLegaux.json`) ; serveur `api/pros.cjs` (`POST /api/send?type=pro` ; relances, bilans et durées de conservation : `entretien`,
+  tâche du matin), emails `api/prosEmails.cjs`. Règles communes : `src/lib/trouverUnPro.json`. Tables `pros_demandes` et
+  `pros_contacts` (serveur uniquement, les deux bases).
+  Parcours : demande confirmée par email, proposée sans coordonnées aux entreprises du secteur ; 3 au plus l'acceptent, chacune en payant
+  le contact par carte (Stripe, facture dans son espace), et reçoivent alors le numéro ; l'appel, attendu sous 2 jours ouvrés, est confirmé
+  par l'entreprise ou par la personne : un an de Premium offert (demande envoyée du 1/03 au 30/06/2027, une fois par foyer) ; personne
+  injoignable : contact remboursé (avoir Stripe) ; aucune entreprise après 5 jours ouvrés : un mois offert et la demande reste ouverte.
+  Ordre des entreprises : le plus de travaux demandés, puis le moins de demandes sur 30 jours, puis la plus proche ; personne ne paie
+  pour passer devant : règle écrite sur les pages, dans les conditions et dans les CGU (6 h), à changer partout ensemble. Le montant des
+  travaux n'est jamais demandé : une plateforme qui le connaît doit déclarer chaque entreprise aux impôts. Accord pour être appelé : case
+  non cochée, texte et dates gardés 12 mois. Suspension d'une entreprise : motif envoyé par écrit ; conditions modifiées : partenaires
+  prévenus 15 jours avant (règlement européen 2019/1150). Crédit d'impôt cité seulement pour les travaux qui y donnent droit
+  (`creditImpot` : petits travaux de jardinage, jamais une création) et une entreprise déclarée « services à la personne ».
+  Parcours complet essayé pour de vrai sur la STA le 25/12/2026 (accord de Jordan ; emails vers contact@, carte de test) : jamais
+  en production, et pas d'autre essai qui envoie des emails sans son accord.
+- Pilotage → Activité, carte « Trouver un pro » (`api/prosPilotage.cjs`, `src/components/TrouverUnProCard.jsx`) : prix d'un contact
+  « entretien » ou « projet », gardés dans la base seulement (sans eux, rien n'est proposé, et une alerte part), envoi des
+  conditions, SIRET vérifié dans l'annuaire officiel des entreprises, assurance, agrément, ouverture, suspension, chiffres par département
+  avec la liste d'attente. Lien qu'une entreprise offre à ses clients : code `PRO…`, un an de Premium, 50 clients par an
+  (`api/parrainage.cjs`). Entrées dans l'app (`src/lib/lienPro.js`, France métropolitaine) : carte d'accueil, « Mes outils », résultat du
+  diagnostic ; annonce du 1er au 14/03, email aux abonnés du 23/03. Ouverture : 5 partenaires au moins, prix saisis, conditions et textes
+  légaux validés par Jordan, puis `trouverUnPro` retiré de la liste.
+- Recrutement (décision de Jordan du 25/12/2026 : contacter les entreprises autrement que par un prospectus) : 1) email personnel,
+  un par un, à 300 entreprises d'une zone pilote (département de Jordan et ses voisins), envoyé par Jordan depuis sa messagerie,
+  15 par jour ouvré à partir du 1/02/2027 ; 2) message privé à la main sur les réseaux de celles qui ne publient pas d'email, 5 par
+  jour au plus : aucun réseau n'autorise un premier message automatique (Meta, LinkedIn, WhatsApp : règles lues le 25/12/2026),
+  l'automatique sert seulement à répondre ; 3) pub Facebook et Instagram ciblée sur le métier, toute la France, à partir du 8/02 ;
+  plus les organisations du métier et les groupes de pros de Jordan (lien suivi `utm_campaign=groupe-<nom>`). Jamais d'envoi en
+  nombre (interdit par Resend et par la messagerie, même par un autre service si l'email cite notre domaine), jamais d'adresse
+  devinée ni aspirée (CNIL) ; adresse générique lue sur le site de l'entreprise, son origine et une phrase de refus dans chaque
+  email, un refus gardé pour toujours, arrêt au premier avertissement de la messagerie. Rien n'est envoyé sans l'accord de Jordan
+  sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité et registre complétés avant.
+- Plan de mars 2027 (demande de Jordan du 24/12/2026, ses 4 décisions du 25/12) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF
+  (parcours, calendrier, budget de 105 à 210 €, règles, sources). Ouverture visée le 1/03/2027 avec 5 partenaires au moins ;
+  formulaire ouvert à toute la France ; contact direct des entreprises dans une zone pilote.
+- Feuille A5 recto verso des paysagistes (ni postée ni déposée : jointe à une réponse, ou visuel pour les groupes) :
+  `scripts/prospectus.mjs` l'écrit dans `medias/prospectus` (hors du site : un PDF à lire, un PDF pour l'imprimeur) avec les textes de
+  la page (`PARTENAIRES`, `scripts/conseils-template.mjs`) ; à refaire quand ils changent, jamais de tarif.
 
 ## Équipements connectés
 - Table `equipements` (serveur uniquement, RLS sans politique) via `api/objets.js` ; logique et connecteurs dans
@@ -849,7 +989,8 @@
   plage du modèle ; modèles à réglage manuel ou absents de la liste : pas de proposition.
 - Robot Gardena SILENO : même connexion Husqvarna Group (une connexion Gardena enregistre l'arrosage et le robot du
   compte, jetons partagés : renouvelés et révoqués ensemble). Gardena n'a pas de repos d'une durée donnée : « repos jusqu'à
-  demain matin » = repos jusqu'à nouvel ordre puis planning relancé par la tâche du matin (`reprendreRobotsGardena`).
+  demain matin » = repos jusqu'à nouvel ordre puis planning relancé par la tâche du matin (`reprendreRobotsGardena`) ; relance
+  refusée : nouvel essai matin et soir, utilisateur prévenu au premier échec, puis quand le robot est relancé (STA, 26/12/2026).
 - Robot Mammotion : usage commercial refusé par Mammotion le 13/11/2026 (produits et services réservés à l'usage
   personnel et résidentiel) ; connecteur retiré de la STA le 13/11 (go de Jordan), jamais parti en prod. Ne pas le
   remettre sans leur autorisation écrite ; son code se retrouve dans l'historique (dernier état : commit `7f8ce04`).
@@ -860,13 +1001,14 @@
   l'application Husqvarna ; 700 requêtes/semaine pour toute l'app : lecture au plus toutes les 10 min) ; Rachio par la clé
   API de l'utilisateur. Lancement d'une zone seulement le matin (heures de la base, src/lib/arrosageConnecte.js).
 - Heures de lancement (en prod depuis le 25/12/2026) : tonte de 9 h à 20 h, arrosage de 5 h à 8 h, à l'heure du jardin (Paris ; en Irlande,
-  une heure de moins : à régler avec son ouverture) et non du téléphone ; source unique `src/lib/heuresAppareils.json`, lue par
+  une heure de moins) et non du téléphone ; source unique `src/lib/heuresAppareils.json`, lue par
   l'app (`heureJardin`, `src/lib/heureJardin.js`) et par le serveur, qui refuse un lancement en dehors (`verifierHeure`,
   `api/equipements.cjs`). Arrêt et retour à la base : à toute heure.
 - Capteurs de sol : Gardena smart Sensor (lu avec l'arrosage Gardena) ou capteur Ecowitt de la station ; règle de la base
   (« Température Sol & ET0 ») et seuils par type de sol dans `src/lib/capteurSol.json`, partagés par l'app (calcul
   d'arrosage) et le serveur (notification du soir, Bob). Sol humide → pas d'arrosage, sol sec → arrosage conseillé,
   ignorés pendant un parcours de semis ; température du sol mesurée → jour 0 de la météo et fenêtre de semis du jour.
+  Sans capteur, la température du sol est une estimation d'Open-Meteo : jamais « réelle » ni « mesurée » dans un texte.
 
 ## Fichier de suivi (roadmap)
 - Google Sheet « MG360_Suivi_Projet » (premier onglet), lu en direct par Pilotage → Roadmap.
@@ -888,7 +1030,8 @@
   7/12/2026, après les pics de robots non déclarés du 30/11 au 7/12) → entrées dans l'app (diagnostic d'essai, création de compte, démo avant le 1/11 : `page_view`
   des visiteurs dans `funnel_events`, mesuré depuis le 9/10) → inscriptions gratuites (date de création du
   compte, admins exclus ; un ancien compte qui revient n'en est pas une : décision de Jordan du 22/11/2026) → abonnements Premium payants (`premium_souscrit`, écrit dans `funnel_events` par le
-  webhook Stripe depuis la mise en prod de la refonte ; avant : chiffre de Pilotage → Finances). En plus : vues de « Choisir
+  webhook Stripe depuis la mise en prod de la refonte ; avant : chiffre de Pilotage → Finances ; `premium_retracte` : remboursé
+  dans les 14 jours). En plus : vues de « Choisir
   son niveau », abonnements annuels pris avec l'offre, et articles qui mènent à l'app (`conseils_vue`, écrit par les pages
   Conseils avec l'identifiant de visite de l'app : lecture d'un article puis entrée dans l'app au cours de la même visite).
 - Pilotage → Activité, carte « Parcours d'acquisition » (refaite le 31/10/2026, constat de Jordan) : les 4 indicateurs sur les

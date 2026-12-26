@@ -74,7 +74,7 @@ function propositionBox(r, tonte, interdite, heure) {
 
 // tonte = statut de l'action « tonte » de buildActions (après adaptation au parcours dans Today) ;
 // repos ou relance d'abord, sinon réglage de la hauteur de coupe
-export function propositionRobot(r, tonte, { profile, month, heure = heureJardin() } = {}) {
+export function propositionRobot(r, tonte, { profile, month, heure = heureJardin(profile) } = {}) {
   if (!r || !tonte || !r.connecte || r.erreur || ["off", "error"].includes(r.etat)) return null;
   const interdite = tonte.status === "off_season" || tonte.status === "blocked";
   if (r.commandes) return propositionBox(r, tonte, interdite, heure);

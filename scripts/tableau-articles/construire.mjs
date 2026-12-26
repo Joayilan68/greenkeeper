@@ -11,12 +11,12 @@ const [dossier, fichierSql, fichierRequete, debut, fin, sortie] = process.argv.s
 const depot = path.resolve(dossier);
 const { SITE, LECTURE, jeton } = createRequire(import.meta.url)(path.join(depot, "api/searchConsole.cjs"));
 
-// Articles publiés : en-têtes des fichiers content/conseils/*.md
+// Articles publiés à la fin de la période : en-têtes des fichiers content/conseils/*.md
 const articles = fs.readdirSync(path.join(depot, "content/conseils")).filter(f => f.endsWith(".md")).map(f => {
   const texte = fs.readFileSync(path.join(depot, "content/conseils", f), "utf8");
   const tete = Object.fromEntries(texte.split("---")[1].trim().split("\n").map(l => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
   return { slug: f.slice(0, -3), titre: tete.title, saison: tete.saison, publie: tete.date, produits: tete.produits };
-});
+}).filter(a => a.publie <= fin);
 
 // Search Console, par page, sur la période
 const access_token = await jeton(LECTURE);
@@ -49,4 +49,4 @@ const meta = [
   { label: "construire.mjs", value: fs.readFileSync(new URL(import.meta.url), "utf8"), type: "code", lang: "javascript" },
 ];
 fs.writeFileSync(sortie, JSON.stringify({ rows, meta }, null, 1));
-console.log(`${rows.length} articles ; clics Google ${rows.reduce((n, r) => n + r.clics_google, 0)} ; lectures ${rows.reduce((n, r) => n + r.lectures, 0)} ; passages ${rows.reduce((n, r) => n + r.passages_app, 0)} ; clics Amazon ${rows.reduce((n, r) => n + r.clics_amazon, 0)}`);
+console.log(`${rows.length} articles ; clics Google ${rows.reduce((n, r) => n + r.clics_google, 0)} ; lectures ${rows.reduce((n, r) => n + r.lectures, 0)} ; passages ${rows.reduce((n, r) => n + r.passages_app, 0)} ; clics boutiques ${rows.reduce((n, r) => n + r.clics_amazon, 0)}`);

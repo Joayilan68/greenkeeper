@@ -49,6 +49,7 @@ const nomMois = (mois) => dateEcrite(new Date(Date.UTC(2000, mois - 1, 1)), { mo
 const decimale = (n) => n.toFixed(1).replace(".", active === "en" ? "." : ","); // 4,8
 const prix = (euros) => euros.toLocaleString(FORMATS[active], { style: "currency", currency: "EUR" }); // « 12,99 € », « €12.99 »
 const pourcent = (n) => (active === "en" ? `${n}%` : `${n}\u00a0%`);
+const enListe = (mots) => new Intl.ListFormat(FORMATS[active], { type: "conjunction" }).format(mots); // « lundi 1er, mardi 2 et jeudi 4 »
 
 // Langue gardée dans le profil d'un compte (français par défaut)
 async function langueDuCompte(supabase, userId) {
@@ -66,5 +67,5 @@ const MOTS_JUSTES = {
   de: "Rasen, Nachsaat (regarnissage), Aussaat (semis), Saatfenster, aerifizieren (aération), vertikutieren (scarification), leichtes Vertikutieren (verticut), Rasenfilz (feutre), Starterdünger, Moosvernichter, Rasenmäher, Mähroboter, Bewässerung",
 };
 
-module.exports = { aTraduire, dateEcrite, dateLongue, decimale, dictionnaire, enLangue, jourMois, LANGUES, langueActive, langueDe, langueDuCompte, MOTS_JUSTES,
+module.exports = { aTraduire, dateEcrite, dateLongue, decimale, dictionnaire, enLangue, enListe, jourMois, LANGUES, langueActive, langueDe, langueDuCompte, MOTS_JUSTES,
   nomMois, pourcent, prix, REDACTION, t, tn };

@@ -3,7 +3,7 @@ title: Engrais pour gazon : quel engrais mettre et à quel moment ?
 description: Démarrage, été, automne, hiver : quel engrais mettre sur le gazon à chaque saison, à quelle date, et les règles pour ne jamais brûler ni gaspiller.
 saison: printemps
 date: 2026-10-11
-maj: 2026-12-11
+maj: 2026-12-25
 produits: engraisStarter, engraisEte
 ---
 
@@ -11,7 +11,7 @@ Le gazon est une plante gourmande : à chaque tonte, on exporte une partie de ce
 
 > **En bref**
 > - **Combien ?** Quatre apports au plus par an, un par saison, avec au moins 90 jours entre deux.
-> - **Quand ?** Démarrage en février-mars, été en mai-juin, automne en septembre-octobre, hiver en novembre.
+> - **Quand ?** Démarrage en mars (dès février dans le Sud et le Sud-Ouest), été en mai-juin, automne en septembre-octobre, hiver en novembre.
 > - **Lequel ?** Riche en azote au printemps, riche en potassium en été, en automne et en hiver.
 > - **Jamais** : sur un sol gelé ou détrempé, ni d'azote à l'approche de l'hiver.
 
@@ -31,16 +31,16 @@ Retenez une idée simple : **l'azote fait pousser, le potassium endurcit.** On p
 
 | Apport | Quand | Pourquoi | Quel engrais |
 |---|---|---|---|
-| **Démarrage** | Février-mars ; mars seulement dans le Nord et le Nord-Est | Relancer la pousse et la couleur après l'hiver | Riche en azote, par exemple NPK 20-10-10 |
+| **Démarrage** | Mars ; dès février dans le Sud et le Sud-Ouest | Relancer la pousse et la couleur après l'hiver | Riche en azote, par exemple NPK 20-10-10 |
 | **Été** | Mai-juin | Garder la couleur et aider le gazon à passer l'été | Riche en potassium, par exemple NPK 15-5-20 |
 | **Automne** | Septembre-octobre | Reconstituer racines et réserves avant l'hiver | Riche en potassium, modéré en azote |
 | **Hiver** | Novembre, au moins 45 jours après l'engrais d'automne | Renforcer la résistance au gel | Riche en potassium, sans azote |
 
-### L'engrais de démarrage, en février-mars
+### L'engrais de démarrage, en mars
 
 Tout le détail dans [engrais gazon de printemps](/conseils/engrais-gazon-printemps).
 
-C'est le réveil du gazon. Attendez des maximales d'au moins 8 °C, sans gel ; dans le Nord et le Nord-Est, attendez mars et des maximales de 10 °C. L'azote n'est vraiment absorbé que lorsque le sol atteint 8 °C : trop tôt, l'engrais est perdu. Il se met à la date de votre région, avant ou après la scarification (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)) ; les zones semées ou regarnies attendent que le jeune gazon soit dense, 45 à 60 jours après le semis.
+C'est le réveil du gazon : en mars une année normale, dès février dans le Sud et le Sud-Ouest. Attendez des maximales d'au moins 8 °C (10 °C dans le Nord et le Nord-Est), sans gel. L'azote n'est vraiment absorbé que lorsque le sol atteint 8 °C : trop tôt, l'engrais est perdu. Il se met à la date de votre région, avant ou après la scarification (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)) ; les zones semées ou regarnies attendent que le jeune gazon soit dense, 45 à 60 jours après le semis.
 
 ### L'engrais d'été, en mai-juin
 
@@ -93,7 +93,7 @@ Pour un jardin familial, **l'organique ou l'organo-minéral** est le choix le pl
 
 ### Quand mettre de l'engrais sur la pelouse ?
 
-Quatre fois par an au plus : en février-mars (mars dans le Nord et le Nord-Est), en mai-juin, en septembre-octobre et en novembre, avec au moins 90 jours entre deux apports, sauf l'engrais d'hiver, 45 jours après celui d'automne.
+Quatre fois par an au plus : en mars (dès février dans le Sud et le Sud-Ouest), en mai-juin, en septembre-octobre et en novembre, avec au moins 90 jours entre deux apports, sauf l'engrais d'hiver, 45 jours après celui d'automne.
 
 ### Quel est le meilleur engrais pour le gazon ?
 

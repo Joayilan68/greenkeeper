@@ -2867,6 +2867,32 @@ du premier onglet).
   Irlande : la version anglaise le dit et vise la Grande-Bretagne, et 4 guides anglais déjà traduits sont corrigés ; l'article sur le
   sulfate de fer devient, hors de France, un guide des anti-mousses autorisés aux jardiniers amateurs du pays, sans nommer de
   substance (règle n° 13 de l'onglet « Pays et zones »).
+- 25/12/2026 (nuit) — Irlande, Allemagne et Autriche dans l'app, prêtes sur la branche de travail (elles rejoindront la STA après la
+  prochaine mise en prod, fermées en production jusqu'à l'ouverture de l'anglais et de l'allemand) : zones validées le 14/12, zone
+  « Continental » avec sa chaleur normale calculée sur 31 stations officielles allemandes et autrichiennes, recherche des communes et des
+  codes postaux, heure irlandaise pour les appareils et les notifications, nom du lieu à la place de la zone (« Irlande », « Ardennes
+  belges »), anti-mousse contrôlé dans les registres officiels. À proposer à Jordan : dans le nord-ouest de l'Allemagne, trente ans de
+  mesures donnent une 1re tonte du 30 mars au 16 avril, la base dit 25 mars (date conseillée : 5 avril).
+- 25/12/2026 (nuit) — Page « Le calendrier de ma pelouse » en anglais (Irlande) et en allemand (Allemagne, Autriche, Luxembourg,
+  Suisse), prête sur la branche de travail : mêmes règles que la page française, inchangée ; lien dans les guides et les articles
+  traduits. Les articles allemands disent maintenant « Starterdünger », comme l'app. À trancher par Jordan : l'engrais de démarrage en
+  février dans l'Ouest, le Centre et en Corse. La matrice de la base et les articles disent mars, l'app et le calendrier février ou mars
+  (arbitrage du 05/10 : mars seulement en Nord et Nord-Est). Conseil : mars, février restant au Sud et au Sud-Ouest.
+- 25/12/2026 (nuit) — Textes légaux (mentions, confidentialité, CGU, CGV, cookies) en anglais et en allemand, prêts sur la branche de
+  travail : le texte français est inchangé et reste la référence. Ces pages ne se chargent plus qu'à leur ouverture : l'app est plus
+  légère d'environ 30 Ko au premier chargement, pour tout le monde. Les pages du site et les emails d'abonnement mènent au texte dans
+  la langue ; le titre de l'onglet du navigateur suit aussi la langue de l'app.
+- 25/12/2026 — Jordan a coché « kDrive protégé » (double validation, remplace Bitwarden et la ligne « Sécuriser les secrets » de la
+  roadmap) et « Factures électroniques activées » (réception obligatoire depuis le 1/09/2026 ; émission et ventes aux particuliers à
+  préparer avant le 1/09/2027).
+- 25/12/2026 — Points de droit contrôlés sur les sources officielles, proposés à Jordan (fiche « Répondre à 6 questions courtes », de A
+  à F ; aucun texte changé sans son accord) : rétractation de 14 jours pour Premium, service numérique d'après l'arrêt C-234/25 du
+  9/07/2026 et le considérant 30 de la directive 2019/2161, avec la fonction « Renoncer au contrat ici » exigée depuis le 19/06/2026
+  (article L. 221-21) ; annuel sans renouvellement automatique hors de France (Allemagne : § 309 n° 9 du BGB ; Belgique : article VI.91
+  du Code de droit économique, rappel obligatoire à partir du 1/05/2027) ; bouton de résiliation accessible sans connexion en Allemagne
+  (§ 312k du BGB), à construire avant mars ; clause de loi française à compléter (arrêt C-191/15) ; phrases dépassées des CGU 3. Trois
+  points d'agronomie dans la même fiche : engrais de démarrage de l'Ouest, du Centre et de Corse, engrais du gazon sec, 1re tonte du
+  nord-ouest de l'Allemagne.
 - 25/12/2026 — Mise en prod (go de Jordan du 25/12 sur tout, puis « Bob ok » après son essai) : la PROD prend le contenu exact de la STA.
   Pour les utilisateurs : règles de la base pour chaque type de gazon, Bob et recommandation du jour, diagnostic photo, règles du
   classement alignées sur les CGU, commune du jardin et dates pour la Belgique, le Luxembourg et la Suisse (sans annonce), tondeuses
@@ -2874,3 +2900,124 @@ du premier onglet).
   « Télécharger l'app », emails de bienvenue et de saison aux abonnés, textes légaux (confidentialité, CGU, cookies). Restent cachés et
   refusés en production : anglais et allemand, caméras, box domotiques, nouvelles marques d'arrosage, email à la marque d'un robot,
   Netatmo et Davis.
+- 25/12/2026 — Réponses de Jordan aux six questions du matin, construites sur STA le jour même (prod avec un nouveau go) : 1) Premium :
+  14 jours pour changer d'avis, remboursement complet, bouton « Renoncer au contrat ici » dans Paramètres ; 2) engrais de démarrage :
+  mars comme conseil général, période avancée ou reculée selon la météo de l'année ; 3) gazon sec : deux engrais organiques, un au
+  printemps et un en automne ; 4) nord-ouest de l'Allemagne : 1re tonte vers le 5 avril une année normale, ajustée par la météo ;
+  5) hors de France, l'annuel ne se renouvelle pas tout seul ; 6) phrases dépassées des textes légaux corrigées (CGU 3 et 18, CGV 5 et 8,
+  confidentialité 10 et 11), en français, en anglais et en allemand. Règle générale : on s'adapte aux règles de chaque pays, Jordan est
+  tenu informé, et on renonce à ce qui est trop lourd pour nous. Dans le même lot : la suppression d'un compte arrête aussi son
+  abonnement Premium (aucun compte concerné à ce jour).
+- 25/12/2026 — Réponses de Jordan au plan de mars 2027 : 1) un an de Premium offert au particulier dès qu'un paysagiste l'a appelé ;
+  2) formulaire ouvert dans toute la France, contact direct des entreprises dans une zone pilote ; 3) les pros paient seulement les
+  contacts acceptés, sans commission au départ ; 4) pas de prospectus posté ni déposé : contacter les entreprises par email, par
+  message sur leurs réseaux ou par pub ciblée. Plan réécrit : emails un par un à 300 entreprises à partir du 1/02 (15 par jour
+  ouvré), messages privés à la main à partir du 8/02, pub Facebook et Instagram pour les pros le 8/02 ; budget de 105 à 210 € au lieu
+  de 250 €. L'envoi automatique à toutes les entreprises est écarté : 60 000 entreprises sans email dans l'annuaire officiel, premier
+  message automatique refusé par Meta, LinkedIn et WhatsApp, envoi en nombre refusé par nos services d'envoi. Accord de Jordan sur la
+  liste et les textes attendu le 29/01. Page « Devenir partenaire » et feuille A5 mises à jour sur STA (contacts acceptés seulement,
+  contact injoignable remboursé, sans abonnement ni commission).
+- 25/12/2026 — LawnMaster (fabricant Cleva) : la personne qui gère l'affiliation pour la France a répondu ; les questions techniques
+  (accès aux données, commande à distance) sont chez leurs équipes. Étude demandée par Jordan : collaboration de contenu pertinente,
+  un robot prêté pour la saison contre un test honnête sur nos deux pelouses, et non des publications payées (audience trop petite
+  aujourd'hui). Email prêt sur sa page d'actions. Même jour, demande de Jordan : contacter la presse régionale, nationale et
+  spécialisée d'ici le 2/02 (communiqué, liste et emails à préparer en janvier).
+- 25/12/2026 — Article du vendredi : « Pelouse en juin : que faire ? Arrosage, tonte haute et engrais » (français, anglais, allemand ; prod,
+  main b240435). Hauteurs d'été par type de gazon, arrosage par sol et par région, dernier mois de l'engrais d'été, semis jusqu'au 10 juin
+  dans le Nord seulement, canicule. 55 articles, dont 29 traduits. Veille des forums : mousse en décembre, tonte en hiver, trous à
+  combler : déjà couverts. Épingles des nouveaux articles créées désormais par `scripts/epingle-conseils.py`.
+- 25/12/2026 — Point des stats (partie « Point du 25/12 » du bilan, tableau des articles, catalogue des réponses de groupe). Du 10 au 24/12 :
+  76 visites (129 avant ; trajectoire : 190 par semaine), Google 50, page Facebook 3 (27 avant) ; 19 entrées dans l'app, 0 inscription,
+  0 Premium. Search Console, 8 → 23/12 : 56 clics (59), 5 207 affichages, position 17,0 ; 54 articles sur 54 dans Google. Aucun des 14
+  comptes créés de septembre à novembre n'est revenu une semaine ou plus après son inscription (août : 8 sur 33) : à suivre à la reprise.
+  Tableau des articles : une visite qui ouvre plus de 30 pages Conseils est une relecture de tout le site, elle n'est plus comptée
+  (65 lectures au lieu de 118).
+- 25/12/2026 — Go de Jordan pour la suite prévue : janvier pour la presse, LawnMaster et les paysagistes, aucune fonction nouvelle avant
+  mars sauf « Trouver un pro ». Presse, sur STA : communiqué « Première tonte : une application française calcule la date, commune par
+  commune » et cinq sujets de saison sur la page Presse. Liste des rédactions et messages prêts dans une page privée de Jordan ; envois
+  en trois temps : magazines de jardinage début janvier, presse locale et maison connectée début février, radios et journaux régionaux
+  mi-février avec la date calculée pour leurs villes. Rien n'est envoyé sans son accord.
+- 25/12/2026 — « Trouver un pro » construit sur STA (fermé en production), en avance sur le plan (11 au 29/01) : page de demande des
+  particuliers, espace de suivi des particuliers et des entreprises, conditions des partenaires, emails, paiement d'un contact par
+  carte avec facture et remboursement, année de Premium offerte après l'appel, lien que chaque entreprise offre à ses clients, carte de
+  Pilotage, entrées dans l'app, annonce du 1er mars, email aux abonnés du 23/03, textes légaux en français, anglais et allemand.
+  Tables créées sur les deux bases. Reste à Jordan, avant l'ouverture : les deux prix d'un contact, la relecture des conditions et des
+  textes légaux. Même jour : bandeau « Premium offert » d'un lien de parrainage affiché dès l'arrivée du visiteur, sans attendre le
+  module de connexion.
+- 25/12/2026 — Presse : 37 rédactions retenues (adresses publiques seulement, liste hors du dépôt) ; tâche programmée le 15/02/2027 pour
+  écrire les messages des radios et des journaux régionaux avec la date calculée de la première tonte de leurs villes.
+- 25/12/2026 (soir) — « Trouver un pro » : parcours complet essayé pour de vrai sur la STA, avec l'accord de Jordan (une entreprise et deux
+  particuliers fictifs, tous les emails vers contact@, carte de test) : formulaires, confirmation, acceptation, paiement, facture,
+  coordonnées, appel confirmé, année offerte, personne injoignable remboursée avec son avoir, annulation : tout marche. Corrigé le soir
+  même, sur STA : paiement toujours en euros (Stripe proposait la monnaie du pays du visiteur, avec des frais de change ; Premium
+  compris), adresse de l'éditeur sur la facture, avoir dans l'espace des entreprises, crédit d'impôt cité seulement pour les travaux qui
+  y donnent droit, phrases qui accordent mal avec une commune (« de Orléans »). Dans le paiement de Premium, repérés en même temps :
+  connexion expirée refusée avant le paiement, message d'échec clair dans les trois langues, ancien nom « GreenKeeper » remplacé sur la
+  page de paiement. Emails bien arrivés et lignes d'essai supprimées de la base de STA avec l'accord de Jordan. Pas essayé : les
+  boutons de Pilotage (compte administrateur) et l'année offerte sur un vrai compte. À vérifier avant l'ouverture : nom et adresse
+  affichés par le compte Stripe réel sur les factures.
+- 26/12/2026 — Analyse stratégique reçue de Jordan (« Bilan stratégique et cadrage des orientations », 24/12/2026) : les 52 questions du
+  document et ses tableaux ont leur réponse dans un fichier Word ; un second Word compare ses orientations aux nôtres, propose un plan de
+  janvier à juin (faire venir et faire revenir d'abord) et liste 12 questions à trancher. Deux autres documents attendus de Jordan : même
+  travail, puis une seule liste de décisions. D'ici là, rien ne change dans le plan ; la résiliation sans connexion pour l'Allemagne
+  attend sa réponse à la question 8 (allemand et anglais en gratuit d'abord).
+- 26/12/2026 (nuit) — Articles traduits : gazon à l'ombre, mulching, biostimulant, pelouse naturelle, pelouse jaune, maladies (35 sur 55 en
+  anglais et en allemand). Adaptations : « Gazon à l'ombre » donne les dates où la loi limite la taille des haies (Irlande : 1er mars au
+  31 août, article 40 du Wildlife Act ; Allemagne : 1er mars au 30 septembre, § 39 du BNatSchG) ; « Pelouse naturelle » et « Maladies » ne
+  citent ni vinaigre, ni bicarbonate, ni purin, ni soufre contre l'oïdium (produits pas contrôlés dans les registres de ces pays).
+- 26/12/2026 — Lot de comm du 3 au 9/01 déposé, à valider par Jordan dans Pilotage → Réseaux : quiz de la semaine 10 (vidéo), soldes d'hiver
+  et robot tondeuse, chien et taches jaunes (vidéo de Bob), avant / après de notre pelouse.
+- 26/12/2026 — Analyses stratégiques : les deux autres documents de Jordan (« Bilan stratégique provisoire et dossier de challenge
+  collectif », « Analyse neutre de Mongazon360 ») ont chacun leur Word de réponses, et une analyse commune réunit les trois. Une seule liste
+  de 16 décisions attend ses réponses (rythme des publications avant le 1/01, les autres pressées avant le 4/01) ; d'ici là, le plan ne
+  change pas. Seule décision déjà prise : la copie de sauvegarde chiffrée.
+- 26/12/2026 — Copie de sauvegarde chiffrée de la base, chaque nuit (go de Jordan du matin), construite et essayée sur la STA : copie
+  déposée chez Cloudinary, relue, déchiffrée et contrôlée ; 862 lignes sur 862 et la structure retrouvées à l'identique. Deux lignes de
+  test de 2024 ajoutées le jour même : le ménage de la nuit les efface, elles seront remises depuis la copie le lendemain. En production avec
+  le go de Jordan ; politique de confidentialité et écran de suppression du compte complétés dans les trois langues.
+- 26/12/2026 — Trois correctifs promis dans les réponses, sur STA : 1) Open-Meteo en panne : dernière météo reçue, de moins de 2 jours, au lieu
+  de rien, et l'app le dit ; 2) robot Gardena mis au repos « jusqu'à demain matin » que l'app n'arrive pas à relancer : nouvel essai matin
+  et soir, utilisateur prévenu puis rassuré ; 3) la température du sol n'est plus dite « réelle » : c'est une estimation, sauf avec un
+  capteur connecté (« Choisir son niveau », compte à rebours, parcours de semis). Trouvé en relançant tous les essais et corrigé : une
+  conversation avec Bob trop longue pour la limite de Groq restait sans réponse ; il répond maintenant à la dernière question seule.
+- 26/12/2026 — Les 16 décisions de Jordan. Oui : une seule promesse partout (« Le bon geste, au bon moment, pour ta pelouse ») ; alerte
+  « première tonte » par email, sans compte ; objectifs du 30/06 à la place de ceux du 15/02 et du 1/03 ; communication tournée vers ceux qui
+  sèment ou regarnissent ; invitation à noter l'app sur Google Play. Non : gel des fonctions, inscription allégée, 2 publications par
+  semaine, un seul revenu testé, allemand et anglais en gratuit seulement, hébergement payant pour l'instant, relecture par un
+  professionnel, mention de l'iPhone, question sous le diagnostic, entretiens avec des utilisateurs (la presse d'abord). Moyens : 15 h par
+  semaine en février et mars, 50 € de pub par mois, cinq fois plus si les résultats amènent des abonnés. Plan de janvier à juin remis le jour
+  même (lien dans CLAUDE.md).
+- 26/12/2026 — Articles tournés vers le semis à partir du 15/01 (décision du jour ; ce calendrier remplace celui de la tâche « Articles
+  d'hiver ») : vendredis 15/01 « Regarnir sa pelouse au printemps », 22/01 « Combien de graines de gazon au m² », 29/01 « Arroser un semis de
+  gazon », 5/02 « Gazon qui ne lève pas », puis la fin de la série des mois (octobre, novembre, septembre) les 12, 19 et 26/02 ; mardis 19/01
+  creer-pelouse, 26/01 temps-pousse-gazon ou quand-semer-gazon selon les chiffres, 2/02 semer-gazon-printemps, 9/02 premiere-tonte-printemps,
+  16/02 scarifier-pelouse, 23/02 aerer-pelouse-carottage ; gazon-ombre en mars. Réserves des quiz : ni seuils de température du sol ni engrais
+  de démarrage dans ce qui paraît du 17 au 30/01.
+- 26/12/2026 — Une seule promesse sur STA : « Le bon geste, au bon moment, pour ta pelouse » (accueil visiteur, description du site pour Google
+  et les partages, image de partage, encarts des articles, page Télécharger, Qui sommes-nous, Presse et kit presse, communiqué, emails, calendrier
+  à imprimer refait ; en anglais « The right job, at the right time, for your lawn », en allemand « Das Richtige zur richtigen Zeit für deinen
+  Rasen »). Titres pour Google, slogan déposé et sous-titre inchangés. À faire par Jordan : la présentation des réseaux et de Google Play.
+- 26/12/2026 — Alerte « première tonte » par email, sans compte (réponse 4 de Jordan), construite sur STA : demande depuis la page « Le calendrier
+  de ma pelouse », l'accueil visiteur de l'app et, par la nouvelle recherche « Les dates de votre commune », 11 articles de printemps ; 3 emails au
+  plus, en français, en anglais ou en allemand, dont un pour le semis (réponse 13). Politique de confidentialité : article 5.9, à valider par
+  Jordan. Fermée en production jusqu'à son go (ouverture prévue le 1/02). Pilotage : chiffres et exemples des emails, et part des lectures qui
+  mènent à l'app ou à un email laissé. Au passage : l'email du vendredi (`email_abonnes`) entre dans l'export et la suppression du compte qui
+  porte la même adresse.
+- 26/12/2026 — Invitation à noter l'app sur Google Play (réponse 15 de Jordan), sur STA : une carte de l'accueil, la même pour tous, dans l'app du
+  Google Play, après 14 jours et 3 actions notées ; « Plus tard » la reporte de 60 jours, 2 fois au plus. Rien n'est ajouté sous le diagnostic ni
+  sur l'iPhone. Fermée en production jusqu'au go de Jordan.
+- 26/12/2026 — Plan « Trouver un pro » de mars mis au budget de 50 € par mois : 10 jours de pub en février, 10 en mars, les autres pubs attendent. Fiche
+  Google Play : nouvelle description prête à coller par Jordan début février (promesse unique en tête, semis plus haut, ligue d'hiver et
+  « température réelle du sol » retirées). Premier bilan de la cible « semer ou regarnir » programmé le 30/04.
+- 26/12/2026 — Copie de sauvegarde chiffrée en production (go de Jordan du jour) : première copie faite, relue et contrôlée ; tâche de nuit créée ;
+  politique de confidentialité et écran de suppression du compte complétés. Reste : la remise en place des lignes de test sur la STA, le 27/12.
+- 26/12/2026 — LawnMaster : présentation en anglais (11 diapos, fichier PowerPoint gardé hors du dépôt, sur le modèle de celle de Mammotion) et texte de
+  l'email remis à Jordan, qui les envoie. Un robot prêté pour la saison contre un test honnête sur nos deux pelouses (un article, 3 vidéos,
+  4 publications, de mars à mai), sans paiement ; une diapo dit aux équipes techniques ce qu'il faut à l'app pour se connecter à leur robot.
+- 26/12/2026 — LawnMaster : email et présentation envoyés par Jordan. Relance prête le 15/01 s'il n'y a pas de réponse.
+- 26/12/2026 — Résiliation et rétractation sans connexion, construites sur STA (réponse 8 de Jordan : Premium vendu en allemand et en anglais dès
+  l'ouverture de mars ; prévues pour le 15/01) : deux pages dans les 3 langues, liées en bas du site, de l'accueil, de la connexion et de
+  « Choisir son niveau », avec les libellés demandés par les lois française et allemande ; accusé de réception immédiat par email, déclaration à
+  enregistrer sur son téléphone, abonnement arrêté tout seul à la fin de la période payée, ou remboursé en entier dans les 14 jours. CGV (5 d et
+  8), CGU (15 : une mise en demeure par email suffit, plus de lettre recommandée), politique de confidentialité (déclarations gardées 5 ans),
+  email de confirmation d'abonnement et Bob mis à jour. Textes à valider par Jordan avant la production.

@@ -8,16 +8,32 @@
 // des boutons, entre guillemets, sont ceux que l'app affiche dans sa langue, et Bob répond dans cette langue.
 // Toute nouvelle fonction de l'app est à ajouter dans FONCTIONS (une ligne) et, si besoin, dans DETAILS.
 const { REPERES_SEMIS } = require("./bobContext.cjs");
-const { liensAmazon } = require("./parcoursEngine.cjs");
+const { liensAmazon, PAYS_COUVERTS } = require("./parcoursEngine.cjs");
 const { permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
 const { dictionnaire, MOTS_JUSTES } = require("./langue.cjs");
 const { ouvert } = require("./ouverture.cjs");
+const TROUVER_UN_PRO = require("../src/lib/trouverUnPro.json");
 
 const SITE = "https://mongazon360.fr";
 const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE" };
 const euros = (n, langue = "fr") => langue === "fr" ? `${Number(n).toFixed(2).replace(".", ",")} €`
   : Number(n).toLocaleString(LOCALES[langue], { style: "currency", currency: "EUR" });
 const liste = (noms, mot = "ou") => noms.length < 2 ? noms.join("") : `${noms.slice(0, -1).join(", ")} ${mot} ${noms.at(-1)}`;
+
+const PAYS = liste(PAYS_COUVERTS.filter((code) => code !== "MC").map((code) => code === "FR" ? "France métropolitaine"
+  : new Intl.DisplayNames(["fr"], { type: "region" }).of(code)), "et");
+
+// ── « Trouver un pro » : ouvert, ou liste d'attente (src/lib/enAttente.json) ─────────────────────────────────────────────
+const PRO = ouvert("trouverUnPro", "demandes")
+  ? `- « Trouver un pro » (jardins en France métropolitaine ; depuis « Mon gazon », ou sous le résultat d'un diagnostic qui trouve
+  des problèmes) : l'utilisateur décrit ses travaux (tonte, haies, scarification, regarnissage, création, arrosage, robot,
+  traitements) et confirme par email ; ${TROUVER_UN_PRO.maxPros} paysagistes partenaires au plus de son secteur l'appellent, gratuitement et sans
+  engagement${TROUVER_UN_PRO.offre.fin >= new Date().toISOString().slice(0, 10) ? " ; un an de Premium lui est offert dès que l'un d'eux l'a appelé" : ""}. Ne recommande jamais une entreprise toi-même.`
+  : `- « Besoin d'un pro pour ces travaux ? » (jardins en France ; sous le résultat d'un diagnostic qui trouve des problèmes, et
+  dans les articles Conseils des gros travaux : création, gazon en plaques, semis, scarification, arrosage automatique,
+  robot) : liste d'attente de « Trouver un pro », qui ouvre ${TROUVER_UN_PRO.ouverture} (un paysagiste ou un jardinier de son
+  secteur) ; l'utilisateur laisse son email, son code postal et ses travaux, et il est prévenu à l'ouverture. Avant
+  l'ouverture, aucun pro n'est proposé ni recommandé.`;
 
 // ── Équipements connectables ici : en production, pas ceux de src/lib/enAttente.json ────────────────────────────────────
 const STATIONS = liste([
@@ -67,11 +83,7 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   sol, son gazon et son équipement), en PDF, inclus dans Premium.
 - « Mes équipements » (depuis « Mon gazon », inclus dans Premium) : ${APPAREILS} à connecter à l'app ; elle
   s'en sert pour ses conseils et propose une commande au robot ou à l'arrosage, envoyée seulement si l'utilisateur la valide.
-- « Besoin d'un pro pour ces travaux ? » (jardins en France ; sous le résultat d'un diagnostic qui trouve des problèmes, et
-  dans les articles Conseils des gros travaux : création, gazon en plaques, semis, scarification, arrosage automatique,
-  robot) : liste d'attente de « Trouver un pro », qui ouvre au printemps 2027 (un paysagiste ou un jardinier de son
-  secteur) ; l'utilisateur laisse son email, son code postal et ses travaux, et il est prévenu à l'ouverture. Avant
-  l'ouverture, aucun pro n'est proposé ni recommandé.
+${PRO}
 - Parcours guidés « Création » (nouveau gazon) et « Regarnissage » : fenêtre de semis selon la température du sol, étapes et
   arrosages jour par jour.
 - Notifications (ou emails) de conseils, jusqu'à 2 par jour ; alertes gel et canicule ; thèmes, rythme et heure à régler dans
@@ -101,8 +113,8 @@ const PRINCIPES = `PRINCIPES DE BOB :
    arrosage en profondeur 2 à 3 fois par semaine plutôt qu'un peu chaque jour (sauf pendant la germination d'un semis :
    surface humide en permanence). Jamais de tonte sur herbe ou sol
    mouillés : pas un jour de pluie, pas avec 2 mm ou plus prévus dans la journée, pas après plus de 10 mm la veille.
-   Engrais de démarrage : sur la pelouse en place, au calendrier de sa zone (février-mars, mars seulement au Nord et au
-   Nord-Est), avant ou après la scarification ; sur un semis ou des zones regarnies, le 1er engrais 45 à 60 jours après
+   Engrais de démarrage : sur la pelouse en place, en mars une année normale (dès février au Sud et dans le Sud-Ouest), plus tôt
+   ou plus tard selon le printemps (dates dans son dossier), avant ou après la scarification ; sur un semis ou des zones regarnies, le 1er engrais 45 à 60 jours après
    le semis, quand le jeune gazon est dense (délai du parcours). Gel (2 °C ou moins) ou givre : ni tonte ni piétinement,
    les brins gelés cassent et les traces de pas brunissent ; attendre le dégel complet. Sol sous 5 °C : dormance, aucune
    pousse, donc rien à tondre ; la pousse reprend quand le sol atteint 8 °C. Date de la 1re tonte : celle de son dossier, un
@@ -229,8 +241,10 @@ const DETAILS = [
   ${avantages(NIVEAUX.premium)}). Offre de saison : l'annuel à ${euros(OFFRE.prixOffre)} la 1re année,
   ${OFFRE.fenetres.map((f) => `du ${jourMois(f.debut)} au ${jourMois(f.fin)}`).join(" et ")}.
 - Chaque nouveau compte a 7 jours d'essai Premium, sans carte bancaire.
-- Abonné : « Paramètres », « Gérer ou résilier mon abonnement » (portail sécurisé de Stripe ; résiliation sans préavis, effective à
-  la fin de la période déjà payée, confirmée par email).
+- Abonné : « Paramètres », « Gérer ou résilier mon abonnement » (portail sécurisé de Stripe), ou, sans connexion, « Résilier mon
+  contrat » en bas de l'accueil et du site ; sans préavis, effet à la fin de la période déjà payée, confirmation par email.
+- Changer d'avis : 14 jours après l'abonnement, « Renoncer au contrat ici », au même endroit et dans « Paramètres » ; Premium
+  s'arrête tout de suite, remboursement en entier. Hors de France, l'annuel ne se renouvelle pas : il s'arrête tout seul au bout d'un an.
 - « Parraine tes amis » (« Mon gazon ») : code et lien à partager ; l'ami a 1 mois de Premium offert à l'inscription, le parrain
   1 mois offert dès que l'ami utilise l'app (12 par an au plus ; crédit sur la facture s'il est abonné). Un code reçu (ami ou
   créateur) se saisit à l'inscription ou dans les 7 jours, dans la même carte.` },
@@ -246,7 +260,7 @@ const DETAILS = [
   attente de la fenêtre de semis), ou depuis la tuile « Activez les alertes » de l'accueil et « Paramètres » ; sans elles, les
   conseils partent par email.
 - « Paramètres » : « La commune de mon jardin » (recherche par nom ou code postal : elle décide de la météo, de la zone climatique
-  et de toutes les dates ; pays couverts : France métropolitaine, Belgique, Luxembourg et Suisse ; au-dessus de 800 m
+  et de toutes les dates ; pays couverts : ${PAYS} ; au-dessus de 800 m
   d'altitude, l'app prévient que ses dates ne sont pas faites pour la montagne) ; « Mon expérience au jardin » (débutant, j'ai
   les bases, passionné : Bob, « Aujourd'hui » et les notifications s'y adaptent ; aussi demandée à l'inscription et une fois
   sur l'accueil) ; « Mes notifications » : thèmes à couper (alertes météo, entretien et arrosage, quiz et défi de la ligue

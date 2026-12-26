@@ -4,6 +4,7 @@
 // les abonnés ; jour passé : plus d'action possible. Hors production (STA), l'email validé part tout de suite (test).
 // Programme (api/emailsProgramme.cjs) : emails de bienvenue automatiques, et emails de saison, qui arrivent dans la même liste
 // « à valider » 10 jours avant leur date.
+// Alertes « première tonte » (api/alerteTonte.cjs) : chiffres du printemps et exemples des emails, dans chaque langue ouverte.
 // Chiffres des abonnés seulement : jamais d'adresse affichée.
 import { useState, useEffect } from "react";
 import { card, cardTitle } from "../lib/styles";
@@ -17,6 +18,7 @@ const STATUTS = {
 };
 const jour = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday:"short", day:"numeric", month:"short" });
 const heure = (t) => { const [h, m] = t.split(":"); return `${+h} h${m === "00" ? "" : ` ${m}`}`; };
+const LANGUES = { fr:"Français", en:"Anglais", de:"Allemand" };
 const APERCU_ENVOYE = "Aperçu envoyé à contact@mongazon360.fr.";
 const LIMITE_RESEND = 100; // emails par jour de l'offre gratuite de Resend (à vérifier sur le compte)
 
@@ -66,7 +68,7 @@ export default function EmailsSemaineCard({ getToken }) {
 
   const aujourdhui = new Date().toLocaleDateString("sv-SE", { timeZone:"Europe/Paris" });
   const a = etat?.abonnes;
-  const emails = etat?.emails || [], programme = etat?.programme;
+  const emails = etat?.emails || [], programme = etat?.programme, alertes = etat?.alertes;
   const aValider = emails.filter(e => e.statut === "a_valider").length;
 
   return (
@@ -134,15 +136,17 @@ export default function EmailsSemaineCard({ getToken }) {
       {programme && [
         { titre:"👋 Emails de bienvenue", texte:"Automatiques après la confirmation, pour les abonnés qui ont accepté nos nouveautés et nos offres.", emails:programme.bienvenue },
         { titre:"📅 Emails de saison à venir", texte:`Chacun arrive dans la liste ci-dessus, « À valider », ${programme.avance} jours avant sa date.`, emails:programme.saison },
-      ].map(({ titre, texte, emails: prevus }) => (
+        alertes && { titre:`🔔 Alertes « première tonte », printemps ${alertes.saison}`, texte:`Envoyées toutes seules de février à juin, d'après la météo de chaque commune : 3 emails au plus par personne, puis son adresse est effacée. En cours : ${alertes.actives} ; à confirmer : ${alertes.aConfirmer} ; terminées : ${alertes.terminees} ; arrêtées : ${alertes.arretees}.${
+          alertes.parPage.length ? ` Demandes par page : ${alertes.parPage.map(x => `${x.page} ${x.nombre}`).join(", ")}.` : ""}`, emails:alertes.emails },
+      ].filter(Boolean).map(({ titre, texte, emails: prevus }) => (
         <details key={titre} style={{ marginTop:10, paddingTop:10, borderTop:"1px solid rgba(255,255,255,0.12)" }}>
           <summary style={{ fontSize:13, fontWeight:800, color:"#e8f5e9", cursor:"pointer" }}>{titre} ({prevus.length})</summary>
           <div style={{ fontSize:11, color:"#81c784", lineHeight:1.5, margin:"4px 0 6px" }}>{texte}</div>
           {prevus.map(m => (
             <div key={m.cle} style={{ padding:"7px 0", borderTop:"1px solid rgba(255,255,255,0.06)", display:"grid", gap:4 }}>
               <div style={{ display:"flex", justifyContent:"space-between", gap:6, alignItems:"baseline", fontSize:11, color:"#81c784" }}>
-                <span>{m.jours ? `${m.jours} jours après la confirmation` : jour(m.cle)}</span>
-                {m.jours && <b style={{ whiteSpace:"nowrap" }}>{m.envoyes} envoyé{m.envoyes > 1 ? "s" : ""}</b>}
+                <span>{m.langue ? LANGUES[m.langue] : m.jours ? `${m.jours} jours après la confirmation` : jour(m.cle)}</span>
+                {m.envoyes !== undefined && <b style={{ whiteSpace:"nowrap" }}>{m.envoyes} envoyé{m.envoyes > 1 ? "s" : ""}</b>}
               </div>
               <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>{m.objet}</div>
               {m.envoyes > 0 && <div style={{ fontSize:11, color:"#81c784" }}>{visitesDuSite(m.visites)}</div>}

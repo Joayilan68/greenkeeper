@@ -44,7 +44,7 @@ Quand le sol descend sous 5 °C, le gazon entre en dormance : il ne pousse plus.
 - **Évitez de marcher sur un gazon gelé** ou couvert de givre : les brins cassent et laissent des traces brunes (voir [la pelouse et le gel](/conseils/gel-pelouse)).
 - **Taupinières** : étalez-les au râteau dès qu'elles apparaissent (voir [taupes dans la pelouse](/conseils/taupes-pelouse)). **Neige** : laissez-la fondre sans la tasser. **Flaques** : notez les endroits où l'eau stagne ; ce sont eux qu'il faudra aérer au printemps.
 - **Matériel** : faites réviser la tondeuse (lame affûtée, vidange, filtre) **environ 3 semaines avant la première tonte**.
-- **Fin février dans le Sud, le Sud-Ouest et en Corse**, la saison redémarre plus tôt : l'arrosage peut reprendre et la fenêtre des semis de printemps s'ouvre fin février dans le Sud et en Corse. Partout sauf dans le Nord et le Nord-Est, l'engrais de démarrage est possible dès février si les maximales atteignent 8 °C, sans gel.
+- **Fin février dans le Sud, le Sud-Ouest et en Corse**, la saison redémarre plus tôt : l'arrosage peut reprendre et la fenêtre des semis de printemps s'ouvre fin février dans le Sud et en Corse. Dans le Sud et le Sud-Ouest, l'engrais de démarrage est possible dès février si les maximales atteignent 8 °C, sans gel ; ailleurs, il attend mars, un peu plus tôt seulement après un hiver doux.
 
 ## Mars : la reprise
 
@@ -54,7 +54,7 @@ Tout le programme du printemps, étape par étape : [préparer sa pelouse au pri
 - **Scarification**, environ 2 semaines après la première tonte, pour retirer le feutre et la mousse (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)).
 - **Aération** d'un sol tassé (voir [le carottage](/conseils/aerer-pelouse-carottage)), mais jamais le même jour que la scarification.
 - **Anti-mousse** sur une mousse active (voir [mousse dans la pelouse](/conseils/mousse-pelouse)).
-- **Engrais de démarrage** : en février-mars, en mars seulement dans le Nord et le Nord-Est, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est ; voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
+- **Engrais de démarrage** : en mars, dès février dans le Sud et le Sud-Ouest, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est ; voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
 - **Regarnissage** juste après la scarification, mais jamais avant l'ouverture de la fenêtre de semis.
 - **Arrosage** : il reprend dès mars si le printemps est sec.
 
@@ -136,7 +136,7 @@ Dès la fin de l'hiver : révision de la tondeuse environ 3 semaines avant la pr
 
 ### Combien de fois par an mettre de l'engrais sur la pelouse ?
 
-Quatre fois au plus : démarrage (février-mars), été (mai-juin), automne (septembre-octobre) et hiver (novembre), avec au moins 90 jours entre deux apports, sauf pour l'engrais d'hiver (45 jours après celui d'automne).
+Quatre fois au plus : démarrage (mars, dès février dans le Sud et le Sud-Ouest), été (mai-juin), automne (septembre-octobre) et hiver (novembre), avec au moins 90 jours entre deux apports, sauf pour l'engrais d'hiver (45 jours après celui d'automne).
 
 ### Quel est le mois le plus important pour la pelouse ?
 

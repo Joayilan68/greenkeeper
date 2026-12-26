@@ -1,13 +1,20 @@
 -- Base de production (Supabase), lecture seule. Période : du {{debut}} au {{fin}} inclus, heure de Paris
 -- ({{debut_utc}} et {{fin_utc}} : minuit de Paris en UTC, le lendemain de la fin pour {{fin_utc}}).
 -- Une lecture = une page Conseils vue pendant une visite (conseils_vue, identifiant de visite tiré au hasard, sans compte).
+-- Une visite qui ouvre plus de 30 pages Conseils est une relecture de tout le site, pas un lecteur : elle n'est pas comptée.
 -- Suite de la même visite : passage vers l'app (page_view), diagnostic d'essai lancé, compte créé (signup_completed).
 -- Clics boutiques : clics sur les produits de l'encadré « Le matériel conseillé » de l'article, vers Amazon (amazon_clic) ou
 -- vers LawnMaster (partenaire_clic).
-with lectures as (
-  select visite, meta->>'page' as article, coalesce(meta->>'source', 'autre') as source, min(created_at) as t
+with relectures as (
+  select visite
   from public.funnel_events
   where step = 'conseils_vue' and created_at >= '{{debut_utc}}' and created_at < '{{fin_utc}}'
+  group by visite having count(distinct meta->>'page') > 30
+), lectures as (
+  select visite, meta->>'page' as article, coalesce(meta->>'source', 'autre') as source, min(created_at) as t
+  from public.funnel_events e
+  where step = 'conseils_vue' and created_at >= '{{debut_utc}}' and created_at < '{{fin_utc}}'
+        and not exists (select 1 from relectures r where r.visite = e.visite)
   group by 1, 2, 3
 ), suite as (
   select l.article, l.source,

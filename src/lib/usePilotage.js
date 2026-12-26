@@ -201,5 +201,5 @@ export function usePilotage() {
   }, []);
 }
 
-// Utilisé hors hook (ErrorBoundary.jsx)
-export { sendBugAlert };
+// Utilisés hors hook (ErrorBoundary.jsx ; pages chargées à la demande : App.jsx)
+export { sendBugAlert, attemptChunkReload };

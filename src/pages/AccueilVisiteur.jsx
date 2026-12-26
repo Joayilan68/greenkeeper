@@ -6,19 +6,22 @@
 // de propre au navigateur (window, document, localStorage) hors des effets, des clics et des lectures protégées.
 import { useEffect, useState } from "react";
 import { trackFunnel, trackFunnelOncePerSession } from "../lib/funnel";
-import { codeRecu } from "../lib/codeParrainage";
+import { codeDePro, codeRecu } from "../lib/codeParrainage";
 import { periodeLigue, dateLongue } from "../lib/ligueHiver";
 import { RESEAUX } from "../lib/reseaux";
 import { articlesVisiteur, chargerListe, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
-import { enFrance, paysCouvert, zoneMeteo } from "../lib/planEntretien";
+import { enFrance, enMontagne, paysCouvert, zoneMeteo } from "../lib/planEntretien";
+import { ouvert } from "../lib/ouverture";
 import { chercherCommunes, communeEvidente, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
 import ARGUMENTS from "../lib/argumentsApp.json";
+import AlerteTonte from "../components/AlerteTonte";
 import BarreVisiteur from "../components/BarreVisiteur";
 import Lien from "../components/Lien";
+import LiensContrat from "../components/LiensContrat";
 import NoteJardin from "../components/NoteJardin";
 import { aTraduire, jourMois, langueActive, T, t } from "../lib/langue";
 
@@ -56,7 +59,7 @@ function conseilDuJour() {
 }
 
 export default function AccueilVisiteur({ articlesDuMoment }) {
-  const code = codeRecu(); // arrivé par un lien de parrainage ou de créateur
+  const code = codeRecu(); // arrivé par un lien de parrainage, de créateur ou de paysagiste
   const ligue = periodeLigue();
   const saison = SAISONS[Number(jourParis().slice(5, 7))];
   const conseil = conseilDuJour();
@@ -142,15 +145,15 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         </header>
 
         {/* ── Présentation ── */}
-        <h1 style={{ fontSize:"clamp(19px,5.6vw,24px)", fontWeight:900, lineHeight:1.2, margin:"0 2px 6px", textWrap:"balance" }}>{t("Une belle pelouse, jour après jour")}</h1>
+        <h1 style={{ fontSize:"clamp(19px,5.6vw,24px)", fontWeight:900, lineHeight:1.2, margin:"0 2px 6px", maxWidth:"15.5em" }}>{t("Le bon geste, au bon moment, pour ta pelouse")}</h1>
         <p style={{ fontSize:14, lineHeight:1.5, color:G.muted, margin:"0 2px 16px" }}>{t("L'app d'entretien du gazon : Bob te dit quoi faire et quand, selon ta météo et ta région. Gratuit.")}</p>
 
-        {/* ── Code de parrainage ou créateur reçu par lien ── */}
+        {/* ── Code reçu par lien ── */}
         {code && (
           <Lien data-tuile="visiteur-code" {...versSignup("code")} style={{ ...carte, display:"block", background:"linear-gradient(135deg,rgba(249,168,37,0.22),rgba(13,43,26,0.6))",
             border:"1px solid rgba(249,168,37,0.45)", textAlign:"center" }}>
-            <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>{t("🎁 Code {code} : 1 mois de Premium offert", { code })}</div>
-            <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>{t("Crée ton compte, le mois offert s'active tout seul.")}</div>
+            <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>{codeDePro(code) ? t("🎁 Cadeau de ton paysagiste : 1 an de Premium offert") : t("🎁 Code {code} : 1 mois de Premium offert", { code })}</div>
+            <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>{codeDePro(code) ? t("Crée ton compte, l'année offerte s'active toute seule.") : t("Crée ton compte, le mois offert s'active tout seul.")}</div>
           </Lien>
         )}
 
@@ -210,6 +213,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
                 vars={{ nom: commune.nom, date: jourMois(printemps.tonte) }} balises={[<b />]} />
             </Lien>
           )}
+          {printemps?.jours > 0 && !enMontagne(commune) && ouvert("alerteTonte") && <AlerteTonte key={commune.nom} lieu={commune} jours={printemps.jours} />}
           {commune && <NoteJardin lieu={commune} style={{ margin:"12px 0 0" }} />}
         </div>
 
@@ -273,6 +277,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
                 <a href="/conseils">Conseils gazon</a>
                 <a href="/calendrier-pelouse">Calendrier de ma pelouse</a>
                 <a href="/telecharger">Télécharger l'app</a>
+                {ouvert("trouverUnPro", "demandes") && <a href="/trouver-un-pro">Trouver un paysagiste</a>}
                 <a href="/a-propos">Qui sommes-nous</a>
                 <a href="/presse">Presse</a>
               </div>
@@ -284,6 +289,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
             <a href="/confidentialite" style={{ color:G.soft, textDecoration:"none" }}>{t("Confidentialité")}</a>
             <a href="/cgu" style={{ color:G.soft, textDecoration:"none" }}>{t("CGU")}</a>
           </div>
+          <LiensContrat />
           <div style={{ display:"flex", gap:16, justifyContent:"center", flexWrap:"wrap", fontSize:12, marginTop:10 }}>
             {RESEAUX.map(r => (
               <a key={r.nom} href={r.url} target="_blank" rel="me noopener" style={{ color:G.soft, textDecoration:"none" }}>{r.nom}</a>

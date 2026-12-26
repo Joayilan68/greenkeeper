@@ -77,7 +77,7 @@ Pour la **première tonte, ramassez** : l'herbe coupée est plus longue et humid
 - **Rythme** : **1 à 2 tontes par semaine** en mars-avril, puis **2 à 3 par semaine** en pleine pousse, à partir de mai (voir [quand tondre la pelouse](/conseils/quand-tondre-pelouse)).
 - **Scarification ou aération** (jamais les deux le même jour) : environ 2 semaines après la première tonte, si la pelouse est feutrée ou tassée (voir [scarifier sa pelouse](/conseils/scarifier-pelouse) et [aérer sa pelouse](/conseils/aerer-pelouse-carottage)).
 - **Regarnissage** des zones abîmées par l'hiver, juste après la scarification, dès que le sol dépasse 10 °C (voir [semer du gazon au printemps](/conseils/semer-gazon-printemps)).
-- **Engrais de démarrage** : en février-mars, et en mars seulement dans le Nord et le Nord-Est, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est), sans gel (voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
+- **Engrais de démarrage** : en mars, dès février dans le Sud et le Sud-Ouest, quand les maximales atteignent 8 °C (10 °C dans le Nord et le Nord-Est), sans gel (voir [engrais gazon de printemps](/conseils/engrais-gazon-printemps)).
 
 Tout le programme : [préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 

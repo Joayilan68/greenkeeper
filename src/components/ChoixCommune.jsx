@@ -4,8 +4,7 @@
 // garder ou non par l'écran) ; panne : ce qu'il faut en dire.
 import { useEffect, useRef, useState } from "react";
 import { chercherCommunes, communeDeLaPosition, lieuDuProfil } from "../lib/communes";
-import { paysCouvert, zoneClimatique } from "../lib/planEntretien";
-import ZONES from "../lib/zonesGazon.json";
+import { paysCouvert, zoneEcrite } from "../lib/planEntretien";
 import NoteJardin from "./NoteJardin";
 import { btn, card, cardTitle } from "../lib/styles";
 import { aTraduire, t } from "../lib/langue";
@@ -123,7 +122,7 @@ export function CommuneDuJardin({ profile, saveProfile }) {
     setOuvert(false);
   };
   const connue = profile.lat && profile.lon;
-  const zone = connue && paysCouvert(profile) && t("Zone climatique : {zone}", { zone: t(ZONES[zoneClimatique(profile)].label) });
+  const zone = connue && paysCouvert(profile) && t("Zone climatique : {zone}", { zone: zoneEcrite(profile).nom });
   return (
     <div id="commune" ref={carte} style={card()}>
       <div style={cardTitle}><span>{t("📍 La commune de mon jardin")}</span></div>

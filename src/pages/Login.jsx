@@ -5,6 +5,7 @@ import { isInAppBrowser } from "../lib/inapp";
 import { trackFunnelOncePerSession } from "../lib/funnel";
 import BarreVisiteur from "../components/BarreVisiteur";
 import ChoixLangue from "../components/ChoixLangue";
+import LiensContrat from "../components/LiensContrat";
 import { t } from "../lib/langue";
 
 // Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite, lues sur
@@ -167,6 +168,7 @@ export default function Login({ mode = "signin" }) {
 
       {/* Langue : celle du téléphone, sinon choisie ici (src/lib/langue.js) */}
       <ChoixLangue />
+      <LiensContrat />
 
       {/* Barre du bas du visiteur : création de compte et connexion restent dans l'app (décision de Jordan du 29/10/2026) */}
       <BarreVisiteur />

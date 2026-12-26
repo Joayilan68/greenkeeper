@@ -3,6 +3,7 @@
     "label": "Nord-Est",
     "regions": "Alsace, Lorraine, Champagne, Franche-Comté",
     "voisins": "Ardenne belge, Luxembourg, Suisse",
+    "froid": true,
     "soilMin": 10,
     "soilMax": 25,
     "solPousse": 8,
@@ -23,6 +24,8 @@
     "label": "Nord",
     "regions": "Nord-Pas-de-Calais",
     "voisins": "Belgique",
+    "froid": true,
+    "humide": true,
     "soilMin": 10,
     "soilMax": 25,
     "solPousse": 8,
@@ -42,6 +45,7 @@
   "ouest": {
     "label": "Ouest",
     "regions": "Bretagne, Normandie, Pays de la Loire, côte atlantique",
+    "humide": true,
     "soilMin": 10,
     "soilMax": 26,
     "solPousse": 8,
@@ -132,5 +136,46 @@
     },
     "premiereTonte": [3, 1],
     "eau": { "fevrier": "10", "printemps": "10-15", "ete": "35-45", "canicule": "50-60", "automne": "12-18" }
+  },
+  "continental": {
+    "label": "Continental",
+    "horsFrance": true,
+    "froid": true,
+    "soilMin": 10,
+    "soilMax": 25,
+    "solPousse": 8,
+    "automne": {
+      "debutPossible": [8, 15],
+      "debutOptimal": [8, 15],
+      "finOptimal": [9, 5]
+    },
+    "printemps": {
+      "debutPossible": [4, 25],
+      "debutOptimal": [4, 25],
+      "finOptimal": [5, 31]
+    },
+    "premiereTonte": [4, 10],
+    "eau": { "printemps": "15-20", "ete": "25-30", "canicule": "35-40", "automne": "10-15" }
+  },
+  "nord_allemagne": {
+    "label": "Nord",
+    "horsFrance": true,
+    "froid": true,
+    "humide": true,
+    "soilMin": 10,
+    "soilMax": 25,
+    "solPousse": 8,
+    "automne": {
+      "debutPossible": [8, 15],
+      "debutOptimal": [8, 15],
+      "finOptimal": [9, 10]
+    },
+    "printemps": {
+      "debutPossible": [4, 25],
+      "debutOptimal": [4, 25],
+      "finOptimal": [6, 10]
+    },
+    "premiereTonte": [4, 5],
+    "eau": { "printemps": "15-20", "ete": "22-28", "canicule": "30-35", "automne": "10-15" }
   }
 }

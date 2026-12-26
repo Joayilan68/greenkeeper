@@ -7,7 +7,7 @@ import { useHistory } from "../lib/useHistory";
 import { useDiagnostics } from "../lib/useDiagnostics";
 import { useSubscription } from "../lib/useSubscription";
 import { MONTHLY_PLAN, calcArrosageSemis, getWMO } from "../lib/lawn";
-import { zoneClimatique, ZONE_LABELS, hasRobotTondeuse, hasArrosageAuto, moisCalendrier } from "../lib/planEntretien";
+import { zoneClimatique, zoneEcrite, hasRobotTondeuse, hasArrosageAuto, moisCalendrier } from "../lib/planEntretien";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { useEquipements } from "../lib/useEquipements";
 import { propositionRobot } from "../lib/robot";
@@ -26,6 +26,7 @@ import { useStreak } from "../lib/useStreak";
 import { conseilApresAction } from "../lib/conseilsApresAction";
 import { articleDeLAction, chargerArticle } from "../lib/conseilsApp";
 import { experienceDe } from "../components/ExperienceJardinier";
+import MeteoGardee from "../components/MeteoGardee";
 import { dateEcrite, localeActive, nombre, T, t, tn } from "../lib/langue";
 
 // « Lire l'article » d'une action (src/lib/articlesActions.json), lu dans l'app (chantier du 22/11, demande de Jordan du 30/10).
@@ -225,7 +226,7 @@ export default function Today() {
           </div>
           <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:3 }}>
             {isAdmin && <div style={{ fontSize:11, color:"#f9a825" }}>{t("👑 Admin")}</div>}
-            {zone && <div style={{ fontSize:10, color:"#4a7c5c", background:"rgba(255,255,255,0.05)", borderRadius:20, padding:"2px 8px" }}>📍 {t(ZONE_LABELS[zone])}</div>}
+            <div style={{ fontSize:10, color:"#4a7c5c", background:"rgba(255,255,255,0.05)", borderRadius:20, padding:"2px 8px" }}>📍 {zoneEcrite(profile).nom}</div>
           </div>
         </div>
         {isFree && (
@@ -275,6 +276,8 @@ export default function Today() {
             <div style={{fontSize:10,color:"#81c784",opacity:0.6,marginTop:10,textAlign:"right"}}><T texte={"Données météo : <0>Open-Meteo.com</0> · CC BY 4.0"} balises={[<a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer" style={{color:"#81c784",textDecoration:"underline"}} />]} /></div>
           </div>
         ); })()}
+
+        <MeteoGardee />
 
         {/* Alertes météo */}
         {isPaid && alerts.map((a,i) => <AlertBanner key={i} alert={a} />)}
@@ -399,7 +402,7 @@ export default function Today() {
         {robotEq.donnees?.arrosage && (
           <CarteArrosage arrosage={robotEq.donnees.arrosage} envoi={robotEq.envoi}
             proposition={propositionsArrosage(robotEq.donnees.arrosage, {
-              arros, arrosSkip, sol: profile?.sol, horsSaison: !moisCalendrier("arrosage", zone, profile).includes(month) })}
+              arros, arrosSkip, profile, horsSaison: !moisCalendrier("arrosage", zone, profile).includes(month) })}
             onFin={robotEq.charger}
             onCommande={async ({ commande, zone: z, minutes }) => {
               const d = await robotEq.action({ action:"arrosage", commande, zone: z, minutes });
@@ -544,7 +547,7 @@ export default function Today() {
           )}
         </div>
 
-        <RecommandationBob jour={{ profile, month, zone, score, arrosRaw, recommended, actionStatuses }} />
+        <RecommandationBob jour={{ profile, month, score, arrosRaw, recommended, actionStatuses }} />
 
       </div>
 

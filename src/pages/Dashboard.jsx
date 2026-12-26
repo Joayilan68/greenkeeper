@@ -18,18 +18,23 @@ import CompteARebours from "../components/CompteARebours";
 import { PaysNonCouvert } from "../components/HorsCalendrier";
 import AvecPremium from "../components/AvecPremium";
 import CarteNouveautes from "../components/CarteNouveautes";
+import CarteTrouverUnPro from "../components/CarteTrouverUnPro";
 import MaPelouse from "../components/MaPelouse";
 import QuestionExperience from "../components/ExperienceJardinier";
 import QuestionAvis from "../components/AvisApp";
+import NoterApp from "../components/NoterApp";
+import LiensContrat from "../components/LiensContrat";
 import { anneeDuBilan, bilanDisponible } from "../lib/bilanSaison";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { paysCouvert } from "../lib/planEntretien";
+import { ouvert } from "../lib/ouverture";
 import { card, scroll } from "../lib/styles";
 import { useState, useEffect } from "react";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { useStreak } from "../lib/useStreak";
 import { useClassement } from "../lib/useClassement";
 import { useDiagnostics } from "../lib/useDiagnostics";
+import MeteoGardee from "../components/MeteoGardee";
 import { dateEcrite, localeActive, nombre, T, t, tn } from "../lib/langue";
 
 export default function Dashboard() {
@@ -140,8 +145,9 @@ export default function Dashboard() {
 
       <div style={scroll}>
 
-        {/* ── NOUVEAUTÉS DU 22/11 (comptes créés avant cette mise en prod) ── */}
+        {/* ── NOUVEAUTÉS DE LA DERNIÈRE MISE EN PROD, « TROUVER UN PRO » ── */}
         <CarteNouveautes />
+        <CarteTrouverUnPro profile={profile} />
 
         {/* ── NOTIF PUSH ────────────────────────────────────────────────────── */}
         {isSupported && showPushBanner && (
@@ -207,6 +213,9 @@ export default function Dashboard() {
 
         {/* ── SON AVIS SUR L'APP : après 14 jours, une fois (« Plus tard » : 30 jours après, 3 fois au plus) ── */}
         {synced && <QuestionAvis profile={profile} saveProfile={saveProfile} creeLe={user?.createdAt} />}
+
+        {/* ── NOTER L'APP SUR GOOGLE PLAY : app du Google Play, après un vrai usage, jamais juste après la question ci-dessus ── */}
+        {synced && ouvert("noterApp") && <NoterApp profile={profile} creeLe={user?.createdAt} actions={history.length} />}
 
         {!couvert && <PaysNonCouvert lieu={profile} />}
 
@@ -336,6 +345,8 @@ export default function Dashboard() {
           )}
         </div>
 
+        <MeteoGardee />
+
         {/* ── ALERTES MÉTÉO ─────────────────────────────────────────────────── */}
         {isPaid && alerts.map((a, i) => <AlertBanner key={i} alert={a} />)}
 
@@ -415,9 +426,10 @@ export default function Dashboard() {
             { label:t("CGU"),              route:"/cgu" },
             { label:t("CGV"),              route:"/cgv" },
           ].map(({ label, route }) => (
-            <span key={route} onClick={() => navigate(route)} style={{ fontSize:10, color:"#4a7c5c", cursor:"pointer", textDecoration:"underline" }}>{label}</span>
+            <span key={route} onClick={() => navigate(route)} style={{ fontSize:12, color:"#81c784", cursor:"pointer", textDecoration:"underline" }}>{label}</span>
           ))}
         </div>
+        <LiensContrat />
 
         {/* ✅ Signature finale avec ® + slogan + mention marque (enregistrée EUIPO le 22/09/2026) */}
         <div style={{ textAlign:"center", padding:"8px 0 24px" }}>

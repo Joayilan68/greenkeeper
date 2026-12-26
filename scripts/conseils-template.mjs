@@ -1,11 +1,13 @@
 // scripts/conseils-template.mjs — gabarit HTML statique de la rubrique « Conseils gazon »
 // (pages complètes sans JavaScript : lisibles par Google et par les aperçus de partage).
 import { readFileSync, existsSync } from "node:fs";
-import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID } from "../src/lib/platform.js";
+import { marked } from "marked";
+import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID, LIEN_PLAY } from "../src/lib/platform.js";
 import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
 import { blocMateriel } from "./materielArticle.mjs";
+import ouverture from "../api/ouverture.cjs";
 import { adresse, ARTICLES, aTraduire, ecranApp, enFrancais, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
 const SITE = "https://mongazon360.fr";
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
@@ -20,6 +22,7 @@ export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;
 const INSECABLE = "\u00a0";
 export const typo = (html) => String(html).split(/(<[^>]*>)/).map(s => s.startsWith("<") ? s : s
   .replace(/ ([?!:;»])/g, `${INSECABLE}$1`).replace(/« /g, `«${INSECABLE}`)
+  .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${INSECABLE}`)
   .replace(/(\d) (°C|%|€|m²|km\/h|mm\/h|mm|cm|km|kg|L|h|g|m)(?![\wÀ-ÿ²/])/g, `$1${INSECABLE}$2`)).join("");
 
 const CSS = `
@@ -49,7 +52,7 @@ article img{max-width:100%;height:auto;border-radius:12px;display:block}.hero{ma
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}figcaption{grid-column:1/-1;font-size:13px;color:#5b6f61;margin-top:4px}
 .card{display:block;background:#fff;border:1px solid #dfe8e1;border-radius:14px;padding:16px;text-decoration:none;color:#1f2d24}.card b{color:#1a4731;font-size:17px}
 .card span{display:block;font-size:14px;color:#5b6f61;margin-top:4px}
-footer{border-top:1px solid #dfe8e1;background:#fff;overflow:hidden}footer div{max-width:760px;margin:0 auto;padding:18px 20px;font-size:12px;color:#5b6f61}footer a{color:#5b6f61;margin-right:12px}
+footer{border-top:1px solid #dfe8e1;background:#fff;overflow:hidden}footer div{max-width:760px;margin:0 auto;padding:18px 20px;font-size:12px;color:#5b6f61}footer a{display:inline-block;color:#5b6f61;margin-right:12px}footer .contrat{font-weight:700}
 @media(max-width:520px){h1{font-size:26px}.bar .btn{padding:8px 12px;font-size:13px}.app{flex-direction:column;gap:8px}article table{display:block;overflow-x:auto}
 body{padding-bottom:76px}.fixe{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:10;padding:14px;border-radius:14px;font-size:16px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}}
 @media(max-width:380px){.bar{gap:6px;padding:12px}.logo{gap:6px;font-size:15px}.logo img{width:28px;height:28px}.bar .btn{padding:8px 10px;font-size:12px}}`;
@@ -70,7 +73,6 @@ export const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
 export const lien = (cible, encart, campagne) =>
   `${ecranApp(cible)}encart=${encart}&amp;utm_source=conseils&amp;utm_medium=article&amp;utm_campaign=${campagne}`;
-export const PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`;
 
 // Mesure d'audience des pages Conseils (même logique que l'app, sans cookie ni donnée personnelle) :
 // 1. origine du visiteur conservée jusqu'à l'inscription : même clé sessionStorage que useUTMCapture
@@ -171,18 +173,18 @@ const IMAGE_SITE = { src: "/og-image.jpg", largeur: 1200, hauteur: 630 };
 // Bouton Google Play montré seulement dans le navigateur d'un téléphone Android (pas dans l'app installée)
 const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Android/i.test(u)&&!matchMedia("(display-mode: standalone)").matches&&(document.referrer||"").indexOf("android-app://${PAQUET_ANDROID}")!==0)document.querySelectorAll(".play").forEach(function(e){e.hidden=false;});})();</script>`;
 
-// style : CSS propre à la page. pro : page destinée aux professionnels : bouton d'en-tête vers son formulaire (#demande),
-// sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue), pour ne pas fausser la mesure de la refonte.
-// Pas de loupe de la rubrique sur une page pro : son bouton suffit.
+// style : CSS propre à la page. bouton ([lien, texte]) : page qui a son propre formulaire (« Devenir partenaire », « Trouver un
+// pro ») : son bouton remplace celui du diagnostic dans l'en-tête, sans loupe de la rubrique ni bouton fixe de l'app
 // noindex : page hors des moteurs de recherche (sans canonique) et de la mesure de Vercel (page /email : son adresse porte le
-// jeton de l'abonné) ; sobre : sans bouton de l'app ni mesure d'audience de l'app
+// jeton de l'abonné) ; sobre : sans bouton de l'app ni mesure d'audience de l'app (site_visits, conseils_vue) : pages des
+// professionnels, de la presse, et celles ouvertes par le jeton d'un email
 // hub : page de la rubrique, plus large, avec la loupe de la recherche dans l'en-tête et son en-tête pleine largeur (avant)
 // au-dessus du contenu (scripts/rubriqueConseils.mjs) ; lecture : article, au même style (loupe vers la recherche de la
 // rubrique, barre de progression de la lecture sous l'en-tête) ; installable : page « Télécharger l'app », que l'iPhone ajoute
 // à l'écran d'accueil comme l'app (manifeste et icône), sans le bouton fixe de l'app
 // versions : adresse de la page dans chaque langue publiée ({ fr: "/conseils/…", en: "/en/guides/…" }), annoncée aux moteurs de
 // recherche (hreflang ; l'anglais pour les autres langues) et proposée au lecteur en bas de page
-export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", pro = false, noindex = false, sobre = false, hub = false, lecture = false, installable = false, avant = "", versions = {} }) {
+export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", bouton = null, noindex = false, sobre = false, hub = false, lecture = false, installable = false, avant = "", versions = {} }) {
   const { code, locale, site, guides } = langueSite();
   const url = site + path;
   const langues = LANGUES_SITE.filter(l => versions[l.code]);
@@ -220,38 +222,58 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <style>${CSS}${style}</style>${noindex ? "" : `
 <script defer src="/_vercel/insights/script.js"></script>`}
 </head>
-<body${hub ? ' class="hub"' : lecture ? ` class="lecture${pro ? "" : " loupe-on"}"` : ""}>
+<body${hub ? ' class="hub"' : lecture ? ` class="lecture${bouton ? "" : " loupe-on"}"` : ""}>
 <header><div class="bar"><a class="logo" href="${enFrancais() ? "/" : guides}"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
-  ? `<a class="loupe" href="#recherche" aria-label="${t("Rechercher un conseil")}" hidden>🔍</a>` : lecture && !pro
-  ? `<a class="loupe" href="${guides}#recherche" aria-label="${t("Rechercher un conseil")}">🔍</a>` : ""}${pro
-  ? `<a class="btn" href="#demande">Devenir partenaire</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">${t("Diagnostic gratuit")}</a>`}</div>${lecture
+  ? `<a class="loupe" href="#recherche" aria-label="${t("Rechercher un conseil")}" hidden>🔍</a>` : lecture && !bouton
+  ? `<a class="loupe" href="${guides}#recherche" aria-label="${t("Rechercher un conseil")}">🔍</a>` : ""}${bouton
+  ? `<a class="btn" href="${bouton[0]}">${bouton[1]}</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">${t("Diagnostic gratuit")}</a>`}</div>${lecture
   ? `<div class="avance" aria-hidden="true"><i></i></div>` : ""}</header>
 ${avant}<main>${body}</main>
-${pro || sobre ? "" : `${installable ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 ${t("Ouvrir l'app gratuite")}</a>${PRINTEMPS
+${sobre ? "" : `${installable || bouton ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 ${t("Ouvrir l'app gratuite")}</a>${PRINTEMPS
   ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(t(PRINTEMPS.bouton))}</a>${SCRIPT_HIVER}` : ""}`}
 ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
-<footer><div>${enFrancais() ? `<a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a><a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cookies">Cookies</a><br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}` : piedTraduit(campagne)}${langues.length < 2 ? "" : `<br />${langues.filter(l => l.code !== code).map(l =>
+<footer><div>${enFrancais() ? `<a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a>${DEMANDES_OUVERTES ? `<a href="/trouver-un-pro">Trouver un paysagiste</a>` : ""}<a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a>${liensLegaux()}<br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}` : piedTraduit(campagne)}${langues.length < 2 ? "" : `<br />${langues.filter(l => l.code !== code).map(l =>
   `<a href="${adresse(l, versions[l.code])}" hreflang="${l.code}" lang="${l.code}">${l.nom}</a>`).join("")}`}<br />© ${new Date().getFullYear()} Mongazon360® — ${t("marque déposée et enregistrée à l'EUIPO")}</div></footer>
 </body>
 </html>
 `;
 }
 
-// Pied de page dans une autre langue : guides, app, textes légaux (en français tant qu'ils ne sont pas traduits)
-const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${
-  [["/mentions-legales", t("Mentions légales (en français)")], ["/confidentialite", t("Confidentialité (en français)")], ["/cookies", t("Cookies (en français)")]]
-    .map(([chemin, nom]) => `<a href="${adresse(LANGUES_SITE[0], chemin)}" hreflang="fr">${nom}</a>`).join("")}`;
+// Texte légal (écran de l'app), dans la langue de la page
+const pageLegale = (chemin) => enFrancais() ? chemin : `${adresse(LANGUES_SITE[0], chemin)}?langue=${langueSite().code}`;
+
+// Textes légaux, résiliation et rétractation sans connexion (écrans de l'app), en bas de toutes les pages
+const liensLegaux = () => [["/mentions-legales", t("Mentions légales")], ["/confidentialite", t("Confidentialité")], ["/cookies", t("Cookies")]]
+  .map(([chemin, nom]) => `<a href="${pageLegale(chemin)}">${nom}</a>`).join("") + "<br />" + [["/resilier", t("Résilier mon contrat")], ["/renoncer", t("Renoncer au contrat ici")]]
+  .map(([chemin, nom]) => `<a class="contrat" href="${pageLegale(chemin)}">${nom}</a>`).join("");
+
+// Pied de page dans une autre langue : guides, calendrier, app
+const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${liensLegaux()}`;
 
 // avantQuiz : encart caché pendant la ligue d'hiver, quand la question de la semaine prend sa place (scripts/quizArticle.mjs)
-const encart = (theme, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${theme.icone}</span><div>
+export const encart = (theme, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${theme.icone}</span><div>
 <strong>${typo(esc(t(theme.titre)))}</strong><p>${typo(esc(t(theme.texte)))}</p><a class="btn" href="${lien(theme.cible, `${theme.id}-${position}`, campagne)}">${esc(t(theme.bouton))}</a>${
   theme.mention ? `<small><a href="${esc(theme.mention.lien)}">${esc(theme.mention.texte)}</a></small>` : ""}</div></aside>`;
+
+// Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart
+// et ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
+// ouverte. Pas en anglais, dont la page n'a qu'une zone, sans recherche.
+export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
+  "calendrier-entretien-pelouse", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
+const avecDates = (slug) => ouverture.ouvert("alerteTonte") && langueSite().code !== "en" && ARTICLES_DATES.includes(slug);
+const datesCommune = () => `<aside class="app dates-commune" hidden><span class="ico" aria-hidden="true">📅</span><div><strong>${t("Les dates de votre commune")}</strong>
+<p>${typo(t("Première tonte, semis, engrais : tapez votre commune ou votre code postal. Vous pourrez aussi demander à être prévenu par email, au bon moment."))}</p>
+<form><input type="search" placeholder="${t("Orléans, 45000…")}" aria-label="${t("Votre commune ou votre code postal")}" required minlength="2" maxlength="80" autocomplete="off" enterkeyhint="search" /><button class="btn" type="submit">${t("Voir mes dates")}</button></form></div></aside>`;
+const CSS_DATES = `
+.dates-commune>div{flex:1}.dates-commune form{display:flex;flex-wrap:wrap;gap:8px}.dates-commune input{flex:1 1 190px;min-width:0;padding:10px 12px;border:1px solid #b9d3bd;border-radius:10px;background:#fff;font:inherit;font-size:16px;color:#1f2d24}.dates-commune .btn{border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}`;
+const scriptDates = () => `<script>(function(){var e=document.currentScript.previousElementSibling,b=e.previousElementSibling,m=+new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}).slice(5,7);
+if(m>4&&m<11)return;b.hidden=false;e.hidden=true;b.querySelector("form").addEventListener("submit",function(ev){ev.preventDefault();var v=b.querySelector("input").value.trim();if(v.length>1)location.href=${JSON.stringify(langueSite().calendrier)}+"#commune="+encodeURIComponent(v);});})();</script>`;
 
 // Bandeau sous le titre d'un article, sans cacher le texte (version validée par Jordan le 31/10/2026) ; de décembre à février,
 // la promesse d'hiver du plan de printemps (PRINTEMPS, ci-dessus)
 const bandeau = (campagne) => {
   const promesse = PRINTEMPS && t(PRINTEMPS.texte), suite = promesse && (enFrancais() ? promesse.charAt(0).toLowerCase() + promesse.slice(1) : promesse);
-  return `<div class="bandeau"><p data-hiver>📱 ${t("<b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.")}</p>${PRINTEMPS ? `<p data-hiver hidden>${PRINTEMPS.icone} <b>${typo(esc(t(PRINTEMPS.titre)))}</b>${enFrancais() ? " : " : ". "}${typo(esc(suite))}</p>` : ""}<div><a class="btn" data-hiver href="${lien("/", "app-bandeau", campagne)}">${t("Ouvrir l'app")}</a>${PRINTEMPS ? `<a class="btn" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bandeau", campagne)}">${esc(t(PRINTEMPS.bouton))}</a>` : ""}${enFrancais() ? `<a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a>` : ""}</div></div>`;
+  return `<div class="bandeau"><p data-hiver>📱 ${t("<b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.")}</p>${PRINTEMPS ? `<p data-hiver hidden>${PRINTEMPS.icone} <b>${typo(esc(t(PRINTEMPS.titre)))}</b>${enFrancais() ? " : " : ". "}${typo(esc(suite))}</p>` : ""}<div><a class="btn" data-hiver href="${lien("/", "app-bandeau", campagne)}">${t("Ouvrir l'app")}</a>${PRINTEMPS ? `<a class="btn" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bandeau", campagne)}">${esc(t(PRINTEMPS.bouton))}</a>` : ""}${enFrancais() ? `<a class="btn play" hidden href="${LIEN_PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a>` : ""}</div></div>`;
 };
 
 // Grille « Ce que fait l'app » : rubrique Conseils et Qui sommes-nous
@@ -305,11 +327,14 @@ export function decouper(html) {
     : [html.slice(0, apresBref), html.slice(apresBref)];
 }
 
-// apresBref : bloc placé juste après « En bref », avant le 1er encart (sommaire de l'article sur téléphone)
-function avecEncarts(html, [haut, milieu], campagne, apresBref = "") {
+// apresBref : bloc placé juste après « En bref », avant le 1er encart (sommaire de l'article sur téléphone) ; dates : article avec la
+// recherche de commune (ARTICLES_DATES)
+function avecEncarts(html, [haut, milieu], campagne, apresBref = "", dates = false) {
   const [debut, suite, fin] = decouper(html);
   const quiz = enFrancais() ? blocQuiz({ lienJouer: lien("/signup", "quiz-question", campagne), url: SUPABASE_URL, anon: SUPABASE_ANON, page: campagne }) : "";
-  return debut + apresBref + encart(haut, "haut", campagne, false, enFrancais()) + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
+  const premier = dates ? `<div${enFrancais() ? " data-avant-quiz" : ""}>${datesCommune()}${encart(haut, "haut", campagne)}${scriptDates()}</div>`
+    : encart(haut, "haut", campagne, false, enFrancais());
+  return debut + apresBref + premier + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
 }
 
 // Mise en forme des articles au style de la rubrique : « En bref » en carte, tableaux dans un cadre qui défile sur téléphone,
@@ -454,11 +479,11 @@ ${bandeau(a.slug)}</div></section>`;
   }).join("")}</div></section>` : "";
   const body = `<div class="colonnes"><div class="col">
 <article>${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" />` : ""}
-${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel))}</article>${enFrancais()
+${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel, avecDates(cle(a))))}</article>${enFrancais()
   ? encartPro(a.slug) + blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug)) + encartEmail(`conseils/${a.slug}`) : ""}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
 ${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
-    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (enFrancais() ? CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
+    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (avecDates(cle(a)) ? CSS_DATES : "") + (enFrancais() ? CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
 }
 
 // ── Pages « Qui sommes-nous », « Devenir partenaire » et « Presse », au style des articles ────────────────────────────
@@ -491,7 +516,7 @@ export const enTete = ({ id, photo, page, puces, titre, chapo, actions }) => typ
 <h1 id="${id}">${titre}</h1>
 <p class="chapo">${chapo}</p>
 <p class="actions">${actions}</p></div></section>`);
-const surCettePage = (parties) => `<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>${parties.map(([id, t]) => `<li><a href="#${id}">${typo(t)}</a></li>`).join("")}</ol></nav>`;
+export const surCettePage = (parties) => `<nav class="sommaire" aria-label="Sur cette page"><p>Sur cette page</p><ol>${parties.map(([id, t]) => `<li><a href="#${id}">${typo(t)}</a></li>`).join("")}</ol></nav>`;
 
 // « Qui sommes-nous » (content/a-propos.md) : qui édite Mongazon360, son année, d'où viennent ses conseils
 export function aProposPage(contenu) {
@@ -507,7 +532,7 @@ export function aProposPage(contenu) {
   const partie = (motif) => { const p = parties.find(([, t]) => motif.test(t)); if (!p) throw new Error(`[seo] Qui sommes-nous : partie ${motif} introuvable`); return p[0]; };
   const avant = enTete({ id: "titre-a-propos", photo: "/images/presse/bandeau.webp", page: "Qui sommes-nous",
     puces: [[partie(/travail/), "🤖 Vos équipements connectés"], [partie(/année/), "📅 Notre année 2026"], [partie(/conseils/), "🔬 Notre méthode"]], titre: "Qui sommes-nous ?",
-    chapo: "Mongazon360 est une application française qui aide chacun à entretenir sa pelouse : jour après jour, quoi faire et quand, selon la météo de votre commune, votre type de gazon et votre sol. Et vos équipements connectés font le travail à votre place.",
+    chapo: "Le bon geste, au bon moment, pour votre pelouse : c'est la promesse de Mongazon360, une application française. Jour après jour, quoi faire et quand, selon la météo de votre commune, votre type de gazon et votre sol. Et vos équipements connectés font le travail à votre place.",
     actions: `<a class="btn" href="${lien("/", "app-bandeau", "a-propos")}">Ouvrir l'app gratuite</a><a class="sec" href="/conseils">Lire les conseils</a>` });
   const cote = `<aside class="cote">${surCettePage(parties)}<div class="appcote"><span aria-hidden="true">📱</span><b>${esc(THEME.plan.court)}</b><p>${typo(esc(THEME.plan.ligne))}</p><a class="btn" href="${lien(THEME.plan.cible, "plan-sommaire", "a-propos")}">${esc(THEME.plan.bouton)}</a></div></aside>`;
   const body = `<div class="colonnes"><div class="col"><article>${html}</article>${grille("a-propos")}</div>${cote}</div>${SCRIPT_LECTURE}`;
@@ -523,7 +548,7 @@ export function aProposPage(contenu) {
 // vue de la page comptée dans funnel_events (« partenaires_vue », 1 par onglet, robots exclus).
 const SERVICES_PARTENAIRES = JSON.parse(readFileSync(new URL("../src/lib/servicesPartenaires.json", import.meta.url), "utf8"));
 export const ICONES_SERVICES = { tonte: "✂️", scarification: "🧹", regarnissage: "🌱", creation: "🟩", arrosage: "💧", robot: "🤖", traitements: "🍄", jardin: "🌳" };
-const CSS_PARTENAIRES = `
+export const CSS_FORMULAIRE = `
 .etapes{counter-reset:e;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0;padding:0;list-style:none}
 .lecture article .etapes li{counter-increment:e;padding:16px;border:1px solid #dfe8e1;border-radius:18px;background:#fff;font-size:15.5px;line-height:1.5}
 .etapes li::before{content:counter(e);flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 0 10px;border-radius:50%;background:#43a047;color:#fff;font-weight:800}
@@ -565,31 +590,38 @@ fetch("/api/send?type=partenaire",{method:"POST",headers:{"Content-Type":"applic
 .catch(function(e){bouton.disabled=false;etat.textContent=e.message||"L'envoi n'a pas abouti. Réessayez dans un instant ou écrivez-nous à contact@mongazon360.fr.";});
 });})();</script>`;
 
+// « Trouver un pro » ouvert aux particuliers (en production : enAttente.json) : textes des pros, encarts des articles, liens
+const DEMANDES_OUVERTES = ouverture.ouvert("trouverUnPro", "demandes");
 // Textes communs à la page « Devenir partenaire » et au prospectus A5 (scripts/prospectus.mjs), où le formulaire est sur le site
 export const PARTENAIRES = {
   titre: ["Paysagistes, jardiniers", "recevez des demandes de travaux près de chez vous"],
-  chapo: "Au printemps 2027, l'application Mongazon360 ouvre « Trouver un pro ». Nous choisissons dès maintenant les entreprises qui recevront les demandes de leur secteur.",
+  chapo: DEMANDES_OUVERTES ? "Avec « Trouver un pro », les particuliers de votre secteur décrivent leurs travaux sur Mongazon360. Vous recevez leur demande, et vous choisissez celles qui vous conviennent."
+    : "Au printemps 2027, l'application Mongazon360 ouvre « Trouver un pro ». Nous choisissons dès maintenant les entreprises qui recevront les demandes de leur secteur.",
   bref: ["Mongazon360 aide les particuliers à entretenir leur pelouse : diagnostic photo, conseils selon la météo de leur commune, plan d'entretien saison par saison.",
     "Avec « Trouver un pro », ils demandent un professionnel de leur secteur quand un chantier dépasse ce qu'ils peuvent faire eux-mêmes.",
-    "Vous payez les contacts reçus, puis une commission sur les contrats signés.",
+    "Vous payez seulement les contacts que vous acceptez, sans abonnement ni commission.",
+    "Vous offrez un an de Mongazon360 Premium à vos clients, par un lien à leur envoyer après le chantier.",
     "Nous répondons à chaque entreprise sous 2 jours ouvrés, avec nos conditions et nos tarifs."],
   etapes: (formulaire) => [["Vous présentez votre entreprise", `${formulaire} : vos services, votre zone d'intervention, vos coordonnées.`],
     ["Nous vous répondons", "sous 2 jours ouvrés, avec nos conditions et nos tarifs."],
-    ["Vous recevez les demandes", "de votre secteur qui correspondent à vos services, avec le besoin du client et sa commune."]],
-  conditions: [["📩", "Vous payez les contacts reçus.", "Chaque demande qui vous est transmise est facturée."],
-    ["✍️", "Puis une commission sur les contrats signés", "avec ces clients."],
+    ["Vous recevez les demandes", "de votre secteur, avec le besoin du client et sa commune, et vous acceptez celles qui vous conviennent."]],
+  conditions: [["📩", "Vous payez les contacts acceptés", "seulement, sans abonnement ni commission."],
+    ["↩️", "Un contact injoignable", "vous est remboursé."],
+    ["🎁", "Un an de Premium à offrir à vos clients", "par un lien à leur envoyer après le chantier."],
     ["📋", "Nos tarifs", "vous sont envoyés en détail avec notre réponse."]],
   questions: [
-    ["Quand arriveront les premières demandes ?", "À l'ouverture de « Trouver un pro », au printemps 2027. D'ici là, nous étudions votre demande et vous recevez nos conditions."],
-    ["Quelles demandes vais-je recevoir ?", "Celles de votre secteur, selon votre rayon d'intervention, qui correspondent à vos services. Chaque demande précise le besoin du client et sa commune."],
-    ["Qui fait ces demandes ?", "Des particuliers qui entretiennent leur pelouse avec Mongazon360 et qui ont besoin d'un professionnel. Leurs coordonnées ne sont transmises qu'à leur demande."],
-    ["Combien ça coûte ?", "Vous payez chaque contact reçu, puis une commission sur les contrats signés avec ces clients. Nos tarifs vous sont envoyés avec notre réponse."],
+    ["Quand arriveront les premières demandes ?", DEMANDES_OUVERTES ? "Dès que votre espace est ouvert et qu'un particulier de votre secteur demande l'un de vos services. Nous ne promettons pas un nombre de demandes : il dépend de votre secteur."
+      : "À l'ouverture de « Trouver un pro », au printemps 2027. D'ici là, nous étudions votre demande et vous recevez nos conditions."],
+    ["Quelles demandes vais-je recevoir ?", "Celles de votre secteur, selon votre rayon d'intervention, qui correspondent à vos services. Chaque demande précise le besoin du client et sa commune, et 3 entreprises au plus peuvent l'accepter."],
+    ["Qui fait ces demandes ?", "Des particuliers qui décrivent leurs travaux sur Mongazon360 et confirment leur demande par email. Vous recevez leurs coordonnées quand vous l'acceptez."],
+    ["Combien ça coûte ?", "Vous payez chaque contact que vous acceptez, et un contact injoignable vous est remboursé. Ni abonnement, ni commission sur vos chantiers. Nos tarifs vous sont envoyés avec notre réponse."],
     ["Suis-je engagé en envoyant ma demande ?", "Non. Vous recevez d'abord nos conditions et nos tarifs, puis vous décidez."],
+    ["Comment choisissez-vous les entreprises prévenues ?", "Parmi celles qui couvrent la commune du client, d'abord celles qui font le plus de travaux demandés, puis celles qui ont reçu le moins de demandes ces 30 derniers jours, puis les plus proches. Personne ne peut payer pour passer devant."],
   ],
 };
 
 export function partenairesPage() {
-  const description = "Paysagistes, jardiniers : recevez les demandes de travaux des particuliers de votre secteur avec Mongazon360. Paiement au contact reçu, puis commission au contrat signé.";
+  const description = "Paysagistes, jardiniers : recevez les demandes de travaux des particuliers de votre secteur avec Mongazon360. Vous payez seulement les contacts acceptés, sans commission.";
   const jsonLd = { "@context": "https://schema.org", "@graph": [
     { "@type": "WebPage", name: "Devenir partenaire Mongazon360", url: `${SITE}/partenaires`, inLanguage: "fr", description,
       publisher: { "@type": "Organization", name: "Mongazon360", url: SITE, email: "contact@mongazon360.fr", logo: `${SITE}/icon-512x512.png` } },
@@ -614,6 +646,7 @@ ${PARTENAIRES.bref.map(t => `<li>${t}</li>`).join("\n")}</ul></blockquote>
 <div class="services">${services.map(([cle, libelle]) => `<a href="#demande" data-service="${cle}"><span aria-hidden="true">${ICONES_SERVICES[cle] || "🌿"}</span>${esc(libelle)}</a>`).join("")}</div>
 <h2 id="conditions">Nos conditions</h2>
 <ul class="fonctions">${PARTENAIRES.conditions.map(([icone, fort, texte]) => `<li><span aria-hidden="true">${icone}</span><div><b>${fort}</b> ${texte}</div></li>`).join("\n")}</ul>
+${ouverture.ouvert("trouverUnPro", "partenaires") ? '<p><a href="/conditions-partenaires">Lire les conditions des partenaires</a></p>' : ""}
 <h2 id="demande">Devenir partenaire</h2>
 <form id="demande-form" class="form">
 ${champ("entreprise", "Entreprise *", 'required maxlength="120" autocomplete="organization"')}
@@ -627,7 +660,7 @@ ${champ("telephone", "Téléphone *", 'type="tel" required minlength="10" maxlen
     `<label class="case"><input type="checkbox" name="services" value="${cle}" />${esc(libelle)}</label>`).join("")}</fieldset>
 <label><span>Votre message <small>(facultatif)</small></span><textarea name="message" rows="4" maxlength="1500" placeholder="Votre activité, votre équipe, vos disponibilités…"></textarea></label>
 <label class="piege" aria-hidden="true">Ne pas remplir<input name="piege" tabindex="-1" autocomplete="off" /></label>
-<p class="rgpd">Vos informations servent uniquement à étudier votre demande et à vous répondre. Elles sont conservées 3 ans au plus. <a href="/confidentialite">Politique de confidentialité</a></p>
+<p class="rgpd">Vos informations servent à étudier votre demande et à vous répondre, puis à notre partenariat s'il se conclut. Sans suite, elles sont effacées au bout de 3 ans. <a href="/confidentialite">Politique de confidentialité</a></p>
 <button class="btn" type="submit">Envoyer ma demande</button><p class="etat" role="status" aria-live="polite"></p></form>
 <div id="merci" class="merci" hidden>✅ <b>Demande envoyée, merci !</b> Nous revenons vers vous sous 2 jours ouvrés avec nos conditions et nos tarifs. Une confirmation part aussi par email.</div>
 <h2 id="questions">Questions fréquentes</h2>
@@ -637,7 +670,7 @@ ${champ("telephone", "Téléphone *", 'type="tel" required minlength="10" maxlen
 ${surCettePage(parties)}</aside>`;
   const body = `<div class="colonnes"><div class="col">${article}</div>${cote}</div>${SCRIPT_LECTURE}${scriptPartenaires()}`;
   return page({ title: "Paysagistes, jardiniers : recevez des demandes de travaux — Mongazon360®", description,
-    path: "/partenaires", ogType: "website", jsonLd, body, pro: true, lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_PARTENAIRES });
+    path: "/partenaires", ogType: "website", jsonLd, body, sobre: true, bouton: ["#demande", "Devenir partenaire"], lecture: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_FORMULAIRE });
 }
 
 // ── Page « Presse » (décision de Jordan du 13/12/2026) : journalistes et marques d'équipements, au style des articles ───
@@ -656,7 +689,9 @@ const CSS_PRESSE = `
 .visuels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
 .visuels .fiche img{aspect-ratio:1/1;object-fit:contain;background:#eef3ef}
 .lecture article .note{font-size:14px;color:#5b6f61}
-@media(max-width:640px){.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}.visuels{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lecture article .communique{padding:24px 26px 12px}.lecture article .communique .note{margin:0}.lecture article .communique h3{margin:6px 0 14px;font-size:22px;line-height:1.25;color:#1a4731}
+.communique blockquote{margin:18px 0;padding:14px 18px;border-left:4px solid #2e7d32;font-style:italic}.communique blockquote p:last-child{font-style:normal;font-size:15px;color:#5b6f61}
+@media(max-width:640px){.lecture article .communique{padding:18px 18px 8px}.chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}.visuels{grid-template-columns:repeat(2,minmax(0,1fr))}
 .visuels .fiche{flex-direction:column}.visuels .fiche img{width:100%;min-width:0;height:auto;aspect-ratio:1/1}}`;
 
 const VISUELS_PRESSE = [
@@ -668,6 +703,21 @@ const VISUELS_PRESSE = [
   { fichier: "pelouse-mongazon360.jpg", nom: "Notre pelouse", detail: "Photo, 2016 × 908" },
 ];
 const KIT_PRESSE = "/presse/kit-presse-mongazon360.zip";
+// Communiqué (demande de Jordan du 25/12/2026) : texte dans content/communique.md, prix et nombre de guides écrits au build
+const communique = nbArticles => {
+  const [, tete, texte] = readFileSync(new URL("../content/communique.md", import.meta.url), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const [titre, date] = ["title", "date"].map(c => tete.match(new RegExp(`^${c}: (.+)$`, "m"))[1]);
+  const valeurs = { guides: nbArticles, prixMensuel: euros(PRIX.prixMensuel), prixAnnuel: euros(PRIX.prixAnnuel) };
+  return { titre, date, html: marked.parse(texte.replace(/\{(\w+)\}/g, (_, c) => { if (!(c in valeurs)) throw new Error(`[seo] communiqué : {${c}} inconnu`); return valeurs[c]; })) };
+};
+// Sujets proposés aux rédactions : mois des travaux et guides qui les traitent
+export const SUJETS_PRESSE = [
+  ["🌱", "Mars : la première tonte", "la date région par région, la hauteur à garder, l'herbe mouillée", "premiere-tonte-printemps"],
+  ["🍀", "Mars et avril : la mousse", "pourquoi elle revient, ce qui la fait vraiment reculer", "mousse-pelouse"],
+  ["🧹", "Avril : la scarification", "quand la faire, à quelle profondeur, et quand s'en passer", "scarifier-pelouse"],
+  ["💧", "De juin à août : arroser moins, arroser mieux", "la bonne dose selon le sol, et les heures à éviter", "combien-arroser-pelouse"],
+  ["🍂", "De fin août à octobre : regarnir", "une pelouse clairsemée redevient dense, étape par étape", "regarnir-gazon-automne"],
+];
 const vignettePresse = f => `/images/presse/vignettes/${f.replace(/\.\w+$/, ".webp")}`;
 
 const scriptPresse = () => `<script>(function(){
@@ -692,14 +742,15 @@ export function pressePage(nbArticles, tailleKitMo) {
       founder: { "@type": "Person", name: "Jordan" }, sameAs: RESEAUX.map(r => r.url) } };
   const kit = `Télécharger le kit presse${tailleKitMo ? ` (ZIP, ${String(tailleKitMo).replace(".", ",")} Mo)` : ""}`;
   const avant = enTete({ id: "titre-presse", photo: "/images/presse/bandeau.webp", page: "Presse",
-    puces: [["visuels", "📰 Espace presse"], ["partenaires", "🤝 Marques et pros"]], titre: "Mongazon360 pour la presse",
-    chapo: "Présentation, chiffres clés, visuels à télécharger et contacts : tout pour parler de Mongazon360, l'application qui guide l'entretien du gazon.",
+    puces: [["communique", "📰 Le communiqué"], ["sujets", "🌱 Des sujets de saison"], ["partenaires", "🤝 Marques et pros"]], titre: "Mongazon360 pour la presse",
+    chapo: "Communiqué, sujets de saison, chiffres clés, visuels à télécharger et contact : tout pour parler de Mongazon360, l'application qui donne le bon geste, au bon moment, pour chaque pelouse.",
     actions: `<a class="btn" href="${KIT_PRESSE}" download data-kit="kit">📦 ${kit}</a><a class="sec" href="#contact">Contact presse</a>` });
   for (const v of VISUELS_PRESSE) for (const f of [`public/presse/${v.fichier}`, `public${vignettePresse(v.fichier)}`]) {
     if (!existsSync(f)) throw new Error(`[seo] page Presse : ${f} introuvable`);
   }
   const visuels = VISUELS_PRESSE.map(v => `<a class="fiche" href="/presse/${v.fichier}" download data-kit="${v.fichier}"><img src="${vignettePresse(v.fichier)}" alt="${esc(v.nom)}" loading="lazy" width="480" height="480" /><span class="c"><span class="et">Télécharger</span><b>${esc(v.nom)}</b><span class="d">${esc(v.detail)}</span></span></a>`).join("");
-  const parties = [["application", "Ce que fait l'application"], ["visuels", "Visuels à télécharger"], ["partenaires", "Marques et professionnels"],
+  const { titre: titreCommunique, date: dateCommunique, html: texteCommunique } = communique(nbArticles);
+  const parties = [["communique", "Le communiqué"], ["sujets", "Des sujets de saison"], ["application", "Ce que fait l'application"], ["visuels", "Visuels à télécharger"], ["partenaires", "Marques et professionnels"],
     ["questions", "Questions fréquentes"], ["contact", "Contact presse"]];
   const article = typo(`<article>
 <blockquote class="bref"><p><strong>En bref</strong></p><ul>
@@ -709,6 +760,12 @@ export function pressePage(nbArticles, tailleKitMo) {
 <li>Créée en France par Jordan, son fondateur.</li></ul></blockquote>
 <div class="chiffres"><div><b>${nbArticles}</b><span>guides de conseils gratuits</span></div><div><b>7</b><span>zones climatiques de France</span></div>
 <div><b>Gratuit</b><span>Premium dès ${euros(PRIX.prixMensuel)} par mois</span></div><div><b>Android</b><span>sur Google Play, et sur le web</span></div></div>
+<h2 id="communique">Le communiqué</h2>
+<div class="carte communique"><p class="note">${esc(dateCommunique)}</p><h3>${esc(titreCommunique)}</h3>
+${texteCommunique}</div>
+<h2 id="sujets">Des sujets de saison pour vos pages</h2>
+<p>Nos guides sont écrits à partir d'une base agronomique, avec des dates par région. Vous pouvez en reprendre les conseils en citant « Mongazon360 ». Un chiffre, une date pour votre région, une question d'auditeur ou de lecteur : <a href="#contact">écrivez-nous</a>.</p>
+<ul class="fonctions">${SUJETS_PRESSE.map(([icone, titre, detail, slug]) => `<li><span aria-hidden="true">${icone}</span><div><b>${esc(titre)}</b> : ${esc(detail)}. <a href="/conseils/${slug}">Le guide</a></div></li>`).join("\n")}</ul>
 <h2 id="application">Ce que fait l'application</h2>
 <ul class="fonctions"><li><span aria-hidden="true">📅</span>Un plan d'entretien personnalisé et les actions du jour, selon la météo</li>
 <li><span aria-hidden="true">📸</span>Le diagnostic photo de la pelouse par Bob, l'assistant</li>
@@ -722,7 +779,7 @@ export function pressePage(nbArticles, tailleKitMo) {
 <h2 id="partenaires">Marques et professionnels</h2>
 <div class="duo"><section class="carte"><h3>Marques d'équipements</h3><p>Mongazon360 se connecte aux robots tondeuses et à l'arrosage Husqvarna et Gardena, et aux stations météo Ecowitt (offre Premium). Votre marque veut être compatible ?</p>
 <p><a class="lien" href="mailto:${EDITEUR.email}?subject=Partenariat%20marque">Écrivez-nous ›</a></p></section>
-<section class="carte"><h3>Paysagistes et jardiniers</h3><p>Recevez des demandes de clients près de chez vous avec « Trouver un pro », qui ouvre au printemps 2027.</p>
+<section class="carte"><h3>Paysagistes et jardiniers</h3><p>Recevez des demandes de clients près de chez vous avec « Trouver un pro »${DEMANDES_OUVERTES ? "" : ", qui ouvre au printemps 2027"}.</p>
 <p><a class="lien" href="/partenaires">Devenir partenaire ›</a></p></section></div>
 <h2 id="questions">Questions fréquentes</h2>
 <div class="faq"><div class="qr"><h3>L'application est-elle gratuite ?</h3><p>Oui. Sans compte : la météo du jour de sa commune, le conseil de Bob du jour, un diagnostic photo d'essai et tous les articles. Le compte gratuit ajoute le plan d'entretien jour par jour, les conseils et alertes, et les parcours semis et regarnissage. Premium (${euros(PRIX.prixMensuel)} par mois ou ${euros(PRIX.prixAnnuel)} par an) ajoute le diagnostic photo, le plan annuel complet, la météo complète et les équipements connectés.</p></div>
@@ -740,9 +797,10 @@ ${surCettePage(parties)}
     lecture: true, sobre: true, avant, style: CSS_MAGAZINE + CSS_LECTURE + CSS_CARTES + CSS_PRESSE });
 }
 
-// ── « Besoin d'un pro ? » : liste d'attente de « Trouver un pro » (go de Jordan du 31/10/2026) ─────────────────────────
-// Dans les articles listés dans src/lib/trouverUnPro.json (travaux de l'article cochés) : email, code postal et travaux
-// → /api/send?type=pro-attente (api/trouverUnPro.cjs) ; source = origine de la visite, campagne = utm_campaign.
+// ── « Besoin d'un pro ? », dans les articles listés dans src/lib/trouverUnPro.json ─────────────────────────────────────
+// Service ouvert : bouton vers la page « Trouver un pro », travaux de l'article cochés. Fermé (production, enAttente.json) : liste
+// d'attente (go de Jordan du 31/10/2026), email, code postal et travaux → /api/send?type=pro-attente (api/trouverUnPro.cjs) ;
+// source = origine de la visite, campagne = utm_campaign.
 const TROUVER_UN_PRO = JSON.parse(readFileSync(new URL("../src/lib/trouverUnPro.json", import.meta.url), "utf8"));
 const CSS_PRO = `
 .pro{margin:28px 0;padding:18px;border-radius:16px;background:#fffdf5;border:1px solid #ecd9a8;border-left:5px solid #f9a825}
@@ -757,6 +815,9 @@ const CSS_PRO = `
 function encartPro(slug) {
   const travaux = TROUVER_UN_PRO.articles[slug];
   if (!travaux) return "";
+  if (DEMANDES_OUVERTES) return `<aside class="pro"><strong>🧑‍🌾 Pas le temps ou pas l'envie de le faire vous-même ?</strong>
+<p>Décrivez vos travaux en deux minutes : ${TROUVER_UN_PRO.maxPros} paysagistes au plus de votre secteur vous appellent. C'est gratuit et sans engagement.</p>
+<a class="btn" href="/trouver-un-pro?page=${slug}#travaux=${travaux.join(",")}">Décrire mes travaux</a></aside>`;
   return `<aside class="pro" data-page="conseils/${slug}"><strong>🧑‍🌾 Pas le temps ou pas l'envie de le faire vous-même ?</strong>
 <p>« Trouver un pro » ouvre ${TROUVER_UN_PRO.ouverture} dans Mongazon360 : un paysagiste ou un jardinier de votre secteur pour ces travaux. Laissez votre email, on vous prévient à l'ouverture.</p>
 <form><div class="pro-champs"><input type="email" name="email" placeholder="Votre email" aria-label="Votre email" required maxlength="120" autocomplete="email" />
@@ -806,32 +867,38 @@ export const CSS_EMAIL = `
 .email.cadeau img{grid-column:2;grid-row:1/4;align-self:center;width:150px;height:auto;margin:0 6px 0 0;border-radius:6px;box-shadow:0 8px 22px rgba(26,71,49,.24);transform:rotate(2deg)}
 @media(max-width:620px){.email button{width:100%}.email.cadeau{display:block}.email.cadeau img{float:right;width:96px;margin:4px 0 10px 16px}.email.cadeau form{clear:both}}`;
 
-export function encartEmail(page, calendrier = false) {
-  const t = EMAIL_SEMAINE, c = CALENDRIER_OFFERT && CALENDRIER, x = calendrier && c ? c.page : t;
-  const tete = `<strong>${x === t ? "📬" : "🖨️"} ${typo(esc(x.titre))}</strong><p>${typo(esc(annee(x.texte)))}</p>${
-    !c ? "" : x === t ? `<p class="offre">🎁 ${typo(esc(annee(c.cadeau)))}</p>` : `<p class="offre" hidden>📍 Votre région : <span></span></p>`}`;
-  return `<aside class="email${c ? " cadeau" : ""}"${x === t ? "" : ` id="recevoir"`} data-page="${esc(page)}">${
-    c ? `<img src="${annee(c.apercu)}" alt="${typo(`Aperçu du calendrier ${c.annee} de la pelouse à imprimer`)}" loading="lazy" width="420" height="594" />` : ""}<div>${tete}</div>
-<form><input type="email" name="email" placeholder="${esc(t.champ)}" aria-label="${esc(t.champ)}" required maxlength="120" autocomplete="email" />
-<label class="email-accord"><input type="checkbox" name="accord" /><span>${typo(esc(t.accord))}</span></label>
-<label class="piege" aria-hidden="true">Ne pas remplir<input name="piege" tabindex="-1" autocomplete="off" /></label>
-<button class="btn" type="submit">${esc(x.bouton)}</button>
+// Formulaire d'un encart « .email » (email du vendredi, alerte « première tonte » : scripts/alerteTonte.mjs), puis son envoi à
+// /api/send?type=<type>. propre(formulaire) : ce que l'encart ajoute à la demande, ou le message qui l'arrête. Demande acceptée comptée
+// à part (étape de funnel_events, avec la visite) : l'adresse email n'accompagne jamais la mesure
+export const formulaireEmail = ({ accord, facultatif, bouton, petit, merci }) => `<form><input type="email" name="email" placeholder="${t("Votre email")}" aria-label="${t("Votre email")}" required maxlength="120" autocomplete="email" />
+${accord ? `<label class="email-accord"><input type="checkbox" name="accord" /><span>${facultatif ? "<b>Facultatif :</b> " : ""}${typo(esc(accord))}</span></label>
+` : ""}<label class="piege" aria-hidden="true">${t("Ne pas remplir")}<input name="piege" tabindex="-1" autocomplete="off" /></label>
+<button class="btn" type="submit">${esc(bouton)}</button>
 <p class="email-etat" role="status" aria-live="polite"></p>
-<small>${typo(esc((c || t).petit))} <a href="/confidentialite">Confidentialité</a></small></form>
-<p class="email-merci" hidden>📬 ${typo(esc((c || t).merci))}</p></aside>
-<script>(function(){
-var a=document.querySelector(".email"),f=a.querySelector("form"),etat=a.querySelector(".email-etat"),b=f.querySelector("button"),ouvert=Date.now();
-f.addEventListener("submit",function(ev){ev.preventDefault();var d=new FormData(f),p=new URLSearchParams(location.search),cap=null;
-try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-var corps={action:"inscription",email:String(d.get("email")||"").trim(),accord:f.querySelector("[name=accord]").checked,piege:String(d.get("piege")||""),
-duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null,region:a.getAttribute("data-region")||undefined};
-if(!corps.accord){etat.textContent=${JSON.stringify(typo(t.sansAccord))};return;}
-b.disabled=true;etat.textContent="Envoi en cours…";
-fetch("/api/send?type=email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)})
-.then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"");});})
-.then(function(){f.hidden=true;a.querySelector(".email-merci").hidden=false;})
-.catch(function(e){b.disabled=false;etat.textContent=e.message||"L'inscription n'a pas abouti. Réessayez dans un instant.";});
-});})();</script>`;
+<small>${typo(esc(petit))} <a href="${pageLegale("/confidentialite")}">${t("Confidentialité")}</a></small></form>
+<p class="email-merci" hidden>📬 ${typo(esc(merci))}</p>`;
+export const scriptInscription = () => `function inscrire(a,type,etape,propre){var f=a.querySelector("form"),etat=a.querySelector(".email-etat"),b=f.querySelector("button"),ouvert=Date.now(),U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
+f.addEventListener("submit",function(ev){ev.preventDefault();var p=new URLSearchParams(location.search),cap=null,vis=null,ajout=propre(f);
+if(typeof ajout==="string"){etat.textContent=ajout;return;}
+try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));vis=sessionStorage.getItem("mg360_visite");}catch(e){}
+var d={email:f.email.value.trim(),piege:f.piege.value,duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null};
+b.disabled=true;etat.textContent=${JSON.stringify(t("Envoi en cours…"))};
+fetch("/api/send?type="+type,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign(d,ajout))})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw {refus:j.error};});})
+.then(function(){b.disabled=false;etat.textContent="";f.hidden=true;a.querySelector(".email-merci").hidden=false;
+if(U&&A&&!navigator.webdriver&&!${ROBOT_UA}.test(navigator.userAgent))fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({step:etape,meta:{page:d.page,source:d.source},path:location.pathname,visite:vis})}).catch(function(){});})
+.catch(function(e){b.disabled=false;etat.textContent=e.refus||${JSON.stringify(t("L'inscription n'a pas abouti. Réessayez dans un instant."))};});});}`;
+
+export function encartEmail(page, calendrier = false) {
+  const e = EMAIL_SEMAINE, c = CALENDRIER_OFFERT && CALENDRIER, x = calendrier && c ? c.page : e;
+  const tete = `<strong>${x === e ? "📬" : "🖨️"} ${typo(esc(x.titre))}</strong><p>${typo(esc(annee(x.texte)))}</p>${
+    !c ? "" : x === e ? `<p class="offre">🎁 ${typo(esc(annee(c.cadeau)))}</p>` : `<p class="offre" hidden>📍 Votre région : <span></span></p>`}`;
+  return `<aside class="email${c ? " cadeau" : ""}"${x === e ? "" : ` id="recevoir"`} data-page="${esc(page)}">${
+    c ? `<img src="${annee(c.apercu)}" alt="${typo(`Aperçu du calendrier ${c.annee} de la pelouse à imprimer`)}" loading="lazy" width="420" height="594" />` : ""}<div>${tete}</div>
+${formulaireEmail({ accord: e.accord, bouton: x.bouton, petit: (c || e).petit, merci: (c || e).merci })}</aside>
+<script>(function(){var a=document.currentScript.previousElementSibling;
+${scriptInscription()}
+inscrire(a,"email","email_demande",function(f){return f.accord.checked?{action:"inscription",accord:true,region:a.getAttribute("data-region")||undefined}:${JSON.stringify(typo(e.sansAccord))};});})();</script>`;
 }
 
 // Page /email : le lien de confirmation ou de désinscription de nos emails (?confirmer=<jeton> ou ?desinscrire=<jeton>)
@@ -858,7 +925,7 @@ export function emailPage() {
   // Calendrier à imprimer, montré après la confirmation : celui de la région du lien d'abord, sinon les 7 au choix
   const calendriers = !CALENDRIER_OFFERT ? "" : `<section id="email-calendrier" class="email-cal" hidden><h2>🖨️ Votre calendrier ${CALENDRIER_OFFERT} à imprimer</h2>
 <p class="mien" hidden><a class="btn" href="/calendrier-pelouse">Mon calendrier</a></p><p class="choix-region">${typo("Choisissez votre région :")}</p>
-<ul>${Object.entries(ZONES_GAZON).map(([cle, z]) => { const region = cle.replace("_", "-"); return `<li data-region="${region}"><a href="${annee(CALENDRIER.fichier).replace("{region}", region)}"><b>${esc(z.label)}</b><span>${esc([z.regions, z.voisins].filter(Boolean).join(", ") || "Toute l'île")}</span></a></li>`; }).join("")}</ul>
+<ul>${Object.entries(ZONES_GAZON).filter(([, z]) => !z.horsFrance).map(([cle, z]) => { const region = cle.replace("_", "-"); return `<li data-region="${region}"><a href="${annee(CALENDRIER.fichier).replace("{region}", region)}"><b>${esc(z.label)}</b><span>${esc([z.regions, z.voisins].filter(Boolean).join(", ") || "Toute l'île")}</span></a></li>`; }).join("")}</ul>
 <p>${typo(esc(CALENDRIER.imprimer))}<span class="envoye" hidden> Nous vous l'envoyons aussi par email.</span></p></section>`;
   const body = `<article><h1>📬 Le conseil de la semaine</h1>
 <p id="email-etat" class="email-page-etat" role="status" aria-live="polite">${esc(MESSAGES_EMAIL.accueil)}</p>

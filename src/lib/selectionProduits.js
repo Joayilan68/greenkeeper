@@ -3,7 +3,7 @@
 // et quantité selon la surface. Partagé par la page Produits, les kits de saison et les actions d'« Aujourd'hui ».
 import AMAZON_PRODUCTS from "./amazonProducts";
 import { typesGazon } from "./lawn";
-import { zoneClimatique } from "./planEntretien";
+import { engraisOrganique, zoneClimatique } from "./planEntretien";
 import { choisirTondeuse } from "./tondeuses.mjs";
 import TONTE from "./tonteGazon.json";
 import { t, localeActive } from "./langue";
@@ -21,9 +21,13 @@ const calcQuantite = (surface, ratio, cond) => {
   return Math.max(1, Math.ceil((surface * ratio) / cond));
 };
 
+// Engrais du catalogue dont la gamme « qualité » est organique (base : NPK de synthèse bloqué en objectif naturel et sur un gazon rustique)
+const ENGRAIS = ["engraisStarter", "engraisEte", "engraisAutomne"];
+
 export const selectProduit = (key, tier, profile) => {
   const cat = AMAZON_PRODUCTS[key];
   if (!cat) return null;
+  if (ENGRAIS.includes(key) && engraisOrganique(profile)) return cat.tiers.qualite;
   if (key === "regarnissage") {
     const gazon = typesGazon(profile).find(type => type in cat.gazons);
     if (gazon) return cat.tiers.qualite[cat.gazons[gazon]] ?? null;

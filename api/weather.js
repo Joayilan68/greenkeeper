@@ -12,6 +12,8 @@
 // Les nouveaux champs (soil_temp, soil_moisture, et0) s'AJOUTENT à daily.
 // Tout est défensif : si le cache échoue OU si l'agrégation échoue, on
 // retombe sur un appel direct / la donnée de base. Jamais de blocage.
+// Open-Meteo ne répond pas : dernière météo reçue pour ce lieu, de moins de 2 jours, ramenée à aujourd'hui ; la réponse porte
+// alors « recue_le » (affiché par l'app : src/components/MeteoGardee.jsx) et l'erreur est signalée.
 // Station météo connectée (api/equipements.cjs) : ses mesures corrigent le jour 0 pour l'utilisateur
 // connecté qui en a une ; la réponse porte alors aussi « station » (dernière mesure). Capteur de sol (Gardena
 // ou Ecowitt) : « sol » (humidité, température) et température du sol mesurée au jour 0.
@@ -27,6 +29,8 @@ const { premiereTonte } = require("./premiereTonte.cjs");
 const { chercherCommunes } = require("./communes.cjs");
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // sécurité : borne max même si fenêtre longue
+const SECOURS_MS = 48 * 60 * 60 * 1000; // une prévision plus ancienne ne sert plus à décider
+const DONNEES_SOL = ["soil_temp", "soil_moisture", "et0"]; // Premium
 
 // Fenêtre courante (matin / midi / soir) selon l'heure locale serveur.
 // Sert de composante de clé de cache : 3 rafraîchissements/jour max par zone.
@@ -51,10 +55,10 @@ function windowExpiry(date = new Date()) {
 // Clé de cache : zone arrondie à 2 décimales (~1 km) + fenêtre + mode premium.
 // Le mode premium fait partie de la clé car la charge utile diffère
 // (premium = avec sol/ET₀ ; free = daily de base seulement).
-function buildCacheKey(lat, lon, isPremium) {
+function buildCacheKey(lat, lon, isPremium, fenetre = currentWindow()) {
   const rlat = Number(lat).toFixed(2);
   const rlon = Number(lon).toFixed(2);
-  return `${rlat}_${rlon}_${currentWindow()}_${isPremium ? "p" : "f"}`;
+  return `${rlat}_${rlon}_${fenetre}_${isPremium ? "p" : "f"}`;
 }
 
 // Client Supabase (service_role, côté serveur). Renvoie null si indisponible
@@ -136,13 +140,25 @@ function aggregateHourlyToDaily(data) {
 
 // Station météo et capteur de sol de l'utilisateur (jeton Clerk présent) : mesures du jardin appliquées au jour 0.
 // Jamais mis en cache (le cache est partagé par coordonnées) ; sans station ou en cas d'erreur, météo inchangée.
-// Séries quotidiennes ramenées à aujourd'hui (index 0) ; la pluie de la veille reste dans daily.precip_veille
-function sansVeille(data) {
+// Séries quotidiennes ramenées à aujourd'hui (index 0, date du lieu) ; la pluie de la veille reste dans daily.precip_veille.
+// null si elles ne vont pas jusqu'à aujourd'hui.
+function auJour(data) {
   const daily = data?.daily;
-  if (!daily?.time) return data;
+  const i = (daily?.time || []).indexOf(new Date(Date.now() + (data?.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 10));
+  if (i < 1) return i === 0 ? data : null;
   const jours = {};
-  for (const [k, v] of Object.entries(daily)) jours[k] = Array.isArray(v) ? v.slice(1) : v;
-  return { ...data, daily: { ...jours, precip_veille: daily.precipitation_sum?.[0] ?? null } };
+  for (const [k, v] of Object.entries(daily)) jours[k] = Array.isArray(v) ? v.slice(i) : v;
+  return { ...data, daily: { ...jours, precip_veille: daily.precipitation_sum?.[i - 1] ?? null } };
+}
+
+// Dernière météo reçue (lignes de la plus récente à la plus ancienne), pour une panne d'Open-Meteo : avec les données du sol
+// si possible pour un compte Premium, jamais pour les autres
+function derniereRecue(lignes, isPremium) {
+  const ligne = (isPremium && lignes.find((l) => l.cache_key.endsWith("_p"))) || lignes[0];
+  const data = auJour(ligne?.data);
+  if (!data) return null;
+  const daily = Object.fromEntries(Object.entries(data.daily).filter(([k]) => isPremium || !DONNEES_SOL.includes(k)));
+  return { data: { ...data, daily }, recue_le: ligne.fetched_at };
 }
 
 async function avecStation(req, supabase, data) {
@@ -193,24 +209,29 @@ module.exports = async function handler(req, res) {
   const supabase = getSupabase();
   const [jardinLat, jardinLon] = String(req.query.jardin || `${lat},${lon}`).split(",").map(Number);
   const tonte = premiereTonte({ supabase, lat: jardinLat, lon: jardinLon, zone: req.query.zone, apiKey });
-  const repondre = async (data, cached) => {
+  const repondre = async (data, cached, recue_le) => {
     const premiere_tonte = await tonte;
     const complet = premiere_tonte && data?.daily ? { ...data, daily: { ...data.daily, premiere_tonte } } : data;
-    return res.status(200).json({ ...(await avecStation(req, supabase, complet)), cached });
+    return res.status(200).json({ ...(await avecStation(req, supabase, complet)), cached, ...(recue_le ? { recue_le } : {}) });
   };
 
-  // ── 1. Tentative de lecture du cache (best-effort, jamais bloquant) ────────
+  // ── 1. Météo déjà reçue pour ce lieu (best-effort, jamais bloquant) : celle de la fenêtre en cours, sinon gardée en secours ──
+  let recues = [];
   if (supabase) {
     try {
-      const { data: row } = await supabase
+      const cles = ["matin", "midi", "soir"].flatMap((f) => [buildCacheKey(lat, lon, true, f), buildCacheKey(lat, lon, false, f)]);
+      const { data: lignes, error } = await supabase
         .from("weather_cache")
-        .select("data, expires_at")
-        .eq("cache_key", cacheKey)
-        .maybeSingle();
+        .select("cache_key, data, fetched_at, expires_at")
+        .in("cache_key", cles)
+        .gt("fetched_at", new Date(Date.now() - SECOURS_MS).toISOString())
+        .order("fetched_at", { ascending: false });
+      if (error) throw error;
+      recues = lignes || [];
 
-      if (row && row.expires_at && new Date(row.expires_at) > new Date() && row.data) {
-        return await repondre(row.data, true);
-      }
+      const enCours = recues.find((l) => l.cache_key === cacheKey && new Date(l.expires_at) > new Date());
+      const data = enCours && auJour(enCours.data);
+      if (data) return await repondre(data, true);
     } catch (e) {
       console.error("weather.js cache read:", e.message);
       // on continue : appel direct
@@ -235,13 +256,9 @@ module.exports = async function handler(req, res) {
 
     url += `&apikey=${encodeURIComponent(apiKey)}`;
 
-    const r = await fetch(url);
-
-    if (!r.ok) {
-      const detail = await r.text();
-      await require("./alerting.cjs").reportServerError("Météo — erreur Open-Meteo", new Error(detail.slice(0, 300)), { "Statut HTTP": r.status });
-      return res.status(502).json({ error: "Erreur Open-Meteo", status: r.status });
-    }
+    // Avec une météo de secours, l'attente reste courte (Bob n'attend la météo que 4 s)
+    const r = await fetch(url, { signal: AbortSignal.timeout(recues.length ? 3000 : 8000) });
+    if (!r.ok) throw new Error(`Open-Meteo : HTTP ${r.status} ${(await r.text()).slice(0, 300)}`);
 
     let data = await r.json();
 
@@ -249,7 +266,7 @@ module.exports = async function handler(req, res) {
     if (isPremium) {
       data = aggregateHourlyToDaily(data);
     }
-    data = sansVeille(data);
+    data = auJour(data) || data;
 
     // ── 3. Écriture du cache (best-effort, jamais bloquant) ──────────────────
     if (supabase) {
@@ -274,7 +291,9 @@ module.exports = async function handler(req, res) {
 
     return await repondre(data, false);
   } catch (e) {
-    await require("./alerting.cjs").reportServerError("Météo en échec", e);
-    return res.status(500).json({ error: e.message });
+    const secours = derniereRecue(recues, isPremium);
+    await require("./alerting.cjs").reportServerError("Météo — Open-Meteo ne répond pas", e, { "Météo servie": secours ? `celle reçue le ${secours.recue_le}` : "aucune" });
+    if (secours) return await repondre(secours.data, true, secours.recue_le);
+    return res.status(502).json({ error: "Météo indisponible" });
   }
 };

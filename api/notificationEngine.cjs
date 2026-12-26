@@ -25,8 +25,9 @@
 // Langue : celle du profil (decideNotification passe par enLangue, api/langue.cjs) ; ligue d'hiver et articles en français.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const { zoneDuJardin, paysCouvert, ZONES, canSow } = require("./parcoursEngine.cjs");
+const { zoneDuJardin, fuseauJardin, paysCouvert, ZONES, canSow } = require("./parcoursEngine.cjs");
 const { decimale, enLangue, jourMois, langueActive, nomMois, pourcent, t, tn } = require("./langue.cjs");
+const { ouvert } = require("./ouverture.cjs");
 const CALENDRIER = require("../src/lib/calendrierActions.json");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const PLUIE_TONTE = TONTE_GAZON.pluie;
@@ -59,19 +60,39 @@ function moisCalendrier(id, zone, profile) {
   const permis = (m, g) => !CALENDRIER._repos[g]?.includes(m) && (!c.gazons?.[g] || c.gazons[g].includes(m));
   return (c.sols?.[profile?.sol] || c.zones?.[zone] || c.mois).filter(m => types.every(g => permis(m, g)));
 }
-const deSaison = (ids, profile, month) =>
-  ids.some(id => moisCalendrier(id, zoneDuJardin(profile), profile).includes(month));
+// Engrais de démarrage : sa période cette année, dates « AAAA-MM-JJ » (base, « Règles complémentaires » n° 23) ; même règle que l'app
+// (periodeStarter, src/lib/planEntretien.js). Ses mois sont ceux d'une année normale ; l'avance ou le retard de l'herbe au jardin
+// (date ajustée de la 1re tonte, tonte plus précoce déjà notée) l'ouvre plus tôt, ou la décale, de « suitLaSaison » jours au plus.
+function periodeStarter(profile, weather, history, an) {
+  const zone = zoneDuJardin(profile), mois = moisCalendrier("engrais_starter", zone, profile), max = CALENDRIER.engrais_starter.suitLaSaison;
+  if (!mois.length) return null;
+  const jour = (m, j) => new Date(Date.UTC(an, m - 1, j)).toISOString().slice(0, 10);
+  const meteo = weather?.premiere_tonte?.date?.startsWith(`${an}-`) ? weather.premiere_tonte.ecart : 0;
+  const notees = (history || []).filter(h => estTonteNotee(h, an)).map(h => joursEntre(jour(...ZONES[zone].premiereTonte), h.date.split("/").reverse().join("-")));
+  const decalage = Math.max(-max, Math.min(max, meteo, ...notees));
+  const debut = jour(mois[0], 1 + decalage), tot = jour(gazonAuRepos(profile, 2) ? 3 : 2, 1);
+  return { decalage, debut: debut < tot ? tot : debut, fin: jour(mois.at(-1) + 1, Math.max(0, decalage)) };
+}
 
-// Repos d'hiver : aucune action au calendrier de la zone ce mois-là (décembre, janvier, et février au Nord et au Nord-Est ; de
-// novembre à février pour un gazon chaud),
-// même règle que le score santé (finDeSaison, src/lib/lawnScore.js)
+// Au moins une de ces actions est de saison aujourd'hui (« auj » : { profile, weather, history, month, today })
+const deSaison = (ids, { profile, weather, history, month, today }) => ids.some(id => {
+  if (!CALENDRIER[id].suitLaSaison || !today) return moisCalendrier(id, zoneDuJardin(profile), profile).includes(month);
+  const p = periodeStarter(profile, weather, history, Number(today.slice(0, 4)));
+  return !!p && today >= p.debut && today <= p.fin;
+});
+
+// Repos d'hiver : aucune action de saison ce jour-là (décembre, janvier, et février presque partout ; de novembre à février pour
+// un gazon chaud), même règle que le score santé (finDeSaison, src/lib/lawnScore.js)
 const ACTIONS = Object.keys(CALENDRIER).filter(id => !id.startsWith("_"));
-const reposHiver = (profile, month) => !deSaison(ACTIONS, profile, month);
+const reposHiver = (auj) => !deSaison(ACTIONS, auj);
 
 // Heure de Paris (0-23) et instant UTC du jour « AAAA-MM-JJ » à « heure » h, heure de Paris (heure choisie des
 // notifications du matin, bilan du mois)
-const heureParis = (d = new Date()) => Number(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "numeric",
+const heureA = (fuseau, d) => Number(new Intl.DateTimeFormat("fr-FR", { timeZone: fuseau, hour: "numeric",
   hourCycle: "h23" }).formatToParts(d).find(p => p.type === "hour").value);
+const heureParis = (d = new Date()) => heureA("Europe/Paris", d);
+// Heures à ajouter à celle du jardin pour avoir celle de Paris (1 en Irlande)
+const ecartParis = (profile, d = new Date()) => (heureParis(d) - heureA(fuseauJardin(profile), d) + 24) % 24;
 function instantParis(jour, heure) {
   const approx = Date.parse(`${jour}T${String(heure).padStart(2, "0")}:00:00Z`);
   return new Date(approx - ((heureParis(new Date(approx)) - heure + 24) % 24) * 3600000).toISOString();
@@ -111,7 +132,8 @@ function datePremiereTonte(profile, weather, today) {
 const joursEntre = (de, a) => Math.round((Date.parse(a) - Date.parse(de)) / 86400000);
 
 // 1re tonte de l'année déjà notée dans l'app (de février à mai) : l'herbe a repris dans ce jardin
-const tonteNotee = (history, an) => (history || []).some(h => /tonte/i.test(h.action || "") && new RegExp(`/0[2-5]/${an}$`).test(h.date || ""));
+const estTonteNotee = (h, an) => /tonte/i.test(h.action || "") && new RegExp(`/0[2-5]/${an}$`).test(h.date || "");
+const tonteNotee = (history, an) => (history || []).some(h => estTonteNotee(h, an));
 
 // Au printemps, pas encore de tonte : plus de 3 jours avant la 1re tonte (sauf si une tonte est déjà notée), ou herbe encore
 // au repos (sol mesuré sous 5 °C) ; même règle que l'app (avantPremiereTonte, src/lib/planEntretien.js)
@@ -176,11 +198,11 @@ function quantiteArrosage(besoin, p) {
 // « Température Sol & ET0 » ; arrosage du matin, onglet « Arrosage Précis ») ; un rappel d'engrais, d'aération ou de
 // désherbage ouvre l'article qui explique le geste (src/lib/articlesActions.json ; en français seulement, tant que les articles
 // traduits ne sont pas en ligne). Passionné : la hauteur de tonte de la saison (onglet « Tonte Précise ») et les mesures du jour.
-function articleDuRappel(id, profile, month) {
+function articleDuRappel(id, auj) {
   if (id === "tonte" || langueActive() !== "fr") return null;
-  const action = (SAISON_RAPPEL[id] || []).find(a => deSaison([a], profile, month));
+  const action = (SAISON_RAPPEL[id] || []).find(a => deSaison([a], auj));
   const r = action && ARTICLES_ACTIONS[action];
-  return r ? r.mois?.[month] || r.article : null;
+  return r ? r.mois?.[auj.month] || r.article : null;
 }
 // Tonte de son gazon selon la saison (base, « Tonte Précise ») : hauteur, jours entre deux tontes, air trop froid ou trop chaud pour
 // lui (mêmes règles que src/lib/planEntretien.js)
@@ -201,7 +223,8 @@ function mesuresDuJour(w) {
   return m.length ? ` 📊 ${m.join(" · ")}.` : "";
 }
 const avec = (notif, phrase) => ({ ...notif, body: `${notif.body} ${phrase}` });
-function adapterExperience(notif, { profile, weather, month }) {
+function adapterExperience(notif, auj) {
+  const { profile, weather, month } = auj;
   if (profile?.experience === "debutant") {
     if (notif.type === "entretien_tonte" && !hasRobotTondeuse(profile)) return avec(notif, t("Ne coupe jamais plus d'un tiers de la hauteur."));
     if (notif.type === "conseil_sol_semis") return avec(notif, t("Les graines de gazon germent dès que le sol atteint {temperature}.", { temperature: degres(10) }));
@@ -209,7 +232,7 @@ function adapterExperience(notif, { profile, weather, month }) {
     if (notif.type === "arrosage_soir" && notif.title.startsWith("💧") && !/évaporation|evaporation|verdunst/i.test(notif.body)) {
       return avec(notif, t("Le matin, tôt : moins d'évaporation et de maladies."));
     }
-    const article = notif.rappels?.length === 1 && articleDuRappel(notif.rappels[0], profile, month);
+    const article = notif.rappels?.length === 1 && articleDuRappel(notif.rappels[0], auj);
     if (article) return { ...avec(notif, "L'article de Bob t'explique comment faire."), url: `/lire/${article}` };
   }
   if (profile?.experience === "passionne") {
@@ -392,7 +415,7 @@ function checkEntretienDu(profile, reminderPrefs, history, month, weather, today
     // Ne pas rappeler l'arrosage ici (géré au créneau soir avec N10)
     if (id === "arrosage" || !RAPPELS[id]) continue;
     // Hors saison dans sa zone et pour son gazon (calendrier de l'app), ou tonte avant la 1re tonte de l'année : pas de rappel
-    if (id === "fongicide" ? !MOIS_MALADIES.includes(month) || gazonAuRepos(profile, month) : !deSaison(SAISON_RAPPEL[id], profile, month)) continue;
+    if (id === "fongicide" ? !MOIS_MALADIES.includes(month) || gazonAuRepos(profile, month) : !deSaison(SAISON_RAPPEL[id], { profile, weather, history, month, today })) continue;
     if (id === "tonte" && (avantPremiereTonte(profile, weather, history, today) || tonteMouillee(weather)
       || tonteContraire(weather, profile))) continue;
     // Robot déclaré → on ne rappelle pas "tondez" mais une SUPERVISION espacée (14j) :
@@ -429,7 +452,7 @@ function checkConseilMeteo(weather, profile, month, today) {
       title: t("☀️ {temperature} aujourd'hui{ici}", { temperature: degres(temp_max), ici: ici(profile) }),
       body: t("Arrose tôt le matin, jamais en plein soleil : moins d'évaporation, et le soir favorise les maladies.") };
   }
-  if (typeof soil_temp === "number" && soil_temp >= 10 && soil_temp <= 14 && deSaison(["regarnissage"], profile, month)
+  if (typeof soil_temp === "number" && soil_temp >= 10 && soil_temp <= 14 && deSaison(["regarnissage"], { profile, month })
     && canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today }).verdict === "feu_vert") {
     return { priority: 4, type: "conseil_sol_semis",
       title: t("🌱 Sol favorable au semis{ici}", { ici: ici(profile) }),
@@ -615,16 +638,17 @@ function conseilDuJour(today, month, astucesLigue = []) {
 }
 
 // ── Annonces aux utilisateurs (src/lib/annonces.json) ─────────────────────
-// Annonce en cours ce jour-là (dates de Paris, bornes incluses)
+// Annonce en cours ce jour-là (dates de Paris, bornes incluses) ; celle d'une fonction attend son ouverture (enAttente.json)
 function annonceDuJour(today) {
-  return ANNONCES.find(a => today >= a.debut && today <= a.fin) || null;
+  return ANNONCES.find(a => today >= a.debut && today <= a.fin && (!a.ouvert || ouvert(...a.ouvert))) || null;
 }
 
-// Texte de l'annonce pour un compte : seulement les comptes créés avant l'annonce ; l'offre de saison pour un compte
-// sans Premium quand elle est en cours ({ prixOffre, finOffre }), sinon le texte général
-function annoncePour(annonce, { creeLe, premium, offre }) {
+// Texte de l'annonce pour un compte : seulement les comptes créés avant l'annonce, et les jardins de son pays si elle en a un ;
+// l'offre de saison pour un compte sans Premium quand elle est en cours ({ prixOffre, finOffre }), sinon le texte général
+function annoncePour(annonce, { creeLe, premium, offre, pays }) {
   if (!annonce || !creeLe || new Date(creeLe).toISOString().slice(0, 10) >= annonce.comptesAvant) return null;
-  const corps = !premium && offre ? t(annonce.corpsGratuit, offre) : t(annonce.corps);
+  if (annonce.pays && (pays || "FR") !== annonce.pays) return null;
+  const corps = !premium && offre && annonce.corpsGratuit ? t(annonce.corpsGratuit, offre) : t(annonce.corps);
   return { id: annonce.id, titre: t(annonce.titre), corps, url: annonce.url };
 }
 
@@ -657,7 +681,7 @@ const checkEducatif = (today, month, astucesLigue) => ({ priority: 6, type: "edu
 function decideNotification(ctx) {
   return enLangue(ctx?.profile?.langue, () => {
     const notif = choisirNotification(ctx);
-    return notif && adapterExperience(notif, { profile: ctx?.profile || {}, weather: ctx?.weather || null, month: ctx?.month });
+    return notif && adapterExperience(notif, { ...ctx, profile: ctx?.profile || {} });
   });
 }
 
@@ -686,7 +710,7 @@ function choisirNotification(ctx) {
   if (urgence && synth && urgence.type !== "urgence_canicule") urgence = null;
   // Repos d'hiver sans parcours de semis : on ne tond pas et rien n'est à protéger, l'alerte gel repart au plus tous les
   // 7 jours (première nuit de gel d'une vague de froid, puis rappel chaque semaine s'il dure)
-  if (urgence?.type === "urgence_gel" && !parcoursState && reposHiver(profile, month) && today
+  if (urgence?.type === "urgence_gel" && !parcoursState && reposHiver({ profile, weather, history, month, today }) && today
     && envoyeeDepuis(notifLog, "urgence_gel", today, 7)) urgence = null;
   urgence = permis(urgence);
   if (urgence) {
@@ -723,7 +747,7 @@ function choisirNotification(ctx) {
     const parcours = checkParcoursActif(parcoursState, weather, "soir");
     if (parcours) return finalize(parcours, "soir");
     if (fatigue) return null;
-    const ars = deSaison(["arrosage"], profile, month) && !pluieSuffit(profile, weather) ? decideArrosageSoir(weather, profile) : null;
+    const ars = deSaison(["arrosage"], { profile, month }) && !pluieSuffit(profile, weather) ? decideArrosageSoir(weather, profile) : null;
     const arrosage = ars && permis({ priority: 2, type: "arrosage_soir", title: ars.title, body: ars.body });
     if (arrosage) return finalize(arrosage, "soir");
     return null; // rien de pertinent le soir → on n'envoie pas pour envoyer
@@ -795,4 +819,4 @@ function appendNotifLog(notifLog, entry) {
 }
 
 module.exports = { decideNotification, appendNotifLog, conseilDuJour, annonceDuJour, annoncePour, permisParPreferences,
-  heureParis, instantParis, moisCalendrier, permisDansLePays, typesGazon, ici };
+  heureParis, ecartParis, instantParis, moisCalendrier, deSaison, periodeStarter, permisDansLePays, typesGazon, ici };

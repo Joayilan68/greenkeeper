@@ -1,12 +1,13 @@
 // api/webhook.js
 // ─────────────────────────────────────────────────────────────────────────────
 // Stripe webhook — vérification signature, activation/désactivation Premium, comptage des abonnements pris, emails de
-// confirmation de l'abonnement et de sa résiliation (api/confirmationAbonnement.cjs)
+// confirmation de l'abonnement et de sa résiliation (api/confirmationAbonnement.cjs), règles du contrat (api/contratPremium.cjs)
 // Events : checkout.session.completed · subscription.updated · subscription.deleted
 // ─────────────────────────────────────────────────────────────────────────────
 
 const Stripe = require("stripe");
 const { createClerkClient } = require("@clerk/backend");
+const contrat = require("./contratPremium.cjs");
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const clerk  = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
@@ -64,14 +65,24 @@ module.exports = async function handler(req, res) {
       // Paiement checkout réussi → activer Premium
       case "checkout.session.completed": {
         const session = event.data.object;
+        // Contact payé par un paysagiste partenaire (« Trouver un pro »)
+        if (session.metadata?.type === "contact_pro") {
+          await require("./pros.cjs").paiementRecu(session, require("./cadreEmail.cjs").adresseSite(req));
+          break;
+        }
         const userId  = session.metadata?.userId;
-        if (!userId) break;
+        if (!userId) {
+          await require("./alerting.cjs").reportServerError("Paiement reçu sans compte : Premium à ouvrir ou à rembourser à la main", new Error(session.id));
+          break;
+        }
 
         const user = await clerk.users.updateUserMetadata(userId, {
-          publicMetadata: { isSubscribed: true, subscriptionStatus: "active" },
+          publicMetadata: { isSubscribed: true, subscriptionStatus: "active", contrat: await contrat.resumeContrat(session) },
+          privateMetadata: { abonnement: session.subscription },
         });
         console.log(`[Webhook] Premium activé — user ${userId}`);
         await compterAbonnement(session);
+        await contrat.sansRenouvellementHorsDeFrance(stripe, session, userId);
         await require("./confirmationAbonnement.cjs").envoyerConfirmation(stripe, session, user);
         break;
       }
@@ -88,7 +99,10 @@ module.exports = async function handler(req, res) {
         });
         console.log(`[Webhook] Subscription updated — user ${userId} — status ${sub.status}`);
         const emails = require("./confirmationAbonnement.cjs");
-        if (emails.resiliationDemandee(sub, event.data.previous_attributes)) await emails.envoyerResiliation(stripe, sub, user, false);
+        const demandee = emails.resiliationDemandee(sub, event.data.previous_attributes) && !contrat.finProgrammee(sub, event);
+        if (demandee) await emails.envoyerResiliation(stripe, sub, user, false);
+        // Annuel hors de France remis en renouvellement depuis le portail Stripe : il s'arrête quand même au bout d'un an (CGV, 5 c)
+        if (sub.metadata?.sans_renouvellement && actif && !sub.cancel_at_period_end && !sub.cancel_at) await contrat.finirAuBoutDeLAnnee(stripe, sub.id);
         break;
       }
 
@@ -96,14 +110,17 @@ module.exports = async function handler(req, res) {
       case "customer.subscription.deleted": {
         const sub    = event.data.object;
         const userId = sub.metadata?.userId || await getUserIdFromCustomer(sub.customer);
-        if (!userId) break;
+        const motif = contrat.motifArret(sub); // arrêt fait par l'app, avec son propre email
+        if (!userId || motif === "compte") break; // compte supprimé : plus rien à mettre à jour
 
         const user = await clerk.users.updateUserMetadata(userId, {
-          publicMetadata: { isSubscribed: false, subscriptionStatus: "canceled" },
+          publicMetadata: { isSubscribed: false, subscriptionStatus: "canceled", contrat: null }, privateMetadata: { abonnement: null },
         });
         console.log(`[Webhook] Premium désactivé — user ${userId}`);
         const emails = require("./confirmationAbonnement.cjs");
+        if (motif) break;
         if (emails.resiliationImmediate(sub)) await emails.envoyerResiliation(stripe, sub, user, true);
+        else if (sub.metadata?.sans_renouvellement) await emails.envoyerFinAnnee(stripe, sub, user);
         break;
       }
 

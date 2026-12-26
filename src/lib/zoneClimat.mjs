@@ -11,12 +11,13 @@ export function zoneDe(climat, lat, lon) {
 }
 
 // Lieu trouvé par la recherche de communes : { lat, lon, pays (code à 2 lettres), departement } ; null = pays non couvert.
-// Belgique : dates du Nord, sauf les Ardennes (province de Luxembourg, sud des provinces de Namur et de Liège : latitude)
+// Hors de France : zone du pays, ou celle de sa région quand elle en suit une autre (Länder ; Ardennes belges, sous une latitude)
 export function zoneDuLieu(climat, lieu) {
   const pays = climat.pays[lieu.pays];
   if (!pays) return null;
   if (!pays.zone) return zoneDe(climat, lieu.lat, lieu.lon);
-  return pays.ardennes && lieu.lat < pays.ardennes.provinces[lieu.departement] ? pays.ardennes.zone : pays.zone;
+  const [zone, latSous] = (pays.regions || {})[lieu.departement] || [];
+  return zone && !(lieu.lat >= latSous) ? zone : pays.zone;
 }
 
 // Jardin d'un compte : pays inconnu (commune pas encore complétée) ou pas couvert (l'app cache alors ses dates) → règle de la France

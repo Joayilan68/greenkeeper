@@ -3,7 +3,7 @@ title: Pelouse en mars : que faire ? Première tonte, engrais et mousse
 description: En mars, la pelouse repart : première tonte selon votre région, engrais de démarrage, anti-mousse, scarification, premiers semis. Les gestes et les dates du mois.
 saison: printemps
 date: 2026-11-27
-maj: 2026-12-11
+maj: 2026-12-25
 produits: engraisStarter, antiMousse
 ---
 
@@ -36,7 +36,9 @@ L'herbe commence à assimiler l'azote quand le sol atteint 8 °C. En mars, l'eng
 
 - **dans le Sud et le Sud-Ouest**, s'il n'est pas déjà passé en février ;
 - **dans l'Ouest, le Centre et en Corse**, quand les maximales atteignent 8 °C et qu'il ne gèle plus ;
-- **dans le Nord et le Nord-Est**, en mars seulement, quand les maximales atteignent 10 °C, sans gel.
+- **dans le Nord et le Nord-Est**, quand les maximales atteignent 10 °C, sans gel.
+
+Si le printemps tarde, rien ne presse : il se met encore jusqu'à la mi-avril.
 
 Sur des zones que vous venez de semer ou de regarnir, attendez que le jeune gazon soit dense : leur premier engrais vient **45 à 60 jours après le semis**. Si vous avez chaulé, attendez **3 à 4 semaines** avant de mettre l'engrais (voir [engrais de printemps](/conseils/engrais-gazon-printemps)).
 

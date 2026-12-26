@@ -33,6 +33,8 @@ A beautiful lawn doesn't necessarily take more work than an ordinary one: it tak
 | November | Winter fertiliser, last mow at 5–6 cm, leaves, storing the equipment |
 | December | Rest: no mowing, the last leaves, keep off frozen grass |
 
+**What about the exact dates?** [The lawn calendar for Ireland](/calendrier-pelouse) shows these jobs month by month, with their dates in a normal year. It's free, and no account is needed.
+
 ## January and February: the lawn rests
 
 When the soil drops below 5 °C, the grass goes dormant: it stops growing. This is the quietest time of the year.

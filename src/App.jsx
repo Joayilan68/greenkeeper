@@ -1,7 +1,7 @@
 // src/App.jsx
 import { useEffect, useState, lazy, Suspense } from "react";
 import { SignedIn, SignedOut, RedirectToSignIn, useUser, useAuth } from "@clerk/clerk-react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import Dashboard from "./pages/Dashboard";
 import Diagnostic from "./pages/Diagnostic";
@@ -23,16 +23,12 @@ import Bilan from "./pages/Bilan";
 import Printemps from "./pages/Printemps";
 import Equipements from "./pages/Equipements";
 import PlanAnnuel from "./pages/PlanAnnuel";
-import { MentionsLegales, Confidentialite, CGU, CGV, Cookies } from "./pages/Legal";
-// Conseils en mode app : chargés à la demande (pas de poids en plus au premier chargement)
-const ConseilsApp = lazy(() => import("./pages/ConseilsApp"));
 import Layout from "./components/Layout";
 import { JardinCouvert } from "./components/HorsCalendrier";
 import { WeatherProvider } from "./lib/WeatherContext";
-import { usePilotage }     from "./lib/usePilotage";
+import { attemptChunkReload, usePilotage } from "./lib/usePilotage";
 import { useSubscription } from "./lib/useSubscription"; // ✅ statut Premium → WeatherProvider (ET₀/sol)
 import { useUTMCapture, getCapturedUTM } from "./lib/useUTMCapture"; // ✅ Bloc 1 — capture UTM dès l'arrivée
-import { capturerCode } from "./lib/codeParrainage";
 import { useUTMInjection } from "./lib/useUTMInjection"; // ✅ Bloc 1 — injection Clerk metadata first-touch
 import { trackFunnel }     from "./lib/funnel";          // ✅ suivi d'entonnoir (conversion)
 import { useMesureUsage }  from "./lib/mesure";          // mesure anonyme des pages et des tuiles (refonte)
@@ -41,9 +37,25 @@ import ORIGINE from "./lib/origineVisite.json";
 import { lieuVisiteur } from "./lib/origineVisite.mjs";
 import { apresGeste }            from "./lib/gesteHumain";
 import { connecteProbable }      from "./lib/connecteProbable";
-import { t, T }            from "./lib/langue";
+import { chargerTextesLegaux, t, T } from "./lib/langue";
 import { usePageMeta }     from "./lib/usePageMeta";      // titre / description / canonique par page
 import { isAnonPending, getAnonIdIfAny, setAnonPending } from "./lib/anonId"; // ✅ rattachement diagnostic anonyme
+
+// ── Pages chargées à la demande : pas de poids en plus au premier chargement ─────────────────────────────────────────
+// Conseils en mode app, textes légaux avec leur traduction, résiliation et rétractation. Une nouvelle version mise en ligne change l'adresse des fichiers :
+// l'app restée ouverte se recharge une fois.
+const aLaDemande = (charger) => lazy(() => charger().catch((erreur) => { if (navigator.onLine) attemptChunkReload(); throw erreur; }));
+const ConseilsApp = aLaDemande(() => import("./pages/ConseilsApp"));
+const texteLegal = (nom) => aLaDemande(async () => {
+  const [textes] = await Promise.all([import("./pages/Legal"), chargerTextesLegaux()]);
+  return { default: textes[nom] };
+});
+const MentionsLegales = texteLegal("MentionsLegales");
+const Confidentialite = texteLegal("Confidentialite");
+const CGU = texteLegal("CGU");
+const CGV = texteLegal("CGV");
+const Cookies = texteLegal("Cookies");
+const Contrat = aLaDemande(() => import("./pages/Contrat"));
 
 // ── Emails admin — accès permanent garanti ────────────────────────────────────
 const ADMIN_EMAILS = ["mongazon360@gmail.com", "jordankrebs1@gmail.com"];
@@ -77,15 +89,15 @@ async function pingPresence(userId) {
 // est comptée sur la page suivante du site, s'il y en a une.
 // Visite comptée au premier geste d'une personne sur la page (gesteHumain.js : robots non déclarés exclus, décision de
 // Jordan du 7/12/2026), avec la page d'arrivée, la source, le pays et la langue (src/lib/origineVisite.mjs).
-const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|mentions-legales)\/?$/i;
+const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|mentions-legales|resilier|renoncer)\/?$/i;
 
 // ── Pages visiteur affichées sans attendre le module de connexion (go de Jordan du 13/12/2026) ─────────────────────
-// Accueil, lecture des conseils, diagnostic d'essai et textes légaux n'ont pas besoin de Clerk : ils s'affichent tout de
-// suite, même si le module est lent ou bloqué. Un appareil où un compte est connecté garde l'écran de chargement, pour
+// Accueil, lecture des conseils, diagnostic d'essai, textes légaux, résiliation et rétractation n'ont pas besoin de Clerk : ils
+// s'affichent tout de suite, même si le module est lent ou bloqué. Un appareil où un compte est connecté garde l'écran de chargement, pour
 // ne jamais montrer l'accueil visiteur à un connecté (src/lib/connecteProbable.js : marque posée par l'app, ou cookie de
 // Clerk). L'accueil est aussi écrit dans la page au build (scripts/accueilStatique.mjs), l'app le remplace en se chargeant.
 const MARQUE_CONNECTE = "mg360_connecte";
-const PAGES_VISITEUR = /^\/(lire(\/[^/]*)?|essai|mentions-legales|confidentialite|cgu|cgv|cookies)?\/?$/;
+const PAGES_VISITEUR = /^\/(lire(\/[^/]*)?|essai|mentions-legales|confidentialite|cgu|cgv|cookies|resilier|renoncer)?\/?$/;
 
 function pingVisit() {
   if (isRobot() || PAGES_NON_COMPTEES.test(location.pathname)) return;
@@ -118,8 +130,6 @@ function AppWithWeather({ children }) {
   usePageMeta();
   useUTMCapture();   // capte les UTM dès l'arrivée sur le site
   useUTMInjection(); // ✅ FIX 01/06/2026 — injecte les UTM dans Clerk unsafeMetadata (first-touch)
-  useEffect(() => { capturerCode(); }, []); // code de parrainage ou créateur reçu par lien (?p=CODE)
-
 
   // Compteur de visites = haut d'entonnoir : UNIQUEMENT les visiteurs NON connectés
   // (les prospects qui arrivent sur la landing). Les connectés sont déjà comptés
@@ -299,11 +309,15 @@ function AppRoutes() {
       <Route path="/subscribe"         element={<PrivateRoute><Subscribe /></PrivateRoute>} />
       <Route path="/subscribe/success" element={<PrivateRoute><SubscribeSuccess /></PrivateRoute>} />
 
-      <Route path="/mentions-legales"  element={<MentionsLegales />} />
-      <Route path="/confidentialite"   element={<Confidentialite />} />
-      <Route path="/cgu"               element={<CGU />} />
-      <Route path="/cgv"               element={<CGV />} />
-      <Route path="/cookies"           element={<Cookies />} />
+      <Route element={<Suspense fallback={null}><Outlet /></Suspense>}>
+        <Route path="/mentions-legales"  element={<MentionsLegales />} />
+        <Route path="/confidentialite"   element={<Confidentialite />} />
+        <Route path="/cgu"               element={<CGU />} />
+        <Route path="/cgv"               element={<CGV />} />
+        <Route path="/cookies"           element={<Cookies />} />
+        <Route path="/resilier"          element={<Contrat key="resilier" geste="resilier" />} />
+        <Route path="/renoncer"          element={<Contrat key="renoncer" geste="renoncer" />} />
+      </Route>
 
       <Route path="/parametres"        element={<PrivateRoute><Layout><Settings /></Layout></PrivateRoute>} />
       <Route path="/pilotage"          element={<AdminRoute><Layout><Pilotage /></Layout></AdminRoute>} />

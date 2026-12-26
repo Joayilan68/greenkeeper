@@ -39,7 +39,7 @@ function initWebpush() {
 // la tâche du soir si elle attend encore ; celle d'un autre jour n'est plus envoyée. Une notification est réservée
 // (attente retirée sous condition) avant l'envoi : jamais envoyée deux fois.
 const PREFS_NOTIFS = require("../src/lib/preferencesNotifs.json");
-const { heureParis, instantParis } = require("./notificationEngine.cjs");
+const { heureParis, ecartParis, instantParis } = require("./notificationEngine.cjs");
 
 // Email et prénom d'un compte (Clerk), pour un message envoyé par email faute de notification
 async function contactDuCompte(userId) {
@@ -49,28 +49,37 @@ async function contactDuCompte(userId) {
   return { email, prenom: u?.first_name };
 }
 
-// Vanne ouverte par l'app qui ne confirme pas sa fermeture, puis la confirme (api/equipements.cjs) : utilisateur prévenu
-// tout de suite, par notification, sinon par email, quelles que soient ses préférences de conseils
-async function alerterVanne(supabase, userId, nom, fermee) {
+// Équipement connecté à vérifier (genre : « vanne » ou « robot ») : utilisateur prévenu tout de suite, par notification, sinon
+// par email, quelles que soient ses préférences de conseils
+async function alerterEquipement(supabase, userId, genre, ecrire) {
   try {
     const langue = await langueDuCompte(supabase, userId);
-    const { title, body } = enLangue(langue, () => fermee
-      ? { title: t("✅ Vanne fermée"), body: t("« {nom} » a confirmé sa fermeture : tout est rentré dans l'ordre.", { nom }) }
-      : { title: t("⚠️ Vérifie ta vanne d'arrosage"),
-          body: t("« {nom} » n'a pas confirmé sa fermeture après l'arrosage : vérifie qu'elle est fermée, sinon ferme le robinet. L'app continue de lui envoyer l'arrêt.", { nom }) });
+    const { title, body } = enLangue(langue, ecrire);
     const { data: sub } = await supabase.from("push_subscriptions").select("subscription").eq("user_id", userId).maybeSingle();
     if (sub?.subscription) {
       try {
-        return await initWebpush().sendNotification(sub.subscription, JSON.stringify({ title, body, icon: "/icon-192.png", tag: "vanne-arrosage",
+        return await initWebpush().sendNotification(sub.subscription, JSON.stringify({ title, body, icon: "/icon-192.png", tag: `equipement-${genre}`,
           url: "/today", actionRoute: "/today" }), { urgency: "high" });
       } catch (e) { await supprimerAbonnementMort(supabase, e, userId); } // notification impossible : email
     }
     const { email, prenom } = await contactDuCompte(userId);
-    if (email) await envoyerEmail(emailsCompte.messageCourt({ langue, email, prenom, titre: title, texte: body, genre: "vanne" }));
+    if (email) await envoyerEmail(emailsCompte.messageCourt({ langue, email, prenom, titre: title, texte: body, genre }));
   } catch (e) {
-    await require("./alerting.cjs").reportServerError("Arrosage — alerte de la vanne non envoyée", e, { "Utilisateur": userId });
+    await require("./alerting.cjs").reportServerError(`Équipement connecté — alerte non envoyée (${genre})`, e, { "Utilisateur": userId });
   }
 }
+
+// Vanne ouverte par l'app qui ne confirme pas sa fermeture, puis la confirme (api/equipements.cjs)
+const alerterVanne = (supabase, userId, nom, fermee) => alerterEquipement(supabase, userId, "vanne", () => fermee
+  ? { title: t("✅ Vanne fermée"), body: t("« {nom} » a confirmé sa fermeture : tout est rentré dans l'ordre.", { nom }) }
+  : { title: t("⚠️ Vérifie ta vanne d'arrosage"),
+      body: t("« {nom} » n'a pas confirmé sa fermeture après l'arrosage : vérifie qu'elle est fermée, sinon ferme le robinet. L'app continue de lui envoyer l'arrêt.", { nom }) });
+
+// Robot Gardena mis au repos « jusqu'à demain matin » que l'app n'arrive pas à relancer, puis relancé (api/equipements.cjs)
+const alerterRobot = (supabase, userId, nom, relance) => alerterEquipement(supabase, userId, "robot", () => relance
+  ? { title: t("✅ Ton robot a repris son planning"), body: t("« {nom} » est relancé : tout est rentré dans l'ordre.", { nom }) }
+  : { title: t("⚠️ Ton robot est resté au repos"),
+      body: t("L'app n'a pas réussi à relancer « {nom} » après son repos. Relance-le dans l'app Gardena, sinon Mongazon360 réessaie matin et soir.", { nom }) });
 
 // Appel d'une tâche pg_cron de la base : secret de Supabase Vault « tache_publications » dans l'en-tête Authorization
 async function tacheDeLaBase(req, supabase) {
@@ -290,7 +299,7 @@ module.exports = async function handler(req, res) {
             const pm = u.public_metadata || {};
             const premium = pm.isSubscribed === true || ["active", "trialing"].includes(pm.subscriptionStatus)
               || clerkGuestActive(pm) || essaiActif(u.created_at);
-            annonceParCompte[u.id] = enLangue(langueDuProfil(u.id), () => annoncePour(annonce, { creeLe: u.created_at, premium,
+            annonceParCompte[u.id] = enLangue(langueDuProfil(u.id), () => annoncePour(annonce, { creeLe: u.created_at, premium, pays: profileMap[u.id]?.pays,
               offre: offre && { prixOffre: prix(OFFRE.prixOffre), finOffre: finOffre(offre) } }));
           }
         } catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — annonce aux utilisateurs", e); }
@@ -532,7 +541,7 @@ module.exports = async function handler(req, res) {
 
         // Heure choisie plus tardive (Paramètres → Mes notifications) : notification non urgente du matin mise de côté,
         // envoyée à son heure (envoyerNotifsEnAttente)
-        const heureChoisie = Number(profile.notifs?.heure) || PREFS_NOTIFS.heureDefaut;
+        const heureChoisie = (Number(profile.notifs?.heure) || PREFS_NOTIFS.heureDefaut) + ecartParis(profile); // à l'heure du jardin
         if (slot === "matin" && decision.priority !== 1 && heureChoisie > heureParis()
           && userConsents.notifications && (sub || contact)) {
           const { error: eAttente } = await supabase.from("reminders").update({
@@ -847,12 +856,10 @@ module.exports = async function handler(req, res) {
         catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — récompenses de parrainage", e); }
       }
 
-      // ── ROBOTS GARDENA MIS AU REPOS LA VEILLE — créneau MATIN (planning relancé) ──
+      // ── ROBOTS GARDENA MIS AU REPOS LA VEILLE : planning relancé le matin, nouvel essai le soir ──
       let robotsRelances = 0;
-      if (slot === "matin") {
-        try { robotsRelances = await require("./equipements.cjs").reprendreRobotsGardena(supabase); }
-        catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — reprise des robots Gardena", e); }
-      }
+      try { robotsRelances = await require("./equipements.cjs").reprendreRobotsGardena(supabase, (eq, relance) => alerterRobot(supabase, eq.user_id, eq.nom, relance)); }
+      catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — reprise des robots Gardena", e); }
 
       // ── VISUELS ET VIDÉOS DES RÉSEAUX DE PLUS DE 3 SEMAINES — créneau MATIN (stockage de Supabase, api/medias.cjs) ──
       let mediasRetires = 0;
@@ -990,6 +997,18 @@ module.exports = async function handler(req, res) {
         }
       } catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — tâche planifiée", e, { "Créneau": slot }); }
 
+      // ── Alerte « première tonte », le MATIN : durées de conservation (alerteTonte.cjs) ──
+      if (slot === "matin") {
+        try { await require("./alerteTonte.cjs").entretien(supabase); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Alerte première tonte — tâche du matin", e); }
+      }
+
+      // ── « Trouver un pro », le MATIN : demandes proposées aux pros suivants, relances, Premium offert, durées de conservation (pros.cjs) ──
+      if (slot === "matin") {
+        try { await require("./pros.cjs").entretien(supabase); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Trouver un pro — tâche du matin", e); }
+      }
+
       // ── Veille de marque — créneau SOIR : noms de domaine proches de Mongazon360 (veilleMarque.cjs) ──
       if (slot === "soir") {
         try { await require("./veilleMarque.cjs").veilleDomaines(today); }
@@ -1045,6 +1064,12 @@ module.exports = async function handler(req, res) {
         // Emails de bienvenue des nouveaux abonnés (api/emailsProgramme.cjs)
         try { emails += await require("./emailsProgramme.cjs").envoyerBienvenue(supabase); }
         catch (e) { await require("./alerting.cjs").reportServerError("Emails de bienvenue des abonnés — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
+      }
+      // Alertes « première tonte » du jour, d'après la météo de chaque commune (api/alerteTonte.cjs)
+      const resteAlertes = Math.min(20000, 45000 - (Date.now() - debut));
+      if (resteAlertes > 5000) {
+        try { emails += await require("./alerteTonte.cjs").envoyerDu(supabase, { budgetMs: resteAlertes }); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Alerte première tonte — envois du jour", e, { "Déclencheur": "pg_cron" }); }
       }
       // Statistiques des réseaux, une fois par jour à partir de 21 h (heure de Paris), dans le temps qui reste (reseaux.cjs)
       let stats = null;
@@ -1304,6 +1329,12 @@ module.exports = async function handler(req, res) {
   // ════════════════════════════════════════════════════════════════════════
   if (type === "pro-attente") return require("./trouverUnPro.cjs").handler(req, res);
 
+  // ═════════════════════════════════════════════════════════════════
+  // TROUVER UN PRO — demandes des particuliers (page /trouver-un-pro) et espace des paysagistes partenaires (page /pro) : api/pros.cjs
+  // POST /api/send?type=pro { action, jeton, … } — public ; chacun retrouve sa demande ou son espace par le jeton de ses emails
+  // ═════════════════════════════════════════════════════════════════
+  if (type === "pro") return require("./pros.cjs").handler(req, res);
+
   // ════════════════════════════════════════════════════════════════════════
   // EMAIL DU VENDREDI — « Le conseil de la semaine » (encart des articles Conseils, page /email) : api/emailSemaine.cjs
   // POST /api/send?type=email { action: "inscription" | "confirmer" | "desinscrire" | "reinscrire", … } — public
@@ -1312,10 +1343,23 @@ module.exports = async function handler(req, res) {
   if (type === "email") return require("./emailSemaine.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
+  // ALERTE « PREMIÈRE TONTE » — par email, sans compte (page « Le calendrier de ma pelouse », accueil visiteur) : api/alerteTonte.cjs
+  // POST /api/send?type=premiere-tonte { action: "demander" | "confirmer" | "arreter", … } — public ; …&action=arreter&jeton=… :
+  // arrêt en un clic des messageries (RFC 8058)
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "premiere-tonte") return require("./alerteTonte.cjs").handler(req, res);
+
+  // ════════════════════════════════════════════════════════════════════════
   // AVIS SUR L'APP — carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours d'utilisation : api/avis.cjs
   // POST /api/send?type=avis { note: 1 à 5, manque, langue } — Bearer Clerk obligatoire
   // ════════════════════════════════════════════════════════════════════════
   if (type === "avis") return require("./avis.cjs").handler(req, res);
+
+  // ════════════════════════════════════════════════════════════════════════
+  // CONTRAT PREMIUM — résiliation (/resilier) et rétractation (/renoncer), sans connexion : api/contratPremium.cjs
+  // POST /api/send?type=contrat { geste, nom, email, contrat, fin, date, motif, langue, piege } — Bearer Clerk facultatif
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "contrat") return require("./contratPremium.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
   // CUSTOMER-PORTAL — Lien Stripe Customer Portal (mention 10 avocat)

@@ -31,7 +31,7 @@ All the details in [the first mow of spring](/conseils/premiere-tonte-printemps)
 
 ## The starter fertiliser
 
-Grass starts taking up nitrogen when the soil reaches 8 °C. In Ireland the starter fertiliser goes on **in March, once daytime highs reach 8 °C** and the frosts are over.
+Grass starts taking up nitrogen when the soil reaches 8 °C. In Ireland the starter fertiliser goes on **in March, once daytime highs reach 8 °C** and the frosts are over. If spring is slow to arrive, there's no rush: it can still go on until mid-April.
 
 On areas you have just sown or overseeded, wait until the young grass is dense: their first fertiliser comes **45 to 60 days after sowing**. If you have limed, wait **3 to 4 weeks** before putting the fertiliser on (see [spring fertiliser](/conseils/engrais-gazon-printemps)).
 
