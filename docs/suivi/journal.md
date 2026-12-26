@@ -3011,3 +3011,6 @@ du premier onglet).
   « température réelle du sol » retirées). Premier bilan de la cible « semer ou regarnir » programmé le 30/04.
 - 26/12/2026 — Copie de sauvegarde chiffrée en production (go de Jordan du jour) : première copie faite, relue et contrôlée ; tâche de nuit créée ;
   politique de confidentialité et écran de suppression du compte complétés. Reste : la remise en place des lignes de test sur la STA, le 27/12.
+- 26/12/2026 — LawnMaster : présentation en anglais (11 diapos, fichier PowerPoint gardé hors du dépôt, sur le modèle de celle de Mammotion) et texte de
+  l'email remis à Jordan, qui les envoie. Un robot prêté pour la saison contre un test honnête sur nos deux pelouses (un article, 3 vidéos,
+  4 publications, de mars à mai), sans paiement ; une diapo dit aux équipes techniques ce qu'il faut à l'app pour se connecter à leur robot.
