@@ -3009,3 +3009,5 @@ du premier onglet).
 - 26/12/2026 — Plan « Trouver un pro » de mars mis au budget de 50 € par mois : 10 jours de pub en février, 10 en mars, les autres pubs attendent. Fiche
   Google Play : nouvelle description prête à coller par Jordan début février (promesse unique en tête, semis plus haut, ligue d'hiver et
   « température réelle du sol » retirées). Premier bilan de la cible « semer ou regarnir » programmé le 30/04.
+- 26/12/2026 — Copie de sauvegarde chiffrée en production (go de Jordan du jour) : première copie faite, relue et contrôlée ; tâche de nuit créée ;
+  politique de confidentialité et écran de suppression du compte complétés. Reste : la remise en place des lignes de test sur la STA, le 27/12.
