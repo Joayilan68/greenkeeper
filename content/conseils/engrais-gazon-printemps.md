@@ -3,7 +3,7 @@ title: Engrais gazon de printemps : quand et lequel mettre ?
 description: Le premier engrais de l'année se met en mars, dès février dans le Sud et le Sud-Ouest, sans gel. Quel engrais choisir, quelle dose, et les erreurs à éviter.
 saison: printemps
 date: 2026-10-11
-maj: 2026-12-25
+maj: 2026-12-27
 produits: engraisStarter
 ---
 

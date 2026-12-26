@@ -3,7 +3,7 @@ title: Engrais pour gazon : quel engrais mettre et à quel moment ?
 description: Démarrage, été, automne, hiver : quel engrais mettre sur le gazon à chaque saison, à quelle date, et les règles pour ne jamais brûler ni gaspiller.
 saison: printemps
 date: 2026-10-11
-maj: 2026-12-25
+maj: 2026-12-27
 produits: engraisStarter, engraisEte
 ---
 

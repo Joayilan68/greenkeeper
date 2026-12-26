@@ -3,7 +3,7 @@ title: Pelouse en mai : que faire ? Tonte, engrais d'été et arrosage
 description: En mai, la pelouse pousse vite : tonte 2 à 3 fois par semaine, engrais d'été, derniers semis dans le Nord, désherbage à la main et arrosage par temps sec. Les gestes et les dates du mois.
 saison: printemps
 date: 2026-12-18
-maj: 2026-12-25
+maj: 2026-12-27
 app: plan, meteo, semis
 produits: engraisEte, desherbage, regarnissage
 ---

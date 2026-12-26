@@ -3,7 +3,7 @@ title: Pelouse en avril : que faire ? Tonte, scarification et semis
 description: En avril, la pelouse pousse vite : tonte tous les 5 à 7 jours, scarification, semis ou regarnissage selon votre région, anti-mousse et désherbage. Les gestes et les dates du mois.
 saison: printemps
 date: 2026-12-11
-maj: 2026-12-25
+maj: 2026-12-27
 app: semis, plan, diagnostic
 produits: verticut, regarnissage, desherbage
 ---

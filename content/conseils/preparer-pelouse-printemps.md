@@ -3,7 +3,7 @@ title: Préparer sa pelouse au printemps : les étapes dans le bon ordre
 description: Nettoyage, révision de la tondeuse, première tonte, scarification, regarnissage, engrais : préparer sa pelouse au printemps, dans l'ordre et aux bonnes dates.
 saison: printemps
 date: 2026-10-11
-maj: 2026-12-25
+maj: 2026-12-27
 produits: engraisStarter, verticut, regarnissage
 ---
 

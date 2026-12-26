@@ -3,7 +3,7 @@ title: Pelouse en février : que faire, et peut-on déjà tondre ?
 description: En février, le gazon sort du repos : pas encore de tonte, premier engrais dans le Sud, révision de la tondeuse. Les gestes du mois et les dates de votre région.
 saison: hiver
 date: 2026-11-13
-maj: 2026-12-25
+maj: 2026-12-27
 produits: engraisStarter
 ---
 

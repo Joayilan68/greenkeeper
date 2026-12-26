@@ -3,7 +3,7 @@ title: Pelouse gelée : peut-on tondre ou marcher dessus ?
 description: Gelées matinales, givre, neige : quand tondre ou marcher sur le gazon, les erreurs qui abîment la pelouse en hiver et que faire au dégel.
 saison: hiver
 date: 2026-09-25
-maj: 2026-12-25
+maj: 2026-12-27
 ---
 
 Le gazon supporte bien le froid : les graminées de nos pelouses sont faites pour passer l'hiver. Ce qui abîme vraiment une pelouse en hiver, ce sont surtout **quelques erreurs** faites pendant les périodes de gel, de givre ou de neige, à commencer par **tondre ou marcher sur l'herbe gelée**. Voici lesquelles, et comment les éviter.

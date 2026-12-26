@@ -3,7 +3,7 @@ title: Pelouse en mars : que faire ? Première tonte, engrais et mousse
 description: En mars, la pelouse repart : première tonte selon votre région, engrais de démarrage, anti-mousse, scarification, premiers semis. Les gestes et les dates du mois.
 saison: printemps
 date: 2026-11-27
-maj: 2026-12-25
+maj: 2026-12-27
 produits: engraisStarter, antiMousse
 ---
 

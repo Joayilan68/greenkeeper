@@ -12,6 +12,10 @@
   `main` le contenu exact de `Staging`, sans rien reporter à la main ; ouvrir une fonction = la retirer de la liste, avec le go de
   Jordan. Toute nouvelle fonction pas encore validée pour la prod y entre dès sa construction.
 - Après chaque passage en prod, vérifier l'alignement : `git diff --quiet origin/main origin/Staging`.
+  Écart voulu depuis le 27/12/2026 (réponse de Jordan : « Go prod tout, page presse comprise, sauf l'achat essai Stripe ») : tout ce qui
+  touche à l'achat de Premium reste sur la STA jusqu'à son achat d'essai (section « Textes légaux » : résiliation et rétractation sans
+  connexion, 14 jours, annuel hors de France ; section « Offres » : paiement ; abonnement arrêté avec le compte ; portail de Stripe).
+  La production garde pour cela ses versions et ses CGV du 14/12/2026. Ensuite, `main` reprend le contenu exact de `Staging`.
 - **Mise en prod groupée de décembre (décision du 05/10/2026)** : du 5/10 au 14/12/2026, les évolutions sont restées sur
   STA, testées, et sont parties ensemble en prod le 14/12/2026 (go de Jordan du 12/12) ; exceptions passées avant : la
   refonte de l'app et les nouveaux prix (1/11/2026), la ligue d'hiver, les correctifs. Recette de cette mise en prod :
@@ -196,7 +200,7 @@
   12/11/2024, puis environ une version par mois) porte « 🤖 Robot très probable » et sa raison, dans l'objet et en tête de
   l'email et dans Pilotage → Bugs (`diagnosticRobot`, `api/alerting.cjs` ; plateforme envoyée par `usePilotage.js`). Rien
   n'est filtré. Les alertes de la STA portent « [STA] » dans l'objet.
-- Open-Meteo ne répond pas (STA, 26/12/2026) : l'app, les notifications et Bob se servent de la dernière météo reçue pour ce lieu
+- Open-Meteo ne répond pas (en prod depuis le 27/12/2026) : l'app, les notifications et Bob se servent de la dernière météo reçue pour ce lieu
   (`weather_cache`, moins de 2 jours, ramenée à aujourd'hui ; date de la 1re tonte : moins de 7 jours) ; l'app l'écrit
   (`src/components/MeteoGardee.jsx`) et la panne est signalée (`api/weather.js`).
 - Module de connexion (Clerk) pas chargé au bout de 10 s (connexion lente, bloqueur de publicités, panne) : message de
@@ -231,14 +235,14 @@
   (`src/lib/planEntretien.js`). Sol mesuré sous 5 °C : pas de tonte. Calendrier du site et plan annuel : date d'une année normale,
   en le disant. Zone Continental (Est de l'Allemagne, Bavière, Autriche) : courbe de chaleur normale tirée de 31 stations du
   Deutscher Wetterdienst et de GeoSphere Austria, 1997-2026 (25/12/2026). Zone Allemagne du Nord (`nord_allemagne`, réponse de Jordan
-  du 25/12/2026 ; STA) : vers le 5 avril une année normale, ajusté par la météo de l'année comme ailleurs (7 stations). Une nouvelle
+  du 25/12/2026 ; fermée en production avec l'Allemagne) : vers le 5 avril une année normale, ajusté par la météo de l'année comme ailleurs (7 stations). Une nouvelle
   zone doit avoir sa courbe.
 - Engrais de démarrage (réponse de Jordan du 25/12/2026 : mars « comme conseil général », « à adapter selon la météo réelle de
-  l'année en cours » ; base, « Règles complémentaires » n° 23 ; STA) : mars une année normale, février et mars dans le Sud et le
+  l'année en cours » ; base, « Règles complémentaires » n° 23 ; en prod depuis le 27/12/2026) : mars une année normale, février et mars dans le Sud et le
   Sud-Ouest ; la période s'ouvre plus tôt ou se ferme plus tard, du même nombre de jours que la 1re tonte, 15 au plus
   (`suitLaSaison` de `calendrierActions.json`), jamais avant le 1er février. Règle commune à l'app, aux notifications, à Bob, au plan
   de printemps et au score (`periodeStarter`, `planEntretien.js` et `api/notificationEngine.cjs`).
-- Gel possible (base, « Règles Notifications », règle du gel ; appliquée aussi à l'arrosage, STA, 26/12/2026) : minimum du jour sous 4 °C
+- Gel possible (base, « Règles Notifications », règle du gel ; appliquée aussi à l'arrosage, en prod depuis le 27/12/2026) : minimum du jour sous 4 °C
   (`_gelPossible` de `calendrierActions.json`), ni engrais, ni semis, ni arrosage conseillés par l'app, les notifications (le soir, le
   minimum de demain), l'arrosage connecté et Bob. Un semis en cours s'arrose quand même chaque jour ; l'engrais d'hiver n'attend pas.
 - Type de gazon (en prod depuis le 25/12/2026) : chaque type du profil suit ses règles de la base (onglets « Gazons Spécifiques » et « Tonte
@@ -247,7 +251,7 @@
   (`gazons`, `_repos`, `pluieSuffit`) ; rythme, hauteurs et températures de tonte : `tonteGazon.json` ; dose d'eau : `LAWN_COEFF`
   (`src/lib/lawn.js`) ; graines : `gazons` de la catégorie `regarnissage` (`amazonProducts.js`) ; consignes données aux modèles :
   `src/lib/reglesGazon.json`. Gazon sec et objectif naturel : engrais organiques seulement, conseillés et notés comme les autres ;
-  gazon sec : 2 par an, un au printemps et un en automne (réponse de Jordan du 25/12/2026 ; STA).
+  gazon sec : 2 par an, un au printemps et un en automne (réponse de Jordan du 25/12/2026 ; en prod depuis le 27/12/2026).
 - Besoin non couvert : proposer l'ajout, le faire valider, l'ajouter à la base, puis coder. Base mise à jour :
   remplacer le fichier et aligner le code dans le même changement.
 
@@ -444,7 +448,7 @@
   écrit). Vue et téléchargements comptés dans `funnel_events` au premier geste (`presse_vue`, `presse_kit`), robots exclus.
   La capture de l'accueil montre la ligue d'hiver : à refaire en février.
   Communiqué (`content/communique.md` ; prix et nombre de guides écrits au build) et sujets de saison (`SUJETS_PRESSE`) sur la même
-  page (demande de Jordan du 25/12/2026 ; STA). Rédactions contactées à la main par Jordan, une par une, avec sa page privée « Emails à
+  page (demande de Jordan du 25/12/2026 ; en prod depuis le 27/12/2026). Rédactions contactées à la main par Jordan, une par une, avec sa page privée « Emails à
   envoyer » (claude.ai : adresse publique ou formulaire de chaque rédaction, objet et texte à copier, suivi) : magazines de jardinage en
   janvier, presse locale et maison connectée début février, radios et journaux régionaux mi-février avec la date de la première tonte
   de leurs villes. Seulement des adresses lues sur les pages publiques des rédactions ; la liste reste hors du dépôt ; rien ne part
@@ -484,7 +488,7 @@
   par `api/groq.cjs` (en prod depuis le 25/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
   pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
   dans combien de minutes réessayer. Conversation trop longue à elle seule (413) : Bob repose la dernière question sans les
-  précédentes (STA, 26/12/2026). Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
+  précédentes (en prod depuis le 27/12/2026). Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
   Groq, à chiffrer avant les publicités de mars.
 - Recommandation du jour (« Aujourd'hui », Premium ; refaite le 24/12/2026, en prod depuis le 25/12/2026) : demande préparée par l'app
   (`src/lib/recommandationBob.js` : profil, météo, actions et blocages du jour, règles de la base pour son gazon et son sol), carte
@@ -995,7 +999,7 @@
 - Robot Gardena SILENO : même connexion Husqvarna Group (une connexion Gardena enregistre l'arrosage et le robot du
   compte, jetons partagés : renouvelés et révoqués ensemble). Gardena n'a pas de repos d'une durée donnée : « repos jusqu'à
   demain matin » = repos jusqu'à nouvel ordre puis planning relancé par la tâche du matin (`reprendreRobotsGardena`) ; relance
-  refusée : nouvel essai matin et soir, utilisateur prévenu au premier échec, puis quand le robot est relancé (STA, 26/12/2026).
+  refusée : nouvel essai matin et soir, utilisateur prévenu au premier échec, puis quand le robot est relancé (en prod depuis le 27/12/2026).
 - Robot Mammotion : usage commercial refusé par Mammotion le 13/11/2026 (produits et services réservés à l'usage
   personnel et résidentiel) ; connecteur retiré de la STA le 13/11 (go de Jordan), jamais parti en prod. Ne pas le
   remettre sans leur autorisation écrite ; son code se retrouve dans l'historique (dernier état : commit `7f8ce04`).
