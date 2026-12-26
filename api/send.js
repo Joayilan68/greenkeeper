@@ -955,6 +955,12 @@ module.exports = async function handler(req, res) {
         catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ventes dans les autres pays de l'UE", e); }
       }
 
+      // ── Copie de la base faite cette nuit (sauvegarde.cjs), même si pg_cron n'est jamais parti — créneau MATIN ──
+      if (slot === "matin") {
+        try { await require("./sauvegarde.cjs").verifierNuit(); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Sauvegarde de la base absente cette nuit", e); }
+      }
+
       // ── Contrôle Groq — créneau MATIN : les modèles utilisés existent-ils encore ? ──
       if (slot === "matin") {
         try {
@@ -1076,6 +1082,22 @@ module.exports = async function handler(req, res) {
       return res.json({ success: true, a_verifier: ouvertes.length });
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Arrosage — arrêt automatique des vannes en échec", e, { "Déclencheur": "pg_cron" });
+      return res.status(500).json({ error: e.message });
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // SAUVEGARDE — appelé chaque nuit par pg_cron (Supabase PROD) : copie chiffrée de la base, relue et contrôlée, gardée
+  // 30 jours (api/sauvegarde.cjs) ; remise en place : docs/sauvegarde.md
+  // POST /api/send?type=sauvegarde   en-tête Authorization: Bearer <secret Supabase Vault « tache_publications »>
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "sauvegarde") {
+    try {
+      const { createClient } = require("@supabase/supabase-js");
+      if (!await tacheDeLaBase(req, createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY))) return res.status(401).json({ error: "Non autorisé" });
+      return res.json({ success: true, ...await require("./sauvegarde.cjs").executer(req.body) });
+    } catch (e) {
+      await require("./alerting.cjs").reportServerError("Sauvegarde de la base en échec", e, { "Action": req.body?.action || "copie de la nuit" });
       return res.status(500).json({ error: e.message });
     }
   }

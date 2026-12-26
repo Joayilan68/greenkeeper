@@ -77,6 +77,11 @@
   appareil : copies du passé gardées, rien supprimé) ; historiques coupés à 200 lignes : points manquants gardés en un
   solde « Points plus anciens ». Toute règle changée = migration sur les deux projets. Journal compris dans l'export
   et la suppression des données (`api/rgpd-data.js`).
+- Copie de sauvegarde (go de Jordan du 26/12/2026 ; STA) : chaque nuit, toute la base de production, chiffrée puis déposée chez
+  Cloudinary en fichier privé, relue et contrôlée aussitôt, gardée 30 jours (politique de confidentialité, 5.3) ; une nouvelle table y
+  entre toute seule. `api/sauvegarde.cjs`, tâche pg_cron `mongazon360-sauvegarde` (PROD seulement, deux passages, à créer à la mise en
+  prod), contrôle par la tâche du matin, état dans Pilotage → Services. Remettre des lignes ou refaire la base : `docs/sauvegarde.md` ;
+  avant une migration importante, en commander une. Clé tirée de `EQUIPEMENTS_SECRET` : la changer rend les copies illisibles.
 - Suppression d'un compte : seulement depuis Paramètres → « Supprimer définitivement mon compte » (`api/rgpd-data.js` :
   abonnement Premium arrêté, STA, 25/12/2026 ; photos, base, compte Clerk). Section « Supprimer le compte » du profil Clerk masquée (`APPARENCE_CLERK`, `src/main.jsx`,
   go de Jordan du 22/11/2026) : elle effaçait le compte sans ses données. Un compte supprimé dans le tableau de bord de

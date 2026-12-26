@@ -662,6 +662,7 @@ export default function Settings() {
           <div style={cardTitle}><span>{t("❌ Supprimer mon compte (RGPD Art. 17)")}</span></div>
           <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Suppression <0>définitive et irréversible</0> de l'ensemble de vos données :"} balises={[<strong style={{ color:"#ef9a9a" }} />]} /></div>
           <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Profil, historique, diagnostics photo<0/>• GreenPoints, streak, classements<1/>• Photos stockées (Cloudinary)<2/>• Compte d'authentification (Clerk)<3/>• Préférences, rappels, consentements"} balises={[<br/>, <br/>, <br/>, <br/>]} /></div>
+          <div style={{ fontSize:11, color:"#81c784", marginBottom:14, lineHeight:1.6 }}>{t("Les copies de sauvegarde chiffrées s'effacent ensuite d'elles-mêmes, en 30 jours au plus.")}</div>
           {abonne && (
             <div style={{ fontSize:12, color:"#ffcc80", marginBottom:14, lineHeight:1.6 }}>{t("💳 Ton abonnement Premium s'arrête aussi, tout de suite, et la période déjà payée n'est pas remboursée. Pour en profiter jusqu'au bout, résilie d'abord avec « Gérer ou résilier mon abonnement ». Dans les 14 jours qui suivent l'abonnement, « Renoncer au contrat ici » te rembourse en entier.")}</div>
           )}

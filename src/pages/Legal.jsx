@@ -246,6 +246,7 @@ export function Confidentialite() {
             <T texte={"• <0>Emails sans compte (« Le conseil de la semaine », nouveautés et offres) :</0> jusqu'à la désinscription, et 3 ans au plus après la confirmation ; demande non confirmée : 30 jours ; après la désinscription, adresse effacée au bout de 30 jours (article 5.7)"} balises={[GRAS]} /><br/>
             {ouvert("trouverUnPro", "demandes") && <><T texte={"• <0>« Trouver un pro » :</0> demande non confirmée 30 jours, demande confirmée 12 mois, puis suppression automatique (article 5.6)"} balises={[GRAS]} /><br/></>}
             <T texte={"• <0>Avis sur l'application :</0> 2 ans après la réponse, puis suppression automatique ; supprimé avec le compte (article 5.8)"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Copies de sauvegarde :</0> chaque nuit, une copie chiffrée de la base de données est faite pour pouvoir la remettre en état après une panne ; elle est gardée 30 jours. Une donnée supprimée de l'application disparaît donc aussi des copies, 30 jours plus tard au plus"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Statistiques de mesure d'audience (anonymes) :</0> 25 mois"} balises={[GRAS]} />
           </SubSection>
 
@@ -306,7 +307,7 @@ export function Confidentialite() {
             <T texte={"• <0>Clerk Inc.</0> (authentification)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Stripe Inc.</0> (traitement des paiements)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Groq Inc.</0> (inférence IA : assistant conversationnel, analyse des photos de diagnostic, génération des recommandations personnalisées)"} balises={[GRAS]} /><br/>
-            <T texte={"• <0>Cloudinary Ltd</0> (hébergement et traitement des photos de diagnostic)"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Cloudinary Ltd</0> (hébergement et traitement des photos de diagnostic ; conservation des copies de sauvegarde de la base de données, chiffrées et illisibles pour ce prestataire)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Plus Five Five Inc. (Resend)</0> (envoi des emails transactionnels)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Vercel Inc.</0> (hébergement frontend et mesure d'audience anonyme sans cookie)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Open-Meteo</0> (données météorologiques et recherche de commune : notre serveur lui transmet le nom ou le code postal que vous tapez et les coordonnées de votre jardin, sans lien avec votre compte)"} balises={[GRAS]} /><br/>
@@ -343,7 +344,7 @@ export function Confidentialite() {
 
         <Section title={t("7. Transferts de données hors Union européenne")}>
           {t("Les données personnelles des Utilisateurs sont stockées en Union européenne (Supabase, Irlande).")}<br/><br/>
-          <T texte={"Des transferts de données personnelles en dehors de l'Union européenne ne peuvent cependant être totalement exclus dans le cadre de l'utilisation de l'application, par l'intermédiaire des sous-traitants suivants notamment : <0>Clerk Inc.</0> (authentification), <0>Stripe LLC</0> (paiement), <0>Groq Inc.</0> (inférence IA : assistant conversationnel, analyse des photos de diagnostic, recommandations personnalisées), <0>Cloudinary Ltd</0> (traitement d'images), <0>Plus Five Five, Inc./Resend</0> (envoi d'emails), <0>Vercel Inc.</0> (hébergement frontend et mesure d'audience), <0>Google LLC/Gmail</0> (support email) et <0>Anthropic, PBC</0> (assistant d'intelligence artificielle de maintenance). Des données personnelles pourraient alors être stockées et/ou des transferts de données pourraient intervenir en dehors de l'Union européenne, notamment aux États-Unis."} balises={[GRAS]} /><br/><br/>
+          <T texte={"Des transferts de données personnelles en dehors de l'Union européenne ne peuvent cependant être totalement exclus dans le cadre de l'utilisation de l'application, par l'intermédiaire des sous-traitants suivants notamment : <0>Clerk Inc.</0> (authentification), <0>Stripe LLC</0> (paiement), <0>Groq Inc.</0> (inférence IA : assistant conversationnel, analyse des photos de diagnostic, recommandations personnalisées), <0>Cloudinary Ltd</0> (traitement d'images, copies de sauvegarde chiffrées), <0>Plus Five Five, Inc./Resend</0> (envoi d'emails), <0>Vercel Inc.</0> (hébergement frontend et mesure d'audience), <0>Google LLC/Gmail</0> (support email) et <0>Anthropic, PBC</0> (assistant d'intelligence artificielle de maintenance). Des données personnelles pourraient alors être stockées et/ou des transferts de données pourraient intervenir en dehors de l'Union européenne, notamment aux États-Unis."} balises={[GRAS]} /><br/><br/>
           <T texte={"De plus, <0>Supabase Inc.</0> est une société de droit américain. Bien que les données soient hébergées en Union européenne (Irlande), un accès distant depuis les États-Unis ou Singapour ne peut être exclu (support, maintenance)."} balises={[GRAS]} /><br/><br/>
           {t("Le responsable de traitement s'engage à ce que ces transferts soient réalisés :")}<br/>
           {t("• vers des pays présentant un niveau de protection dit adéquat au sens des autorités européennes de protection des données, ou")}<br/>
@@ -360,6 +361,7 @@ export function Confidentialite() {
         <Section title={t("9. Mesures de sécurité")}>
           {t("Le responsable de traitement met en œuvre les mesures techniques et organisationnelles appropriées afin de garantir un niveau de sécurité adapté au risque.")}<br/><br/>
           {t("Le responsable de traitement prend des mesures afin de garantir que toute personne physique agissant sous son autorité ou sous celle du sous-traitant, qui a accès à des données à caractère personnel, ne les traite pas, à moins d'y être obligée.")}<br/><br/>
+          {t("Une copie de la base de données est faite chaque nuit. Elle est chiffrée avant d'être confiée à un autre prestataire (article 6.1), qui n'a pas la clé pour la lire, puis elle est relue et contrôlée.")}<br/><br/>
           {t("En cas de violation de données à caractère personnel, Mongazon360 procède à la notification de la violation à la CNIL dans les conditions prévues par l'article 33 du RGPD. Lorsque la violation est susceptible d'engendrer un risque élevé pour les droits et libertés des personnes concernées, celles-ci en sont également informées conformément à l'article 34 du RGPD.")}
         </Section>
 
