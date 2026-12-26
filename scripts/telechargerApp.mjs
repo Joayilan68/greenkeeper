@@ -9,10 +9,10 @@
 // Mesure : étape « app_telecharger » de funnel_events, au premier geste d'une personne, robots et comptes connectés exclus ;
 // meta.action : « vue » (une fois par onglet), « google_play » ou « ouvrir » ; meta.appareil, meta.source et meta.campagne.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, enTete, PLAY, SOURCES, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE,
+import { page, lien, esc, typo, enTete, SOURCES, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE,
   CSS_CARTES } from "./conseils-template.mjs";
 import { sourceVisite } from "../src/lib/origineVisite.mjs";
-import { ROBOT_UA, PAQUET_ANDROID } from "../src/lib/platform.js";
+import { LIEN_PLAY, ROBOT_UA, PAQUET_ANDROID } from "../src/lib/platform.js";
 
 const SITE = "https://mongazon360.fr";
 const CHEMIN = "/telecharger";
@@ -24,7 +24,7 @@ const QR = { taille: 33, trace: "M0 0h7v1h-7zM9 0h2v1h-2zM13 0h1v1h-1zM16 0h2v1h
 
 // attribut : « data-pour » (montré sur cet appareil seulement) ou « data-sans » (caché sur cet appareil)
 const ouvrir = (texte, classe, attribut = "") => `<a class="${classe}"${attribut && ` ${attribut}`} href="${lien("/", "app-telecharger", CAMPAGNE)}" data-app="ouvrir">${texte}</a>`;
-const googlePlay = (attribut = "") => `<a class="btn"${attribut && ` ${attribut}`} href="${PLAY}&amp;referrer=utm_source%3Dsite%26utm_medium%3Dtelecharger" data-app="google_play">Télécharger sur Google Play</a>`;
+const googlePlay = (attribut = "") => `<a class="btn"${attribut && ` ${attribut}`} href="${LIEN_PLAY}&amp;referrer=utm_source%3Dsite%26utm_medium%3Dtelecharger" data-app="google_play">Télécharger sur Google Play</a>`;
 // Le bouton de l'appareil qui lit la page (les 4 sont dans la page, un seul est montré)
 const BOUTONS = `${googlePlay('data-pour="android"')}<a class="btn" data-pour="iphone" href="#iphone">Installer sur mon iPhone, en 3 gestes</a><a class="btn" data-pour="ordinateur" href="#ordinateur">L'avoir sur mon téléphone</a>${ouvrir("Ouvrir l'accueil", "btn", 'data-pour="app"')}`;
 
@@ -89,7 +89,7 @@ export function telechargerPage() {
   const titre = "Télécharger l'app Mongazon360";
   const description = "Installez l'app Mongazon360, gratuite : sur Android avec Google Play, sur iPhone en 3 gestes. Chaque jour, quoi faire dans votre pelouse selon votre météo.";
   const jsonLd = { "@context": "https://schema.org", "@graph": [
-    { "@type": "MobileApplication", name: "Mongazon360", url: `${SITE}${CHEMIN}`, installUrl: PLAY, operatingSystem: "Android, iOS",
+    { "@type": "MobileApplication", name: "Mongazon360", url: `${SITE}${CHEMIN}`, installUrl: LIEN_PLAY, operatingSystem: "Android, iOS",
       applicationCategory: "LifestyleApplication", inLanguage: "fr", image: `${SITE}/icon-512x512.png`, description,
       offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" } },
     { "@type": "FAQPage", mainEntity: QUESTIONS.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) },

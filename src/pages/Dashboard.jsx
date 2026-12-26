@@ -22,9 +22,11 @@ import CarteTrouverUnPro from "../components/CarteTrouverUnPro";
 import MaPelouse from "../components/MaPelouse";
 import QuestionExperience from "../components/ExperienceJardinier";
 import QuestionAvis from "../components/AvisApp";
+import NoterApp from "../components/NoterApp";
 import { anneeDuBilan, bilanDisponible } from "../lib/bilanSaison";
 import { actionsDuJour } from "../lib/actionsDuJour";
 import { paysCouvert } from "../lib/planEntretien";
+import { ouvert } from "../lib/ouverture";
 import { card, scroll } from "../lib/styles";
 import { useState, useEffect } from "react";
 import { useGreenPoints } from "../lib/useGreenPoints";
@@ -210,6 +212,9 @@ export default function Dashboard() {
 
         {/* ── SON AVIS SUR L'APP : après 14 jours, une fois (« Plus tard » : 30 jours après, 3 fois au plus) ── */}
         {synced && <QuestionAvis profile={profile} saveProfile={saveProfile} creeLe={user?.createdAt} />}
+
+        {/* ── NOTER L'APP SUR GOOGLE PLAY : app du Google Play, après un vrai usage, jamais juste après la question ci-dessus ── */}
+        {synced && ouvert("noterApp") && <NoterApp profile={profile} creeLe={user?.createdAt} actions={history.length} />}
 
         {!couvert && <PaysNonCouvert lieu={profile} />}
 

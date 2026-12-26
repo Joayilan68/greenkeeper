@@ -2,7 +2,7 @@
 // (pages complètes sans JavaScript : lisibles par Google et par les aperçus de partage).
 import { readFileSync, existsSync } from "node:fs";
 import { marked } from "marked";
-import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID } from "../src/lib/platform.js";
+import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID, LIEN_PLAY } from "../src/lib/platform.js";
 import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
@@ -73,7 +73,6 @@ export const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
 export const lien = (cible, encart, campagne) =>
   `${ecranApp(cible)}encart=${encart}&amp;utm_source=conseils&amp;utm_medium=article&amp;utm_campaign=${campagne}`;
-export const PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`;
 
 // Mesure d'audience des pages Conseils (même logique que l'app, sans cookie ni donnée personnelle) :
 // 1. origine du visiteur conservée jusqu'à l'inscription : même clé sessionStorage que useUTMCapture
@@ -271,7 +270,7 @@ if(m>4&&m<11)return;b.hidden=false;e.hidden=true;b.querySelector("form").addEven
 // la promesse d'hiver du plan de printemps (PRINTEMPS, ci-dessus)
 const bandeau = (campagne) => {
   const promesse = PRINTEMPS && t(PRINTEMPS.texte), suite = promesse && (enFrancais() ? promesse.charAt(0).toLowerCase() + promesse.slice(1) : promesse);
-  return `<div class="bandeau"><p data-hiver>📱 ${t("<b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.")}</p>${PRINTEMPS ? `<p data-hiver hidden>${PRINTEMPS.icone} <b>${typo(esc(t(PRINTEMPS.titre)))}</b>${enFrancais() ? " : " : ". "}${typo(esc(suite))}</p>` : ""}<div><a class="btn" data-hiver href="${lien("/", "app-bandeau", campagne)}">${t("Ouvrir l'app")}</a>${PRINTEMPS ? `<a class="btn" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bandeau", campagne)}">${esc(t(PRINTEMPS.bouton))}</a>` : ""}${enFrancais() ? `<a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a>` : ""}</div></div>`;
+  return `<div class="bandeau"><p data-hiver>📱 ${t("<b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.")}</p>${PRINTEMPS ? `<p data-hiver hidden>${PRINTEMPS.icone} <b>${typo(esc(t(PRINTEMPS.titre)))}</b>${enFrancais() ? " : " : ". "}${typo(esc(suite))}</p>` : ""}<div><a class="btn" data-hiver href="${lien("/", "app-bandeau", campagne)}">${t("Ouvrir l'app")}</a>${PRINTEMPS ? `<a class="btn" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bandeau", campagne)}">${esc(t(PRINTEMPS.bouton))}</a>` : ""}${enFrancais() ? `<a class="btn play" hidden href="${LIEN_PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a>` : ""}</div></div>`;
 };
 
 // Grille « Ce que fait l'app » : rubrique Conseils et Qui sommes-nous

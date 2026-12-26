@@ -3003,3 +3003,6 @@ du premier onglet).
   Jordan. Fermée en production jusqu'à son go (ouverture prévue le 1/02). Pilotage : chiffres et exemples des emails, et part des lectures qui
   mènent à l'app ou à un email laissé. Au passage : l'email du vendredi (`email_abonnes`) entre dans l'export et la suppression du compte qui
   porte la même adresse.
+- 26/12/2026 — Invitation à noter l'app sur Google Play (réponse 15 de Jordan), sur STA : une carte de l'accueil, la même pour tous, dans l'app du
+  Google Play, après 14 jours et 3 actions notées ; « Plus tard » la reporte de 60 jours, 2 fois au plus. Rien n'est ajouté sous le diagnostic ni
+  sur l'iPhone. Fermée en production jusqu'au go de Jordan.

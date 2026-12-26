@@ -831,6 +831,11 @@
   (moyenne sans les comptes de test, Premium et gratuit, commentaires ; jamais d'email ni de nom). Politique de
   confidentialité 5.1, 5.2, 5.3 et 5.8 complétée (en prod le 20/12/2026, texte validé par Jordan) ; registre des traitements
   V8 du 20/12/2026 (ligne 32).
+- Noter l'app sur Google Play (accord de Jordan du 26/12/2026 ; STA, fermée en production : `noterApp` de `enAttente.json`) : carte de
+  l'accueil (`src/components/NoterApp.jsx`), la même pour tous, dans l'app du Google Play seulement (elle seule permet de noter), après
+  14 jours et 3 actions notées ; « Plus tard » : 60 jours après, 2 fois au plus. Règles de Google : jamais de question avant (la carte de
+  l'avis est passée depuis 7 jours, sa réponse n'est pas regardée), rien en échange, pas d'insistance. Hors production, montrée à tous
+  pour être essayée. Adresse de la fiche : `LIEN_PLAY` (`src/lib/platform.js`), pour l'app et le site.
 - Politique de confidentialité, 5.2 « Données de profil gazon » : expérience au jardin et préférences de notification ajoutées
   (go de Jordan du 10/12/2026, en prod depuis le 14/12/2026, texte daté de ce jour).
 

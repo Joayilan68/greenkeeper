@@ -10,12 +10,13 @@
 // En anglais (/en/guides) et en allemand (/de/ratgeber), même page avec les articles traduits (scripts/langueSite.mjs), sans le quiz
 // d'hiver, en français seulement ; mots vides et synonymes de chaque langue : src/lib/themesConseils.json.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, themesLangue, THEME, PLAY, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
+import { page, lien, esc, typo, themesLangue, THEME, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
   etiquette, iconeTheme, CSS_MAGAZINE } from "./conseils-template.mjs";
 import { ARTICLES, enFrancais, langueSite, t, tn } from "./langueSite.mjs";
 import { parCommune } from "./calendrierPelouse.mjs";
 import { blocQuiz, CSS_QUIZ, SEMAINE_LIGUE } from "./quizArticle.mjs";
 import { duMoment, moisDe, saisonDe, jourParis } from "../src/lib/conseilSemaine.mjs";
+import { LIEN_PLAY } from "../src/lib/platform.js";
 
 const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
 const DIAG = lire("../src/lib/diagnosticExemple.json");
@@ -188,7 +189,7 @@ if(o){o.hidden=quiz(o);var f=o.querySelector("form");if(f)f.addEventListener("su
   const appli = `<section class="appli" aria-labelledby="titre-appli"><div class="haut"><div>
 <p class="sur">📱 ${t("L'app gratuite")}</p><h2 id="titre-appli">${t("Ce que fait l'app Mongazon360")}</h2>
 <p>${typo(t("Les conseils de cette page, appliqués à votre pelouse : votre région, la météo de votre commune, votre sol. Chaque jour, l'app vous dit quoi faire, et Bob répond à vos questions."))}</p>
-<div class="ctas"><a class="btn grand" href="${lien(THEME.diagnostic.cible, "diagnostic-rubrique", CAMPAGNE)}">📸 ${t("Diagnostic photo gratuit")}</a><a class="btn grand clair" href="${lien(THEME.plan.cible, "plan-rubrique", CAMPAGNE)}">${t("Créer mon compte gratuit")}</a>${enFrancais() ? `<a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Drubrique%26utm_campaign%3D${CAMPAGNE}">Télécharger sur Google Play</a>` : ""}</div>
+<div class="ctas"><a class="btn grand" href="${lien(THEME.diagnostic.cible, "diagnostic-rubrique", CAMPAGNE)}">📸 ${t("Diagnostic photo gratuit")}</a><a class="btn grand clair" href="${lien(THEME.plan.cible, "plan-rubrique", CAMPAGNE)}">${t("Créer mon compte gratuit")}</a>${enFrancais() ? `<a class="btn play" hidden href="${LIEN_PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Drubrique%26utm_campaign%3D${CAMPAGNE}">Télécharger sur Google Play</a>` : ""}</div>
 <p class="petit">${typo(t("Le premier diagnostic est offert, sans créer de compte."))}</p></div>
 <figure class="tel"><div class="ecran"><img src="${esc(DIAG.photo)}" alt="${t("Notre pelouse clairsemée, avant le regarnissage")}" loading="lazy" width="1200" height="800" />
 <div class="res"><p class="titre">📸 ${t("Diagnostic de Bob")}</p><div class="score"><b>${DIAG.analysis.score_visuel}</b><span>/100 · ${esc(t(DIAG.analysis.etat_general))} ${DIAG.analysis.emoji}</span></div>
