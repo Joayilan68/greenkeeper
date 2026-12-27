@@ -866,11 +866,12 @@ export default function Pilotage() {
                   </div>
                   {p.lieux && <ParcoursParLieu lieux={p.lieux} />}
                   <div style={{ fontSize:11.5, color:"#cfe8d4", lineHeight:1.7, marginTop:10 }}>
-                    📖 Articles qui mènent à l'app : {p.articles.versApp} sur {p.articles.lecteurs} visite{p.articles.lecteurs > 1 ? "s" : ""} avec un article lu ({taux(p.articles.versApp, p.articles.lecteurs)}, mesuré depuis le 31/10)<br />
-                    {p.calendrier?.visites > 0 && <>📅 Le calendrier de ma pelouse : {p.calendrier.visites} visite{p.calendrier.visites > 1 ? "s" : ""}, dont {p.calendrier.versApp} vers l'app · {p.calendrier.partages} partage{p.calendrier.partages > 1 ? "s" : ""} — {[p.calendrier.zones, p.calendrier.acces, p.calendrier.pays].filter(l => l.length).map(l => l.map(([k, v]) => `${k} ${v}`).join(", ")).join(" — ")}<br /></>}
+                    📖 Visites avec un article lu : {p.articles.lecteurs}, dont {p.articles.utiles} vers l'app ou un email laissé ({taux(p.articles.utiles, p.articles.lecteurs)}, objectif 12 % ; app {p.articles.versApp}, email {p.articles.emails})<br />
+                    {p.calendrier?.visites > 0 && <>📅 Le calendrier de ma pelouse : {p.calendrier.visites} visite{p.calendrier.visites > 1 ? "s" : ""}, dont {p.calendrier.versApp} vers l'app et {p.calendrier.emails} email{p.calendrier.emails > 1 ? "s" : ""} laissé{p.calendrier.emails > 1 ? "s" : ""} · {p.calendrier.partages} partage{p.calendrier.partages > 1 ? "s" : ""} — {[p.calendrier.zones, p.calendrier.acces, p.calendrier.pays].filter(l => l.length).map(l => l.map(([k, v]) => `${k} ${v}`).join(", ")).join(" — ")}<br /></>}
                     {p.telecharger?.visites > 0 && <>📲 Télécharger l'app : {p.telecharger.visites} visite{p.telecharger.visites > 1 ? "s" : ""} ({p.telecharger.appareils.map(([k, v]) => `${k} ${v}`).join(", ")}) · vers Google Play {p.telecharger.googlePlay} · app ouverte {p.telecharger.ouvertures} — {p.telecharger.sources.map(([k, v]) => `${k} ${v}`).join(", ")}<br /></>}
                     🧭 Vues de « Choisir son niveau » : {p.niveau.n} {p.niveau.avant != null && <span style={{ color:"#4a7c5c" }}>({p.niveau.avant} avant)</span>}<br />
                     💳 Abonnés Premium payants actifs aujourd'hui : {revenue?.totalPremium ?? "—"}{p.premium.offre > 0 && ` · ${p.premium.offre} pris avec l'offre de saison (30 j)`}
+                    {p.premium.retractes > 0 && ` · ${p.premium.retractes} remboursé(s) dans les 14 jours (30 j)`}
                   </div>
                   {p.etapesInscription && (() => {
                     // Étapes de l'inscription (30 derniers jours, une fois par visite ; demande de Jordan du 21/12/2026)

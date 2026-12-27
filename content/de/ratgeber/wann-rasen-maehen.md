@@ -9,7 +9,7 @@ fr: quand-tondre-pelouse
 Zum richtigen Zeitpunkt zu mähen ist fast so wichtig wie die richtige Schnitthöhe. Mähst du im Regen, reißt du das Gras aus; mähst du zu selten, musst du zu viel auf einmal abschneiden; mähst du in der prallen Sonne, erschöpfst du den Rasen. Hier erfährst du, wann du anfängst, wie oft du mähst, wann Schluss ist und an welchen Tagen der Rasenmäher besser im Schuppen bleibt.
 
 > **Kurz gesagt**
-> - **Wann anfangen?** Je nach Region zwischen dem 25. März (Norddeutschland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), früher, wenn der Boden 8 °C erreicht, an einem trockenen Tag mit mindestens 10 °C.
+> - **Wann anfangen?** Je nach Region zwischen dem 1. April (Südwesten, Luxemburg, Schweizer Mittelland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), früher, wenn der Boden 8 °C erreicht, an einem trockenen Tag mit mindestens 10 °C.
 > - **Bis wann?** Bis November; von Dezember bis Februar wird nicht gemäht.
 > - **Wie oft**: 1 bis 2 Mal pro Woche im Frühjahr und im Herbst, 2 bis 3 Mal von Mai bis August, einmal pro Woche im November.
 > - **Die Regel**: nie mehr als ein Drittel der Halmlänge auf einmal abschneiden.
@@ -21,7 +21,7 @@ Zum ersten Mal gemäht wird am Ende des Winters, wenn der Rasen wieder wächst. 
 
 | Region | Erstes Mähen |
 |---|---|
-| Norddeutschland | 25. März |
+| Norddeutschland | um den 5. April |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 1. April |
 | Ostdeutschland, Bayern, Österreich | um den 10. April |
 
@@ -82,7 +82,7 @@ Niemals. Ein gefrorener Halm ist spröde wie Glas: Der Rasenmäher zerquetscht i
 
 ### Ab wann kann man den Rasen mähen?
 
-Am Ende des Winters: je nach Region zwischen dem 25. März und etwa dem 10. April, früher, wenn der Boden 8 °C erreicht. Wähle einen trockenen Tag mit mindestens 10 °C.
+Am Ende des Winters: je nach Region zwischen dem 1. und etwa dem 10. April, früher, wenn der Boden 8 °C erreicht. Wähle einen trockenen Tag mit mindestens 10 °C.
 
 ### Bis wann kann man den Rasen mähen?
 

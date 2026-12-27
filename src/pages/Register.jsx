@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { useConsents } from "../lib/useConsents";
 import { useReminders } from "../lib/useReminders";
-import { codeRecu, oublierCode, normCode, appelParrainage } from "../lib/codeParrainage";
+import { codeDePro, codeRecu, oublierCode, normCode, appelParrainage } from "../lib/codeParrainage";
 import { card, btn } from "../lib/styles";
 import { langueActive, t, T, tMessage } from "../lib/langue";
 
@@ -32,7 +32,7 @@ export default function Register() {
     dataResale:      false,  // optionnel (partage données anonymisées)
     marketing:       false,  // optionnel (prospection commerciale — mention 9 avocat)
   });
-  const [code,    setCode]    = useState(() => codeRecu() || ""); // parrainage ou créateur, reçu par lien ou saisi
+  const [code,    setCode]    = useState(() => codeRecu() || ""); // parrainage, créateur ou paysagiste, reçu par lien ou saisi
   const [error,   setError]   = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true); // Vérification consentements existants au mount
@@ -75,7 +75,7 @@ export default function Register() {
     setLoading(true);
     soumission.current = true;
 
-    // Code de parrainage ou créateur : appliqué d'abord (1 mois offert) ; code refusé → message, rien d'autre n'est enregistré
+    // Code : appliqué d'abord (Premium offert) ; code refusé → message, rien d'autre n'est enregistré
     if (normCode(code)) {
       try {
         await appelParrainage(getToken, { action: "utiliser", code });
@@ -256,7 +256,7 @@ export default function Register() {
           <input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder={t("Ex. DRGAZON")} maxLength={16}
             style={{ width:"100%", boxSizing:"border-box", background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)", borderRadius:10,
               padding:"10px 12px", color:"#e8f5e9", fontSize:14, fontFamily:"inherit", letterSpacing:1 }} />
-          <div style={{ fontSize:11, color:"#81c784", marginTop:6, lineHeight:1.5 }}>{t("Avec un code : 1 mois de Premium offert.")}</div>
+          <div style={{ fontSize:11, color:"#81c784", marginTop:6, lineHeight:1.5 }}>{codeDePro(normCode(code)) ? t("🎁 Cadeau de ton paysagiste : 1 an de Premium offert") : t("Avec un code : 1 mois de Premium offert.")}</div>
         </div>
 
         {/* ── Erreur affichée ─────────────────────────────────────────────── */}

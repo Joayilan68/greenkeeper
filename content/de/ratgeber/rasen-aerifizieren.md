@@ -65,7 +65,7 @@ Vermeide **Trockenheit und Hitze**, Frost und Rasenflächen, die vor weniger als
 4. **Lass die Erdkerne** ein bis zwei Tage auf der Oberfläche **trocknen** und zerkrümele sie dann mit dem Rechen oder der Rückseite eines Besens: Die Erde fällt zurück in die Löcher. Du kannst sie auch einsammeln.
 5. **Besande den Rasen oder bring feinen Kompost aus**: Eine dünne Schicht, in die Löcher gebürstet, verbessert auf Dauer den Wasserabzug, vor allem auf tonigem Boden.
 6. **Säe lückige Stellen nach**, wenn das Aussaatfenster deiner Region offen ist: Die Samen fallen in die Löcher und gehen sehr gut auf (siehe [Rasen im Herbst nachsäen](/conseils/regarnir-gazon-automne)).
-7. **Dünge zum richtigen Zeitpunkt**: im Frühjahr mit dem Startdünger, im September oder Oktober mit dem [Herbstdünger](/conseils/engrais-gazon-automne), auf nachgesäten Stellen erst 45 bis 60 Tage nach der Aussaat. **Gieße**, wenn kein Regen angesagt ist.
+7. **Dünge zum richtigen Zeitpunkt**: im Frühjahr mit dem Starterdünger, im September oder Oktober mit dem [Herbstdünger](/conseils/engrais-gazon-automne), auf nachgesäten Stellen erst 45 bis 60 Tage nach der Aussaat. **Gieße**, wenn kein Regen angesagt ist.
 
 ## Wie oft?
 

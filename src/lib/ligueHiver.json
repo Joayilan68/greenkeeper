@@ -128,7 +128,7 @@
       "quiz": [
         { "q": "Le gazon recommence à pousser quand le sol atteint…", "choix": ["8 °C", "15 °C", "20 °C"], "bonne": 0, "explication": "La pousse reprend quand le sol atteint 8 °C : la 1re tonte peut alors se faire avant la date de ta zone.", "article": "premiere-tonte-printemps" },
         { "q": "Pour semer au printemps, le sol doit atteindre au moins…", "choix": ["5 °C", "10 °C", "18 °C"], "bonne": 1, "explication": "Semis et regarnissage : un sol à au moins 10 °C, dans la fenêtre de semis de ta zone.", "article": "semer-gazon-printemps" },
-        { "q": "Engrais de démarrage dans le Nord et le Nord-Est : quand ?", "choix": ["En janvier", "En février", "En mars seulement"], "bonne": 2, "explication": "Engrais de démarrage : en mars seulement dans le Nord et le Nord-Est, dès février dans le Sud et le Sud-Ouest.", "article": "engrais-gazon-printemps" }
+        { "q": "Engrais de démarrage dans le Nord et le Nord-Est : quand ?", "choix": ["En janvier", "En février", "En mars"], "bonne": 2, "explication": "Engrais de démarrage : en mars dans le Nord et le Nord-Est une année normale, dès février dans le Sud et le Sud-Ouest.", "article": "engrais-gazon-printemps" }
       ]
     }
   ]

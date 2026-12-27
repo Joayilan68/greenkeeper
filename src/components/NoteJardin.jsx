@@ -4,9 +4,10 @@
 import CLIMAT from "../lib/zonesClimat.json";
 import { enMontagne, paysCouvert } from "../lib/planEntretien";
 import { localeActive, t } from "../lib/langue";
+import { ouvert } from "../lib/ouverture";
 
 const nomPays = (code) => code === "FR" ? t("France métropolitaine") : new Intl.DisplayNames([localeActive()], { type: "region" }).of(code);
-export const paysCouverts = () => new Intl.ListFormat([localeActive()]).format(Object.keys(CLIMAT.pays).filter((c) => c !== "MC").map(nomPays));
+export const paysCouverts = () => new Intl.ListFormat([localeActive()]).format(Object.keys(CLIMAT.pays).filter((c) => c !== "MC" && ouvert("pays", c)).map(nomPays));
 export const titreNonCouvert = (lieu) => CLIMAT.outreMer.includes(lieu.pays)
   ? t("Mongazon360 ne couvre pas encore l'outre-mer") : t("Mongazon360 ne couvre pas encore ton pays");
 

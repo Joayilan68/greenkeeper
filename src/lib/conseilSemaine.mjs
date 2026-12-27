@@ -41,6 +41,7 @@ export function conseilDeLaSemaine(liste, jour = jourParis(), exclus = []) {
   const recent = deSaison.filter(permis).sort((a, b) => b.date.localeCompare(a.date)).find(a => estNouveau(a, jour));
   if (recent) return { article: recent, nouveau: true };
   const n = deSaison.length;
+  if (!n) return null;
   const i = Math.floor((Date.parse(jour) / 864e5 + 3) / 7) % n; // le 1/1/1970 était un jeudi : +3 fait changer le lundi
   const j = [i, ...Array.from({ length: n }, (_, k) => (i + Math.floor(n / 2) + k) % n)].find(k => permis(deSaison[k]));
   return j === undefined ? null : { article: deSaison[j], nouveau: false };

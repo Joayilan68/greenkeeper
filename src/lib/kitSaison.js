@@ -4,7 +4,7 @@
 // connaissances), dans la gamme du budget et en quantité pour la surface. Si rien n'est de saison
 // (cœur de l'hiver), le kit prépare le premier mois qui en a.
 import AMAZON_PRODUCTS from "./amazonProducts";
-import { engraisOrganique, moisCalendrier, zoneClimatique } from "./planEntretien";
+import { moisCalendrier, zoneClimatique } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
 import { aTraduire, nomMois, t } from "./langue";
 
@@ -15,7 +15,6 @@ const PRODUIT_ACTION = [
   ["verticut", "scarification"], ["aeration", "aeration"], ["desherbage", "desherbage"], ["biostimulant", "biostimulant"],
 ];
 const MAX_PRODUITS = 4;
-const ENGRAIS_SYNTHESE = ["engraisStarter", "engraisEte", "engraisAutomne"];
 
 const SAISONS = {
   printemps: { icone: "🌱", titre: aTraduire("Kit de printemps") }, ete: { icone: "☀️", titre: aTraduire("Kit d'été") },
@@ -24,10 +23,7 @@ const SAISONS = {
 const saisonDuMois = (m) => m >= 3 && m <= 5 ? "printemps" : m >= 6 && m <= 8 ? "ete" : m >= 9 && m <= 11 ? "automne" : "hiver";
 
 function produitsDuMois(profile, zone, mois) {
-  return PRODUIT_ACTION.filter(([cle, id]) => {
-    if (engraisOrganique(profile) && ENGRAIS_SYNTHESE.includes(cle)) return false; // base : NPK de synthèse bloqué
-    return moisCalendrier(id, zone, profile).includes(mois);
-  }).map(([cle]) => cle)
+  return PRODUIT_ACTION.filter(([, id]) => moisCalendrier(id, zone, profile).includes(mois)).map(([cle]) => cle)
     .filter((cle, _, liste) => !(cle === "aeration" && liste.includes("verticut"))) // base : scarification OU aération
     .slice(0, MAX_PRODUITS);
 }

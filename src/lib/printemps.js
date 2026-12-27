@@ -9,7 +9,7 @@ import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import { aTraduire, decimales } from "./langue";
 import AMAZON_PRODUCTS from "./amazonProducts";
-import { engraisOrganique, moisCalendrier, zoneClimatique, hasRobotTondeuse, repriseDuPrintemps } from "./planEntretien";
+import { engraisOrganique, moisCalendrier, periodeStarter, zoneClimatique, zoneEcrite, hasRobotTondeuse, repriseDuPrintemps } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
 
 const JOUR = 86400000;
@@ -41,17 +41,15 @@ export function compteARebours(profile, weather, history, today = new Date()) {
 
   const debut = new Date(d.an - 1, 10, 1); // 1er novembre
   const progression = Math.min(1, Math.max(0, (today - debut) / (d.tonte - debut)));
-  return { zone: d.z.label, solPousse: d.z.solPousse, jours, tonte: d.tonte, ecart: d.ecart, jalons, progression };
+  return { solPousse: d.z.solPousse, jours, tonte: d.tonte, ecart: d.ecart, jalons, progression };
 }
 
 // ─── Plan de printemps ─────────────────────────────────────────────────────────
-const ENGRAIS = ["engraisStarter", "engraisEte"];
 
 // Ligne de la liste d'achats : produit du catalogue (ou accessoire), quantité pour la surface, prix indicatif
 function ligneAchat(cle, profile, tier, surface, options = {}) {
   const cat = AMAZON_PRODUCTS[cle];
-  // Objectif naturel, gazon rustique : gamme « qualité » = engrais organiques (base : NPK de synthèse bloqué)
-  const produit = selectProduit(cle, engraisOrganique(profile) && ENGRAIS.includes(cle) ? "qualite" : tier, profile);
+  const produit = selectProduit(cle, tier, profile);
   if (!cat || !produit) return null;
   const { quantite, zones } = options.materiel ? { quantite: 1, zones: false } : quantiteKit(cle, cat, surface);
   return { cle, label: cat.label, produit, quantite, zones, ...options, prix: Math.round((produit.prix || 0) * quantite * 100) / 100 };
@@ -67,9 +65,8 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
   const naturel = profile?.objectif === "naturel", organique = engraisOrganique(profile);
   const robot = hasRobotTondeuse(profile);
   const hauteur = decimales(TONTE.types[TONTE.alias[profile?.pelouse] || "universel"].printemps);
-  const starter = mois("engrais_starter"), antimousse = mois("antimousse"), desherbage = mois("desherbage"), ete = mois("engrais_ete");
+  const starter = periodeStarter(d.cle, profile, weather, d.an, history), antimousse = mois("antimousse"), desherbage = mois("desherbage"), ete = mois("engrais_ete");
   const scarif = mois("scarification").length > 0; // ombre, sport, rustique : pas de scarification au printemps, aération à la place
-  const nord = d.cle === "nord" || d.cle === "nord_est";
 
   // Étapes du calendrier : textes traduits à l'affichage, t(label) et t(detail, vars) (page /printemps)
   const etapes = [
@@ -77,12 +74,12 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
       label: robot ? aTraduire("Remise en route du robot") : aTraduire("Révision de la tondeuse"),
       detail: robot ? aTraduire("Nettoyage, lames neuves, mise à jour, hauteur de coupe haute.")
         : aTraduire("Lame affûtée et tondeuse révisée avant le rush du printemps.") },
-    starter.length && { cle: "starter", icone: "🌱", mois: starter,
+    starter && { cle: "starter", icone: "🌱", ...(starter.decalage ? { periode: starter } : { mois: mois("engrais_starter") }),
       label: organique ? aTraduire("Engrais organique de printemps") : aTraduire("Engrais de démarrage"),
       detail: organique
         ? aTraduire("Farine de corne ou guano, par temps doux (au moins {temperature} °C) et sans gel, sur la pelouse en place, avant ou après la scarification.")
         : aTraduire("NPK 12-5-5 organo-minéral, 30-40 g/m², par temps doux (au moins {temperature} °C) et sans gel, sur la pelouse en place, avant ou après la scarification."),
-      vars: { temperature: nord ? 10 : 8 } },
+      vars: { temperature: d.z.froid ? 10 : 8 } },
     { cle: "tonte", icone: "✂️", date: d.tonte, label: aTraduire("Première tonte"),
       detail: naturel
         ? aTraduire("En haut de la fourchette de printemps de ton gazon ({hauteur} cm, +1 cm en objectif naturel), sans couper plus d'un tiers.")
@@ -102,27 +99,27 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
     ete.length && { cle: "ete", icone: "☀️", mois: ete, label: organique ? aTraduire("Engrais organique d'été") : aTraduire("Engrais d'été"),
       detail: aTraduire("Bien espacé de l'engrais de démarrage, jamais sur sol détrempé.") },
   ].filter(Boolean).map(e => {
-    const debut = e.date || new Date(d.an, e.mois[0] - 1, 1);
-    const fin = e.date || new Date(d.an, e.mois[e.mois.length - 1], 0); // dernier jour du dernier mois
+    const debut = e.date || e.periode?.debut || new Date(d.an, e.mois[0] - 1, 1);
+    const fin = e.date || e.periode?.fin || new Date(d.an, e.mois[e.mois.length - 1], 0); // dernier jour du dernier mois
     return { ...e, debut, passee: fin < minuit(today) };
   }).sort((a, b) => a.debut - b.debut);
 
   const surface = profile?.surface || 100;
   const acc = (cle) => AMAZON_PRODUCTS[cle]?.accessoires || {};
   const achats = [
-    starter.length && ligneAchat("engraisStarter", profile, tier, surface),
+    starter && ligneAchat("engraisStarter", profile, tier, surface),
     ligneAchat("regarnissage", profile, tier, surface),
     antimousse.length && ligneAchat("antiMousse", profile, tier, surface, { optionnel: aTraduire("si mousse"), phyto: true }),
     ete.length && ligneAchat("engraisEte", profile, tier, surface),
     scarif
       ? ligneAchat("verticut", profile, tier, surface, { materiel: true, optionnel: aTraduire("si feutre ou mousse") })
       : ligneAchat("aeration", profile, tier, surface, { materiel: true, label: aTraduire("Aérateur") }),
-    starter.length && accessoire("epandeur", aTraduire("Épandeur"), acc("engraisStarter").epandeur),
+    starter && accessoire("epandeur", aTraduire("Épandeur"), acc("engraisStarter").epandeur),
     accessoire("rateau", aTraduire("Râteau à gazon"), ["eco", "standard"].includes(tier) ? acc("regarnissage").rateauEco : acc("regarnissage").rateauStandard),
     desherbage.length && ligneAchat("desherbage", profile, tier, surface, { materiel: true }),
   ].filter(Boolean);
 
-  return { annee: d.an, zone: d.z.label, tonte: d.tonte, faite: d.faite, ecart: d.ecart, surface, etapes, achats };
+  return { annee: d.an, zone: zoneEcrite(profile).titre, tonte: d.tonte, faite: d.faite, ecart: d.ecart, surface, etapes, achats };
 }
 
 // Suivi de la liste d'achats (profile.planPrintemps) : { annee, faits: { cle: { statut: "achete" | "deja", achat? } } }

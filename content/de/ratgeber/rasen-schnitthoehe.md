@@ -35,7 +35,7 @@ Für einen Universalrasen, die häufigste Mischung:
 
 | Zeitraum | Schnitthöhe | Warum |
 |---|---|---|
-| **Erstes Mähen** (je nach Region Ende März bis etwa 10. April) | 6 cm | Oberes Ende der Frühjahrsspanne: schont einen Rasen, der aus dem Winter kommt |
+| **Erstes Mähen** (je nach Region 1. bis etwa 10. April) | 6 cm | Oberes Ende der Frühjahrsspanne: schont einen Rasen, der aus dem Winter kommt |
 | **Frühjahr** (bis Ende Mai) | 5–6 cm | Volles Wachstum: Der Rasen wird dichter |
 | **Sommer** (Juni bis August) | 6–7 cm | Boden schützen, Durst begrenzen |
 | **Hitzewelle** | 7–8 cm | Die goldene Regel des Sommers: höher mähen |

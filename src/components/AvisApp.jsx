@@ -19,11 +19,17 @@ const NOTES = [
 const jourParis = (ms) => new Date(ms).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
 
 // Compte de plus de 14 jours qui a répondu à la question de l'expérience, sans avis donné ni reporté à plus tard
-function aPoser(profile, creeLe) {
+export function avisAPoser(profile, creeLe) {
   const avis = profile?.avis || {};
   const cree = new Date(creeLe).getTime();
   return !!profile?.experience && !avis.le && cree > 0 && Date.now() - cree >= APRES_JOURS * JOUR
     && (avis.reports || 0) < REPORTS_MAX && !(avis.reporte_au > jourParis(Date.now()));
+}
+
+// Date (ms) de la dernière réponse ou du dernier « Plus tard » ; 0 si la question n'a jamais été posée
+export function derniereQuestion(profile) {
+  const { le, reporte_au } = profile?.avis || {};
+  return le ? Date.parse(le) : reporte_au ? Date.parse(reporte_au) - REPORT_JOURS * JOUR : 0;
 }
 
 const carte = { background:"linear-gradient(135deg,rgba(27,94,32,0.5),rgba(13,43,26,0.8))", border:"1px solid rgba(102,187,106,0.35)",
@@ -38,7 +44,7 @@ export default function QuestionAvis({ profile, saveProfile, creeLe }) {
   if (etat === "merci") return (
     <div data-tuile="accueil-avis" style={{ ...carte, fontSize:13, fontWeight:700, color:"#F1F8F2" }}>🙏 {t("Merci ! Ton avis est bien arrivé.")}</div>
   );
-  if (!aPoser(profile, creeLe)) return null;
+  if (!avisAPoser(profile, creeLe)) return null;
 
   const plusTard = () => saveProfile({ ...profile,
     avis: { reporte_au: jourParis(Date.now() + REPORT_JOURS * JOUR), reports: (profile.avis?.reports || 0) + 1 } });

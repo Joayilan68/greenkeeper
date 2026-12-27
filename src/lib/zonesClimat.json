@@ -1,5 +1,5 @@
 {
-  "_source": "Base de connaissances, onglets « Legende » (zones climatiques GPS) et « Pays et zones » (validé par Jordan le 14/12/2026). France : la première règle qui convient, sinon « defaut » ; toute la Champagne-Ardenne est en Nord-Est (décision de Jordan du 23/12/2026 : pointe de Givet, puis limite ouest par tranche de latitude) ; latMin, latMax, lonMin, lonMax sont des bornes comprises, latSous, latSur, lonSous, lonSur des bornes exclues. Belgique : zone du Nord, sauf les Ardennes (par province, latitude sous laquelle la commune y est) ; geonames : numéro de la province, le même dans toutes les langues de la recherche de communes (api/communes.cjs). Un pays absent de la liste n'est pas couvert, ni l'outre-mer (outreMer). amazon : pays où l'app montre les liens Amazon.fr. Partagé par l'app et la page « Le calendrier de ma pelouse » (src/lib/zoneClimat.mjs) et par le serveur (api/parcoursEngine.cjs).",
+  "_source": "Base de connaissances, onglets « Legende » (zones climatiques GPS) et « Pays et zones » (validé par Jordan le 14/12/2026). France : la première règle qui convient, sinon « defaut » ; toute la Champagne-Ardenne est en Nord-Est (décision de Jordan du 23/12/2026 : pointe de Givet, puis limite ouest par tranche de latitude) ; latMin, latMax, lonMin, lonMax sont des bornes comprises, latSous, latSur, lonSous, lonSur des bornes exclues. Ailleurs : zone du pays, sauf ses régions qui en suivent une autre (« regions » : province ou Land → zone, et latitude sous laquelle la commune y est : Ardennes belges) ; geonames : numéro de la province ou du Land, le même dans toutes les langues de la recherche de communes (api/communes.cjs) ; noms : nom affiché de la zone du jardin, celui du lieu (« Irlande », et non « Ouest »), seul puis dans une phrase. fuseau : heure du pays quand ce n'est pas celle de Paris. Un pays absent de la liste n'est pas couvert, ni l'outre-mer (outreMer) ; ouverture en production : enAttente.json. amazon : pays où l'app montre les liens Amazon.fr. Partagé par l'app et la page « Le calendrier de ma pelouse » (src/lib/zoneClimat.mjs) et par le serveur (api/parcoursEngine.cjs).",
   "france": [
     { "zone": "corse", "latMin": 41.3, "latMax": 43.1, "lonMin": 8.5, "lonMax": 9.6 },
     { "zone": "sud", "latSous": 44.5, "lonSur": 2 },
@@ -19,10 +19,23 @@
   "pays": {
     "FR": { "nom": "France", "amazon": true },
     "MC": { "nom": "Monaco", "amazon": true },
-    "BE": { "nom": "Belgique", "amazon": true, "zone": "nord", "ardennes": { "zone": "nord_est", "provinces": { "Luxembourg": 90, "Namur": 50.2, "Liège": 50.5 } },
+    "BE": { "nom": "Belgique", "amazon": true, "zone": "nord", "noms": { "nord": ["Belgique", "en Belgique"], "nord_est": ["Ardennes belges", "dans les Ardennes belges"] },
+      "regions": { "Luxembourg": ["nord_est"], "Namur": ["nord_est", 50.2], "Liège": ["nord_est", 50.5] },
       "geonames": { "2791993": "Luxembourg", "2790469": "Namur", "2792411": "Liège" } },
-    "LU": { "nom": "Luxembourg", "amazon": true, "zone": "nord_est" },
-    "CH": { "nom": "Suisse", "zone": "nord_est" }
+    "LU": { "nom": "Luxembourg", "amazon": true, "zone": "nord_est", "noms": { "nord_est": ["Luxembourg", "au Luxembourg"] } },
+    "CH": { "nom": "Suisse", "zone": "nord_est", "noms": { "nord_est": ["Suisse", "en Suisse"] } },
+    "IE": { "nom": "Irlande", "zone": "ouest", "noms": { "ouest": ["Irlande", "en Irlande"] }, "fuseau": "Europe/Dublin" },
+    "DE": { "nom": "Allemagne", "zone": "nord_est",
+      "regions": { "Schleswig-Holstein": ["nord_allemagne"], "Hamburg": ["nord_allemagne"], "Bremen": ["nord_allemagne"], "Niedersachsen": ["nord_allemagne"],
+        "Nordrhein-Westfalen": ["nord_allemagne"],
+        "Berlin": ["continental"], "Brandenburg": ["continental"], "Mecklenburg-Vorpommern": ["continental"], "Sachsen": ["continental"],
+        "Sachsen-Anhalt": ["continental"], "Thüringen": ["continental"], "Bayern": ["continental"] },
+      "geonames": { "2838632": "Schleswig-Holstein", "2911297": "Hamburg", "2944387": "Bremen", "2862926": "Niedersachsen", "2861876": "Nordrhein-Westfalen",
+        "2905330": "Hessen", "2847618": "Rheinland-Pfalz", "2842635": "Saarland", "2953481": "Baden-Württemberg", "2950157": "Berlin", "2945356": "Brandenburg",
+        "2872567": "Mecklenburg-Vorpommern", "2842566": "Sachsen", "2842565": "Sachsen-Anhalt", "2822542": "Thüringen", "2951839": "Bayern" },
+      "noms": { "nord_allemagne": ["Allemagne du Nord", "en Allemagne du Nord"], "nord_est": ["Allemagne du Sud-Ouest", "en Allemagne du Sud-Ouest"],
+        "continental": ["Est de l'Allemagne et Bavière", "dans l'est de l'Allemagne et en Bavière"] } },
+    "AT": { "nom": "Autriche", "zone": "continental", "noms": { "continental": ["Autriche", "en Autriche"] } }
   },
   "outreMer": ["GP", "MQ", "GF", "RE", "YT", "PM", "BL", "MF", "NC", "PF", "WF"],
   "altitudeMax": 800

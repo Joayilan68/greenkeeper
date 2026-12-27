@@ -88,6 +88,9 @@ export function etatSol(sol, typeSol) {
 // Sol mesuré sec et moins de 3 mm de pluie du jour : la mesure passe avant l'estimation (intervalle, pluie de la veille)
 export const solSecSansPluie = (w, typeSol) => etatSol(w?.sol, typeSol) === "sec" && (Number(w?.precip) || 0) < CAPTEUR_SOL.pluieMaxSolSec;
 
+// Gel possible dans la journée (base, règle du gel) : ni engrais, ni semis, ni arrosage. Un semis en cours, lui, s'arrose chaque jour
+export const gelPossible = (w) => typeof w?.temp_min === "number" && w.temp_min < CALENDRIER._gelPossible;
+
 // Capteur de sol : sol humide → pas d'arrosage ; sol sec sans pluie → dose entière sans attendre l'intervalle habituel ;
 // entre les deux, calcul habituel. Le parcours de semis garde son propre calcul (calcArrosageSemis).
 export function calcArrosage(month, profile, weather, history = [], debitMmH = DEBIT_DEFAULT_MMH) {
@@ -98,6 +101,7 @@ export function calcArrosage(month, profile, weather, history = [], debitMmH = D
   const freq      = Math.min(plan?.arrosage_freq ?? 0, lawn < 0.7 ? 1 : 7);
   if (baseHebdo === 0 || freq === 0) return { skip: true, reason: "off_season" };
   if (pluieSuffit(profile, weather)) return { skip: true, reason: "pluie_suffit" };
+  if (gelPossible(weather)) return { skip: true, reason: "gel" };
 
   const sol = etatSol(weather?.sol, profile?.sol);
   const capteur = sol ? { humidite: weather.sol.humidite, etat: sol } : null;

@@ -13,7 +13,7 @@ Im April kommt der Rasen richtig in Fahrt: Das Gras wächst schnell, und der Ras
 > - **Mähen**: alle 5 bis 7 Tage, auf 5 bis 6 cm bei einem Universalrasen, nie mehr als ein Drittel der Halmlänge auf einmal; in Ostdeutschland, Bayern und Österreich kommt das erste Mähen um den 10. April, auf 6 cm.
 > - **Vertikutieren**: etwa 2 Wochen nach dem ersten Mähen, an einem trockenen Tag mit mindestens 10 °C; danach nachsäen, sobald das Aussaatfenster deiner Region offen ist.
 > - **Säen oder nachsäen**: bei mindestens 10 °C Bodentemperatur, ab dem 15. April im Südwesten, in Luxemburg und im Schweizer Mittelland, ab dem 25. April in Norddeutschland, Ostdeutschland, Bayern und Österreich.
-> - **Kein weiterer Dünger im April**: Der Startdünger kommt im März (in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April), der Sommerdünger im Mai oder Juni, frühestens 90 Tage später.
+> - **Kein weiterer Dünger im April**: Der Starterdünger kommt im März (in Ostdeutschland, Bayern und Österreich und bei spätem Frühling bis Anfang April), der Sommerdünger im Mai oder Juni, frühestens 90 Tage später.
 > - **Moos und Unkraut**: Der April ist der letzte Monat für die Moosbehandlung vor dem September; das Unkrautjäten beginnt, von Hand, bei trockenem Wetter mit mindestens 10 °C.
 
 ## April: Der Rasen wächst schnell
@@ -33,7 +33,7 @@ Im Südwesten, in Luxemburg und im Schweizer Mittelland kommt das erste Mähen d
 
 Das Vertikutieren holt Moos und Rasenfilz heraus, die Schicht aus abgestorbenem Gras, die den Rasen am Boden erstickt. Der April ist dafür der beste Monat im Frühjahr:
 
-- **Wann**: etwa **2 Wochen nach dem ersten Mähen**, also um den 8. April in Norddeutschland, um den 15. April im Südwesten, in Luxemburg und im Schweizer Mittelland, um den 24. April in Ostdeutschland, Bayern und Österreich.
+- **Wann**: etwa **2 Wochen nach dem ersten Mähen**, also um den 15. April im Südwesten, in Luxemburg und im Schweizer Mittelland, um den 19. April in Norddeutschland, um den 24. April in Ostdeutschland, Bayern und Österreich.
 - **Bei welchem Wetter**: an einem trockenen Tag, mit höchstens 3 mm angesagtem Regen und mindestens **10 °C**.
 - **Wie oft**: höchstens einmal pro Saison, mit 180 Tagen Abstand.
 - **Nicht bei einem Schattenrasen**: Ihm fehlt schon Licht, und er verträgt das Vertikutieren schlecht.
@@ -60,7 +60,7 @@ Für einen neuen Rasen, ohne auf das Keimen zu warten, wird Rollrasen von März 
 
 ## Dünger: erst wieder im Mai oder Juni
 
-Der Startdünger kommt im März, in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April. Danach ist im April kein Dünger vorgesehen: Der nächste, der Sommerdünger, kommt im Mai oder Juni, frühestens 90 Tage nach dem letzten, also ein Dünger pro Saison (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)). Auf Flächen, die du im April säst oder nachsäst, kommt der erste Dünger 45 bis 60 Tage nach der Aussaat, wenn der junge Rasen dicht ist. Wenn du gekalkt hast, lass 3 bis 4 Wochen zwischen dem Kalk und einem Stickstoffdünger.
+Der Starterdünger kommt im März, in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April. Danach ist im April kein Dünger vorgesehen: Der nächste, der Sommerdünger, kommt im Mai oder Juni, frühestens 90 Tage nach dem letzten, also ein Dünger pro Saison (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)). Auf Flächen, die du im April säst oder nachsäst, kommt der erste Dünger 45 bis 60 Tage nach der Aussaat, wenn der junge Rasen dicht ist. Wenn du gekalkt hast, lass 3 bis 4 Wochen zwischen dem Kalk und einem Stickstoffdünger.
 
 Ein Biostimulans ist kein Dünger: Du kannst es von März bis Oktober verwenden, mit mindestens 30 Tagen Abstand (siehe [Biostimulanzien für den Rasen](/conseils/biostimulant-gazon)).
 
@@ -95,7 +95,7 @@ Fungizide sind für den Hausgarten nicht zu empfehlen: Vorbeugen und die richtig
 
 | Region | Erstes Mähen | Vertikutieren | Aussaat im Frühjahr |
 |---|---|---|---|
-| Norddeutschland | seit dem 25. März | um den 8. April | 25. April bis 10. Juni |
+| Norddeutschland | um den 5. April | um den 19. April | 25. April bis 10. Juni |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | um den 1. April | um den 15. April | 15. April bis 31. Mai |
 | Ostdeutschland, Bayern, Österreich | um den 10. April | um den 24. April | 25. April bis 31. Mai |
 
@@ -133,7 +133,7 @@ Ja, sobald der Boden 10 °C erreicht: ab dem 15. April im Südwesten, in Luxembu
 
 ### Soll man den Rasen im April düngen?
 
-In der Regel nicht: Der Startdünger kommt im März, in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April, und der Sommerdünger im Mai oder Juni, frühestens 90 Tage danach.
+In der Regel nicht: Der Starterdünger kommt im März, in Ostdeutschland, Bayern und Österreich Ende März bis Anfang April, und der Sommerdünger im Mai oder Juni, frühestens 90 Tage danach.
 
 ### Ab wann entfernt man Unkraut aus dem Rasen?
 

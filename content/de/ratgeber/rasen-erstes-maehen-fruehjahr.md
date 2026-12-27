@@ -9,7 +9,7 @@ fr: premiere-tonte-printemps
 An den ersten schönen Tagen juckt es in den Fingern, den Rasenmäher herauszuholen. Doch **das erste Mähen des Jahres ist das heikelste**: Zu früh oder zu kurz geschnitten, schwächt es einen Rasen, der gerade erst aus dem Winter kommt, und öffnet Moos und Unkraut die Tür. So gelingt es dir.
 
 > **Kurz gesagt**
-> - **Wann?** Je nach Region zwischen dem 25. März (Norddeutschland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), früher, wenn der Boden 8 °C erreicht, an einem trockenen Tag mit mindestens 10 °C.
+> - **Wann?** Je nach Region zwischen dem 1. April (Südwesten, Luxemburg, Schweizer Mittelland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), früher, wenn der Boden 8 °C erreicht, an einem trockenen Tag mit mindestens 10 °C.
 > - **Wie hoch?** Hoch: 6 cm bei einem Universalrasen, dann schrittweise tiefer.
 > - **Vorher**: Rasenmäher etwa 3 Wochen früher gewartet, Rasen von den Resten des Winters befreit.
 > - **Danach**: etwa 2 Wochen später vertikutieren, dann im Aussaatfenster nachsäen.
@@ -26,13 +26,15 @@ Die Richttermine nach Regionen in einem normalen Jahr:
 
 | Region | Erstes Mähen |
 |---|---|
-| Norddeutschland | 25. März |
+| Norddeutschland | um den 5. April |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 1. April |
 | Ostdeutschland, Bayern, Österreich | um den 10. April |
 
 **Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen.
 
 Das sind Anhaltspunkte, **keine festen Termine**: Ein milder Winter zieht sie vor, ein kalter Frühling verschiebt sie nach hinten, je nach Jahr um einige Tage bis zwei Wochen. Ist das Gras schon deutlich gewachsen, mähe an einem trockenen Tag, auch vor dem Termin deiner Region. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+
+Du bist dir bei deiner Region nicht sicher? [Dein Rasenkalender](/calendrier-pelouse) findet sie über deinen Ort oder deine Postleitzahl, mit den anderen Terminen im Frühjahr: Wartung des Mähers, Vertikutieren, Aussaat.
 
 > **Der richtige Test**: Wenn das Gras seit dem letzten Mähen im Herbst deutlich gewachsen ist und du über den Rasen gehen kannst, ohne nasse Spuren zu hinterlassen, ist es so weit.
 
@@ -73,7 +75,7 @@ Beim **ersten Mähen nimmst du es auf**: Das Schnittgut ist länger und feucht, 
 - **Rhythmus**: **1 bis 2 Mal pro Woche** im Frühjahr, dann **2 bis 3 Mal pro Woche** in der Hauptwachstumszeit, ab Mai (siehe [wann man den Rasen mähen sollte](/conseils/quand-tondre-pelouse)).
 - **Vertikutieren oder aerifizieren** (nie beides am selben Tag): etwa 2 Wochen nach dem ersten Mähen, wenn der Rasen verfilzt oder verdichtet ist (siehe [Rasen vertikutieren](/conseils/scarifier-pelouse) und [Rasen aerifizieren](/conseils/aerer-pelouse-carottage)).
 - **Nachsäen** der vom Winter beschädigten Stellen, direkt nach dem Vertikutieren, sobald der Boden über 10 °C liegt (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)).
-- **Startdünger**: im März, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen, in Ostdeutschland, Bayern und Österreich etwa 10 Tage später (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)).
+- **Starterdünger**: im März, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen, in Ostdeutschland, Bayern und Österreich etwa 10 Tage später (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)).
 
 Das ganze Programm: [den Rasen auf das Frühjahr vorbereiten](/conseils/preparer-pelouse-printemps).
 
@@ -93,7 +95,7 @@ Nimm ihn **zur gleichen Zeit** wieder in Betrieb, zuerst auf **eine hohe Schnitt
 
 ### Wann mäht man den Rasen zum ersten Mal im Jahr?
 
-Wenn das Gras wieder wächst: in einem normalen Jahr je nach Region zwischen dem 25. März und etwa dem 10. April, früher nach einem milden Winter, später nach einem kalten Frühling. Das richtige Zeichen: Das Gras ist deutlich gewachsen. Mähe an einem trockenen Tag mit mindestens 10 °C.
+Wenn das Gras wieder wächst: in einem normalen Jahr je nach Region zwischen dem 1. und etwa dem 10. April, früher nach einem milden Winter, später nach einem kalten Frühling. Das richtige Zeichen: Das Gras ist deutlich gewachsen. Mähe an einem trockenen Tag mit mindestens 10 °C.
 
 ### Wie hoch mäht man beim ersten Mal?
 
@@ -105,7 +107,7 @@ Ja: Es ist lang und feucht, und der Rasen braucht Licht und Luft. Das Mulchen ko
 
 ### Darf man im Februar mähen?
 
-Nein: Gemäht wird je nach Region frühestens ab Ende März. Im Februar ruht der Rasen noch.
+Nein: Gemäht wird ab Anfang April, nach einem milden Winter ab Ende März. Im Februar ruht der Rasen noch.
 
 ## Mongazon360 begleitet dich ins Frühjahr
 

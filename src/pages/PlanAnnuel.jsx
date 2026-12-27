@@ -56,7 +56,7 @@ export default function PlanAnnuel() {
     <div>
       <div style={{ padding:"48px 20px 16px" }}>
         <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{t("📅 Mon plan gazon {annee}", { annee })}</div>
-        <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{[t("Zone {zone}", { zone: plan.zone }), plan.surface && `${plan.surface} m²`, t("les 12 mois de ton gazon")].filter(Boolean).join(" · ")}</div>
+        <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{[plan.zone, plan.surface && `${plan.surface} m²`, t("les 12 mois de ton gazon")].filter(Boolean).join(" · ")}</div>
       </div>
       <div style={scroll}>
         {erreur && <div style={{ ...card(), color:"#ef9a9a", fontSize:12 }}>⚠️ {erreur}</div>}

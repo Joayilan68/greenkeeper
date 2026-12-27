@@ -2,6 +2,7 @@
 // Commune du jardin : recherche par son nom ou son code postal (notre serveur, api/communes.cjs), commune d'une position, et
 // champs gardés dans le profil. Une commune : { nom, detail, lat, lon, alt (mètres), pays (2 lettres), departement } ; pays,
 // département et altitude décident de sa zone et de ses dates (src/lib/zonesClimat.json).
+import CLIMAT from "./zonesClimat.json";
 import { langueActive, t } from "./langue";
 import { paysCouvert } from "./planEntretien";
 
@@ -38,8 +39,9 @@ export async function communeDeLaPosition({ latitude: lat, longitude: lon }) {
   const position = { nom: nom || t("Ma position"), detail: "", lat, lon };
   try {
     const trouvee = nom && await communeDuPoint(nom, lat, lon);
-    return trouvee ? { ...trouvee, lat, lon }
-      : { ...position, alt: null, pays: a.country_code?.toUpperCase() || null, departement: a.county || "" };
+    if (trouvee) return { ...trouvee, lat, lon };
+    const pays = a.country_code?.toUpperCase() || null, regions = CLIMAT.pays[pays]?.regions || {};
+    return { ...position, alt: null, pays, departement: [a.county, a.state].find((r) => r in regions) || a.county || "" };
   } catch { return position; }
 }
 

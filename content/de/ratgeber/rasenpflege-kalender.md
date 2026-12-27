@@ -11,7 +11,7 @@ image_alt: Dichter, gepflegter Rasen in einem sonnigen Garten
 Ein schöner Rasen macht nicht unbedingt mehr Arbeit als ein gewöhnlicher: Er braucht **die richtigen Arbeiten zur richtigen Zeit**. Zu früh gestreuter Dünger ist verloren, Vertikutieren im Hochsommer erschöpft das Gras, und Mähen im Februar schadet ihm. Hier ist der komplette Kalender für die Rasenpflege, Monat für Monat, mit den Terminen für deine Region.
 
 > **Kurz gesagt**
-> - **Frühjahr (März bis Mai)**: wieder mähen, dann vertikutieren, aerifizieren, Moos bekämpfen, Startdünger und Aussaat.
+> - **Frühjahr (März bis Mai)**: wieder mähen, dann vertikutieren, aerifizieren, Moos bekämpfen, Starterdünger und Aussaat.
 > - **Sommer (Juni bis August)**: höher mähen, früh am Morgen gießen, Sommerdünger im Mai oder Juni, keine Aussaat bei Hitze.
 > - **Herbst (September bis November)**: die wichtigste Zeit, mit Nachsäen, Vertikutieren, erst Herbst-, dann Winterdünger, Laub und dem letzten Mähen.
 > - **Winter (Dezember bis Februar)**: Ruhe; weder mähen noch mit Stickstoff düngen, dafür die Geräte vorbereiten.
@@ -22,8 +22,8 @@ Ein schöner Rasen macht nicht unbedingt mehr Arbeit als ein gewöhnlicher: Er b
 |---|---|
 | Januar | Ruhe: weder mähen noch mit Stickstoff düngen; Maulwurfshügel verteilen, Stellen mit Pfützen notieren |
 | Februar | Ruhe; die Wartung des Rasenmähers planen |
-| März | Mäher warten lassen, Moos bekämpfen, aerifizieren, Startdünger; in Norddeutschland am Monatsende das erste Mähen |
-| April | Erstes Mähen in den anderen Regionen, vertikutieren, ab Mitte oder Ende April säen und nachsäen, das erste Unkraut von Hand |
+| März | Mäher warten lassen, Moos bekämpfen, aerifizieren, Starterdünger; nach einem milden Winter am Monatsende das erste Mähen |
+| April | Erstes Mähen, vertikutieren, ab Mitte oder Ende April säen und nachsäen, das erste Unkraut von Hand |
 | Mai | 2 bis 3 Mal pro Woche mähen, säen und nachsäen, Sommerdünger, bei Trockenheit gießen |
 | Juni | Sommerdünger, falls er im Mai nicht dran war, höher mähen, morgens gießen |
 | Juli | Hoch mähen, früh am Morgen gießen, weder düngen noch säen |
@@ -33,6 +33,8 @@ Ein schöner Rasen macht nicht unbedingt mehr Arbeit als ein gewöhnlicher: Er b
 | November | Winterdünger, letztes Mähen auf 5 bis 6 cm, Laub, Geräte einwintern |
 | Dezember | Ruhe: nicht mähen, letztes Laub, gefrorenen Rasen nicht betreten |
 
+**Und bei dir?** [Dein Rasenkalender](/calendrier-pelouse) zeigt diese Arbeiten mit den Terminen deiner Region: Dein Ort oder deine Postleitzahl genügt. Kostenlos und ohne Konto.
+
 ## Januar und Februar: Der Rasen ruht
 
 Sinkt die Bodentemperatur unter 5 °C, geht der Rasen in die Winterruhe: Er wächst nicht mehr. Das ist die ruhigste Zeit des Jahres.
@@ -40,16 +42,16 @@ Sinkt die Bodentemperatur unter 5 °C, geht der Rasen in die Winterruhe: Er wäc
 - **Nicht mähen** im Dezember, Januar und Februar, und den ganzen Winter lang **kein Stickstoffdünger**.
 - **Betritt keinen gefrorenen oder bereiften Rasen**: Die Halme brechen, und es bleiben braune Spuren (siehe [gefrorener Rasen: was tun?](/conseils/gel-pelouse)).
 - **Maulwurfshügel**: Verteile sie mit dem Rechen, sobald sie auftauchen (siehe [Maulwurfshügel im Rasen](/conseils/taupes-pelouse)). **Schnee**: Lass ihn schmelzen, ohne ihn festzutreten. **Pfützen**: Notiere, wo das Wasser stehen bleibt; dort wird im Frühjahr aerifiziert.
-- **Geräte**: Lass den Mäher **etwa 3 Wochen vor dem ersten Mähen** warten (Messer schleifen, Ölwechsel, Filter), je nach Region zwischen Anfang und Ende März. Mach den Termin am besten jetzt schon aus.
+- **Geräte**: Lass den Mäher **etwa 3 Wochen vor dem ersten Mähen** warten (Messer schleifen, Ölwechsel, Filter), je nach Region zwischen Mitte und Ende März. Mach den Termin am besten jetzt schon aus.
 
 ## März: Der Rasen erwacht
 
 Das ganze Programm für das Frühjahr, Schritt für Schritt: [Rasenpflege im Frühjahr](/conseils/preparer-pelouse-printemps).
 
-- **Erstes Mähen** in Norddeutschland um den 25. März, in den anderen Regionen im April, in einem normalen Jahr (Tabelle unten). Mähe hoch: 6 cm bei einem Universalrasen (siehe [das erste Mähen im Frühjahr](/conseils/premiere-tonte-printemps)).
+- **Erstes Mähen** in einem normalen Jahr je nach Region zwischen dem 1. und etwa dem 10. April (Tabelle unten), nach einem milden Winter schon Ende März. Mähe hoch: 6 cm bei einem Universalrasen (siehe [das erste Mähen im Frühjahr](/conseils/premiere-tonte-printemps)).
 - **Moos bekämpfen**, wenn es wächst, nur mit einem Mittel, das in deinem Land für den Haus- und Kleingarten zugelassen ist; halte dich an das Etikett (siehe [Moos im Rasen](/conseils/mousse-pelouse)).
 - **Verdichteten Boden aerifizieren** (siehe [Rasen aerifizieren](/conseils/aerer-pelouse-carottage)), aber nie am selben Tag wie das Vertikutieren.
-- **Startdünger**, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen; in Ostdeutschland, Bayern und Österreich etwa 10 Tage später, Ende März bis Anfang April (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)).
+- **Starterdünger**, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen; in Ostdeutschland, Bayern und Österreich etwa 10 Tage später, Ende März bis Anfang April (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)).
 - **Gießen** beginnt im März wieder, wenn das Frühjahr trocken ist.
 
 ## April und Mai: Der Rasen wächst kräftig
@@ -103,7 +105,7 @@ Der Frühling kommt nicht überall gleichzeitig. Die Termine für ein normales J
 
 | Region | Erstes Mähen | Aussaat im Frühjahr | Aussaat im Spätsommer |
 |---|---|---|---|
-| Norddeutschland | um den 25. März | 25. April bis 10. Juni | 15. August bis 10. September |
+| Norddeutschland | um den 5. April | 25. April bis 10. Juni | 15. August bis 10. September |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | um den 1. April | 15. April bis 31. Mai | 25. August bis 15. September |
 | Ostdeutschland, Bayern, Österreich | um den 10. April | 25. April bis 31. Mai | 15. August bis 5. September |
 
@@ -123,11 +125,11 @@ Das sind Anhaltspunkte, **keine festen Termine**: Ein milder Winter zieht das er
 
 ### Wann beginnt die Rasenpflege im Frühjahr?
 
-Am Ende des Winters: Lass den Mäher etwa 3 Wochen vor dem ersten Mähen warten. Zum ersten Mal gemäht wird in einem normalen Jahr je nach Region zwischen dem 25. März und etwa dem 10. April, nach einem milden Winter früher. Etwa 2 Wochen später folgt das Vertikutieren.
+Am Ende des Winters: Lass den Mäher etwa 3 Wochen vor dem ersten Mähen warten. Zum ersten Mal gemäht wird in einem normalen Jahr je nach Region zwischen dem 1. und etwa dem 10. April, nach einem milden Winter früher. Etwa 2 Wochen später folgt das Vertikutieren.
 
 ### Wie oft im Jahr düngt man den Rasen?
 
-Höchstens viermal: Startdünger (im März, in Ostdeutschland, Bayern und Österreich bis Anfang April), Sommerdünger (Mai oder Juni), Herbstdünger (September oder Oktober) und Winterdünger (November), mit mindestens 90 Tagen Abstand, außer beim Winterdünger (45 Tage nach dem Herbstdünger).
+Höchstens viermal: Starterdünger (im März, in Ostdeutschland, Bayern und Österreich bis Anfang April), Sommerdünger (Mai oder Juni), Herbstdünger (September oder Oktober) und Winterdünger (November), mit mindestens 90 Tagen Abstand, außer beim Winterdünger (45 Tage nach dem Herbstdünger).
 
 ### Welcher Monat ist für den Rasen der wichtigste?
 

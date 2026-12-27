@@ -16,6 +16,7 @@ import { ouvert } from "../lib/ouverture";
 import { dateEcrite, langueActive, LANGUES_OUVERTES, localeActive, T, t, tMessage, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
 import { enFrance } from "../lib/planEntretien";
+import { heureDeParis } from "../lib/heureJardin";
 
 // Interrupteur des réglages (même dessin que les consentements)
 function Interrupteur({ on }) {
@@ -48,6 +49,9 @@ export default function Settings() {
   const { signOut } = useClerk();
   const { getToken } = useAuth();
   const { isPaid, isAdmin, refresh } = useSubscription();
+  // Abonné, même en retard de paiement (carte à mettre à jour) ; ni essai, ni Premium offert
+  const { isSubscribed: actif, subscriptionStatus: statut } = user?.publicMetadata || {};
+  const abonne = !isAdmin && (actif === true || (!!statut && statut !== "canceled"));
   const { history } = useHistory();
   const { profile, saveProfile } = useProfile();
   // Préférences des notifications (src/lib/preferencesNotifs.json) : champ « notifs » du profil, lu par la tâche du matin
@@ -417,7 +421,7 @@ export default function Settings() {
               {PREFS.heures.map(h => (
                 <div key={h.h} role="button" onClick={() => majNotifs({ heure: h.h })} style={{ ...choix(heure === h.h), flex:1, textAlign:"center", marginBottom:0 }}>
                   <div style={{ fontSize:13, fontWeight:700, color: heure === h.h ? "#a5d6a7" : "#e8f5e9" }}>{t(h.label)}</div>
-                  {h.desc && <div style={{ fontSize:10, color:"#81c784" }}>{t(h.desc)}</div>}
+                  {h.desc && heureDeParis(profile) && <div style={{ fontSize:10, color:"#81c784" }}>{t(h.desc)}</div>}
                 </div>
               ))}
             </div>
@@ -595,14 +599,14 @@ export default function Settings() {
 
         {/* ═══════════════════════════════════════════════════════════════ */}
         {/* MENTION 10 AVOCAT — Gérer mon abonnement Stripe Customer Portal */}
-        {/* Visible uniquement si l'utilisateur a un abonnement Premium     */}
-        {/* (les admins n'ont pas de Stripe customer attaché → caché)       */}
+        {/* Visible uniquement si l'utilisateur a un abonnement Premium,    */}
+        {/* même en retard de paiement ; ni essai, ni Premium offert        */}
         {/* ═══════════════════════════════════════════════════════════════ */}
-        {isPaid && !isAdmin && (
+        {abonne && (
           <div style={{ ...card(), background:"rgba(33,150,243,0.04)", border:"1px solid rgba(33,150,243,0.2)" }}>
             <div style={cardTitle}><span>{t("💳 Mon abonnement Premium")}</span></div>
-            <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Gérez votre abonnement Mongazon360<0>®</0> Premium en toute autonomie via le portail sécurisé Stripe :"} balises={[<sup style={{ fontSize:7 }} />]} /></div>
-            <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Voir et télécharger vos factures<0/>• Mettre à jour votre moyen de paiement<1/>• Modifier votre adresse de facturation<2/>• <3>Résilier votre abonnement en 1 clic</3>"} balises={[<br/>, <br/>, <br/>, <strong style={{ color:"#90caf9" }} />]} />
+            <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Gère ton abonnement Mongazon360<0>®</0> Premium sur le portail sécurisé de Stripe :"} balises={[<sup style={{ fontSize:7 }} />]} /></div>
+            <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Voir et télécharger tes factures<0/>• Mettre à jour ton moyen de paiement<1/>• Modifier ton adresse de facturation<2/>• <3>Résilier ton abonnement en 1 clic</3>"} balises={[<br/>, <br/>, <br/>, <strong style={{ color:"#90caf9" }} />]} />
             </div>
 
             {portalError && (
@@ -627,7 +631,7 @@ export default function Settings() {
               {portalLoading ? t("⏳ Ouverture...") : t("🔑 Gérer ou résilier mon abonnement")}
             </button>
 
-            <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, textAlign:"center", lineHeight:1.5 }}>{t("🔒 Portail sécurisé hébergé par Stripe — Vous serez redirigé puis ramené ici")}</div>
+            <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, textAlign:"center", lineHeight:1.5 }}>{t("🔒 Portail sécurisé hébergé par Stripe : tu reviens ici ensuite")}</div>
           </div>
         )}
 

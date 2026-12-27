@@ -1,12 +1,12 @@
 // api/partenaires.cjs — paysagistes partenaires (décision de Jordan du 31/10/2026, CLAUDE.md « Paysagistes partenaires ») :
 // formulaire de la page /partenaires → demande enregistrée (table partenaires_demandes, serveur uniquement), email à
 // contact@mongazon360.fr (« répondre » va directement à l'entreprise) et accusé de réception à l'entreprise.
-// Partenaires = fournisseurs de leads payants (au contact, puis commission au contrat signé) : tarifs envoyés avec la réponse.
+// Partenaires = paysagistes qui paient chaque contact accepté, sans commission : tarifs envoyés avec la réponse.
 // POST /api/send?type=partenaire   corps : { entreprise, siret, contact, email, telephone, code_postal, rayon_km,
 //   services[], message, source, campagne, piege, duree }
 // Anti-robots : « piege » (champ caché) rempli ou formulaire envoyé moins de 3 s après l'ouverture de la page (« duree », ms)
 // → réponse « ok » sans rien enregistrer ; 20 demandes par heure au plus (l'accusé de réception ne doit pas servir à
-// envoyer des emails en masse).
+// envoyer des emails en masse). Durées de conservation : tâche du matin (entretien, api/pros.cjs).
 const { reportServerError } = require("./alerting.cjs");
 const { envoyerEmail } = require("./resend.cjs");
 const SERVICES = require("../src/lib/servicesPartenaires.json");
@@ -78,7 +78,7 @@ function accuseReception(d) {
     subject: "Votre demande de partenariat Mongazon360",
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1f2d24;line-height:1.6;max-width:600px">
 <p>Bonjour ${esc(d.contact)},</p>
-<p>Merci pour la demande de partenariat de <strong>${esc(d.entreprise)}</strong>. Elle est bien arrivée.</p>
+<p>Merci pour votre demande de partenariat (<strong>${esc(d.entreprise)}</strong>). Elle est bien arrivée.</p>
 <p>Nous l'étudions et revenons vers vous sous 2 jours ouvrés avec nos conditions et nos tarifs.</p>
 <p>Pour toute question, répondez simplement à cet email.</p>
 <p>L'équipe Mongazon360<br/><a href="https://mongazon360.fr" style="color:#2e7d32">mongazon360.fr</a></p></div>`,
@@ -108,9 +108,6 @@ async function handler(req, res) {
 
     const { data: ligneEnregistree, error } = await supabase.from("partenaires_demandes").insert(demande).select("id").single();
     if (error) throw error;
-    // Conservation (politique de confidentialité, 5.5) : 3 ans après la demande, sauf partenariat conclu
-    await supabase.from("partenaires_demandes").delete()
-      .lt("created_at", new Date(Date.now() - 3 * 365.25 * 864e5).toISOString()).neq("statut", "acceptee");
 
     try {
       await envoyerEmail(emailInterne(demande));

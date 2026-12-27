@@ -7,7 +7,7 @@ import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import ARROSAGE from "./arrosageSol.json";
 import { MONTHLY_PLAN, pluieSuffit, typesGazon } from "./lawn";
-import { engraisOrganique, moisCalendrier, zoneClimatique, hasRobotTondeuse, hasArrosageAuto } from "./planEntretien";
+import { engraisOrganique, moisCalendrier, zoneClimatique, zoneEcrite, hasRobotTondeuse, hasArrosageAuto } from "./planEntretien";
 import { decimales, jourMois, langueActive, localeActive, nomMois, t } from "./langue";
 
 // Plan proposé : celui de l'année suivante à partir d'octobre
@@ -22,8 +22,8 @@ export function planAnnuel(profile, annee) {
   const z = ZONES[cle];
   const mois = (id) => moisCalendrier(id, cle, profile);
   const naturel = profile?.objectif === "naturel", organique = engraisOrganique(profile);
-  // Gazon rustique : 2 engrais par an au plus (base, « Gazons Spécifiques »)
-  const parSaison = typesGazon(profile).includes("rustique") ? t("2 fois par an au plus sur ton gazon.") : t("Une application sur la période.");
+  // Gazon rustique : 2 engrais organiques par an (base, « Gazons Spécifiques »)
+  const parSaison = typesGazon(profile).includes("rustique") ? t("2 par an sur ton gazon : un au printemps, un à l'automne.") : t("Une application sur la période.");
   const robot = hasRobotTondeuse(profile);
   const gazon = TONTE.types[TONTE.alias[profile?.pelouse] || "universel"];
   const hauteur = (m, entreParentheses) => {
@@ -84,7 +84,7 @@ export function planAnnuel(profile, annee) {
   };
 
   return {
-    annee, zone: t(z.label), surface: profile?.surface || null,
+    annee, zone: zoneEcrite(profile).titre, surface: profile?.surface || null,
     mois: Array.from({ length: 12 }, (_, i) => ({ num: i + 1, nom: nomMois(i + 1), items: items(i + 1) })),
   };
 }
@@ -100,6 +100,6 @@ export function htmlPlanAnnuel(plan, prenom, note) {
 h2{font-size:15px;margin:4px 0}ul{margin:0;padding-left:16px}li{margin:4px 0;line-height:1.45}
 footer{margin-top:18px;color:#6b8f75;font-size:10px}</style></head><body>
 <h1>🌿 ${esc(t("Mon plan gazon {annee}", { annee: plan.annee }))}${prenom ? ` — ${esc(prenom)}` : ""}</h1>
-<div class="sous">${esc([t("Zone {zone}", { zone: plan.zone }), plan.surface && `${plan.surface} m²`, t("dates indicatives : l'app ajuste chaque jour selon la météo")].filter(Boolean).join(" · "))}</div>
+<div class="sous">${esc([plan.zone, plan.surface && `${plan.surface} m²`, t("dates indicatives : l'app ajuste chaque jour selon la météo")].filter(Boolean).join(" · "))}</div>
 ${note ? `<p>${esc(note)}</p>` : ""}${mois}<footer>Mongazon360® · mongazon360.fr · ${esc(t("plan établi selon ton profil le {date}", { date: new Date().toLocaleDateString(localeActive()) }))}</footer></body></html>`;
 }

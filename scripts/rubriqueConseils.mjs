@@ -8,13 +8,15 @@
 // Vignette de chaque article : public/images/conseils/vignettes/<slug>.webp (480 × 300, photo de son sujet et de sa saison),
 // sinon l'icône de son thème. Styles communs avec les articles (en-tête, cartes) : CSS_MAGAZINE, scripts/conseils-template.mjs.
 // En anglais (/en/guides) et en allemand (/de/ratgeber), même page avec les articles traduits (scripts/langueSite.mjs), sans le quiz
-// d'hiver ni l'outil du calendrier, en français seulement ; mots vides et synonymes de chaque langue : src/lib/themesConseils.json.
+// d'hiver, en français seulement ; mots vides et synonymes de chaque langue : src/lib/themesConseils.json.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, themesLangue, THEME, PLAY, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
+import { page, lien, esc, typo, themesLangue, THEME, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
   etiquette, iconeTheme, CSS_MAGAZINE } from "./conseils-template.mjs";
 import { ARTICLES, enFrancais, langueSite, t, tn } from "./langueSite.mjs";
+import { parCommune } from "./calendrierPelouse.mjs";
 import { blocQuiz, CSS_QUIZ, SEMAINE_LIGUE } from "./quizArticle.mjs";
 import { duMoment, moisDe, saisonDe, jourParis } from "../src/lib/conseilSemaine.mjs";
+import { LIEN_PLAY } from "../src/lib/platform.js";
 
 const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
 const DIAG = lire("../src/lib/diagnosticExemple.json");
@@ -75,7 +77,7 @@ const CSS_RUBRIQUE = `
 .outil{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;margin:18px 0 0;padding:20px 28px;border-radius:24px;background:#fff;border:1px solid #c5e1c9}
 .outil h2{margin:0 0 4px;font-size:22px;line-height:1.25}.outil p{margin:0;font-size:16px;line-height:1.5;color:#3b4d41}
 .outil form{flex:none;display:flex;gap:6px;margin:0;padding:5px 5px 5px 14px;border-radius:14px;background:#f6f8f4;border:1px solid #b9d3bd}.outil form:focus-within{border-color:#2e7d32;outline:2px solid #a5d6a7}
-.outil input{width:170px;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:#1f2d24}.outil .btn{border:none;cursor:pointer;font:inherit;font-size:15px;font-weight:700;padding:11px 15px;border-radius:10px;white-space:nowrap}
+.outil input{width:170px;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:#1f2d24}.outil .btn{border:none;cursor:pointer;font:inherit;font-size:15px;font-weight:700;padding:11px 15px;border-radius:10px;white-space:nowrap;text-align:center}
 .appli{margin:26px 0 8px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#1a4731 0%,#0f2e1f 100%);color:#e8f5e9}
 .appli .haut{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:30px 30px 18px}
 .appli .sur{margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a5d6a7}
@@ -155,16 +157,19 @@ export function indexPage(articles, versions) {
 <h2 id="titre-reprise">🌱 ${t("Préparez le printemps")}</h2><p>${typo(t("Tonte, engrais, semis, scarification : les guides à lire maintenant pour bien préparer votre pelouse au printemps."))}</p></div>
 <div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(t(PRINTEMPS.bouton))}</a><small>${typo(t("{ligne}, avec un compte gratuit", { ligne: esc(t(PRINTEMPS.ligne)) }))}</small></div></div>
 <div class="guides">${guides.map(guide).join("")}</div></section>` : "";
-  // Outil « Le calendrier de ma pelouse » : la commune passe dans le fragment de l'adresse, jamais envoyé au serveur
-  const outil = enFrancais() && `<section class="outil" data-quiz="${semainesCachees(...DATES_OUTIL)}" aria-labelledby="titre-outil"><div><h2 id="titre-outil">📅 Le calendrier de ma pelouse</h2>
-<p>${typo("Première tonte, semis, engrais, scarification : les dates de votre commune.")}</p></div>
-<form action="/calendrier-pelouse#regions" method="get"><label class="sr" for="ville">Votre commune ou votre code postal</label><input id="ville" type="search" placeholder="Votre commune" autocomplete="off" enterkeyhint="go" required minlength="2" maxlength="80" /><button class="btn" type="submit">Voir mes dates</button></form></section>
+  // Outil « Le calendrier de ma pelouse » : la commune passe dans le fragment de l'adresse, jamais envoyé au serveur ; en anglais,
+  // une seule zone : un lien
+  const { calendrier } = langueSite();
+  const outil = `<section class="outil" data-quiz="${enFrancais() ? semainesCachees(...DATES_OUTIL) : ""}" aria-labelledby="titre-outil"><div><h2 id="titre-outil">📅 ${t("Le calendrier de ma pelouse")}</h2>
+<p>${typo(t("Première tonte, semis, engrais, scarification : les dates de votre commune."))}</p></div>
+${parCommune() ? `<form action="${calendrier}#regions" method="get"><label class="sr" for="ville">${t("Votre commune ou votre code postal")}</label><input id="ville" type="search" placeholder="${t("Votre commune")}" autocomplete="off" enterkeyhint="go" required minlength="2" maxlength="80" /><button class="btn" type="submit">${t("Voir mes dates")}</button></form>`
+    : `<a class="btn" href="${calendrier}">${t("Voir mes dates")}</a>`}</section>
 `;
   const tri = `<script>(function(){${SEMAINE_LIGUE}
 var s=document.querySelector(".reprise"),o=document.querySelector(".outil"),m=+jourParis().slice(5,7),n=String(semaineLigue()),k=0;
 function quiz(e){return e.getAttribute("data-quiz").split(" ").indexOf(n)>=0;}
 if(s){[].forEach.call(s.querySelectorAll(".guide"),function(g){g.hidden=k>=${GUIDES_MONTRES}||quiz(g);if(!g.hidden)k++;});s.hidden=!k||(m>2&&m<12);}
-if(o){o.hidden=quiz(o);o.querySelector("form").addEventListener("submit",function(e){e.preventDefault();location.href="/calendrier-pelouse#commune="+encodeURIComponent(this.querySelector("input").value.trim());});}})();</script>`;
+if(o){o.hidden=quiz(o);var f=o.querySelector("form");if(f)f.addEventListener("submit",function(e){e.preventDefault();location.href="${calendrier}#commune="+encodeURIComponent(this.querySelector("input").value.trim());});}})();</script>`;
 
   const bob = lien(THEME.bob.cible, "bob-rubrique", CAMPAGNE);
   const probleme = (p) => `<li>⚠️ ${esc(t(p.nom))}</li>`;
@@ -184,7 +189,7 @@ if(o){o.hidden=quiz(o);o.querySelector("form").addEventListener("submit",functio
   const appli = `<section class="appli" aria-labelledby="titre-appli"><div class="haut"><div>
 <p class="sur">📱 ${t("L'app gratuite")}</p><h2 id="titre-appli">${t("Ce que fait l'app Mongazon360")}</h2>
 <p>${typo(t("Les conseils de cette page, appliqués à votre pelouse : votre région, la météo de votre commune, votre sol. Chaque jour, l'app vous dit quoi faire, et Bob répond à vos questions."))}</p>
-<div class="ctas"><a class="btn grand" href="${lien(THEME.diagnostic.cible, "diagnostic-rubrique", CAMPAGNE)}">📸 ${t("Diagnostic photo gratuit")}</a><a class="btn grand clair" href="${lien(THEME.plan.cible, "plan-rubrique", CAMPAGNE)}">${t("Créer mon compte gratuit")}</a>${enFrancais() ? `<a class="btn play" hidden href="${PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Drubrique%26utm_campaign%3D${CAMPAGNE}">Télécharger sur Google Play</a>` : ""}</div>
+<div class="ctas"><a class="btn grand" href="${lien(THEME.diagnostic.cible, "diagnostic-rubrique", CAMPAGNE)}">📸 ${t("Diagnostic photo gratuit")}</a><a class="btn grand clair" href="${lien(THEME.plan.cible, "plan-rubrique", CAMPAGNE)}">${t("Créer mon compte gratuit")}</a>${enFrancais() ? `<a class="btn play" hidden href="${LIEN_PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Drubrique%26utm_campaign%3D${CAMPAGNE}">Télécharger sur Google Play</a>` : ""}</div>
 <p class="petit">${typo(t("Le premier diagnostic est offert, sans créer de compte."))}</p></div>
 <figure class="tel"><div class="ecran"><img src="${esc(DIAG.photo)}" alt="${t("Notre pelouse clairsemée, avant le regarnissage")}" loading="lazy" width="1200" height="800" />
 <div class="res"><p class="titre">📸 ${t("Diagnostic de Bob")}</p><div class="score"><b>${DIAG.analysis.score_visuel}</b><span>/100 · ${esc(t(DIAG.analysis.etat_general))} ${DIAG.analysis.emoji}</span></div>
@@ -299,5 +304,5 @@ if(location.hash==="#recherche")setTimeout(function(){champ.focus();},200);})();
   return page({ title: t("Conseils gazon : entretien de la pelouse saison par saison — Mongazon360®"),
     description: t("Guides pratiques pour une belle pelouse toute l'année : regarnissage, scarification, mousse, engrais, tonte et arrosage, saison par saison."),
     path: rubrique, ogType: "website", jsonLd, campagne: CAMPAGNE, hub: true, avant, versions,
-    body: `${reprise}${outil || ""}${tri}${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE + (enFrancais() ? CSS_QUIZ : "") });
+    body: `${reprise}${outil}${tri}${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE + (enFrancais() ? CSS_QUIZ : "") });
 }

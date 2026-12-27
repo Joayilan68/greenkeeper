@@ -13,6 +13,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 const { aTraduire } = require("./langue.cjs"); // textes affichés par l'app dans la langue de l'utilisateur
+const { ouvert } = require("./ouverture.cjs");
 const CLIMAT = require("../src/lib/zonesClimat.json");
 
 // Zone climatique en France : première règle qui convient (une borne absente n'écarte aucun lieu), centre sans GPS
@@ -27,11 +28,16 @@ function zoneFromLatLon(lat, lon) {
 function zoneDuJardin(p) {
   const pays = CLIMAT.pays[p?.pays];
   if (!pays?.zone) return zoneFromLatLon(p?.lat, p?.lon);
-  return pays.ardennes && p.lat < pays.ardennes.provinces[p.departement] ? pays.ardennes.zone : pays.zone;
+  const [zone, latSous] = pays.regions?.[p.departement] || [];
+  return zone && !(p.lat >= latSous) ? zone : pays.zone;
 }
+// Nom de cette zone : hors de France, celui du lieu (« Irlande »), que « Ouest » ne dirait pas
+const nomDeZone = (p) => CLIMAT.pays[p?.pays]?.noms?.[zoneDuJardin(p)]?.[0] || ZONES[zoneDuJardin(p)].label;
+const fuseauJardin = (p) => CLIMAT.pays[p?.pays]?.fuseau || "Europe/Paris";
 
 // Jardin dans un pays que l'app ne couvre pas encore : ni calendrier, ni date, ni rappel de saison
-const paysCouvert = (p) => !p?.pays || p.pays in CLIMAT.pays;
+const PAYS_COUVERTS = Object.keys(CLIMAT.pays).filter((code) => ouvert("pays", code));
+const paysCouvert = (p) => !p?.pays || PAYS_COUVERTS.includes(p.pays);
 const zoneMeteo = (p) => (paysCouvert(p) ? zoneDuJardin(p) : "hors"); // pour la date de 1re tonte (api/weather.js)
 // Jardin en France, outre-mer compris (« Besoin d'un pro ? », lois françaises) ; liens Amazon.fr : pas dans tous les pays couverts
 const enFrance = (p) => !p?.pays || p.pays === "FR" || CLIMAT.outreMer.includes(p.pays);
@@ -40,7 +46,7 @@ const liensAmazon = (p) => enFrance(p) || Boolean(CLIMAT.pays[p.pays]?.amazon);
 // ── Prochaine fenêtre indicative (texte) selon la zone et le mois courant ────
 // Sert au message de blocage. Les mois sont INDICATIFS (la vraie décision = sol réel).
 
-// ── Données des 7 zones : fenêtres de semis en DATES FINES + temp. sol ────────
+// ── Données des zones : fenêtres de semis en DATES FINES + temp. sol ────────
 // Chaque fenêtre = { debutPossible, debutOptimal, finOptimal } en [mois, jour].
 // Verdict : avant debutPossible → bloqué (trop tôt) ; entre debutPossible et
 // debutOptimal → avertissement ; dans [debutOptimal, finOptimal] → feu vert ;
@@ -119,11 +125,11 @@ function verdictDate(zone, dateSemis) {
 function canSow({ zoneKey, lat, lon, soilTemp, dateSemis, soilTempSource = "reel" }) {
   const zone = ZONES[zoneKey || zoneFromLatLon(lat, lon)] || ZONES.centre;
   const vd = verdictDate(zone, dateSemis);
-  if (!vd) return { verdict: "bloque", motif: "date_invalide", zone: zone.label };
+  if (!vd) return { verdict: "bloque", motif: "date_invalide" };
 
   if (vd.statut === "trop_tot") {
     const { saison, debutPossible } = vd.prochaine;
-    return { verdict: "bloque", motif: "hors_saison", zone: zone.label, saison, date: debutPossible };
+    return { verdict: "bloque", motif: "hors_saison", saison, date: debutPossible };
   }
 
   const optimal = vd.statut === "optimal", mesure = typeof soilTemp === "number";
@@ -131,7 +137,7 @@ function canSow({ zoneKey, lat, lon, soilTemp, dateSemis, soilTempSource = "reel
   return {
     verdict: optimal && !sens ? "feu_vert" : "avertissement",
     motif: !optimal ? "bientot" : sens ? "sol" : "optimal",
-    zone: zone.label, saison: vd.fenetre, date: vd.f.debutOptimal,
+    saison: vd.fenetre, date: vd.f.debutOptimal,
     sol: sens && { sens, temperature: Math.round(soilTemp), min: zone.soilMin, max: zone.soilMax },
     estime: !mesure && soilTempSource === "estime",
   };
@@ -326,4 +332,5 @@ function currentPhase({ type, dateSemis, today }) {
   };
 }
 
-module.exports = { canSow, zoneFromLatLon, zoneDuJardin, zoneMeteo, paysCouvert, enFrance, liensAmazon, ZONES, currentPhase };
+module.exports = { canSow, zoneFromLatLon, zoneDuJardin, nomDeZone, zoneMeteo, fuseauJardin, PAYS_COUVERTS, paysCouvert, enFrance, liensAmazon,
+  ZONES, currentPhase };

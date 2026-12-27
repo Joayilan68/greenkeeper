@@ -16,6 +16,7 @@ export function WeatherProvider({ children, isPaid }) {
   const lieu = location || jardin;
   const [weather, setWeather]       = useState(null);
   const [station, setStation]       = useState(null); // dernière mesure de la station connectée (Mes équipements)
+  const [recueLe, setRecueLe]       = useState(null); // Open-Meteo en panne : date de la dernière météo reçue, servie à la place
   const [weekWeather, setWeek]      = useState([]);
   const [alerts, setAlerts]         = useState([]);
   const [loading, setLoading]       = useState(false);
@@ -85,6 +86,7 @@ export function WeatherProvider({ children, isPaid }) {
       const d = await r.json();
       if (remplacee()) return;
       setStation(d.station || null);
+      setRecueLe(d.recue_le || null);
       const daily = d.daily;
       const days = daily.time.map((date, i) => ({
         date,
@@ -125,7 +127,7 @@ export function WeatherProvider({ children, isPaid }) {
 
   return (
     <WeatherContext.Provider value={{
-      location, locationName: location ? locationName : jardin?.nom || "", weather, weekWeather, alerts, station,
+      location, locationName: location ? locationName : jardin?.nom || "", weather, weekWeather, alerts, station, recueLe,
       loading, locLoading, error, fetchLocation, refreshLocation, isPaid,
       enAttente: Boolean(lieu) && !lue,
     }}>

@@ -1,7 +1,8 @@
 // scripts/prospectus.mjs — prospectus A5 recto verso pour les paysagistes (demande de Jordan du 24/12/2026 : « identique à celui
 // du site partenaire »). Mêmes textes que la page « Devenir partenaire » (PARTENAIRES, scripts/conseils-template.mjs), mêmes
 // travaux (src/lib/servicesPartenaires.json), identité de l'éditeur (src/lib/editeur.json) ; jamais de tarif.
-// Créé ici, à la main, pas à chaque construction du site : NODE_PATH=$(npm root -g) node scripts/prospectus.mjs
+// Créé ici, à la main, pas à chaque construction du site, avec les textes de la production (enAttente.json) :
+//   VERCEL_ENV=production NODE_PATH=$(npm root -g) node scripts/prospectus.mjs
 //   → medias/prospectus/prospectus-paysagistes.pdf (A5, à lire ou à joindre) et prospectus-paysagistes-imprimeur.pdf (3 mm de
 //   fonds perdus de chaque côté : 154 × 216 mm). À refaire quand un de ces textes change. Il faut Playwright (Chromium) et les
 //   polices Inter et Noto Color Emoji ; l'impression s'arrête si un texte dépasse sa page.
@@ -44,15 +45,15 @@ h1{font-family:"Inter Display",Inter,sans-serif;font-size:25pt;line-height:1.12;
 .points li:before{content:"✓";position:absolute;left:0;top:.2mm;width:4.6mm;height:4.6mm;border-radius:50%;background:#dff0e0;color:#2e7d32;font-weight:800;font-size:7.5pt;line-height:4.6mm;text-align:center}
 .appel{position:absolute;left:0;right:0;bottom:0;padding:6mm ${10 + fp}mm ${6 + fp}mm;background:#1a4731;color:#fff;display:flex;align-items:center;gap:6mm}
 .qr{flex:none;border-radius:1.6mm}.appel b.gros{display:block;font-size:14pt;line-height:1.2;margin-bottom:1.6mm}.appel p{font-size:9.6pt;line-height:1.45}.appel .adresse{font-weight:700;font-size:11pt;color:#a5d6a7}
-.verso{padding:${8 + fp}mm ${10 + fp}mm 0}
-h2{font-size:12.6pt;line-height:1.2;color:#1a4731;margin:4.8mm 0 2.4mm;padding-top:1.8mm;position:relative}h2:before{content:"";position:absolute;left:0;top:0;width:9mm;height:.7mm;border-radius:1mm;background:#43a047}
+.verso{padding:${7 + fp}mm ${10 + fp}mm 0}
+h2{font-size:12.6pt;line-height:1.2;color:#1a4731;margin:3.9mm 0 2.1mm;padding-top:1.8mm;position:relative}h2:before{content:"";position:absolute;left:0;top:0;width:9mm;height:.7mm;border-radius:1mm;background:#43a047}
 .verso h2:first-child{margin-top:0}
 .carte{background:#fff;border:.25mm solid #dde7dc;border-radius:2.4mm}
 .etapes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}.etapes li{padding:3mm 3.2mm;font-size:8.6pt;line-height:1.42}
 .etapes i{display:block;width:6mm;height:6mm;border-radius:50%;background:#43a047;color:#fff;font-style:normal;font-weight:700;font-size:9pt;line-height:6mm;text-align:center;margin-bottom:1.4mm}.etapes b{display:block;color:#1a4731;font-size:9.4pt;line-height:1.25;margin-bottom:.9mm}
 .travaux{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1.6mm 3mm}.travaux li{display:flex;align-items:center;gap:2.4mm;padding:1.5mm 2.8mm;font-size:8.7pt;font-weight:600;line-height:1.25}.travaux span{font-size:11pt;line-height:1}
-.conditions{list-style:none;display:grid;gap:1.6mm;font-size:9pt}.conditions li{display:flex;gap:2.6mm}.conditions span{flex:none}
-.questions{display:grid;gap:2.2mm;font-size:8.8pt;line-height:1.42}.questions b{display:block;color:#1a4731}
+.conditions{list-style:none;display:grid;gap:1.3mm;font-size:9pt}.conditions li{display:flex;gap:2.6mm}.conditions span{flex:none}
+.questions{display:grid;gap:1.8mm;font-size:8.8pt;line-height:1.42}.questions b{display:block;color:#1a4731}
 .bas{position:absolute;left:0;right:0;bottom:0;padding:3.6mm ${10 + fp}mm ${4.2 + fp}mm;background:#1a4731;color:#fff;font-size:9pt;line-height:1.5}
 .bas p{white-space:nowrap}.bas b{color:#a5d6a7}.bas small{display:block;margin-top:1mm;font-size:6.4pt;line-height:1.4;color:#c4d8c9}`;
 

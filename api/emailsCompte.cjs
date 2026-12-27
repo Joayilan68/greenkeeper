@@ -38,9 +38,11 @@ const cadre = (contenu, pied) => `<!DOCTYPE html><html lang="${langueActive()}">
 </div></body></html>`;
 
 // Email court : un titre et un texte. « conseil » : relais d'une notification pour un compte sans notification autorisée ;
-// « alerte » : météo urgente, à un compte qui accepte les emails de Mongazon360 ; « vanne » : message de service
+// « alerte » : météo urgente, à un compte qui accepte les emails de Mongazon360 ; « vanne » et « robot » : messages de service
 function messageCourt({ email, prenom, titre, texte, chemin = "/today", genre = "conseil" }) {
   const nom = esc(prenom || t("jardinier"));
+  const equipement = (raison) => ({ bonjour: t("Bonjour {prenom},", { prenom: nom }),
+    astuce: t("📲 Astuce : <a>installe l'app sur ton téléphone</a> et autorise ses notifications pour recevoir ces alertes en direct."), raison });
   const { bonjour, astuce, raison } = {
     conseil: () => ({ bonjour: t("Bonjour {prenom}, voici le conseil de Bob :", { prenom: nom }),
       astuce: t("📲 Astuce : <a>installe l'app sur ton téléphone</a> et autorise ses notifications pour recevoir ces conseils en direct plutôt que par email."),
@@ -48,13 +50,12 @@ function messageCourt({ email, prenom, titre, texte, chemin = "/today", genre = 
     alerte: () => ({ bonjour: t("Bonjour {prenom}, voici l'alerte du jour :", { prenom: nom }),
       astuce: t("📲 Astuce : <a>installe l'app sur ton téléphone</a> et autorise ses notifications pour recevoir ces alertes en direct."),
       raison: t("Tu reçois cet email car tu as accepté les emails de Mongazon360. <a>Ne plus les recevoir</a>") }),
-    vanne: () => ({ bonjour: t("Bonjour {prenom},", { prenom: nom }),
-      astuce: t("📲 Astuce : <a>installe l'app sur ton téléphone</a> et autorise ses notifications pour recevoir ces alertes en direct."),
-      raison: t("Tu reçois cet email car tu as lancé un arrosage depuis Mongazon360.") }),
+    vanne: () => equipement(t("Tu reçois cet email car tu as lancé un arrosage depuis Mongazon360.")),
+    robot: () => equipement(t("Tu reçois cet email car tu as mis ton robot au repos depuis Mongazon360.")),
   }[genre]();
   return {
     from: genre === "alerte" ? DE : deBob(), to: [email], subject: genre === "alerte" ? `🌿 [Mongazon360®] ${titre}` : titre,
-    ...(genre === "vanne" ? {} : { headers: { "List-Unsubscribe": `<${PARAMETRES}>` } }),
+    ...(["vanne", "robot"].includes(genre) ? {} : { headers: { "List-Unsubscribe": `<${PARAMETRES}>` } }),
     html: cadre(`<div style="font-size:13px;color:#888;margin-bottom:8px;">${bonjour}</div>
     <div style="padding:16px;background:#f9fbe7;border-radius:12px;border-left:4px solid #43a047;margin-bottom:24px;">
       <div style="font-size:17px;font-weight:800;color:#1a4731;margin-bottom:6px;">${esc(titre)}</div>

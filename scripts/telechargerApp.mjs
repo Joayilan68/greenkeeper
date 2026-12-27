@@ -9,10 +9,10 @@
 // Mesure : étape « app_telecharger » de funnel_events, au premier geste d'une personne, robots et comptes connectés exclus ;
 // meta.action : « vue » (une fois par onglet), « google_play » ou « ouvrir » ; meta.appareil, meta.source et meta.campagne.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, enTete, PLAY, SOURCES, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE,
+import { page, lien, esc, typo, enTete, SOURCES, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE,
   CSS_CARTES } from "./conseils-template.mjs";
 import { sourceVisite } from "../src/lib/origineVisite.mjs";
-import { ROBOT_UA, PAQUET_ANDROID } from "../src/lib/platform.js";
+import { LIEN_PLAY, ROBOT_UA, PAQUET_ANDROID } from "../src/lib/platform.js";
 
 const SITE = "https://mongazon360.fr";
 const CHEMIN = "/telecharger";
@@ -24,7 +24,7 @@ const QR = { taille: 33, trace: "M0 0h7v1h-7zM9 0h2v1h-2zM13 0h1v1h-1zM16 0h2v1h
 
 // attribut : « data-pour » (montré sur cet appareil seulement) ou « data-sans » (caché sur cet appareil)
 const ouvrir = (texte, classe, attribut = "") => `<a class="${classe}"${attribut && ` ${attribut}`} href="${lien("/", "app-telecharger", CAMPAGNE)}" data-app="ouvrir">${texte}</a>`;
-const googlePlay = (attribut = "") => `<a class="btn"${attribut && ` ${attribut}`} href="${PLAY}&amp;referrer=utm_source%3Dsite%26utm_medium%3Dtelecharger" data-app="google_play">Télécharger sur Google Play</a>`;
+const googlePlay = (attribut = "") => `<a class="btn"${attribut && ` ${attribut}`} href="${LIEN_PLAY}&amp;referrer=utm_source%3Dsite%26utm_medium%3Dtelecharger" data-app="google_play">Télécharger sur Google Play</a>`;
 // Le bouton de l'appareil qui lit la page (les 4 sont dans la page, un seul est montré)
 const BOUTONS = `${googlePlay('data-pour="android"')}<a class="btn" data-pour="iphone" href="#iphone">Installer sur mon iPhone, en 3 gestes</a><a class="btn" data-pour="ordinateur" href="#ordinateur">L'avoir sur mon téléphone</a>${ouvrir("Ouvrir l'accueil", "btn", 'data-pour="app"')}`;
 
@@ -89,7 +89,7 @@ export function telechargerPage() {
   const titre = "Télécharger l'app Mongazon360";
   const description = "Installez l'app Mongazon360, gratuite : sur Android avec Google Play, sur iPhone en 3 gestes. Chaque jour, quoi faire dans votre pelouse selon votre météo.";
   const jsonLd = { "@context": "https://schema.org", "@graph": [
-    { "@type": "MobileApplication", name: "Mongazon360", url: `${SITE}${CHEMIN}`, installUrl: PLAY, operatingSystem: "Android, iOS",
+    { "@type": "MobileApplication", name: "Mongazon360", url: `${SITE}${CHEMIN}`, installUrl: LIEN_PLAY, operatingSystem: "Android, iOS",
       applicationCategory: "LifestyleApplication", inLanguage: "fr", image: `${SITE}/icon-512x512.png`, description,
       offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" } },
     { "@type": "FAQPage", mainEntity: QUESTIONS.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) },
@@ -97,7 +97,7 @@ export function telechargerPage() {
       { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Télécharger l'app", item: `${SITE}${CHEMIN}` }] }] };
   const avant = APPAREIL + enTete({ id: "titre-telecharger", photo: "/images/presse/bandeau.webp", page: "Télécharger l'app",
-    puces: [["android", "🤖 Android"], ["iphone", "🍏 iPhone"], ["ordinateur", "💻 Ordinateur"]], titre: "Votre pelouse, dans votre poche",
+    puces: [["android", "🤖 Android"], ["iphone", "🍏 iPhone"], ["ordinateur", "💻 Ordinateur"]], titre: "Le bon geste, au\u00a0bon\u00a0moment, pour\u00a0votre\u00a0pelouse",
     chapo: "Chaque jour, l'app vous dit quoi faire et quand, selon la météo de votre commune. Elle vous prévient avant le gel, la canicule et la pluie. Gratuite, sans carte bancaire.",
     actions: BOUTONS + ouvrir("Essayer sans installer", "sec", 'data-sans="app"') });
   const article = typo(`<article>
@@ -116,7 +116,7 @@ export function telechargerPage() {
 ${ouvrir("Ouvrir l'app ici", "btn")}</div></div></section></div>
 <h2 id="chaque-jour">Ce qu'elle fait pour vous, chaque jour</h2>
 <div class="poche"><figure class="telephone"><img src="/images/app/aujourdhui.webp" alt="L'écran Aujourd'hui de l'app : météo du jour, arrosage recommandé, tonte à 5-6 cm" width="600" height="954" loading="lazy" /><figcaption>Un jour de mai, avec Premium</figcaption></figure>
-<ul class="fonctions"><li><span aria-hidden="true">📅</span><div><b>Le bon geste, le bon jour.</b> Tonte, engrais, semis : l'app attend la bonne météo avant de vous le proposer.</div></li>
+<ul class="fonctions"><li><span aria-hidden="true">📅</span><div><b>Le bon geste, au bon moment.</b> Tonte, engrais, semis : l'app attend la bonne météo avant de vous le proposer.</div></li>
 <li><span aria-hidden="true">🔔</span><div><b>Prévenu avant qu'il soit trop tard.</b> Gel, canicule, forte pluie : l'alerte arrive sur votre téléphone, même app fermée.</div></li>
 <li><span aria-hidden="true">📸</span><div><b>Une tache suspecte ?</b> Une photo, et Bob vous dit ce que c'est et quoi faire. Le premier diagnostic est offert, sans compte.</div></li>
 <li><span aria-hidden="true">🤖</span><div><b>Vos équipements travaillent pour vous.</b> Robot et arrosage connectés suivent la météo de votre jardin, avec Premium.</div></li></ul></div>

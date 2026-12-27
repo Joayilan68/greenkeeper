@@ -148,7 +148,7 @@ module.exports = async function handler(req, res) {
     const systeme = consignes({ langue, recents, dossier, produits, articles: articlesProches(articles, recents, langue) });
 
     // Au plus 12 s d'attente quand la limite de la minute est atteinte
-    const { brut, data, limite } = await demander({
+    const poser = (suite) => demander({
       model:                 require("./aiModels.cjs").BOB_MODEL,
       max_completion_tokens: 800,
       temperature:           0.7,
@@ -156,8 +156,11 @@ module.exports = async function handler(req, res) {
       // la réponse. On le réduit et on ne garde que la réponse finale.
       reasoning_effort:  "low",
       include_reasoning: false,
-      messages: [{ role: "system", content: systeme }, ...messages],
+      messages: [{ role: "system", content: systeme }, ...suite],
     }, 12);
+    let { statut, brut, data, limite } = await poser(messages);
+    // Conversation trop longue à elle seule pour cette limite (413) : la dernière question, sans les précédentes
+    if (statut === 413 && messages.length > 1) ({ brut, data, limite } = await poser(messages.slice(-1)));
     if (limite) {
       // Trop de questions dans la minute (offre gratuite de Groq) : la question est rendue et Bob fait patienter
       if (consumed?.row_id) await supabase.from("rate_limits").delete().eq("id", consumed.row_id);

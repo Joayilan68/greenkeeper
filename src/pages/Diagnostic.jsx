@@ -557,7 +557,7 @@ export default function Diagnostic() {
             </div>
           )}
 
-          {analysis.problemes?.length > 0 && enFrance(profile) && <BesoinPro key={result.id} travauxDetectes={travauxDetectes(analysis.problemes)} />}
+          {analysis.problemes?.length > 0 && enFrance(profile) && <BesoinPro key={result.id} profile={profile} travauxDetectes={travauxDetectes(analysis.problemes)} />}
 
           <ProposerNotifications titre={t("Bob te prévient au bon moment")}
             texte={t("Active les notifications pour recevoir ses conseils même app fermée : tonte, arrosage, gel.")} />

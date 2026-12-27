@@ -32,7 +32,7 @@ function PositionRefusee({ reessayer }) {
   );
 }
 
-// jour : profil, mois, zone, score, arrosage et actions du jour de l'écran (src/lib/actionsDuJour.js)
+// jour : profil, mois, score, arrosage et actions du jour de l'écran (src/lib/actionsDuJour.js)
 export default function RecommandationBob({ jour }) {
   const navigate = useNavigate();
   const { getToken, isLoaded, userId } = useAuth();

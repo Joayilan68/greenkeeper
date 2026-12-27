@@ -3,13 +3,15 @@
 // (texte défini hors d'un écran, traduit par t() à l'affichage ; dans api/, message du serveur traduit par tMessage()), et ceux
 // des fichiers de données listés plus bas, le texte français servant de clé (src/lib/langue.js). Dans api/, t("…") et tn("…") sont
 // les textes envoyés par le serveur (notifications, emails : api/langue.cjs), traduits à part pour que l'app ne les télécharge pas ;
-// de même pour les pages Conseils écrites au build (scripts/langueSite.mjs) ; un texte commun avec l'app garde la traduction de l'app.
+// de même pour les pages Conseils écrites au build (scripts/langueSite.mjs) et les textes légaux (src/pages/Legal.jsx), chargés avec
+// leurs pages ; un texte commun avec l'app garde la traduction de l'app.
 // Pour chaque autre langue de src/lib/langues.json, compte les textes traduits dans src/lib/traductions/<code>.json (app),
-// src/lib/traductions/serveur/<code>.json (envois) et src/lib/traductions/site/<code>.json (pages Conseils) et vérifie que chaque traduction garde les variables {…} et les balises <0>…</0>.
+// src/lib/traductions/serveur/<code>.json (envois), site/<code>.json (pages Conseils) et legal/<code>.json (textes légaux), et
+// vérifie que chaque traduction garde les variables {…} et les balises <0>…</0>.
 // Le build échoue si une traduction casse un texte, ou s'il manque un texte dans une langue ouverte en production
 // (règle : tout nouveau texte est écrit dans toutes les langues ouvertes).
 // Textes manquants d'une langue, à traduire : node scripts/traductions.mjs --manquants en (envois : --manquants en serveur ; pages
-// Conseils : --manquants en site) ;
+// Conseils : --manquants en site ; textes légaux : --manquants en legal) ;
 // traductions que le code n'utilise plus, à retirer : node scripts/traductions.mjs --nettoyer
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -36,7 +38,7 @@ const MOTIFS = [
   new RegExp(String.raw`(?<![\w.$])aTraduire\(\s*` + CHAINE, "g"),
 ];
 
-const app = new Map(), serveur = new Map(), site = new Map(); // texte français → sa forme au pluriel, ou null
+const app = new Map(), serveur = new Map(), site = new Map(), legal = new Map(); // texte français → sa forme au pluriel, ou null
 const ajouter = (texte, pluriel, textes = app) => { if (!textes.has(texte)) textes.set(texte, pluriel || null); };
 // Accès d'un équipement chez sa marque (« Mes équipements ») : modèles, étapes, champs à remplir, notes ; noms des clés de la
 // marque (« API Key »…) laissés tels quels
@@ -45,6 +47,7 @@ const accesMarques = (marques) => Object.values(marques).flatMap((m) => [m.model
 const NOMS_DE_CLES = ["Application Key", "API Key", "AppId", "AppSecret"];
 // Fichiers JSON partagés avec le serveur, dont l'app affiche les textes avec t(), ou tn() pour un couple [singulier, pluriel]
 const JSON_A_TRADUIRE = {
+  "src/lib/seoPages.json": (j) => j.flatMap((p) => [p.title, p.description]), // usePageMeta.js
   "src/lib/niveaux.json": (j) => Object.values(j).flatMap((n) => [n.nom, n.sousTitre, n.intro, n.accroche, ...(n.avantages || []),
     ...(n.piliers || []).flatMap((p) => [p.titre, ...p.avantages])]),
   "src/lib/experienceJardinier.json": (j) => j.niveaux.flatMap((n) => [n.label, n.desc]),
@@ -60,7 +63,8 @@ const JSON_A_TRADUIRE = {
   "src/lib/servicesPartenaires.json": (j) => Object.values(j),
   "src/lib/trouverUnPro.json": (j) => [j.ouverture],
   "src/lib/suiviDiagnostic.json": (j) => j.actions.flatMap((a) => [a.nom, a.libelle]),
-  "src/lib/zonesGazon.json": (j) => Object.values(j).map((zone) => zone.label),
+  "src/lib/zonesGazon.json": (j) => Object.values(j).filter((zone) => !zone.horsFrance).map((zone) => zone.label),
+  "src/lib/zonesClimat.json": (j) => Object.values(j.pays).flatMap((pays) => Object.values(pays.noms || {}).flat()),
   "src/lib/diagnosticExemple.json": ({ analysis: a }) => [a.resume, ...a.problemes.flatMap((p) => [p.nom, p.description, p.solution]),
     ...a.points_positifs, ...a.observations],
 };
@@ -73,19 +77,21 @@ for (const [fichier, extraire] of Object.entries(JSON_A_TRADUIRE)) {
 const noms = (x) => Object.entries(x || {}).flatMap(([cle, v]) => cle === "label" ? [v] : typeof v === "object" ? noms(v) : []);
 for (const nom of noms(CATALOGUE)) ajouter(nom);
 // Annonces aux utilisateurs, envoyées par la tâche du matin
-for (const a of JSON.parse(readFileSync(join(RACINE, "src/lib/annonces.json"), "utf8")).annonces) for (const texte of [a.titre, a.corps, a.corpsGratuit]) ajouter(texte, null, serveur);
+for (const a of JSON.parse(readFileSync(join(RACINE, "src/lib/annonces.json"), "utf8")).annonces) for (const texte of [a.titre, a.corps, a.corpsGratuit].filter(Boolean)) ajouter(texte, null, serveur);
 for (const { label } of JSON.parse(readFileSync(join(RACINE, "src/lib/themesConseils.json"), "utf8")).themes) ajouter(label, null, site);
-const PAGES_CONSEILS = ["scripts/conseils-template.mjs", "scripts/rubriqueConseils.mjs"].map((f) => join(RACINE, f));
+const PAGES_CONSEILS = ["scripts/conseils-template.mjs", "scripts/rubriqueConseils.mjs", "scripts/calendrierPelouse.mjs", "scripts/alerteTonte.mjs"].map((f) => join(RACINE, f));
+const TEXTES_LEGAUX = join(RACINE, "src/pages/Legal.jsx");
 for (const fichier of [...["src", "api"].flatMap((dossier) => fichiers(join(RACINE, dossier))), ...PAGES_CONSEILS]) {
   // lignes de commentaire ignorées (exemples d'emploi dans les explications)
   const code = readFileSync(fichier, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l)).join("\n");
   MOTIFS.forEach((motif, i) => {
     const envoi = i < 2 && fichier.startsWith(join(RACINE, "api")); // t() et tn() du serveur
-    for (const m of code.matchAll(motif)) ajouter(lire(m[1]), m[2] && lire(m[2]), PAGES_CONSEILS.includes(fichier) ? site : envoi ? serveur : app);
+    const textes = PAGES_CONSEILS.includes(fichier) ? site : fichier === TEXTES_LEGAUX ? legal : envoi ? serveur : app;
+    for (const m of code.matchAll(motif)) ajouter(lire(m[1]), m[2] && lire(m[2]), textes);
   });
 }
 const erreurs = [];
-for (const textes of [serveur, site]) for (const [texte, pluriel] of textes) if (app.has(texte)) {
+for (const textes of [serveur, site, legal]) for (const [texte, pluriel] of textes) if (app.has(texte)) {
   if (!pluriel !== !app.get(texte)) erreurs.push(`« ${texte} » : au pluriel dans l'app seulement, ou hors de l'app seulement (ajouter un contexte après « ¦ »)`);
   textes.delete(texte);
 }
@@ -95,7 +101,7 @@ const demande = process.argv.indexOf("--manquants");
 const demandee = demande > -1 && process.argv[demande + 1], partie = process.argv[demande + 2] || "app";
 
 const bilans = [];
-for (const [nom, textes, dossier] of [["app", app, ""], ["serveur", serveur, "serveur/"], ["site", site, "site/"]]) {
+for (const [nom, textes, dossier] of [["app", app, ""], ["serveur", serveur, "serveur/"], ["site", site, "site/"], ["legal", legal, "legal/"]]) {
   const bilan = [];
   for (const langue of LANGUES) {
     const fichier = join(RACINE, `src/lib/traductions/${dossier}${langue.code}.json`);
@@ -121,7 +127,7 @@ for (const [nom, textes, dossier] of [["app", app, ""], ["serveur", serveur, "se
       process.exit(0);
     }
   }
-  bilans.push(`${{ app: "textes de l'app", serveur: "notifications et emails", site: "pages Conseils" }[nom]} : ${bilan.join(" · ")}`);
+  bilans.push(`${{ app: "textes de l'app", serveur: "notifications et emails", site: "pages Conseils", legal: "textes légaux" }[nom]} : ${bilan.join(" · ")}`);
 }
 console.log(`[langues] ${bilans.join(" ; ")}`);
 if (erreurs.length) {

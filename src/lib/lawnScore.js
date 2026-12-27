@@ -3,7 +3,7 @@
 // Les diagnostics sont désormais passés en paramètre depuis le hook useDiagnostics
 // qui les charge depuis Supabase (source de vérité unique multi-device).
 // ─────────────────────────────────────────────────────────────────────────────
-import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, joursEntreTontes, avantPremiereTonte, avantScarification } from "./planEntretien";
+import { ACTIONS_PLAN, zoneClimatique, moisCalendrier, enSaison, joursEntreTontes, avantPremiereTonte, avantScarification } from "./planEntretien";
 import { pluieSuffit, typesGazon } from "./lawn";
 import { libelleEtat } from "./diagnosticPhoto";
 import { localeActive, t } from "./langue";
@@ -53,14 +53,14 @@ function pickLastDiagnostic(diagnostics, ref) {
 }
 
 // ── REPOS D'HIVER (décision de Jordan du 1/12/2026) ─────────────────────────
-// Quand aucune action n'est au calendrier de la zone (décembre, janvier, et février au Nord et au Nord-Est), plus rien
+// Quand aucune action n'est au calendrier de la zone (décembre, janvier, et février dans les zones froides), plus rien
 // n'est « en retard » : sans ce gel, le score bondissait le 1er décembre. Il reste donc celui du dernier jour de la
 // saison d'entretien (30/11), calculé sans la météo du jour ; un diagnostic photo récent l'ajuste comme le reste de
 // l'année. Renvoie le mois et la date de ce dernier jour, ou null hors repos.
-function finDeSaison(zone, profile, month, ref) {
-  const auCalendrier = (m) => ACTIONS_PLAN.some(a => moisCalendrier(a.id, zone, profile).includes(m));
-  if (auCalendrier(month)) return null;
+function finDeSaison({ weather, profile, history, ref, zone }) {
   const jour = new Date(ref);
+  if (ACTIONS_PLAN.some(a => enSaison(a.id, zone, profile, weather, history, jour))) return null;
+  const auCalendrier = (m) => ACTIONS_PLAN.some(a => moisCalendrier(a.id, zone, profile).includes(m));
   for (let i = 1; i <= 12; i++) {
     const fin = new Date(jour.getFullYear(), jour.getMonth() - i + 1, 0, 23, 59, 59);
     if (auCalendrier(fin.getMonth() + 1)) return { month: fin.getMonth() + 1, ref: fin.getTime() };
@@ -71,7 +71,7 @@ function finDeSaison(zone, profile, month, ref) {
 // Entretien, météo, nutriments et sol, avant le diagnostic photo
 function scoreSaison({ weather, profile, history, month, ref, zone }) {
   // Actions jugées seulement pendant leurs mois (même calendrier que « Aujourd'hui »)
-  const deSaison  = (...ids) => ids.some(id => moisCalendrier(id, zone, profile).includes(month));
+  const deSaison  = (...ids) => ids.some(id => enSaison(id, zone, profile, weather, history, new Date(ref)));
   const issues    = [];
   const strengths = [];
   // Gazon synthétique supprimé de l'app — aucune branche spéciale nécessaire
@@ -201,7 +201,7 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
 
 export function calcLawnScore({ weather, profile, history = [], month, diagnostics = [], ref = Date.now() }) {
   const zone = zoneClimatique(profile);
-  const gel  = finDeSaison(zone, profile, month, ref);
+  const gel  = finDeSaison({ weather, profile, history, ref, zone });
   const base = gel
     ? scoreSaison({ weather: null, profile, month: gel.month, ref: gel.ref, zone,
         history: (Array.isArray(history) ? history : []).filter(h => daysSince(h.date, gel.ref) >= 0) })

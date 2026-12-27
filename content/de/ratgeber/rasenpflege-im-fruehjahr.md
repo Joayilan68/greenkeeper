@@ -9,8 +9,8 @@ fr: preparer-pelouse-printemps
 Nach dem Winter sieht der Rasen oft traurig aus: vergilbtes Gras, Moos, Filz, Lücken, Maulwurfshügel. Das ist normal, und im Frühjahr lässt sich alles wieder in Ordnung bringen, wenn du **die richtigen Arbeiten in der richtigen Reihenfolge** machst. Zu früh mähen, auf kaltem Boden vertikutieren oder säen, bevor der Boden bereit ist, kostet Wochen. Hier ist das ganze Programm, Schritt für Schritt.
 
 > **Kurz gesagt**
-> - **Die Reihenfolge**: aufräumen, Mäher warten, erstes Mähen, dann etwa 2 Wochen später vertikutieren und nachsäen; der Startdünger zum Termin deiner Region.
-> - **Der Startschuss**: das erste Mähen, je nach Region zwischen dem 25. März (Norddeutschland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), oder früher, wenn der Boden 8 °C erreicht.
+> - **Die Reihenfolge**: aufräumen, Mäher warten, erstes Mähen, dann etwa 2 Wochen später vertikutieren und nachsäen; der Starterdünger zum Termin deiner Region.
+> - **Der Startschuss**: das erste Mähen, je nach Region zwischen dem 1. April (Südwesten, Luxemburg, Schweizer Mittelland) und etwa dem 10. April (Ostdeutschland, Bayern, Österreich), oder früher, wenn der Boden 8 °C erreicht.
 > - **Zum Säen** wartest du, bis der Boden mindestens 10 °C hat.
 > - **Vermeiden**: kurz mähen, auf durchnässtem oder gefrorenem Boden arbeiten.
 
@@ -34,7 +34,7 @@ Das ist der eigentliche Start der Saison. Die Richttermine:
 
 | Region | Erstes Mähen |
 |---|---|
-| Norddeutschland | 25. März |
+| Norddeutschland | um den 5. April |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 1. April |
 | Ostdeutschland, Bayern, Österreich | um den 10. April |
 
@@ -59,7 +59,7 @@ Direkt nach dem Vertikutieren liegt der Boden frei: Jetzt ist die Zeit, Lücken 
 
 Rechne mit etwa 25 g Saatgut pro m², in zwei Durchgängen über Kreuz, und halte die Fläche feucht, bis die Saat aufgeht. Für einen ganzen Rasen oder eine große kahle Fläche folgst du besser [der Anleitung für die Frühjahrsaussaat](/conseils/semer-gazon-printemps).
 
-## Schritt 7: der Startdünger
+## Schritt 7: der Starterdünger
 
 Der erste Dünger des Jahres, reich an Stickstoff, bringt Wachstum und Farbe zurück. Er kommt **im März**, wenn die Tageshöchstwerte 10 °C ohne Frost erreichen, in Ostdeutschland, Bayern und Österreich etwa 10 Tage später, vor oder nach dem Vertikutieren. Nachgesäte Stellen warten, bis der junge Rasen dicht ist, 45 bis 60 Tage nach der Aussaat (siehe [Frühjahrsdünger](/conseils/engrais-gazon-printemps)).
 
@@ -81,7 +81,7 @@ Der erste Dünger des Jahres, reich an Stickstoff, bringt Wachstum und Farbe zur
 
 ### Wann fängt man an, den Rasen auf das Frühjahr vorzubereiten?
 
-Am Ende des Winters, mit dem Aufräumen und der Wartung des Mähers. Der eigentliche Start ist das erste Mähen: je nach Region zwischen dem 25. März und etwa dem 10. April, früher, wenn der Boden 8 °C erreicht.
+Am Ende des Winters, mit dem Aufräumen und der Wartung des Mähers. Der eigentliche Start ist das erste Mähen: je nach Region zwischen dem 1. und etwa dem 10. April, früher, wenn der Boden 8 °C erreicht.
 
 ### Vertikutiert man im Frühjahr oder im Herbst?
 
@@ -89,7 +89,7 @@ Beides geht: im März und April oder im September. Der September ist oft günsti
 
 ### Was bringt man im Frühjahr auf den Rasen?
 
-Ein Mittel gegen Moos, wenn Moos da ist, zugelassen in deinem Land für den Haus- und Kleingarten und nach Etikett angewendet; einen stickstoffreichen Startdünger zum Termin deiner Region; und Saatgut auf lückigen Stellen, sobald der Boden 10 °C erreicht (ihr erster Dünger 45 bis 60 Tage nach der Aussaat).
+Ein Mittel gegen Moos, wenn Moos da ist, zugelassen in deinem Land für den Haus- und Kleingarten und nach Etikett angewendet; einen stickstoffreichen Starterdünger zum Termin deiner Region; und Saatgut auf lückigen Stellen, sobald der Boden 10 °C erreicht (ihr erster Dünger 45 bis 60 Tage nach der Aussaat).
 
 ### Wie bringt man einen beschädigten Rasen im Frühjahr wieder in Form?
 

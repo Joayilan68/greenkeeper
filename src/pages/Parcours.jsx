@@ -14,7 +14,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useProfile } from "../lib/useProfile";
 import { useParcours } from "../lib/useParcours";
 import { calcSemences, GAZON_LABELS, solMesure, TYPES_GAZON } from "../lib/lawn";
-import { zoneClimatique } from "../lib/planEntretien";
+import { zoneClimatique, zoneEcrite } from "../lib/planEntretien";
 import { useWeather } from "../lib/WeatherContext";
 import { useGreenPoints } from "../lib/useGreenPoints";
 import { appShell, btn } from "../lib/styles";
@@ -30,9 +30,9 @@ const solDuJour = (weather) => {
 
 // Explication du verdict de la fenêtre de semis (canSow, api/parcoursEngine.cjs : motif, saison, date, sol)
 const jourDeFenetre = ([mois, jour]) => jourMois(new Date(2000, mois - 1, jour));
-function raisonDuVerdict({ motif, zone, saison, date, sol, estime }) {
+function raisonDuVerdict({ motif, saison, date, sol, estime }, profile) {
   if (motif === "date_invalide") return t("Date de semis invalide.");
-  const automne = saison === "automne", z = { zone: t(zone) };
+  const automne = saison === "automne", z = { zone: zoneEcrite(profile).nom };
   if (motif === "hors_saison") return t("Ce n'est pas encore la bonne période pour semer dans votre zone ({zone}). Semer maintenant exposerait le jeune gazon à des conditions défavorables.", z);
   const phrases = [];
   if (motif === "bientot") {
@@ -47,7 +47,7 @@ function raisonDuVerdict({ motif, zone, saison, date, sol, estime }) {
   else phrases.push(automne
     ? t("Nous sommes en pleine fenêtre d'automne pour votre zone ({zone}) : c'est le moment idéal pour semer.", z)
     : t("Nous sommes en pleine fenêtre de printemps pour votre zone ({zone}) : c'est le moment idéal pour semer.", z));
-  if (estime) phrases.push(t("(analyse basée sur les moyennes saisonnières de votre zone ; la mesure réelle du sol est disponible en Premium)"));
+  if (estime) phrases.push(t("(analyse basée sur les moyennes saisonnières de votre zone ; avec Premium et un capteur de sol connecté, elle suit la température mesurée dans votre jardin)"));
   return phrases.join(" ");
 }
 
@@ -251,6 +251,7 @@ export default function Parcours() {
       {popup && (
         <PopupVerdict
           popup={popup}
+          profile={profile}
           type={type}
           busy={busy}
           onClose={() => setPopup(null)}
@@ -264,7 +265,7 @@ export default function Parcours() {
 // ─────────────────────────────────────────────────────────────────────────────
 // Pop-up unique : affiche le verdict et les boutons adaptés.
 // ─────────────────────────────────────────────────────────────────────────────
-function PopupVerdict({ popup, type, busy, onClose, onConfirmer }) {
+function PopupVerdict({ popup, profile, type, busy, onClose, onConfirmer }) {
   const { verdict, remplacement } = popup;
   const v = verdict.verdict; // "feu_vert" | "avertissement" | "bloque"
 
@@ -291,7 +292,7 @@ function PopupVerdict({ popup, type, busy, onClose, onConfirmer }) {
         )}
 
         <div style={{ fontSize: 14, color: "#d7ebd9", lineHeight: 1.5, marginBottom: verdict.motif === "hors_saison" ? 10 : 18 }}>
-          {raisonDuVerdict(verdict)}
+          {raisonDuVerdict(verdict, profile)}
         </div>
 
         {verdict.motif === "hors_saison" && (
@@ -404,7 +405,7 @@ function EnAttenteParcours({ parcours, profile, analyserFenetre, demarrerParcour
           <div style={{ background: "rgba(255,193,7,0.12)", border: "1px solid rgba(255,193,7,0.35)", borderRadius: 20, padding: 20, marginBottom: 16 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: "#ffe082", marginBottom: 8 }}>{t("⏳ On surveille votre fenêtre")}</div>
             <div style={{ fontSize: 14, color: "#d7ebd9", lineHeight: 1.5 }}>
-              {raisonDuVerdict(verdict)}
+              {raisonDuVerdict(verdict, profile)}
             </div>
             {verdict.motif === "hors_saison" && (
               <div style={{ fontSize: 13, color: "#a5d6a7", marginTop: 10 }}>

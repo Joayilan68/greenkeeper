@@ -80,7 +80,7 @@ export default function GreenScoreModal({ onClose }) {
 
           {/* Section 2 bis — Repos d'hiver (décision de Jordan du 1/12/2026 : lawnScore.js, finDeSaison) */}
           <div style={{ fontSize:14, fontWeight:800, color:"#66BB6A", marginBottom:8 }}>{t("❄️ Repos d'hiver")}</div>
-          <div style={{ background:"rgba(255,255,255,0.04)", borderRadius:10, padding:"10px 12px", marginBottom:18, border:"1px solid rgba(255,255,255,0.06)", fontSize:12, color:"#81c784", lineHeight:1.6 }}><T texte={"Quand aucun entretien n'est au calendrier de votre zone (décembre, janvier, et février au Nord et au Nord-Est), le score reste celui du <0>30 novembre</0>, calculé sans la météo du jour : il ne bouge plus jusqu'à la reprise, sauf avec un diagnostic photo, qui l'ajuste pendant 7 jours."} balises={[<strong style={{ color:"#a5d6a7" }} />]} /></div>
+          <div style={{ background:"rgba(255,255,255,0.04)", borderRadius:10, padding:"10px 12px", marginBottom:18, border:"1px solid rgba(255,255,255,0.06)", fontSize:12, color:"#81c784", lineHeight:1.6 }}><T texte={"Quand aucun entretien n'est au calendrier de votre zone (décembre, janvier, et février dans les régions les plus froides), le score reste celui du <0>30 novembre</0>, calculé sans la météo du jour : il ne bouge plus jusqu'à la reprise, sauf avec un diagnostic photo, qui l'ajuste pendant 7 jours."} balises={[<strong style={{ color:"#a5d6a7" }} />]} /></div>
 
           {/* Section 3 — Échelle */}
           <div style={{ fontSize:14, fontWeight:800, color:"#66BB6A", marginBottom:8 }}>{t("🎯 Échelle d'interprétation")}</div>

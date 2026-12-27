@@ -3,11 +3,11 @@
 // langue de la réponse (api/ai-recommendations.js). Écrite en français, comme la base de connaissances dont ses règles sont
 // tirées ; les noms des actions et les raisons de blocage sont ceux que l'app affiche, dans sa langue.
 import { MONTHLY_PLAN, typesGazon } from "./lawn";
-import { permisDansLePays, ZONE_LABELS } from "./planEntretien";
+import { permisDansLePays, zoneEcrite } from "./planEntretien";
 import REGLES_GAZON from "./reglesGazon.json";
 import { t } from "./langue";
 
-export function demandeDuJour({ profile, weather, month, zone, score, arrosRaw, recommended, actionStatuses }) {
+export function demandeDuJour({ profile, weather, month, score, arrosRaw, recommended, actionStatuses }) {
   const p = profile || {}, types = typesGazon(p);
   const regles = [
     ...types.map((type) => REGLES_GAZON[type]),
@@ -21,6 +21,7 @@ export function demandeDuJour({ profile, weather, month, zone, score, arrosRaw, 
   const arrosage = !arrosRaw ? null
     : !arrosRaw.skip ? `Arrosage calculé: ${arrosRaw.mm}mm/session ${arrosRaw.minutes}min ${arrosRaw.freq}x/sem.`
     : arrosRaw.reason === "recency" ? `Arrosage non nécessaire aujourd'hui (arrosage récent — prochain dans ${arrosRaw.joursRestants ?? 1}j).`
+    : arrosRaw.reason === "gel" ? "Pas d'arrosage aujourd'hui — gel possible."
     : ["precip", "precip_partial", "pluie_suffit"].includes(arrosRaw.reason) ? "Pas d'arrosage aujourd'hui — la pluie suffit." : null;
   const actions = recommended.map(({ action }) => t(action.label));
   const bloquees = actionStatuses.filter(({ status }) => status === "blocked" || status === "too_soon")
@@ -28,7 +29,7 @@ export function demandeDuJour({ profile, weather, month, zone, score, arrosRaw, 
 
   return [
     "Tu es un expert agronome gazon pour Mongazon360.",
-    `Profil: type=${types.join("+") || "?"} sol=${p.sol || "?"} expo=${p.exposition || "?"} surface=${p.surface || "?"}m² score=${score}/100 zone=${ZONE_LABELS[zone] || zone} objectif=${p.objectif || "?"}`,
+    `Profil: type=${types.join("+") || "?"} sol=${p.sol || "?"} expo=${p.exposition || "?"} surface=${p.surface || "?"}m² score=${score}/100 zone=${zoneEcrite(p).nom} objectif=${p.objectif || "?"}`,
     regles.length > 0 && `RÈGLES KB OBLIGATOIRES: ${regles.join(" | ")}`,
     `Date: ${new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} — ${MONTHLY_PLAN[month].label}.`,
     weather ? `Météo: ${weather.temp_max}°C/${weather.temp_min}°C ${weather.precip}mm pluie humidité ${weather.humidity}% vent ${weather.wind}km/h.`

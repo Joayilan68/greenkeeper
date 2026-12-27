@@ -4,10 +4,10 @@
 // (base de connaissances), équipement et dépenses gazon de l'année, dernières actions, dernier diagnostic photo, parcours
 // en cours, météo des 5 jours (température du sol et évaporation pour Premium). Texte compact pour limiter les jetons.
 
-const { currentPhase, zoneDuJardin, zoneMeteo, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
-const { altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
+const { currentPhase, zoneDuJardin, nomDeZone, zoneMeteo, PAYS_COUVERTS, paysCouvert, enFrance, ZONES } = require("./parcoursEngine.cjs");
+const { pays: PAYS, altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
 // Mois de chaque action dans le calendrier unique, avec les exceptions par pays, zone, sol et gazon (comme les notifications)
-const { moisCalendrier, permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
+const { moisCalendrier, periodeStarter, permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
 const REGLES_GAZON = require("../src/lib/reglesGazon.json");
 const TONTE_GAZON = require("../src/lib/tonteGazon.json");
 const HAUTEURS_AUTOMOWER = require("../src/lib/automowerHauteurs.json");
@@ -42,6 +42,8 @@ const CLIMATS = {
   sud_ouest: "sol qui se réchauffe tôt (printemps précoce), automne long et favorable ; contraintes : chaleur et sécheresse dès juin, hiver doux ; semis à privilégier en automne, jamais l'été",
   sud:       "méditerranéen : semer avant la chaleur ou en automne, jamais l'été (canicule = échec) ; contraintes : canicule mai→sept., hiver très doux ; semis à privilégier en automne (fenêtre très longue)",
   corse:     "méditerranéen insulaire : automne privilégié, arrosage indispensable au printemps ; contraintes : sécheresse marquée l'été, hiver doux",
+  continental: "hivers plus froids et printemps plus tardif que dans le Nord-Est de la France (environ 10 jours), automne court mais fiable ; contraintes : canicule juil.-août, gel dès novembre ; semis à privilégier en automne (dès la mi-août) ; bermuda déconseillé",
+  nord_allemagne: "été doux, printemps plus tardif que dans le Nord de la France (environ 10 jours), refroidissement rapide en automne ; contraintes : chaleur juil.-août, gel précoce en novembre ; semis à privilégier en automne (dès la mi-août)",
 };
 // Onglet « Tonte Précise » (src/lib/tonteGazon.json, partagé avec le plan de printemps) : hauteurs (cm)
 // printemps / été / canicule / automne et minimum absolu, par type de gazon
@@ -63,7 +65,7 @@ async function meteo(profile, premium) {
     const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&zone=${zoneMeteo(profile)}${premium ? "&premium=true" : ""}`,
       { signal: AbortSignal.timeout(4000) });
     if (!r.ok) return null;
-    const d = (await r.json()).daily || {};
+    const { daily: d = {}, recue_le: recueLe } = await r.json();
     const jours = (d.time || []).slice(0, 5).map((jour, i) => {
       const val = (k, n = 0) => typeof d[k]?.[i] === "number" ? Number(d[k][i].toFixed(n)) : null;
       const parts = [`${jour.slice(8, 10)}/${jour.slice(5, 7)}`, `${val("temperature_2m_min")}/${val("temperature_2m_max")}°C`,
@@ -72,7 +74,7 @@ async function meteo(profile, premium) {
       if (premium && val("et0", 1) !== null) parts.push(`évaporation ${val("et0", 1)} mm`);
       return parts.join(", ");
     });
-    return { jours, premiereTonte: d.premiere_tonte };
+    return { jours, recueLe, premiereTonte: d.premiere_tonte };
   } catch { return null; }
 }
 
@@ -102,7 +104,7 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
       + "mois, et dis-le simplement s'il demande quand agir.");
   } else if (typeof p.lat === "number" && typeof p.lon === "number") {
     const cle = zoneDuJardin(p);
-    l.push(`Zone climatique ${ZONES[cle].label} : ${CLIMATS[cle]}`);
+    l.push(`Zone climatique ${nomDeZone(p)} : ${CLIMATS[cle]}`);
     l.push(calendrierDuMois(cle, p, month, today, m?.premiereTonte, hist));
     if (p.alt >= ALTITUDE_MAX) l.push(`Jardin à ${Math.round(p.alt)} m d'altitude : les dates de Mongazon360 ne sont pas faites pour la montagne, `
       + "où le printemps arrive plus tard. Dis-le dès que tu cites une date, et fie-toi au sol : 8 °C pour la reprise de la pousse, 10 °C pour semer.");
@@ -153,7 +155,8 @@ async function buildBobContext(supabase, { userId, premium, clientProfile = {}, 
     l.push(`Parcours ${pc.type} prévu, en attente de la bonne fenêtre de semis${pc.date_prevue ? ` (date visée ${pc.date_prevue})` : ""}.`);
   }
 
-  l.push(m?.jours.length ? `Météo des 5 prochains jours : ${m.jours.join(" | ")}` : "Météo : non disponible.");
+  const reserve = m?.recueLe ? ` (le service météo ne répond pas : prévisions reçues le ${m.recueLe.slice(0, 10).split("-").reverse().join("/")}, dis-le)` : "";
+  l.push(m?.jours.length ? `Météo des 5 prochains jours${reserve} : ${m.jours.join(" | ")}` : "Météo : non disponible.");
   const [st, robot] = await Promise.all([mesuresStation(supabase, userId).catch(() => null), etatRobot(supabase, userId).catch(() => null)]);
   const arrosage = await etatArrosage(supabase, userId).catch(() => null); // après le robot : un jardin Gardena commun n'est relu qu'une fois
   if (arrosage?.zones.length) {
@@ -205,15 +208,18 @@ const mois = (liste) => liste.map(m => NOMS_MOIS[m]).join(", ").replace(/, ([^,]
 
 // Calendrier de sa zone ce mois-ci (src/lib/calendrierActions.json, base : onglet « Zones x Mois ») et date de la 1re tonte du
 // printemps (base, « Règles complémentaires » n° 1 et 22 : date de la zone une année normale, ajustée à la météo de son jardin
-// à partir du 1er février), de l'arrêt de la tonte à 3 semaines après cette date : Bob ne propose jamais une action hors
-// calendrier, n'invente pas de date de reprise et ne présente jamais la date comme obligatoire.
+// à partir du 1er février), de l'arrêt de la tonte à 3 semaines après cette date ; période de l'engrais de démarrage cette année
+// (n° 23), de janvier à sa fin : Bob ne propose jamais une action hors calendrier, n'invente pas de date de reprise et ne présente
+// jamais la date comme obligatoire.
 const NOMS_ACTIONS = { tonte: "tonte", arrosage: "arrosage", engrais_starter: "engrais de démarrage", engrais_ete: "engrais d'été",
   engrais_automne: "engrais d'automne", engrais_hiver: "engrais d'hiver", verticut: "verticut", aeration: "aération",
   scarification: "scarification", desherbage: "désherbage", antimousse: "anti-mousse", biostimulant: "biostimulant",
   regarnissage: "regarnissage (semis)" };
 function calendrierDuMois(cle, profile, month, today, ajustee, actions) {
-  const au = Object.keys(NOMS_ACTIONS).filter(id => moisCalendrier(id, cle, profile).includes(month)).map(id => NOMS_ACTIONS[id]);
-  const an = Number(today.slice(0, 4));
+  const an = Number(today.slice(0, 4)), ceMois = today.slice(0, 7);
+  const starter = periodeStarter(profile, { premiere_tonte: ajustee }, actions, an);
+  const au = Object.keys(NOMS_ACTIONS).filter(id => id === "engrais_starter" ? starter?.debut.slice(0, 7) <= ceMois && ceMois <= starter?.fin.slice(0, 7)
+    : moisCalendrier(id, cle, profile).includes(month)).map(id => NOMS_ACTIONS[id]);
   const iso = (a, [m, j]) => `${a}-${String(m).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
   const repere = (a) => iso(a, ZONES[cle].premiereTonte);
   const date = ajustee?.date || (repere(an) >= today ? repere(an) : repere(an + 1));
@@ -227,15 +233,22 @@ function calendrierDuMois(cle, profile, month, today, ajustee, actions) {
   const tonte = !tondu && jours >= -21 && jours <= 150 && (!au.includes("tonte") || jours <= 60)
     ? ` 1re tonte du printemps ${jours < 0 ? "possible depuis" : "vers"} le ${lettres(date)} (${origine}). C'est un repère, jamais une date obligatoire : on tond dès que l'herbe a nettement poussé, un jour sec, sans gel, avec au moins 10 °C. Ensuite, ${scarif}regarnissage à partir du ${lettres(iso(an, ZONES[cle].printemps.debutOptimal))} (fenêtre de semis de sa zone).`
     : "";
-  return au.length
-    ? `Calendrier de sa zone en ${NOMS_MOIS[month]} (calendrier unique de l'app) : ${au.join(", ")} ; toute autre action est hors calendrier ce mois-ci.${tonte}`
-    : `Repos d'hiver : aucune action au calendrier de sa zone en ${NOMS_MOIS[month]} (ni tonte, ni engrais, ni scarification, ni semis).${tonte}`;
+  const engrais = starter && today <= starter.fin
+    ? ` Engrais de démarrage dans son jardin : du ${lettres(starter.debut)} au ${lettres(starter.fin)} (${starter.decalage
+      ? `printemps ${Math.abs(starter.decalage)} j plus ${starter.decalage < 0 ? "tôt" : "tard"} qu'une année normale` : "une année normale : un printemps précoce ou tardif décale cette période"}), un jour doux et sans gel.` : "";
+  return (au.length
+    ? `Calendrier de sa zone en ${NOMS_MOIS[month]} (calendrier unique de l'app) : ${au.join(", ")} ; toute autre action est hors calendrier ce mois-ci.`
+    : `Repos d'hiver : aucune action au calendrier de sa zone en ${NOMS_MOIS[month]} (ni tonte, ni engrais, ni scarification, ni semis).`) + tonte + engrais;
 }
+// Pays voisins qui suivent les dates d'une zone ; la zone Continental n'existe que chez eux
+const voisins = (cle) => PAYS_COUVERTS.map((code) => PAYS[code].noms?.[cle]?.[0]).filter(Boolean);
+const LIEUX = Object.entries(ZONES).map(([cle, z]) => [z, [z.regions, ...voisins(cle)].filter(Boolean).join(", ")])
+  .filter(([z, lieux]) => !z.horsFrance || lieux);
 const REPERES_SEMIS = `REPÈRES SEMIS ET REGARNISSAGE (base de connaissances Mongazon360 : à suivre, ne jamais les contredire) :
 - Germination : sol d'au moins 10 °C ; au-delà de 25 à 28 °C selon la zone, il fait trop chaud. Jamais de semis en hiver
   ni sur un sol froid ou gelé : les graines pourrissent ou sont mangées par les oiseaux.
 - Fenêtres de semis optimales par zone (si l'utilisateur parle d'un autre lieu que son jardin, prends la zone de ce lieu) :
-${Object.values(ZONES).map((z) => `  ${z.label}${z.regions ? ` (${z.regions})` : ""} : printemps ${jourMois(z.printemps.debutOptimal)} → `
+${LIEUX.map(([z, lieux]) => `  ${z.label}${lieux ? ` (${lieux})` : ""} : printemps ${jourMois(z.printemps.debutOptimal)} → `
   + `${jourMois(z.printemps.finOptimal)}, automne ${jourMois(z.automne.debutOptimal)} → ${jourMois(z.automne.finOptimal)}`).join("\n")}
   Après la fin de la fenêtre d'automne, il est trop tard pour semer : on attend le début de la fenêtre de printemps, et c'est
   juste avant ce semis qu'on griffe ou scarifie les zones abîmées. D'ici là : ramasser les feuilles, garder la hauteur de

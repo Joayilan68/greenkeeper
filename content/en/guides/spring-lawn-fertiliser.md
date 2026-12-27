@@ -9,7 +9,7 @@ fr: engrais-gazon-printemps
 By the end of winter, the grass has used up its reserves: it's pale and thin, and moss has often taken advantage. **Spring fertiliser**, also called starter fertiliser, restarts growth and brings back the colour. It just has to go on at the right time: too early, it's washed away before the grass can take it up; too late, moss and weeds already have a head start.
 
 > **In short**
-> - **When?** In March in Ireland, once daytime highs reach 8 °C, with no frost.
+> - **When?** In March in Ireland, once daytime highs reach 8 °C, with no frost. A mild winter brings it forward a little, a cold spring pushes it back.
 > - **Which one?** A fertiliser rich in nitrogen, such as an NPK 20-10-10, preferably organic or slow-release.
 > - **How?** At the rate on the packet, with a spreader, in two passes at right angles; on areas you have sown or overseeded, 45 to 60 days after sowing.
 > - **And then?** No more fertiliser for at least 90 days: the next one, the summer fertiliser, comes in May–June.
@@ -21,7 +21,7 @@ Grass only really takes up nitrogen once **the soil reaches 8 °C**. Before that
 - **daytime highs of at least 8 °C**;
 - **no frost** forecast.
 
-After a long winter, wait for these two conditions rather than for a date in the diary. Pick **soil that is neither frozen nor waterlogged**, and if possible **the day before moderate rain**, which will wash the granules in.
+March is for a normal year. After a mild winter, when the grass gets going early, the fertiliser can go on a little sooner; when spring is slow to arrive, wait: it can still go on until mid-April. Pick **soil that is neither frozen nor waterlogged**, and if possible **the day before moderate rain**, which will wash the granules in.
 
 ## Which fertiliser should you choose in spring?
 
@@ -59,7 +59,7 @@ Don't use up leftover autumn or winter fertiliser: it's rich in potassium, so it
 
 ### Can you fertilise the lawn in February?
 
-Not in Ireland: wait until March, once daytime highs reach 8 °C with no frost. Before that, the soil is too cold for the grass to take up the nitrogen, and the rain washes it away.
+As a rule, no: in Ireland, wait until March, once daytime highs reach 8 °C with no frost. Before that, the soil is usually too cold for the grass to take up the nitrogen, and the rain washes it away. Only after a mild winter, when the grass is already growing, can it go on in the second half of February.
 
 ### Should you put on fertiliser and moss killer at the same time?
 

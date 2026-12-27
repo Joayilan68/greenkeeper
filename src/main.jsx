@@ -5,6 +5,7 @@ import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { traductionClerk } from "./lib/traductionsClerk";
 import { demarrerLangue, useLangue } from "./lib/langue";
+import { capturerCode } from "./lib/codeParrainage";
 import "./index.css";
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -91,6 +92,9 @@ function Racine() {
     </ClerkProvider>
   );
 }
+
+// Code reçu par lien (?p=CODE : parrainage, créateur ou paysagiste), gardé avant le premier affichage : l'accueil visiteur le montre
+capturerCode();
 
 demarrerLangue().then(() => ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

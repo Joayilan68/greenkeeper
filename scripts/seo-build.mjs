@@ -18,12 +18,15 @@
 //    lue dans l'app, au nom de l'article français (dist/conseils-app/<langue>/<slug français>.json).
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, rmSync } from "node:fs";
 import { marked } from "marked";
-import { articlePage, aProposPage, IDS_APP, partenairesPage, pressePage, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
+import { articlePage, ARTICLES_DATES, aProposPage, IDS_APP, partenairesPage, pressePage, SUJETS_PRESSE, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
 import { ARTICLES, enFrancais, enLangue, langueSite, LANGUES_SITE } from "./langueSite.mjs";
-import { calendrierPage, GUIDES_CALENDRIER } from "./calendrierPelouse.mjs";
+import { calendrierPage, GUIDES_CALENDRIER, parCommune } from "./calendrierPelouse.mjs";
+import { alertePage } from "./alerteTonte.mjs";
 import { verifierCalendriers } from "./calendrierImprimer.mjs";
 import { telechargerPage } from "./telechargerApp.mjs";
+import { trouverUnProPage, espacePage, conditionsPage } from "./trouverUnPro.mjs";
+import ouverture from "../api/ouverture.cjs";
 import { accueilStatique } from "./accueilStatique.mjs";
 import { CATALOGUE, TONDEUSES } from "./materielArticle.mjs";
 
@@ -133,7 +136,7 @@ for (const a of articles) if (!SAISONS.some(([cle]) => cle === a.saison)) SAISON
 writeFileSync("dist/llms.txt", [
   "# Mongazon360",
   "",
-  "> Application française d'entretien de la pelouse : chaque jour, le bon geste selon la région, la saison, la météo et le sol (tonte, arrosage, engrais, semis), avec un diagnostic photo et Bob, l'assistant gazon. Les conseils viennent d'une base de connaissances agronomique.",
+  "> Application française d'entretien de la pelouse : le bon geste, au bon moment, selon la région, la saison, la météo et le sol (tonte, arrosage, engrais, semis), avec un diagnostic photo et Bob, l'assistant gazon. Les conseils viennent d'une base de connaissances agronomique.",
   "",
   `Guides pratiques gratuits, en français, pour les pelouses de France : ${SITE}/conseils`,
   "",
@@ -149,6 +152,7 @@ writeFileSync("dist/llms.txt", [
   "",
   `- [Télécharger l'app](${SITE}/telecharger): gratuite, sur Android avec Google Play et sur iPhone depuis le site`,
   `- [Qui sommes-nous](${SITE}/a-propos): l'application Mongazon360 et sa méthode`,
+  ...(ouverture.ouvert("trouverUnPro", "demandes") ? [`- [Trouver un pro](${SITE}/trouver-un-pro): demande gratuite de travaux (tonte, haies, regarnissage, création de pelouse) à des paysagistes de son secteur, partout en France`] : []),
   `- [Devenir partenaire](${SITE}/partenaires): pour les paysagistes et jardiniers professionnels`,
   `- [Presse](${SITE}/presse): présentation, chiffres clés, kit presse et contacts`,
   "",
@@ -156,8 +160,8 @@ writeFileSync("dist/llms.txt", [
 
 
 // Articles de chaque langue ouverte ; un article traduit (« fr : » = son article français) garde les images et les thèmes de
-// l'article français, et ses liens vers les autres articles (écrits avec leur adresse française) mènent à leur version traduite,
-// ou restent du texte tant qu'elle n'existe pas
+// l'article français, et ses liens vers les autres articles et vers la page calendrier (écrits avec leur adresse française) mènent
+// à leur version traduite, ou restent du texte tant qu'elle n'existe pas
 const publies = { fr: articles };
 for (const { code } of LANGUES_SITE) if (code !== "fr") enLangue(code, () => {
   publies[code] = lireArticles(ARTICLES[code].dossier).map(a => {
@@ -168,7 +172,8 @@ for (const { code } of LANGUES_SITE) if (code !== "fr") enLangue(code, () => {
 });
 const source = (a) => a.original || a; // article français d'un article
 const LIEN_ARTICLE = /<a href="\/conseils\/([a-z0-9-]+)">([\s\S]*?)<\/a>/g;
-const lierArticles = (html, adresseDe) => html.replace(LIEN_ARTICLE, (_, slug, texte) => { const vers = adresseDe(slug); return vers ? `<a href="${vers}">${texte}</a>` : texte; });
+const lierArticles = (html, adresseDe) => html.replace(LIEN_ARTICLE, (_, slug, texte) => { const vers = adresseDe(slug); return vers ? `<a href="${vers}">${texte}</a>` : texte; })
+  .replaceAll('href="/calendrier-pelouse"', `href="${langueSite().calendrier}"`);
 
 // « À lire aussi » : les articles les plus liés à celui-ci (liens dans un sens ou dans l'autre), puis ceux de la même saison
 const liens = new Map(articles.map(a => [a.slug, new Set([...a.html.matchAll(LIEN_ARTICLE)].map(m => m[1]))]));
@@ -203,7 +208,7 @@ for (const a of articles) if (!surLeSite(a)) for (const dossier of ["vignettes",
 
 // « Lire l'article » des actions d'Aujourd'hui : chaque article cité doit exister
 const slugs = new Set(articles.map(a => a.slug));
-for (const [liste, l] of Object.entries({ ARTICLES_STA, GUIDES_PRINTEMPS, GUIDES_CALENDRIER })) for (const s of l) if (!slugs.has(s)) throw new Error(`[seo] article inconnu « ${s} » (${liste})`);
+for (const [liste, l] of Object.entries({ ARTICLES_STA, ARTICLES_DATES, GUIDES_PRINTEMPS, GUIDES_CALENDRIER, SUJETS_PRESSE: SUJETS_PRESSE.map(s => s[3]) })) for (const s of l) if (!slugs.has(s)) throw new Error(`[seo] article inconnu « ${s} » (${liste})`);
 const ARTICLES_ACTIONS = JSON.parse(readFileSync("src/lib/articlesActions.json", "utf8")).actions;
 for (const [action, r] of Object.entries(ARTICLES_ACTIONS)) for (const s of [r.article, ...Object.values(r.mois || {})]) {
   if (!slugs.has(s)) throw new Error(`[seo] src/lib/articlesActions.json : article inconnu « ${s} » (action ${action})`);
@@ -211,18 +216,34 @@ for (const [action, r] of Object.entries(ARTICLES_ACTIONS)) for (const s of [r.a
 
 mkdirSync("dist/a-propos", { recursive: true });
 writeFileSync("dist/a-propos/index.html", aProposPage(typo(marked.parse(readFileSync("content/a-propos.md", "utf8")))));
-mkdirSync("dist/calendrier-pelouse", { recursive: true });
-writeFileSync("dist/calendrier-pelouse/index.html", calendrierPage(articles.filter(surLeSite)));
+// « Le calendrier de ma pelouse » dans chaque langue
+const calendriers = Object.fromEntries(langues.map(l => [l.code, l.calendrier]));
+for (const { code, calendrier } of langues) {
+  if (!vercel.includes(`"${calendrier}/index.html"`) && code !== "fr") throw new Error(`[seo] ${calendrier} absent de vercel.json (rewrites)`);
+  enLangue(code, () => ecrire(`dist${calendrier}/index.html`, calendrierPage(publies[code].filter(a => surLeSite(source(a))), calendriers)));
+}
 mkdirSync("dist/telecharger", { recursive: true });
 writeFileSync("dist/telecharger/index.html", telechargerPage());
 verifierCalendriers();
 mkdirSync("dist/partenaires", { recursive: true });
 writeFileSync("dist/partenaires/index.html", partenairesPage());
+// « Trouver un pro » (scripts/trouverUnPro.mjs) : pages écrites seulement une fois le service ouvert (enAttente.json)
+const PRO_DEMANDES = ouverture.ouvert("trouverUnPro", "demandes"), PRO_PARTENAIRES = ouverture.ouvert("trouverUnPro", "partenaires");
+for (const [chemin, ouverte, html] of [["trouver-un-pro", PRO_DEMANDES, trouverUnProPage], ["pro", PRO_DEMANDES || PRO_PARTENAIRES, espacePage], ["conditions-partenaires", PRO_PARTENAIRES, conditionsPage]]) {
+  if (!vercel.includes(`|${chemin}`)) throw new Error(`[seo] /${chemin} absent de vercel.json (rewrites)`);
+  if (ouverte) ecrire(`dist/${chemin}/index.html`, html());
+}
 // Page « Presse » : nombre d'articles et poids du kit (public/presse, copié dans dist par Vite) écrits au build
 const KIT = "dist/presse/kit-presse-mongazon360.zip";
 if (!existsSync(KIT)) throw new Error("[seo] kit presse absent : public/presse/kit-presse-mongazon360.zip");
 writeFileSync("dist/presse/index.html", pressePage(articles.length, Math.round(statSync(KIT).size / 104857.6) / 10));
 if (PREVERSION) for (const f of readdirSync("dist/presse")) if (f !== "index.html") rmSync(`dist/presse/${f}`, { force: true });
+// Alerte « première tonte » : page /alerte de chaque langue (scripts/alerteTonte.mjs), non indexée, hors du plan du site
+if (ouverture.ouvert("alerteTonte")) for (const { code } of langues) {
+  const chemin = `${code === "fr" ? "" : `/${code}`}/alerte`;
+  if (!vercel.includes(code === "fr" ? "|alerte|" : `(en|de)/alerte"`)) throw new Error(`[seo] ${chemin} absent de vercel.json (rewrites)`);
+  enLangue(code, () => ecrire(`dist${chemin}/index.html`, alertePage(parCommune())));
+}
 // Page /email de l'email du vendredi (confirmation, désinscription) : non indexée, hors du plan du site
 mkdirSync("dist/email", { recursive: true });
 writeFileSync("dist/email/index.html", emailPage());
@@ -235,6 +256,7 @@ const urls  = [
   `  <url><loc>${SITE}/calendrier-pelouse</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
   `  <url><loc>${SITE}/telecharger</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
   `  <url><loc>${SITE}/a-propos</loc><lastmod>${today}</lastmod><priority>0.5</priority></url>`,
+  ...(PRO_DEMANDES ? [`  <url><loc>${SITE}/trouver-un-pro</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`] : []),
   `  <url><loc>${SITE}/partenaires</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
   `  <url><loc>${SITE}/presse</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
   ...articles.map(a => `  <url><loc>${SITE}/conseils/${a.slug}</loc><lastmod>${a.maj || a.date}</lastmod><priority>0.7</priority></url>`),

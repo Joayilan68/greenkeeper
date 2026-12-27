@@ -11,6 +11,7 @@ const { marques: ARROSAGES } = require("../src/lib/arrosages.json");
 const { MARQUES, ecowitt } = require("./arrosages.cjs");
 const { BOXES } = require("./boxes.cjs");
 const { CAMERAS } = require("./cameras.cjs");
+const { fuseauJardin } = require("./parcoursEngine.cjs");
 const { aTraduire } = require("./langue.cjs");
 const CONNECTEURS_ARROSAGE = { ...MARQUES, ...Object.fromEntries(Object.entries(BOXES).map(([id, box]) => [id, box.arrosage])) };
 
@@ -347,8 +348,9 @@ async function etatRobot(supabase, userId) {
 
 // Lancement refusé hors des heures de la base, à l'heure du jardin (page restée ouverte, téléphone en voyage)
 const HEURES = require("../src/lib/heuresAppareils.json");
-function verifierHeure(commande) {
-  const h = parseInt(new Date().toLocaleTimeString("sv-SE", { timeZone: "Europe/Paris" }), 10);
+async function verifierHeure(supabase, userId, commande) {
+  const { data: jardin } = await supabase.from("profiles").select("pays:data->>pays").eq("user_id", userId).maybeSingle();
+  const h = parseInt(new Date().toLocaleTimeString("sv-SE", { timeZone: fuseauJardin(jardin) }), 10);
   const { debut, fin } = HEURES[commande] || {};
   if (debut === undefined || (h >= debut && h < fin)) return;
   throw new Error(commande === "tondre" ? aTraduire("L'app ne lance un robot qu'entre {debut} h et {fin} h, jamais la nuit", { debut, fin })
@@ -386,7 +388,7 @@ async function commandeRobot(supabase, userId, commande, niveau) {
   if (!eq) throw new Error(aTraduire("Aucun robot connecté"));
   if (BOXES[eq.marque]) { // box domotique : rentrer à la base ou tondre ; le planning du robot reste dans l'app de sa marque
     if (!eq.mesures?.commandes?.includes(commande)) throw new Error(aTraduire("Commande indisponible pour ce robot"));
-    verifierHeure(commande);
+    await verifierHeure(supabase, userId, commande);
     await BOXES[eq.marque].commanderRobot(dechiffrer(eq.secret), eq, commande);
     await supabase.from("equipements").update({ mesures_at: null }).eq("id", eq.id); // état relu au prochain affichage
     return;
@@ -401,7 +403,7 @@ async function commandeRobot(supabase, userId, commande, niveau) {
     await commandeMowerGardena(await accesHusqvarna(supabase, eq), eq.appareil, COMMANDES_GARDENA[commande]);
     // Gardena ne connaît pas de repos d'une durée donnée : le planning est relancé demain par la tâche du matin
     const reprise = commande === "repos_journee" ? jourParis(Date.now() + 86400000) : null;
-    await supabase.from("equipements").update({ mesures: { ...eq.mesures, reprise }, mesures_at: null }).eq("id", eq.id);
+    await supabase.from("equipements").update({ mesures: { ...eq.mesures, reprise, reprise_alerte: null }, mesures_at: null }).eq("id", eq.id);
     return;
   }
   await appelHusqvarna(await accesHusqvarna(supabase, eq), `mowers/${eq.appareil}/actions`, COMMANDES[commande]());
@@ -492,7 +494,7 @@ async function actualiserGardena(supabase, eq, at) {
     let mesures = null;
     if (e.type === "arrosage" && e.appareil === jardin) mesures = { ...arrosage, nom: e.mesures?.nom || arrosage.nom, ...suiviArrosage(e.mesures) };
     const robot = e.type === "robot" && e.mesures?.jardin === jardin && robots.find(r => r.id === e.appareil);
-    if (robot) mesures = { ...robot, reprise: e.mesures?.reprise || null };
+    if (robot) mesures = { ...robot, reprise: e.mesures?.reprise || null, reprise_alerte: e.mesures?.reprise_alerte || null };
     if (!mesures) continue;
     await supabase.from("equipements").update({ mesures, mesures_at: at, statut: "connecte", erreur: null }).eq("id", e.id);
     if (e.id === eq.id) lu = mesures;
@@ -507,19 +509,25 @@ const commandeMowerGardena = (acces, id, command) =>
   appelGardena(acces, `command/${id}`, { data: { id: crypto.randomUUID(), type: "MOWER_CONTROL", attributes: { command } } });
 const jourParis = (ms) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 
-// Tâche du matin : planning relancé pour les robots Gardena mis au repos la veille (« jusqu'à demain matin »)
-async function reprendreRobotsGardena(supabase) {
+// Tâches du matin et du soir : planning relancé pour les robots Gardena mis au repos la veille (« jusqu'à demain matin »).
+// Commande refusée : nouvel essai à la tâche suivante, utilisateur prévenu au premier échec, puis quand le robot est relancé
+async function reprendreRobotsGardena(supabase, prevenir) {
   const { data } = await supabase.from("equipements").select("*").eq("type", "robot").eq("marque", "gardena").not("mesures->>reprise", "is", null);
   let n = 0;
   for (const eq of data || []) {
-    if (eq.mesures.reprise > jourParis(Date.now())) continue;
+    const { reprise, reprise_alerte: alerte } = eq.mesures;
+    if (reprise > jourParis(Date.now())) continue;
+    let relance = false;
     try {
       await commandeMowerGardena(await accesHusqvarna(supabase, eq), eq.appareil, "START_DONT_OVERRIDE");
-      await supabase.from("equipements").update({ mesures: { ...eq.mesures, reprise: null }, mesures_at: null }).eq("id", eq.id);
+      relance = true;
       n++;
     } catch (e) {
       await require("./alerting.cjs").reportServerError("Robot Gardena — reprise du planning non envoyée", e, { "Utilisateur": eq.user_id });
     }
+    const suite = relance ? { mesures: { ...eq.mesures, reprise: null, reprise_alerte: null }, mesures_at: null } : { mesures: { ...eq.mesures, reprise_alerte: true } };
+    await supabase.from("equipements").update(suite).eq("id", eq.id);
+    if (relance === Boolean(alerte)) await prevenir(eq, relance);
   }
   return n;
 }
@@ -603,7 +611,7 @@ async function commandeArrosage(supabase, userId, { commande, zone, minutes }) {
   if (commande === "arroser") {
     if (!(minutes > 0)) throw new Error(aTraduire("Durée invalide"));
     if (suivi.en_cours) throw new Error(aTraduire("Une zone est déjà en route : attends sa fin ou arrête-la")); // une à la fois : pression entière
-    verifierHeure(commande);
+    await verifierHeure(supabase, userId, commande);
     const duree = Math.min(60, Math.max(1, Math.round(minutes)));
     const fin = new Date(maintenant + duree * 60000).toISOString();
     const c = await connecteurArrosage(supabase, eq);

@@ -16,11 +16,11 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { esc, typo, THEME } from "./conseils-template.mjs";
-import { ORDRE, ZONES, DATES, GAZONS, MOIS, majuscule, regions, ancre, decale, plusTard, jour, periode, liste, moisDe, mm, gestes, antimousseCite } from "./calendrierPelouse.mjs";
+import { ORDRE, PAYS, ZONES, DATES, GAZONS, MOIS, majuscule, regions, ancre, decale, plusTard, jour, periode, liste, moisDe, mm, gestes, antimousseCite } from "./calendrierPelouse.mjs";
 
 const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url));
 const { annee: ANNEE, fichier: FICHIER, apercu: APERCU } = JSON.parse(lire("../src/lib/emailSemaine.json")).calendrier;
-const QR = JSON.parse(lire("./calendrier-imprimer/qr.json")), CLIMAT = JSON.parse(lire("../src/lib/zonesClimat.json"));
+const QR = JSON.parse(lire("./calendrier-imprimer/qr.json"));
 const EMPREINTES = new URL("./calendrier-imprimer/empreintes.json", import.meta.url);
 const dansPublic = (adresse) => fileURLToPath(new URL(`../public${adresse}`, import.meta.url));
 const pdf = (cle) => dansPublic(FICHIER.replace("{annee}", ANNEE).replace("{region}", ancre(cle)));
@@ -60,9 +60,9 @@ const geste = ([icone, titre]) => {
 
 // ── Verso : chaque geste, une fois ───────────────────────────────────────────────────────────────────────────────────────
 function modeEmploi(cle) {
-  const d = DATES[cle], froid = cle === "nord" || cle === "nord_est", fevrier = d.eau.fevrier;
+  const d = DATES[cle], froid = ZONES[cle].froid, fevrier = d.eau.fevrier;
   const starter = moisDe("engrais_starter", cle).map((m) => MOIS[m - 1]).join(" ou en ");
-  const voisin = Object.entries(CLIMAT.pays).some(([pays, p]) => p.zone === cle && !antimousseCite(pays)); // Luxembourg, Suisse
+  const voisin = Object.entries(PAYS).some(([pays, p]) => p.zone === cle && !antimousseCite(pays)); // Luxembourg, Suisse
   return [
     ["✂️", "Tonte", `La première vers le ${jour(d.tonte)}, dès que l'herbe a nettement poussé : un jour sec, à 6 cm. Ensuite 1 à 2 fois par semaine, et 2 à 3 de mai à août. La dernière en novembre, un jour sec, avec au moins 10 °C. Ne coupez jamais plus d'un tiers de la hauteur.`],
     ["🔧", "Tondeuse", `Révision vers le ${jour(d.revision)}, 3 semaines avant la première tonte : lame affûtée, vidange, filtre. En novembre, nettoyez-la et rangez-la au sec.`],

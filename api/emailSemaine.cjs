@@ -65,7 +65,7 @@ function verifier(b) {
 
 // ── Calendrier à imprimer ───────────────────────────────────────────────────────────────────────────────────────────
 const CALENDRIER = TEXTES.calendrier;
-const REGIONS = Object.entries(ZONES).map(([cle, z]) => ({ id: cle.replace("_", "-"), nom: z.label,
+const REGIONS = Object.entries(ZONES).filter(([, z]) => !z.horsFrance).map(([cle, z]) => ({ id: cle.replace("_", "-"), nom: z.label,
   detail: [z.regions, z.voisins].filter(Boolean).join(", ") || "toute l'île" }));
 const calendrierOffert = () => CALENDRIER.annee >= Number(jourParis().slice(0, 4)); // plus d'offre une fois son année finie
 
@@ -112,16 +112,6 @@ semaine), et de temps en temps nos nouveautés et nos offres, confirmez votre ad
   };
 }
 
-// Demande comptée sans donnée personnelle (Pilotage → Activité) ; un échec de la mesure ne bloque jamais l'inscription
-async function compter(sb, d) {
-  try {
-    const { error } = await sb.from("funnel_events").insert({ step: "email_demande", meta: { page: d.page, source: d.source } });
-    if (error) throw error;
-  } catch (e) {
-    await require("./alerting.cjs").recordError({ source: "server", severity: "warning", kind: "Mesure — demande d'email du vendredi non comptée", message: e.message });
-  }
-}
-
 async function inscription(req, res, b) {
   if (b.piege || !(Number(b.duree) >= 2000)) return res.json({ ok: true }); // robot : rien d'enregistré
   const { inscription: d, erreur } = verifier(b);
@@ -155,12 +145,10 @@ async function inscription(req, res, b) {
     if (error?.code === "23505") return res.json({ ok: true }); // même adresse envoyée deux fois en même temps
     if (error) throw error;
     ligne = data;
-    await compter(sb, d);
   } else if (deja.statut === "desinscrit") {
     // Nouvelle demande après une désinscription : nouvel accord, à confirmer de nouveau
     await maj(sb, deja.id, { ...d, accord, statut: "a_confirmer", demande_le: new Date().toISOString(), confirme_le: null,
       desinscrit_le: null, desinscription: null });
-    await compter(sb, d);
   }
   // Confirmation renvoyée à une adresse en attente : le lien vaut de nouveau 30 jours
   if (deja?.statut === "a_confirmer") await maj(sb, deja.id, { demande_le: new Date().toISOString() });
@@ -196,6 +184,24 @@ async function changerEtat(sb, action, jeton, { origine = "lien", region, base =
   if (a.statut !== "desinscrit") return { ok: a.statut === "abonne", etat: a.statut };
   await maj(sb, a.id, { statut: "abonne", confirme_le: maintenant, desinscrit_le: null, desinscription: null });
   return { ok: true, etat: "abonne" };
+}
+
+// Même case d'accord cochée avec l'alerte « première tonte » (api/alerteTonte.cjs), adresse déjà confirmée par son lien : abonné, et
+// calendrier de sa région envoyé
+async function abonner(sb, { email, page, source, campagne, zone }, base) {
+  const { data: deja, error } = await sb.from("email_abonnes").select("id, jeton, statut").eq("email", email).maybeSingle();
+  if (error) throw error;
+  if (deja?.statut === "abonne") return;
+  const demande = { page, source, campagne, accord: TEXTES.encart.accord, statut: "a_confirmer", demande_le: new Date().toISOString(), confirme_le: null,
+    desinscrit_le: null, desinscription: null };
+  let jeton = deja?.jeton;
+  if (deja) await maj(sb, deja.id, demande);
+  else {
+    const { data, error: err } = await sb.from("email_abonnes").insert({ email, ...demande }).select("jeton").single();
+    if (err) throw err;
+    jeton = data.jeton;
+  }
+  await changerEtat(sb, "confirmer", jeton, { region: zone.replace("_", "-"), base });
 }
 
 async function handler(req, res) {
@@ -373,20 +379,24 @@ async function etatPilotage(sb, req) {
       catch (err) { return { ...ligne, apercuErreur: err.message }; }
     }),
     programme: etatProgramme({ base, visites, etapes: ab.data.map(a => a.bienvenue), inscrits: em.data.map(e => e.date_envoi) }),
+    alertes: await alertes().etatPilotage(sb, { base, visites }),
     production: process.env.VERCEL_ENV === "production",
   };
 }
 
+const alertes = () => require("./alerteTonte.cjs"); // alerte « première tonte », même carte de Pilotage
 const envoyerApercu = (m) => {
   const { headers, ...sansEnTetes } = m; // eslint-disable-line no-unused-vars
   return envoyerEmail({ ...sansEnTetes, subject: `[Aperçu] ${m.subject}` });
 };
 
 // { action: "valider" | "refuser" | "remettre" | "reessayer" | "apercu", id } ou { action: "apercu", programme } (« bienvenue-2 »,
-// « 2027-03-09 ») ; une erreur sans « code » est un refus lisible par Jordan (HTTP 400)
+// « 2027-03-09 », « alerte-tonte-fr ») ; une erreur sans « code » est un refus lisible par Jordan (HTTP 400)
 async function actionPilotage(sb, { action, id, programme } = {}, req) {
   const apercuA = { email: REPONSE, jeton: "apercu" };
-  if (action === "apercu" && programme) return envoyerApercu(messageDuProgramme(programme, apercuA, adresseSite(req)));
+  if (action === "apercu" && programme) {
+    return envoyerApercu(alertes().messageExemple(programme, adresseSite(req)) || messageDuProgramme(programme, apercuA, adresseSite(req)));
+  }
   const { data: e, error } = await sb.from("emails_semaine").select("*").eq("id", id).maybeSingle();
   if (error) throw error;
   if (!e) throw new Error("Email introuvable");
@@ -410,4 +420,4 @@ async function actionPilotage(sb, { action, id, programme } = {}, req) {
   throw new Error("Action inconnue");
 }
 
-module.exports = { handler, verifier, changerEtat, rendreEmail, verifierContenu, envoyerDu, entretien, etatPilotage, actionPilotage };
+module.exports = { handler, verifier, abonner, changerEtat, rendreEmail, verifierContenu, envoyerDu, entretien, etatPilotage, actionPilotage };

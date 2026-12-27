@@ -23,6 +23,7 @@ import AvecPremium from "../components/AvecPremium";
 import { carteScore } from "../lib/cartesPartage";
 import { useMonCode } from "../lib/useMonCode";
 import { trackFunnel } from "../lib/funnel";
+import { lienPro, proOuvert } from "../lib/lienPro";
 import { aTraduire, T, t, tn } from "../lib/langue";
 
 // ── Calcul complétude profil ──────────────────────────────────────────────────
@@ -469,6 +470,7 @@ export default function MyLawn() {
             <Outil tuile="mongazon-equipements" icone="📡" titre={t("Mes équipements")} sous={isPaid ? t("Station, robot, arrosage") : t("Station, robot, arrosage · Premium")} onClick={() => navigate("/equipements")} />
             <Outil tuile="mongazon-lancer-parcours" icone="🌱" titre={t("Semer ou regarnir")} sous={t("Guidé étape par étape")} onClick={() => navigate("/parcours")} />
             <Outil tuile="mongazon-produits" icone="🛒" titre={t("Produits et dépenses")} sous={t("Kit de saison, budget")} onClick={() => navigate("/products")} />
+            {proOuvert(profile) && <Outil tuile="mongazon-trouver-un-pro" icone="🧑‍🌾" titre={t("Trouver un pro")} sous={t("Des paysagistes près de chez toi t'appellent, c'est gratuit")} onClick={() => window.location.assign(lienPro("mongazon"))} large />}
             <Outil tuile="mongazon-parrainage" icone="🎁" titre={t("Parraine tes amis")} sous={t("1 mois de Premium offert à ton ami, puis à toi")} onClick={() => setParrainage(ouvert => !ouvert)} large />
           </div>
         </div>

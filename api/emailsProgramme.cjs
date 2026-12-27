@@ -8,7 +8,9 @@
 const { envoyerEmail } = require("./resend.cjs");
 const { offreEnCours, OFFRE } = require("./offreSaison.cjs");
 const { SITE, rendreMessage } = require("./cadreEmail.cjs");
+const { ouvert } = require("./ouverture.cjs");
 const PROGRAMME = require("../src/lib/emailsProgramme.json");
+const FIN_ANNEE_PRO = require("../src/lib/trouverUnPro.json").offre.fin;
 
 const ACCORD_HEBDO = "J'accepte de recevoir l'email hebdomadaire de Mongazon360. Je peux me désinscrire en un clic.";
 const JOUR_MS = 864e5;
@@ -19,6 +21,9 @@ const AVANCE = 10;                 // jours entre l'inscription d'un email de sa
 const ABONNES_MIN = 2;             // en dessous, rien à faire valider à Jordan (même seuil que l'email du vendredi)
 
 const jourParis = (date, jours = 0) => new Date(date.getTime() + jours * JOUR_MS).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+const jourEcrit = (jour) => new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
+// Ce qui manque avant d'inscrire un email de saison : un texte à écrire, ou une fonction pas encore ouverte en production
+const enAttente = (c) => c.attente || (c.ouvert && !ouvert(...c.ouvert) ? "part seulement si cette fonction est ouverte sur mongazon360.fr" : "");
 const avecAccordLarge = (requete) => requete.neq("accord", ACCORD_HEBDO);
 const lire = async (requete) => { const { data, count, error } = await requete; if (error) throw error; return data ?? count; };
 
@@ -27,7 +32,7 @@ const lire = async (requete) => { const { data, count, error } = await requete; 
 function pourLeJour(message, jour) {
   const date = new Date(`${jour}T12:00:00Z`), offre = offreEnCours(date), euros = (n) => n.toFixed(2).replace(".", ",");
   const valeurs = { prixMensuel: euros(OFFRE.prixMensuel), prixAnnuel: euros(OFFRE.prixAnnuel), prixOffre: offre && euros(OFFRE.prixOffre),
-    finOffre: offre && new Date(`2000-${offre.fin}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" }) };
+    finOffre: offre && jourEcrit(`2000-${offre.fin}`), finAnneePro: jour <= FIN_ANNEE_PRO && jourEcrit(FIN_ANNEE_PRO) };
   const remplir = (t) => t.replace(/\{(\w+)\}/g, (_, cle) => {
     if (!valeurs[cle]) throw new Error(`Programme d'emails : « ${cle} » inconnu le ${jour} (« ${message.objet} »)`);
     return valeurs[cle];
@@ -67,7 +72,7 @@ async function envoyerBienvenue(sb, { base = SITE, maintenant = new Date() } = {
 // ── Emails de saison ────────────────────────────────────────────────────────────────────────────────────────────────
 // Inscrit « à valider » ceux des 10 prochains jours, une seule fois chacun (un email refusé par Jordan ne revient pas)
 async function inscrireCampagnes(sb, maintenant = new Date()) {
-  const proches = PROGRAMME.campagnes.filter((c) => !c.attente && c.date > jourParis(maintenant) && c.date <= jourParis(maintenant, AVANCE));
+  const proches = PROGRAMME.campagnes.filter((c) => !enAttente(c) && c.date > jourParis(maintenant) && c.date <= jourParis(maintenant, AVANCE));
   if (!proches.length) return 0;
   const abonnes = await lire(avecAccordLarge(sb.from("email_abonnes").select("id", { count: "exact", head: true }).eq("statut", "abonne")));
   if (abonnes < ABONNES_MIN) return 0;
@@ -84,7 +89,7 @@ async function inscrireCampagnes(sb, maintenant = new Date()) {
 // Email du programme tel qu'il partirait : « bienvenue-<n> » (aujourd'hui) ou la date d'un email de saison
 function messageDuProgramme(cle, abonne, base) {
   const n = Number(String(cle).match(/^bienvenue-(\d)$/)?.[1]);
-  const message = n ? PROGRAMME.bienvenue[n - 1] : PROGRAMME.campagnes.find((c) => c.date === cle && !c.attente);
+  const message = n ? PROGRAMME.bienvenue[n - 1] : PROGRAMME.campagnes.find((c) => c.date === cle && !enAttente(c));
   if (!message) throw new Error("Email du programme introuvable");
   return n ? rendreMessage(pourLeJour(message, jourParis(new Date())), abonne, base, cle, "bienvenue")
     : rendreMessage(pourLeJour(message, cle), abonne, base, `email-${cle}`, "saison");
@@ -100,8 +105,8 @@ function etatProgramme({ base, etapes, inscrits, visites }) {
       const cle = `bienvenue-${i + 1}`;
       return { cle, jours, objet, envoyes: etapes.filter((n) => n > i).length, visites: visites[cle] || 0, apercu: apercu(cle) };
     }),
-    saison: PROGRAMME.campagnes.filter((c) => c.date >= aujourdhui && !inscrits.includes(c.date)).map((c) => (c.attente
-      ? { cle: c.date, objet: c.objet, attente: c.attente }
+    saison: PROGRAMME.campagnes.filter((c) => c.date >= aujourdhui && !inscrits.includes(c.date)).map((c) => (enAttente(c)
+      ? { cle: c.date, objet: c.objet, attente: enAttente(c) }
       : { cle: c.date, objet: pourLeJour(c, c.date).objet, apercu: apercu(c.date) })),
     avance: AVANCE,
   };

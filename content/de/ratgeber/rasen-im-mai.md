@@ -11,7 +11,7 @@ Im Mai ist der Rasen in der Hochsaison: Das Gras wächst schnell, und der Mäher
 
 > **Kurz gesagt**
 > - **Mähen**: 2 bis 3 Mal pro Woche, auf 5 bis 6 cm bei einem Universalrasen, nie mehr als ein Drittel der Halmlänge und nie bei nassem Gras.
-> - **Sommerdünger**: im Mai oder Juni, frühestens 90 Tage nach dem Startdünger, nie auf durchnässtem Boden.
+> - **Sommerdünger**: im Mai oder Juni, frühestens 90 Tage nach dem Starterdünger, nie auf durchnässtem Boden.
 > - **Säen oder nachsäen**: die letzten Tage des Aussaatfensters, bis zum 31. Mai im Südwesten, in Luxemburg, im Schweizer Mittelland, in Ostdeutschland, Bayern und Österreich, bis zum 10. Juni in Norddeutschland.
 > - **Unkraut**: von Hand, einmal pro Woche, bei trockenem Wetter mit mindestens 10 °C; gegen Moos erst wieder im September.
 > - **Gießen**: nur bei Trockenheit, früh am Morgen, 15 bis 20 mm pro Woche.
@@ -33,13 +33,13 @@ Bei trockenem Wetter kann fein geschnittenes Gras liegen bleiben (siehe [Mulchen
 
 Im Mai beginnt die Zeit für den Sommerdünger, sie reicht bis in den Juni. Die Regel: ein Dünger pro Saison, frühestens **90 Tage** nach dem letzten, höchstens 4 im Jahr.
 
-- **Kam der Startdünger im März**, rechne 90 Tage: Der Sommerdünger ist dann im Juni dran. In Ostdeutschland, Bayern und Österreich, wo der Startdünger erst Ende März oder Anfang April kommt, wird es meist Ende Juni.
+- **Kam der Starterdünger im März**, rechne 90 Tage: Der Sommerdünger ist dann im Juni dran. In Ostdeutschland, Bayern und Österreich, wo der Starterdünger erst Ende März oder Anfang April kommt, wird es meist Ende Juni.
 - **Hast du im Frühjahr nicht gedüngt**, kann er schon im Mai kommen.
 - **Nie auf durchnässtem Boden**: Warte, wenn mehr als 15 mm Regen gefallen sind.
 
 Für einen naturnahen Rasen nimmst du einen organischen Dünger (Hornmehl, Guano, Kompost), zu denselben Terminen. Wenn du gekalkt hast, lass 3 bis 4 Wochen zwischen dem Kalk und einem Stickstoffdünger (siehe [welcher Rasendünger und wann](/conseils/engrais-gazon)).
 
-Auf Flächen, die du in diesem Frühjahr gesät oder nachgesät hast, wartest du: Der erste Dünger für den jungen Rasen ist ein Startdünger, 45 bis 60 Tage nach der Aussaat, wenn er dicht ist.
+Auf Flächen, die du in diesem Frühjahr gesät oder nachgesät hast, wartest du: Der erste Dünger für den jungen Rasen ist ein Starterdünger, 45 bis 60 Tage nach der Aussaat, wenn er dicht ist.
 
 Ein Biostimulans ist kein Dünger: Du kannst es von März bis Oktober verwenden, mit mindestens 30 Tagen Abstand (siehe [Biostimulanzien für den Rasen](/conseils/biostimulant-gazon)).
 
@@ -112,7 +112,7 @@ Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bo
 |---|---|
 | **An einem Regentag mähen** | Nasses Gras wird herausgerissen, und die Räder verdichten den Boden. |
 | **Mehr als ein Drittel auf einmal abschneiden** | Der Rasen vergilbt, und seine Wurzeln werden schwächer: Mähe in 2 Schritten mit 3 Tagen Abstand. |
-| **Zu früh mit dem Sommerdünger düngen** | Frühestens 90 Tage nach dem Startdünger, und nie auf durchnässtem Boden. |
+| **Zu früh mit dem Sommerdünger düngen** | Frühestens 90 Tage nach dem Starterdünger, und nie auf durchnässtem Boden. |
 | **Am Ende des Aussaatfensters säen** | Ein junger Rasen braucht vor dem Sommer etwa 60 Tage zum Einwachsen: Säe früh, sonst warte bis zum Spätsommer. |
 | **Chemische Unkrautvernichter verwenden** | Gejätet wird von Hand, solange sich die Pflanzen leicht herausziehen lassen. |
 | **Moos bekämpfen** | Dafür ist jetzt nicht die Zeit: Weiter geht es im September. |
@@ -126,7 +126,7 @@ Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bo
 
 ### Wann kommt der Sommerdünger auf den Rasen?
 
-Im Mai oder Juni, frühestens 90 Tage nach dem Startdünger und nie auf durchnässtem Boden. Kam der Startdünger im März, ist der Sommerdünger im Juni dran.
+Im Mai oder Juni, frühestens 90 Tage nach dem Starterdünger und nie auf durchnässtem Boden. Kam der Starterdünger im März, ist der Sommerdünger im Juni dran.
 
 ### Kann man im Mai noch Rasen säen?
 

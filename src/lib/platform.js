@@ -14,6 +14,7 @@
 // Paquet Android de notre app (Google Play) : page d'origine (« android-app://… ») des pages qu'elle ouvre. Un autre paquet
 // (Gmail, app Google…) est celui d'une app où un lien a été touché : c'est un navigateur, où Premium peut s'acheter.
 export const PAQUET_ANDROID = "fr.mongazon360.app";
+export const LIEN_PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`;
 const ouverteParNotreApp = () => (document.referrer || "").startsWith(`android-app://${PAQUET_ANDROID}`);
 
 /**
