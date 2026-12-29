@@ -3106,3 +3106,8 @@ du premier onglet).
 - 29/12/2026 — Go de Jordan : l'invitation à noter l'app sur Google Play est ouverte en production. Carte de l'accueil, dans l'app du
   Google Play seulement, après 14 jours et 3 actions notées, la même pour tous, rien en échange ; « Plus tard » : 60 jours après, 2 fois
   au plus. Réponse à Davis envoyée par Jordan le même jour.
+- 29/12/2026 — Page de création de compte plus courte, sur STA (étape annoncée à Jordan après l'analyse des deux visiteurs du 28/12, qui
+  s'étaient arrêtés là) : sur iPhone, l'email, le mot de passe et « Continuer » étaient cachés sous la barre du bas (bouton à 753 px pour
+  577 px visibles) ; ils se voient maintenant tout de suite (437 px). Ni mascotte, ni logo répété ; une phrase rappelle ce que la personne
+  venait chercher (semis, kit de saison, Bob…), en 3 langues. Mêmes champs, même déroulé. Emails de saison des 9/02 et 9/03 : leur bouton
+  ouvre le plan de printemps sans compte au lieu de l'inscription.

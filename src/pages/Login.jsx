@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { SignIn, SignUp } from "@clerk/clerk-react";
 import { appShell } from "../lib/styles";
 import { isInAppBrowser } from "../lib/inapp";
@@ -8,6 +9,7 @@ import ChoixLangue from "../components/ChoixLangue";
 import LiensContrat from "../components/LiensContrat";
 import { t } from "../lib/langue";
 import { ouvert } from "../lib/ouverture";
+import { THEMES } from "../lib/themesApp";
 
 // Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite, lues sur
 // le formulaire de Clerk (classes « cl- » prévues pour sa personnalisation), qui ne prévient pas l'app de ce qui s'y passe :
@@ -44,8 +46,25 @@ function EtapesInscription({ inApp, children }) {
   return <div ref={zone} style={{ display: "contents" }}>{children}</div>;
 }
 
+const PASTILLE = { display: "inline-block", marginTop: 14, fontSize: 12.5, fontWeight: 700, color: "#0b1f12", background: "linear-gradient(135deg,#66BB6A,#43A047)", borderRadius: 999, padding: "6px 16px" };
+
 // Nom de famille : l'app ne s'en sert jamais, retiré de l'inscription (décision de Jordan du 23/12/2026) ; facultatif dans Clerk
 const SANS_NOM = { formField__lastName: { display: "none" } };
+
+// Création de compte, page courte : au 1er coup d'œil, sans défiler, ce que la personne venait chercher, le bouton Google, l'email, le mot de
+// passe et « Continuer ». Champs et boutons plus hauts, pour le doigt. Le titre du formulaire de Clerk est déjà au-dessus et ses espaces
+// sont réduits, à sa première étape seulement : celle du code reçu par email garde son titre et son explication.
+const COURTE = {
+  logoBox: { display: "none" },
+  card: { "&.cl-signUp-start": { padding: "16px 24px 18px", gap: "0px" }, "&.cl-signUp-start .cl-header": { display: "none" }, "&.cl-signUp-start .cl-main": { gap: "12px" },
+    "&.cl-signUp-start .cl-form": { gap: "16px" }, "&.cl-signUp-start .cl-form > :first-of-type": { gap: "12px" } },
+  socialButtonsBlockButton: { minHeight: "38px", boxShadow: "inset 0 0 0 1px rgba(165,214,167,0.6)" },
+  formFieldInput: { minHeight: "36px" },
+  formButtonPrimary: { minHeight: "38px" },
+};
+// Ce qu'elle venait chercher : thème du lien (« encart » = <thème>-<position>, « lire- » devant depuis la lecture d'un article dans l'app),
+// ou de la page d'avant (diagnostic d'essai)
+const themeDuLien = (state) => state?.theme || (new URLSearchParams(window.location.search).get("encart") || "").replace(/^lire-/, "").split("-")[0];
 
 // mode = "signup" (création de compte, parcours d'acquisition par défaut)
 //      | "signin" (connexion, pour ceux qui ont déjà un compte)
@@ -60,10 +79,13 @@ export default function Login({ mode = "signin" }) {
   // vrai navigateur, où l'auth sociale fonctionne. L'email, lui, marche ici même.
   const inApp = isInAppBrowser();
   const isSignup = mode === "signup";
+  const courte = isSignup && ouvert("inscriptionCourte");
+  const { state } = useLocation();
+  const [theme] = useState(() => THEMES.find((th) => th.id === themeDuLien(state) && th.inscription));
   // Venue de son plan de printemps sans compte (src/pages/PrintempsVisiteur.jsx) : la page dit ce que le compte garde, et le formulaire
   // remonte (ni mascotte, ni logo répété par Clerk)
-  const depuisLePlan = isSignup && ouvert("planVisiteur") && new URLSearchParams(window.location.search).get("encart") === "printemps-plan";
-  const path = isSignup ? "/signup" : "/login";
+  const depuisLePlan = isSignup && !courte && ouvert("planVisiteur") && new URLSearchParams(window.location.search).get("encart") === "printemps-plan";
+  const path = (isSignup ? "/signup" : "/login") + window.location.search;
 
   const openInRealBrowser = () => {
     if (isSignup) trackFunnelOncePerSession("inscription_envoi", { methode: "google", inapp: inApp });
@@ -101,8 +123,15 @@ export default function Login({ mode = "signin" }) {
   };
 
   return (
-    <div style={{ ...appShell, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px 16px 96px" }}>
-      <div style={{ textAlign: "center", marginBottom: 24 }}>
+    <div style={{ ...appShell, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: courte ? "16px 16px 96px" : "24px 16px 96px" }}>
+      {courte && <div style={{ textAlign: "center", marginBottom: 14 }}>
+        <div style={{ fontSize: 19, fontWeight: 800, color: "#a5d6a7" }}>Mongazon360<sup style={{ fontSize: 10, fontWeight: 600, marginLeft: 2, color: "#81c784" }}>®</sup></div>
+        <h1 style={{ fontSize: 19, fontWeight: 800, color: "#F1F8F2", margin: "2px 0 0", lineHeight: 1.3, textWrap: "balance" }}>{theme ? `${theme.icone} ${t(theme.inscription)}` : t("Crée ton compte")}</h1>
+        <div style={{ ...PASTILLE, marginTop: 8, padding: "4px 14px" }}>
+          {theme?.id === "equipements" ? t("🎁 7 jours de Premium offerts") : theme ? t("Compte gratuit, sans carte bancaire") : t("Gratuit, sans carte bancaire")}
+        </div>
+      </div>}
+      {!courte && <div style={{ textAlign: "center", marginBottom: 24 }}>
         {!depuisLePlan && <img
           src="/mg360-mascot-transparent.png"
           alt="Mongazon360"
@@ -115,10 +144,10 @@ export default function Login({ mode = "signin" }) {
         <div style={{ fontSize: 13, color: "#81c784", marginTop: 4 }}>
           {depuisLePlan ? t("🌱 Garde ton plan de printemps") : isSignup ? t("Crée ton compte — c'est immédiat") : t("Content de te revoir")}
         </div>
-        <div style={{ display:"inline-block", marginTop:14, fontSize:12.5, fontWeight:700, color:"#0b1f12", background:"linear-gradient(135deg,#66BB6A,#43A047)", borderRadius:999, padding:"6px 16px" }}>
+        <div style={PASTILLE}>
           {depuisLePlan ? t("Gratuit, sans carte bancaire") : t("🎁 7 jours de Premium offerts")}
         </div>
-      </div>
+      </div>}
 
       {/* In-app : bouton Google qui ouvre le vrai navigateur (où Google marche) */}
       {inApp && (
@@ -154,7 +183,7 @@ export default function Login({ mode = "signin" }) {
             signInUrl="/login"
             afterSignUpUrl="/"
             afterSignInUrl="/"
-            appearance={{ ...appearance, elements: { ...appearance.elements, ...SANS_NOM, ...(depuisLePlan && { logoBox: { display: "none" } }) } }}
+            appearance={{ ...appearance, elements: { ...appearance.elements, ...SANS_NOM, ...(depuisLePlan && { logoBox: { display: "none" } }), ...(courte && COURTE) } }}
           />
         </EtapesInscription>
       ) : (

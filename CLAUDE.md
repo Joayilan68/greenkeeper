@@ -216,6 +216,12 @@
   vers nos pages `/login` et `/signup`, jamais vers celles hébergées par Clerk (accounts.mongazon360.fr, en anglais :
   `signInUrl` et `signUpUrl` de `src/main.jsx`). Avec les langues étrangères, formulaires dans la langue du pays de
   l'utilisateur (demande de Jordan du 14/12/2026).
+- Page de création de compte courte (STA, 29/12/2026 ; fermée en production : `inscriptionCourte` de `enAttente.json` ; déroulé et champs
+  inchangés, décision de Jordan du 26/12) : le bouton Google, l'email, le mot de passe et « Continuer » se voient sans défiler, au-dessus
+  de la barre du bas, et une phrase rappelle ce que la personne venait chercher (`inscription` de chaque thème d'`argumentsApp.json`,
+  d'après l'encart du lien, ou l'analyse à débloquer après le diagnostic d'essai). Titre et espaces de Clerk changés à sa première étape
+  seulement (`COURTE`, `src/pages/Login.jsx` ; classe `cl-signUp-start`). Bouton d'un email : même rappel (`encart=<thème>-email`), et le
+  plan de printemps sans compte pour les deux emails sur la date de la première tonte. À l'ouverture : retirer l'ancien en-tête.
 
 ## Base de connaissances (agronomie)
 - Référence unique : `docs/kb/Knowledge_et_cas_test_ENRICHI.xlsx` (voir `docs/kb/README.md`). Toute règle, date, seuil

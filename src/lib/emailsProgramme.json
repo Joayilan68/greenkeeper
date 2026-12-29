@@ -24,7 +24,7 @@
         { "mois": [12, 1, 2], "texte": "En ce moment, elle compte les jours jusqu'à votre première tonte et prépare votre plan de printemps, avec la liste d'achats pour votre surface." },
         "Le compte est gratuit, sans carte bancaire. Et pendant les 7 premiers jours, vous essayez tout Premium."
       ],
-      "bouton": { "texte": "Créer mon compte gratuit", "lien": "/signup" }
+      "bouton": { "texte": "Créer mon compte gratuit", "lien": "/signup?encart=plan-email" }
     },
     {
       "jours": 12,
@@ -38,7 +38,7 @@
         "Les 7 premiers jours sont offerts à la création du compte, sans carte bancaire. Ensuite : {prixMensuel} € par mois ou {prixAnnuel} € par an.",
         { "offre": true, "texte": "🎁 Jusqu'au {finOffre}, la première année est à {prixOffre} € au lieu de {prixAnnuel} €." }
       ],
-      "bouton": { "texte": "Essayer 7 jours offerts", "lien": "/signup" }
+      "bouton": { "texte": "Essayer 7 jours offerts", "lien": "/signup?encart=equipements-email" }
     }
   ],
   "campagnes": [
@@ -52,7 +52,7 @@
         "D'ici là : faites réviser la tondeuse et affûter sa lame environ trois semaines avant, et débarrassez la pelouse des débris de l'hiver par temps sec.",
         "Dans l'app, un compte à rebours suit la météo de votre jardin et votre plan de printemps est prêt, avec la liste d'achats pour votre surface."
       ],
-      "bouton": { "texte": "Voir ma date de première tonte", "lien": "/signup" }
+      "bouton": { "texte": "Voir ma date de première tonte", "lien": "/printemps" }
     },
     {
       "date": "2027-02-23",
@@ -76,7 +76,7 @@
         "Jamais plus d'un tiers de la hauteur en une fois : si l'herbe est haute, tondez en deux fois, à quelques jours d'écart.",
         "Un robot Husqvarna ou Gardena ? Connecté à l'app avec Premium, il reste à sa base quand il pleut ou gèle : vous validez, il fait le reste."
       ],
-      "bouton": { "texte": "Savoir quand tondre chez moi", "lien": "/signup" }
+      "bouton": { "texte": "Savoir quand tondre chez moi", "lien": "/printemps" }
     },
     {
       "date": "2027-03-23",
@@ -101,7 +101,7 @@
         "Arrosez tôt le matin, entre 5 h et 8 h. Et plutôt deux fois par semaine, en profondeur, qu'un peu chaque jour : les racines descendent chercher l'eau.",
         "Avec Premium, l'app retire la pluie tombée chez vous et vous donne la durée pour votre arroseur. Et si votre arrosage est connecté, elle le suspend quand la pluie a suffi."
       ],
-      "bouton": { "texte": "Calculer mon arrosage", "lien": "/signup" }
+      "bouton": { "texte": "Calculer mon arrosage", "lien": "/signup?encart=plan-email" }
     },
     {
       "date": "2027-07-06",
@@ -114,7 +114,7 @@
         "L'app vous prévient avant la canicule et vous dit chaque jour s'il faut arroser, tondre ou attendre.",
         { "offre": true, "texte": "🎁 Jusqu'au {finOffre}, la première année de Premium est à {prixOffre} € au lieu de {prixAnnuel} € : l'arrosage de votre pelouse, calculé chaque jour." }
       ],
-      "bouton": { "texte": "Protéger ma pelouse cet été", "lien": "/signup" }
+      "bouton": { "texte": "Protéger ma pelouse cet été", "lien": "/signup?encart=plan-email" }
     },
     {
       "date": "2027-08-24",
@@ -126,7 +126,7 @@
         "Griffez la terre là où l'herbe manque, semez environ 25 g par m² en deux passages croisés, puis gardez la surface humide pendant trois semaines.",
         "Dans l'app, le parcours de regarnissage vous guide étape par étape, avec les arrosages de chaque jour."
       ],
-      "bouton": { "texte": "Commencer mon regarnissage", "lien": "/signup" }
+      "bouton": { "texte": "Commencer mon regarnissage", "lien": "/signup?encart=semis-email" }
     },
     {
       "date": "2027-10-05",
@@ -138,7 +138,7 @@
         "Ramassez les feuilles mortes dès qu'elles forment une couche continue, une fois par semaine, par temps sec : dessous, l'herbe manque de lumière et la mousse s'installe.",
         "L'app vous dit le bon jour, et la quantité d'engrais pour votre surface."
       ],
-      "bouton": { "texte": "Voir ce qu'il me reste à faire", "lien": "/signup" }
+      "bouton": { "texte": "Voir ce qu'il me reste à faire", "lien": "/signup?encart=plan-email" }
     },
     {
       "date": "2027-11-09",

@@ -1,5 +1,5 @@
 {
-  "_source": "Catalogue unique des arguments de l'app (chantier « l'app sur toutes les pages », décision de Jordan du 28/10/2026) : encarts, bandeau et grille des pages Conseils (scripts/conseils-template.mjs). Seulement des fonctions en prod (niveaux.json de main), textes en « vous » comme les articles, jamais de promesse fausse ni de règle qui contredise la base de connaissances. Thèmes d'un article : en-tête « app » facultatif (ids séparés par des virgules), sinon mots-clés cherchés dans l'adresse, le titre et la description ; « fin » = dernier jour d'affichage ; « appli » = page de l'app ouverte depuis l'encart par un compte connecté qui lit un article dans l'app (« bob » ouvre Bob) ; « sansCompte » = textes et page d'un visiteur une fois la fonction ouverte (planVisiteur de enAttente.json).",
+  "_source": "Catalogue unique des arguments de l'app (chantier « l'app sur toutes les pages », décision de Jordan du 28/10/2026) : encarts, bandeau et grille des pages Conseils (scripts/conseils-template.mjs). Seulement des fonctions en prod (niveaux.json de main), textes en « vous » comme les articles, jamais de promesse fausse ni de règle qui contredise la base de connaissances. Thèmes d'un article : en-tête « app » facultatif (ids séparés par des virgules), sinon mots-clés cherchés dans l'adresse, le titre et la description ; « fin » = dernier jour d'affichage ; « appli » = page de l'app ouverte depuis l'encart par un compte connecté qui lit un article dans l'app (« bob » ouvre Bob) ; « sansCompte » = textes et page d'un visiteur une fois la fonction ouverte (planVisiteur de enAttente.json) ; « inscription » = ce que rappelle la page de création de compte, au « tu » (src/pages/Login.jsx).",
   "themes": [
     {
       "id": "diagnostic",
@@ -9,6 +9,7 @@
       "titre": "Un doute sur votre pelouse ? Montrez-la à Bob",
       "texte": "Prenez votre gazon en photo : Bob repère mousse, carences et maladies, et vous dit quoi faire. Le premier diagnostic est offert, sans créer de compte.",
       "bouton": "Essayer le diagnostic gratuit",
+      "inscription": "Débloque ton analyse complète",
       "cible": "/essai",
       "appli": "/diagnostic",
       "motsCles": ["maladie", "champignon", "tache", "jaune", "mousse", "vers blancs", "vers-blancs", "renover", "oiseau"]
@@ -21,6 +22,7 @@
       "titre": "Le bon geste, au bon moment, pour votre pelouse",
       "texte": "Avec un compte gratuit, l'app vous dit chaque jour quoi faire sur votre pelouse (tonte, arrosage, engrais), selon votre région et votre météo. Avec Premium, tout votre plan de l'année en PDF.",
       "bouton": "Créer mon compte gratuit",
+      "inscription": "Chaque jour, le bon geste",
       "cible": "/signup",
       "appli": "/today",
       "motsCles": ["calendrier", "entretien", "quand", "preparer"]
@@ -33,6 +35,7 @@
       "titre": "Préparez le printemps dès maintenant",
       "texte": "Avec un compte gratuit, l'app compte les jours jusqu'à votre première tonte, une date qui s'ajuste à la météo de votre jardin, et prépare votre plan de printemps (révision, tonte, scarification, regarnissage) avec la liste d'achats pour votre surface.",
       "bouton": "Voir mon plan de printemps",
+      "inscription": "Garde ton plan de printemps",
       "cible": "/signup",
       "appli": "/printemps",
       "sansCompte": { "texte": "Révision de la tondeuse, première tonte, scarification, regarnissage : vos dates et la liste d'achats pour votre surface, tout de suite et sans compte.", "cible": "/printemps" },
@@ -59,6 +62,7 @@
       "titre": "Votre robot et votre arrosage font le travail à votre place",
       "texte": "Avec Premium, connectez votre robot tondeuse et votre arrosage : l'app suit la météo de votre jardin, met le robot au repos quand il pleut ou gèle et suspend l'arrosage quand la pluie suffit. Vous validez d'un geste, ils font le reste.",
       "bouton": "Essayer 7 jours offerts",
+      "inscription": "Connecte ton robot et ton arrosage",
       "cible": "/signup",
       "appli": "/equipements",
       "motsCles": ["robot", "tondeuse", "arrosage-automatique", "arrosage automatique", "programmateur", "hiverner", "tonte", "tondre", "mulching"]
@@ -71,6 +75,7 @@
       "titre": "Semer ou regarnir : l'app vous guide pas à pas",
       "texte": "Le parcours semis ou regarnissage vous indique la bonne période pour semer, puis les étapes et les arrosages, jour après jour.",
       "bouton": "Créer mon compte gratuit",
+      "inscription": "Semer ou regarnir, pas à pas",
       "cible": "/signup",
       "appli": "/parcours",
       "motsCles": ["semer", "semis", "regarnir", "creer", "plaque", "quel-gazon", "pousse"]
@@ -83,6 +88,7 @@
       "titre": "Une question sur votre gazon ? Demandez à Bob",
       "texte": "Bob, l'assistant de l'app, répond à vos questions sur votre pelouse : 3 questions par mois avec un compte gratuit, 20 par jour avec Premium.",
       "bouton": "Poser ma question à Bob",
+      "inscription": "Pose ta question à Bob",
       "cible": "/signup",
       "appli": "bob",
       "motsCles": ["taupe", "fourmi", "ombre", "calcaire", "chaul", "naturelle", "sans-chimie"]
@@ -95,6 +101,7 @@
       "titre": "Gardez la trace de tout ce que vous faites",
       "texte": "Tonte, engrais, scarification : notez vos actions en un geste et retrouvez l'historique de votre pelouse, saison après saison.",
       "bouton": "Créer mon compte gratuit",
+      "inscription": "Garde la trace de tes gestes",
       "cible": "/signup",
       "appli": "/my-lawn",
       "motsCles": ["scarif", "aerer", "carottage", "derniere", "premiere"]
@@ -107,6 +114,7 @@
       "titre": "Achetez juste ce qu'il faut",
       "texte": "Le kit de saison de l'app liste les produits utiles en ce moment, avec les quantités pour votre surface.",
       "bouton": "Voir mon kit de saison",
+      "inscription": "Ton kit de saison t'attend",
       "cible": "/signup",
       "appli": "/products",
       "motsCles": ["engrais", "biostimulant", "anti-mousse", "desherb", "sulfate"]
@@ -119,6 +127,7 @@
       "titre": "Votre budget pelouse sous contrôle",
       "texte": "Notez vos achats : l'app les additionne sur l'année et vous dit combien il vous reste sur le budget que vous vous êtes fixé.",
       "bouton": "Créer mon compte gratuit",
+      "inscription": "Suis ton budget pelouse",
       "cible": "/signup",
       "appli": "/products",
       "motsCles": ["plaques", "creer", "renover", "quel-gazon", "choisir"]
