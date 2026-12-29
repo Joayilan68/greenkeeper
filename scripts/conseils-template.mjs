@@ -242,9 +242,10 @@ ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagn
 // Texte légal (écran de l'app), dans la langue de la page
 const pageLegale = (chemin) => enFrancais() ? chemin : `${adresse(LANGUES_SITE[0], chemin)}?langue=${langueSite().code}`;
 
-// Textes légaux (écrans de l'app), en bas de toutes les pages
+// Textes légaux, résiliation et rétractation sans connexion (écrans de l'app), en bas de toutes les pages
 const liensLegaux = () => [["/mentions-legales", t("Mentions légales")], ["/confidentialite", t("Confidentialité")], ["/cookies", t("Cookies")]]
-  .map(([chemin, nom]) => `<a href="${pageLegale(chemin)}">${nom}</a>`).join("");
+  .map(([chemin, nom]) => `<a href="${pageLegale(chemin)}">${nom}</a>`).join("") + "<br />" + [["/resilier", t("Résilier mon contrat")], ["/renoncer", t("Renoncer au contrat ici")]]
+  .map(([chemin, nom]) => `<a class="contrat" href="${pageLegale(chemin)}">${nom}</a>`).join("");
 
 // Pied de page dans une autre langue : guides, calendrier, app
 const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${liensLegaux()}`;

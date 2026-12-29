@@ -5,22 +5,21 @@ import { appShell, btn, card } from "../lib/styles";
 import { isAndroidTWA } from "../lib/platform";
 import { useSubscription } from "../lib/useSubscription";
 import { useProfile } from "../lib/useProfile";
+import { enFrance } from "../lib/planEntretien";
+import LiensContrat from "../components/LiensContrat";
 import NoteJardin from "../components/NoteJardin";
 import NIVEAUX from "../lib/niveaux.json";
 import { OFFRE, offreEnCours, enEuros } from "../lib/offreSaison";
-import { T, t, tn, langueActive } from "../lib/langue";
+import { T, t, tn, tMessage, langueActive } from "../lib/langue";
 
 // ════════════════════════════════════════════════════════════════════════════
 // CHOISIR SON NIVEAU — les 3 niveaux (refonte, décision de Jordan du 26/10/2026), puis la souscription Premium
 // (avant Stripe Checkout) ; un compte qui a déjà Premium n'y arrive jamais (décision du 29/10/2026)
 // ════════════════════════════════════════════════════════════════════════════
-// Conforme aux exigences avocat (Cabinet Victoris) :
-//   Mention 2 — Checkbox renonciation droit de rétractation 14j (décochée par défaut)
-//
-// Article L.221-28 du Code de la consommation :
-//   Pour un service entièrement exécuté avant 14 jours (= accès Premium dès paiement),
-//   le client doit EXPLICITEMENT renoncer à son droit de rétractation.
-//   Sans cette renonciation, il peut annuler et demander remboursement sous 14 jours.
+// Deux cases, décochées par défaut : CGV acceptées ; démarrage de Premium dès le paiement, demandé expressément (article
+// L. 221-25 du Code de la consommation) sans perdre les 14 jours pour changer d'avis (Premium est un service numérique :
+// CGV, article 8 ; « Renoncer au contrat ici », src/pages/Contrat.jsx).
+// Hors de France, l'annuel ne se renouvelle pas tout seul : il s'arrête au bout d'un an (CGV, article 5 c ; api/contratPremium.cjs).
 // ════════════════════════════════════════════════════════════════════════════
 
 // Prix : src/lib/offreSaison.json (économie de l'annuel calculée sur 12 mois au prix mensuel) ; textes et prix mis en
@@ -75,8 +74,9 @@ export default function Subscribe() {
   // ── Consentements pré-paiement (mention 2 avocat) ──────────────────────────
   // DÉCOCHÉS PAR DÉFAUT — l'utilisateur DOIT cocher explicitement
   const [acceptedCgv,         setAcceptedCgv]         = useState(false);
-  const [acceptedRetractation, setAcceptedRetractation] = useState(false);
+  const [demarrageImmediat,   setDemarrageImmediat]   = useState(false);
 
+  const sansRenouvellement = selected === "yearly" && !enFrance(profile);
   const plans = formules(offre);
   const prixOffre = offre && { prix: enEuros(OFFRE.prixOffre), prixNormal: enEuros(OFFRE.prixAnnuel), fin: offre.finLabel };
   const selectedPlan = plans.find(p => p.id === selected);
@@ -84,17 +84,18 @@ export default function Subscribe() {
     vars: { formule: selectedPlan.label, prix: selectedPlan.price + selectedPlan.period, prixNormal: enEuros(OFFRE.prixAnnuel) },
     balises: [<strong style={{ color:"#a5d6a7" }} />, <sup style={{ fontSize:7 }} />],
   };
-  const canSubscribe = acceptedCgv && acceptedRetractation;
+  const canSubscribe = acceptedCgv && demarrageImmediat;
 
   const handleSubscribe = async () => {
     if (!canSubscribe) {
-      setError(t("Vous devez accepter les CGV et renoncer au droit de rétractation pour souscrire."));
+      setError(t("Vous devez cocher les deux cases pour souscrire."));
       return;
     }
 
     setLoading(true);
     setError("");
 
+    const echec = t("Le paiement n'a pas pu s'ouvrir : rien n'a été débité. Réessayez dans quelques minutes, ou écrivez-nous à contact@mongazon360.fr.");
     try {
       const token = await getToken();
       const res = await fetch("/api/create-checkout", {
@@ -107,16 +108,14 @@ export default function Subscribe() {
           // Les deux cases cochées : le serveur refuse le paiement sans elles, puis garde leur date et la version des
           // CGV avec l'abonnement dans Stripe (api/create-checkout.js)
           cgv_accepted_at:           new Date().toISOString(),
-          retractation_waived_at:    new Date().toISOString(),
+          demarrage_immediat_at:     new Date().toISOString(),
         }),
       });
-      if (!res.ok) throw new Error(t("Erreur serveur"));
-      const { url, error: apiError } = await res.json();
-      if (apiError) throw new Error(apiError);
+      const { url, error: refus } = await res.json();
       if (url) window.location.href = url;
-      else throw new Error(t("URL de paiement manquante"));
-    } catch (e) {
-      setError(t("Erreur : {erreur}. Vérifiez la configuration Stripe.", { erreur: e.message }));
+      else setError(refus ? tMessage(refus) : echec);
+    } catch {
+      setError(echec);
     }
     setLoading(false);
   };
@@ -217,11 +216,12 @@ export default function Subscribe() {
 
         {/* Récap de la commande */}
         <div style={{ background:"rgba(0,0,0,0.2)", borderRadius:10, padding:"10px 12px", marginBottom:14, fontSize:12, color:"#e8f5e9" }}>
-          {selected === "yearly" && offre
+          {selected === "yearly" && offre && !sansRenouvellement
             ? <T texte={"Vous allez souscrire à <0>Mongazon360<1>®</1> Premium {formule}</0> au prix de <0>{prix}</0>, puis {prixNormal}/an."} {...recap} />
             : <T texte={"Vous allez souscrire à <0>Mongazon360<1>®</1> Premium {formule}</0> au prix de <0>{prix}</0>."} {...recap} />}
-          {" "}{selected === "monthly" ? t("Renouvellement automatique chaque mois.") : t("Renouvellement automatique chaque année.")}
-          {" "}{t("Résiliable à tout moment : Premium reste actif jusqu'à la fin de la période payée.")}
+          {" "}{sansRenouvellement ? t("Pas de renouvellement : l'abonnement s'arrête tout seul au bout d'un an, et un email vous propose de le reprendre.")
+            : selected === "monthly" ? t("Renouvellement automatique chaque mois.") : t("Renouvellement automatique chaque année.")}
+          {" "}{!sansRenouvellement && t("Résiliable à tout moment : Premium reste actif jusqu'à la fin de la période payée.")}
         </div>
 
         {/* ── Case 1 : CGV ────────────────────────────────────────────────── */}
@@ -237,19 +237,22 @@ export default function Subscribe() {
           </label>
         </div>
 
-        {/* ── Case 2 : Renonciation droit de rétractation (mention 2 AVOCAT) ── */}
-        <div style={{ background: acceptedRetractation ? "rgba(76,175,80,0.08)" : "rgba(245,158,11,0.05)", border: `1px solid ${acceptedRetractation ? "#43a047" : "rgba(245,158,11,0.3)"}`, borderRadius:10, padding:"10px 12px" }}>
+        {/* ── Case 2 : démarrage immédiat, sans perdre les 14 jours ─────────── */}
+        <div style={{ background: demarrageImmediat ? "rgba(76,175,80,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${demarrageImmediat ? "#43a047" : "rgba(255,255,255,0.1)"}`, borderRadius:10, padding:"10px 12px" }}>
           <label style={{ display:"flex", gap:10, alignItems:"flex-start", cursor:"pointer" }}>
-            <input type="checkbox" checked={acceptedRetractation} onChange={() => setAcceptedRetractation(p => !p)}
+            <input type="checkbox" checked={demarrageImmediat} onChange={() => setDemarrageImmediat(p => !p)}
               style={{ marginTop:3, width:16, height:16, cursor:"pointer", flexShrink:0 }} />
             <div>
-              <div style={{ fontSize:12, fontWeight:700, color:"#e8f5e9" }}><T texte={"⚖️ Je renonce au droit de rétractation de 14 jours <0>*</0>"} balises={[<span style={{ color:"#ef9a9a" }} />]} />
+              <div style={{ fontSize:12, fontWeight:700, color:"#e8f5e9" }}><T texte={"⚡ Je veux Premium tout de suite <0>*</0>"} balises={[<span style={{ color:"#ef9a9a" }} />]} />
               </div>
-              <div style={{ fontSize:11, color:"#81c784", marginTop:3, lineHeight:1.5 }}><T texte={"Je demande expressément la fourniture immédiate de Mongazon360<0>®</0> Premium dès le paiement, et reconnais que cette demande entraîne la <1>perte de mon droit de rétractation de 14 jours</1> prévu à l'article L.221-28 du Code de la consommation.<2/><3/><4>Sans cette renonciation, l'abonnement ne peut pas démarrer immédiatement.</4>"} balises={[<sup style={{ fontSize:7 }} />, <strong style={{ color:"#fbbf24" }} />, <br/>, <br/>, <span style={{ color:"#81c784", fontStyle:"italic" }} />]} />
+              <div style={{ fontSize:11, color:"#81c784", marginTop:3, lineHeight:1.5 }}><T texte={"Je demande que Mongazon360<0>®</0> Premium démarre dès le paiement, sans attendre la fin des 14 jours pendant lesquels je peux changer d'avis."} balises={[<sup style={{ fontSize:7 }} />]} />
               </div>
             </div>
           </label>
         </div>
+
+        {/* ── 14 jours pour changer d'avis : droit, fonction et endroit, annoncés avant la commande ── */}
+        <div style={{ fontSize:12, color:"#e8f5e9", marginTop:14, lineHeight:1.6 }}><T texte={"<0>↩️ 14 jours pour changer d'avis.</0> Si Premium ne vous convient pas, le bouton « Renoncer au contrat ici » de vos Paramètres l'arrête et vous êtes remboursé en entier."} balises={[<strong style={{ color:"#a5d6a7" }} />]} /></div>
       </div>
 
       {/* ── Erreur affichée ─────────────────────────────────────────────────── */}
@@ -279,6 +282,8 @@ export default function Subscribe() {
 
       {/* ── Mentions de paiement ────────────────────────────────────────────── */}
       <div style={{ textAlign:"center", fontSize:11, color:"#81c784", marginTop:10, opacity:0.7, lineHeight:1.6 }}><T texte={"🔒 Paiement sécurisé par Stripe<0/>Résiliation possible à tout moment depuis vos Paramètres"} balises={[<br/>]} /></div>
+
+      <LiensContrat />
 
       {/* ── Champ obligatoire ──────────────────────────────────────────────── */}
       <div style={{ textAlign:"center", fontSize:10, color:"#4a7c5c", marginTop:8 }}>

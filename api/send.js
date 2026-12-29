@@ -1357,52 +1357,16 @@ module.exports = async function handler(req, res) {
   if (type === "avis") return require("./avis.cjs").handler(req, res);
 
   // ════════════════════════════════════════════════════════════════════════
+  // CONTRAT PREMIUM — résiliation (/resilier) et rétractation (/renoncer), sans connexion : api/contratPremium.cjs
+  // POST /api/send?type=contrat { geste, nom, email, contrat, fin, date, motif, langue, piege } — Bearer Clerk facultatif
+  // ════════════════════════════════════════════════════════════════════════
+  if (type === "contrat") return require("./contratPremium.cjs").handler(req, res);
+
+  // ════════════════════════════════════════════════════════════════════════
   // CUSTOMER-PORTAL — portail de Stripe (Paramètres, « Gérer ou résilier mon abonnement »)
   // POST /api/send?type=customer-portal — Bearer Clerk obligatoire
   // ════════════════════════════════════════════════════════════════════════
-  if (type === "customer-portal") {
-    try {
-      const authHeader = req.headers.authorization;
-      if (!authHeader?.startsWith("Bearer ")) {
-        return res.status(401).json({ error: "Token manquant" });
-      }
-
-      const userId = await require("./auth.cjs").verifiedUserId(req);
-
-      if (!userId) return res.status(401).json({ error: "Token JWT invalide" });
-
-      // ── Vérification user existe côté Clerk Admin API ─────────────────
-      const verifyRes = await fetch(`https://api.clerk.com/v1/users/${userId}`, {
-        headers: { "Authorization": `Bearer ${process.env.CLERK_SECRET_KEY}` },
-      });
-      if (!verifyRes.ok) return res.status(401).json({ error: "User Clerk introuvable" });
-      const clerkUser = await verifyRes.json();
-      const email = clerkUser.email_addresses?.[0]?.email_address;
-      if (!email) return res.status(400).json({ error: "Email Clerk introuvable" });
-
-      // ── Trouver le customer Stripe par email ───────────────────────────
-      const Stripe = require("stripe");
-      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-
-      const customers = await stripe.customers.list({ email, limit: 1 });
-      if (!customers.data.length) {
-        return res.status(404).json({ error: aTraduire("Aucun abonnement trouvé pour ton adresse email") });
-      }
-      const customerId = customers.data[0].id;
-
-      // ── Créer une session du Customer Portal ───────────────────────────
-      const portalSession = await stripe.billingPortal.sessions.create({
-        customer: customerId,
-        return_url: `${process.env.VITE_APP_URL || "https://mongazon360.fr"}/parametres`,
-      });
-
-      return res.json({ url: portalSession.url });
-    } catch (e) {
-      // Le portail est la résiliation en ligne promise par les CGV (article 5 d) : une panne doit être connue
-      await require("./alerting.cjs").reportServerError("Abonnement — portail de gestion et de résiliation indisponible", e);
-      return res.status(500).json({ error: e.message });
-    }
-  }
+  if (type === "customer-portal") return require("./contratPremium.cjs").portail(req, res);
 
   // ── SAVE-SUB (souscription push → Supabase) ───────────────────────────────
   if (type === "save-sub") {

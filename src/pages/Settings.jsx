@@ -12,6 +12,7 @@ import { ChoixExperience } from "../components/ExperienceJardinier";
 import ChoixLangue from "../components/ChoixLangue";
 import { CommuneDuJardin } from "../components/ChoixCommune";
 import ChoixCookieBoutique from "../components/ChoixCookieBoutique";
+import RenoncerContrat from "../components/RenoncerContrat";
 import { ouvert } from "../lib/ouverture";
 import { dateEcrite, langueActive, LANGUES_OUVERTES, localeActive, T, t, tMessage, tn } from "../lib/langue";
 import PREFS from "../lib/preferencesNotifs.json";
@@ -558,6 +559,8 @@ export default function Settings() {
             { label:t("CGU"),                          route:"/cgu" },
             { label:t("CGV"),                          route:"/cgv" },
             { label:t("Politique de cookies"),         route:"/cookies" },
+            { label:t("Résilier mon contrat"),         route:"/resilier" },
+            { label:t("Renoncer au contrat ici"),      route:"/renoncer" },
           ].map(({ label, route }) => (
             <div key={route} onClick={() => navigate(route)} style={{ display:"flex", justifyContent:"space-between", padding:"10px 0", borderBottom:"1px solid rgba(255,255,255,0.05)", cursor:"pointer", fontSize:13 }}>
               <span>{label}</span>
@@ -634,6 +637,7 @@ export default function Settings() {
             <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, textAlign:"center", lineHeight:1.5 }}>{t("🔒 Portail sécurisé hébergé par Stripe : tu reviens ici ensuite")}</div>
           </div>
         )}
+        <RenoncerContrat />
 
         {/* ── SUPPRESSION DONNÉES LOCALES (cache navigateur uniquement) ── */}
         <div style={{ ...card(), background:"rgba(198,40,40,0.06)", border:"1px solid rgba(198,40,40,0.2)" }}>
@@ -661,6 +665,9 @@ export default function Settings() {
           <div style={{ fontSize:12, color:"#81c784", marginBottom:12, lineHeight:1.6 }}><T texte={"Suppression <0>définitive et irréversible</0> de l'ensemble de vos données :"} balises={[<strong style={{ color:"#ef9a9a" }} />]} /></div>
           <div style={{ fontSize:11, color:"#e8f5e9", marginBottom:14, lineHeight:1.8, paddingLeft:8 }}><T texte={"• Profil, historique, diagnostics photo<0/>• GreenPoints, streak, classements<1/>• Photos stockées (Cloudinary)<2/>• Compte d'authentification (Clerk)<3/>• Préférences, rappels, consentements"} balises={[<br/>, <br/>, <br/>, <br/>]} /></div>
           <div style={{ fontSize:11, color:"#81c784", marginBottom:14, lineHeight:1.6 }}>{t("Les copies de sauvegarde chiffrées s'effacent ensuite d'elles-mêmes, en 30 jours au plus.")}</div>
+          {abonne && (
+            <div style={{ fontSize:12, color:"#ffcc80", marginBottom:14, lineHeight:1.6 }}>{t("💳 Ton abonnement Premium s'arrête aussi, tout de suite, et la période déjà payée n'est pas remboursée. Pour en profiter jusqu'au bout, résilie d'abord avec « Gérer ou résilier mon abonnement ». Dans les 14 jours qui suivent l'abonnement, « Renoncer au contrat ici » te rembourse en entier.")}</div>
+          )}
 
           {!showAccountDeleteConfirm && !deleteReport ? (
             <button onClick={() => setShowAccountDeleteConfirm(true)} style={{ background:"rgba(198,40,40,0.15)", border:"1px solid #c62828", borderRadius:10, padding:"12px", color:"#ef9a9a", fontSize:13, cursor:"pointer", width:"100%", fontWeight:700 }}>{t("❌ Supprimer définitivement mon compte")}</button>

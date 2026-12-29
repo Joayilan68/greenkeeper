@@ -198,7 +198,7 @@ export function Confidentialite() {
 
           <SubSection title={t("5.1 Finalités et bases légales des traitements")}>
             <T texte={"• <0>Création et gestion du compte utilisateur</0> — Base légale : exécution du contrat (CGU/CGV)"} balises={[GRAS]} /><br/>
-            <T texte={"• <0>Souscription et gestion de l'abonnement Premium</0> — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Souscription et gestion de l'abonnement Premium</0>, résiliation et rétractation en ligne comprises — Base légale : exécution du contrat et obligation légale"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Fourniture des fonctionnalités d'entretien du gazon</0> (journal, GreenScore, recommandations) — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Ligue d'hiver</0> (défis, quiz et désignation du gagnant de la dotation, CGU article 6 g) — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Envoi d'emails liés au service</0> (bienvenue, confirmation, conseils et rappels d'entretien, alertes météo ; désactivables dans Paramètres ou depuis chaque email) — Base légale : exécution du contrat"} balises={[GRAS]} /><br/>
@@ -224,6 +224,7 @@ export function Confidentialite() {
             <T texte={"<0>Données d'activité :</0> historique des interventions, GreenPoints, streak, classement, défis faits et réponses au quiz de la Ligue d'hiver, photos de diagnostic, messages envoyés (notifications et emails) avec leur ouverture ou le clic sur leur lien, et votre avis sur l'application si vous répondez à la question qu'elle vous pose (article 5.8)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données techniques :</0> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), application installée ou non (écran d'accueil ou Google Play), langue."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de paiement :</0> en cas d'abonnement Premium, les données de paiement sont traitées directement par Stripe — Mongazon360 n'a pas accès aux numéros de carte bancaire."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Données de résiliation ou de rétractation</0> (seulement si vous utilisez ces fonctions) : nom, adresse email, contrat indiqué, date et heure de la déclaration, fin souhaitée et motif éventuel."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de géolocalisation :</0> coordonnées GPS approximatives (avec votre consentement uniquement)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de parrainage :</0> votre code de parrainage, le code utilisé à votre inscription et sa date, le nombre de vos filleuls et les mois offerts. Un créateur partenaire ne reçoit que des chiffres globaux (nombre d'inscrits, d'abonnés, montant de sa commission), jamais votre identité."} balises={[GRAS]} />{ouvert("trouverUnPro", "partenaires") && <>{" "}{t("Un paysagiste partenaire voit seulement le nombre de comptes créés avec son lien.")}</>}<br/><br/>
             {ouvert("trouverUnPro", "demandes") && <><T texte={"<0>Données de votre demande de travaux</0> (seulement si vous utilisez « Trouver un pro », article 5.6) : prénom, téléphone, adresse email, commune et code postal du jardin, travaux souhaités, surface, délai et précisions."} balises={[GRAS]} /><br/><br/></>}
@@ -235,6 +236,7 @@ export function Confidentialite() {
             <T texte={"• <0>Compte actif :</0> tant que le compte est actif"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Compte inactif :</0> 24 mois après dernière connexion, puis suppression après notification par email et 45 jours sans réponse"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Données de facturation :</0> 10 ans (obligation comptable)"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Déclarations de résiliation ou de rétractation :</0> 5 ans, dans notre messagerie, comme preuve de votre demande"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Données de prospection commerciale :</0> 3 ans à compter du dernier contact"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Logs techniques :</0> 1 an"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Compteurs d'utilisation</0> (questions posées à Bob, diagnostics photo) : 1 an, et supprimés avec le compte"} balises={[GRAS]} /><br/>
@@ -445,7 +447,7 @@ export function CGU() {
           {t("L'Utilisateur pourra mettre à jour ses informations personnelles à tout moment depuis son espace utilisateur.")}<br/><br/>
           {t("Les identifiants de connexion sont personnels et confidentiels. L'Utilisateur est seul responsable de leur conservation et de leur protection contre la perte et l'accès non autorisé. Toute utilisation de l'Application réalisée à partir des identifiants de l'Utilisateur est réputée effectuée par ce dernier.")}<br/><br/>
           {t("L'Utilisateur s'engage à informer Mongazon360, par tout moyen et dans les meilleurs délais, en cas de vol ou de perte de ses identifiants, ou en cas de vol ou de perte de son terminal, pouvant permettre à un tiers d'accéder à l'Application par le biais de ses identifiants.")}<br/><br/>
-          {t("L'Utilisateur peut supprimer son compte à tout moment depuis l'Application (Paramètres → Supprimer définitivement mon compte) : la suppression est immédiate. Il peut aussi la demander par email à l'adresse contact@mongazon360.fr : elle est faite sans retard, et au plus tard un mois après la demande.")}<br/><br/>
+          {t("L'Utilisateur peut supprimer son compte à tout moment depuis l'Application (Paramètres → Supprimer définitivement mon compte) : la suppression est immédiate. Il peut aussi la demander par email à l'adresse contact@mongazon360.fr : elle est faite sans retard, et au plus tard un mois après la demande. La suppression du compte met fin aussitôt à l'abonnement Premium en cours, sans remboursement de la période déjà payée, sauf rétractation (article 8 des CGV).")}<br/><br/>
           {t("Lorsque l'abonnement Premium aura été souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store, ces canaux de souscription étant rendus disponibles dans l'Application, la suppression du compte n'emportera pas résiliation de l'abonnement. L'Utilisateur devra procéder séparément à la résiliation de son abonnement depuis les réglages de la plateforme concernée, conformément à l'article 5d des présentes.")}<br/><br/>
           {t("En cas d'inactivité du compte pendant une durée de 24 mois, Mongazon360 adresse un email à l'Utilisateur pour l'informer de la suppression prochaine de son compte. En l'absence de réponse dans un délai de 45 jours, le compte et les données associées sont supprimés.")}
         </Section>
@@ -632,157 +634,155 @@ export function CGV() {
   const navigate = useNavigate();
   return (
     <div>
-      <PageHeader emoji="💳" title="Conditions Générales de Vente" subtitle={miseAJour("cgv")} />
+      <PageHeader emoji="💳" title={t("Conditions Générales de Vente")} subtitle={miseAJour("cgv")} />
       <div style={scroll}>
 
         <div style={{ ...card(), background:"rgba(33,150,243,0.06)", border:"1px solid rgba(33,150,243,0.2)" }}>
           <div style={{ fontSize:12, color:"#90caf9", lineHeight:1.6 }}>
-            ℹ️ Les présentes CGV s'appliquent à la souscription d'un abonnement Premium à l'application Mongazon360<sup style={{ fontSize:7 }}>®</sup>, au plan annuel personnalisé inclus dans Premium (article 7 bis) et au programme de parrainage (article 7 ter). Elles complètent les{" "}
-            <span onClick={() => navigate("/cgu")} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer" }}>
-              Conditions Générales d'Utilisation
-            </span>{" "}qui restent applicables.
+            <T texte={"ℹ️ Les présentes CGV s'appliquent à la souscription d'un abonnement Premium à l'application Mongazon360<0>®</0>, au plan annuel personnalisé inclus dans Premium (article 7 bis) et au programme de parrainage (article 7 ter). Elles complètent les <1>Conditions Générales d'Utilisation</1> qui restent applicables."} balises={[MARQUE, <span onClick={() => navigate("/cgu")} style={{ color:"#a5d6a7", textDecoration:"underline", cursor:"pointer" }} />]} />
           </div>
         </div>
 
         <div style={{ ...card(), background:"rgba(245,158,11,0.05)", border:"1px solid rgba(245,158,11,0.25)" }}>
           <div style={{ fontSize:12, color:"#fbbf24", lineHeight:1.6 }}>
-            ⚠️ <strong>Canal de souscription actuellement disponible</strong><br/><br/>
+            ⚠️ <strong>{t("Canal de souscription actuellement disponible")}</strong><br/><br/>
             <span style={{ color:"#e8f5e9" }}>
-              À ce jour, la souscription à l'abonnement Premium s'effectue exclusivement depuis le site web ou l'application web, le paiement étant traité par Stripe.<br/><br/>
-              Les stipulations des présentes visant la souscription par l'intermédiaire de l'Apple App Store ou du Google Play Store s'appliqueront lorsque ces canaux de souscription seront rendus disponibles dans l'Application. Elles sont sans objet tant que tel n'est pas le cas.
+              {t("À ce jour, la souscription à l'abonnement Premium s'effectue exclusivement depuis le site web ou l'application web, le paiement étant traité par Stripe.")}<br/><br/>
+              {t("Les stipulations des présentes visant la souscription par l'intermédiaire de l'Apple App Store ou du Google Play Store s'appliqueront lorsque ces canaux de souscription seront rendus disponibles dans l'Application. Elles sont sans objet tant que tel n'est pas le cas.")}
             </span>
           </div>
         </div>
 
-        <Section title="5. Souscription à l'abonnement Premium">
-          <SubSection title="a. Formation du contrat">
-            L'abonnement Premium souscrit par l'Utilisateur depuis l'Application constitue un contrat conclu à distance, au sens de l'article L. 221-1 du Code de la consommation.<br/><br/>
-            L'Utilisateur reconnaît avoir pris connaissance, avant de s'engager, du contenu du présent Contrat, lequel prévoit les informations précontractuelles obligatoires visées à l'article L. 221-5 du Code de la consommation.<br/><br/>
-            L'Utilisateur accepte de recevoir un exemplaire du présent Contrat de manière électronique.<br/><br/>
-            <strong style={{ color:"#a5d6a7" }}>Lorsque l'abonnement est souscrit depuis le site web ou l'application web</strong>, les étapes de la commande sont les suivantes :<br/><br/>
-            1° Depuis la page « Choisir son niveau », sélection de l'abonnement Premium et de sa durée (mensuelle ou annuelle) ;<br/>
-            2° Prise de connaissance et acceptation des présentes CGV, et demande expresse de fourniture immédiate du service (cases à cocher), les CGU et la politique de confidentialité ayant été acceptées à la création du compte ;<br/>
-            3° Clic sur le bouton <strong>« 💳 S'abonner — [montant][période] »</strong>, qui ouvre la page de paiement sécurisée de Stripe ;<br/>
-            4° Saisie des informations de paiement et confirmation du paiement sur cette page.<br/><br/>
-            Jusqu'à l'étape du paiement, l'Utilisateur peut modifier sa commande, notamment les éventuelles erreurs commises lors de la saisie de ses données, en retournant sur les écrans précédents. L'acceptation définitive de la commande s'effectue en confirmant le paiement.<br/><br/>
-            <strong style={{ color:"#a5d6a7" }}>Lorsque l'abonnement est souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store :</strong><br/><br/>
-            L'Utilisateur sélectionne l'abonnement souhaité et sa durée depuis l'Application. La souscription est finalisée par l'Utilisateur via l'interface de paiement native de la plateforme concernée (Apple In-App Purchase ou Google Play Billing). En confirmant l'achat sur cette interface, l'Utilisateur accepte les présentes CGU/CGV et la politique de confidentialité de MONGAZON360. La transaction est traitée et encaissée par la plateforme, conformément aux conditions générales propres à celle-ci. MONGAZON360 n'a pas accès aux données de paiement de l'Utilisateur dans le cadre de cette transaction.<br/><br/>
-            Que l'abonnement soit souscrit sur les stores ou depuis l'application, une confirmation de la commande est adressée à l'Utilisateur par email. Lorsque l'abonnement est souscrit via l'Apple App Store ou le Google Play Store, un reçu est également émis par la plateforme concernée. L'Utilisateur peut accéder au détail de sa commande depuis son espace utilisateur, et le cas échéant, depuis les réglages de la plateforme.<br/><br/>
-            Mongazon360 se réserve la faculté de bloquer une commande, notamment en cas de suspicion de fraude ou de fraude avérée.
+        <Section title={t("5. Souscription à l'abonnement Premium")}>
+          <SubSection title={t("a. Formation du contrat")}>
+            {t("L'abonnement Premium souscrit par l'Utilisateur depuis l'Application constitue un contrat conclu à distance, au sens de l'article L. 221-1 du Code de la consommation.")}<br/><br/>
+            {t("L'Utilisateur reconnaît avoir pris connaissance, avant de s'engager, du contenu du présent Contrat, lequel prévoit les informations précontractuelles obligatoires visées à l'article L. 221-5 du Code de la consommation.")}<br/><br/>
+            {t("L'Utilisateur accepte de recevoir un exemplaire du présent Contrat de manière électronique.")}<br/><br/>
+            <T texte={"<0>Lorsque l'abonnement est souscrit depuis le site web ou l'application web</0>, les étapes de la commande sont les suivantes :"} balises={[FORT]} /><br/><br/>
+            {t("1° Depuis la page « Choisir son niveau », sélection de l'abonnement Premium et de sa durée (mensuelle ou annuelle) ;")}<br/>
+            {t("2° Prise de connaissance et acceptation des présentes CGV, et demande expresse que Premium démarre dès le paiement (cases à cocher), sans perte du droit de rétractation (article 8), les CGU et la politique de confidentialité ayant été acceptées à la création du compte ;")}<br/>
+            <T texte={"3° Clic sur le bouton <0>« 💳 S'abonner — [montant][période] »</0>, qui ouvre la page de paiement sécurisée de Stripe ;"} balises={[GRAS]} /><br/>
+            {t("4° Saisie des informations de paiement et confirmation du paiement sur cette page.")}<br/><br/>
+            {t("Jusqu'à l'étape du paiement, l'Utilisateur peut modifier sa commande, notamment les éventuelles erreurs commises lors de la saisie de ses données, en retournant sur les écrans précédents. L'acceptation définitive de la commande s'effectue en confirmant le paiement.")}<br/><br/>
+            <strong style={{ color:"#a5d6a7" }}>{t("Lorsque l'abonnement est souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store :")}</strong><br/><br/>
+            {t("L'Utilisateur sélectionne l'abonnement souhaité et sa durée depuis l'Application. La souscription est finalisée par l'Utilisateur via l'interface de paiement native de la plateforme concernée (Apple In-App Purchase ou Google Play Billing). En confirmant l'achat sur cette interface, l'Utilisateur accepte les présentes CGU/CGV et la politique de confidentialité de MONGAZON360. La transaction est traitée et encaissée par la plateforme, conformément aux conditions générales propres à celle-ci. MONGAZON360 n'a pas accès aux données de paiement de l'Utilisateur dans le cadre de cette transaction.")}<br/><br/>
+            {t("Que l'abonnement soit souscrit sur les stores ou depuis l'application, une confirmation de la commande est adressée à l'Utilisateur par email. Lorsque l'abonnement est souscrit via l'Apple App Store ou le Google Play Store, un reçu est également émis par la plateforme concernée. L'Utilisateur peut accéder au détail de sa commande depuis son espace utilisateur, et le cas échéant, depuis les réglages de la plateforme.")}<br/><br/>
+            {t("Mongazon360 se réserve la faculté de bloquer une commande, notamment en cas de suspicion de fraude ou de fraude avérée.")}
           </SubSection>
 
-          <SubSection title="b. Conditions financières">
-            Le tarif de l'abonnement Premium en vigueur est celui indiqué sur l'Application lors de la commande.<br/><br/>
-            Le tarif est indiqué toutes taxes comprises.<br/><br/>
-            Le prix est payable en intégralité au moment de la commande.<br/><br/>
-            Le moyen de paiement applicable dépend du canal de souscription :<br/><br/>
-            • lorsque l'abonnement est souscrit depuis le site web ou l'application web, le paiement est effectué par carte bancaire par l'intermédiaire du prestataire de paiement <strong>Stripe</strong> ;<br/>
-            • lorsque l'abonnement est souscrit par l'intermédiaire de l'Apple App Store, le paiement est effectué via le système Apple In-App Purchase, selon les modalités et moyens de paiement acceptés par Apple ;<br/>
-            • lorsque l'abonnement est souscrit par l'intermédiaire du Google Play Store, le paiement est effectué via le système Google Play Billing, selon les modalités et moyens de paiement acceptés par Google.<br/><br/>
-            Lorsque le paiement est traité par l'Apple App Store ou le Google Play Store, la transaction est encaissée par la plateforme concernée pour le compte de MONGAZON360. MONGAZON360 n'est pas responsable des incidents de paiement imputables à la plateforme ou au moyen de paiement enregistré par l'Utilisateur auprès de celle-ci.<br/><br/>
-            MONGAZON360 peut proposer des tarifs préférentiels. Les conditions et la durée de ces avantages sont présentées sur l'Application ou communiquées à l'Utilisateur par tout autre moyen.<br/><br/>
-            L'Utilisateur est informé et consent à recevoir la facture correspondant à sa commande au format électronique.<br/><br/>
-            <strong>Révision tarifaire :</strong> le tarif de l'abonnement pourra être révisé à l'initiative de MONGAZON360 à la date anniversaire de l'abonnement. Toute modification du tarif fera l'objet d'une information écrite adressée à l'Utilisateur au moins un (1) mois avant la date d'application de la modification. En cas de désaccord, l'Utilisateur pourra résilier son abonnement dans les conditions prévues au présent article. Lorsque l'abonnement a été souscrit par l'intermédiaire de l'Apple App Store, l'augmentation de prix est soumise aux règles propres à cette plateforme ; en particulier, dans les cas prévus par Apple, l'Utilisateur sera invité à consentir expressément au nouveau tarif, faute de quoi le renouvellement automatique sera désactivé à l'issue de la période en cours. Lorsque l'abonnement a été souscrit par l'intermédiaire du Google Play Store, l'Utilisateur sera informé de la modification de prix conformément aux conditions applicables de la plateforme.
+          <SubSection title={t("b. Conditions financières")}>
+            {t("Le tarif de l'abonnement Premium en vigueur est celui indiqué sur l'Application lors de la commande.")}<br/><br/>
+            {t("Le tarif est indiqué toutes taxes comprises.")}<br/><br/>
+            {t("Le prix est payable en intégralité au moment de la commande.")}<br/><br/>
+            {t("Le moyen de paiement applicable dépend du canal de souscription :")}<br/><br/>
+            <T texte={"• lorsque l'abonnement est souscrit depuis le site web ou l'application web, le paiement est effectué par carte bancaire par l'intermédiaire du prestataire de paiement <0>Stripe</0> ;"} balises={[GRAS]} /><br/>
+            {t("• lorsque l'abonnement est souscrit par l'intermédiaire de l'Apple App Store, le paiement est effectué via le système Apple In-App Purchase, selon les modalités et moyens de paiement acceptés par Apple ;")}<br/>
+            {t("• lorsque l'abonnement est souscrit par l'intermédiaire du Google Play Store, le paiement est effectué via le système Google Play Billing, selon les modalités et moyens de paiement acceptés par Google.")}<br/><br/>
+            {t("Lorsque le paiement est traité par l'Apple App Store ou le Google Play Store, la transaction est encaissée par la plateforme concernée pour le compte de MONGAZON360. MONGAZON360 n'est pas responsable des incidents de paiement imputables à la plateforme ou au moyen de paiement enregistré par l'Utilisateur auprès de celle-ci.")}<br/><br/>
+            {t("MONGAZON360 peut proposer des tarifs préférentiels. Les conditions et la durée de ces avantages sont présentées sur l'Application ou communiquées à l'Utilisateur par tout autre moyen.")}<br/><br/>
+            {t("L'Utilisateur est informé et consent à recevoir la facture correspondant à sa commande au format électronique.")}<br/><br/>
+            <T texte={"<0>Révision tarifaire :</0> le tarif de l'abonnement pourra être révisé à l'initiative de MONGAZON360 à la date anniversaire de l'abonnement. Toute modification du tarif fera l'objet d'une information écrite adressée à l'Utilisateur au moins un (1) mois avant la date d'application de la modification. En cas de désaccord, l'Utilisateur pourra résilier son abonnement dans les conditions prévues au présent article. Lorsque l'abonnement a été souscrit par l'intermédiaire de l'Apple App Store, l'augmentation de prix est soumise aux règles propres à cette plateforme ; en particulier, dans les cas prévus par Apple, l'Utilisateur sera invité à consentir expressément au nouveau tarif, faute de quoi le renouvellement automatique sera désactivé à l'issue de la période en cours. Lorsque l'abonnement a été souscrit par l'intermédiaire du Google Play Store, l'Utilisateur sera informé de la modification de prix conformément aux conditions applicables de la plateforme."} balises={[GRAS]} />
           </SubSection>
 
-          <SubSection title="c. Durée et renouvellement">
-            L'abonnement Premium prend effet à la date du paiement.<br/><br/>
-            <strong style={{ color:"#a5d6a7" }}>Abonnement mensuel :</strong> sans durée minimale d'engagement, il se renouvelle automatiquement chaque mois, à la même date, jusqu'à sa résiliation.<br/><br/>
-            <strong style={{ color:"#a5d6a7" }}>Abonnement annuel :</strong> conclu pour une durée d'un an, il se renouvelle automatiquement par périodes d'un an, sauf résiliation. Le renouvellement est facturé au tarif annuel en vigueur, sans l'éventuel tarif préférentiel de la première année (article 5 b).<br/><br/>
-            <strong style={{ color:"#a5d6a7" }}>Lorsque l'abonnement est souscrit depuis le site web ou l'application web (PWA) :</strong><br/>
-            L'Utilisateur peut résilier son abonnement à tout moment, sans préavis, jusqu'à la date de son renouvellement. La résiliation prend effet à la fin de la période en cours, déjà payée, et l'abonnement n'est pas renouvelé (article 5 d).<br/><br/>
-            <strong style={{ color:"#a5d6a7" }}>Lorsque l'abonnement est souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store :</strong><br/>
-            Le renouvellement automatique peut être désactivé par l'Utilisateur à tout moment depuis les réglages de la plateforme concernée (Réglages &gt; [identifiant Apple] &gt; Abonnements sur iOS, ou Google Play &gt; Paiements et abonnements sur Android). La désactivation du renouvellement automatique prend effet à l'issue de la période d'abonnement en cours. Pour les abonnements souscrits via l'Apple App Store, les conditions d'utilisation de la plateforme imposent que le renouvellement automatique soit désactivé avant un délai défini par Apple précédant la fin de la période en cours, faute de quoi la période suivante sera facturée. L'Utilisateur est invité à consulter les conditions d'utilisation de l'App Store pour connaître le délai exact applicable. Les modalités de résiliation prévues ci-dessus pour le canal web ne s'appliquent pas aux abonnements souscrits via les stores.<br/><br/>
-            <strong>Rappel avant le renouvellement de l'abonnement annuel :</strong> conformément à l'article L. 215-1 du Code de la consommation, Mongazon360 informe l'Utilisateur par email, au plus tôt trois mois et au plus tard un mois avant la fin de chaque période annuelle, de la possibilité de ne pas reconduire l'abonnement et de la date jusqu'à laquelle il peut le résilier.
+          <SubSection title={t("c. Durée et renouvellement")}>
+            {t("L'abonnement Premium prend effet à la date du paiement.")}<br/><br/>
+            <T texte={"<0>Abonnement mensuel :</0> sans durée minimale d'engagement, il se renouvelle automatiquement chaque mois, à la même date, jusqu'à sa résiliation."} balises={[FORT]} /><br/><br/>
+            <T texte={"<0>Abonnement annuel :</0> conclu pour une durée d'un an, il se renouvelle automatiquement par périodes d'un an, sauf résiliation. Le renouvellement est facturé au tarif annuel en vigueur, sans l'éventuel tarif préférentiel de la première année (article 5 b)."} balises={[FORT]} /><br/><br/>
+            <T texte={"<0>Abonnement annuel hors de France :</0> lorsque le jardin de l'Utilisateur ou son adresse de paiement se trouve dans un autre pays, l'abonnement annuel ne se renouvelle pas. Il prend fin de lui-même au bout d'un an, sans démarche ni autre paiement, et un email propose à l'Utilisateur de le reprendre."} balises={[FORT]} /><br/><br/>
+            <strong style={{ color:"#a5d6a7" }}>{t("Lorsque l'abonnement est souscrit depuis le site web ou l'application web (PWA) :")}</strong><br/>
+            {t("L'Utilisateur peut résilier son abonnement à tout moment, sans préavis, jusqu'à la date de son renouvellement. La résiliation prend effet à la fin de la période en cours, déjà payée, et l'abonnement n'est pas renouvelé (article 5 d).")}<br/><br/>
+            <strong style={{ color:"#a5d6a7" }}>{t("Lorsque l'abonnement est souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store :")}</strong><br/>
+            {t("Le renouvellement automatique peut être désactivé par l'Utilisateur à tout moment depuis les réglages de la plateforme concernée (Réglages > [identifiant Apple] > Abonnements sur iOS, ou Google Play > Paiements et abonnements sur Android). La désactivation du renouvellement automatique prend effet à l'issue de la période d'abonnement en cours. Pour les abonnements souscrits via l'Apple App Store, les conditions d'utilisation de la plateforme imposent que le renouvellement automatique soit désactivé avant un délai défini par Apple précédant la fin de la période en cours, faute de quoi la période suivante sera facturée. L'Utilisateur est invité à consulter les conditions d'utilisation de l'App Store pour connaître le délai exact applicable. Les modalités de résiliation prévues ci-dessus pour le canal web ne s'appliquent pas aux abonnements souscrits via les stores.")}<br/><br/>
+            <T texte={"<0>Rappel avant le renouvellement de l'abonnement annuel :</0> conformément à l'article L. 215-1 du Code de la consommation, Mongazon360 informe l'Utilisateur dont l'abonnement se renouvelle, par email, au plus tôt trois mois et au plus tard un mois avant la fin de chaque période annuelle, de la possibilité de ne pas reconduire l'abonnement et de la date jusqu'à laquelle il peut le résilier."} balises={[GRAS]} />
           </SubSection>
 
-          <SubSection title="d. Résiliation de l'abonnement par l'Utilisateur">
-            L'Utilisateur peut résilier son abonnement Premium à tout moment. La résiliation prend effet à la fin de la période d'abonnement en cours. L'Utilisateur conserve l'accès aux fonctionnalités Premium jusqu'à cette date.<br/><br/>
-            <strong style={{ color:"#a5d6a7" }}>Modalités de résiliation :</strong><br/><br/>
-            • depuis l'Application : <em>Paramètres → Gérer ou résilier mon abonnement</em> (portail sécurisé de Stripe) ;<br/>
-            • par courrier électronique adressé à : {EDITEUR.email} ;<br/>
-            • lorsque l'abonnement a été souscrit par l'intermédiaire de l'Apple App Store, depuis les réglages de l'appareil (Réglages &gt; [identifiant Apple] &gt; Abonnements), conformément aux conditions de la plateforme ;<br/>
-            • lorsque l'abonnement a été souscrit par l'intermédiaire du Google Play Store, depuis l'application Google Play (Paiements et abonnements &gt; Abonnements), conformément aux conditions de la plateforme.<br/><br/>
-            L'Utilisateur est informé que, pour les abonnements souscrits via l'Apple App Store ou le Google Play Store, la résiliation effectuée depuis l'espace utilisateur de l'Application ou par courrier électronique ne dispense pas de la désactivation du renouvellement automatique depuis les réglages de la plateforme concernée, cette dernière étant seule compétente pour interrompre le prélèvement.<br/><br/>
-            À l'issue de l'abonnement, le compte de l'Utilisateur est automatiquement basculé en Compte Free. Les données générées par l'Utilisateur dans le cadre de l'utilisation des fonctionnalités Premium (notamment l'historique des diagnostics photo, les recommandations personnalisées et les échanges avec l'assistant conversationnel « Bob ») sont conservées et restent consultables depuis le Compte Free, dans les conditions prévues par la politique de confidentialité, jusqu'à la suppression du compte par l'Utilisateur.
+          <SubSection title={t("d. Résiliation de l'abonnement par l'Utilisateur")}>
+            {t("L'Utilisateur peut résilier son abonnement Premium à tout moment. La résiliation prend effet à la fin de la période d'abonnement en cours. L'Utilisateur conserve l'accès aux fonctionnalités Premium jusqu'à cette date.")}<br/><br/>
+            <strong style={{ color:"#a5d6a7" }}>{t("Modalités de résiliation :")}</strong><br/><br/>
+            <T texte={"• en ligne, à tout moment et sans connexion : <0>« Résilier mon contrat »</0>, en bas des pages du site et de l'accueil de l'Application (mongazon360.fr/resilier). L'Utilisateur indique son nom, l'adresse email de son compte, le contrat et la fin souhaitée, vérifie sa demande, puis appuie sur <0>« Confirmer la résiliation »</0>. Un accusé de réception, qui reprend le contenu, la date et l'heure de sa déclaration ainsi que la date de fin de l'abonnement, lui est envoyé aussitôt par email ;"} balises={[EM]} /><br/>
+            <T texte={"• depuis l'Application : <0>Paramètres → Gérer ou résilier mon abonnement</0> (portail sécurisé de Stripe) ;"} balises={[EM]} /><br/>
+            {t("• par courrier électronique adressé à : {email} ;", { email: EDITEUR.email })}<br/>
+            {t("• lorsque l'abonnement a été souscrit par l'intermédiaire de l'Apple App Store, depuis les réglages de l'appareil (Réglages > [identifiant Apple] > Abonnements), conformément aux conditions de la plateforme ;")}<br/>
+            {t("• lorsque l'abonnement a été souscrit par l'intermédiaire du Google Play Store, depuis l'application Google Play (Paiements et abonnements > Abonnements), conformément aux conditions de la plateforme.")}<br/><br/>
+            {t("L'Utilisateur peut demander une date de fin plus lointaine : l'abonnement se renouvelle alors normalement (article 5 c) et s'arrête à la fin de la période où tombe cette date. Il peut aussi demander que l'abonnement s'arrête tout de suite, pour un motif légitime : le Prestataire lui répond sous deux jours ouvrés et, si ce motif est retenu, l'abonnement s'arrête à la date de sa déclaration et la période non utilisée lui est remboursée.")}<br/><br/>
+            {t("L'Utilisateur est informé que, pour les abonnements souscrits via l'Apple App Store ou le Google Play Store, la résiliation effectuée depuis l'espace utilisateur de l'Application ou par courrier électronique ne dispense pas de la désactivation du renouvellement automatique depuis les réglages de la plateforme concernée, cette dernière étant seule compétente pour interrompre le prélèvement.")}<br/><br/>
+            {t("À l'issue de l'abonnement, le compte de l'Utilisateur est automatiquement basculé en Compte Free. Les données générées par l'Utilisateur dans le cadre de l'utilisation des fonctionnalités Premium (notamment l'historique des diagnostics photo, les recommandations personnalisées et les échanges avec l'assistant conversationnel « Bob ») sont conservées et restent consultables depuis le Compte Free, dans les conditions prévues par la politique de confidentialité, jusqu'à la suppression du compte par l'Utilisateur.")}
           </SubSection>
         </Section>
 
-        <Section title="7 bis. Plan annuel personnalisé">
-          Le plan annuel personnalisé est un contenu numérique : les douze mois d'entretien du gazon de l'Utilisateur pour l'année indiquée, établis à partir des informations de son profil (zone, sol, type de gazon, équipement) et des règles d'entretien de l'Application. Les dates qu'il contient sont indicatives.<br/><br/>
-          <strong style={{ color:"#a5d6a7" }}>Accès :</strong> le plan est inclus dans l'abonnement Premium, sans supplément. Il est accessible dans l'Application (Mon gazon → Mon plan gazon) et téléchargeable en PDF pendant toute la durée de l'accès Premium. Un plan acheté à l'unité lorsque cette vente existait reste accessible tant que le compte de l'Utilisateur est actif.
+        <Section title={t("7 bis. Plan annuel personnalisé")}>
+          {t("Le plan annuel personnalisé est un contenu numérique : les douze mois d'entretien du gazon de l'Utilisateur pour l'année indiquée, établis à partir des informations de son profil (zone, sol, type de gazon, équipement) et des règles d'entretien de l'Application. Les dates qu'il contient sont indicatives.")}<br/><br/>
+          <T texte={"<0>Accès :</0> le plan est inclus dans l'abonnement Premium, sans supplément. Il est accessible dans l'Application (Mon gazon → Mon plan gazon) et téléchargeable en PDF pendant toute la durée de l'accès Premium. Un plan acheté à l'unité lorsque cette vente existait reste accessible tant que le compte de l'Utilisateur est actif."} balises={[FORT]} />
         </Section>
 
-        <Section title="7 ter. Parrainage et codes créateurs">
-          Chaque Utilisateur dispose d'un code de parrainage personnel (Mon Gazon → Parraine tes amis). Des créateurs de contenu partenaires peuvent également disposer d'un code.<br/><br/>
-          <strong style={{ color:"#a5d6a7" }}>Filleul :</strong> l'Utilisateur qui s'inscrit avec un code (lien de parrainage ou saisie dans les 7 jours qui suivent l'inscription) bénéficie d'un mois d'accès Premium offert, sans engagement ni moyen de paiement. Un seul code peut être utilisé par compte, et pas son propre code.<br/><br/>
-          <strong style={{ color:"#a5d6a7" }}>Parrain :</strong> le parrain reçoit un mois d'accès Premium offert pour chaque filleul ayant utilisé l'Application au moins deux jours différents, dans la limite de douze mois par période de douze mois. S'il est abonné Premium, ce mois prend la forme d'un crédit équivalent au prix d'un mois d'abonnement, déduit de ses prochaines factures.<br/><br/>
-          Ces avantages ne sont ni cessibles ni convertibles en argent. MONGAZON360 peut annuler un avantage obtenu de manière abusive (comptes multiples, comptes fictifs) et modifier ou arrêter le programme à tout moment, sans effet sur les avantages déjà acquis.
+        <Section title={t("7 ter. Parrainage et codes créateurs")}>
+          {t("Chaque Utilisateur dispose d'un code de parrainage personnel (Mon Gazon → Parraine tes amis). Des créateurs de contenu partenaires peuvent également disposer d'un code.")}<br/><br/>
+          <T texte={"<0>Filleul :</0> l'Utilisateur qui s'inscrit avec un code (lien de parrainage ou saisie dans les 7 jours qui suivent l'inscription) bénéficie d'un mois d'accès Premium offert, sans engagement ni moyen de paiement. Un seul code peut être utilisé par compte, et pas son propre code."} balises={[FORT]} /><br/><br/>
+          <T texte={"<0>Parrain :</0> le parrain reçoit un mois d'accès Premium offert pour chaque filleul ayant utilisé l'Application au moins deux jours différents, dans la limite de douze mois par période de douze mois. S'il est abonné Premium, ce mois prend la forme d'un crédit équivalent au prix d'un mois d'abonnement, déduit de ses prochaines factures."} balises={[FORT]} /><br/><br/>
+          {ouvert("trouverUnPro", "partenaires") && <><T texte={"<0>Client d'un paysagiste partenaire :</0> l'Utilisateur qui s'inscrit avec le lien envoyé par une entreprise partenaire de « Trouver un pro » bénéficie d'un an d'accès Premium offert, sans engagement, sans moyen de paiement et sans renouvellement, aux mêmes conditions que le filleul (un seul code par compte, dans les 7 jours qui suivent l'inscription). Une entreprise peut l'offrir à {parAn} clients par période de douze mois."} vars={{ parAn: TROUVER_UN_PRO.cadeau.parAn }} balises={[FORT]} /><br/><br/></>}
+          {t("Ces avantages ne sont ni cessibles ni convertibles en argent. MONGAZON360 peut annuler un avantage obtenu de manière abusive (comptes multiples, comptes fictifs) et modifier ou arrêter le programme à tout moment, sans effet sur les avantages déjà acquis.")}
         </Section>
 
-        <Section title="8. Droit de rétractation">
-          L'Utilisateur a le droit de se rétracter du Contrat sans donner de motif dans un délai de <strong>quatorze (14) jours</strong> à compter de la conclusion du contrat d'abonnement Premium.<br/><br/>
-          Pour exercer le droit de rétractation, l'Utilisateur doit notifier au Prestataire sa décision de rétractation du Contrat au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). L'Utilisateur peut utiliser le modèle de formulaire de rétractation ci-dessous mais ce n'est pas obligatoire.<br/><br/>
-          <strong style={{ color:"#a5d6a7" }}>Destinataire :</strong><br/>
+        <Section title={t("8. Droit de rétractation")}>
+          <T texte={"L'Utilisateur a le droit de se rétracter du Contrat sans donner de motif dans un délai de <0>quatorze (14) jours</0> à compter de la conclusion du contrat d'abonnement Premium. Le jour de la conclusion ne compte pas, et un délai qui se termine un samedi, un dimanche ou un jour férié est prolongé jusqu'au jour ouvrable suivant. Le dernier jour est indiqué dans l'email de confirmation de la commande et dans l'Application."} balises={[GRAS]} /><br/><br/>
+          <T texte={"<0>Fonction de rétractation en ligne :</0> pendant tout ce délai, l'Utilisateur peut se rétracter sans connexion, avec <1>« Renoncer au contrat ici »</1>, en bas des pages du site et de l'accueil de l'Application (mongazon360.fr/renoncer) et dans ses Paramètres. Il indique ou confirme son nom, le contrat et l'adresse email où recevoir l'accusé de réception, puis appuie sur <1>« Confirmer la rétractation »</1>. Un accusé de réception, qui reprend le contenu, la date et l'heure de sa déclaration, lui est envoyé aussitôt par email."} balises={[FORT, GRAS]} /><br/><br/>
+          {t("L'Utilisateur peut aussi notifier au Prestataire sa décision de rétractation du Contrat au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). L'Utilisateur peut utiliser le modèle de formulaire de rétractation ci-dessous mais ce n'est pas obligatoire.")}<br/><br/>
+          <strong style={{ color:"#a5d6a7" }}>{t("Destinataire :")}</strong><br/>
           {EDITEUR.nom} — {EDITEUR.adresse}<br/>
-          Email de contact : {EDITEUR.email}<br/><br/>
-          Pour que le délai de rétractation soit respecté, il suffit que l'Utilisateur transmette sa communication relative à l'exercice du droit de rétractation avant l'expiration du délai de quatorze (14) jours.<br/><br/>
-          En cas de rétractation, le Prestataire remboursera l'Utilisateur de tous les paiements reçus de lui, sans retard excessif et, en tout état de cause, au plus tard quatorze (14) jours à compter du jour où le Prestataire est informé de sa décision de rétractation du Contrat. Le Prestataire procèdera au remboursement en utilisant le même moyen de paiement que celui que le Client aura utilisé pour la transaction initiale, sauf si l'Utilisateur convient expressément d'un moyen différent ; en tout état de cause, ce remboursement n'occasionnera pas de frais pour l'Utilisateur.<br/><br/>
-          Lorsque l'abonnement Premium a été souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store, le remboursement en cas de rétractation est traité par la plateforme concernée, selon ses propres procédures. L'Utilisateur est invité à adresser sa demande de remboursement directement auprès d'Apple (via l'historique des achats accessible depuis https://reportaproblem.apple.com) ou de Google (via le Centre d'aide Google Play), selon la plateforme utilisée. MONGAZON360 s'engage à coopérer avec la plateforme concernée pour garantir l'effectivité du droit de rétractation de l'Utilisateur.<br/><br/>
-          Indépendamment du droit de rétractation, l'Utilisateur est informé que l'Apple App Store et le Google Play Store disposent de leurs propres politiques de remboursement, qui peuvent permettre un remboursement dans des conditions distinctes de celles prévues au présent article.<br/><br/>
-          <strong style={{ color:"#fbbf24" }}>Renonciation au droit de rétractation :</strong> conformément à l'article L.221-28 du Code de la consommation, le droit de rétractation ne peut être exercé pour les contrats de fourniture d'un contenu numérique sans support matériel si l'exécution a commencé avant la fin du délai de rétractation, après :<br/><br/>
-          • l'accord préalable exprès de l'Utilisateur pour commencer l'exécution immédiatement, et<br/>
-          • sa renonciation expresse au droit de rétractation.<br/><br/>
-          L'abonnement Premium donnant un accès immédiat au service dès la confirmation du paiement, l'Utilisateur est invité, lors de la souscription, à consentir expressément à l'exécution immédiate du service et à reconnaître qu'il perd en conséquence son droit de rétractation.<br/><br/>
-          À défaut d'un tel accord et d'une telle renonciation, le Prestataire n'entamera pas l'exécution avant l'expiration du délai de rétractation. Si l'exécution débutait sans ces formalités, l'Utilisateur conserverait son droit de rétractation et aucune somme ne pourrait lui être réclamée à ce titre.
+          {t("Email de contact : {email}", { email: EDITEUR.email })}<br/><br/>
+          {t("Pour que le délai de rétractation soit respecté, il suffit que l'Utilisateur transmette sa communication relative à l'exercice du droit de rétractation avant l'expiration du délai de quatorze (14) jours.")}<br/><br/>
+          {t("En cas de rétractation, l'abonnement Premium s'arrête et le compte de l'Utilisateur redevient un Compte Free, avec toutes ses données. Le Prestataire remboursera l'Utilisateur de tous les paiements reçus de lui, sans retard excessif et, en tout état de cause, au plus tard quatorze (14) jours à compter du jour où le Prestataire est informé de sa décision de rétractation du Contrat. Le Prestataire procèdera au remboursement en utilisant le même moyen de paiement que celui que le Client aura utilisé pour la transaction initiale, sauf si l'Utilisateur convient expressément d'un moyen différent ; en tout état de cause, ce remboursement n'occasionnera pas de frais pour l'Utilisateur.")}<br/><br/>
+          {t("Lorsque l'abonnement Premium a été souscrit par l'intermédiaire de l'Apple App Store ou du Google Play Store, le remboursement en cas de rétractation est traité par la plateforme concernée, selon ses propres procédures. L'Utilisateur est invité à adresser sa demande de remboursement directement auprès d'Apple (via l'historique des achats accessible depuis https://reportaproblem.apple.com) ou de Google (via le Centre d'aide Google Play), selon la plateforme utilisée. MONGAZON360 s'engage à coopérer avec la plateforme concernée pour garantir l'effectivité du droit de rétractation de l'Utilisateur.")}<br/><br/>
+          {t("Indépendamment du droit de rétractation, l'Utilisateur est informé que l'Apple App Store et le Google Play Store disposent de leurs propres politiques de remboursement, qui peuvent permettre un remboursement dans des conditions distinctes de celles prévues au présent article.")}<br/><br/>
+          <T texte={"<0>Démarrage immédiat :</0> l'abonnement Premium est un service numérique, fourni pendant toute sa durée. Lors de la commande, l'Utilisateur demande expressément qu'il démarre dès le paiement, avant la fin du délai de rétractation (article L. 221-25 du Code de la consommation). Cette demande ne lui fait pas perdre son droit de rétractation et, s'il l'exerce, aucune somme ne lui est réclamée pour les jours pendant lesquels il a utilisé Premium."} balises={[FORT]} />
 
-          <SubSection title="Modèle de formulaire de rétractation">
-            <em>(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)</em><br/><br/>
-            À l'attention de {EDITEUR.nom} – {EDITEUR.adresse} – {EDITEUR.email}<br/><br/>
-            Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la fourniture de contenus numériques ci-dessous :<br/><br/>
-            Commandé le (*) :<br/>
-            Nom du (des) consommateur(s) :<br/>
-            Adresse du (des) consommateur(s) :<br/>
-            Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :<br/>
-            Date :<br/><br/>
-            <em>(*) Rayez la mention inutile.</em>
+          <SubSection title={t("Modèle de formulaire de rétractation")}>
+            <em>{t("(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)")}</em><br/><br/>
+            {t("À l'attention de {nom} – {adresse} – {email}", { nom: EDITEUR.nom, adresse: EDITEUR.adresse, email: EDITEUR.email })}<br/><br/>
+            {t("Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la prestation de services ci-dessous : abonnement Mongazon360 Premium")}<br/><br/>
+            {t("Commandé le (*) :")}<br/>
+            {t("Nom du (des) consommateur(s) :")}<br/>
+            {t("Adresse du (des) consommateur(s) :")}<br/>
+            {t("Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :")}<br/>
+            {t("Date :")}<br/><br/>
+            <em>{t("(*) Rayez la mention inutile.")}</em>
           </SubSection>
         </Section>
 
-        <Section title="9. Garantie légale de conformité">
-          Mongazon360 est tenu à l'égard des Utilisateurs :<br/><br/>
-          • de la <strong>garantie légale de conformité</strong> prévue aux articles L.224-25-12 à L.224-25-26 du Code de la consommation, permettant au Client d'obtenir gratuitement la mise en conformité du contenu numérique (ou du service numérique) fourni, ou à défaut, la réduction du prix ou la résolution du contrat ;<br/>
-          • de la <strong>garantie contre les vices cachés</strong> prévue aux articles 1641 à 1649 du Code civil, permettant au Client de conserver le produit et obtenir une partie du prix ou de le rendre et se faire restituer le prix.
+        <Section title={t("9. Garantie légale de conformité")}>
+          {t("Mongazon360 est tenu à l'égard des Utilisateurs :")}<br/><br/>
+          <T texte={"• de la <0>garantie légale de conformité</0> prévue aux articles L.224-25-12 à L.224-25-26 du Code de la consommation, permettant au Client d'obtenir gratuitement la mise en conformité du contenu numérique (ou du service numérique) fourni, ou à défaut, la réduction du prix ou la résolution du contrat ;"} balises={[GRAS]} /><br/>
+          <T texte={"• de la <0>garantie contre les vices cachés</0> prévue aux articles 1641 à 1649 du Code civil, permettant au Client de conserver le produit et obtenir une partie du prix ou de le rendre et se faire restituer le prix."} balises={[GRAS]} />
 
-          <SubSection title="Garantie de conformité (fourniture continue)">
-            Le consommateur a droit à la mise en œuvre de la garantie légale de conformité en cas d'apparition d'un défaut de conformité pendant toute la période contractuelle de fourniture du contenu numérique ou du service numérique, à compter de la fourniture du contenu numérique ou du service numérique. Durant ce délai, le consommateur n'est tenu d'établir que l'existence du défaut de conformité et non la date d'apparition de celui-ci.<br/><br/>
-            La garantie légale de conformité emporte obligation de fournir toutes les mises à jour nécessaires au maintien de la conformité du contenu numérique ou du service numérique durant toute la période contractuelle de fourniture du contenu numérique ou du service numérique.<br/><br/>
-            La garantie légale de conformité donne au consommateur droit à la mise en conformité du contenu numérique ou du service numérique sans retard injustifié suivant sa demande, sans frais et sans inconvénient majeur pour lui.<br/><br/>
-            Le consommateur peut obtenir une réduction du prix en conservant le contenu numérique ou le service numérique, ou il peut mettre fin au contrat en se faisant rembourser intégralement contre renoncement au contenu numérique ou au service numérique, si :<br/><br/>
-            1° Le professionnel refuse de mettre le contenu numérique ou le service numérique en conformité ;<br/>
-            2° La mise en conformité du contenu numérique ou du service numérique est retardée de manière injustifiée ;<br/>
-            3° La mise en conformité du contenu numérique ou du service numérique ne peut intervenir sans frais imposés au consommateur ;<br/>
-            4° La mise en conformité du contenu numérique ou du service numérique occasionne un inconvénient majeur pour le consommateur ;<br/>
-            5° La non-conformité du contenu numérique ou du service numérique persiste en dépit de la tentative de mise en conformité du professionnel restée infructueuse.<br/><br/>
-            Le consommateur a également droit à une réduction du prix ou à la résolution du contrat lorsque le défaut de conformité est si grave qu'il justifie que la réduction du prix ou la résolution du contrat soit immédiate. Le consommateur n'est alors pas tenu de demander la mise en conformité du contenu numérique ou du service numérique au préalable.<br/><br/>
-            Toute période d'indisponibilité du contenu numérique ou du service numérique en vue de sa remise en conformité suspend la garantie qui restait à courir jusqu'à la fourniture du contenu numérique ou du service numérique de nouveau conforme.<br/><br/>
-            Ces droits résultent de l'application des articles L. 224-25-1 à L. 224-25-31 du Code de la consommation.<br/><br/>
-            Le professionnel qui fait obstacle de mauvaise foi à la mise en œuvre de la garantie légale de conformité encourt une amende civile d'un montant maximal de 300 000 euros, qui peut être porté jusqu'à 10 % du chiffre d'affaires moyen annuel (article L. 242-18-1 du Code de la consommation).
+          <SubSection title={t("Garantie de conformité (fourniture continue)")}>
+            {t("Le consommateur a droit à la mise en œuvre de la garantie légale de conformité en cas d'apparition d'un défaut de conformité pendant toute la période contractuelle de fourniture du contenu numérique ou du service numérique, à compter de la fourniture du contenu numérique ou du service numérique. Durant ce délai, le consommateur n'est tenu d'établir que l'existence du défaut de conformité et non la date d'apparition de celui-ci.")}<br/><br/>
+            {t("La garantie légale de conformité emporte obligation de fournir toutes les mises à jour nécessaires au maintien de la conformité du contenu numérique ou du service numérique durant toute la période contractuelle de fourniture du contenu numérique ou du service numérique.")}<br/><br/>
+            {t("La garantie légale de conformité donne au consommateur droit à la mise en conformité du contenu numérique ou du service numérique sans retard injustifié suivant sa demande, sans frais et sans inconvénient majeur pour lui.")}<br/><br/>
+            {t("Le consommateur peut obtenir une réduction du prix en conservant le contenu numérique ou le service numérique, ou il peut mettre fin au contrat en se faisant rembourser intégralement contre renoncement au contenu numérique ou au service numérique, si :")}<br/><br/>
+            {t("1° Le professionnel refuse de mettre le contenu numérique ou le service numérique en conformité ;")}<br/>
+            {t("2° La mise en conformité du contenu numérique ou du service numérique est retardée de manière injustifiée ;")}<br/>
+            {t("3° La mise en conformité du contenu numérique ou du service numérique ne peut intervenir sans frais imposés au consommateur ;")}<br/>
+            {t("4° La mise en conformité du contenu numérique ou du service numérique occasionne un inconvénient majeur pour le consommateur ;")}<br/>
+            {t("5° La non-conformité du contenu numérique ou du service numérique persiste en dépit de la tentative de mise en conformité du professionnel restée infructueuse.")}<br/><br/>
+            {t("Le consommateur a également droit à une réduction du prix ou à la résolution du contrat lorsque le défaut de conformité est si grave qu'il justifie que la réduction du prix ou la résolution du contrat soit immédiate. Le consommateur n'est alors pas tenu de demander la mise en conformité du contenu numérique ou du service numérique au préalable.")}<br/><br/>
+            {t("Toute période d'indisponibilité du contenu numérique ou du service numérique en vue de sa remise en conformité suspend la garantie qui restait à courir jusqu'à la fourniture du contenu numérique ou du service numérique de nouveau conforme.")}<br/><br/>
+            {t("Ces droits résultent de l'application des articles L. 224-25-1 à L. 224-25-31 du Code de la consommation.")}<br/><br/>
+            {t("Le professionnel qui fait obstacle de mauvaise foi à la mise en œuvre de la garantie légale de conformité encourt une amende civile d'un montant maximal de 300 000 euros, qui peut être porté jusqu'à 10 % du chiffre d'affaires moyen annuel (article L. 242-18-1 du Code de la consommation).")}
           </SubSection>
 
-          <SubSection title="Garantie contre les vices cachés">
-            Le vendeur est tenu de la garantie à raison des défauts cachés de la chose vendue qui la rendent impropre à l'usage auquel on la destine, ou qui diminuent tellement cet usage que l'acheteur ne l'aurait pas acquise, ou n'en aurait donné qu'un moindre prix, s'il les avait connus.<br/><br/>
-            L'action résultant des vices rédhibitoires doit être intentée par l'acquéreur dans un délai de <strong>deux ans</strong> à compter de la découverte du vice.
+          <SubSection title={t("Garantie contre les vices cachés")}>
+            {t("Le vendeur est tenu de la garantie à raison des défauts cachés de la chose vendue qui la rendent impropre à l'usage auquel on la destine, ou qui diminuent tellement cet usage que l'acheteur ne l'aurait pas acquise, ou n'en aurait donné qu'un moindre prix, s'il les avait connus.")}<br/><br/>
+            <T texte={"L'action résultant des vices rédhibitoires doit être intentée par l'acquéreur dans un délai de <0>deux ans</0> à compter de la découverte du vice."} balises={[GRAS]} />
           </SubSection>
 
-          <SubSection title="Exclusions">
-            Les garanties légales ne couvrent pas :<br/><br/>
-            • une incompatibilité du contenu numérique avec les équipements ou logiciels du Client, si ceux-ci ne répondent pas aux spécifications indiquées par le Prestataire ;<br/>
-            • une mauvaise utilisation, installation ou configuration du contenu numérique par le Client ;<br/>
-            • une modification non autorisée du contenu numérique ;<br/>
-            • le non-respect des instructions fournies par le Prestataire ;<br/>
-            • un défaut de fonctionnement causé par un élément extérieur (connexion internet insuffisante, défaillance matérielle de l'équipement du Client, etc.).<br/><br/>
-            <strong>Pour toute demande au titre des garanties légales</strong>, le Client doit contacter le Prestataire à l'adresse suivante : contact@mongazon360.fr
+          <SubSection title={t("Exclusions")}>
+            {t("Les garanties légales ne couvrent pas :")}<br/><br/>
+            {t("• une incompatibilité du contenu numérique avec les équipements ou logiciels du Client, si ceux-ci ne répondent pas aux spécifications indiquées par le Prestataire ;")}<br/>
+            {t("• une mauvaise utilisation, installation ou configuration du contenu numérique par le Client ;")}<br/>
+            {t("• une modification non autorisée du contenu numérique ;")}<br/>
+            {t("• le non-respect des instructions fournies par le Prestataire ;")}<br/>
+            {t("• un défaut de fonctionnement causé par un élément extérieur (connexion internet insuffisante, défaillance matérielle de l'équipement du Client, etc.).")}<br/><br/>
+            <T texte={"<0>Pour toute demande au titre des garanties légales</0>, le Client doit contacter le Prestataire à l'adresse suivante : contact@mongazon360.fr"} balises={[GRAS]} />
           </SubSection>
         </Section>
 
