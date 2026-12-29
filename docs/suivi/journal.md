@@ -3059,3 +3059,7 @@ du premier onglet).
   comptée dans Pilotage → Activité, « Étapes de l'inscription ». Elle dira si ce contrôle arrête des visiteurs après le clic sur
   « Google » ou « Continuer ». En production avec la prochaine mise en prod. Page « Réponses de groupe » : catalogue refait
   (12 articles modifiés depuis le 24/12).
+- 29/12/2026 — Go de Jordan : alerte « première tonte » ouverte en production, un mois plus tôt que prévu (formulaire sous les
+  dates de la commune et sur l'accueil du site, article 5.9 de la politique de confidentialité), avec la mesure du contrôle
+  anti-robot de l'inscription. Le lien « Les dates de votre commune » de 11 articles prendra la place du quiz à la fin de la
+  ligue (après le 30/01). La partie « achat de Premium » reste sur la STA jusqu'à l'achat d'essai de Jordan.
