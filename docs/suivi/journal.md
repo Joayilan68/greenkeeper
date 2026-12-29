@@ -3126,4 +3126,5 @@ du premier onglet).
 - 29/12/2026 — Essai de Jordan sur la STA : résiliation reçue à 22 h 46 (contrat retrouvé par l'adresse, sans connexion, accusé de réception
   envoyé). Il a choisi « Tout de suite, pour un motif légitime », qui ne rembourse pas tout seul ; l'alerte reçue disait « ERREUR ». Deux
   corrections sur la STA : l'alerte s'appelle « Demande à traiter » et dit quoi faire ; le remboursement complet des 14 jours est proposé
-  sur l'écran de résiliation, sous le choix du motif et dans l'email. Prod avec le go de Jordan.
+  sur l'écran de résiliation, sous le choix du motif et dans l'email. En prod le soir même (go de Jordan : « Oui »).
+  Reste à voir sur la STA : le remboursement lui-même (page `/renoncer`), pas encore demandé.
