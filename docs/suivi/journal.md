@@ -3111,3 +3111,5 @@ du premier onglet).
   577 px visibles) ; ils se voient maintenant tout de suite (437 px). Ni mascotte, ni logo répété ; une phrase rappelle ce que la personne
   venait chercher (semis, kit de saison, Bob…), en 3 langues. Mêmes champs, même déroulé. Emails de saison des 9/02 et 9/03 : leur bouton
   ouvre le plan de printemps sans compte au lieu de l'inscription.
+- 29/12/2026 — Page de création de compte plus courte en production (go de Jordan). Effet à regarder au point du lundi et à celui du 10/01 :
+  part des écrans d'inscription suivis d'un formulaire envoyé (du 1/11 au 29/12 : 30 visites arrivées sur cet écran, 3 comptes créés).

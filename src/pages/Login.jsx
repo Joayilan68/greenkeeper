@@ -8,7 +8,6 @@ import BarreVisiteur from "../components/BarreVisiteur";
 import ChoixLangue from "../components/ChoixLangue";
 import LiensContrat from "../components/LiensContrat";
 import { t } from "../lib/langue";
-import { ouvert } from "../lib/ouverture";
 import { THEMES } from "../lib/themesApp";
 
 // Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite, lues sur
@@ -79,12 +78,8 @@ export default function Login({ mode = "signin" }) {
   // vrai navigateur, où l'auth sociale fonctionne. L'email, lui, marche ici même.
   const inApp = isInAppBrowser();
   const isSignup = mode === "signup";
-  const courte = isSignup && ouvert("inscriptionCourte");
   const { state } = useLocation();
   const [theme] = useState(() => THEMES.find((th) => th.id === themeDuLien(state) && th.inscription));
-  // Venue de son plan de printemps sans compte (src/pages/PrintempsVisiteur.jsx) : la page dit ce que le compte garde, et le formulaire
-  // remonte (ni mascotte, ni logo répété par Clerk)
-  const depuisLePlan = isSignup && !courte && ouvert("planVisiteur") && new URLSearchParams(window.location.search).get("encart") === "printemps-plan";
   const path = (isSignup ? "/signup" : "/login") + window.location.search;
 
   const openInRealBrowser = () => {
@@ -123,29 +118,28 @@ export default function Login({ mode = "signin" }) {
   };
 
   return (
-    <div style={{ ...appShell, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: courte ? "16px 16px 96px" : "24px 16px 96px" }}>
-      {courte && <div style={{ textAlign: "center", marginBottom: 14 }}>
+    <div style={{ ...appShell, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: isSignup ? "16px 16px 96px" : "24px 16px 96px" }}>
+      {isSignup ? <div style={{ textAlign: "center", marginBottom: 14 }}>
         <div style={{ fontSize: 19, fontWeight: 800, color: "#a5d6a7" }}>Mongazon360<sup style={{ fontSize: 10, fontWeight: 600, marginLeft: 2, color: "#81c784" }}>®</sup></div>
         <h1 style={{ fontSize: 19, fontWeight: 800, color: "#F1F8F2", margin: "2px 0 0", lineHeight: 1.3, textWrap: "balance" }}>{theme ? `${theme.icone} ${t(theme.inscription)}` : t("Crée ton compte")}</h1>
         <div style={{ ...PASTILLE, marginTop: 8, padding: "4px 14px" }}>
           {theme?.id === "equipements" ? t("🎁 7 jours de Premium offerts") : theme ? t("Compte gratuit, sans carte bancaire") : t("Gratuit, sans carte bancaire")}
         </div>
-      </div>}
-      {!courte && <div style={{ textAlign: "center", marginBottom: 24 }}>
-        {!depuisLePlan && <img
+      </div> : <div style={{ textAlign: "center", marginBottom: 24 }}>
+        <img
           src="/mg360-mascot-transparent.png"
           alt="Mongazon360"
           style={{ width: 72, height: 72, objectFit: "contain", display: "block", margin: "0 auto 8px" }}
-        />}
+        />
         {/* ✅ Marque EUIPO déposée le 30/05/2026 et enregistrée le 22/09/2026 — ® justifié */}
         <div style={{ fontSize: 26, fontWeight: 800, color: "#a5d6a7" }}>
           Mongazon360<sup style={{ fontSize: 12, fontWeight: 600, marginLeft: 2, color: "#81c784" }}>®</sup>
         </div>
         <div style={{ fontSize: 13, color: "#81c784", marginTop: 4 }}>
-          {depuisLePlan ? t("🌱 Garde ton plan de printemps") : isSignup ? t("Crée ton compte — c'est immédiat") : t("Content de te revoir")}
+          {t("Content de te revoir")}
         </div>
         <div style={PASTILLE}>
-          {depuisLePlan ? t("Gratuit, sans carte bancaire") : t("🎁 7 jours de Premium offerts")}
+          {t("🎁 7 jours de Premium offerts")}
         </div>
       </div>}
 
@@ -183,7 +177,7 @@ export default function Login({ mode = "signin" }) {
             signInUrl="/login"
             afterSignUpUrl="/"
             afterSignInUrl="/"
-            appearance={{ ...appearance, elements: { ...appearance.elements, ...SANS_NOM, ...(depuisLePlan && { logoBox: { display: "none" } }), ...(courte && COURTE) } }}
+            appearance={{ ...appearance, elements: { ...appearance.elements, ...SANS_NOM, ...COURTE } }}
           />
         </EtapesInscription>
       ) : (
