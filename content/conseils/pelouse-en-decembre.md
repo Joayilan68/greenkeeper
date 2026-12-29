@@ -96,4 +96,4 @@ Un gazon plus clair qui ne pousse plus, c'est normal en hiver. Inquiétez-vous p
 
 ## Mongazon360 en décembre
 
-En décembre, Mongazon360 ne vous propose ni tonte ni engrais : votre plan d'entretien suit le repos du gazon. L'app vous prévient quand une nuit de gel s'annonce, vous rappelle de ramasser les feuilles par journée sèche et de purger l'arrosage avant les premières gelées. Le diagnostic photo de Bob tient compte du repos hivernal et recherche ce qui doit vraiment vous alerter : mousse, fusariose, taupinières ou eau qui stagne. Et jusqu'à fin janvier, la ligue d'hiver vous propose chaque semaine un défi pour votre pelouse et un quiz de 3 questions.
+En décembre, Mongazon360 ne vous propose ni tonte ni engrais : votre plan d'entretien suit le repos du gazon. L'app vous prévient quand une nuit de gel s'annonce, vous rappelle de ramasser les feuilles par journée sèche et de purger l'arrosage avant les premières gelées. Le diagnostic photo de Bob tient compte du repos hivernal et recherche ce qui doit vraiment vous alerter : mousse, fusariose, taupinières ou eau qui stagne.

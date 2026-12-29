@@ -89,4 +89,4 @@ En mars-avril, sur un gazon humide et hors gel. En janvier, contentez-vous de no
 
 ## Mongazon360 vous dit quand le printemps commence chez vous
 
-Votre plan d'entretien jour par jour suit la météo de votre commune : il vous laisse tranquille pendant le repos du gazon, vous prévient quand il gèle, puis vous propose chaque geste du printemps au bon moment, selon votre région. Et tout l'hiver, la ligue d'hiver vous propose un défi et un quiz chaque semaine.
+Votre plan d'entretien jour par jour suit la météo de votre commune : il vous laisse tranquille pendant le repos du gazon, vous prévient quand il gèle, puis vous propose chaque geste du printemps au bon moment, selon votre région.

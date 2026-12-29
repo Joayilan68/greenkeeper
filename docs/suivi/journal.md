@@ -3079,3 +3079,9 @@ du premier onglet).
   15 h 25 (page calendrier, puis inscription) sont celles de Jordan.
 - 29/12/2026 — LawnMaster : réponse envoyée par Jordan (contenus avec nos liens Awin, résultats à leur envoyer fin mai ; questions sur
   les photos, les offres de printemps et les résultats attendus avant de reparler d'un robot de test).
+- 29/12/2026 — Go de Jordan (« Retirer le quiz partout ») : question du quiz d'hiver retirée des 44 autres articles et de la page Conseils,
+  en production le jour même ; l'encart de l'app reprend sa place après « En bref ». Encart et tuile « Quiz d'hiver » retirés du
+  catalogue, phrases sur la ligue retirées des articles de décembre et de janvier. Page Conseils : la bande du calendrier et les guides
+  du printemps ne se cachent plus certaines semaines (ils le faisaient pour ne pas donner les réponses du quiz). La ligue continue dans
+  l'app jusqu'au 30/01 pour ses 4 joueurs. Reste une question à Jordan : la carte de la ligue sur l'accueil des visiteurs (5 visites sur
+  191 l'ont touchée depuis le 1/11, aucun compte créé) et celle du quiz sous le diagnostic d'essai (aucun clic), retirées sur STA.

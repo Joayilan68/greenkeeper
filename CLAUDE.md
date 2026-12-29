@@ -397,12 +397,11 @@
   recherche instantanée (titres, résumés, intertitres et questions fréquentes ; synonymes des visiteurs) qui ouvre l'article à
   l'intertitre qui répond (ancres posées au build : `ancres`, `scripts/conseils-template.mjs`), puces des thèmes ; de décembre
   à février, bloc « Préparez le printemps » en tête (go de Jordan du 22/12/2026, analyse de la position Google ; en prod
-  depuis le 22/12/2026) : 6 guides de `GUIDES_PRINTEMPS`, jamais ceux du quiz de la semaine ou de la suivante, et lien vers
+  depuis le 22/12/2026) : 6 guides de `GUIDES_PRINTEMPS` et lien vers
   le plan de printemps de l'app (`encart=printemps-rubrique`), clics comptés comme ceux de la recherche (filtre
   `bloc-printemps`) ; bloc
   « Ce que fait l'app Mongazon360 » (diagnostic d'exemple de Bob, tuiles du catalogue `argumentsApp.json`) ; « En ce moment »
-  (articles du moment, jamais ceux du défi ou du quiz d'hiver de la semaine ou de la suivante) ; quiz de la semaine ; tous
-  les guides, filtrables par thème et saison (adresse partageable `/conseils?q=…&theme=…&saison=…`) ; « Demandez à Bob ».
+  (articles du moment) ; tous les guides, filtrables par thème et saison (adresse partageable `/conseils?q=…&theme=…&saison=…`) ; « Demandez à Bob ».
   Thèmes et synonymes : `src/lib/themesConseils.json` (un article sans thème bloque le build). Vignette de chaque article :
   `public/images/conseils/vignettes/<slug>.webp` (480 × 300), une photo qui montre son sujet et sa saison (demande de Jordan
   du 12/12/2026 : notre pelouse, sinon une photo libre notée dans `docs/suivi/photos-libres.md`, jamais la même pour deux
@@ -428,8 +427,7 @@
   l'appareil (même clé que l'accueil visiteur) : notre serveur la cherche (`api/communes.cjs`) sans l'enregistrer, la mesure ne la
   reçoit jamais (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
-  vendredi »). Lien en bas des pages du site et bande de la page Conseils, cachée les semaines du quiz d'hiver sur ces dates
-  (`DATES_OUTIL`, `scripts/rubriqueConseils.mjs`). Une page par langue (25/12/2026 ; fermées en production comme les articles
+  vendredi »). Lien en bas des pages du site et bande de la page Conseils. Une page par langue (25/12/2026 ; fermées en production comme les articles
   traduits) : `/en/lawn-calendar` pour l'Irlande, une seule zone, calendrier affiché d'office, et `/de/rasenkalender` pour
   l'Allemagne, l'Autriche, le Luxembourg et la Suisse (`PAGES` de `scripts/calendrierPelouse.mjs` ; adresses : `calendrier` de
   `langues.json`), sans calendrier à imprimer. Lien d'un article traduit : l'adresse française, remplacée au build.
@@ -731,7 +729,7 @@
   accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). Région
   choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion`). « Les dates
   de votre commune » mène à cette page depuis 11 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
-  place du 1er encart et de la question du quiz d'hiver (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
+  place du 1er encart (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
   en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
 - Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le
   serveur. Pilotage → Activité : part des lectures qui mènent à l'app ou à un email laissé (objectif du 30/06 : 12 %) ; Pilotage → Réseaux,
@@ -764,12 +762,10 @@
   devant compte gratuit, puis compte le plus ancien ; gagnant désigné au plus tard le 7/02 et prévenu par email au plus
   tard le 10/02 ; comptes de test et admins exclus (`compteExclu`, `api/auth.cjs`). Suivi et plus assidus : Pilotage → Activité. Remise :
   Premium offert 12 mois (Pilotage → Finances), ou, s'il est déjà abonné, coupon Stripe à 100 % sur ses 12 prochains mois.
-- Quiz pour les visiteurs (décision de Jordan du 3/11/2026) : dans chaque article Conseils, sauf les 11 qui proposent « Les dates de votre
-  commune » (sa décision du 29/12/2026 : 10 réponses en 9 semaines, aucun joueur de plus), après « En bref », la question 1
-  du quiz de la semaine et ses 3 choix, jamais la réponse ni l'explication dans la page (`scripts/quizArticle.mjs`, semaine
-  calculée dans la page) ; après la réponse, invitation à créer un compte (lien `encart=quiz-question`, réponse comptée dans
-  `funnel_events`, étape `quiz_question`) ; l'encart après « En bref » lui laisse sa place pendant la ligue. Carte « Et cette
-  semaine : le quiz d'hiver » sous le résultat du diagnostic d'essai. En prod le 7/11/2026 (exception, après le test de Jordan sur STA).
+- Quiz retiré du site (décision de Jordan du 29/12/2026, en prod le jour même) : la question de la semaine, posée dans les articles et sur
+  la page Conseils depuis le 7/11, a reçu 10 réponses en 9 semaines et n'a amené aucun joueur ; encart et tuile « Quiz d'hiver »
+  retirés du catalogue `argumentsApp.json`. Dernier état : commit `ab71c53`. La ligue continue dans l'app jusqu'au 30/01. Pour un
+  visiteur, il reste la carte de la ligue sur l'accueil et celle du quiz sous le diagnostic d'essai (retirées sur STA, go de Jordan attendu).
 
 ## Offres et Premium offerts
 - Premium offert (famille, bêta…) : règle unique `api/premium.cjs` (date de fin incluse, vide = à vie), gestion

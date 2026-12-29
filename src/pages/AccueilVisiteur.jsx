@@ -251,7 +251,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
         <div style={carte}>
           <h2 style={{ ...titreCarte, marginBottom:10 }}>{t("Ce que fait l'app")}</h2>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-            {THEMES_APP.filter(theme => theme.id !== "quiz" || langueActive() === "fr").map(theme => ( // quiz d'hiver : France seulement
+            {THEMES_APP.map(theme => (
               <Lien key={theme.id} data-tuile={`visiteur-app-${theme.id}`} vers={theme.cible} style={{ background:"rgba(255,255,255,0.04)",
                 border:"1px solid rgba(165,214,167,0.14)", borderRadius:12, padding:10, color:G.text }}>
                 <span aria-hidden="true" style={{ display:"block", fontSize:20 }}>{theme.icone}</span>
