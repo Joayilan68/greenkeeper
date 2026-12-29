@@ -6,7 +6,6 @@
 //   « semis » : quand la fenêtre de printemps de sa zone est ouverte et le sol assez chaud (canSow, api/parcoursEngine.cjs).
 // Règles de la base de connaissances, celles de l'app et de ses notifications (« Règles complémentaires » n° 1, 3 et 22, « Tonte
 // Précise », « Fenêtres Semis par Zone »). Écrits dans la langue de la page (français, anglais, allemand).
-// Fermée en production tant que « alerteTonte » est dans src/lib/enAttente.json.
 // POST /api/send?type=premiere-tonte { action: "demander", email, commune, lat, lon, langue, hebdo, page, source, campagne, piege,
 //   duree } — public. Commune retrouvée par le serveur : rien de ce qui est tapé n'entre dans un email. Anti-robots : « piege »
 //   (champ caché) rempli ou envoi moins de 2 s après l'affichage → « ok » sans rien enregistrer ; 50 demandes par heure au plus.

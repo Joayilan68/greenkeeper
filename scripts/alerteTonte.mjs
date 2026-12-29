@@ -4,7 +4,6 @@
 //   email suffit ; en français, case facultative de l'email du vendredi (src/lib/emailSemaine.json) ;
 // - page /alerte de chaque langue (non indexée, sans mesure d'audience) : confirmation et arrêt, depuis nos emails.
 // La recherche de commune des articles, qui mène à cet encart : scripts/conseils-template.mjs (ARTICLES_DATES).
-// Rien n'est écrit en production tant que « alerteTonte » est dans src/lib/enAttente.json.
 import { readFileSync } from "node:fs";
 import { page, encart, esc, typo, formulaireEmail, scriptInscription, THEME, PRINTEMPS } from "./conseils-template.mjs";
 import { ecranApp, enFrancais, langueSite, t } from "./langueSite.mjs";

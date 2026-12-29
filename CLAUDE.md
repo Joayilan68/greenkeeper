@@ -711,9 +711,9 @@
   à partir de 80 abonnés.
 
 ## Alerte « première tonte »
-- Décision de Jordan du 26/12/2026 (STA ; fermée en production : `alerteTonte` de `enAttente.json` ; ouverture prévue le 1/02/2027, avec
-  son go) : sans compte, une personne laisse son adresse et sa commune, confirme d'un clic, puis reçoit 3 emails au plus dans le
-  printemps, chacun à son moment d'après la météo de sa commune : 3 semaines avant la 1re tonte (révision de la tondeuse), quand
+- Décision de Jordan du 26/12/2026 (en prod depuis le 29/12/2026, son go du jour, un mois plus tôt que prévu : deux visiteurs de la page
+  calendrier s'étaient arrêtés la veille devant la création de compte) : sans compte, une personne laisse son adresse et sa commune,
+  confirme d'un clic, puis reçoit 3 emails au plus dans le printemps, chacun à son moment d'après la météo de sa commune : 3 semaines avant la 1re tonte (révision de la tondeuse), quand
   l'herbe est prête et qu'un jour favorable arrive, quand le sol est assez chaud pour semer (vers le parcours de semis guidé).
   Français, anglais, allemand. Règles de la base, celles de l'app : textes des emails à relire quand une règle change.
 - `api/alerteTonte.cjs` (`POST /api/send?type=premiere-tonte`), table `alertes_tonte` (serveur uniquement, les deux bases). Envois par le
@@ -1057,7 +1057,7 @@
 - Étapes de l'inscription (go de Jordan du 21/12/2026, après 4 semaines sans inscription ; refaites le 22/12 après son test sur STA,
   en prod depuis le 22/12/2026) : écran d'inscription (`auth_screen_view`, mode signup), formulaire de Clerk affiché
   (`inscription_formulaire`), formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué (`inscription_envoi`,
-  méthode email ou google), contrôle anti-robot de Clerk à l'écran (`inscription_controle` ; STA, 29/12/2026), page du code envoyé
+  méthode email ou google), contrôle anti-robot de Clerk à l'écran (`inscription_controle` ; en prod depuis le 29/12/2026), page du code envoyé
   par email (`inscription_code`), premier message d'erreur (`inscription_erreur`, champ en cause), compte créé
   (`signup_completed`) ; une fois par visite, jamais rien de ce qui est saisi, navigateur intégré noté (`inapp`) :
   `EtapesInscription` de `src/pages/Login.jsx`, qui lit le formulaire affiché, car Clerk ne prévient pas l'app de ce qui s'y
