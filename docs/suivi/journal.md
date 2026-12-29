@@ -3095,3 +3095,14 @@ du premier onglet).
   jour même (« Go prod LawnMaster ») : mention d'Instagram posée par l'API, encadré des guides classé par prix (LawnMaster en premier dans
   les 4 guides sur la tonte), guide des robots
   complété (« Quel robot tondeuse choisir ? »), en 3 langues.
+- 29/12/2026 — Vidéo du 6/01 (robot tondeuse LawnMaster) validée par Jordan dans Pilotage → Réseaux ; la fin de sa phrase du même jour
+  sur cette vidéo n'y change rien.
+- 29/12/2026 — Davis : réponse du support technique, transmise par Jordan. Il ne peut pas donner l'accord écrit pour une app payante : la
+  décision revient à l'équipe de l'API, à joindre sur le Discord WeatherLink Developers, où notre question attend depuis le 21/10
+  (nouveau message le 20/12). Capture de Jordan : seuls deux membres ont répondu, le 21/12, et plus personne de Davis n'y serait actif
+  depuis mai. Leur documentation (relue ce jour) ne parle pas d'usage commercial. Réponse préparée pour Jordan, qui le leur dit : garder
+  la demande ouverte et la transmettre en interne ; sans contact de leur part, on s'arrête là. Les stations Davis restent cachées en production. Lecture d'une station
+  Davis ramenée à une fois toutes les 15 minutes au plus, comme écrit dans notre demande (10 auparavant ; STA).
+- 29/12/2026 — Go de Jordan : l'invitation à noter l'app sur Google Play est ouverte en production. Carte de l'accueil, dans l'app du
+  Google Play seulement, après 14 jours et 3 actions notées, la même pour tous, rien en échange ; « Plus tard » : 60 jours après, 2 fois
+  au plus. Réponse à Davis envoyée par Jordan le même jour.

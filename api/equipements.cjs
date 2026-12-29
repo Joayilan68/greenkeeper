@@ -16,6 +16,7 @@ const { aTraduire } = require("./langue.cjs");
 const CONNECTEURS_ARROSAGE = { ...MARQUES, ...Object.fromEntries(Object.entries(BOXES).map(([id, box]) => [id, box.arrosage])) };
 
 const FRAICHEUR_MS = 10 * 60 * 1000;   // mesure relue au plus toutes les 10 minutes
+const FRAICHEUR_DAVIS_MS = 15 * 60 * 1000; // Davis : le rythme de ses relevés, écrit dans notre demande d'accord
 const VALIDITE_MS = 3 * 3600 * 1000;   // au-delà de 3 h, une mesure ne décrit plus la journée en cours
 
 // ── Chiffrement des clés d'accès (AES-256-GCM, clé dérivée de EQUIPEMENTS_SECRET) ────────────
@@ -160,13 +161,13 @@ async function mesuresDavis({ apiKey, apiSecret, station }) {
   return m;
 }
 
-// ── Station de l'utilisateur : dernière mesure (relue si elle a plus de 10 minutes) ───────────
+// ── Station de l'utilisateur : dernière mesure (relue si elle a plus de 10 minutes, 15 pour Davis) ──
 async function mesuresStation(supabase, userId) {
   const { data: eq } = await supabase.from("equipements").select("*")
     .eq("user_id", userId).eq("type", "station").maybeSingle();
   if (!eq) return null;
   const age = eq.mesures_at ? Date.now() - Date.parse(eq.mesures_at) : Infinity;
-  if (eq.mesures && age < FRAICHEUR_MS) return { ...eq.mesures, at: eq.mesures_at, nom: eq.nom, marque: eq.marque };
+  if (eq.mesures && age < (eq.marque === "davis" ? FRAICHEUR_DAVIS_MS : FRAICHEUR_MS)) return { ...eq.mesures, at: eq.mesures_at, nom: eq.nom, marque: eq.marque };
   try {
     const mesures = eq.marque === "netatmo" ? await mesuresNetatmo(supabase, eq)
       : eq.marque === "davis" ? await mesuresDavis({ ...dechiffrer(eq.secret), station: eq.appareil })
