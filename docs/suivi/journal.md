@@ -3083,7 +3083,8 @@ du premier onglet).
   en production le jour même ; l'encart de l'app reprend sa place après « En bref ». Encart et tuile « Quiz d'hiver » retirés du
   catalogue, phrases sur la ligue retirées des articles de décembre et de janvier. Page Conseils : la bande du calendrier et les guides
   du printemps ne se cachent plus certaines semaines (ils le faisaient pour ne pas donner les réponses du quiz). La ligue continue dans
-  l'app jusqu'au 30/01 pour ses 4 joueurs. Reste une question à Jordan : la carte de la ligue sur l'accueil des visiteurs (5 visites sur
-  191 l'ont touchée depuis le 1/11, aucun compte créé) et celle du quiz sous le diagnostic d'essai (aucun clic). Sur STA, la première ne
-  se montre plus qu'à qui vient d'une publication de la ligue ou d'un résultat partagé (la vidéo du 3/01 envoie vers l'accueil), la
-  seconde est retirée ; la capture de l'accueil du kit presse est refaite sans la ligue, pour les premiers messages aux rédactions (5/01).
+  l'app jusqu'au 30/01 pour ses 4 joueurs.
+- 29/12/2026 — Second go de Jordan (« Retirer les deux cartes »), en production le jour même : la carte du quiz disparaît sous le
+  diagnostic d'essai (aucun clic depuis novembre) ; la carte de la ligue de l'accueil des visiteurs (touchée par 5 visites sur 191 depuis
+  le 1/11, aucun compte créé) ne se montre plus qu'à qui vient d'une publication de la ligue ou d'un résultat partagé, car la vidéo du
+  3/01 envoie vers l'accueil. Capture de l'accueil du kit presse refaite sans la ligue, pour les premiers messages aux rédactions (5/01).
