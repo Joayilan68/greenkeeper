@@ -12,10 +12,6 @@
   `main` le contenu exact de `Staging`, sans rien reporter à la main ; ouvrir une fonction = la retirer de la liste, avec le go de
   Jordan. Toute nouvelle fonction pas encore validée pour la prod y entre dès sa construction.
 - Après chaque passage en prod, vérifier l'alignement : `git diff --quiet origin/main origin/Staging`.
-  Écart voulu depuis le 27/12/2026 (réponse de Jordan : « Go prod tout, page presse comprise, sauf l'achat essai Stripe ») : tout ce qui
-  touche à l'achat de Premium reste sur la STA jusqu'à son achat d'essai (section « Textes légaux » : résiliation et rétractation sans
-  connexion, 14 jours, annuel hors de France ; section « Offres » : paiement ; abonnement arrêté avec le compte ; portail de Stripe).
-  La production garde pour cela ses versions et ses CGV du 14/12/2026. Ensuite, `main` reprend le contenu exact de `Staging`.
 - **Mise en prod groupée de décembre (décision du 05/10/2026)** : du 5/10 au 14/12/2026, les évolutions sont restées sur
   STA, testées, et sont parties ensemble en prod le 14/12/2026 (go de Jordan du 12/12) ; exceptions passées avant : la
   refonte de l'app et les nouveaux prix (1/11/2026), la ligue d'hiver, les correctifs. Recette de cette mise en prod :
@@ -107,8 +103,8 @@
   `docs/sauvegarde.md` ; avant une migration importante, en commander une. Clé tirée de `EQUIPEMENTS_SECRET` : la changer rend les
   copies illisibles.
 - Suppression d'un compte : seulement depuis Paramètres → « Supprimer définitivement mon compte » (`api/rgpd-data.js` :
-  abonnement Premium arrêté, STA, 25/12/2026 ; photos, base, compte Clerk). Section « Supprimer le compte » du profil Clerk masquée (`APPARENCE_CLERK`, `src/main.jsx`,
-  go de Jordan du 22/11/2026) : elle effaçait le compte sans ses données. Un compte supprimé dans le tableau de bord de
+  abonnement Premium arrêté ; photos, base, compte Clerk). Section « Supprimer le compte » du profil Clerk masquée (`APPARENCE_CLERK`,
+  `src/main.jsx`, go de Jordan du 22/11/2026) : elle effaçait le compte sans ses données. Un compte supprimé dans le tableau de bord de
   Clerk garde ses données dans la base : les effacer ensuite (toutes les tables qui portent son identifiant).
 
 ## Textes légaux
@@ -125,7 +121,7 @@
 - Règles de chaque pays (décision de Jordan du 25/12/2026) : c'est à nous de nous adapter aux règles des pays où l'app est
   proposée, jamais l'inverse, et d'être le plus propre possible envers les utilisateurs ; Jordan est tenu informé ; un point trop
   lourd ou trop complexe pour nous : on choisit de ne pas le faire.
-- Résiliation et rétractation sans connexion (STA, 26/12/2026 ; obligatoires en France, articles L. 215-1-1 et L. 221-21, et en
+- Résiliation et rétractation sans connexion (en prod depuis le 29/12/2026 ; obligatoires en France, articles L. 215-1-1 et L. 221-21, et en
   Allemagne, § 312k et § 356a du BGB) : pages `/resilier` et `/renoncer` (`src/pages/Contrat.jsx`, 3 langues), liées en bas des pages du
   site, de l'accueil, de la connexion et de « Choisir son niveau » (`LiensContrat.jsx`), et dans Paramètres. Libellés demandés par la
   loi, à ne pas changer : « Résilier mon contrat » puis « Confirmer la résiliation » (« Verträge hier kündigen » puis « jetzt
@@ -136,7 +132,7 @@
   ou de celle où tombe la date demandée. Motif légitime ou contrat introuvable : signalé dans Pilotage → Bugs, réponse promise sous
   2 jours ouvrés. 30 déclarations sans connexion par heure au plus (`rate_limits`), alerte au-delà.
   Portail de Stripe (Paramètres, `portail` du même fichier) : ouvert sur l'abonnement du compte connecté, même si son adresse a changé.
-- 14 jours pour changer d'avis (réponse de Jordan du 25/12/2026 ; STA) : Premium est un service numérique (arrêt C-234/25 de la Cour
+- 14 jours pour changer d'avis (réponse de Jordan du 25/12/2026 ; en prod depuis le 29/12/2026) : Premium est un service numérique (arrêt C-234/25 de la Cour
   de justice de l'UE, 9/07/2026), le démarrage immédiat ne fait donc plus perdre le droit de rétractation. Carte de Paramètres
   (`src/components/RenoncerContrat.jsx`) : dernier jour et lien vers `/renoncer`. Rétractation reçue à temps : accusé de réception par
   email, abonnement arrêté, remboursement complet (avoir Stripe), retour au compte gratuit ; une étape en échec n'arrête pas les
@@ -144,7 +140,7 @@
   Dernier jour : `src/lib/retractation.mjs` (14 jours après
   celui du paiement, reporté s'il tombe un samedi, un dimanche ou un jour férié d'un des pays couverts), noté dans le compte à
   l'abonnement (`publicMetadata.contrat`), affiché par l'app et par l'email de confirmation.
-- Annuel hors de France (réponse de Jordan du 25/12/2026 ; STA) : jardin ou adresse de paiement dans un autre pays : l'abonnement
+- Annuel hors de France (réponse de Jordan du 25/12/2026 ; en prod depuis le 29/12/2026) : jardin ou adresse de paiement dans un autre pays : l'abonnement
   annuel ne se renouvelle pas (reconduction d'un an interdite en Allemagne, § 309 n° 9 du BGB ; rappel obligatoire en Belgique à
   partir du 1/05/2027). Fin programmée dès le paiement, reprogrammée si le client la retire dans le portail Stripe ; au bout de
   l'année, un email propose de le reprendre (`api/contratPremium.cjs`). Mensuel et France : inchangés.
@@ -162,7 +158,7 @@
   Même module, email de confirmation de la résiliation (article L. 215-1-1) : date de la demande, date de fin et effets ;
   envoyé quand le client programme la fin de son abonnement (portail Stripe réglé par Jordan le 16/11/2026 : annulation à
   la fin de la période de facturation), ou quand l'abonnement est arrêté tout de suite, à sa demande ou avec son compte. Même
-  module aussi : accusés de réception des pages `/resilier` et `/renoncer`, fin d'un annuel hors de France (STA, 26/12/2026).
+  module aussi : accusés de réception des pages `/resilier` et `/renoncer`, fin d'un annuel hors de France.
 - Meta Pixel et bandeau cookies retirés (décision de Jordan du 16/11/2026, en prod depuis le 22/11/2026) : le script était bloqué par la
   politique de sécurité du site depuis le 26/09. À remettre, réparé (`Content-Security-Policy` de `vercel.json` :
   connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app
@@ -787,7 +783,7 @@
   la 1re année, 1/11→25/02 depuis la décision de Jordan du 28/10/2026, et 1/07→15/08). Source unique
   `src/lib/offreSaison.json`, partagée par l'app et le serveur ; prix Stripe dans les variables Vercel `STRIPE_PRICE_MONTHLY`
   et `STRIPE_PRICE_YEARLY` (prix de test en Preview, réels en Production), vérifiés à chaque abonnement (montant différent
-  → abonnement bloqué et alerte). Paiement (STA, 25/12/2026) : jamais sans compte reconnu ; toujours en euros
+  → abonnement bloqué et alerte). Paiement (en prod depuis le 29/12/2026) : jamais sans compte reconnu ; toujours en euros
   (`adaptive_pricing` coupé, sinon Stripe propose la monnaie du pays avec des frais de change) ; produit nommé « Mongazon360
   Premium » dans Stripe (`PRODUIT`, `api/create-checkout.js` : renommé au premier abonnement s'il porte un autre nom).
 - Niveaux (refonte, décisions de Jordan du 26/10/2026) : Visiteur, Gratuit, Premium ; contenu unique `src/lib/niveaux.json`

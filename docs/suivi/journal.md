@@ -3116,3 +3116,8 @@ du premier onglet).
 - 29/12/2026 — Achat d'essai de Premium (demande de Jordan : « Donne moi les détails ») : étapes relues écran par écran sur la STA et
   données dans la conversation et sur sa page d'actions. Correctif sur la STA : après le paiement ou le portail de Stripe, retour sur le
   site d'où l'on vient (avant : adresse d'une variable de Vercel) ; en production, toujours mongazon360.fr.
+- 29/12/2026 — Mise en prod (go de Jordan, le soir : « Essai premium ok. Go prod ») : achat de Premium corrigé (jamais sans compte reconnu,
+  toujours en euros), résiliation et rétractation en ligne sans connexion, 14 jours pour changer d'avis avec remboursement complet, annuel
+  hors de France sans renouvellement, abonnement arrêté avec le compte ; CGV et CGU datées du 29/12. `main` = `Staging` de nouveau.
+  Essai de Jordan sur la STA : compte créé à 22 h 20, Premium mensuel payé avec la carte d'essai à 22 h 22, Premium ouvert, retour sur le
+  site de test, aucune erreur. Résiliation et remboursement : pas de trace d'un essai réel avant la mise en prod, à finir sur la STA.
