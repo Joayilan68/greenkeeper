@@ -25,4 +25,4 @@ Une année normale, la première tonte se fait vers le 1er mars en Provence, ver
 - En ligne depuis juin 2026, sur Google Play depuis août 2026.
 - {guides} guides gratuits et un [calendrier de la pelouse par commune](/calendrier-pelouse).
 - Gratuit ; Premium à {prixMensuel} par mois ou {prixAnnuel} par an.
-- Créée en France par Jordan, son fondateur.
+- Créée en Alsace par Jordan, son fondateur.
