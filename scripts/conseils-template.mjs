@@ -5,7 +5,6 @@ import { marked } from "marked";
 import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID, LIEN_PLAY } from "../src/lib/platform.js";
 import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
-import { blocQuiz, CSS_QUIZ } from "./quizArticle.mjs";
 import { blocMateriel } from "./materielArticle.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { adresse, ARTICLES, aTraduire, ecranApp, enFrancais, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
@@ -39,8 +38,8 @@ article table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}a
 blockquote{margin:18px 0;padding:12px 16px;background:#e8f5e9;border-left:4px solid #43a047;border-radius:6px}blockquote p{margin:0}
 .app{display:flex;gap:14px;margin:28px 0;padding:18px;border-radius:16px;background:#fff;border:1px solid #cfe3d3;border-left:5px solid #43a047}
 .app .ico{font-size:28px;line-height:1.2}.app strong{display:block;font-size:18px;line-height:1.35;color:#1a4731}.app p{margin:6px 0 12px;font-size:15px;color:#3b4d41}
-.app .btn{display:inline-block}.app small{display:block;margin-top:10px;font-size:12px}.app small a{color:#5b6f61}
-.app.fin{background:#1a4731;border:none;color:#e8f5e9}.app.fin strong{font-size:20px;color:#fff}.app.fin p{color:#d7ead9}.app.fin small a{color:#a5d6a7}
+.app .btn{display:inline-block}
+.app.fin{background:#1a4731;border:none;color:#e8f5e9}.app.fin strong{font-size:20px;color:#fff}.app.fin p{color:#d7ead9}
 .bandeau{margin:0 0 22px;padding:14px 16px;border-radius:14px;background:#e8f5e9;border:1px solid #c5e1c9}.bandeau p{margin:0 0 10px;font-size:15px;line-height:1.5}
 .bandeau div{display:flex;flex-wrap:wrap;gap:8px}.bandeau .play{background:#fff;color:#1a4731;border:1px solid #1a4731}
 .grille{margin:36px 0;padding:22px;border-radius:16px;background:#1a4731;color:#e8f5e9}.grille h2{margin:0 0 14px;font-size:21px;color:#fff}
@@ -70,7 +69,6 @@ export const THEMES = ARGUMENTS.themes.filter(t => !t.fin || t.fin >= aujourdhui
 // catalogue, tant qu'il est en cours) ; les éléments [data-hiver] s'échangent dans la page
 export const PRINTEMPS = THEMES.find(t => t.id === "printemps");
 const SCRIPT_HIVER = `<script>(function(){var m=+new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}).slice(5,7);if(m===12||m<=2)document.querySelectorAll("[data-hiver]").forEach(function(e){e.hidden=!e.hidden;});})();</script>`;
-export const themesLangue = () => THEMES.filter(t => enFrancais() || !t.france);
 export const THEME = Object.fromEntries(ARGUMENTS.themes.map(t => [t.id, t]));
 export const IDS_APP = new Set(Object.keys(THEME));
 export const lien = (cible, encart, campagne) =>
@@ -251,14 +249,11 @@ const liensLegaux = () => [["/mentions-legales", t("Mentions légales")], ["/con
 // Pied de page dans une autre langue : guides, calendrier, app
 const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${liensLegaux()}`;
 
-// avantQuiz : encart caché pendant la ligue d'hiver, quand la question de la semaine prend sa place (scripts/quizArticle.mjs)
-export const encart = (theme, position, campagne, fin = false, avantQuiz = false) => `<aside class="app${fin ? " fin" : ""}"${avantQuiz ? " data-avant-quiz" : ""}><span class="ico" aria-hidden="true">${theme.icone}</span><div>
-<strong>${typo(esc(t(theme.titre)))}</strong><p>${typo(esc(t(theme.texte)))}</p><a class="btn" href="${lien(theme.cible, `${theme.id}-${position}`, campagne)}">${esc(t(theme.bouton))}</a>${
-  theme.mention ? `<small><a href="${esc(theme.mention.lien)}">${esc(theme.mention.texte)}</a></small>` : ""}</div></aside>`;
+export const encart = (theme, position, campagne, fin = false) => `<aside class="app${fin ? " fin" : ""}"><span class="ico" aria-hidden="true">${theme.icone}</span><div>
+<strong>${typo(esc(t(theme.titre)))}</strong><p>${typo(esc(t(theme.texte)))}</p><a class="btn" href="${lien(theme.cible, `${theme.id}-${position}`, campagne)}">${esc(t(theme.bouton))}</a></div></aside>`;
 
-// Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart et,
-// pendant la ligue d'hiver, de la question du quiz (décision de Jordan du 29/12/2026 : aucun joueur gagné par les articles en 9 semaines).
-// Elle ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
+// Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart
+// et ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
 // ouverte. Pas en anglais, dont la page n'a qu'une zone, sans recherche.
 export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
   "calendrier-entretien-pelouse", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
@@ -285,10 +280,10 @@ const grille = (campagne) => `<section class="grille"><h2>Ce que fait l'app Mong
 
 // 3 thèmes par article : ceux de l'en-tête « app », puis 2 au plus trouvés par mots-clés (le sujet, adresse et titre,
 // compte triple), puis une rotation propre à l'article pour varier les arguments sur l'ensemble du site
-// Article traduit : thèmes de l'article français, sans ceux réservés à la France (« france » du catalogue)
+// Article traduit : thèmes de l'article français
 export const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").toLowerCase();
 export function themesArticle(article) {
-  const a = article.original || article, THEMES = themesLangue();
+  const a = article.original || article;
   const choisis = (a.app || "").split(",").map(x => THEMES.find(t => t.id === x.trim())).filter(Boolean);
   const sujet = sansAccent(`${a.slug} ${a.title}`), resume = sansAccent(a.description);
   const score = (t) => t.motsCles.reduce((n, m) => n + (sujet.includes(sansAccent(m)) ? 3 : resume.includes(sansAccent(m)) ? 1 : 0), 0);
@@ -297,9 +292,6 @@ export function themesArticle(article) {
   const reste = THEMES.filter(t => !choisis.includes(t));
   let h = [...a.slug].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
   while (choisis.length < 3 && reste.length) { choisis.push(reste.splice(h % reste.length, 1)[0]); h = Math.floor(h / 7); }
-  // Le quiz d'hiver en 1er (place après « En bref ») : la question de la semaine le remplace pendant la ligue
-  const quiz = choisis.findIndex(t => t.id === "quiz");
-  if (quiz > 0) choisis.unshift(choisis.splice(quiz, 1)[0]);
   return choisis.slice(0, 3);
 }
 
@@ -333,9 +325,8 @@ export function decouper(html) {
 // recherche de commune (ARTICLES_DATES)
 function avecEncarts(html, [haut, milieu], campagne, apresBref = "", dates = false) {
   const [debut, suite, fin] = decouper(html);
-  const quiz = enFrancais() && !dates ? blocQuiz({ lienJouer: lien("/signup", "quiz-question", campagne), url: SUPABASE_URL, anon: SUPABASE_ANON, page: campagne }) : "";
-  const premier = dates ? datesCommune() + encart(haut, "haut", campagne) + scriptDates() : encart(haut, "haut", campagne, false, enFrancais());
-  return debut + apresBref + premier + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
+  const premier = dates ? datesCommune() + encart(haut, "haut", campagne) + scriptDates() : encart(haut, "haut", campagne);
+  return debut + apresBref + premier + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
 }
 
 // Mise en forme des articles au style de la rubrique : « En bref » en carte, tableaux dans un cadre qui défile sur téléphone,
@@ -366,7 +357,7 @@ export function faqArticle(md) {
 // En-tête photo (photo d'en-tête du sujet et de la saison, fil d'Ariane, saison et thèmes cliquables vers la rubrique
 // filtrée, titre, résumé, date et temps de lecture, bandeau de l'app), puis le texte et, sur ordinateur, une colonne
 // collante : sommaire (intertitres de l'article, partie en cours surlignée) et l'app ; sur téléphone, le sommaire suit
-// « En bref ». Encarts, quiz, encadrés et mesures inchangés (mêmes places, mêmes liens balisés).
+// « En bref ». Encarts, encadrés et mesures inchangés (mêmes places, mêmes liens balisés).
 export const CSS_LECTURE = `
 .lecture main{max-width:1120px;padding:30px 20px 48px}
 .avance{height:3px;background:rgba(255,255,255,.1)}.avance i{display:block;width:100%;height:100%;background:#a5d6a7;transform:scaleX(0);transform-origin:0 50%}
@@ -410,7 +401,7 @@ blockquote.bref li::before{content:"✓";position:absolute;left:0;top:2px;displa
 .lecture .app{gap:16px;padding:20px;border:1px solid #dfe8e1;border-radius:20px;box-shadow:0 8px 24px rgba(26,71,49,.07)}
 .lecture .app .ico{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:#e8f5e9;font-size:26px}
 .lecture .app.fin{border:none;background:linear-gradient(135deg,#1a4731 0%,#0f2e1f 100%)}.lecture .app.fin .ico{background:rgba(255,255,255,.1)}
-.lecture .shop,.lecture .email,.lecture .pro,.lecture .quiz{border-radius:20px}
+.lecture .shop,.lecture .email,.lecture .pro{border-radius:20px}
 .lies{margin:44px 0 0}.lies h2{margin:0 0 14px;font-size:24px}.cartes-lies{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .cartes-lies .fiche b{font-size:15px}
 @media(max-width:999px){.colonnes{grid-template-columns:minmax(0,720px)}.cote{display:none}.sommaire-tel{display:block}}
@@ -432,7 +423,7 @@ addEventListener("scroll",demande,{passive:true});addEventListener("resize",dema
 
 // Photo d'article (en-tête « image » et « image_alt ») : public/images/conseils, 1200 × 800 px, sans métadonnées
 // Article traduit : « original » = l'article français, dont il garde les thèmes, les images (à son nom) et les encarts ; sans
-// ce qui n'existe qu'en France ou en français (quiz d'hiver, « Besoin d'un pro ? », matériel, email du vendredi, page de l'équipe).
+// ce qui n'existe qu'en France ou en français (« Besoin d'un pro ? », matériel, email du vendredi, page de l'équipe).
 // versions : adresse de l'article dans chaque langue publiée
 const cle = (a) => a.original?.slug || a.slug;
 export function articlePage(a, autres, versions) {
@@ -484,7 +475,7 @@ ${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel, avecDates(cle(a))))}
   ? encartPro(a.slug) + blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug)) + encartEmail(`conseils/${a.slug}`) : ""}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
 ${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
-    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (avecDates(cle(a)) ? CSS_DATES : "") + (enFrancais() ? CSS_QUIZ + CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
+    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (avecDates(cle(a)) ? CSS_DATES : "") + (enFrancais() ? CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
 }
 
 // ── Pages « Qui sommes-nous », « Devenir partenaire » et « Presse », au style des articles ────────────────────────────

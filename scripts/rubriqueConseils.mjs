@@ -7,35 +7,27 @@
 // « Le calendrier de ma pelouse » (scripts/calendrierPelouse.mjs).
 // Vignette de chaque article : public/images/conseils/vignettes/<slug>.webp (480 × 300, photo de son sujet et de sa saison),
 // sinon l'icône de son thème. Styles communs avec les articles (en-tête, cartes) : CSS_MAGAZINE, scripts/conseils-template.mjs.
-// En anglais (/en/guides) et en allemand (/de/ratgeber), même page avec les articles traduits (scripts/langueSite.mjs), sans le quiz
-// d'hiver, en français seulement ; mots vides et synonymes de chaque langue : src/lib/themesConseils.json.
+// En anglais (/en/guides) et en allemand (/de/ratgeber), même page avec les articles traduits (scripts/langueSite.mjs) ; mots vides et
+// synonymes de chaque langue : src/lib/themesConseils.json.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, themesLangue, THEME, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
+import { page, lien, esc, typo, THEMES, THEME, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
   etiquette, iconeTheme, CSS_MAGAZINE } from "./conseils-template.mjs";
 import { ARTICLES, enFrancais, langueSite, t, tn } from "./langueSite.mjs";
 import { parCommune } from "./calendrierPelouse.mjs";
-import { blocQuiz, CSS_QUIZ, SEMAINE_LIGUE } from "./quizArticle.mjs";
 import { duMoment, moisDe, saisonDe, jourParis } from "../src/lib/conseilSemaine.mjs";
 import { LIEN_PLAY } from "../src/lib/platform.js";
 
 const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
 const DIAG = lire("../src/lib/diagnosticExemple.json");
-const LIGUE = lire("../src/lib/ligueHiver.json");
 const CAMPAGNE = "rubrique";
 
-// Articles du défi et du quiz de chaque semaine de la ligue d'hiver : jamais mis en avant la semaine de leur quiz ni la
-// précédente (ils en donneraient les réponses)
-const ARTICLES_QUIZ = LIGUE.programme.map(s => [s.defi?.article, ...(s.quiz || []).map(q => q.article)].filter(Boolean));
+// Dans les scripts de la page : date du jour à Paris
+const JOUR_PARIS = `new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"})`;
 
 // Bloc « Préparez le printemps » (go de Jordan du 22/12/2026, analyse de la position Google) : en tête de la page de décembre
-// à février, tant que la promesse d'hiver du catalogue est en cours (thème « printemps »). Les premiers guides de cette
-// liste, sans ceux du quiz de la semaine ou de la suivante ; en mars, « En ce moment » prend le relais
+// à février, tant que la promesse d'hiver du catalogue est en cours (thème « printemps ») ; en mars, « En ce moment » prend le relais
 export const GUIDES_PRINTEMPS = ["preparer-pelouse-printemps", "premiere-tonte-printemps", "engrais-gazon-printemps", "semer-gazon-printemps",
-  "scarifier-pelouse", "aerer-pelouse-carottage", "pelouse-en-mars", "pelouse-en-avril", "renover-pelouse"];
-const GUIDES_MONTRES = 6;
-const semainesCachees = (...slugs) => [...new Set(ARTICLES_QUIZ.flatMap((l, i) => l.some(s => slugs.includes(s)) ? [i, i + 1] : []))].filter(Boolean).join(" ");
-// L'outil du calendrier donne les dates de ces guides : caché aux mêmes semaines qu'eux
-const DATES_OUTIL = ["premiere-tonte-printemps", "semer-gazon-printemps", "engrais-gazon-printemps"];
+  "scarifier-pelouse", "aerer-pelouse-carottage"];
 
 // Intertitres d'un article (ancres posées par ancres(), scripts/conseils-template.mjs), sans ceux qui ne disent rien du sujet
 const texte = (html) => html.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
@@ -149,10 +141,10 @@ export function indexPage(articles, versions) {
     : `<span class="vignette" aria-hidden="true">${iconeTheme(x.h)}</span>`;
   const carte = (x, classe) => `<a class="${classe}" href="${rubrique}/${x.u}" data-slug="${x.u}">${image(x)}<span class="c"><span class="et">${etiquette(x.h, x.s)}</span><b>${typo(esc(x.t))}</b><span class="d">${typo(esc(x.d))}</span></span></a>`;
 
-  // Préparez le printemps : guides et saison choisis par le script qui suit l'outil, avant leur affichage (rien ne bouge) ;
-  // clics comptés comme ceux de la recherche (filtre « bloc-printemps »)
+  // Préparez le printemps : saison choisie par le script qui suit l'outil, avant l'affichage (rien ne bouge) ; clics comptés comme ceux
+  // de la recherche (filtre « bloc-printemps »)
   const guides = GUIDES_PRINTEMPS.map(s => parSlug[s]).filter(Boolean);
-  const guide = (x, i) => `<a class="guide"${i < GUIDES_MONTRES ? "" : " hidden"} href="${rubrique}/${x.u}" data-slug="${x.u}" data-quiz="${enFrancais() ? semainesCachees(x.u) : ""}" data-recherche="bloc-printemps" data-n="${GUIDES_MONTRES}">${image(x)}<b>${typo(esc(x.t))}</b></a>`;
+  const guide = (x) => `<a class="guide" href="${rubrique}/${x.u}" data-slug="${x.u}" data-recherche="bloc-printemps" data-n="${guides.length}">${image(x)}<b>${typo(esc(x.t))}</b></a>`;
   const reprise = PRINTEMPS ? `<section class="reprise"${saison === "hiver" ? "" : " hidden"} aria-labelledby="titre-reprise"><div class="tete"><div>
 <h2 id="titre-reprise">🌱 ${t("Préparez le printemps")}</h2><p>${typo(t("Tonte, engrais, semis, scarification : les guides à lire maintenant pour bien préparer votre pelouse au printemps."))}</p></div>
 <div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(t(PRINTEMPS.bouton))}</a><small>${typo(PRINTEMPS.cible === "/signup" ? t("{ligne}, avec un compte gratuit", { ligne: esc(t(PRINTEMPS.ligne)) }) : t("{ligne}, sans compte", { ligne: esc(t(PRINTEMPS.ligne)) }))}</small></div></div>
@@ -160,16 +152,14 @@ export function indexPage(articles, versions) {
   // Outil « Le calendrier de ma pelouse » : la commune passe dans le fragment de l'adresse, jamais envoyé au serveur ; en anglais,
   // une seule zone : un lien
   const { calendrier } = langueSite();
-  const outil = `<section class="outil" data-quiz="${enFrancais() ? semainesCachees(...DATES_OUTIL) : ""}" aria-labelledby="titre-outil"><div><h2 id="titre-outil">📅 ${t("Le calendrier de ma pelouse")}</h2>
+  const outil = `<section class="outil" aria-labelledby="titre-outil"><div><h2 id="titre-outil">📅 ${t("Le calendrier de ma pelouse")}</h2>
 <p>${typo(t("Première tonte, semis, engrais, scarification : les dates de votre commune."))}</p></div>
 ${parCommune() ? `<form action="${calendrier}#regions" method="get"><label class="sr" for="ville">${t("Votre commune ou votre code postal")}</label><input id="ville" type="search" placeholder="${t("Votre commune")}" autocomplete="off" enterkeyhint="go" required minlength="2" maxlength="80" /><button class="btn" type="submit">${t("Voir mes dates")}</button></form>`
     : `<a class="btn" href="${calendrier}">${t("Voir mes dates")}</a>`}</section>
 `;
-  const tri = `<script>(function(){${SEMAINE_LIGUE}
-var s=document.querySelector(".reprise"),o=document.querySelector(".outil"),m=+jourParis().slice(5,7),n=String(semaineLigue()),k=0;
-function quiz(e){return e.getAttribute("data-quiz").split(" ").indexOf(n)>=0;}
-if(s){[].forEach.call(s.querySelectorAll(".guide"),function(g){g.hidden=k>=${GUIDES_MONTRES}||quiz(g);if(!g.hidden)k++;});s.hidden=!k||(m>2&&m<12);}
-if(o){o.hidden=quiz(o);var f=o.querySelector("form");if(f)f.addEventListener("submit",function(e){e.preventDefault();location.href="${calendrier}#commune="+encodeURIComponent(this.querySelector("input").value.trim());});}})();</script>`;
+  const tri = `<script>(function(){var s=document.querySelector(".reprise"),f=document.querySelector(".outil form"),m=+${JOUR_PARIS}.slice(5,7);
+if(s)s.hidden=m>2&&m<12;
+if(f)f.addEventListener("submit",function(e){e.preventDefault();location.href="${calendrier}#commune="+encodeURIComponent(this.querySelector("input").value.trim());});})();</script>`;
 
   const bob = lien(THEME.bob.cible, "bob-rubrique", CAMPAGNE);
   const probleme = (p) => `<li>⚠️ ${esc(t(p.nom))}</li>`;
@@ -195,11 +185,10 @@ if(o){o.hidden=quiz(o);var f=o.querySelector("form");if(f)f.addEventListener("su
 <div class="res"><p class="titre">📸 ${t("Diagnostic de Bob")}</p><div class="score"><b>${DIAG.analysis.score_visuel}</b><span>/100 · ${esc(t(DIAG.analysis.etat_general))} ${DIAG.analysis.emoji}</span></div>
 <ul>${DIAG.analysis.problemes.slice(0, 2).map(probleme).join("")}<li>✅ ${esc(t(DIAG.analysis.points_positifs[1] || DIAG.analysis.points_positifs[0]))}</li></ul></div></div>
 <figcaption>${t("Le vrai diagnostic de Bob sur notre pelouse")}</figcaption></figure></div>
-<div class="tuiles">${themesLangue().map(theme => `<a class="tuile" href="${lien(theme.cible, `${theme.id}-grille`, CAMPAGNE)}"><span aria-hidden="true">${theme.icone}</span><b>${esc(t(theme.court))}</b><small>${typo(esc(t(theme.ligne)))}</small></a>`).join("")}</div></section>`;
+<div class="tuiles">${THEMES.map(theme => `<a class="tuile" href="${lien(theme.cible, `${theme.id}-grille`, CAMPAGNE)}"><span aria-hidden="true">${theme.icone}</span><b>${esc(t(theme.court))}</b><small>${typo(esc(t(theme.ligne)))}</small></a>`).join("")}</div></section>`;
 
   const une = `<section class="une" aria-labelledby="titre-une"><h2 class="titre" id="titre-une">${nomSaison(saison)} · ${t("En ce moment")}</h2>
 <div class="cartes">${enUne.map(x => carte(x, "grande")).join("")}</div></section>`;
-  const quiz = !enFrancais() ? "" : blocQuiz({ lienJouer: lien("/signup", "quiz-question", CAMPAGNE), url: SUPABASE_URL, anon: SUPABASE_ANON, page: CAMPAGNE });
   const tous = `<section class="tous" id="guides" aria-labelledby="titre-tous"><div class="tete"><h2 class="titre" id="titre-tous">${t("Tous les guides")}</h2>
 <div class="saisons" role="group" aria-label="${t("Saison")}">${[["", t("Toutes¦saisons")], ...["printemps", "ete", "automne", "hiver"].map(k => [k, nomSaison(k)])].map(([k, l]) => `<button type="button" data-saison="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div>
 <p class="etat" aria-live="polite">${t("{n} guides, ceux de la saison en premier", { n: articles.length })}</p>
@@ -208,8 +197,7 @@ if(o){o.hidden=quiz(o);var f=o.querySelector("form");if(f)f.addEventListener("su
   const bobFin = `<section class="bobfin"><img src="/images/conseils/bob.webp" alt="" width="387" height="440" loading="lazy" /><div>
 <h2>${typo(esc(t(THEME.bob.titre)))}</h2><p>${typo(esc(t(THEME.bob.texte)))}</p><a class="btn grand" href="${bob}">${esc(t(THEME.bob.bouton))}</a></div></section>`;
 
-  // Données du script : textes de la page, thèmes, mots vides et synonymes de la langue, saison de chaque mois, articles du défi et du
-  // quiz de chaque semaine de la ligue
+  // Données du script : textes de la page, thèmes, mots vides et synonymes de la langue, saison de chaque mois
   const { vides, synonymes } = RUBRIQUE.recherche[code];
   const compte = (n) => tn("{n} guide", "{n} guides", n, { n: "{n}" });
   const donnees = {
@@ -217,11 +205,11 @@ if(o){o.hidden=quiz(o);var f=o.querySelector("form");if(f)f.addEventListener("su
       moment: t("En ce moment"), voir: t("Voir les {n} guides"), rien: t("Aucun guide ne parle encore de « {q} »."), bob: t("Posez la question à Bob ›") },
     A: index, T: Object.fromEntries(RUBRIQUE.themes.map(theme => [theme.id, { i: theme.icone, l: t(theme.label) }])), VIDES: vides, SYN: synonymes,
     SM: Object.fromEntries(MOIS.map(m => [m, saisonDe(deMois(m))])), SN: Object.fromEntries(Object.keys(SAISONS).map(k => [k, nomSaison(k)])),
-    BOB: lien(THEME.bob.cible, "bob-recherche", CAMPAGNE).replace(/&amp;/g, "&"), Q: enFrancais() ? ARTICLES_QUIZ : [],
+    BOB: lien(THEME.bob.cible, "bob-recherche", CAMPAGNE).replace(/&amp;/g, "&"),
   };
-  const script = `<script>(function(){${SEMAINE_LIGUE}
+  const script = `<script>(function(){
 var D=${JSON.stringify(donnees).replace(/</g, "\\u003c")};
-var A=D.A,T=D.T,jour=jourParis(),mois=+jour.slice(5,7),saison=D.SM[mois];
+var A=D.A,T=D.T,jour=${JOUR_PARIS},mois=+jour.slice(5,7),saison=D.SM[mois];
 function L(k,v){return D.L[k].replace(/\\{(\\w)\\}/g,function(_,x){return v[x];});}
 function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/œ/g,"oe").replace(/ß/g,"ss")${code === "de" ? '.replace(/([aou])e/g,"$1")' : ""}.replace(/[^a-z0-9]+/g," ").trim();}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
@@ -244,11 +232,10 @@ function surligne(t,ms){return t.split(/(\\s+)/).map(function(w){var n=norm(w);f
 function image(a){return a.v?'<img src="/images/conseils/vignettes/'+(a.c||a.u)+'.webp" alt="" loading="lazy" width="480" height="300">':'<span class="vignette" aria-hidden="true">'+T[a.h[0]].i+'</span>';}
 function badge(c,a){if(nouveau(a)&&!c.querySelector(".nouveau")){var e=c.querySelector(".et");if(e)e.insertAdjacentHTML("beforeend",'<i class="nouveau">'+D.L.nouveau+'</i>');}}
 var BY={};A.forEach(function(a){BY[a.u]=a;});
-// À la une : les articles du moment, ceux du mois en tête, sans ceux du quiz d'hiver de cette semaine et de la suivante
-var sem=semaineLigue(),EX=sem&&D.Q[sem-1]?D.Q[sem-1].concat(D.Q[sem]||[]):[];
+// À la une : les articles du moment, ceux du mois en tête
 var une=document.querySelector(".une .cartes");
-if(une){var l=A.filter(function(a){return moment(a)&&EX.indexOf(a.u)<0;}).sort(function(x,y){return (y.mo===mois)-(x.mo===mois)||nouveau(y)-nouveau(x)||recent(x,y);});
-if(l.length<3)l=l.concat(A.filter(function(a){return a.s===saison&&l.indexOf(a)<0&&EX.indexOf(a.u)<0;}).sort(defaut));
+if(une){var l=A.filter(function(a){return moment(a);}).sort(function(x,y){return (y.mo===mois)-(x.mo===mois)||nouveau(y)-nouveau(x)||recent(x,y);});
+if(l.length<3)l=l.concat(A.filter(function(a){return a.s===saison&&l.indexOf(a)<0;}).sort(defaut));
 l=l.slice(0,3);if(l.map(function(a){return a.u;}).join()!==[].map.call(une.children,function(c){return c.getAttribute("data-slug");}).join()){
 une.innerHTML=l.map(function(a){var c=CARTE[a.u].cloneNode(true);c.className="grande";return c.outerHTML;}).join("");}
 var t=document.getElementById("titre-une");if(t)t.textContent=D.SN[saison]+" · "+D.L.moment;
@@ -304,5 +291,5 @@ if(location.hash==="#recherche")setTimeout(function(){champ.focus();},200);})();
   return page({ title: t("Conseils gazon : entretien de la pelouse saison par saison — Mongazon360®"),
     description: t("Guides pratiques pour une belle pelouse toute l'année : regarnissage, scarification, mousse, engrais, tonte et arrosage, saison par saison."),
     path: rubrique, ogType: "website", jsonLd, campagne: CAMPAGNE, hub: true, avant, versions,
-    body: `${reprise}${outil}${tri}${appli}${une}${quiz}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE + (enFrancais() ? CSS_QUIZ : "") });
+    body: `${reprise}${outil}${tri}${appli}${une}${tous}${bobFin}${script}`, style: CSS_MAGAZINE + CSS_RUBRIQUE });
 }

@@ -60,10 +60,6 @@ function Encart({ id, position, visiteur }) {
           <div style={{ fontSize: 15, fontWeight: 800, color: "#fff", lineHeight: 1.35 }}>{t(theme.titre)}</div>
           <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.5, margin: "6px 0 10px" }}>{t(theme.texte)}</p>
           <button onClick={() => navigate(lien)} style={boutonVert}>{t(theme.bouton)}</button>
-          {theme.mention && (
-            <button onClick={() => navigate(theme.mention.lien)} style={{ display: "block", marginTop: 8, background: "none", border: "none", padding: 0,
-              color: C.soft, fontSize: 11, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>{t(theme.mention.texte)}</button>
-          )}
         </div>
       </aside>
     );
