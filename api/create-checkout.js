@@ -3,6 +3,7 @@ const { verifiedUserId } = require("./auth.cjs");
 const { OFFRE, offreEnCours, couponSaison } = require("./offreSaison.cjs");
 const { reportServerError } = require("./alerting.cjs");
 const { aTraduire } = require("./langue.cjs");
+const { adresseSite } = require("./cadreEmail.cjs");
 
 const PRODUIT = "Mongazon360 Premium"; // nom vu par le client sur la page de paiement et ses factures
 
@@ -83,8 +84,8 @@ module.exports = async function handler(req, res) {
           ...preuve,
         },
       },
-      success_url: `${process.env.VITE_APP_URL}/subscribe/success`,
-      cancel_url:  `${process.env.VITE_APP_URL}/subscribe`,
+      success_url: `${adresseSite(req)}/subscribe/success`,
+      cancel_url:  `${adresseSite(req)}/subscribe`,
     });
 
     res.json({ url: session.url });

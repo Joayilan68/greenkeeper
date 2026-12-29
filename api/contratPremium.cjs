@@ -15,6 +15,7 @@ const { verifiedUserId } = require("./auth.cjs");
 const { aTraduire } = require("./langue.cjs");
 const { enFrance } = require("./parcoursEngine.cjs");
 const { reportServerError } = require("./alerting.cjs");
+const { adresseSite } = require("./cadreEmail.cjs");
 const emails = require("./confirmationAbonnement.cjs");
 
 const EN_COURS = ["active", "trialing", "past_due", "unpaid"]; // états d'un abonnement Stripe pas encore terminé
@@ -213,7 +214,7 @@ async function portail(req, res) {
     const adresse = user.emailAddresses.find((e) => e.id === user.primaryEmailAddressId && e.verification?.status === "verified")?.emailAddress;
     const client = contrat?.sub.customer || (adresse && (await stripe.customers.list({ email: adresse.toLowerCase(), limit: 1 })).data[0]?.id);
     if (!client) return res.status(404).json({ error: aTraduire("Aucun abonnement trouvé pour ton adresse email") });
-    const { url } = await stripe.billingPortal.sessions.create({ customer: client, return_url: `${process.env.VITE_APP_URL || "https://mongazon360.fr"}/parametres` });
+    const { url } = await stripe.billingPortal.sessions.create({ customer: client, return_url: `${adresseSite(req)}/parametres` });
     return res.json({ url });
   } catch (e) {
     // Le portail est une des voies de résiliation promises par les CGV (article 5 d) : une panne doit être connue
