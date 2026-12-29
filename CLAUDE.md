@@ -444,7 +444,6 @@
   son poids et le nombre d'articles écrits au build), contact ; email, téléphone et prix lus dans `editeur.json` et
   `offreSaison.json`. Marques citées : seulement celles qu'on peut citer (jamais Netatmo, Davis ni Rachio sans leur accord
   écrit). Vue et téléchargements comptés dans `funnel_events` au premier geste (`presse_vue`, `presse_kit`), robots exclus.
-  La capture de l'accueil montre la ligue d'hiver : à refaire en février.
   Communiqué (`content/communique.md` ; prix et nombre de guides écrits au build) et sujets de saison (`SUJETS_PRESSE`) sur la même
   page (demande de Jordan du 25/12/2026 ; en prod depuis le 27/12/2026). Rédactions contactées à la main par Jordan, une par une, avec sa page privée « Emails à
   envoyer » (claude.ai : adresse publique ou formulaire de chaque rédaction, objet et texte à copier, suivi) : les deux quotidiens de
