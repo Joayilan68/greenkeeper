@@ -46,7 +46,7 @@ blockquote{margin:18px 0;padding:12px 16px;background:#e8f5e9;border-left:4px so
 .grille div{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.grille .item{display:block;padding:12px;border-radius:12px;background:rgba(255,255,255,.08);color:#e8f5e9;text-decoration:none}
 .grille .item b{display:block;margin-top:4px;font-size:15px;color:#fff}.grille .item small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:#cfe3d3}
 .grille>.btn{display:inline-block;margin-top:16px;font-size:16px;padding:12px 22px}.fixe{display:none}.cards{display:grid;gap:12px}
-.shop{margin:32px 0 0;padding:18px;border:1px solid #dfe8e1;border-radius:16px;background:#fff}.shop h2{margin:0 0 4px;font-size:19px}
+.shop{margin:32px 0 0;padding:18px;scroll-margin-top:90px;border:1px solid #dfe8e1;border-radius:16px;background:#fff}.shop h2{margin:0 0 4px;font-size:19px}
 .shop a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #eef3ef;text-decoration:none;color:#1f2d24;font-size:15px}
 .shop a i{display:block;margin-top:2px;font-size:13px;font-style:normal;line-height:1.4;color:#5b6f61}.shop a span:last-child{white-space:nowrap;color:#2e7d32;font-weight:700;text-align:right}.shop a b{display:block;margin-top:4px;padding:3px 9px;border-radius:999px;background:#2e7d32;color:#fff;font-size:12px;font-weight:600}.shop .kit{margin:10px 0 0;font-size:14px}.shop small{display:block;font-size:12px;color:#5b6f61;margin-top:8px;line-height:1.5}
 article img{max-width:100%;height:auto;border-radius:12px;display:block}.hero{margin:0 0 22px}figure{margin:22px 0}

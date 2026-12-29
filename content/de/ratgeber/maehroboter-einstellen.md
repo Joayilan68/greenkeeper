@@ -15,6 +15,14 @@ Mähroboter haben viele Gärten erobert: Sie mähen jeden Tag ein wenig, leise, 
 > - **Nicht mähen** bei Regen, auf durchnässtem Boden oder bei Frost.
 > - **Im Winter**: Der Roboter kommt an einen trockenen, frostfreien Platz.
 
+## Welcher Mähroboter passt zu dir?
+
+Drei Dinge prüfst du vor dem Kauf:
+
+- **Die Fläche**: Die Angabe des Herstellers muss deinen ganzen Rasen abdecken.
+- **Die Schnitthöhe**: mindestens 7 cm, damit ein Universalrasen im Sommer bei 6 bis 7 cm bleibt; 8 cm sind bei einer Hitzewelle noch besser.
+- **Die Navigation**: mit Begrenzungskabel, das vor dem ersten Mähen verlegt wird; oder kabellos, per Satellit (dein Garten braucht freie Sicht zum Himmel) oder per Kamera (sie braucht klare Rasenkanten: Pflaster, Kies, dunkler Mulch).
+
 ## Warum ein Mähroboter dem Rasen guttut
 
 - **Er schneidet jedes Mal nur sehr wenig ab**: Die goldene Regel, nie mehr als ein Drittel der Halmlänge abzuschneiden, hält er ganz von selbst ein.
@@ -57,7 +65,7 @@ Schalte den **Regensensor** ein, wenn dein Modell einen hat, oder setz das Mähe
 
 - Das Kabel muss **straff liegen und mit Haken befestigt** sein; in wenigen Wochen wächst es von selbst in den Rasen ein.
 - **Halte die Abstände ein**, die der Hersteller für Kanten, Beete und Wege angibt.
-- **Kabellose** Roboter (Navigation mit GPS/RTK) kommen ohne Kabel aus, brauchen aber guten Satellitenempfang: Achte auf Stellen unter Bäumen oder nahe an Mauern.
+- **Kabellose** Roboter kommen ohne Kabel aus. Modelle mit **Satellitennavigation** (GPS/RTK) brauchen guten Empfang: Achte auf Stellen unter Bäumen oder nahe an Mauern. Modelle mit **Kamera** brauchen klare Kanten, die sich deutlich vom Gras abheben.
 
 ## Regelmäßige Pflege
 

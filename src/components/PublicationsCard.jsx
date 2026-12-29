@@ -119,6 +119,7 @@ export default function PublicationsCard({ getToken }) {
                     </div>
                     <div style={{ fontSize:13, fontWeight:700, color:"#e8f5e9" }}>{p.titre}</div>
                     {p.video && <a href={apercu(p.video)} target="_blank" rel="noopener noreferrer" style={{ fontSize:11, color:"#a5d6a7" }}>🎬 Vidéo (Reel) : voir</a>}
+                    {p.collaboration && <div style={{ fontSize:11, color:"#ffd54f" }}>🤝 Collaboration commerciale : mention posée sur Instagram</div>}
                     {p.erreur && <div style={{ fontSize:11, color:"#ef9a9a" }}>⚠️ {p.erreur}</div>}
                     {p.statut === "publiee" && p.stats && <>
                       <LigneStats reseau="Facebook" valeurs={p.stats.facebook} />
