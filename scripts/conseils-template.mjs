@@ -694,12 +694,13 @@ const CSS_PRESSE = `
 .visuels .fiche{flex-direction:column}.visuels .fiche img{width:100%;min-width:0;height:auto;aspect-ratio:1/1}}`;
 
 const VISUELS_PRESSE = [
+  { fichier: "pelouse-avant-mongazon360.jpg", nom: "Notre pelouse, avant", detail: "Septembre 2025, 2016 × 908" },
+  { fichier: "pelouse-mongazon360.jpg", nom: "Notre pelouse, après", detail: "Avril 2026, 2016 × 908" },
   { fichier: "logo-mongazon360.png", nom: "Logo", detail: "PNG, 512 × 512" },
   { fichier: "bob-mongazon360.png", nom: "Bob, l'assistant", detail: "PNG, fond transparent" },
   { fichier: "capture-accueil.jpg", nom: "L'application", detail: "Capture sur téléphone" },
   { fichier: "capture-conseils.jpg", nom: "La page Conseils", detail: "Capture sur téléphone" },
   { fichier: "capture-article.jpg", nom: "Un article", detail: "Capture sur téléphone" },
-  { fichier: "pelouse-mongazon360.jpg", nom: "Notre pelouse", detail: "Photo, 2016 × 908" },
 ];
 const KIT_PRESSE = "/presse/kit-presse-mongazon360.zip";
 // Communiqué (demande de Jordan du 25/12/2026) : texte dans content/communique.md, prix et nombre de guides écrits au build
@@ -756,7 +757,7 @@ export function pressePage(nbArticles, tailleKitMo) {
 <li>Une application française d'entretien du gazon : jour après jour, quoi faire et quand, selon la météo de la commune, le type de gazon et le sol.</li>
 <li>Un site de ${nbArticles} guides gratuits, écrits à partir de la même base agronomique que l'application.</li>
 <li>Bob, l'assistant, analyse une photo de la pelouse et répond aux questions.</li>
-<li>Créée en France par Jordan, son fondateur.</li></ul></blockquote>
+<li>Créée en Alsace par Jordan, son fondateur.</li></ul></blockquote>
 <div class="chiffres"><div><b>${nbArticles}</b><span>guides de conseils gratuits</span></div><div><b>7</b><span>zones climatiques de France</span></div>
 <div><b>Gratuit</b><span>Premium dès ${euros(PRIX.prixMensuel)} par mois</span></div><div><b>Android</b><span>sur Google Play, et sur le web</span></div></div>
 <h2 id="communique">Le communiqué</h2>
@@ -788,7 +789,7 @@ ${texteCommunique}</div>
 <h2 id="contact">Contact presse</h2>
 <div class="carte contact"><p><b>Jordan</b>, fondateur de Mongazon360</p><p><a href="mailto:${EDITEUR.email}?subject=Presse">${EDITEUR.email}</a></p><p><a href="tel:${EDITEUR.telephone.replace(/\s/g, "")}">${EDITEUR.telephone}</a></p></div>
 </article>`);
-  const cote = `<aside class="cote"><div class="appcote"><span aria-hidden="true">📦</span><b>Le kit presse</b><p>Logo, Bob, captures de l'application et photo de notre pelouse, dans un seul fichier.</p><a class="btn" href="${KIT_PRESSE}" download data-kit="kit">Télécharger</a></div>
+  const cote = `<aside class="cote"><div class="appcote"><span aria-hidden="true">📦</span><b>Le kit presse</b><p>Logo, Bob, captures de l'application et photos de notre pelouse, avant et après, dans un seul fichier.</p><a class="btn" href="${KIT_PRESSE}" download data-kit="kit">Télécharger</a></div>
 ${surCettePage(parties)}
 <div class="contact-cote"><b>Contact presse</b>${EDITEUR.email}<br />${EDITEUR.telephone}</div></aside>`;
   const body = `<div class="colonnes"><div class="col">${article}</div>${cote}</div>${SCRIPT_LECTURE}${scriptPresse()}`;
