@@ -199,7 +199,8 @@ for (const { code } of langues) enLangue(code, () => {
     if (surLeSite(source(a))) ecrire(`dist${guides}/${a.slug}/index.html`, articlePage(
       enFrancais() ? a : { ...a, html: lierArticles(a.html, slug => traduit.has(slug) && `${guides}/${traduit.get(slug).slug}`) },
       autres(liste.filter(o => surLeSite(source(o)))), versions(a)));
-    const html = enFrancais() ? a.html : lierArticles(a.html, slug => traduit.has(slug) && `/lire/${slug}`);
+    // L'encadré « Le matériel conseillé » n'est pas dans la lecture de l'app : un lien vers lui y redevient du texte
+    const html = (enFrancais() ? a.html : lierArticles(a.html, slug => traduit.has(slug) && `/lire/${slug}`)).replace(/<a href="#materiel">(.*?)<\/a>/g, "$1");
     ecrire(`${app}/${source(a).slug}.json`, JSON.stringify({ ...fiche(a), parties: decouper(html),
       themes: themesArticle(a).map(t => t.id), autres: autres(liste).map(o => ({ slug: source(o).slug, title: typo(o.title), description: typo(o.description), date: o.date })) }));
   }
