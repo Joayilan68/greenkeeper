@@ -882,7 +882,7 @@ export default function Pilotage() {
                       <div style={{ fontSize:11.5, color:"#cfe8d4", lineHeight:1.7, marginTop:10, paddingTop:8, borderTop:"1px solid rgba(255,255,255,0.08)" }}>
                         <div style={{ fontWeight:700, color:"#a5d6a7" }}>🧾 Étapes de l'inscription <span style={{ fontWeight:500, color:"#4a7c5c" }}>(mesurées depuis le {new Date(ei.depuis).toLocaleDateString("fr-FR", { day:"numeric", month:"numeric" })})</span></div>
                         {suite.map(([label, n], i) => <span key={label}>{i > 0 && " → "}{label} <b style={{ color:"#e8f5e9" }}>{n}</b></span>)}<br />
-                        Envoyé par email {ei.email} · avec Google (sans code) {ei.google} — message d'erreur affiché : {ei.erreurs}{ei.erreurs > 0 && ` (${ei.champs.map(([c, n]) => `${CHAMPS[c] || c} ${n}`).join(", ")})`} — formulaires dans un navigateur intégré (Facebook, Instagram…) : {ei.inapp}
+                        Envoyé par email {ei.email} · avec Google (sans code) {ei.google} — contrôle anti-robot à l'écran : {ei.controles} — message d'erreur affiché : {ei.erreurs}{ei.erreurs > 0 && ` (${ei.champs.map(([c, n]) => `${CHAMPS[c] || c} ${n}`).join(", ")})`} — formulaires dans un navigateur intégré (Facebook, Instagram…) : {ei.inapp}
                       </div>
                     );
                   })()}

@@ -3052,3 +3052,10 @@ du premier onglet).
   Pas écrit, la base n'en parle pas : les larves de cétoine du compost et du terreau, confondues avec les vers blancs (environ
   500 affichages en 90 jours pour « vers blancs terre », « ver de terreau blanc »…). À proposer à Jordan avec les prochains
   ajouts à la base (altitude, fin janvier).
+- 29/12/2026 — Sauvegarde : remise en place essayée sur la vraie base de STA. Deux lignes de test, effacées par la tâche de nuit,
+  remises depuis la copie du 26/12 (contrôle à blanc : 2 manquantes ; remise : 2 ; contenu identique, nombre de 20 chiffres
+  compris ; aucune autre ligne touchée). Copies de nuit de la production des 27, 28 et 29/12 : bonnes.
+- 29/12/2026 — STA : nouvelle étape de l'inscription, `inscription_controle` (contrôle anti-robot de Clerk vraiment à l'écran),
+  comptée dans Pilotage → Activité, « Étapes de l'inscription ». Elle dira si ce contrôle arrête des visiteurs après le clic sur
+  « Google » ou « Continuer ». En production avec la prochaine mise en prod. Page « Réponses de groupe » : catalogue refait
+  (12 articles modifiés depuis le 24/12).

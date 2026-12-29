@@ -10,7 +10,8 @@ import { t } from "../lib/langue";
 
 // Étapes de l'inscription (demande de Jordan du 21/12/2026 : voir où les visiteurs s'arrêtent), une fois par visite, lues sur
 // le formulaire de Clerk (classes « cl- » prévues pour sa personnalisation), qui ne prévient pas l'app de ce qui s'y passe :
-// formulaire affiché, formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué, page du code envoyé par
+// formulaire affiché, formulaire envoyé (« Continuer » ou touche Entrée) ou bouton Google cliqué, contrôle anti-robot à
+// l'écran (« Vérifiez que vous êtes humain » : replié à une hauteur nulle quand il passe tout seul), page du code envoyé par
 // email affichée, premier message d'erreur (champ en cause). Le compte créé reste l'étape signup_completed (App.jsx). Jamais
 // rien de ce qui est saisi : seulement la méthode, le champ et le navigateur intégré (Facebook, Instagram…).
 function EtapesInscription({ inApp, children }) {
@@ -19,6 +20,7 @@ function EtapesInscription({ inApp, children }) {
     const formulaire = zone.current;
     const lire = () => {
       if (formulaire.querySelector(".cl-formButtonPrimary")) trackFunnelOncePerSession("inscription_formulaire", { inapp: inApp });
+      if (formulaire.querySelector("#clerk-captcha")?.offsetHeight > 20) trackFunnelOncePerSession("inscription_controle", { inapp: inApp });
       if (formulaire.querySelector(".cl-otpCodeField")) trackFunnelOncePerSession("inscription_code", { inapp: inApp });
       const erreur = formulaire.querySelector(".cl-formFieldErrorText, .cl-otpCodeFieldErrorText, .cl-alert");
       if (!erreur) return;
@@ -29,7 +31,7 @@ function EtapesInscription({ inApp, children }) {
     const surEnvoi = () => noterEnvoi("email");
     const surClic = (e) => { if (e.target.closest(".cl-socialButtonsBlockButton")) noterEnvoi("google"); };
     const observateur = new MutationObserver(lire);
-    observateur.observe(formulaire, { childList: true, subtree: true });
+    observateur.observe(formulaire, { childList: true, subtree: true, attributeFilter: ["style"] }); // style : contrôle déplié
     formulaire.addEventListener("submit", surEnvoi, true);
     formulaire.addEventListener("click", surClic, true);
     return () => {

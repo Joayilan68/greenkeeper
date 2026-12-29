@@ -61,4 +61,4 @@ Puis, quelques secondes après : `select status_code, content from net._http_res
 ## Essais
 
 Chaque copie est relue chez Cloudinary et rejouée à blanc la nuit même. Une fois par an, et après un gros changement de la base :
-remettre une copie sur la STA après y avoir supprimé des lignes de test.
+remettre une copie sur la STA après y avoir supprimé des lignes de test. Dernier essai : 29/12/2026, réussi.
