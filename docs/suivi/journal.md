@@ -3099,6 +3099,7 @@ du premier onglet).
   sur cette vidéo n'y change rien.
 - 29/12/2026 — Davis : réponse du support technique, transmise par Jordan. Il ne peut pas donner l'accord écrit pour une app payante : la
   décision revient à l'équipe de l'API, à joindre sur le Discord WeatherLink Developers, où notre question attend depuis le 21/10
-  (nouveau message le 20/12). Leur documentation (relue ce jour) ne parle pas d'usage commercial. Réponse préparée pour Jordan :
-  garder la demande ouverte et la transmettre à cette équipe. Les stations Davis restent cachées en production. Lecture d'une station
+  (nouveau message le 20/12). Capture de Jordan : seuls deux membres ont répondu, le 21/12, et plus personne de Davis n'y serait actif
+  depuis mai. Leur documentation (relue ce jour) ne parle pas d'usage commercial. Réponse préparée pour Jordan, qui le leur dit : garder
+  la demande ouverte et la transmettre en interne ; sans contact de leur part, on s'arrête là. Les stations Davis restent cachées en production. Lecture d'une station
   Davis ramenée à une fois toutes les 15 minutes au plus, comme écrit dans notre demande (10 auparavant ; STA).

@@ -950,8 +950,8 @@
   `equipements_demandes` (serveur uniquement, RLS sans politique), synthèse dans Pilotage → Activité : choix des
   prochains connecteurs et chiffres à présenter aux marques.
 - Stations en attente de l'accord écrit de leur marque pour une app payante : Netatmo (ses conditions l'exigent) et Davis (son
-  support renvoie, le 29/12/2026, vers l'équipe de l'API, sur le Discord où notre question attend depuis le 21/10 ; leur
-  documentation n'en dit rien) ; décision de Jordan du 12/12/2026 (choix B) : cachées dans « Mes équipements », refusées par `api/objets.js` et
+  support renvoie, le 29/12/2026, vers l'équipe de l'API, sur un Discord où plus personne de Davis ne répond ; question à
+  transmettre en interne demandée à ce support ; s'il ne donne aucun contact, on s'arrête là) ; décision de Jordan du 12/12/2026 (choix B) : cachées dans « Mes équipements », refusées par `api/objets.js` et
   absentes des consignes de Bob et de la politique de confidentialité (6.3) en production, testables sur STA (`station` de
   `src/lib/enAttente.json`). Une marque qui donne son accord sort de la liste.
 - Netatmo (station) : connexion OAuth (accès en lecture `read_station`), adresse de retour `https://<domaine>/api/objets`
