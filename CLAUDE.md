@@ -444,7 +444,6 @@
   son poids et le nombre d'articles écrits au build), contact ; email, téléphone et prix lus dans `editeur.json` et
   `offreSaison.json`. Marques citées : seulement celles qu'on peut citer (jamais Netatmo, Davis ni Rachio sans leur accord
   écrit). Vue et téléchargements comptés dans `funnel_events` au premier geste (`presse_vue`, `presse_kit`), robots exclus.
-  La capture de l'accueil montre la ligue d'hiver : à refaire en février.
   Communiqué (`content/communique.md` ; prix et nombre de guides écrits au build) et sujets de saison (`SUJETS_PRESSE`) sur la même
   page (demande de Jordan du 25/12/2026 ; en prod depuis le 27/12/2026). Rédactions contactées à la main par Jordan, une par une, avec sa page privée « Emails à
   envoyer » (claude.ai : adresse publique ou formulaire de chaque rédaction, objet et texte à copier, suivi) : les deux quotidiens de
@@ -764,8 +763,10 @@
   Premium offert 12 mois (Pilotage → Finances), ou, s'il est déjà abonné, coupon Stripe à 100 % sur ses 12 prochains mois.
 - Quiz retiré du site (décision de Jordan du 29/12/2026, en prod le jour même) : la question de la semaine, posée dans les articles et sur
   la page Conseils depuis le 7/11, a reçu 10 réponses en 9 semaines et n'a amené aucun joueur ; encart et tuile « Quiz d'hiver »
-  retirés du catalogue `argumentsApp.json`. Dernier état : commit `ab71c53`. La ligue continue dans l'app jusqu'au 30/01. Pour un
-  visiteur, il reste la carte de la ligue sur l'accueil et celle du quiz sous le diagnostic d'essai (retirées sur STA, go de Jordan attendu).
+  retirés du catalogue `argumentsApp.json`. Dernier état : commit `ab71c53`. La ligue continue dans l'app jusqu'au 30/01. Même
+  jour, second go : carte du quiz retirée sous le diagnostic d'essai ; carte de la ligue de l'accueil visiteur montrée seulement à qui
+  vient d'une publication de la ligue ou d'un résultat partagé (campagne `ligue-hiver` du lien : `campagneDeLaVisite`,
+  `src/lib/useUTMCapture.js`).
 
 ## Offres et Premium offerts
 - Premium offert (famille, bêta…) : règle unique `api/premium.cjs` (date de fin incluse, vide = à vie), gestion

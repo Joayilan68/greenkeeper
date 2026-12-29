@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { trackFunnel, trackFunnelOncePerSession } from "../lib/funnel";
 import { codeDePro, codeRecu } from "../lib/codeParrainage";
 import { periodeLigue, dateLongue } from "../lib/ligueHiver";
+import { campagneDeLaVisite } from "../lib/useUTMCapture";
 import { RESEAUX } from "../lib/reseaux";
 import { articlesVisiteur, chargerListe, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
@@ -59,7 +60,8 @@ function conseilDuJour() {
 
 export default function AccueilVisiteur({ articlesDuMoment }) {
   const code = codeRecu(); // arrivé par un lien de parrainage, de créateur ou de paysagiste
-  const ligue = periodeLigue();
+  // Ligue d'hiver : montrée à qui vient d'une de ses publications ou d'un résultat de quiz partagé, à personne d'autre
+  const ligue = campagneDeLaVisite() === "ligue-hiver" ? periodeLigue() : null;
   const saison = SAISONS[Number(jourParis().slice(5, 7))];
   const conseil = conseilDuJour();
 
