@@ -39,7 +39,7 @@ Les tipules sont ces grands insectes aux longues pattes, souvent appelés « cou
 
 ## Les vers blancs, larves du hanneton
 
-Les vers blancs dévorent les racines en automne : le gazon jaunit par plaques et **se soulève comme une moquette**. Le traitement se fait **en septembre**, avec des nématodes *Heterorhabditis*, quand les larves sont jeunes et le sol encore chaud. Si vous découvrez les dégâts en octobre ou en novembre, réparez la pelouse et prévoyez le traitement en septembre prochain. Tout est détaillé dans notre article [vers blancs dans la pelouse](/conseils/vers-blancs-pelouse).
+Les vers blancs dévorent les racines en automne : le gazon jaunit par plaques et **se soulève comme une moquette**. Le traitement se fait **en septembre**, avec des nématodes *Heterorhabditis*, quand les larves sont jeunes et le sol encore chaud. Si vous découvrez les dégâts en octobre ou en novembre, réparez la pelouse et prévoyez le traitement en septembre prochain. Tout est détaillé, photo comprise, dans notre article sur le [traitement des vers blancs](/conseils/vers-blancs-pelouse).
 
 ## Faut-il éloigner les oiseaux ?
 

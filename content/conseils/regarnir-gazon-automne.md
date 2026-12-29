@@ -57,6 +57,8 @@ Tondez les zones à regarnir **autour de 2,5 à 4 cm**, sans scalper, et ramasse
 
 Passez vigoureusement le râteau, ou le scarificateur, pour **retirer la mousse, l'herbe morte et le feutre**, et ouvrir la surface du sol. Ramassez tous les débris. C'est l'étape la plus importante : une graine posée sur du feutre sèche et ne germe pas (voir [scarifier sa pelouse](/conseils/scarifier-pelouse)).
 
+**L'herbe se soulève comme une moquette ?** Cherchez de grosses larves blanches dessous avant de semer (voir [traitement des vers blancs](/conseils/vers-blancs-pelouse)).
+
 Si le sol est dur et tassé (zones de passage, enfants, chien), aérez-le aussi, de préférence avec un aérateur à carottes, mais pas le même jour que la scarification (voir [le carottage](/conseils/aerer-pelouse-carottage)).
 
 ## Étape 3 : choisir la bonne semence

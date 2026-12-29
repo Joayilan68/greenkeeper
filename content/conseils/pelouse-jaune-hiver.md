@@ -25,7 +25,7 @@ Cas particulier, les **gazons de climat chaud** comme le bermuda, surtout prése
 | **Plaques rondes beige-rosé** de 2 à 20 cm, parfois un duvet blanc-rosé, par temps froid et humide ou après la neige | Fusariose (moisissure des neiges) | Ramasser les feuilles, éviter l'azote, ne pas tondre trop ras ; en cas d'attaque, biocontrôle ou professionnel agréé ([maladies du gazon](/conseils/maladies-gazon)) |
 | **Traces de pas brunes** | Gazon piétiné pendant qu'il était gelé | Ne plus marcher sur l'herbe gelée ; les traces s'estompent quand le gazon repart ([pelouse gelée](/conseils/gel-pelouse)) |
 | **Zones ternes, brins coupés au ras, oiseaux qui picorent** | Larves de tipules | Nématodes en automne humide ([oiseaux qui picorent la pelouse](/conseils/oiseaux-picorent-pelouse)) |
-| **Plaques jaunes qui se soulèvent comme une moquette** | Vers blancs | Réparer, traiter en septembre ([vers blancs](/conseils/vers-blancs-pelouse)) |
+| **Plaques jaunes qui se soulèvent comme une moquette** | Vers blancs | Réparer, traiter en septembre ([traitement des vers blancs](/conseils/vers-blancs-pelouse)) |
 | **Plaques jaunes sous les feuilles, un objet ou un tas de neige** | Manque de lumière et humidité | Dégager la pelouse, ramasser les feuilles, répartir la neige |
 | **Bande d'herbe morte le long des allées** | Sel de déneigement | Ne pas repousser la neige salée sur le gazon ; regarnir au printemps |
 | **Mousse qui gagne du terrain** | Sol tassé, acide, ombre, humidité | Traiter en mars-avril et corriger la cause ([mousse](/conseils/mousse-pelouse)) |

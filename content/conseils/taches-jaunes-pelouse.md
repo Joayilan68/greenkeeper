@@ -64,7 +64,7 @@ Elles dévorent les racines : l'herbe jaunit, puis **se soulève à la main comm
 
 **Le test** : soulevez l'herbe à la limite d'une zone jaune. Si vous voyez de grosses larves blanches en forme de C (vers blancs) ou des larves grises (tipules), le diagnostic est fait.
 
-**Que faire** : un traitement biologique aux **nématodes**, en **septembre** pour les vers blancs, puis un regarnissage (voir [vers blancs dans la pelouse](/conseils/vers-blancs-pelouse)).
+**Que faire** : un traitement biologique aux **nématodes**, en **septembre** pour les vers blancs, puis un regarnissage (voir [traitement des vers blancs](/conseils/vers-blancs-pelouse)).
 
 ## Les maladies
 
