@@ -3091,6 +3091,7 @@ du premier onglet).
 - 29/12/2026 — Réponses de Jordan : messages à la presse validés (premiers envois le 5/01) ; publication avant/après du 8/01 validée ;
   vidéo « chien et taches jaunes » du 6/01 refusée : il veut le même sujet que le 4/01 (soldes, robot tondeuse), puis « mets en avant du
   LawnMaster car on prend 5 % sur chaque vente ». Nouvelle vidéo du 6/01, à valider : « Soldes : quel robot tondeuse choisir ? » (surface,
-  hauteur de coupe, guidage, puis le robot LawnMaster), mention « Collaboration commerciale » dans la vidéo et les textes. Sur STA : mention
-  d'Instagram posée par l'API, encadré des guides classé par prix (LawnMaster en premier dans le guide des robots), guide des robots
+  hauteur de coupe, guidage, puis le robot LawnMaster), mention « Collaboration commerciale » dans la vidéo et les textes. En prod le
+  jour même (« Go prod LawnMaster ») : mention d'Instagram posée par l'API, encadré des guides classé par prix (LawnMaster en premier dans
+  les 4 guides sur la tonte), guide des robots
   complété (« Quel robot tondeuse choisir ? »), en 3 langues.

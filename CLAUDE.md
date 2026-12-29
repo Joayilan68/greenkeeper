@@ -554,11 +554,11 @@
   vrai, la vidéo est
   alors déclarée à Meta à la publication (`is_ai_generated`) et porte l'étiquette « Infos sur l'IA », demandée par Meta pour
   une voix de synthèse réaliste ; mention « Voix de synthèse » à la fin du texte. Publication qui met en avant une marque qui nous
-  rémunère, liens d'affiliation compris (demande de Jordan du 29/12/2026 : LawnMaster en avant, 5 % par vente ; STA) : « Collaboration
-  commerciale » écrite du début à la fin de la vidéo (champ `mention` du texte) et en tête des deux textes, et colonne `collaboration` à
-  vrai : la mention d'Instagram est posée à la publication (`is_paid_partnership`, demandée par Meta ; refusée : la publication part quand
-  même, alerte). Pour un Reel Facebook, l'API de Meta n'a pas ce réglage. Seulement des faits lus sur la fiche du fabricant, jamais un
-  prix ni une remise. « Tester la connexion Meta » essaie aussi
+  rémunère, liens d'affiliation compris (demande de Jordan du 29/12/2026 : LawnMaster en avant, 5 % par vente ; en prod le
+  jour même) : « Collaboration commerciale » écrite du début à la fin de la vidéo (champ `mention` du texte) et en tête des deux textes,
+  et colonne `collaboration` à vrai : la mention d'Instagram est posée à la publication (`is_paid_partnership`, avec l'autorisation
+  `instagram_basic` de notre clé ; refusée : la publication part quand même, alerte). Pour un Reel Facebook, l'API de Meta n'a pas ce
+  réglage. Seulement des faits lus sur la fiche du fabricant, jamais un prix ni une remise. « Tester la connexion Meta » essaie aussi
   la vidéo du prochain Reel (brouillon Facebook supprimé, conteneur Instagram jamais publié). Publication à l'heure prévue par `POST /api/send?type=publications`, appelé toutes les 15 min par
   pg_cron (Supabase PROD, tâche `mongazon360-publications-reseaux`, extension pg_net), tâches planifiées de Vercel en
   secours ; jour passé : plus publiée ; une publication n'est jamais publiée deux fois (statut `en_cours`). Graph API v26.0.
@@ -642,8 +642,8 @@
   de Jordan du 25/12, avec les textes légaux du même jour) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
   eu.cleva.com : à relire à chaque printemps), dans la page Produits (`LigneBoutique.jsx` ; France, Belgique et Luxembourg : livraison
   gratuite, sans douane) et dans l'encadré des articles sur la tonte (`scripts/materielArticle.mjs` ; en-tête facultatif
-  `tondeuses` : `mulching` ou `robot` ; tondeuses des deux boutiques classées par prix, marque écrite, lien direct `#materiel` : STA,
-  29/12/2026). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
+  `tondeuses` : `mulching` ou `robot` ; tondeuses des deux boutiques classées par prix, marque écrite, lien direct `#materiel` : en
+  prod depuis le 29/12/2026). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
   poids, choix gardé 6 mois sur l'appareil, modifiable dans Paramètres et sur la page Cookies (`src/lib/cookieBoutique.mjs`, commun à
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
