@@ -90,16 +90,20 @@ function effetsResiliation(sub, fin, immediate, compteSupprime) {
       : t("Votre abonnement Premium mensuel prendra fin le <strong>{date}</strong>, à la fin de la période déjà payée : Premium reste actif jusque-là. Ensuite, votre compte repassera en compte gratuit, avec toutes vos données. Aucun autre paiement ne sera prélevé.", vars);
 }
 
+// Résiliation dans les 14 jours : le remboursement complet reste possible jusqu'au dernier jour (renoncer), sur l'autre page
+const rembourse = (renoncer) => (renoncer ? `<p>${lien(t("Abonné depuis moins de 14 jours, vous pouvez aussi être remboursé en entier, sans donner de raison, jusqu'au <strong>{date}</strong> inclus : <a>Renoncer au contrat ici</a>. Premium s'arrête alors tout de suite.", { date: dateJour(renoncer) }), "renoncer")}</p>` : "");
+
 // Résiliation demandée dans le portail Stripe (customer.subscription.updated) : l'abonnement s'arrête à la fin de la période payée.
 // Résiliation immédiate (customer.subscription.deleted, à la demande du client, ou avec la suppression du compte) : Premium
 // s'arrête le jour même.
-function messageResiliation(sub, email, prenom, immediate, compteSupprime) {
+function messageResiliation(sub, email, prenom, immediate, compteSupprime, renoncer) {
   if (!email) return null;
   const demande = sub.canceled_at || Date.now() / 1000;
   const effets = effetsResiliation(sub, immediate ? (sub.ended_at || demande) : (sub.cancel_at || finPeriode(sub)), immediate, compteSupprime);
   const contact = { email: esc(EDITEUR.email) };
   return message(email, t("Votre résiliation Mongazon360 Premium est enregistrée"), prenom, `<p>${t("Nous avons bien reçu votre demande de résiliation le {date}.", { date: dateUnix(demande) })}</p>
 <p style="margin:0">${effets}</p>
+${rembourse(renoncer)}
 <p>${compteSupprime ? t("Une question : écrivez-nous à {email}.", contact)
     : immediate ? t("Vous pouvez reprendre Premium à tout moment depuis <em>Choisis ton niveau</em> dans l'app. Une question : écrivez-nous à {email}.", contact)
     : t("Après cette date, vous pourrez reprendre Premium à tout moment depuis <em>Choisis ton niveau</em> dans l'app. Une question : écrivez-nous à {email}.", contact)}</p>
@@ -121,13 +125,14 @@ ${ligne(t("Accusé de réception envoyé à"), esc(d.email))}
 const accuse = (d, sujet, prenom, corps) => ({ ...message(d.email, sujet, prenom, corps), bcc: [EDITEUR.email] });
 const pasVous = (d) => (d.connecte ? "" : `<p>${t("Cette demande ne vient pas de vous ? Répondez à cet email : nous remettons votre abonnement en place.")}</p>`);
 
-function messageResiliationDeclaree(d, { sub, user, fin, immediate, contrat }) {
+function messageResiliationDeclaree(d, { sub, user, fin, immediate, contrat, renoncer }) {
   const payee = finPeriode(sub);
   return accuse(d, t("Votre résiliation Mongazon360 Premium est enregistrée"), user.firstName, `<p>${t("Nous avons bien reçu votre déclaration : <strong>vous résiliez votre abonnement Mongazon360 Premium</strong>.")}</p>
 ${declaration(d, contrat)}
 <p>${!immediate && fin > payee
     ? t("Votre abonnement prendra fin le <strong>{date}</strong> : c'est la fin de la période où tombe la date que vous avez choisie. Il se renouvelle normalement jusque-là. Pour l'arrêter dès le {payee}, à la fin de la période déjà payée, répondez simplement à cet email.", { date: dateUnix(fin), payee: dateUnix(payee) })
     : effetsResiliation(sub, fin, immediate)}</p>
+${rembourse(renoncer)}
 ${d.fin === "motif" ? `<p>${t("Nous examinons votre motif et vous répondons sous 2 jours ouvrés ; pour joindre un justificatif, répondez à cet email. S'il est retenu, votre abonnement s'arrête à la date de votre déclaration et la période non utilisée vous est remboursée.")}</p>` : ""}
 ${pasVous(d)}
 <p style="margin-top:20px">${t("Merci d'avoir choisi Premium,<br/>L'équipe Mongazon360")}</p>`);
@@ -192,7 +197,9 @@ async function envoyerConfirmation(stripe, session, user) {
 async function envoyerResiliation(stripe, sub, user, immediate, compteSupprime) {
   try {
     const client = sub.customer ? await stripe.customers.retrieve(sub.customer) : null;
-    await envoyer(enLangue(await langueDe(user), () => messageResiliation(sub, client?.email, user?.firstName, immediate, compteSupprime)),
+    const jour = user?.publicMetadata?.contrat?.renoncer, { encorePossible } = await import("../src/lib/retractation.mjs");
+    await envoyer(enLangue(await langueDe(user), () => messageResiliation(sub, client?.email, user?.firstName, immediate, compteSupprime,
+      !immediate && encorePossible(jour) && jour)),
       `resiliation-${sub.id}-${sub.canceled_at || "immediate"}`);
   } catch (e) {
     await require("./alerting.cjs").reportServerError("Abonnement — email de confirmation de résiliation non envoyé (à envoyer à la main)", e,

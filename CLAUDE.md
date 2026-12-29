@@ -129,8 +129,10 @@
   widerrufen », « Widerruf bestätigen »). `POST /api/send?type=contrat` (`api/contratPremium.cjs`) : contrat du compte connecté, sinon
   cherché par l'email (Clerk, puis Stripe) ; sans connexion, l'écran ne dit jamais si un compte existe. Accusé de réception par email
   dans la langue de la page, copie à contact@ gardée 5 ans comme preuve (politique de confidentialité, 5.3). Fin de la période payée,
-  ou de celle où tombe la date demandée. Motif légitime ou contrat introuvable : signalé dans Pilotage → Bugs, réponse promise sous
-  2 jours ouvrés. 30 déclarations sans connexion par heure au plus (`rate_limits`), alerte au-delà.
+  ou de celle où tombe la date demandée. Motif légitime : « 📩 Demande à traiter » (email, Pilotage → Bugs : `signalerDemande`),
+  avec la marche à suivre ; recherche du contrat en panne : erreur signalée ; dans les deux cas, réponse promise sous
+  2 jours ouvrés. 30 déclarations sans connexion par heure au plus (`rate_limits`), alerte au-delà. Dans les 14 jours, le remboursement
+  complet est proposé là où l'on résilie : écran, choix du motif et email (essai de Jordan du 29/12/2026, en prod le jour même).
   Portail de Stripe (Paramètres, `portail` du même fichier) : ouvert sur l'abonnement du compte connecté, même si son adresse a changé.
 - 14 jours pour changer d'avis (réponse de Jordan du 25/12/2026 ; en prod depuis le 29/12/2026) : Premium est un service numérique (arrêt C-234/25 de la Cour
   de justice de l'UE, 9/07/2026), le démarrage immédiat ne fait donc plus perdre le droit de rétractation. Carte de Paramètres

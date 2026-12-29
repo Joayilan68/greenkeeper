@@ -1360,6 +1360,7 @@ export default function Pilotage() {
                     </div>
                     <div style={{ fontSize:11, color:"#e8f5e9", lineHeight:1.5, wordBreak:"break-word" }}>{p.message}</div>
                     {p.lastDetails?.Diagnostic && <div style={{ fontSize:10, color:"#ffcc80", fontWeight:700, lineHeight:1.5, marginTop:4 }}>{p.lastDetails.Diagnostic}</div>}
+                    {p.lastDetails?.["À faire"] && <div style={{ fontSize:11, color:"#ffcc80", lineHeight:1.5, marginTop:4, whiteSpace:"pre-line" }}>{`👉 À faire\n${p.lastDetails["À faire"]}`}</div>}
                     <div style={{ fontSize:9, color:"#81c784", marginTop:4 }}>
                       {p.count7 > 0 && (
                         <span style={{ color:"#ffcc80", fontWeight:800 }}>
@@ -1373,7 +1374,7 @@ export default function Pilotage() {
                         {p.dates?.length > 1 && <div style={{ fontSize:9, color:"#81c784" }}>Dates : {p.dates.map(d => new Date(d).toLocaleString("fr-FR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" })).join(" · ")}{p.count > p.dates.length ? " …" : ""}</div>}
                         {p.lastPath && <div style={{ fontSize:9, color:"#81c784" }}>Page : {p.lastPath}</div>}
                         {p.lastUserAgent && <div style={{ fontSize:9, color:"#81c784", wordBreak:"break-all" }}>Appareil : {p.lastUserAgent}</div>}
-                        {p.lastDetails && Object.entries(p.lastDetails).filter(([key]) => key !== "Diagnostic").map(([key, v]) => (
+                        {p.lastDetails && Object.entries(p.lastDetails).filter(([key]) => !["Diagnostic", "À faire"].includes(key)).map(([key, v]) => (
                           <div key={key} style={{ fontSize:9, color:"#81c784", wordBreak:"break-all" }}>{key} : {String(v)}</div>
                         ))}
                       </div>

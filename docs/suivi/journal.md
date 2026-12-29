@@ -3121,3 +3121,10 @@ du premier onglet).
   hors de France sans renouvellement, abonnement arrêté avec le compte ; CGV et CGU datées du 29/12. `main` = `Staging` de nouveau.
   Essai de Jordan sur la STA : compte créé à 22 h 20, Premium mensuel payé avec la carte d'essai à 22 h 22, Premium ouvert, retour sur le
   site de test, aucune erreur. Résiliation et remboursement : pas de trace d'un essai réel avant la mise en prod, à finir sur la STA.
+- 29/12/2026 — Articles traduits (question de Jordan) : 35 sur 55 en anglais et en allemand. Aucune traduction les nuits du 27, du 28 et du
+  29/12, la limite hebdomadaire d'utilisation de Claude étant atteinte ; reprise la nuit du 30/12, 6 articles par nuit, fin vers le 2/01.
+- 29/12/2026 — Essai de Jordan sur la STA : résiliation reçue à 22 h 46 (contrat retrouvé par l'adresse, sans connexion, accusé de réception
+  envoyé). Il a choisi « Tout de suite, pour un motif légitime », qui ne rembourse pas tout seul ; l'alerte reçue disait « ERREUR ». Deux
+  corrections sur la STA : l'alerte s'appelle « Demande à traiter » et dit quoi faire ; le remboursement complet des 14 jours est proposé
+  sur l'écran de résiliation, sous le choix du motif et dans l'email. En prod le soir même (go de Jordan : « Oui »).
+  Reste à voir sur la STA : le remboursement lui-même (page `/renoncer`), pas encore demandé.
