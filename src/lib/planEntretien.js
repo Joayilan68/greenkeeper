@@ -27,7 +27,9 @@ export const hasArrosageAuto = (p) =>
 export function zoneClimatique(profile) {
   // 1. Commune du profil, avec son pays (src/lib/communes.js)
   if (profile?.lat && profile?.lon) return zoneDuJardin(CLIMAT, profile);
-  // 2. Sinon, position du téléphone
+  // 2. Région choisie par un visiteur, sans commune (src/pages/PrintempsVisiteur.jsx)
+  if (profile?.regionChoisie) return profile.regionChoisie;
+  // 3. Sinon, position du téléphone
   try {
     const loc = JSON.parse(localStorage.getItem("gk_location"));
     if (loc?.lat && loc?.lon) return zoneDe(CLIMAT, loc.lat, loc.lon);

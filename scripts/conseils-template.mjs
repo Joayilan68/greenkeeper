@@ -10,7 +10,9 @@ import { blocMateriel } from "./materielArticle.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { adresse, ARTICLES, aTraduire, ecranApp, enFrancais, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
 const SITE = "https://mongazon360.fr";
+// Une fois ouvert (planVisiteur), le plan de printemps se voit sans compte : textes et page « sansCompte » du catalogue
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
+if (ouverture.ouvert("planVisiteur")) ARGUMENTS.themes = ARGUMENTS.themes.map((th) => ({ ...th, ...th.sansCompte }));
 // Règles de l'app (src/lib/origineVisite.json) écrites dans les pages : source d'une visite, pays et langue du visiteur
 const { etiquettes, sites, fuseaux } = JSON.parse(readFileSync(new URL("../src/lib/origineVisite.json", import.meta.url), "utf8"));
 export const SOURCES = JSON.stringify({ etiquettes, sites });
@@ -254,8 +256,9 @@ export const encart = (theme, position, campagne, fin = false, avantQuiz = false
 <strong>${typo(esc(t(theme.titre)))}</strong><p>${typo(esc(t(theme.texte)))}</p><a class="btn" href="${lien(theme.cible, `${theme.id}-${position}`, campagne)}">${esc(t(theme.bouton))}</a>${
   theme.mention ? `<small><a href="${esc(theme.mention.lien)}">${esc(theme.mention.texte)}</a></small>` : ""}</div></aside>`;
 
-// Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart
-// et ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
+// Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart et,
+// pendant la ligue d'hiver, de la question du quiz (décision de Jordan du 29/12/2026 : aucun joueur gagné par les articles en 9 semaines).
+// Elle ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
 // ouverte. Pas en anglais, dont la page n'a qu'une zone, sans recherche.
 export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
   "calendrier-entretien-pelouse", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
@@ -330,9 +333,8 @@ export function decouper(html) {
 // recherche de commune (ARTICLES_DATES)
 function avecEncarts(html, [haut, milieu], campagne, apresBref = "", dates = false) {
   const [debut, suite, fin] = decouper(html);
-  const quiz = enFrancais() ? blocQuiz({ lienJouer: lien("/signup", "quiz-question", campagne), url: SUPABASE_URL, anon: SUPABASE_ANON, page: campagne }) : "";
-  const premier = dates ? `<div${enFrancais() ? " data-avant-quiz" : ""}>${datesCommune()}${encart(haut, "haut", campagne)}${scriptDates()}</div>`
-    : encart(haut, "haut", campagne, false, enFrancais());
+  const quiz = enFrancais() && !dates ? blocQuiz({ lienJouer: lien("/signup", "quiz-question", campagne), url: SUPABASE_URL, anon: SUPABASE_ANON, page: campagne }) : "";
+  const premier = dates ? datesCommune() + encart(haut, "haut", campagne) + scriptDates() : encart(haut, "haut", campagne, false, enFrancais());
   return debut + apresBref + premier + quiz + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
 }
 

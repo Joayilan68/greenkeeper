@@ -155,7 +155,7 @@ export function indexPage(articles, versions) {
   const guide = (x, i) => `<a class="guide"${i < GUIDES_MONTRES ? "" : " hidden"} href="${rubrique}/${x.u}" data-slug="${x.u}" data-quiz="${enFrancais() ? semainesCachees(x.u) : ""}" data-recherche="bloc-printemps" data-n="${GUIDES_MONTRES}">${image(x)}<b>${typo(esc(x.t))}</b></a>`;
   const reprise = PRINTEMPS ? `<section class="reprise"${saison === "hiver" ? "" : " hidden"} aria-labelledby="titre-reprise"><div class="tete"><div>
 <h2 id="titre-reprise">🌱 ${t("Préparez le printemps")}</h2><p>${typo(t("Tonte, engrais, semis, scarification : les guides à lire maintenant pour bien préparer votre pelouse au printemps."))}</p></div>
-<div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(t(PRINTEMPS.bouton))}</a><small>${typo(t("{ligne}, avec un compte gratuit", { ligne: esc(t(PRINTEMPS.ligne)) }))}</small></div></div>
+<div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(t(PRINTEMPS.bouton))}</a><small>${typo(PRINTEMPS.cible === "/signup" ? t("{ligne}, avec un compte gratuit", { ligne: esc(t(PRINTEMPS.ligne)) }) : t("{ligne}, sans compte", { ligne: esc(t(PRINTEMPS.ligne)) }))}</small></div></div>
 <div class="guides">${guides.map(guide).join("")}</div></section>` : "";
   // Outil « Le calendrier de ma pelouse » : la commune passe dans le fragment de l'adresse, jamais envoyé au serveur ; en anglais,
   // une seule zone : un lien

@@ -158,7 +158,6 @@
  "demain": "tomorrow",
  "dans {n} jours": "in {n} days",
  "dans {n} mois": "in {n} months",
- "Dates d'une année normale : un hiver doux les avance, un printemps froid les retarde.": "Dates for a normal year: a mild winter brings them forward, a cold spring pushes them back.",
  "Pas encore de calendrier pour {nom}": "No calendar for {nom} yet",
  "⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ {nom} lies at {alt}: these dates aren't made for the mountains, where spring comes later. Wait for the soil to reach 8 °C for the first mow, and 10 °C for sowing.",
  "La recherche de communes ne répond pas. Choisissez votre région ci-dessous.": "The town search isn't answering. Choose your region below.",
@@ -222,5 +221,9 @@
  "Un instant…": "One moment…",
  "Confirmer mon alerte": "Confirm my alert",
  "Arrêter mon alerte": "Stop my alert",
- "Voir le calendrier de ma pelouse": "See my lawn calendar"
+ "Voir le calendrier de ma pelouse": "See my lawn calendar",
+ "La recherche de communes ne répond pas. Réessayez dans un instant.": "The town search isn't answering. Try again in a moment.",
+ "Continuer": "Continue",
+ "🔔 Soyez prévenu au bon moment": "🔔 We'll tell you at the right time",
+ "{ligne}, sans compte": "{ligne}, no account needed"
 }

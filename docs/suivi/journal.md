@@ -3063,3 +3063,19 @@ du premier onglet).
   dates de la commune et sur l'accueil du site, article 5.9 de la politique de confidentialité), avec la mesure du contrôle
   anti-robot de l'inscription. Le lien « Les dates de votre commune » de 11 articles prendra la place du quiz à la fin de la
   ligue (après le 30/01). La partie « achat de Premium » reste sur la STA jusqu'à l'achat d'essai de Jordan.
+- 29/12/2026 — Analyse demandée par Jordan : pourquoi deux visiteurs de la page calendrier (28/12, venus de Google, sur téléphone)
+  se sont arrêtés à la création de compte. Ils avaient choisi leur région, lu leurs dates plus d'une minute, puis touché « Voir mon
+  plan de printemps », qui ouvrait l'inscription sans montrer de plan ni en parler, après une page qui dit « sans inscription ».
+  Depuis le 27/11, aucune des 6 visites passées d'un article ou du calendrier à cet écran n'a créé de compte. Ni erreur, ni
+  formulaire envoyé. L'alerte ouverte le matin ne leur aurait pas été proposée : elle demandait une commune.
+- 29/12/2026 — STA (fermé en production, go de Jordan attendu) : plan de printemps montré sans compte à `/printemps` (dates et liste
+  d'achats de la commune ou de la région), alerte « première tonte » proposée aussi à qui n'a choisi que sa région, page d'inscription
+  qui rappelle le plan quand on en vient.
+- 29/12/2026 — Go de Jordan : plan de printemps sans compte en production (avec l'alerte pour une région choisie et la page
+  d'inscription qui rappelle le plan), et « Les dates de votre commune » à la place de la question du quiz d'hiver dans 11 articles.
+  Sa raison : le quiz a commencé il y a 9 semaines, sans aucun participant de plus depuis le début (4 joueurs ; dans les articles,
+  10 réponses, aucun clic vers l'inscription). Le quiz reste dans les autres articles jusqu'au 30/01. Mesure : le plan ouvert par un
+  visiteur compte désormais comme une entrée dans l'app, à garder en tête pour comparer les semaines ; les visites du 29/12 vers
+  15 h 25 (page calendrier, puis inscription) sont celles de Jordan.
+- 29/12/2026 — LawnMaster : réponse envoyée par Jordan (contenus avec nos liens Awin, résultats à leur envoyer fin mai ; questions sur
+  les photos, les offres de printemps et les résultats attendus avant de reparler d'un robot de test).

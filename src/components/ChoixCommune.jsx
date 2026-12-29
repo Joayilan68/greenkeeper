@@ -21,7 +21,7 @@ const ERREURS = {
   3: aTraduire("⏱️ Délai dépassé — GPS lent, saisis ta ville"),
 };
 
-function CommuneChoisie({ lieu, detail, action, onAction }) {
+export function CommuneChoisie({ lieu, detail, action, onAction }) {
   return (
     <div style={{ background:"rgba(82,183,136,0.15)", border:"1px solid rgba(82,183,136,0.4)", borderRadius:12, padding:"12px 14px", marginBottom:12, display:"flex", alignItems:"center", gap:10 }}>
       <span style={{ fontSize:20 }}>📍</span>

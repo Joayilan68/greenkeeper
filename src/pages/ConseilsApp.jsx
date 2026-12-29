@@ -11,12 +11,12 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import BarreVisiteur from "../components/BarreVisiteur";
 import FormulaireEmail from "../components/FormulaireEmail";
-import ARGUMENTS from "../lib/argumentsApp.json";
+import { THEMES as THEMES_APP } from "../lib/themesApp";
 import EMAIL_SEMAINE from "../lib/emailSemaine.json";
 import { chargerListe, chargerArticle, trier, saisonDe, jourParis, estNouveau, NOMS_SAISONS, dateLongue, insecables } from "../lib/conseilsApp";
 import { langueActive, LANGUES_OUVERTES, t } from "../lib/langue";
 
-const THEMES = Object.fromEntries(ARGUMENTS.themes.map(theme => [theme.id, theme]));
+const THEMES = Object.fromEntries(THEMES_APP.map(theme => [theme.id, theme]));
 const PAGES_WEB = ["/a-propos", "/trouver-un-pro", "/partenaires", "/presse", "/telecharger", ...LANGUES_OUVERTES.map((l) => l.calendrier)]; // pages statiques hors de l'app : chargement complet
 
 const C = { text: "#F1F8F2", muted: "#A5D6A7", soft: "#81C784", faint: "#4a7c5c", accent: "#66BB6A" };

@@ -17,7 +17,7 @@ import { ouvert } from "../lib/ouverture";
 import { chercherCommunes, communeEvidente, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
 import CONSEILS_BOB from "../lib/conseilsBob.json";
-import ARGUMENTS from "../lib/argumentsApp.json";
+import { THEMES } from "../lib/themesApp";
 import AlerteTonte from "../components/AlerteTonte";
 import BarreVisiteur from "../components/BarreVisiteur";
 import Lien from "../components/Lien";
@@ -37,7 +37,7 @@ const G = {
 const carte = { background:G.card, border:G.border, borderRadius:18, padding:16, marginBottom:14 };
 // « Ce que fait l'app » : thèmes du catalogue en cours, sauf la météo (déjà en tête de cette page)
 const aujourdhui = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
-const THEMES_APP = ARGUMENTS.themes.filter(th => th.cible !== "/" && (!th.fin || th.fin >= aujourdhui));
+const THEMES_APP = THEMES.filter(th => th.cible !== "/" && (!th.fin || th.fin >= aujourdhui));
 const boutonVert = { background:"linear-gradient(135deg,#43A047,#2E7D32)", color:"#fff", border:"none", borderRadius:12, fontWeight:800, cursor:"pointer", fontFamily:"inherit" };
 const titreCarte = { fontSize:15, fontWeight:800 };
 const centre = { display:"flex", alignItems:"center", justifyContent:"center" };
@@ -121,6 +121,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
 
   // Liens d'action, comptés avec leur emplacement
   const versEssai = (source) => ({ vers: "/essai", onClick: () => trackFunnel("cta_click", { source, dest: "essai" }) });
+  const planOuvert = ouvert("planVisiteur");
   const versSignup = (source) => ({ vers: "/signup", onClick: () => trackFunnel("cta_click", { source, dest: "signup" }) });
   const versSignin = (source) => ({ vers: "/login", onClick: () => trackFunnel("cta_click", { source, dest: "signin" }) });
   const wmo = meteo ? getWMO(meteo.code) : null;
@@ -206,9 +207,10 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
             </button>
           )}
           {printemps?.jours > 0 && (
-            <Lien {...versSignup("visiteur-printemps")} style={{ display:"block", marginTop:12, background:"rgba(67,160,71,0.18)",
+            <Lien {...(planOuvert ? { vers:"/printemps?encart=visiteur-printemps" } : versSignup("visiteur-printemps"))} style={{ display:"block", marginTop:12, background:"rgba(67,160,71,0.18)",
               border:"1px solid rgba(129,199,132,0.35)", borderRadius:12, padding:"10px 12px", color:G.text, fontSize:13, lineHeight:1.5 }}>
-              <T texte={"🌱 À {nom}, 1re tonte vers le {date}. <0>Ton plan de printemps</0> (dates qui s'ajustent à ta météo, et liste d'achats) avec un compte gratuit ›"}
+              <T texte={planOuvert ? aTraduire("🌱 À {nom}, 1re tonte vers le {date}. <0>Voir ton plan de printemps</0> : tes dates et ta liste d'achats, sans compte ›")
+                : aTraduire("🌱 À {nom}, 1re tonte vers le {date}. <0>Ton plan de printemps</0> (dates qui s'ajustent à ta météo, et liste d'achats) avec un compte gratuit ›")}
                 vars={{ nom: commune.nom, date: jourMois(printemps.tonte) }} balises={[<b />]} />
             </Lien>
           )}

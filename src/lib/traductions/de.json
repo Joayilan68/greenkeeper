@@ -2618,5 +2618,20 @@
  "Gel possible : pas d'arrosage aujourd'hui.": "Frost möglich: heute nicht bewässern.",
  "Gel possible : les programmes ne devraient pas arroser aujourd'hui.": "Frost möglich: Die Programme sollten heute nicht bewässern.",
  "Gel possible demain matin : attends un matin plus doux pour arroser.": "Morgen früh ist Frost möglich: Warte mit dem Bewässern auf einen milderen Morgen.",
- "Le portail de Stripe ne répond pas. Réessaie dans quelques minutes.": "Das Stripe-Portal antwortet gerade nicht. Versuch es in ein paar Minuten noch einmal."
+ "Le portail de Stripe ne répond pas. Réessaie dans quelques minutes.": "Das Stripe-Portal antwortet gerade nicht. Versuch es in ein paar Minuten noch einmal.",
+ "Ton plan de printemps — Mongazon360®": "Dein Frühjahrsplan — Mongazon360®",
+ "Les dates de ton printemps, de la révision de la tondeuse au regarnissage, et ta liste d'achats.": "Deine Termine für das Frühjahr, von der Wartung des Rasenmähers bis zur Nachsaat, und deine Einkaufsliste.",
+ "Révision de la tondeuse, première tonte, scarification, regarnissage : vos dates et la liste d'achats pour votre surface, tout de suite et sans compte.": "Wartung des Rasenmähers, erstes Mähen, Vertikutieren, Nachsaat: deine Termine und die Einkaufsliste für deine Fläche, sofort und ohne Konto.",
+ "🌱 Garde ton plan de printemps": "🌱 Behalte deinen Frühjahrsplan",
+ "Gratuit, sans carte bancaire": "Kostenlos, ohne Kreditkarte",
+ "🌱 Ton plan de printemps {annee}": "🌱 Dein Frühjahrsplan {annee}",
+ "🌱 Ton plan de printemps": "🌱 Dein Frühjahrsplan",
+ "ou ta région :": "oder deine Region:",
+ "Dates d'une année normale : un hiver doux les avance, un printemps froid les retarde.": "Termine eines normalen Jahres: Ein milder Winter zieht sie vor, ein kalter Frühling verschiebt sie nach hinten.",
+ "Garde ton plan": "Behalte deinen Plan",
+ "Avec un compte gratuit, il s'adapte à ton gazon et à ton matériel, et l'app te prévient le jour venu.": "Mit einem kostenlosen Konto richtet er sich nach deinem Rasen und deinen Geräten, und die App sagt dir am richtigen Tag Bescheid.",
+ "🛒 Ta liste d'achats": "🛒 Deine Einkaufsliste",
+ "Surface de ta pelouse :": "Größe deiner Rasenfläche:",
+ "Environ {montant} en tout, moins ce que tu as déjà": "Insgesamt etwa {montant}, abzüglich dessen, was du schon hast",
+ "🌱 À {nom}, 1re tonte vers le {date}. <0>Voir ton plan de printemps</0> : tes dates et ta liste d'achats, sans compte ›": "🌱 In {nom} erstes Mähen um den {date} herum. <0>Deinen Frühjahrsplan ansehen</0>: deine Termine und deine Einkaufsliste, ohne Konto ›"
 }
