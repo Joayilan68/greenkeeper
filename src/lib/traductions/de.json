@@ -5,7 +5,6 @@
  "Conseils": "Ratgeber",
  "Content de te revoir": "Schön, dich wiederzusehen",
  "Continuer avec Google": "Weiter mit Google",
- "Crée ton compte — c'est immédiat": "Erstelle dein Konto — sofort startklar",
  "Diagnostic": "Diagnose",
  "La langue de l'app, sur tous tes appareils.": "Die Sprache der App, auf all deinen Geräten.",
  "Langue": "Sprache",
@@ -2616,7 +2615,6 @@
  "Ton plan de printemps — Mongazon360®": "Dein Frühjahrsplan — Mongazon360®",
  "Les dates de ton printemps, de la révision de la tondeuse au regarnissage, et ta liste d'achats.": "Deine Termine für das Frühjahr, von der Wartung des Rasenmähers bis zur Nachsaat, und deine Einkaufsliste.",
  "Révision de la tondeuse, première tonte, scarification, regarnissage : vos dates et la liste d'achats pour votre surface, tout de suite et sans compte.": "Wartung des Rasenmähers, erstes Mähen, Vertikutieren, Nachsaat: deine Termine und die Einkaufsliste für deine Fläche, sofort und ohne Konto.",
- "🌱 Garde ton plan de printemps": "🌱 Behalte deinen Frühjahrsplan",
  "Gratuit, sans carte bancaire": "Kostenlos, ohne Kreditkarte",
  "🌱 Ton plan de printemps {annee}": "🌱 Dein Frühjahrsplan {annee}",
  "🌱 Ton plan de printemps": "🌱 Dein Frühjahrsplan",
@@ -2627,5 +2625,15 @@
  "🛒 Ta liste d'achats": "🛒 Deine Einkaufsliste",
  "Surface de ta pelouse :": "Größe deiner Rasenfläche:",
  "Environ {montant} en tout, moins ce que tu as déjà": "Insgesamt etwa {montant}, abzüglich dessen, was du schon hast",
- "🌱 À {nom}, 1re tonte vers le {date}. <0>Voir ton plan de printemps</0> : tes dates et ta liste d'achats, sans compte ›": "🌱 In {nom} erstes Mähen um den {date} herum. <0>Deinen Frühjahrsplan ansehen</0>: deine Termine und deine Einkaufsliste, ohne Konto ›"
+ "🌱 À {nom}, 1re tonte vers le {date}. <0>Voir ton plan de printemps</0> : tes dates et ta liste d'achats, sans compte ›": "🌱 In {nom} erstes Mähen um den {date} herum. <0>Deinen Frühjahrsplan ansehen</0>: deine Termine und deine Einkaufsliste, ohne Konto ›",
+ "Crée ton compte": "Erstelle dein Konto",
+ "Compte gratuit, sans carte bancaire": "Kostenloses Konto, ohne Kreditkarte",
+ "Chaque jour, le bon geste": "Jeden Tag das Richtige tun",
+ "Garde ton plan de printemps": "Behalte deinen Frühjahrsplan",
+ "Connecte ton robot et ton arrosage": "Verbinde Mähroboter und Bewässerung",
+ "Semer ou regarnir, pas à pas": "Säen oder nachsäen, Schritt für Schritt",
+ "Pose ta question à Bob": "Stell Bob deine Frage",
+ "Garde la trace de tes gestes": "Halte fest, was du tust",
+ "Ton kit de saison t'attend": "Dein Saison-Set wartet auf dich",
+ "Suis ton budget pelouse": "Behalte dein Rasenbudget im Blick"
 }

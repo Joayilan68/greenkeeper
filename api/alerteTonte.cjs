@@ -158,7 +158,7 @@ const MESSAGES = {
         t("Dans l'app, gratuite, un parcours vous guide jour par jour, de la préparation du sol à la première tonte du jeune gazon."),
         suite ? t("Prochain et dernier email : quand votre gazon sera prêt à tondre.") : DERNIER(),
       ],
-      bouton: [t("Être guidé jour par jour"), "/signup"], guide: [t("Ou lire le guide du semis de printemps"), guide("semer-gazon-printemps")],
+      bouton: [t("Être guidé jour par jour"), "/signup?encart=semis-alerte"], guide: [t("Ou lire le guide du semis de printemps"), guide("semer-gazon-printemps")],
     };
   },
 };

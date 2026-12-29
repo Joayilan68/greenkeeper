@@ -5,7 +5,6 @@
  "Conseils": "Guides",
  "Content de te revoir": "Good to see you again",
  "Continuer avec Google": "Continue with Google",
- "Crée ton compte — c'est immédiat": "Create your account — it's instant",
  "Diagnostic": "Diagnosis",
  "La langue de l'app, sur tous tes appareils.": "The app's language, on all your devices.",
  "Langue": "Language",
@@ -2616,7 +2615,6 @@
  "Ton plan de printemps — Mongazon360®": "Your spring plan — Mongazon360®",
  "Les dates de ton printemps, de la révision de la tondeuse au regarnissage, et ta liste d'achats.": "Your dates for spring, from servicing the mower to overseeding, and your shopping list.",
  "Révision de la tondeuse, première tonte, scarification, regarnissage : vos dates et la liste d'achats pour votre surface, tout de suite et sans compte.": "Mower service, first mow, scarifying, overseeding: your dates and the shopping list for your lawn size, right away and without an account.",
- "🌱 Garde ton plan de printemps": "🌱 Keep your spring plan",
  "Gratuit, sans carte bancaire": "Free, no card needed",
  "🌱 Ton plan de printemps {annee}": "🌱 Your spring plan {annee}",
  "🌱 Ton plan de printemps": "🌱 Your spring plan",
@@ -2627,5 +2625,15 @@
  "🛒 Ta liste d'achats": "🛒 Your shopping list",
  "Surface de ta pelouse :": "Size of your lawn:",
  "Environ {montant} en tout, moins ce que tu as déjà": "About {montant} in total, less what you already have",
- "🌱 À {nom}, 1re tonte vers le {date}. <0>Voir ton plan de printemps</0> : tes dates et ta liste d'achats, sans compte ›": "🌱 In {nom}, first mow around {date}. <0>See your spring plan</0>: your dates and your shopping list, no account needed ›"
+ "🌱 À {nom}, 1re tonte vers le {date}. <0>Voir ton plan de printemps</0> : tes dates et ta liste d'achats, sans compte ›": "🌱 In {nom}, first mow around {date}. <0>See your spring plan</0>: your dates and your shopping list, no account needed ›",
+ "Crée ton compte": "Create your account",
+ "Compte gratuit, sans carte bancaire": "Free account, no card needed",
+ "Chaque jour, le bon geste": "The right job, every day",
+ "Garde ton plan de printemps": "Keep your spring plan",
+ "Connecte ton robot et ton arrosage": "Connect your robot mower and watering",
+ "Semer ou regarnir, pas à pas": "Sow or overseed, step by step",
+ "Pose ta question à Bob": "Ask Bob your question",
+ "Garde la trace de tes gestes": "Keep track of what you do",
+ "Ton kit de saison t'attend": "Your seasonal kit is waiting",
+ "Suis ton budget pelouse": "Track your lawn budget"
 }

@@ -57,7 +57,7 @@ export default function EssaiDiagnostic() {
   const goSignup = (from) => {
     trackFunnel("signup_from_teaser", { from });
     setAnonPending(true);       // → sera rattaché au compte après inscription
-    navigate("/signup");
+    navigate("/signup", from === "result" ? { state: { theme: "diagnostic" } } : undefined); // rappelé par la page d'inscription
   };
 
   const handleFile = async (file) => {

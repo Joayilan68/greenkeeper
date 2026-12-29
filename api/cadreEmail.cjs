@@ -20,10 +20,11 @@ const typo = (s) => String(s).replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g
 const adresseSite = (req) => process.env.VERCEL_ENV === "production" || !req?.headers ? SITE
   : `https://${req.headers["x-forwarded-host"] || req.headers.host}`;
 
-// Lien suivi : visites comptées par email dans Pilotage (campagne), entrées dans l'app par lien (encart), dans la langue de l'email
+// Lien suivi : visites comptées par email dans Pilotage (campagne), entrées dans l'app par lien (encart ; un lien qui porte déjà le sien,
+// <thème>-<position>, le garde : la page d'inscription rappelle ce thème), dans la langue de l'email
 const langueDuLien = () => (langueActive() === "fr" ? "" : `langue=${langueActive()}`);
 const lienSuivi = (base, chemin, campagne, encart) => `${base}${chemin}${chemin.includes("?") ? "&" : "?"}${
-  [encart && `encart=email-${encart}`, langueDuLien(), `utm_source=email&utm_medium=hebdo&utm_campaign=${campagne}`].filter(Boolean).join("&")}`;
+  [encart && !chemin.includes("encart=") && `encart=email-${encart}`, langueDuLien(), `utm_source=email&utm_medium=hebdo&utm_campaign=${campagne}`].filter(Boolean).join("&")}`;
 
 const bouton = (href, libelle, discret = false) => `<a href="${esc(href)}" style="display:inline-block;${discret
   ? "background:#ffffff;color:#2e7d32;border:2px solid #2e7d32;padding:10px 21px" : "background:#2e7d32;color:#ffffff;padding:13px 24px"
