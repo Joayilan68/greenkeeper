@@ -639,10 +639,11 @@
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
   produit, cookie accepté ou non). Autre marchand d'Awin (ManoMano et My Bleen n'ont pas répondu) : même fenêtre et mêmes textes
-  légaux, à compléter. Collaboration de contenu proposée à LawnMaster (demande de Jordan du 25/12/2026, après la réponse de la personne
-  qui gère l'affiliation pour la France) : un robot prêté pour la saison (AMD18i-800 Plus, coupe de 2 à 8 cm), contre un test honnête
-  sur nos deux pelouses ; ni publication payée ni exclusivité, mention « Collaboration commerciale » sur chaque contenu, contrat écrit
-  à partir de 1 000 € par an, avantages en nature compris ; les conseils de l'app ne changent pas.
+  légaux, à compléter. Collaboration de contenu : robot
+  prêté contre un test, proposé par Jordan le 26/12/2026 ; réponse transmise le 29/12 : pas de prêt pour l'instant (projet encore trop
+  petit selon leurs critères), mais oui aux contenus avec nos liens Awin, à revoir selon les résultats. Ni publication payée ni
+  exclusivité ; mention « Collaboration commerciale » sur tout contenu fait pour une marque, contrat écrit à partir de 1 000 € par an,
+  avantages en nature compris ; les conseils de l'app ne changent pas.
 - Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
   minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
   `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le
@@ -963,8 +964,8 @@
   `enAttente.json`, « Mes équipements » annonçant caméra et box « Au printemps 2027 ». Commande d'un appareil toujours
   validée par l'utilisateur ; contrat développeur de la marque lu avant chaque connecteur. Accès à demander : Navimow (demande
   déposée le 24/12, avec l'accord de Jordan, par le formulaire de leur équipe coopération, seule voie acceptée :
-  navimow.com/pages/cooperate), LawnMaster (email de Jordan du 23/12 ; 3 robots connectés par l'application OcuMow, sans API
-  publique), AL-KO, SOLEM, Shelly (ses conditions interdisent à l'utilisateur de donner sa clé), Homey (identifiant développeur
+  navimow.com/pages/cooperate), LawnMaster (réponse transmise le 29/12 : ni API
+  ni accès d'une autre app à l'application OcuMow pour l'instant), AL-KO, SOLEM, Shelly (ses conditions interdisent à l'utilisateur de donner sa clé), Homey (identifiant développeur
   gratuit, à créer par Jordan en février avec les testeurs).
 - Arrosages avec les clés de l'utilisateur (STA, 23/12/2026) : vannes Ecowitt WFC01 et WFC02, LinkTap, Netro, OpenSprinkler
   (`src/lib/arrosages.json`, `api/arrosages.cjs`) ; une zone à la fois, passages du jour comptés par zone, arrêt possible à
