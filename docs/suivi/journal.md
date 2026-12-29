@@ -3103,3 +3103,6 @@ du premier onglet).
   depuis mai. Leur documentation (relue ce jour) ne parle pas d'usage commercial. Réponse préparée pour Jordan, qui le leur dit : garder
   la demande ouverte et la transmettre en interne ; sans contact de leur part, on s'arrête là. Les stations Davis restent cachées en production. Lecture d'une station
   Davis ramenée à une fois toutes les 15 minutes au plus, comme écrit dans notre demande (10 auparavant ; STA).
+- 29/12/2026 — Go de Jordan : l'invitation à noter l'app sur Google Play est ouverte en production. Carte de l'accueil, dans l'app du
+  Google Play seulement, après 14 jours et 3 actions notées, la même pour tous, rien en échange ; « Plus tard » : 60 jours après, 2 fois
+  au plus. Réponse à Davis envoyée par Jordan le même jour.
