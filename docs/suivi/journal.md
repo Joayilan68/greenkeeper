@@ -3030,3 +3030,32 @@ du premier onglet).
 - 29/12/2026 — Alerte du 27/12 à 9 h 04 (Pilotage, « Cannot convert undefined or null to object ») : app restée ouverte dans sa version d'avant la mise en prod de la nuit, serveur déjà au nouveau format. Aucun utilisateur gêné (écran réservé à l'administrateur) ; la version en ligne n'a pas ce défaut et « Réessayer » recharge l'app.
 - 29/12/2026 — Page Presse corrigée en production (go de Jordan : « Go prod page presse ») : « Créée en Alsace par Jordan », photo « avant » de notre pelouse dans les visuels et le kit, dates des deux photos.
 - 29/12/2026 — LawnMaster, réponse à la proposition du 26/12 : pas d'accès aux données de leurs robots pour l'instant, pas de robot prêté non plus (projet encore trop petit selon leurs critères), mais d'accord pour des contenus avec nos liens Awin et pour en reparler selon les résultats. Réponse écrite pour Jordan. Navimow : leur assistance a fermé son ticket toute seule ; sans effet sur la demande déposée le 24/12 auprès de leur équipe coopération.
+- 29/12/2026 — Point KPI du lundi 28/12 (semaine du 21 au 27/12, fait avec un jour de retard) : contrôle des robots propre
+  (30 visites, 2 directes sur ordinateur soit 7 %, aucune rafale, 1 de nuit). Alerte : 27/12 à 9 h 04, déjà expliquée.
+  30 visites (44 la semaine d'avant ; Google 18 ; semaine de Noël), 3 entrées dans l'app (moyenne depuis le 1/11 : 8,2),
+  0 inscription (le compte créé le 23/12 à 14 h 43 a été supprimé : essai), 0 Premium. 26 visites avec un article lu, aucune
+  vers l'app ni vers un email ; 0 vue de « Choisir son niveau », 0 clic Amazon ni boutique, 0 partage. 2 comptes actifs dans la
+  semaine (créés en mai et en juin). Avis : 0. Réseaux : 111 abonnés Facebook, 122 Instagram ; meilleure publication : la
+  vidéo du quiz du dimanche (184 vues sur Facebook). Articles lus sur 30 jours : 200. Google du 21 au 27/12 : 16 clics,
+  1 949 affichages ; position moyenne 9,6 les 26 et 27/12 (16 début décembre).
+  Constats : 1) « Le calendrier de ma pelouse », en ligne depuis le 24/12, est déjà la première page par les clics de Google
+  (4 clics sur 10 du 24 au 27/12, position 4,6) ; 2) le 28/12, deux visiteurs venus de Google ont affiché leur calendrier puis
+  ouvert la création de compte, et se sont arrêtés devant le formulaire : l'écran ne rappelle ni le plan de printemps promis
+  ni que le compte est gratuit ; 3) un clic sur « Google » le 25/12 sans retour : bouton vérifié en production (la page de
+  Google s'ouvre), arrêt au contrôle anti-robot de Clerk ou chez Google, pas mesuré jusqu'ici.
+- 29/12/2026 — Article du mardi (prod) : `vers-blancs-pelouse` retravaillé. Pourquoi : 1 677 affichages en 90 jours et 7 clics,
+  dont 372 affichages pour « traitement des vers blancs » (position 13,9, 0 clic) et 44 pour « vers blanc pelouse photo ». Titre
+  « Traitement des vers blancs dans la pelouse : quand et comment » (avant : « Vers blancs dans la pelouse : les reconnaître et
+  les traiter ») ; ajouts : deux photos libres dans le texte (ver blanc, larve de tipule ; premières photos dans le texte d'un
+  article), calendrier de l'année, traitement en 6 étapes, questions sur l'hiver et sur les insecticides ; liens depuis oiseaux,
+  pelouse jaune en hiver, taches jaunes et regarnissage d'automne. Forums : rien de récent en France sur ce sujet.
+  Pas écrit, la base n'en parle pas : les larves de cétoine du compost et du terreau, confondues avec les vers blancs (environ
+  500 affichages en 90 jours pour « vers blancs terre », « ver de terreau blanc »…). À proposer à Jordan avec les prochains
+  ajouts à la base (altitude, fin janvier).
+- 29/12/2026 — Sauvegarde : remise en place essayée sur la vraie base de STA. Deux lignes de test, effacées par la tâche de nuit,
+  remises depuis la copie du 26/12 (contrôle à blanc : 2 manquantes ; remise : 2 ; contenu identique, nombre de 20 chiffres
+  compris ; aucune autre ligne touchée). Copies de nuit de la production des 27, 28 et 29/12 : bonnes.
+- 29/12/2026 — STA : nouvelle étape de l'inscription, `inscription_controle` (contrôle anti-robot de Clerk vraiment à l'écran),
+  comptée dans Pilotage → Activité, « Étapes de l'inscription ». Elle dira si ce contrôle arrête des visiteurs après le clic sur
+  « Google » ou « Continuer ». En production avec la prochaine mise en prod. Page « Réponses de groupe » : catalogue refait
+  (12 articles modifiés depuis le 24/12).

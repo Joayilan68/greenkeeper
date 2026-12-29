@@ -98,7 +98,7 @@ const racines = (texte) => texte.toLowerCase().normalize("NFD").replace(/[̀-ͯ]
   .filter(m => (m.length > 2 || m === "ph") && !VIDES.includes(m))
   .map(m => m.length > 5 ? m.slice(0, 5) : m.replace(/(.{3,})[sx]$/, "$1"));
 
-const propre = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\*([^*]+)\*/g, "$1")
+const propre = (s) => s.replace(/<[^>]+>/g, " ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\*([^*]+)\*/g, "$1")
   .replace(/\s+/g, " ").trim();
 
 const articles = [], erreurs = [];
