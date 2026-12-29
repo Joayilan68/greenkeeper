@@ -949,8 +949,9 @@
   la liste ? » en bas de « Mes équipements » (type, marque, modèle), demandes anonymes dans la table
   `equipements_demandes` (serveur uniquement, RLS sans politique), synthèse dans Pilotage → Activité : choix des
   prochains connecteurs et chiffres à présenter aux marques.
-- Stations en attente de l'accord écrit de leur marque pour une app payante : Netatmo (ses conditions l'exigent) et Davis (sans
-  réponse) ; décision de Jordan du 12/12/2026 (choix B) : cachées dans « Mes équipements », refusées par `api/objets.js` et
+- Stations en attente de l'accord écrit de leur marque pour une app payante : Netatmo (ses conditions l'exigent) et Davis (son
+  support renvoie, le 29/12/2026, vers l'équipe de l'API, sur le Discord où notre question attend depuis le 21/10 ; leur
+  documentation n'en dit rien) ; décision de Jordan du 12/12/2026 (choix B) : cachées dans « Mes équipements », refusées par `api/objets.js` et
   absentes des consignes de Bob et de la politique de confidentialité (6.3) en production, testables sur STA (`station` de
   `src/lib/enAttente.json`). Une marque qui donne son accord sort de la liste.
 - Netatmo (station) : connexion OAuth (accès en lecture `read_station`), adresse de retour `https://<domaine>/api/objets`
@@ -961,7 +962,7 @@
   les 3 h) : à garder sous cette limite si la fréquence change. Webhooks de Netatmo non utilisés (lecture de la station).
 - Davis (station) : « API Key v2 » et secret créés par l'utilisateur sur weatherlink.com (API WeatherLink v2), chiffrés ;
   relevé des capteurs extérieurs (ISS) d'un WeatherLink Live ou d'une console WeatherLink, toutes les 15 min avec l'offre
-  gratuite ; ignoré au-delà de 3 h.
+  gratuite ; relu au plus toutes les 15 min aussi (`FRAICHEUR_DAVIS_MS`), comme écrit à Davis ; ignoré au-delà de 3 h.
 - Ecowitt (station, capteur de sol) : « Application Key » et « API Key » créées par l'utilisateur sur son compte Ecowitt
   (API v3 ; sur le site seulement, page de profil par l'icône du compte, d'après l'aide d'Ecowitt), collées dans « Mes
   équipements », chiffrées ; aucune clé de Mongazon360. Accord écrit du support Ecowitt du 8/12/2026, en réponse à notre demande sur l'usage dans une app

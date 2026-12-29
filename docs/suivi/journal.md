@@ -3095,3 +3095,10 @@ du premier onglet).
   jour même (« Go prod LawnMaster ») : mention d'Instagram posée par l'API, encadré des guides classé par prix (LawnMaster en premier dans
   les 4 guides sur la tonte), guide des robots
   complété (« Quel robot tondeuse choisir ? »), en 3 langues.
+- 29/12/2026 — Vidéo du 6/01 (robot tondeuse LawnMaster) validée par Jordan dans Pilotage → Réseaux ; la fin de sa phrase du même jour
+  sur cette vidéo n'y change rien.
+- 29/12/2026 — Davis : réponse du support technique, transmise par Jordan. Il ne peut pas donner l'accord écrit pour une app payante : la
+  décision revient à l'équipe de l'API, à joindre sur le Discord WeatherLink Developers, où notre question attend depuis le 21/10
+  (nouveau message le 20/12). Leur documentation (relue ce jour) ne parle pas d'usage commercial. Réponse préparée pour Jordan :
+  garder la demande ouverte et la transmettre à cette équipe. Les stations Davis restent cachées en production. Lecture d'une station
+  Davis ramenée à une fois toutes les 15 minutes au plus, comme écrit dans notre demande (10 auparavant ; STA).
