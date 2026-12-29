@@ -463,18 +463,17 @@
   l'en-tête `app` de l'article, sinon par mots-clés ; liens balisés `encart=<thème>-<position>`, enregistré avec la
   page_view de l'app (`src/lib/mesure.js`).
 - Promesse d'hiver (levier d'activation, décision de Jordan du 10/12/2026, en prod depuis le 14/12/2026) : thème
-  « printemps » du catalogue (compte à rebours jusqu'à la 1re tonte et plan de printemps du compte gratuit, `/printemps` ;
+  « printemps » du catalogue (compte à rebours jusqu'à la 1re tonte et plan de printemps, `/printemps` ;
   `fin` au 28/02/2027, à prolonger chaque hiver) ; de décembre à février, à l'heure de Paris, le bandeau des articles et le
   bouton fixe le proposent à la place de « Ouvrir l'app » (éléments `data-hiver`, liens `printemps-bandeau` et
-  `printemps-bouton`) ; sur l'accueil visiteur, sous la météo de la commune, la date de sa 1re tonte et le lien vers la
-  création de compte (`cta_click`, source `visiteur-printemps`).
-- Plan de printemps sans compte (29/12/2026 ; STA, fermé en production : `planVisiteur` de `enAttente.json`) : « Voir mon plan de
-  printemps » menait un visiteur à la création de compte, où il s'arrêtait. `/printemps` lui montre maintenant les dates et la liste
-  d'achats de sa commune, ou de la région choisie sur la page calendrier (`?region=`) : `src/pages/PrintempsVisiteur.jsx`, mêmes règles
-  que la page du compte (`src/lib/printemps.js`, `EtapesPrintemps.jsx`). Ensuite seulement : le compte gratuit (la page d'inscription
-  rappelle alors ce plan, son déroulé ne change pas : décision de Jordan du 26/12/2026) ou l'alerte « première tonte ». Texte et lien
-  d'un visiteur : `sansCompte` du thème « printemps » (`argumentsApp.json`, `themesApp.js`). Comptée comme une entrée dans l'app
-  (`ENTREES_APP`, `api/stats.js`).
+  `printemps-bouton`) ; sur l'accueil visiteur, sous la météo de la commune, la date de sa 1re tonte et le lien vers son
+  plan (`encart=visiteur-printemps`).
+- Plan de printemps sans compte (go de Jordan et prod le 29/12/2026) : « Voir mon plan de printemps » menait un visiteur à la création
+  de compte, où il s'arrêtait. `/printemps` lui montre maintenant les dates et la liste d'achats de sa commune, ou de la région choisie
+  sur la page calendrier (`?region=`) : `src/pages/PrintempsVisiteur.jsx`, mêmes règles que la page du compte (`src/lib/printemps.js`,
+  `EtapesPrintemps.jsx`). Ensuite seulement : le compte gratuit (la page d'inscription rappelle alors ce plan, son déroulé ne change
+  pas : décision de Jordan du 26/12/2026) ou l'alerte « première tonte ». Texte et lien d'un visiteur : `sansCompte` du thème
+  « printemps » (`argumentsApp.json`, `themesApp.js`). Comptée comme une entrée dans l'app (`ENTREES_APP`, `api/stats.js`).
 - Conseils en mode app (en prod depuis le 22/11/2026, demandes de Jordan des 29 et 30/10/2026) : liste et lecture des articles dans
   l'app, avec la barre du bas (`/lire`, `/lire/<slug>` : `src/pages/ConseilsApp.jsx`, chargée à la demande) ; contenu écrit
   au build dans `dist/conseils-app` (`scripts/seo-build.mjs`) ; encarts : visiteur, les 3 du site aux mêmes places (textes du
@@ -730,9 +729,9 @@
   de l'email du vendredi, en français seulement : inscrit avec la même confirmation.
 - Où la demander : page « Le calendrier de ma pelouse » en français et en allemand, sous les dates de la commune (`scripts/alerteTonte.mjs`) ;
   accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). Région
-  choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion` ; avec le plan de printemps sans compte, STA). « Les dates
+  choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion`). « Les dates
   de votre commune » mène à cette page depuis 11 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
-  place du 1er encart ; cachée par le quiz d'hiver. Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
+  place du 1er encart et de la question du quiz d'hiver (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
   en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
 - Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le
   serveur. Pilotage → Activité : part des lectures qui mènent à l'app ou à un email laissé (objectif du 30/06 : 12 %) ; Pilotage → Réseaux,
@@ -765,7 +764,8 @@
   devant compte gratuit, puis compte le plus ancien ; gagnant désigné au plus tard le 7/02 et prévenu par email au plus
   tard le 10/02 ; comptes de test et admins exclus (`compteExclu`, `api/auth.cjs`). Suivi et plus assidus : Pilotage → Activité. Remise :
   Premium offert 12 mois (Pilotage → Finances), ou, s'il est déjà abonné, coupon Stripe à 100 % sur ses 12 prochains mois.
-- Quiz pour les visiteurs (décision de Jordan du 3/11/2026) : dans chaque article Conseils, après « En bref », la question 1
+- Quiz pour les visiteurs (décision de Jordan du 3/11/2026) : dans chaque article Conseils, sauf les 11 qui proposent « Les dates de votre
+  commune » (sa décision du 29/12/2026 : 10 réponses en 9 semaines, aucun joueur de plus), après « En bref », la question 1
   du quiz de la semaine et ses 3 choix, jamais la réponse ni l'explication dans la page (`scripts/quizArticle.mjs`, semaine
   calculée dans la page) ; après la réponse, invitation à créer un compte (lien `encart=quiz-question`, réponse comptée dans
   `funnel_events`, étape `quiz_question`) ; l'encart après « En bref » lui laisse sa place pendant la ligue. Carte « Et cette
@@ -1048,7 +1048,8 @@
   point du lundi ; depuis le 7/12/2026, comptées au premier geste d'une personne sur la page : molette, doigt,
   clic ou touche, jamais le simple mouvement de souris que le navigateur envoie seul, `src/lib/gesteHumain.js`, même
   règle pour les lectures d'articles, la page partenaires et toutes les étapes de l'entonnoir ; décision de Jordan du
-  7/12/2026, après les pics de robots non déclarés du 30/11 au 7/12) → entrées dans l'app (diagnostic d'essai, création de compte, démo avant le 1/11 : `page_view`
+  7/12/2026, après les pics de robots non déclarés du 30/11 au 7/12) → entrées dans l'app (diagnostic d'essai, création de compte, plan de printemps sans compte
+  depuis le 29/12/2026, démo avant le 1/11 : `page_view`
   des visiteurs dans `funnel_events`, mesuré depuis le 9/10) → inscriptions gratuites (date de création du
   compte, admins exclus ; un ancien compte qui revient n'en est pas une : décision de Jordan du 22/11/2026) → abonnements Premium payants (`premium_souscrit`, écrit dans `funnel_events` par le
   webhook Stripe depuis la mise en prod de la refonte ; avant : chiffre de Pilotage → Finances ; `premium_retracte` : remboursé
