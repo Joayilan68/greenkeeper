@@ -680,11 +680,11 @@ async function fetchParcours() {
 
 // Parcours d'acquisition des 30 derniers jours (aujourd'hui compris, heure de Paris), comparé aux 30 jours d'avant, avec les
 // définitions du point KPI du lundi (CLAUDE.md « Mesure de la refonte ») : visites des visiteurs non connectés (1 par appareil
-// et par jour) → entrées dans l'app (essai du diagnostic, création de compte, démo avant le 1/11) → inscriptions (date de
+// et par jour) → entrées dans l'app (essai du diagnostic, plan de printemps sans compte, création de compte, démo avant le 1/11) → inscriptions (date de
 // création du compte Clerk, admins et comptes de test exclus ; un ancien compte qui revient n'en est pas une) → abonnements
 // Premium payants (premium_souscrit).
 // Une mesure née pendant la période précédente n'a pas de comparaison (« avant » vide).
-const ENTREES_APP = ["/essai", "/signup", "/demo"];
+const ENTREES_APP = ["/essai", "/printemps", "/signup", "/demo"];
 const MESURE_DEPUIS = { entrees: "2026-10-09", niveau: "2026-10-09", premium: "2026-10-31", nouveautes: "2026-11-22",
   inscription: "2026-12-22" };
 // Mesures de la mise en prod du 22/11 : photo d'exemple et ce qu'elle donne, partages en image, clics vers Amazon et, depuis,

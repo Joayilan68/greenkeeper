@@ -21,10 +21,12 @@ import Pilotage from "./pages/Pilotage";
 import Parcours from "./pages/Parcours";
 import Bilan from "./pages/Bilan";
 import Printemps from "./pages/Printemps";
+import PrintempsVisiteur from "./pages/PrintempsVisiteur";
 import Equipements from "./pages/Equipements";
 import PlanAnnuel from "./pages/PlanAnnuel";
 import Layout from "./components/Layout";
 import { JardinCouvert } from "./components/HorsCalendrier";
+import { ouvert } from "./lib/ouverture";
 import { WeatherProvider } from "./lib/WeatherContext";
 import { attemptChunkReload, usePilotage } from "./lib/usePilotage";
 import { useSubscription } from "./lib/useSubscription"; // ✅ statut Premium → WeatherProvider (ET₀/sol)
@@ -92,12 +94,13 @@ async function pingPresence(userId) {
 const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|mentions-legales|resilier|renoncer)\/?$/i;
 
 // ── Pages visiteur affichées sans attendre le module de connexion (go de Jordan du 13/12/2026) ─────────────────────
-// Accueil, lecture des conseils, diagnostic d'essai, textes légaux, résiliation et rétractation n'ont pas besoin de Clerk : ils
-// s'affichent tout de suite, même si le module est lent ou bloqué. Un appareil où un compte est connecté garde l'écran de chargement, pour
+// Accueil, lecture des conseils, diagnostic d'essai, plan de printemps, textes légaux, résiliation et rétractation n'ont pas besoin de
+// Clerk : ils s'affichent tout de suite, même si le module est lent ou bloqué. Un appareil où un compte est connecté garde l'écran de chargement, pour
 // ne jamais montrer l'accueil visiteur à un connecté (src/lib/connecteProbable.js : marque posée par l'app, ou cookie de
 // Clerk). L'accueil est aussi écrit dans la page au build (scripts/accueilStatique.mjs), l'app le remplace en se chargeant.
 const MARQUE_CONNECTE = "mg360_connecte";
-const PAGES_VISITEUR = /^\/(lire(\/[^/]*)?|essai|mentions-legales|confidentialite|cgu|cgv|cookies|resilier|renoncer)?\/?$/;
+const PLAN_VISITEUR = ouvert("planVisiteur"); // plan de printemps sans compte (src/pages/PrintempsVisiteur.jsx)
+const PAGES_VISITEUR = new RegExp(`^/(lire(/[^/]*)?|essai|mentions-legales|confidentialite|cgu|cgv|cookies|resilier|renoncer${PLAN_VISITEUR ? "|printemps" : ""})?/?$`);
 
 function pingVisit() {
   if (isRobot() || PAGES_NON_COMPTEES.test(location.pathname)) return;
@@ -298,6 +301,7 @@ function AppRoutes() {
   const { pathname } = useLocation();
 
   if (!authReady && (connecteProbable() || !PAGES_VISITEUR.test(pathname))) return <LoadingScreen />;
+  const planDuCompte = <Layout><JardinCouvert><Printemps /></JardinCouvert></Layout>;
 
   return (
     <Routes>
@@ -333,7 +337,7 @@ function AppRoutes() {
       <Route path="/setup"             element={<PrivateRoute><Layout><Setup /></Layout></PrivateRoute>} />
       <Route path="/classement"        element={<PrivateRoute><Layout><Classement /></Layout></PrivateRoute>} />
       <Route path="/bilan"             element={<PrivateRoute><Layout><JardinCouvert><Bilan /></JardinCouvert></Layout></PrivateRoute>} />
-      <Route path="/printemps"         element={<PrivateRoute><Layout><JardinCouvert><Printemps /></JardinCouvert></Layout></PrivateRoute>} />
+      <Route path="/printemps"         element={PLAN_VISITEUR ? <><Connecte>{planDuCompte}</Connecte><Visiteur><PrintempsVisiteur /></Visiteur></> : <PrivateRoute>{planDuCompte}</PrivateRoute>} />
       <Route path="/equipements"       element={<PrivateRoute><Layout><Equipements /></Layout></PrivateRoute>} />
       <Route path="/plan-annuel"       element={<PrivateRoute><Layout><JardinCouvert><PlanAnnuel /></JardinCouvert></Layout></PrivateRoute>} />
       <Route path="*"                  element={<SignedOut><RedirectToSignIn /></SignedOut>} />

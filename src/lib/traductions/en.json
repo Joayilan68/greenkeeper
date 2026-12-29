@@ -2618,5 +2618,20 @@
  "Gel possible : pas d'arrosage aujourd'hui.": "Frost possible: no watering today.",
  "Gel possible : les programmes ne devraient pas arroser aujourd'hui.": "Frost possible: the schedules shouldn't water today.",
  "Gel possible demain matin : attends un matin plus doux pour arroser.": "Frost possible tomorrow morning: wait for a milder morning to water.",
- "Le portail de Stripe ne répond pas. Réessaie dans quelques minutes.": "The Stripe portal isn't responding. Try again in a few minutes."
+ "Le portail de Stripe ne répond pas. Réessaie dans quelques minutes.": "The Stripe portal isn't responding. Try again in a few minutes.",
+ "Ton plan de printemps — Mongazon360®": "Your spring plan — Mongazon360®",
+ "Les dates de ton printemps, de la révision de la tondeuse au regarnissage, et ta liste d'achats.": "Your dates for spring, from servicing the mower to overseeding, and your shopping list.",
+ "Révision de la tondeuse, première tonte, scarification, regarnissage : vos dates et la liste d'achats pour votre surface, tout de suite et sans compte.": "Mower service, first mow, scarifying, overseeding: your dates and the shopping list for your lawn size, right away and without an account.",
+ "🌱 Garde ton plan de printemps": "🌱 Keep your spring plan",
+ "Gratuit, sans carte bancaire": "Free, no card needed",
+ "🌱 Ton plan de printemps {annee}": "🌱 Your spring plan {annee}",
+ "🌱 Ton plan de printemps": "🌱 Your spring plan",
+ "ou ta région :": "or your region:",
+ "Dates d'une année normale : un hiver doux les avance, un printemps froid les retarde.": "Dates for a normal year: a mild winter brings them forward, a cold spring pushes them back.",
+ "Garde ton plan": "Keep your plan",
+ "Avec un compte gratuit, il s'adapte à ton gazon et à ton matériel, et l'app te prévient le jour venu.": "With a free account, it adapts to your lawn type and your equipment, and the app tells you when the day comes.",
+ "🛒 Ta liste d'achats": "🛒 Your shopping list",
+ "Surface de ta pelouse :": "Size of your lawn:",
+ "Environ {montant} en tout, moins ce que tu as déjà": "About {montant} in total, less what you already have",
+ "🌱 À {nom}, 1re tonte vers le {date}. <0>Voir ton plan de printemps</0> : tes dates et ta liste d'achats, sans compte ›": "🌱 In {nom}, first mow around {date}. <0>See your spring plan</0>: your dates and your shopping list, no account needed ›"
 }

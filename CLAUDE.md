@@ -468,6 +468,13 @@
   bouton fixe le proposent à la place de « Ouvrir l'app » (éléments `data-hiver`, liens `printemps-bandeau` et
   `printemps-bouton`) ; sur l'accueil visiteur, sous la météo de la commune, la date de sa 1re tonte et le lien vers la
   création de compte (`cta_click`, source `visiteur-printemps`).
+- Plan de printemps sans compte (29/12/2026 ; STA, fermé en production : `planVisiteur` de `enAttente.json`) : « Voir mon plan de
+  printemps » menait un visiteur à la création de compte, où il s'arrêtait. `/printemps` lui montre maintenant les dates et la liste
+  d'achats de sa commune, ou de la région choisie sur la page calendrier (`?region=`) : `src/pages/PrintempsVisiteur.jsx`, mêmes règles
+  que la page du compte (`src/lib/printemps.js`, `EtapesPrintemps.jsx`). Ensuite seulement : le compte gratuit (la page d'inscription
+  rappelle alors ce plan, son déroulé ne change pas : décision de Jordan du 26/12/2026) ou l'alerte « première tonte ». Texte et lien
+  d'un visiteur : `sansCompte` du thème « printemps » (`argumentsApp.json`, `themesApp.js`). Comptée comme une entrée dans l'app
+  (`ENTREES_APP`, `api/stats.js`).
 - Conseils en mode app (en prod depuis le 22/11/2026, demandes de Jordan des 29 et 30/10/2026) : liste et lecture des articles dans
   l'app, avec la barre du bas (`/lire`, `/lire/<slug>` : `src/pages/ConseilsApp.jsx`, chargée à la demande) ; contenu écrit
   au build dans `dist/conseils-app` (`scripts/seo-build.mjs`) ; encarts : visiteur, les 3 du site aux mêmes places (textes du
@@ -722,7 +729,8 @@
   30/06 (politique de confidentialité 5.9) ; comprise dans l'export et la suppression du compte qui porte la même adresse. Case facultative
   de l'email du vendredi, en français seulement : inscrit avec la même confirmation.
 - Où la demander : page « Le calendrier de ma pelouse » en français et en allemand, sous les dates de la commune (`scripts/alerteTonte.mjs`) ;
-  accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). « Les dates
+  accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). Région
+  choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion` ; avec le plan de printemps sans compte, STA). « Les dates
   de votre commune » mène à cette page depuis 11 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
   place du 1er encart ; cachée par le quiz d'hiver. Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
   en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.

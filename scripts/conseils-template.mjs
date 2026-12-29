@@ -10,7 +10,9 @@ import { blocMateriel } from "./materielArticle.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { adresse, ARTICLES, aTraduire, ecranApp, enFrancais, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
 const SITE = "https://mongazon360.fr";
+// Une fois ouvert (planVisiteur), le plan de printemps se voit sans compte : textes et page « sansCompte » du catalogue
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
+if (ouverture.ouvert("planVisiteur")) ARGUMENTS.themes = ARGUMENTS.themes.map((th) => ({ ...th, ...th.sansCompte }));
 // Règles de l'app (src/lib/origineVisite.json) écrites dans les pages : source d'une visite, pays et langue du visiteur
 const { etiquettes, sites, fuseaux } = JSON.parse(readFileSync(new URL("../src/lib/origineVisite.json", import.meta.url), "utf8"));
 export const SOURCES = JSON.stringify({ etiquettes, sites });

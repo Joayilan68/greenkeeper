@@ -13,7 +13,7 @@
 import { readFileSync } from "node:fs";
 import { page, lien, esc, typo, THEME, PRINTEMPS, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE, CSS_EMAIL, SCRIPT_LECTURE,
   encartEmail, CALENDRIER_OFFERT, themesRubrique, aImage, etiquette, iconeTheme } from "./conseils-template.mjs";
-import { CSS_ALERTE, encartAlerte, scriptAlerte } from "./alerteTonte.mjs";
+import { avecRegion, CSS_ALERTE, encartAlerte, scriptAlerte } from "./alerteTonte.mjs";
 import { aTraduire, enFrancais, langueSite, t } from "./langueSite.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { zoneDe, zoneDuLieu } from "../src/lib/zoneClimat.mjs";
@@ -264,6 +264,7 @@ const messages = () => Object.fromEntries(Object.entries({
   hors: t("Pas encore de calendrier pour {nom}"),
   montagne: t("⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer."),
   panne: t("La recherche de communes ne répond pas. Choisissez votre région ci-dessous."),
+  ...(avecRegion() && { panneAlerte: t("La recherche de communes ne répond pas. Réessayez dans un instant.") }),
   introuvable: t("Commune introuvable. Vérifiez l'orthographe, tapez le code postal ou choisissez votre région."),
   plusieurs: t("{n} communes trouvées : choisissez la vôtre."), recherche: t("Recherche de votre commune…"),
   position: t("Position non disponible. Tapez votre commune ou choisissez votre région."),
@@ -303,7 +304,7 @@ else if(navigator.clipboard)navigator.clipboard.writeText(t+" "+l).then(function
 const recherche = () => `var C=${JSON.stringify({ france: enFrancais() ? CLIMAT.france : [], defaut: CLIMAT.defaut, pays: paysDe(langueSite().code), antimousse: ACTIONS.antimousse.pays })};
 ${zoneDe}
 ${zoneDuLieu}
-var K="mg360_visiteur_commune",f=q("#commune"),champ=q("#ville"),choix=q("#communes"),etat=q("#etat-commune"),numero=0,minuteur;
+var K="mg360_visiteur_commune",f=q("#commune"),champ,choix,etat,voie,numero=0,minuteur;
 var ancre=location.hash.slice(1),demande="",avant=document.referrer.split(/[?#]/)[0],origine=/\\/(conseils|ratgeber)$/.test(avant)?"rubrique":/\\/(conseils|ratgeber)\\/[^/]+$/.test(avant)?"article":"lien";
 if(/^commune=/.test(ancre)){try{demande=decodeURIComponent(ancre.slice(8)).trim().slice(0,80);}catch(e){}history.replaceState(null,"",location.pathname+location.search);}
 if("IntersectionObserver" in window)new IntersectionObserver(function(e){document.body.classList.toggle("commune-vue",e[0].isIntersecting);}).observe(f);
@@ -322,27 +323,32 @@ if(!zone){titre.textContent=M.hors.replace("{nom}",lieu.nom);}
 else{placer(zone);entete(lieu.nom?a(lieu.nom):Z[zone].ou);
 q(".zone-nom",res).textContent=(${enFrancais() ? `lieu.pays&&lieu.pays!=="FR"?"Mêmes dates que notre zone "+Z[zone].l+" ("+Z[zone].r+").":"Zone "+Z[zone].l+" : "+Z[zone].r+"."` : `Z[zone].l+" ("+Z[zone].r+")."`})+" "+M.normale;
 if(lieu.alt>=${CLIMAT.altitudeMax})q("#montagne").textContent=M.montagne.replace("{nom}",lieu.nom).replace("{alt}",Math.round(lieu.alt)+"\\u00a0m");}
-${avecAlerte() ? "proposerAlerte(lieu,zone);" : ""}res.hidden=false;if(lieu.nom){champ.value=lieu.nom;if(lieu.lat)try{localStorage.setItem(K,JSON.stringify(lieu));}catch(e){}}
-if(acces!=="memoire"){res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});titre.focus({preventScroll:true});}
+${avecAlerte() ? "proposerAlerte(lieu,zone);" : ""}res.hidden=false;if(lieu.nom){q("#ville").value=lieu.nom;if(lieu.lat)try{localStorage.setItem(K,JSON.stringify(lieu));}catch(e){}}
+${enFrancais() ? `/* Plan de printemps de l'app, sans compte : pour la région choisie, sinon pour la commune gardée sur l'appareil */
+qa('a[href*="/printemps?"]').forEach(function(l){var u=new URL(l.href);if(lieu.zone)u.searchParams.set("region",zone);else u.searchParams.delete("region");l.href=u.href;});
+` : ""}if(acces!=="memoire"){var ou=acces==="alerte"&&!q("#alerte").hidden?q("#alerte"):res;ou.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});(ou===res?titre:q("input",ou)).focus({preventScroll:true});}
 compter(zone,lieu.pays||null,acces);}
 /* Recherche de commune de l'app (api/communes.cjs) : nom ou code postal, pays couverts d'abord */
 function lieux(nom){return fetch("/api/weather?langue=${langueSite().code}&commune="+encodeURIComponent(nom)).then(function(r){if(!r.ok)throw 0;return r.json();});}
-function proposer(l){choix.textContent="";l.forEach(function(x){var li=document.createElement("li"),b=document.createElement("button"),s=document.createElement("small");b.type="button";b.textContent=x.nom;s.textContent=x.detail;b.appendChild(s);b.addEventListener("click",function(){afficher(x,"commune");});li.appendChild(b);choix.appendChild(li);});choix.hidden=!l.length;}
+function proposer(l){choix.textContent="";l.forEach(function(x){var li=document.createElement("li"),b=document.createElement("button"),s=document.createElement("small");b.type="button";b.textContent=x.nom;s.textContent=x.detail;b.appendChild(s);b.addEventListener("click",function(){afficher(x,voie);});li.appendChild(b);choix.appendChild(li);});choix.hidden=!l.length;}
 function chercher(nom,valider,acces,dep){var n=++numero;if(nom.length<2){choix.hidden=true;return;}
 lieux(nom).then(function(l){if(n!==numero)return;var x=dep&&l.filter(function(x){return sansAccent(x.departement||x.detail)===dep;})[0];if(x)return afficher(x,acces);if(!l.length){choix.hidden=true;if(valider)dire(M.introuvable);return;}
 var s=sansAccent(nom).replace(/^.*\\d{4,5} /,""),exacts=l.filter(function(x){return C.pays[x.pays]&&sansAccent(x.nom)===s;});
-if(valider&&(l.length===1||exacts.length===1))return afficher(exacts[0]||l[0],acces||"commune");
-if(valider)dire(M.plusieurs.replace("{n}",l.length));proposer(l);}).catch(function(){if(n===numero&&valider)dire(M.panne);});}
-champ.addEventListener("input",function(){clearTimeout(minuteur);dire("");minuteur=setTimeout(function(){chercher(champ.value.trim(),false);},300);});
-f.addEventListener("submit",function(e){e.preventDefault();clearTimeout(minuteur);chercher(champ.value.trim(),true);});
-f.addEventListener("keydown",function(e){var b=qa("button",choix),i=b.indexOf(document.activeElement);if(e.key==="Escape"){choix.hidden=true;champ.focus();}
-if(choix.hidden||(e.key!=="ArrowDown"&&e.key!=="ArrowUp"))return;e.preventDefault();i+=e.key==="ArrowDown"?1:-1;(b[i]||champ).focus();});
-document.addEventListener("click",function(e){if(!f.contains(e.target))choix.hidden=true;});
+if(valider&&(l.length===1||exacts.length===1))return afficher(exacts[0]||l[0],acces||voie);
+if(valider)dire(M.plusieurs.replace("{n}",l.length));proposer(l);}).catch(function(){if(n===numero&&valider)dire(${avecRegion() ? `voie==="alerte"?M.panneAlerte:` : ""}M.panne);});}
+/* Champ de recherche : celui de l'en-tête${avecRegion() ? `, et celui de l'alerte quand une région est choisie` : ""} ; acces : par où la commune est donnée */
+function brancher(f,acces){var c=q("input",f),l=q("ul",f),p=q("p",f);function ici(){champ=c;choix=l;etat=p;voie=acces;}
+c.addEventListener("input",function(){ici();clearTimeout(minuteur);dire("");minuteur=setTimeout(function(){chercher(champ.value.trim(),false);},300);});
+f.addEventListener("submit",function(e){e.preventDefault();ici();clearTimeout(minuteur);chercher(champ.value.trim(),true);});
+f.addEventListener("keydown",function(e){var b=qa("button",l),i=b.indexOf(document.activeElement);if(e.key==="Escape"){l.hidden=true;c.focus();}
+if(l.hidden||(e.key!=="ArrowDown"&&e.key!=="ArrowUp"))return;e.preventDefault();i+=e.key==="ArrowDown"?1:-1;(b[i]||c).focus();});
+document.addEventListener("click",function(e){if(!f.contains(e.target))l.hidden=true;});return ici;}
+${avecRegion() ? `brancher(q("#alerte-commune"),"alerte");` : ""}var enTete=brancher(f,"commune");enTete();
 qa("a[data-zone]").forEach(function(l){l.addEventListener("click",function(e){e.preventDefault();afficher({zone:l.getAttribute("data-zone")},"region");});});
 /* Position : nom de la commune (OpenStreetMap), puis la même recherche : la plus proche (30 km au plus) donne le pays et l'altitude */
 function proche(l,la,lo){var m=null,d=.1;l.forEach(function(x){var e=Math.pow(x.lat-la,2)+Math.pow((x.lon-lo)*.7,2);if(e<d){d=e;m=x;}});return m;}
 var pos=q("#position");if(navigator.geolocation)pos.hidden=false;
-pos.addEventListener("click",function(){dire(M.recherche);navigator.geolocation.getCurrentPosition(function(g){var la=g.coords.latitude,lo=g.coords.longitude;
+pos.addEventListener("click",function(){enTete();dire(M.recherche);navigator.geolocation.getCurrentPosition(function(g){var la=g.coords.latitude,lo=g.coords.longitude;
 fetch("https://nominatim.openstreetmap.org/reverse?lat="+la+"&lon="+lo+"&format=json&accept-language=${langueSite().code}").then(function(r){return r.json();}).then(function(d){var v=d.address||{},nom=v.city||v.town||v.village||v.municipality||"",p=String(v.country_code||"").toUpperCase(),land=((C.pays[p]||{}).regions||{})[v.state];if(!nom)throw 0;
 return lieux(nom).then(function(l){afficher(proche(l,la,lo)||{nom:nom,lat:la,lon:lo,pays:p,departement:(land?v.state:v.county)||"",alt:null},"position");});}).catch(function(){dire(M.panne);});
 },function(){dire(M.position);},{timeout:10000,maximumAge:6e5});});

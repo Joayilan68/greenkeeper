@@ -158,7 +158,6 @@
  "demain": "morgen",
  "dans {n} jours": "in {n} Tagen",
  "dans {n} mois": "in {n} Monaten",
- "Dates d'une année normale : un hiver doux les avance, un printemps froid les retarde.": "Termine eines normalen Jahres: Ein milder Winter zieht sie vor, ein kalter Frühling verschiebt sie nach hinten.",
  "Pas encore de calendrier pour {nom}": "Noch kein Kalender für {nom}",
  "⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ {nom} liegt auf {alt} Höhe: Diese Termine sind nicht für die Berge gemacht, wo der Frühling später kommt. Warte mit dem ersten Mähen auf 8 °C Bodentemperatur, mit der Aussaat auf 10 °C.",
  "La recherche de communes ne répond pas. Choisissez votre région ci-dessous.": "Die Ortssuche antwortet nicht. Wähle unten deine Region.",
@@ -222,5 +221,9 @@
  "Un instant…": "Einen Moment…",
  "Confirmer mon alerte": "Erinnerung bestätigen",
  "Arrêter mon alerte": "Erinnerung beenden",
- "Voir le calendrier de ma pelouse": "Meinen Rasenkalender ansehen"
+ "Voir le calendrier de ma pelouse": "Meinen Rasenkalender ansehen",
+ "La recherche de communes ne répond pas. Réessayez dans un instant.": "Die Ortssuche antwortet nicht. Versuch es gleich noch einmal.",
+ "Continuer": "Weiter",
+ "🔔 Soyez prévenu au bon moment": "🔔 Wir sagen dir rechtzeitig Bescheid",
+ "{ligne}, sans compte": "{ligne}, ohne Konto"
 }
