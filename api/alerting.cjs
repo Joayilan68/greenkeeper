@@ -75,12 +75,14 @@ function diagnosticRobot(userAgent, details = {}, maintenant = Date.now()) {
 // Alertes de la STA (préversions) : signalées dans l'objet et l'en-tête de l'email
 const STA = process.env.VERCEL_ENV !== "production";
 
+const emojiDe = ({ severity, details }) => details?.["À faire"] ? "📩" : { error:"🔴", warning:"🟠", info:"🔵" }[severity] || "🔴";
+
 function buildAlertHtml({ kind, message, severity, source, details, count }) {
-  const emoji = { error:"🔴", warning:"🟠", info:"🔵" }[severity] || "🔴";
-  const label = { error:"ERREUR", warning:"AVERTISSEMENT", info:"INFO" }[severity] || "ERREUR";
+  const aFaire = details?.["À faire"]; // demande d'un client (signalerDemande)
+  const label = aFaire ? "DEMANDE À TRAITER" : { error:"ERREUR", warning:"AVERTISSEMENT", info:"INFO" }[severity] || "ERREUR";
   const color = { error:"#c62828", warning:"#e65100", info:"#1565c0" }[severity] || "#c62828";
   const diagnostic = details?.Diagnostic;
-  const rows  = Object.entries(details || {}).filter(([k]) => k !== "Diagnostic").map(([k, v]) => `
+  const rows  = Object.entries(details || {}).filter(([k]) => k !== "Diagnostic" && k !== "À faire").map(([k, v]) => `
         <div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
           <span style="color:#81c784;font-size:12px;">${esc(k)}</span>
           <div style="color:#e8f5e9;font-size:12px;font-weight:600;word-break:break-all;">${esc(typeof v === "object" ? JSON.stringify(v) : v)}</div>
@@ -94,9 +96,13 @@ function buildAlertHtml({ kind, message, severity, source, details, count }) {
   </div>
   <div style="padding:24px;">
     <div style="border:1px solid ${color};border-radius:12px;padding:16px;margin-bottom:20px;">
-      <div style="color:#fff;font-size:16px;font-weight:800;">${emoji} ${label}</div>
-      <div style="color:#ef9a9a;font-size:13px;margin-top:4px;">${esc(kind)}</div>
+      <div style="color:#fff;font-size:16px;font-weight:800;">${emojiDe({ severity, details })} ${label}</div>
+      <div style="color:${aFaire ? "#ffcc80" : "#ef9a9a"};font-size:13px;margin-top:4px;">${esc(kind)}</div>
     </div>
+    ${aFaire ? `<div style="border:1px solid #ffcc80;border-radius:10px;padding:12px 16px;margin-bottom:20px;">
+      <div style="color:#ffcc80;font-size:14px;font-weight:700;">👉 À faire</div>
+      <div style="color:#e8f5e9;font-size:14px;line-height:1.6;margin-top:4px;">${esc(aFaire).replace(/\n/g, "<br/>")}</div>
+    </div>` : ""}
     ${diagnostic ? `<div style="border:1px solid #ffcc80;border-radius:10px;padding:12px 16px;margin-bottom:20px;">
       <div style="color:#ffcc80;font-size:14px;font-weight:700;line-height:1.5;">${esc(diagnostic)}</div>
       <div style="color:#e8f5e9;font-size:12px;margin-top:4px;">Diagnostic automatique ; l'alerte est envoyée quand même.</div>
@@ -115,11 +121,10 @@ function buildAlertHtml({ kind, message, severity, source, details, count }) {
 }
 
 async function sendAlertEmail(event, count = 1) {
-  const emoji = { error:"🔴", warning:"🟠", info:"🔵" }[event.severity] || "🔴";
   await envoyerEmail({
     from:    "Mongazon360 Pilotage <bonjour@mongazon360.fr>",
     to:      [ALERT_TO],
-    subject: `${emoji} [MG360]${STA ? " [STA]" : ""} ${event.kind}${event.details?.Diagnostic ? " · 🤖 robot très probable" : ""}`.slice(0, 150),
+    subject: `${emojiDe(event)} [MG360]${STA ? " [STA]" : ""} ${event.kind}${event.details?.Diagnostic ? " · 🤖 robot très probable" : ""}`.slice(0, 150),
     html:    buildAlertHtml({ ...event, count }),
   });
 }
@@ -195,6 +200,11 @@ async function reportServerError(kind, err, details = {}) {
   });
 }
 
+// Demande d'un client à traiter (résiliation pour un motif légitime) : même circuit qu'une erreur (email, Pilotage → Bugs), annoncée
+// comme une demande, avec ce qu'il faut faire (détail « À faire »)
+const signalerDemande = (kind, message, aFaire, details = {}) =>
+  recordError({ source: "server", severity: "warning", kind, message, details: { "À faire": aFaire, ...details } });
+
 // Signal de vie (tâches planifiées…) : table system_status
 async function setStatus(key, value) {
   try {
@@ -210,4 +220,4 @@ async function getStatus(key) {
   } catch { return null; }
 }
 
-module.exports = { recordError, reportServerError, setStatus, getStatus, fingerprint };
+module.exports = { recordError, reportServerError, signalerDemande, setStatus, getStatus, fingerprint };

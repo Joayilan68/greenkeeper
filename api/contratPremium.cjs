@@ -14,7 +14,7 @@ const Stripe = require("stripe");
 const { verifiedUserId } = require("./auth.cjs");
 const { aTraduire } = require("./langue.cjs");
 const { enFrance } = require("./parcoursEngine.cjs");
-const { reportServerError } = require("./alerting.cjs");
+const { reportServerError, signalerDemande } = require("./alerting.cjs");
 const { adresseSite } = require("./cadreEmail.cjs");
 const emails = require("./confirmationAbonnement.cjs");
 
@@ -140,9 +140,11 @@ function finDemandee(sub, date) {
 // Résiliation : à la fin de la période payée ; un paiement refusé : tout de suite, plus rien n'est prélevé
 async function resilier({ stripe, d, sub, user }) {
   const details = { "Abonnement Stripe": sub.id }, impaye = ["past_due", "unpaid"].includes(sub.status);
+  const contrat = user.publicMetadata?.contrat || await resumeContrat(sub), { encorePossible } = await import("../src/lib/retractation.mjs");
+  const renoncer = !impaye && encorePossible(contrat.renoncer) ? contrat.renoncer : null; // remboursement complet encore possible : le dire
   const finPayee = emails.finPeriode(sub), prevue = sub.cancel_at || (sub.cancel_at_period_end ? finPayee : Infinity);
   const fin = impaye ? d.le / 1000 : Math.min(prevue, finDemandee(sub, d.fin === "date" && d.date));
-  await etape("accusé de réception de la résiliation", async () => emails.envoyerResiliationDeclaree(d, { sub, user, fin, immediate: impaye, contrat: await resumeContrat(sub) }), details);
+  await etape("accusé de réception de la résiliation", async () => emails.envoyerResiliationDeclaree(d, { sub, user, fin, immediate: impaye, contrat, renoncer }), details);
   if (impaye) await etape("arrêt de l'abonnement", () => arreter(stripe, sub.id, "resiliation"), details);
   else {
     await etape(`résiliation à la date du ${new Date(fin * 1000).toISOString().slice(0, 10)}`, () => stripe.subscriptions.update(sub.id, {
@@ -150,10 +152,14 @@ async function resilier({ stripe, d, sub, user }) {
       metadata: { resiliation_le: d.le.toISOString() } }), details);
   }
   if (d.fin === "motif") {
-    await reportServerError("Résiliation pour un motif légitime — à examiner, réponse promise sous 2 jours ouvrés",
-      new Error("Motif et adresse : copie de l'accusé de réception, dans la boîte contact@"), details);
+    await signalerDemande("Résiliation pour un motif légitime, réponse promise sous 2 jours ouvrés",
+      `Motif et adresse : copie de l'accusé de réception, dans la boîte contact@ (abonnement ${sub.id})`,
+      ["1. Lis le motif dans la boîte contact@.", "2. Réponds à la personne sous 2 jours ouvrés.",
+        "3. Motif accepté : dans Stripe, annule l'abonnement tout de suite et rembourse la période non utilisée.",
+        "Motif refusé : rien de plus, Premium s'arrête à la fin de la période payée.",
+        renoncer && "Cette personne est encore dans ses 14 jours : son email lui propose aussi le remboursement complet, sans motif."].filter(Boolean).join("\n"), details);
   }
-  return impaye ? { montant: 0 } : { fin: new Date(fin * 1000).toISOString() };
+  return impaye ? { montant: 0 } : { fin: new Date(fin * 1000).toISOString(), renoncer };
 }
 
 // Rétractation dans les 14 jours : abonnement arrêté tout de suite, paiement remboursé en entier avec un avoir
