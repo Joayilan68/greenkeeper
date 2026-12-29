@@ -58,7 +58,7 @@ const COURTE = {
   logoBox: { display: "none" },
   card: { "&.cl-signUp-start": { padding: "16px 24px 18px", gap: "0px" }, "&.cl-signUp-start .cl-header": { display: "none" }, "&.cl-signUp-start .cl-main": { gap: "12px" },
     "&.cl-signUp-start .cl-form": { gap: "16px" }, "&.cl-signUp-start .cl-form > :first-of-type": { gap: "12px" } },
-  socialButtonsBlockButton: { minHeight: "38px", boxShadow: "inset 0 0 0 1px rgba(165,214,167,0.6)" },
+  socialButtonsBlockButton: { minHeight: "38px", "&[data-variant]": { boxShadow: "0 0 0 1px rgba(165,214,167,0.6)" } },
   formFieldInput: { minHeight: "36px" },
   formButtonPrimary: { minHeight: "38px" },
 };
