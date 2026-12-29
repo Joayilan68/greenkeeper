@@ -34,6 +34,11 @@ export function getCapturedUTM() {
   };
 }
 
+// Campagne de la visite : celle de l'adresse (la capture n'est pas encore faite au premier affichage), sinon celle de l'arrivée
+export function campagneDeLaVisite() {
+  try { return new URLSearchParams(window.location.search).get("utm_campaign") || getCapturedUTM().campaign; } catch { return ""; }
+}
+
 export function clearCapturedUTM() {
   try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
 }

@@ -765,7 +765,9 @@
 - Quiz retiré du site (décision de Jordan du 29/12/2026, en prod le jour même) : la question de la semaine, posée dans les articles et sur
   la page Conseils depuis le 7/11, a reçu 10 réponses en 9 semaines et n'a amené aucun joueur ; encart et tuile « Quiz d'hiver »
   retirés du catalogue `argumentsApp.json`. Dernier état : commit `ab71c53`. La ligue continue dans l'app jusqu'au 30/01. Pour un
-  visiteur, il reste la carte de la ligue sur l'accueil et celle du quiz sous le diagnostic d'essai (retirées sur STA, go de Jordan attendu).
+  visiteur, il reste la carte de la ligue sur l'accueil et celle du quiz sous le diagnostic d'essai (sur STA, go de Jordan attendu : la
+  première montrée seulement à qui vient d'une publication de la ligue ou d'un résultat partagé, `campagneDeLaVisite` de
+  `src/lib/useUTMCapture.js` ; la seconde retirée).
 
 ## Offres et Premium offerts
 - Premium offert (famille, bêta…) : règle unique `api/premium.cjs` (date de fin incluse, vide = à vie), gestion

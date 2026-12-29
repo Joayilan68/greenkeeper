@@ -3084,4 +3084,6 @@ du premier onglet).
   catalogue, phrases sur la ligue retirées des articles de décembre et de janvier. Page Conseils : la bande du calendrier et les guides
   du printemps ne se cachent plus certaines semaines (ils le faisaient pour ne pas donner les réponses du quiz). La ligue continue dans
   l'app jusqu'au 30/01 pour ses 4 joueurs. Reste une question à Jordan : la carte de la ligue sur l'accueil des visiteurs (5 visites sur
-  191 l'ont touchée depuis le 1/11, aucun compte créé) et celle du quiz sous le diagnostic d'essai (aucun clic), retirées sur STA.
+  191 l'ont touchée depuis le 1/11, aucun compte créé) et celle du quiz sous le diagnostic d'essai (aucun clic). Sur STA, la première ne
+  se montre plus qu'à qui vient d'une publication de la ligue ou d'un résultat partagé (la vidéo du 3/01 envoie vers l'accueil), la
+  seconde est retirée.

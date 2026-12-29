@@ -7,11 +7,13 @@
 import { useEffect, useState } from "react";
 import { trackFunnel, trackFunnelOncePerSession } from "../lib/funnel";
 import { codeDePro, codeRecu } from "../lib/codeParrainage";
+import { periodeLigue, dateLongue } from "../lib/ligueHiver";
+import { campagneDeLaVisite } from "../lib/useUTMCapture";
 import { RESEAUX } from "../lib/reseaux";
 import { articlesVisiteur, chargerListe, insecables } from "../lib/conseilsApp";
 import { getWMO } from "../lib/lawn";
 import { compteARebours } from "../lib/printemps";
-import { enMontagne, paysCouvert, zoneMeteo } from "../lib/planEntretien";
+import { enFrance, enMontagne, paysCouvert, zoneMeteo } from "../lib/planEntretien";
 import { ouvert } from "../lib/ouverture";
 import { chercherCommunes, communeEvidente, communeDeLaPosition, communeDuPoint, communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import NIVEAUX from "../lib/niveaux.json";
@@ -59,6 +61,8 @@ function conseilDuJour() {
 
 export default function AccueilVisiteur({ articlesDuMoment }) {
   const code = codeRecu(); // arrivé par un lien de parrainage, de créateur ou de paysagiste
+  // Ligue d'hiver : montrée à qui vient d'une de ses publications ou d'un résultat de quiz partagé, à personne d'autre
+  const ligue = campagneDeLaVisite() === "ligue-hiver" ? periodeLigue() : null;
   const saison = SAISONS[Number(jourParis().slice(5, 7))];
   const conseil = conseilDuJour();
 
@@ -153,6 +157,19 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
             border:"1px solid rgba(249,168,37,0.45)", textAlign:"center" }}>
             <div style={{ fontSize:14, fontWeight:800, color:"#ffe082" }}>{codeDePro(code) ? t("🎁 Cadeau de ton paysagiste : 1 an de Premium offert") : t("🎁 Code {code} : 1 mois de Premium offert", { code })}</div>
             <div style={{ fontSize:12, color:G.muted, marginTop:3 }}>{codeDePro(code) ? t("Crée ton compte, l'année offerte s'active toute seule.") : t("Crée ton compte, le mois offert s'active tout seul.")}</div>
+          </Lien>
+        )}
+
+        {/* ── Ligue d'hiver : annoncée 7 jours avant le départ, puis jusqu'à fin janvier ── */}
+        {ligue && ligue.statut !== "terminee" && langueActive() === "fr" && enFrance(commune) && (
+          <Lien data-tuile="visiteur-ligue" {...versSignup("ligue_hiver")} style={{ ...carte, display:"block",
+            background:"linear-gradient(135deg,rgba(100,181,246,0.18),rgba(13,43,26,0.6))", border:"1px solid rgba(144,202,249,0.4)" }}>
+            <div style={{ fontSize:15, fontWeight:900, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+              <span>❄️ Ligue d'hiver : 1 an de Premium à gagner</span><span style={{ fontSize:18 }}>→</span>
+            </div>
+            <div style={{ fontSize:12.5, fontWeight:700, marginTop:3, color:G.muted }}>
+              {ligue.statut === "annonce" ? `Départ le dimanche ${dateLongue(ligue.debut)} : ` : ""}un défi et un quiz gazon par semaine, gratuits, jusqu'à fin janvier.
+            </div>
           </Lien>
         )}
 
