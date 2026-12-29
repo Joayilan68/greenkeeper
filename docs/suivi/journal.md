@@ -3088,3 +3088,10 @@ du premier onglet).
   diagnostic d'essai (aucun clic depuis novembre) ; la carte de la ligue de l'accueil des visiteurs (touchée par 5 visites sur 191 depuis
   le 1/11, aucun compte créé) ne se montre plus qu'à qui vient d'une publication de la ligue ou d'un résultat partagé, car la vidéo du
   3/01 envoie vers l'accueil. Capture de l'accueil du kit presse refaite sans la ligue, pour les premiers messages aux rédactions (5/01).
+- 29/12/2026 — Réponses de Jordan : messages à la presse validés (premiers envois le 5/01) ; publication avant/après du 8/01 validée ;
+  vidéo « chien et taches jaunes » du 6/01 refusée : il veut le même sujet que le 4/01 (soldes, robot tondeuse), puis « mets en avant du
+  LawnMaster car on prend 5 % sur chaque vente ». Nouvelle vidéo du 6/01, à valider : « Soldes : quel robot tondeuse choisir ? » (surface,
+  hauteur de coupe, guidage, puis le robot LawnMaster), mention « Collaboration commerciale » dans la vidéo et les textes. En prod le
+  jour même (« Go prod LawnMaster ») : mention d'Instagram posée par l'API, encadré des guides classé par prix (LawnMaster en premier dans
+  les 4 guides sur la tonte), guide des robots
+  complété (« Quel robot tondeuse choisir ? »), en 3 langues.

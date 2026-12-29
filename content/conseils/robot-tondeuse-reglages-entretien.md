@@ -3,7 +3,7 @@ title: Robot tondeuse : réglages, hauteur de coupe et entretien
 description: Hauteur de coupe, horaires, lames, nettoyage, hérissons : bien régler et entretenir son robot tondeuse pour un gazon impeccable, saison après saison.
 saison: ete
 date: 2026-09-25
-maj: 2026-10-11
+maj: 2026-12-29
 produits: tonte
 tondeuses: robot
 ---
@@ -16,6 +16,16 @@ Le robot tondeuse a conquis les jardins : il tond un peu chaque jour, sans bruit
 > - **Lames** : à remplacer toutes les 4 à 8 semaines ; des lames usées arrachent l'herbe.
 > - **Pas de tonte** sous la pluie, sur un sol détrempé ou par gel.
 > - **L'hiver** : le robot se range au sec et hors gel.
+
+## Quel robot tondeuse choisir ?
+
+Trois points à vérifier avant d'acheter :
+
+- **La surface** : celle annoncée par le fabricant doit couvrir toute votre pelouse.
+- **La hauteur de coupe** : 7 cm au moins, pour garder un gazon universel entre 6 et 7 cm en été ; 8 cm, c'est encore mieux pendant une canicule.
+- **Le guidage** : avec un câble périphérique, à poser avant la première tonte ; ou sans câble, par satellite (il faut un jardin dégagé) ou par caméra (il faut des bordures bien nettes : pavés, gravier, paillis foncé).
+
+Les robots de notre [matériel conseillé](#materiel) atteignent ces hauteurs.
 
 ## Pourquoi le robot est bon pour le gazon
 
@@ -59,7 +69,7 @@ Activez le **capteur de pluie** si votre modèle en a un, ou suspendez la tonte 
 
 - Le câble doit être **bien tendu et agrafé** ; il s'enfouit naturellement dans le gazon en quelques semaines.
 - **Respectez les distances** indiquées par le fabricant le long des bordures, massifs et allées.
-- Les robots **sans fil** (guidage GPS/RTK) évitent le câble, mais ont besoin d'une bonne réception satellite : attention aux zones sous les arbres ou près des murs.
+- Les robots **sans fil** évitent le câble. Guidés par **satellite** (GPS/RTK), ils ont besoin d'une bonne réception : attention aux zones sous les arbres ou près des murs. Guidés par **caméra**, ils ont besoin de bordures bien nettes, faciles à distinguer de l'herbe.
 
 ## L'entretien régulier
 

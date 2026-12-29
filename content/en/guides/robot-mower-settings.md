@@ -15,6 +15,14 @@ Robot mowers have won over plenty of gardens: they cut a little every day, quiet
 > - **No mowing** in the rain, on waterlogged soil or in frost.
 > - **Winter**: the robot is stored somewhere dry and frost-free.
 
+## Which robot mower should you choose?
+
+Three things to check before you buy:
+
+- **Lawn size**: the area given by the manufacturer must cover your whole lawn.
+- **Cutting height**: 7 cm at least, to keep an all-purpose lawn at 6–7 cm in summer; 8 cm is even better in a heatwave.
+- **Navigation**: with a boundary wire, to be laid before the first mow; or wire-free, by satellite (your garden needs a clear view of the sky) or by camera (it needs crisp edges: paving, gravel, dark mulch).
+
 ## Why a robot is good for the lawn
 
 - **It takes off very little each time**: it naturally follows the golden rule of never cutting off more than a third of the height.
@@ -57,7 +65,7 @@ Switch on the **rain sensor** if your model has one, or pause mowing on a rainy 
 
 - The wire must be **pulled tight and pegged down**; it disappears into the grass by itself within a few weeks.
 - **Keep to the distances** given by the manufacturer along borders, flower beds and paths.
-- **Wire-free** robots (GPS/RTK navigation) do without the wire, but they need good satellite reception: watch out for areas under trees or close to walls.
+- **Wire-free** robots do without the wire. Guided by **satellite** (GPS/RTK), they need good reception: watch out for areas under trees or close to walls. Guided by **camera**, they need crisp edges that stand out from the grass.
 
 ## Regular care
 

@@ -5,7 +5,8 @@
 # Texte : document « textes » de la page « Voix de Bob » (tiré de l'article et de la base de connaissances) : titre, accroche
 # (couverture, facultative), voix, decor (facultatif : photo du bas de l'image qui montre le sujet, decors/<nom>.jpg ; sinon
 # notre pelouse), bob_devant (facultatif : Bob reste devant la pelouse, sur un sol sombre, quand la vidéo dit de ne pas y
-# marcher ni tondre), scenes [{n, texte, dit?, visuel}] ; dit = ce que la voix de synthèse prononce quand il diffère du
+# marcher ni tondre), mention (facultatif : « Collaboration commerciale », affichée du début à la fin et sur la couverture
+# quand la vidéo met en avant une marque qui nous rémunère), scenes [{n, texte, dit?, visuel}] ; dit = ce que la voix de synthèse prononce quand il diffère du
 # texte affiché (« pé hache », nombres en lettres) ; visuel = éléments de la carte de la scène, de haut en bas :
 #   {"type": "sourcil", "texte"}                                   étiquette en capitales
 #   {"type": "titre", "texte", "taille"?, "ancre"?}                  grand texte blanc
@@ -339,6 +340,8 @@ def carte_scene(k, visuel):
         print(f"  scène {k + 1} : la carte déborde ({bas} px pour {HAUT_CARTE})", file=sys.stderr)
     return pieces, fleches
 
+MENTION = puce(texte["mention"], police(GRAS, 27), (255, 255, 255, 235), VERT_FONCE, marge=(22, 13)) if texte.get("mention") else None
+
 CARTES = [carte_scene(k, s.get("visuel") or [{"type": "titre", "texte": s["texte"]}]) for k, s in enumerate(texte["scenes"])]
 
 def apparition(t, debut, duree=0.45):
@@ -484,6 +487,8 @@ for i in range(n_img):
                 d.polygon([(xe + 12, y), (xe - 10, y - 16), (xe - 10, y + 16)], fill=AMBRE)
     a_carte = min(apparition(tl, 0, 0.35), sortie_a)
     img.alpha_composite(avec_opacite(carte, a_carte), (X, CARTE_Y + int((1 - apparition(tl, 0, 0.35)) * 40)))
+    if MENTION:
+        img.alpha_composite(MENTION, (X + LARGEUR - MENTION.width, CARTE_Y))
     st = sous_titre(t)
     if st:
         img.alpha_composite(st, (X, 905))
@@ -506,6 +511,8 @@ if SOL:
     couv.alpha_composite(SOL, (0, H - SOL.height))
 premier = next((e["texte"] for e in (texte["scenes"][0].get("visuel") or []) if e.get("type") == "sourcil"), "CONSEIL GAZON")
 couv.alpha_composite(sourcil(premier), (X, CARTE_Y))
+if MENTION:
+    couv.alpha_composite(MENTION, (X + LARGEUR - MENTION.width, CARTE_Y))
 titre_couv = bloc_texte(re.sub(r" ([?!:;])", NB + r"\1", texte["titre"]), police(GRAS, 96), BLANC, LARGEUR, 1.12)
 couv.alpha_composite(titre_couv, (X, CARTE_Y + 72))
 couv.alpha_composite(bloc_texte(texte.get("accroche") or "En 45 secondes avec Bob", police(GRAS, 44), VERT_CLAIR, LARGEUR),

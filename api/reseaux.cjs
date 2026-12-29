@@ -16,6 +16,9 @@
 // pourrait la publier deux fois).
 // Voix de synthèse (colonne ia, vidéos de Bob depuis le 18/11/2026) : Meta demande que la vidéo soit déclarée, elle porte
 // alors l'étiquette « Infos sur l'IA » sur Facebook et Instagram (is_ai_generated).
+// Marque qui nous rémunère (colonne collaboration, liens d'affiliation compris) : Meta demande sa mention « Collaboration
+// commerciale », posée sur Instagram à la publication (is_paid_partnership) ; aucune option de l'API pour un Reel Facebook.
+// Elle est toujours écrite aussi dans la vidéo et en tête du texte : si Meta la refuse, la publication part et une alerte le dit.
 
 const { adresseDirecte } = require("./medias.cjs");
 
@@ -97,7 +100,14 @@ async function creerConteneur(compte, pub) {
   const media = pub.video
     ? { media_type: "REELS", video_url: adresseDirecte(pub.video), cover_url: adresseDirecte(pub.visuel), share_to_feed: "true", ...etiquetteIA(pub) }
     : { image_url: adresseDirecte(pub.visuel) };
-  return (await appelMeta(`${compte.instagramId}/media`, { ...media, caption: pub.texte_instagram }, "POST", compte.jeton)).id;
+  const envoyer = (plus) => appelMeta(`${compte.instagramId}/media`, { ...media, ...plus, caption: pub.texte_instagram }, "POST", compte.jeton);
+  if (!pub.collaboration) return (await envoyer({})).id;
+  return (await envoyer({ is_paid_partnership: "true" }).catch(async (e) => {
+    if (e.sansReponse) throw e;
+    await require("./alerting.cjs").reportServerError("Mention « Collaboration commerciale » refusée par Instagram", e, {
+      "Publication": pub.titre, "À faire": "l'ajouter à la main sur la publication Instagram (la vidéo et le texte la portent déjà)" });
+    return envoyer({});
+  })).id;
 }
 
 // Reel Facebook : session d'envoi, vidéo lue par Meta à son adresse publique, puis publication (brouillon pour le test)
@@ -269,7 +279,7 @@ async function testerMeta(supabase) {
     const conteneur = await creerConteneur(compte, { visuel: IMAGE_TEST, texte_instagram: "Test de connexion Mongazon360" });
     if (!await conteneurTraite(compte, conteneur, "le visuel", 12000, 3000)) throw new Error("Instagram n'a pas fini de traiter le visuel de test");
   }
-  const { data: reel, error } = await supabase.from("publications").select("titre, date_publication, video, visuel, texte_facebook, texte_instagram, ia")
+  const { data: reel, error } = await supabase.from("publications").select("titre, date_publication, video, visuel, texte_facebook, texte_instagram, ia, collaboration")
     .not("video", "is", null).in("statut", ["a_valider", "validee"]).gte("date_publication", jourParis())
     .order("date_publication").order("heure").limit(1).maybeSingle();
   if (error) throw error;

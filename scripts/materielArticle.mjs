@@ -51,19 +51,21 @@ if(c){a.href=lienBoutique(A,page,c.ok);compter(c.ok);}
 else if(fenetreBoutique(A,page,T,compter))e.preventDefault();
 else compter(false);});});})();</script>`;
 
-// Encadré d'un article : 3 gammes par catégorie et 4 produits Amazon au plus, puis les tondeuses LawnMaster (pas en production
-// tant que la boutique n'y est pas ouverte : src/lib/enAttente.json) ; renvoi vers le
-// kit de saison de l'app (lienKit)
+// Encadré d'un article (#materiel, lien direct des publications) : 3 gammes par catégorie et 4 produits Amazon au plus ;
+// tondeuses LawnMaster avec celles d'Amazon, de la moins chère à la plus chère ; renvoi vers le kit de saison de l'app (lienKit)
 export function blocMateriel(a, lienKit) {
   const cles = (a.produits || "").split(",").map(x => x.trim()).filter(Boolean);
   const amazon = cles.flatMap(cle => (cle === "tonte" ? tondeuses([...new Set(Object.values(AMAZON_PRODUCTS.tonte.tiers).flat())], a.tondeuses)
     : Object.values(CATALOGUE[cle]?.tiers || {}).slice(0, 3)).map(p => ({ ...p, cle }))).slice(0, 4);
   const boutique = cles.includes("tonte") && ouverture.ouvert("boutique") ? tondeuses(BOUTIQUE.tondeuses, a.tondeuses) : [];
   if (!amazon.length) return "";
-  return `<div class="shop"><h2>🛒 Le matériel conseillé</h2>${amazon.map(p =>
-    ligne(p, "sur Amazon", `rel="sponsored noopener noreferrer" data-amazon="${esc(p.cle)}"`)).join("")}${boutique.map(p =>
-    ligne({ ...p, url: BOUTIQUE.adresse + p.page }, `chez ${BOUTIQUE.nom}`, `rel="sponsored noopener" data-boutique="${esc(p.id)}"`)).join("")}
+  const lignes = [
+    ...amazon.map(p => ({ ...p, html: ligne(p, "sur Amazon", `rel="sponsored noopener noreferrer" data-amazon="${esc(p.cle)}"`) })),
+    ...boutique.map(p => ({ cle: "tonte", prix: p.prix, html: ligne({ marque: BOUTIQUE.nom, ...p, url: BOUTIQUE.adresse + p.page },
+      `chez ${BOUTIQUE.nom}`, `rel="sponsored noopener" data-boutique="${esc(p.id)}"`) })),
+  ].sort((x, y) => cles.indexOf(x.cle) - cles.indexOf(y.cle) || (x.cle === "tonte" ? x.prix - y.prix : 0));
+  return `<div class="shop" id="materiel"><h2>🛒 Le matériel conseillé</h2>${lignes.map(l => l.html).join("")}
 <p class="kit">📱 Dans l'app Mongazon360 : le <b>kit de saison</b> calculé pour votre surface et votre budget. <a href="${lienKit}">Essayer l'app gratuitement</a></p>
 <small>Liens partenaires Amazon : en tant que Partenaire Amazon, Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût pour vous.${boutique.length
-    ? ` ${BOUTIQUE.nom} : même principe, par le réseau d'affiliation Awin.` : ""} Prix indicatifs.</small></div>${boutique.length ? scriptBoutique() : ""}`;
+    ? ` ${BOUTIQUE.nom} : même principe, par le réseau d'affiliation Awin. Tondeuses classées par prix.` : ""} Prix indicatifs.</small></div>${boutique.length ? scriptBoutique() : ""}`;
 }
