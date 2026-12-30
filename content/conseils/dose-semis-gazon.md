@@ -67,7 +67,7 @@ N'oubliez pas de retirer la terrasse, les allées et les massifs. Un exemple : u
 
 ## Répartir les graines à la bonne dose
 
-1. **Attendez un jour sans vent**, sur un sol prêt, ni détrempé ni sec : [préparation d'une pelouse neuve](/conseils/creer-pelouse) ou [préparation d'un regarnissage](/conseils/regarnir-gazon-automne).
+1. **Attendez un jour sans vent**, sur un sol prêt, ni détrempé ni sec : [préparation d'une pelouse neuve](/conseils/creer-pelouse) ou [préparation d'un regarnissage](/conseils/regarnir-pelouse-printemps).
 2. **Partagez le terrain en bandes de 10 m²**, par exemple 2 m × 5 m, avec des piquets et une ficelle.
 3. **Pesez la dose d'une bande** : 350 g pour une pelouse neuve, 250 g pour un regarnissage.
 4. **Semez la moitié en marchant dans un sens, l'autre moitié en croisant** : le second passage comble les manques du premier.

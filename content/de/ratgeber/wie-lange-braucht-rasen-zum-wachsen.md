@@ -67,7 +67,7 @@ Ein Rasen, der am Ende des Fensters gesät wurde, wächst also nicht immer vor d
 - **Halte die Oberfläche** während der 3 Wochen Keimung **feucht**, ohne sie zu durchnässen: Genug Regen ersetzt das Gießen an diesem Tag. Danach gießt du immer seltener.
 - **Kein Dünger**: Unter 8 °C im Boden kann der Rasen keinen Stickstoff aufnehmen.
 - **Nicht mähen**, solange das Gras nicht 8 bis 10 cm hoch ist.
-- **Im Frühjahr**, wenn der Boden wieder 10 °C erreicht, säst du die Stellen nach, die lückig geblieben sind (siehe [Rasen nachsäen](/conseils/regarnir-gazon-automne)).
+- **Im Frühjahr**, wenn der Boden wieder 10 °C erreicht, säst du die Stellen nach, die lückig geblieben sind (siehe [Rasen im Frühjahr nachsäen](/conseils/regarnir-pelouse-printemps)).
 
 Du hast noch nicht gesät? Im November ist es zu spät: Je nach Region endet das Fenster zwischen dem 5. und dem 15. September (siehe [Rasen im November säen](/conseils/semer-gazon-novembre)).
 

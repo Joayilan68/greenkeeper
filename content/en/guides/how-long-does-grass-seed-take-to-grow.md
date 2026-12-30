@@ -67,7 +67,7 @@ So a lawn sown at the end of the window doesn't always have time to settle in be
 - **Keep the surface moist** for the 3 weeks of germination, without soaking it: enough rain replaces that day's watering. After that, water less and less often.
 - **No fertiliser**: with the soil below 8 °C, grass can't take up nitrogen.
 - **No mowing** until the grass reaches 8 to 10 cm.
-- **In spring**, when the soil is back up to 10 °C, re-sow the areas that are still thin (see [overseeding your lawn](/conseils/regarnir-gazon-automne)).
+- **In spring**, when the soil is back up to 10 °C, re-sow the areas that are still thin (see [overseeding in spring](/conseils/regarnir-pelouse-printemps)).
 
 Haven't sown yet? In November it's too late in Ireland: the autumn window closes in mid-October (see [sowing grass in November](/conseils/semer-gazon-novembre)).
 

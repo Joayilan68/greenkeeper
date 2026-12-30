@@ -52,7 +52,7 @@ Seeds only germinate in soil of at least **10 °C**. In Ireland the spring windo
 4. Sow about **25 g per m²** (35 g per m² for a new lawn), in two passes at right angles.
 5. Work the seed down between the blades of grass (light rake or lawn brush), roll lightly, then water with a fine spray.
 
-After that, keep the surface moist without soaking it while the seed germinates, about 3 weeks: a light watering every day, unless it has rained. Don't walk on the young shoots, and mow for the first time when they reach 8 to 10 cm, with a sharp blade (see [sowing grass in spring](/conseils/semer-gazon-printemps) and [when to sow grass](/conseils/quand-semer-gazon)).
+After that, keep the surface moist without soaking it while the seed germinates, about 3 weeks: a light watering every day, unless it has rained. Don't walk on the young shoots, and mow for the first time when they reach 8 to 10 cm, with a sharp blade (see [sowing grass in spring](/conseils/semer-gazon-printemps) and [overseeding in spring](/conseils/regarnir-pelouse-printemps)).
 
 For a new lawn without waiting for seed to come up, turf can be laid from March to May, on soil of at least 8 °C (see [laying turf](/conseils/gazon-en-plaques)).
 

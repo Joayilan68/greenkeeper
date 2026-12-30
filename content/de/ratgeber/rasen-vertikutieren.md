@@ -73,7 +73,7 @@ Unbedingt vermeiden: **Trockenheit und Hitze**, Frost, durchnässten Boden, eine
 
 ## Die Pflege nach dem Vertikutieren
 
-- **Säe lückige Stellen nach**: Die Samen fallen jetzt direkt auf die Erde, das ist der ideale Moment, wenn das Aussaatfenster deiner Region offen ist (siehe [Rasen im Herbst nachsäen](/conseils/regarnir-gazon-automne)).
+- **Säe lückige Stellen nach**: Die Samen fallen jetzt direkt auf die Erde, das ist der ideale Moment, wenn das Aussaatfenster deiner Region offen ist (siehe Rasen nachsäen [im Frühjahr](/conseils/regarnir-pelouse-printemps) oder [im Herbst](/conseils/regarnir-gazon-automne)).
 - **Der Dünger der Saison** hat seinen eigenen Kalender: im Frühjahr der Starterdünger zum Termin deiner Region, im September oder Oktober der Herbstdünger. Auf nachgesäten Stellen wartest du 45 bis 60 Tage nach der Aussaat (siehe [welcher Rasendünger und wann](/conseils/engrais-gazon)).
 - **Gieße**, wenn kein Regen angesagt ist, vor allem nach dem Nachsäen.
 - **Warte, bis das Gras nachgewachsen ist**, bevor du wieder mähst.

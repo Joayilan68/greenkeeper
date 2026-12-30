@@ -23,7 +23,7 @@ Ein müder Rasen voller Moos, kahler Stellen und Unkraut muss nicht unbedingt ko
 | Dein Rasen | Die Lösung |
 |---|---|
 | Lückiges Gras, Moos, Rasenfilz, ein paar kahle Stellen | **Erneuern** (dieser Artikel) |
-| Nur einzelne beschädigte Stellen | **Nachsäen** an diesen Stellen (siehe [Rasen nachsäen](/conseils/regarnir-gazon-automne)) |
+| Nur einzelne beschädigte Stellen | **Nachsäen** an diesen Stellen (siehe Rasen nachsäen [im Frühjahr](/conseils/regarnir-pelouse-printemps) oder [im Herbst](/conseils/regarnir-gazon-automne)) |
 | Mehr Unkraut als Gras, sehr unebene Fläche, Boden, der von Grund auf verbessert werden muss | **Komplette Neuanlage** (siehe [einen Rasen anlegen](/conseils/creer-pelouse)) |
 
 ## Wann erneuert man den Rasen?

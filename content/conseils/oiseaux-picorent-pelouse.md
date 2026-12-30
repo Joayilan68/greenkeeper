@@ -51,7 +51,7 @@ Et si ce ne sont pas des larves ? Des monticules de terre fraîche signalent des
 
 1. **Ratissez** les touffes arrachées et le gazon mort.
 2. **Égalisez** les trous avec un peu de terreau.
-3. **Regarnissez** pendant la fenêtre de semis : en automne s'il est encore temps dans votre région, sinon au printemps (voir [semer du gazon en novembre](/conseils/semer-gazon-novembre) et [regarnir sa pelouse en automne](/conseils/regarnir-gazon-automne)).
+3. **Regarnissez** pendant la fenêtre de semis : en automne s'il est encore temps dans votre région, sinon au printemps (voir [semer du gazon en novembre](/conseils/semer-gazon-novembre) et regarnir sa pelouse [en automne](/conseils/regarnir-gazon-automne) ou [au printemps](/conseils/regarnir-pelouse-printemps)).
 4. **Gardez la surface humide** en pluie fine jusqu'à la levée.
 
 ## Questions fréquentes

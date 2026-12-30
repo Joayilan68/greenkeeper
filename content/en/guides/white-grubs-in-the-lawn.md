@@ -77,7 +77,7 @@ Leatherjackets like mild, damp climates and heavy, wet soil: in Ireland, they ar
 
 1. **Remove the dead grass**: it comes away without effort.
 2. **Scratch the surface** with a rake, and level it with a little fine compost if the soil has sunk.
-3. **Overseed** during the sowing window: in Ireland from 1 September to 15 October, otherwise in spring, from 1 April to 15 May (see [overseeding your lawn](/conseils/regarnir-gazon-automne) and [when to sow grass](/conseils/quand-semer-gazon)).
+3. **Overseed** during the sowing window: in Ireland from 1 September to 15 October, otherwise in spring, from 1 April to 15 May (see overseeding [in autumn](/conseils/regarnir-gazon-automne) or [in spring](/conseils/regarnir-pelouse-printemps), and [when to sow grass](/conseils/quand-semer-gazon)).
 4. **Water** with a fine spray to keep the surface moist until the seed comes up.
 
 ## Preventing white grubs

@@ -50,7 +50,7 @@ Scarifying pulls out moss and thatch; aerating (hollow-tining) loosens compacted
 
 ## Sowing or overseeding
 
-Seeds only germinate in soil of at least **10 °C**. In Ireland the window opens in **early April**: in March, it's still too early (see [sowing grass in spring](/conseils/semer-gazon-printemps)).
+Seeds only germinate in soil of at least **10 °C**. In Ireland the window opens in **early April**: in March, it's still too early (see [sowing grass in spring](/conseils/semer-gazon-printemps) and [overseeding in spring](/conseils/regarnir-pelouse-printemps)).
 
 For a new lawn without waiting for seed to come up, turf can be laid from March to May, on soil of at least 8 °C (see [laying turf](/conseils/gazon-en-plaques)).
 

@@ -84,7 +84,7 @@ All the details: [lawn diseases](/conseils/maladies-gazon). As a rule, **a lawn 
 
 1. **Fix the cause**, or the patch will come back.
 2. **Scratch out the dead grass** with a rake.
-3. **Overseed** while the sowing window is open, with suitable seed: in Ireland, from 1 April to 15 May or from 1 September to 15 October (see [overseeding your lawn](/conseils/regarnir-gazon-automne)).
+3. **Overseed** while the sowing window is open, with suitable seed: in Ireland, from 1 April to 15 May or from 1 September to 15 October (see overseeding [in spring](/conseils/regarnir-pelouse-printemps) or [in autumn](/conseils/regarnir-gazon-automne)).
 4. **Keep it moist** until the seedlings come up.
 
 ## Frequently asked questions

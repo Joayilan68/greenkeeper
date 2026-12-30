@@ -43,7 +43,7 @@ There are no moles in Ireland, so you can skip this job there. In Great Britain,
 
 - **Water sits** after rain: the soil is compacted, to aerate in spring (see [waterlogged lawn and puddles](/conseils/pelouse-detrempee-flaques)).
 - **Moss is spreading**: moss is treated in March–April (see [moss in the lawn](/conseils/mousse-pelouse)).
-- **The lawn is thin**: overseed once the soil reaches 10 °C.
+- **The lawn is thin**: overseed once the soil reaches 10 °C (see [overseeding in spring](/conseils/regarnir-pelouse-printemps)).
 
 The whole programme for next month: [the lawn in March](/conseils/pelouse-en-mars). And for the whole season: [getting your lawn ready for spring](/conseils/preparer-pelouse-printemps).
 

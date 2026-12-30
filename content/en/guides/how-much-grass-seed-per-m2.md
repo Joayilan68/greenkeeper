@@ -67,7 +67,7 @@ Remember to take off the patio, the paths and the flower beds. For example, a pl
 
 ## Spreading the seed at the right rate
 
-1. **Wait for a day with no wind**, on soil that's ready, neither waterlogged nor dry: [preparing the ground for a new lawn](/conseils/creer-pelouse) or [preparing for overseeding](/conseils/renover-pelouse).
+1. **Wait for a day with no wind**, on soil that's ready, neither waterlogged nor dry: [preparing the ground for a new lawn](/conseils/creer-pelouse) or [preparing for overseeding](/conseils/regarnir-pelouse-printemps).
 2. **Divide the ground into strips of 10 m²**, for example 2 m × 5 m, with pegs and string.
 3. **Weigh out the seed for one strip**: 350 g for a new lawn, 250 g for overseeding.
 4. **Sow half walking in one direction, the other half at right angles**: the second pass fills the gaps left by the first.

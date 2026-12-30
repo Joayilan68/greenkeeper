@@ -67,7 +67,7 @@ Zieh Terrasse, Wege und Beete ab. Ein Beispiel: Ein Grundstück von 12 m × 10 m
 
 ## Die Samen richtig verteilen
 
-1. **Warte auf einen windstillen Tag**, auf einem vorbereiteten Boden, der weder durchnässt noch trocken ist: [Boden für eine Neuanlage vorbereiten](/conseils/creer-pelouse) oder [zum Nachsäen vorbereiten](/conseils/renover-pelouse).
+1. **Warte auf einen windstillen Tag**, auf einem vorbereiteten Boden, der weder durchnässt noch trocken ist: [Boden für eine Neuanlage vorbereiten](/conseils/creer-pelouse) oder [zum Nachsäen vorbereiten](/conseils/regarnir-pelouse-printemps).
 2. **Teile die Fläche in Streifen von 10 m² ein**, zum Beispiel 2 m × 5 m, mit Pflöcken und Schnur.
 3. **Wiege die Menge für einen Streifen ab**: 350 g für eine Neuanlage, 250 g zum Nachsäen.
 4. **Säe die eine Hälfte in einer Richtung, die andere Hälfte quer dazu**: Der zweite Durchgang füllt die Lücken des ersten.

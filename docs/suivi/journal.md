@@ -3176,3 +3176,7 @@ du premier onglet).
   l'app (aucun joueur gagné en 9 semaines) ; lundi, l'alerte « première tonte » par email ; mercredi, la vidéo « Chien et taches jaunes »,
   déjà montée et libérée le 29/12 par la vidéo des soldes ; vendredi 15, les dates de semis par région, première publication tournée vers
   ceux qui sèment ou regarnissent (décision du 26/12). La tâche du samedi 2/01 prépare donc la semaine du 17 au 23/01.
+- 30/12/2026 — Guides de semis avancés, suite : « Regarnir sa pelouse au printemps : quand et comment ? » en ligne, écrit en trois langues
+  (anglais et allemand fermés en production) : dates des 7 régions et date de repli à la fin de l'été, vérifier que la pelouse est
+  vraiment clairsemée, causes à chercher d'abord, un trou ou toute la pelouse, ce qui se prépare dès l'hiver, lien vers le calendrier et
+  l'alerte par email. Photo : notre pelouse clairsemée de septembre 2025. 13 guides y mènent. 59 guides en français.

@@ -84,7 +84,7 @@ Alle Einzelheiten: [Rasenkrankheiten](/conseils/maladies-gazon). In der Regel ü
 
 1. **Behebe die Ursache**, sonst kommt der Fleck wieder.
 2. **Kratze das tote Gras** mit dem Rechen heraus.
-3. **Säe nach**, solange das Aussaatfenster in deiner Region offen ist, mit passenden Samen (siehe [wann man Rasen säen sollte](/conseils/quand-semer-gazon) und [Rasen nachsäen](/conseils/regarnir-gazon-automne)).
+3. **Säe nach**, solange das Aussaatfenster in deiner Region offen ist, mit passenden Samen (siehe [wann man Rasen säen sollte](/conseils/quand-semer-gazon) und Rasen nachsäen [im Frühjahr](/conseils/regarnir-pelouse-printemps) oder [im Herbst](/conseils/regarnir-gazon-automne)).
 4. **Halte die Stelle feucht**, bis die Samen aufgehen.
 
 ## Häufige Fragen

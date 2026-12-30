@@ -52,7 +52,7 @@ And if it isn't grubs? Small mounds of fine soil point to ants (see [ants in the
 
 1. **Rake up** the torn tufts and the dead grass.
 2. **Level** the holes with a little fine compost.
-3. **Overseed** during the sowing window: in Ireland until 15 October, otherwise in spring, from 1 April to 15 May (see [overseeding your lawn](/conseils/regarnir-gazon-automne) and [sowing grass in spring](/conseils/semer-gazon-printemps)).
+3. **Overseed** during the sowing window: in Ireland until 15 October, otherwise in spring, from 1 April to 15 May (see overseeding [in autumn](/conseils/regarnir-gazon-automne) or [in spring](/conseils/regarnir-pelouse-printemps)).
 4. **Keep the surface moist** with a fine spray until the seed comes up.
 
 ## Frequently asked questions

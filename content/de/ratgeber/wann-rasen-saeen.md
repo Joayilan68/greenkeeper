@@ -103,7 +103,7 @@ Ein paar Beispiele:
 - **Aufgehen**: etwa von der 3. bis zur 6. Woche; du gießt immer seltener und mähst zum ersten Mal, wenn das Gras 8 bis 10 cm hoch ist.
 - **Verdichten**: Nach etwa 6 bis 8 Wochen (45 bis 60 Tage nach der Aussaat) ist der Rasen dicht; dann kommt der erste Dünger, nicht früher.
 
-Die ganze Anleitung findest du unter [einen Rasen anlegen](/conseils/creer-pelouse), [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps) und [Rasen im Herbst nachsäen](/conseils/regarnir-gazon-automne), die Zeiten unter [wie lange Rasen zum Wachsen braucht](/conseils/temps-pousse-gazon).
+Die ganze Anleitung findest du unter [einen Rasen anlegen](/conseils/creer-pelouse), [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps) und Rasen nachsäen [im Frühjahr](/conseils/regarnir-pelouse-printemps) oder [im Herbst](/conseils/regarnir-gazon-automne), die Zeiten unter [wie lange Rasen zum Wachsen braucht](/conseils/temps-pousse-gazon).
 
 ## Häufige Fragen
 
