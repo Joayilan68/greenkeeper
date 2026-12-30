@@ -72,7 +72,7 @@ Zieh Terrasse, Wege und Beete ab. Ein Beispiel: Ein Grundstück von 12 m × 10 m
 3. **Wiege die Menge für einen Streifen ab**: 350 g für eine Neuanlage, 250 g zum Nachsäen.
 4. **Säe die eine Hälfte in einer Richtung, die andere Hälfte quer dazu**: Der zweite Durchgang füllt die Lücken des ersten.
 5. **Bring die Samen in Kontakt mit dem Boden**: Auf nackter Erde bedeckst du sie mit dem Rücken des Rechens mit kaum 0,5 cm Erde; in einem bestehenden Rasen arbeitest du sie zwischen die Halme ein. Danach leicht walzen.
-6. **Gieße sofort mit feinem Strahl** und halte die Oberfläche etwa 3 Wochen lang feucht.
+6. **Gieße sofort mit feinem Strahl** und halte die Oberfläche etwa 3 Wochen lang feucht (siehe [frisch gesäten Rasen bewässern](/conseils/arroser-semis-gazon)).
 
 **Mit einem Streuwagen** stellst du die halbe Menge ein und fährst zweimal, über Kreuz. Mach zuerst einen Versuch auf einem Streifen von 10 m²: Was im Behälter übrig bleibt, zeigt dir, ob die Einstellung stimmt.
 

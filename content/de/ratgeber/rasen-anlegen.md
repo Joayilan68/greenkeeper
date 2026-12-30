@@ -64,7 +64,7 @@ Arbeite die Samen mit dem Rücken des Rechens ganz leicht ein, **etwa 0,5 cm** t
 
 ## Schritt 11: gießen, bis die Saat aufgegangen ist
 
-Gieße **sofort mit feinem Strahl** und **halte die Oberfläche** während der Keimung **immer feucht**, etwa 3 Wochen lang: jeden Tag ein wenig, bei trockenem, windigem Wetter mehrmals am Tag, außer es regnet genug. Durchnässe den Boden nicht: Das Wasser darf weder ablaufen noch stehen bleiben. Danach gießt du seltener, dafür reichlicher, damit die Wurzeln in die Tiefe wachsen.
+Gieße **sofort mit feinem Strahl** und **halte die Oberfläche** während der Keimung **immer feucht**, etwa 3 Wochen lang: jeden Tag ein wenig, bei trockenem, windigem Wetter mehrmals am Tag, außer es regnet genug. Durchnässe den Boden nicht: Das Wasser darf weder ablaufen noch stehen bleiben. Danach gießt du seltener, dafür reichlicher, damit die Wurzeln in die Tiefe wachsen (wie oft am Tag und wie viele Minuten: [frisch gesäten Rasen bewässern](/conseils/arroser-semis-gazon)).
 
 Ein Samen, der zu keimen beginnt und dann austrocknet, ist verloren: Das ist die häufigste Ursache, wenn eine Aussaat scheitert.
 

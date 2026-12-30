@@ -57,6 +57,8 @@ Jusqu'à la levée complète, environ 3 semaines, **la surface ne doit jamais s�
 - s'il pleut suffisamment, inutile d'arroser ; évitez de détremper ;
 - après la levée, **espacez progressivement** les arrosages en les rendant plus copieux, pour que les racines descendent.
 
+Combien de fois par jour selon le temps, et combien de minutes : tout est dans [arroser un semis de gazon](/conseils/arroser-semis-gazon).
+
 **Délais de levée** : 7 à 10 jours pour le ray-grass, 10 à 21 jours pour les fétuques, jusqu'à 3 semaines pour le pâturin (voir [combien de temps pour que le gazon pousse](/conseils/temps-pousse-gazon)).
 
 ## La première tonte

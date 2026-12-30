@@ -64,7 +64,7 @@ Work the seed in very lightly, to a depth of **about 0.5 cm** and 1 cm at most, 
 
 ## Step 11: water until the grass is up
 
-Water **straight away with a fine spray**, then **keep the surface moist at all times** during germination, about 3 weeks: a light watering every day, and several in dry, windy weather, unless it rains enough. Don't soak the ground: the water should neither run off nor stand. After that, water less often but more thoroughly, so that the roots grow down.
+Water **straight away with a fine spray**, then **keep the surface moist at all times** during germination, about 3 weeks: a light watering every day, and several in dry, windy weather, unless it rains enough. Don't soak the ground: the water should neither run off nor stand. After that, water less often but more thoroughly, so that the roots grow down (how many times a day, for how many minutes: [watering new grass seed](/conseils/arroser-semis-gazon)).
 
 Seed that has started to germinate and then dries out is lost: that's the number one reason for failure.
 

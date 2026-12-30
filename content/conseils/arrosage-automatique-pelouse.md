@@ -71,7 +71,7 @@ En cas de **restrictions d'eau**, vérifiez la situation de votre commune sur le
 
 ## Et pour un semis ?
 
-C'est l'exception : un semis demande des **micro-arrosages**, plusieurs fois par jour par temps sec, pour garder la surface humide pendant environ 3 semaines, puis un espacement progressif (voir [combien de temps pour que le gazon pousse](/conseils/temps-pousse-gazon)).
+C'est l'exception : un semis demande des **micro-arrosages**, plusieurs fois par jour par temps sec, pour garder la surface humide pendant environ 3 semaines, puis un espacement progressif (voir [arroser un semis de gazon](/conseils/arroser-semis-gazon)).
 
 ## L'hiver : purger avant les gelées
 

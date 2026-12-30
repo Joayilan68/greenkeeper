@@ -58,6 +58,8 @@ Until all the grass has come up, about 3 weeks, **the surface must never dry out
 - if it rains enough, there's no need to water; avoid soaking the ground;
 - once the grass is up, **gradually water less often** but more thoroughly, so that the roots grow down.
 
+How many times a day depending on the weather, and for how many minutes: it's all in [watering new grass seed](/conseils/arroser-semis-gazon).
+
 **How long it takes to come up**: 7 to 10 days for ryegrass, 10 to 21 days for fescues, up to 3 weeks for meadow grass (see [how long grass takes to grow](/conseils/temps-pousse-gazon)).
 
 ## The first mow

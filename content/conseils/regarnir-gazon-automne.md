@@ -93,7 +93,7 @@ C'est là que la plupart des regarnissages échouent. **Pendant environ 3 semain
 - par temps sec et ensoleillé, préférez plusieurs petits arrosages par jour à un gros ;
 - s'il pleut suffisamment, inutile d'arroser ; évitez de détremper le sol.
 
-Une graine qui a commencé à germer puis qui sèche est perdue. Évitez aussi de marcher sur les zones regarnies.
+Une graine qui a commencé à germer puis qui sèche est perdue (voir [combien de fois par jour arroser](/conseils/arroser-semis-gazon)). Évitez aussi de marcher sur les zones regarnies.
 
 **Délais de levée** : environ 7 à 10 jours pour le ray-grass, 10 à 21 jours pour les fétuques, jusqu'à 3 semaines pour le pâturin. Pas d'inquiétude si tout ne lève pas en même temps.
 

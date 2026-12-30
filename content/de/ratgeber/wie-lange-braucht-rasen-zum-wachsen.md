@@ -102,7 +102,7 @@ Oft ja. Die Keimung dauert bis zu 3 Wochen und in kühlem Boden noch länger: Sc
 
 ### Wie lange muss man nach der Aussaat gießen?
 
-Während der Keimung jeden Tag, etwa 3 Wochen lang: Die Oberfläche muss immer feucht bleiben, außer es regnet genug. Danach, während das Gras aufgeht, gießt du nach und nach seltener.
+Während der Keimung jeden Tag, etwa 3 Wochen lang: Die Oberfläche muss immer feucht bleiben, außer es regnet genug. Danach, während das Gras aufgeht, gießt du nach und nach seltener (siehe [frisch gesäten Rasen bewässern](/conseils/arroser-semis-gazon)).
 
 ### Ist starker Regen direkt nach der Aussaat schlimm?
 

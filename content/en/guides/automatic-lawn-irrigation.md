@@ -74,7 +74,7 @@ In a long drought, check whether **water restrictions** apply where you live: an
 
 ## What about newly sown grass?
 
-It's the exception: a new sowing needs **light waterings**, several times a day in dry weather, to keep the surface moist for about 3 weeks, then less and less often (see [how long grass takes to grow](/conseils/temps-pousse-gazon)).
+It's the exception: a new sowing needs **light waterings**, several times a day in dry weather, to keep the surface moist for about 3 weeks, then less and less often (see [watering new grass seed](/conseils/arroser-semis-gazon)).
 
 ## Winter: drain the system before the frosts
 

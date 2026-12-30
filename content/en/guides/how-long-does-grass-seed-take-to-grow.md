@@ -102,7 +102,7 @@ Often, yes. Germination takes up to 3 weeks, and longer in cool soil: fescues an
 
 ### How long do you have to water after sowing?
 
-Every day during germination, about 3 weeks: the surface has to stay moist at all times, unless it rains enough. After that, while the grass is coming up, water less and less often.
+Every day during germination, about 3 weeks: the surface has to stay moist at all times, unless it rains enough. After that, while the grass is coming up, water less and less often (see [watering new grass seed](/conseils/arroser-semis-gazon)).
 
 ### Is heavy rain just after sowing a problem?
 
