@@ -499,7 +499,7 @@
   pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
   dans combien de minutes réessayer. Conversation trop longue à elle seule (413) : Bob repose la dernière question sans les
   précédentes (en prod depuis le 27/12/2026). Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Limite du jour (environ 50
-  diagnostics, soit près de 4 000 visites d'après octobre 2026) : attente annoncée en heures (STA, 30/12/2026). Au-delà : offre payante de
+  diagnostics, soit près de 4 000 visites d'après octobre 2026) : attente annoncée en heures (en prod depuis le 30/12/2026). Au-delà : offre payante de
   Groq, facturée à l'usage sans abonnement (prix lus le 30/12/2026 : environ un demi-centime par diagnostic, plafond de dépense par mois
   réglable), à prendre si l'alerte « limite Groq atteinte » revient ; ses étapes sont dans l'alerte (`A_FAIRE`, `api/groq.cjs`).
 - Recommandation du jour (« Aujourd'hui », Premium ; refaite le 24/12/2026, en prod depuis le 25/12/2026) : demande préparée par l'app
@@ -723,7 +723,7 @@
   un email validé part tout de suite (test). Liens suivis `utm_source=email&utm_medium=hebdo&utm_campaign=email-<date>`.
 - Offre gratuite de Resend : 100 emails par jour (de minuit à minuit, UTC) et 3 000 par mois, tous envois confondus ; la carte prévient
   à partir de 80 abonnés.
-- Jour d'affluence, article de presse par exemple (demande de Jordan du 30/12/2026 ; STA, 30/12/2026) : aucune adresse perdue
+- Jour d'affluence, article de presse par exemple (en prod depuis le 30/12/2026, go de Jordan du jour) : aucune adresse perdue
   (`api/confirmations.cjs`, pour l'email du vendredi et l'alerte « première tonte »). Les emails des visiteurs s'arrêtent à 80 par jour, le
   reste étant gardé pour les abonnements, les notifications et les alertes ; nombre du jour donné par Resend à chaque envoi
   (`system_status`, `emails_du_jour`). Au-delà, ou si Resend refuse, la demande est enregistrée, le visiteur lit que son email arrive plus

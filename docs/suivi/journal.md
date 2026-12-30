@@ -3169,3 +3169,5 @@ du premier onglet).
   4 petits arrosages par jour selon le temps (il disait 2 à 3). Aucune photo libre de graines de gazon ni de jeunes pousses : trois
   illustrations dessinées sur une terre photographiée (`photos-libres.md`). 58 guides en français. Catalogue des réponses de groupe refait.
   À proposer avec l'altitude : écrire dans la base la règle de l'app pour l'arrosage d'un semis (nombre par jour et dose).
+- 30/12/2026 — Go de Jordan : file d'attente des emails de confirmation en production, sur le site et dans l'app (alerte « première tonte »
+  et email du vendredi), avec l'attente du diagnostic photo annoncée en heures et les étapes de l'offre payante de Groq dans l'alerte.
