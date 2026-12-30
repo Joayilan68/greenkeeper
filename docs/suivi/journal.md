@@ -3171,3 +3171,8 @@ du premier onglet).
   À proposer avec l'altitude : écrire dans la base la règle de l'app pour l'arrosage d'un semis (nombre par jour et dose).
 - 30/12/2026 — Go de Jordan : file d'attente des emails de confirmation en production, sur le site et dans l'app (alerte « première tonte »
   et email du vendredi), avec l'attente du diagnostic photo annoncée en heures et les étapes de l'offre payante de Groq dans l'alerte.
+- 30/12/2026 — Publications du 10 au 16/01 prêtes, à valider par Jordan dans Pilotage → Réseaux : dimanche, vidéo « La question du
+  dimanche : combien de graines pour 100 m² ? », dont la réponse est dans la vidéo et dans le nouveau guide du site, à la place du quiz de
+  l'app (aucun joueur gagné en 9 semaines) ; lundi, l'alerte « première tonte » par email ; mercredi, la vidéo « Chien et taches jaunes »,
+  déjà montée et libérée le 29/12 par la vidéo des soldes ; vendredi 15, les dates de semis par région, première publication tournée vers
+  ceux qui sèment ou regarnissent (décision du 26/12). La tâche du samedi 2/01 prépare donc la semaine du 17 au 23/01.
