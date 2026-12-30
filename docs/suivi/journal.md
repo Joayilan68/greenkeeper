@@ -3162,3 +3162,10 @@ du premier onglet).
   gardées, une seule confirmation par personne, 80 par jour au plus, la dernière partie le 4e jour. Limite du jour du diagnostic photo :
   attente annoncée en heures au lieu de centaines de minutes, et étapes de l'offre payante de Groq dans l'alerte. Conseil donné à Jordan : ne
   pas la prendre tant que l'alerte n'arrive pas (en octobre, 5 diagnostics d'essai pour 375 visites ; limite gratuite : environ 50 par jour).
+- 30/12/2026 — Guides de semis avancés (priorité 2) : trois nouveaux guides en ligne, écrits en trois langues (anglais et allemand fermés en
+  production) : « Combien de graines de gazon au m² ? », « Arroser un semis de gazon : combien de fois par jour ? », « Gazon qui ne pousse
+  pas après 2 ou 3 semaines : que faire ? ». « Semer du gazon au printemps » refait : dates mois par mois des 7 régions, semis à la main ou à
+  l'épandeur (avant : 1 572 affichages en 90 jours, 49e place, 3 clics). « Combien arroser sa pelouse » aligné sur l'app pour un semis : 1 à
+  4 petits arrosages par jour selon le temps (il disait 2 à 3). Aucune photo libre de graines de gazon ni de jeunes pousses : trois
+  illustrations dessinées sur une terre photographiée (`photos-libres.md`). 58 guides en français. Catalogue des réponses de groupe refait.
+  À proposer avec l'altitude : écrire dans la base la règle de l'app pour l'arrosage d'un semis (nombre par jour et dose).
