@@ -3128,3 +3128,7 @@ du premier onglet).
   corrections sur la STA : l'alerte s'appelle « Demande à traiter » et dit quoi faire ; le remboursement complet des 14 jours est proposé
   sur l'écran de résiliation, sous le choix du motif et dans l'email. En prod le soir même (go de Jordan : « Oui »).
   Reste à voir sur la STA : le remboursement lui-même (page `/renoncer`), pas encore demandé.
+- 30/12/2026 — Articles traduits : 41 sur 55 (champignons, fourmis, oiseaux, vers blancs, combien arroser, arrosage automatique). À signaler :
+  en Allemagne, les fourmis des bois et la cétoine (larve très proche du ver blanc) sont protégées (Bundesartenschutzverordnung, annexe 1) :
+  les versions allemandes le disent, et de ne pas toucher aux larves du compost. Pas cités à l'étranger, comme les autres produits : terre
+  de diatomée, cannelle, kaolin et nématodes (« produit biologique autorisé »). Courtilière absente : la base ne la place pas dans ces zones.
