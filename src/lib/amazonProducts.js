@@ -1,12 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// amazonProducts.js — Catalogue Amazon Affilié Mongazon360
-// Tag: mongazon360-21 | Généré depuis MG360_Amazon_Catalogue.xlsx
+// amazonProducts.js — Catalogue Amazon Affilié Mongazon360 (identifiant de suivi : tagAmazon.js)
 //
 // ✅ Option 1 active : tous les liens pointent vers une recherche Amazon (jamais obsolètes)
 // 📌 Les ASINs sont conservés en référence pour la future migration vers PA API (Amazon Product API)
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TAG = 'mongazon360-21';
+import { TAG_AMAZON } from './tagAmazon.js';
 
 /**
  * Construit l'URL Amazon affiliée.
@@ -15,7 +14,7 @@ const TAG = 'mongazon360-21';
 // Option 1 — Liens de recherche uniquement (jamais obsolètes, zero maintenance ASIN)
 // Quand la PA API sera activée (50+ abonnés Premium), basculer sur les ASINs.
 const url = (asin, searchTerms) => {
-  return `https://www.amazon.fr/s?k=${encodeURIComponent(searchTerms)}&tag=${TAG}`;
+  return `https://www.amazon.fr/s?k=${encodeURIComponent(searchTerms)}&tag=${TAG_AMAZON}`;
 };
 
 // Tondeuses (un même modèle sert à plusieurs gammes). coupe : hauteurs [min, max] en cm, relevées chez les fabricants et les

@@ -644,9 +644,8 @@
   triable, export CSV) ; par article : clics, affichages et position Google, lectures (dont Google et Facebook), puis, dans la
   même visite, passages vers l'app, diagnostics d'essai et inscriptions ; installations non rattachables à un article. Mis à
   jour par le point des stats du 10 et du 25 (`scripts/tableau-articles` : requête sur la PROD en lecture seule, Search Console).
-- Liens Amazon (programme Partenaires ; identifiant de suivi `mongazon360-21` : `TAG` de `src/lib/amazonProducts.js` et liens
-  permis de Bob dans `src/components/AIAssistant.jsx`, à changer aux deux endroits s'il change ; compte à réactiver par Jordan
-  dès que des clics sont enregistrés, 17/11/2026) : encadré « Le matériel conseillé » des articles (depuis le 26/09/2026,
+- Liens Amazon (programme Partenaires ; nouveau compte créé par Jordan le 30/12/2026, l'ancien n'étant plus actif ; identifiant de suivi
+  `mongazon36002-21`, écrit une seule fois : `src/lib/tagAmazon.js`, lu par le catalogue et par les liens permis de Bob) : encadré « Le matériel conseillé » des articles (depuis le 26/09/2026,
   39 articles : catégories de l'en-tête `produits`, conformes à la base de connaissances, pas de produit qu'un article
   déconseille ; bouton « Voir sur Amazon › » sur chaque produit ; mention Partenaire Amazon, `rel="sponsored"` ; l'encart du kit
   de saison de l'app y porte 📋, 🛒 restant aux liens Amazon), boutons « Voir sur Amazon » de l'app, liens de Bob. Chaque clic
