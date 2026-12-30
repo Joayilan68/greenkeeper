@@ -3136,3 +3136,9 @@ du premier onglet).
   (`/renoncer`, sans connexion). Avoir de 2,99 € émis par Stripe (email de Stripe montré par Jordan), aucune erreur signalée par l'app.
   L'email « Votre rétractation est enregistrée » n'a pas été montré. Dans l'essai, les emails de Stripe portent l'ancien nom de l'app :
   nom public du vrai compte Stripe à vérifier par Jordan avant le 5/01 (page d'actions).
+- 30/12/2026 — Premium : nom public du vrai compte Stripe bon, vérifié par Jordan ; l'ancien nom ne reste que dans l'environnement de test,
+  sans importance (Jordan). L'essai d'achat, de résiliation et de remboursement est terminé.
+- 30/12/2026 — Rapport du mois de Bob, « Ce qui a changé » (Premium), construit un mois en avance (prévu le 29/01) : sur la STA, fermé en
+  production, en attente de l'essai et du go de Jordan. 6 000 jardins tirés au hasard : chaque priorité du rapport est conseillée au moins
+  un jour du mois par « Aujourd'hui ». Corrigé en même temps : le plan annuel proposait « Scarification ou aération » en mars dans le
+  Nord, le Nord-Est et le Centre, alors que l'app et le site attendent les 2 semaines qui suivent la 1re tonte ; il dit « Aération ».

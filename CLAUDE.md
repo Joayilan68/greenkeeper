@@ -861,6 +861,15 @@
 - Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
+- Rapport du mois de Bob, « Ce qui a changé » (Premium ; décision de Jordan du 26/12/2026 : gardé à sa date ; construit le 30/12/2026, STA,
+  fermé en production : `rapportMois` de `enAttente.json`) : page `/rapport` (`src/pages/RapportMois.jsx`), calcul dans
+  `src/lib/rapportMois.js`, sans IA et sans règle propre. Score du dernier jour du mois d'avant et du mois, calculé sans la météo du jour ;
+  ce que chaque geste noté lui a apporté (écart avec le score sans ce geste) ; deux dernières photos comparées ; 3 priorités du mois qui
+  commence : travaux du plan annuel, écartés par les mêmes règles qu'« Aujourd'hui », d'abord ce que montre la dernière photo, puis ce qui
+  pèse le plus dans le score ; mois calme : prochains travaux, « À préparer ». Un rapport par mois entier depuis l'inscription, 12 au plus.
+  Accès (`AccesRapport.jsx`) : carte de l'accueil du 1er au 10 tant qu'il n'est pas ouvert, ligne de Mon gazon (compte gratuit : « inclus
+  dans Premium », jamais dans l'app Android), notification du bilan du mois, qui ouvre alors le rapport. À l'ouverture : ligne de
+  `niveaux.json` à ajouter, avec le go de Jordan.
 - Avis sur l'app (go de Jordan et prod le 20/12/2026) : carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours
   d'utilisation et la question de l'expérience (`src/components/AvisApp.jsx`) : note de 1 à 5 et ce qui manque (facultatif),
   « Plus tard » 30 jours après, 3 fois au plus (champ `avis` du profil) ; `POST /api/send?type=avis` (`api/avis.cjs`) : table
