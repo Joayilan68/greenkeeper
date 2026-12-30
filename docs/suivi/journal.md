@@ -3187,3 +3187,15 @@ du premier onglet).
   site dès la fin des traductions, pour que Google le connaisse avant le printemps.
 - 30/12/2026 — Tableaux des guides sur téléphone (STA) : 42 tableaux sur 149 pages dépassaient de l'écran à 390 px, 2 aujourd'hui ;
   « Regarnir sa pelouse au printemps » propose à son tour « Les dates de votre commune ».
+- 30/12/2026 — Jordan : 4 publications du 10 au 16/01 validées dans Pilotage. Vidéo « neige sur la pelouse » publiée à 16 h 30 sur Facebook
+  (126 vues à la lecture du soir) et Instagram (43).
+- 30/12/2026 (soir) — Priorité 1 donnée par Jordan : du 6/01 au 9/02 (soldes d'hiver), une communication par jour sur les robots tondeuses,
+  avec des liens de vente et ce que l'app apporte à un robot ; ce doit être le 1er levier financier de l'année, avec des objectifs, et un
+  budget pub selon les premiers jours. LawnMaster n'ouvrant son application à aucune autre (réponse du 29/12), Jordan veut rouvrir le compte
+  Partenaires Amazon pour les robots en promotion qu'Amazon vend. Vérifié le soir même : règles et commissions d'Amazon (3 % hors taxes ;
+  prix écrits à la main interdits, à retirer de l'app et des guides avant l'examen du compte), robots qui se connectent à l'app (Husqvarna
+  Automower avec Wi-Fi ou réseau mobile, Gardena « smart »), hauteurs de coupe (Gardena smart SILENO free : 2,5 à 4,5 cm, notice). Point de
+  départ : 17 publications en 30 jours, 12 visites venues de Facebook, aucun clic vers LawnMaster depuis le 25/12.
+- 30/12/2026 — Campagne robots, objectifs et règle de la pub proposés à Jordan : au 10/01, 15 visites et 5 clics vers une boutique ; au
+  9/02, 150 visites, 60 clics, 3 ventes. Pub : à partir du 11/01, 5 € par jour pendant 5 jours si les 5 clics sont là, 25 € de plus après
+  une vente ou 15 clics, arrêt à 50 € sans vente ; au-delà, seulement si les commissions dépassent le coût de la pub.

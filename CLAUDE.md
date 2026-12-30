@@ -651,7 +651,10 @@
   de saison de l'app y porte 📋, 🛒 restant aux liens Amazon), boutons « Voir sur Amazon » de l'app, liens de Bob. Chaque clic
   est compté (go de Jordan du 17/11/2026 : « on doit pouvoir tout mesurer » ; en prod depuis le 22/11/2026) : étape `amazon_clic` de
   `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics boutiques » du tableau de pilotage),
-  « app » (catégorie, écran) ou « bob ». Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
+  « app » (catégorie, écran) ou « bob ». Règles d'Amazon relues le 30/12/2026 (partenaires.amazon.fr) : ni prix ni disponibilité écrits à
+  la main à côté d'un produit Amazon ; compte fermé sans 3 ventes en 180 jours ; jamais une commande de Jordan, de sa famille ou de ses amis
+  par nos liens ; un réseau social ne se déclare qu'à partir de 500 abonnés environ : aucun lien Amazon n'y est publié, il mène à notre site ;
+  commission hors taxes de 3 %, 5 % pour le bricolage et l'outillage. Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
   20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
   avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
 - Boutique LawnMaster (fabricant Cleva, 1er programme Awin accepté, 23/12/2026 ; en prod depuis le 25/12/2026, go
@@ -668,6 +671,14 @@
   petit selon leurs critères), mais oui aux contenus avec nos liens Awin, à revoir selon les résultats. Ni publication payée ni
   exclusivité ; mention « Collaboration commerciale » sur tout contenu fait pour une marque, contrat écrit à partir de 1 000 € par an,
   avantages en nature compris ; les conseils de l'app ne changent pas.
+- Campagne « soldes robots » (demande de Jordan du 30/12/2026 : priorité 1, 1er levier financier de l'année) : du 6/01 au 9/02/2027, dates
+  des soldes d'hiver, une publication par jour sur les robots tondeuses, en plus des 4 de la semaine et validée comme elles. Lien vers notre
+  page des robots, jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
+  les Husqvarna Automower reliés au Wi-Fi ou au réseau mobile et les Gardena « smart » ; l'app propose, l'utilisateur valide d'un geste :
+  jamais « sans intervention » tant que le mode automatique n'existe pas (prévu au 1er robot de testeur). LawnMaster et Ecovacs ne s'y
+  connectent pas : le dire. Coupe au plus haut : Gardena smart SILENO free 4,5 cm (notice), la plupart des Husqvarna 6 cm, LawnMaster 8 cm ;
+  un robot qui coupe trop court pour un gazon est présenté comme tel (base, « Tonte Précise »). Ni prix, ni promotion, ni « en soldes »
+  pour un produit sans l'avoir vérifié le jour même. Pub payante selon les résultats des premiers jours (seuils : journal du 30/12).
 - Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
   minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
   `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le
