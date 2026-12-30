@@ -44,7 +44,7 @@ import { usePageMeta }     from "./lib/usePageMeta";      // titre / description
 import { isAnonPending, getAnonIdIfAny, setAnonPending } from "./lib/anonId"; // ✅ rattachement diagnostic anonyme
 
 // ── Pages chargées à la demande : pas de poids en plus au premier chargement ─────────────────────────────────────────
-// Conseils en mode app, textes légaux avec leur traduction, résiliation et rétractation. Une nouvelle version mise en ligne change l'adresse des fichiers :
+// Conseils en mode app, textes légaux avec leur traduction, résiliation et rétractation, rapport du mois. Une nouvelle version mise en ligne change l'adresse des fichiers :
 // l'app restée ouverte se recharge une fois.
 const aLaDemande = (charger) => lazy(() => charger().catch((erreur) => { if (navigator.onLine) attemptChunkReload(); throw erreur; }));
 const ConseilsApp = aLaDemande(() => import("./pages/ConseilsApp"));
@@ -58,6 +58,7 @@ const CGU = texteLegal("CGU");
 const CGV = texteLegal("CGV");
 const Cookies = texteLegal("Cookies");
 const Contrat = aLaDemande(() => import("./pages/Contrat"));
+const RapportMois = aLaDemande(() => import("./pages/RapportMois"));
 
 // ── Emails admin — accès permanent garanti ────────────────────────────────────
 const ADMIN_EMAILS = ["mongazon360@gmail.com", "jordankrebs1@gmail.com"];
@@ -337,6 +338,7 @@ function AppRoutes() {
       <Route path="/setup"             element={<PrivateRoute><Layout><Setup /></Layout></PrivateRoute>} />
       <Route path="/classement"        element={<PrivateRoute><Layout><Classement /></Layout></PrivateRoute>} />
       <Route path="/bilan"             element={<PrivateRoute><Layout><JardinCouvert><Bilan /></JardinCouvert></Layout></PrivateRoute>} />
+      {ouvert("rapportMois") && <Route path="/rapport" element={<PrivateRoute><Layout><JardinCouvert><Suspense fallback={null}><RapportMois /></Suspense></JardinCouvert></Layout></PrivateRoute>} />}
       <Route path="/printemps"         element={PLAN_VISITEUR ? <><Connecte>{planDuCompte}</Connecte><Visiteur><PrintempsVisiteur /></Visiteur></> : <PrivateRoute>{planDuCompte}</PrivateRoute>} />
       <Route path="/equipements"       element={<PrivateRoute><Layout><Equipements /></Layout></PrivateRoute>} />
       <Route path="/plan-annuel"       element={<PrivateRoute><Layout><JardinCouvert><PlanAnnuel /></JardinCouvert></Layout></PrivateRoute>} />

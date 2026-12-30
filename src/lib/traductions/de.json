@@ -718,6 +718,7 @@
  "Météo complète et station de ton jardin": "Komplettes Wetter und die Station deines Gartens",
  "Robot, arrosage et capteurs connectés": "Verbundener Mähroboter, Bewässerung und Sensoren",
  "Bob : 20 questions par jour": "Bob: 20 Fragen pro Tag",
+ "Rapport de Bob chaque mois : ce qui a changé et tes 3 priorités": "Bobs Bericht jeden Monat: was sich geändert hat und deine 3 Prioritäten",
  "Parcours de semis : arrosages calculés chaque jour, selon la météo": "Aussaatprogramm: Bewässerung jeden Tag nach dem Wetter berechnet",
  "Débutant": "Einsteiger",
  "Je découvre : des explications simples": "Ich fange gerade an: einfache Erklärungen",
@@ -2638,5 +2639,84 @@
  "Pose ta question à Bob": "Stell Bob deine Frage",
  "Garde la trace de tes gestes": "Halte fest, was du tust",
  "Ton kit de saison t'attend": "Dein Saison-Set wartet auf dich",
- "Suis ton budget pelouse": "Behalte dein Rasenbudget im Blick"
+ "Suis ton budget pelouse": "Behalte dein Rasenbudget im Blick",
+ "Ce qui a changé en {mois}": "Was sich im {mois} geändert hat",
+ "Le rapport de Bob est prêt : ton score, tes gestes, tes priorités": "Bobs Bericht ist fertig: dein Score, deine Arbeiten, deine Prioritäten",
+ "Le rapport de Bob chaque mois · inclus dans Premium": "Bobs Monatsbericht · in Premium enthalten",
+ "Le rapport de Bob : ce qui a changé en {mois}": "Bobs Bericht: was sich im {mois} geändert hat",
+ "Le rapport de Bob, chaque mois": "Bobs Bericht, jeden Monat",
+ "Vers le {date}, d'après la météo de ton jardin. En haut de la fourchette ({hauteur}), jamais plus d'un tiers.": "Um den {date} herum, nach dem Wetter in deinem Garten. Am oberen Ende des Bereichs ({hauteur}), nie mehr als ein Drittel auf einmal.",
+ "En {mois}, ton gazon dort : seule ta dernière photo fait bouger son score.": "Im {mois} schläft dein Rasen: Nur dein letztes Foto verändert seinen Score.",
+ "En {mois}, ton gazon dort : il ne pousse plus et ne te demande rien. C'est le moment de préparer la reprise.": "Im {mois} schläft dein Rasen: Er wächst nicht mehr und braucht nichts von dir. Jetzt ist die Zeit, das Frühjahr vorzubereiten.",
+ "Bienvenue ! Voici le point de départ de ta pelouse : le mois prochain, je te dirai ce qui a changé.": "Willkommen! Das ist der Ausgangspunkt deines Rasens: Nächsten Monat sage ich dir, was sich geändert hat.",
+ "Ta pelouse tient bon : son score n'a presque pas bougé en {mois}.": "Dein Rasen hält sich gut: Sein Score hat sich im {mois} kaum verändert.",
+ "Ton score n'a presque pas bougé en {mois}, et il te reste de la marge. Pour le faire monter, suis tes actions dans « Aujourd'hui ».": "Dein Score hat sich im {mois} kaum verändert, und es ist noch Luft nach oben. Um ihn zu steigern, folge deinen Aufgaben unter „Heute“.",
+ "Aucune action notée en {mois} : ton score est à {n}/100. Si tu as travaillé au jardin, note tes gestes le jour même dans « Aujourd'hui » : ils comptent.": "Im {mois} wurde keine Aufgabe eingetragen: Dein Score liegt bei {n}/100. Wenn du im Garten gearbeitet hast, trage es noch am selben Tag unter „Heute“ ein: Es zählt.",
+ "Verticut": "Leichtes Vertikutieren",
+ "Un passage léger, par temps sec et doux : il retire une partie du feutre et ouvre le passage de l'eau vers le sol. Jamais en même temps qu'une aération.": "Ein leichter Durchgang bei trockenem, mildem Wetter: Er entfernt einen Teil des Filzes und öffnet dem Wasser den Weg in den Boden. Nie gleichzeitig mit dem Aerifizieren.",
+ "Ton semis en cours": "Deine laufende Aussaat",
+ "Il passe avant tout le reste : suis ses étapes et ses arrosages jour par jour. Engrais, désherbage et scarification attendent qu'il soit installé.": "Sie hat Vorrang vor allem anderen: Folge Tag für Tag ihren Schritten und dem Bewässern. Dünger, Unkrautjäten und Vertikutieren warten, bis der junge Rasen angewachsen ist.",
+ "à partir du {date}": "ab dem {date}",
+ "jusqu'au {date}": "bis zum {date}",
+ "Belle progression en {mois} : +{n} point, grâce à tes gestes. Continue comme ça !": {
+  "one": "Schöner Fortschritt im {mois}: +{n} Punkt dank deiner Arbeit. Weiter so!",
+  "other": "Schöner Fortschritt im {mois}: +{n} Punkte dank deiner Arbeit. Weiter so!"
+ },
+ "Ton score a gagné {n} point en {mois}. Note tes gestes dans « Aujourd'hui » : tu verras ce que chacun t'apporte.": {
+  "one": "Dein Score ist im {mois} um {n} Punkt gestiegen. Trage deine Arbeiten unter „Heute“ ein: Dann siehst du, was jede einzelne bringt.",
+  "other": "Dein Score ist im {mois} um {n} Punkte gestiegen. Trage deine Arbeiten unter „Heute“ ein: Dann siehst du, was jede einzelne bringt."
+ },
+ "Ton score a perdu {n} point en {mois} : ta dernière photo montre une pelouse à soigner.": {
+  "one": "Dein Score ist im {mois} um {n} Punkt gesunken: Dein letztes Foto zeigt einen Rasen, der Pflege braucht.",
+  "other": "Dein Score ist im {mois} um {n} Punkte gesunken: Dein letztes Foto zeigt einen Rasen, der Pflege braucht."
+ },
+ "Ton score a perdu {n} point en {mois} : la saison demandait plus que ce qui a été noté.": {
+  "one": "Dein Score ist im {mois} um {n} Punkt gesunken: Die Saison hat mehr verlangt, als eingetragen wurde.",
+  "other": "Dein Score ist im {mois} um {n} Punkte gesunken: Die Saison hat mehr verlangt, als eingetragen wurde."
+ },
+ "Ton score a perdu {n} point en {mois}, et aucune action n'est notée. Si tu as travaillé au jardin, note tes gestes le jour même dans « Aujourd'hui » : ils comptent.": {
+  "one": "Dein Score ist im {mois} um {n} Punkt gesunken, und es wurde keine Aufgabe eingetragen. Wenn du im Garten gearbeitet hast, trage es noch am selben Tag unter „Heute“ ein: Es zählt.",
+  "other": "Dein Score ist im {mois} um {n} Punkte gesunken, und es wurde keine Aufgabe eingetragen. Wenn du im Garten gearbeitet hast, trage es noch am selben Tag unter „Heute“ ein: Es zählt."
+ },
+ "📋 Ce qui a changé en {mois}": "📋 Was sich im {mois} geändert hat",
+ "📋 Le rapport de Bob, chaque mois": "📋 Bobs Bericht, jeden Monat",
+ "Ta pelouse d'un mois à l'autre, vue par Bob": "Dein Rasen von Monat zu Monat, mit Bobs Augen gesehen",
+ "Ton premier rapport arrive le {date}. D'ici là, note tes gestes dans « Aujourd'hui » et prends une photo de ta pelouse : tu verras ce que chacun t'apporte.": "Dein erster Bericht kommt am {date}. Trage bis dahin deine Arbeiten unter „Heute“ ein und mach ein Foto von deinem Rasen: Dann siehst du, was jede Arbeit bringt.",
+ "Bob prépare ton rapport…": "Bob bereitet deinen Bericht vor…",
+ "Chaque 1er du mois, Bob compare ta pelouse au mois d'avant : ton score, ce que chacun de tes gestes lui a apporté, tes photos, et tes 3 priorités pour le mois qui commence.": "An jedem Monatsersten vergleicht Bob deinen Rasen mit dem Vormonat: dein Score, was jede deiner Arbeiten dazu beigetragen hat, deine Fotos und deine 3 Prioritäten für den neuen Monat.",
+ "💚 Ton score santé": "💚 Dein Gesundheitsscore",
+ "Sans tes actions du mois, il serait à {n}/100.": "Ohne deine Arbeit in diesem Monat läge er bei {n}/100.",
+ "Ce qui va bien": "Was gut läuft",
+ "Ce qui pèse encore": "Was ihn noch drückt",
+ "Calculé sans la météo du jour, qui fait bouger le score de l'accueil : seul compte ici ce qui dépend de ton jardin.": "Berechnet ohne das Tageswetter, das den Score auf der Startseite verändert: Hier zählt nur, was von deinem Garten abhängt.",
+ "🌱 Tes gestes du mois": "🌱 Deine Arbeiten des Monats",
+ "Les points : ce que ton score aurait perdu sans ce geste.": "Die Punkte: was dein Score ohne diese Arbeit verloren hätte.",
+ "Aucune action notée ce mois-là. Note tes gestes dans « Aujourd'hui » : tu verras ici ce que chacun apporte à ton score.": "In diesem Monat wurde keine Aufgabe eingetragen. Trage deine Arbeiten unter „Heute“ ein: Hier siehst du dann, was jede deinem Score bringt.",
+ "Ouvrir « Aujourd'hui » ›": "„Heute“ öffnen ›",
+ "Aucun geste à noter : la pelouse était au repos.": "Nichts einzutragen: Der Rasen war in der Winterruhe.",
+ "📸 Tes photos": "📸 Deine Fotos",
+ "✅ Plus visible :": "✅ Nicht mehr zu sehen:",
+ "La comparaison est juste si les deux photos montrent le même endroit, à la même distance.": "Der Vergleich stimmt, wenn beide Fotos dieselbe Stelle aus derselben Entfernung zeigen.",
+ "Ta photo du {date} ({score}/100) est ton point de départ : Bob la comparera à la suivante, prise au même endroit.": "Dein Foto vom {date} ({score}/100) ist dein Ausgangspunkt: Bob vergleicht es mit dem nächsten, das du an derselben Stelle machst.",
+ "Pas de photo en {mois}. Une photo par mois, toujours au même endroit, montre ce qui change mieux que tout le reste.": "Kein Foto im {mois}. Ein Foto pro Monat, immer an derselben Stelle, zeigt besser als alles andere, was sich verändert.",
+ "Et sans photo récente, ton score ne dépasse pas 88.": "Und ohne aktuelles Foto steigt dein Score nicht über 88.",
+ "Prendre une photo ›": "Foto aufnehmen ›",
+ "🎯 Tes priorités en {mois}": "🎯 Deine Prioritäten im {mois}",
+ "📅 À préparer : {quand}": "📅 Steht an: {quand}",
+ "📸 Vu sur ta photo du {date} : {problemes}": "📸 Auf deinem Foto vom {date} zu sehen: {problemes}",
+ "✅ Noté {n} fois ce mois-ci": {
+  "one": "✅ Diesen Monat {n} Mal eingetragen",
+  "other": "✅ Diesen Monat {n} Mal eingetragen"
+ },
+ "✅ Fait le {date}": "✅ Erledigt am {date}",
+ "Voir mon parcours ›": "Mein Programm ansehen ›",
+ "Le bon jour pour chaque geste, d'après ta météo : dans « Aujourd'hui ».": "Der richtige Tag für jede Arbeit, nach deinem Wetter: unter „Heute“.",
+ "+{n} point": {
+  "one": "+{n} Punkt",
+  "other": "+{n} Punkte"
+ },
+ "📈 {n} point de ton score en dépend": {
+  "one": "📈 {n} Punkt deines Scores hängt davon ab",
+  "other": "📈 {n} Punkte deines Scores hängen davon ab"
+ }
 }

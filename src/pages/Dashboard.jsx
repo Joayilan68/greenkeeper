@@ -20,6 +20,7 @@ import AvecPremium from "../components/AvecPremium";
 import CarteNouveautes from "../components/CarteNouveautes";
 import CarteTrouverUnPro from "../components/CarteTrouverUnPro";
 import MaPelouse from "../components/MaPelouse";
+import AccesRapport from "../components/AccesRapport";
 import QuestionExperience from "../components/ExperienceJardinier";
 import QuestionAvis from "../components/AvisApp";
 import NoterApp from "../components/NoterApp";
@@ -390,6 +391,9 @@ export default function Dashboard() {
             </div>
           </div>
         </div>}
+
+        {/* ── RAPPORT DU MOIS de Bob (Premium), les premiers jours du mois ─────────────────── */}
+        {couvert && <AccesRapport accueil />}
 
         {/* ── BILAN DE SAISON (du 15 novembre à fin février ; toute l'année dans Mon gazon) ──────── */}
         {couvert && bilanDisponible() && (

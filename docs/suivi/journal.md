@@ -3128,3 +3128,24 @@ du premier onglet).
   corrections sur la STA : l'alerte s'appelle « Demande à traiter » et dit quoi faire ; le remboursement complet des 14 jours est proposé
   sur l'écran de résiliation, sous le choix du motif et dans l'email. En prod le soir même (go de Jordan : « Oui »).
   Reste à voir sur la STA : le remboursement lui-même (page `/renoncer`), pas encore demandé.
+- 30/12/2026 — Articles traduits : 41 sur 55 (champignons, fourmis, oiseaux, vers blancs, combien arroser, arrosage automatique). À signaler :
+  en Allemagne, les fourmis des bois et la cétoine (larve très proche du ver blanc) sont protégées (Bundesartenschutzverordnung, annexe 1) :
+  les versions allemandes le disent, et de ne pas toucher aux larves du compost. Pas cités à l'étranger, comme les autres produits : terre
+  de diatomée, cannelle, kaolin et nématodes (« produit biologique autorisé »). Courtilière absente : la base ne la place pas dans ces zones.
+- 30/12/2026 — Premium, remboursement essayé sur la STA : demande envoyée à 8 h 24 par Claude, à la demande de Jordan, avec son compte d'essai
+  (`/renoncer`, sans connexion). Avoir de 2,99 € émis par Stripe (email de Stripe montré par Jordan), aucune erreur signalée par l'app.
+  L'email « Votre rétractation est enregistrée » n'a pas été montré. Dans l'essai, les emails de Stripe portent l'ancien nom de l'app :
+  nom public du vrai compte Stripe à vérifier par Jordan avant le 5/01 (page d'actions).
+- 30/12/2026 — Premium : nom public du vrai compte Stripe bon, vérifié par Jordan ; l'ancien nom ne reste que dans l'environnement de test,
+  sans importance (Jordan). L'essai d'achat, de résiliation et de remboursement est terminé.
+- 30/12/2026 — Rapport du mois de Bob, « Ce qui a changé » (Premium), construit un mois en avance (prévu le 29/01) : sur la STA, fermé en
+  production, en attente de l'essai et du go de Jordan. 6 000 jardins tirés au hasard : chaque priorité du rapport est conseillée au moins
+  un jour du mois par « Aujourd'hui ». Corrigé en même temps : le plan annuel proposait « Scarification ou aération » en mars dans le
+  Nord, le Nord-Est et le Centre, alors que l'app et le site attendent les 2 semaines qui suivent la 1re tonte ; il dit « Aération ».
+  À proposer pour la base fin janvier, avec l'altitude : le score du 30/11, gardé tout l'hiver, demande une tonte par semaine en novembre
+  (« Zones x Mois »), alors que le plan annuel et la notification parlent d'une seule « dernière tonte » ; mousse vue sur une photo : la
+  base ne dit pas si elle suffit à conseiller l'anti-mousse ; larves de cétoine du compost, prises pour des vers blancs.
+- 30/12/2026 — Mise en production (go de Jordan du jour) : rapport du mois de Bob pour les comptes Premium, sa ligne dans les avantages de
+  Premium (« Rapport de Bob chaque mois : ce qui a changé et tes 3 priorités ») et la correction du plan annuel en mars. Contrôlé avec des
+  jardins simulés, pas encore avec un vrai compte : presque rien n'est noté sur la STA. Premières notifications qui l'ouvrent : du 1er au
+  3 janvier.

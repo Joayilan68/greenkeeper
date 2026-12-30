@@ -4,9 +4,6 @@
  "Parraine tes amis : 1 mois de Premium offert à ton ami, puis à toi. Et jusqu'au {finOffre}, Premium à {prixOffre} la 1re année.": "Invite your friends: 1 month of Premium free for your friend, then for you. And until {finOffre}, Premium for {prixOffre} in the 1st year.",
  "{participations} de la ligue d'hiver": "{participations} in the winter league",
  "{quiz} et {defis}": "{quiz} and {defis}",
- "+{points} GreenPoints gagnés. Le détail est dans Mon gazon.": "+{points} GreenPoints earned. The details are in My lawn.",
- "{activites} : +{points} GreenPoints. Le détail est dans Mon gazon.": "{activites}: +{points} GreenPoints. The details are in My lawn.",
- "{activites}. Le détail est dans Mon gazon.": "{activites}. The details are in My lawn.",
  "{n} action notée": {
   "one": "{n} task logged",
   "other": "{n} tasks logged"
@@ -357,5 +354,9 @@
  "Nous nous occupons de votre contrat et vous écrivons sous 2 jours ouvrés. Votre déclaration compte à partir du {date}.": "We are dealing with your contract and will write to you within 2 working days. Your statement counts from {date}.",
  "Nous ne trouvons aucun abonnement Premium en cours à cette adresse email. Si vous en avez un, répondez à cet email avec l'adresse de votre compte Mongazon360 ou le numéro d'une facture : votre déclaration compte à partir du {date}.": "We can't find a current Premium subscription for this email address. If you have one, reply to this email with the address of your Mongazon360 account or an invoice number: your statement counts from {date}.",
  "Pas d'abonnement, ou cette demande ne vient pas de vous ? Il n'y a rien à faire.": "No subscription, or you didn't make this request? There is nothing to do.",
- "L'équipe Mongazon360": "The Mongazon360 team"
+ "L'équipe Mongazon360": "The Mongazon360 team",
+ "+{points} GreenPoints gagnés": "+{points} GreenPoints earned",
+ "{activites} : +{points} GreenPoints": "{activites}: +{points} GreenPoints",
+ "Ton rapport est prêt : ce qui a changé et tes priorités.": "Your report is ready: what changed and your priorities.",
+ "Le détail est dans Mon gazon.": "The details are in My lawn."
 }

@@ -6,8 +6,10 @@ import { buildActions } from "./planEntretien";
 import { calcLawnScore } from "./lawnScore";
 import { t } from "./langue";
 
-// Actions déconseillées sur un jeune gazon, jusqu'à la consolidation (phase 5 du parcours)
-const AGRESSIVES_PH5 = ["desherbage", "antimousse", "aeration", "scarification", "verticut"];
+// Phase du parcours de semis à partir de laquelle une action est permise sur le jeune gazon : la levée pour la tonte, la consolidation
+// pour les engrais et les gestes agressifs (aussi : rapport du mois, rapportMois.js)
+const AGRESSIVES = ["desherbage", "antimousse", "aeration", "scarification", "verticut"];
+export const phaseRequise = (id) => id === "tonte" ? 4 : id?.startsWith("engrais") || AGRESSIVES.includes(id) ? 5 : 0;
 
 export function actionsDuJour({ profile, weather, history, diagnostics, parcours, phaseP, month }) {
   // Débit d'arrosage : Supabase (profile.debit_arrosage_mmh) prioritaire sur localStorage
@@ -31,7 +33,7 @@ export function actionsDuJour({ profile, weather, history, diagnostics, parcours
   const actionStatuses = !phaseP ? bruts : bruts.map((a) => {
     const id = a?.action?.id;
     const estTonte = id === "tonte";
-    if (estTonte && phaseP.phase < 4) {
+    if (estTonte && phaseP.phase < phaseRequise(id)) {
       return { ...a, status: "blocked", daysLeft: null,
         blockedReason: t("🌱 Parcours semis — première tonte après la levée (~3 semaines)"), parcoursBloque: true };
     }
@@ -42,7 +44,7 @@ export function actionsDuJour({ profile, weather, history, diagnostics, parcours
         parcoursDetail: t("Coupez juste les pointes (~1/3 de la hauteur), lame bien affûtée, gazon sec. Les jeunes plants sont encore fragiles."),
       };
     }
-    if (((typeof id === "string" && id.startsWith("engrais")) || AGRESSIVES_PH5.includes(id)) && phaseP.phase < 5) {
+    if (phaseP.phase < phaseRequise(id)) {
       return { ...a, status: "blocked", daysLeft: null,
         blockedReason: t("🌱 Parcours semis — action déconseillée sur jeune gazon (après consolidation)"), parcoursBloque: true };
     }

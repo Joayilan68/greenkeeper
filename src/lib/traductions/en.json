@@ -718,6 +718,7 @@
  "Météo complète et station de ton jardin": "Full weather and your garden station",
  "Robot, arrosage et capteurs connectés": "Connected robot, watering and sensors",
  "Bob : 20 questions par jour": "Bob: 20 questions a day",
+ "Rapport de Bob chaque mois : ce qui a changé et tes 3 priorités": "Bob's report every month: what changed and your 3 priorities",
  "Parcours de semis : arrosages calculés chaque jour, selon la météo": "Sowing programme: watering worked out every day from the weather",
  "Débutant": "Beginner",
  "Je découvre : des explications simples": "I'm just starting: simple explanations",
@@ -2638,5 +2639,84 @@
  "Pose ta question à Bob": "Ask Bob your question",
  "Garde la trace de tes gestes": "Keep track of what you do",
  "Ton kit de saison t'attend": "Your seasonal kit is waiting",
- "Suis ton budget pelouse": "Track your lawn budget"
+ "Suis ton budget pelouse": "Track your lawn budget",
+ "Ce qui a changé en {mois}": "What changed in {mois}",
+ "Le rapport de Bob est prêt : ton score, tes gestes, tes priorités": "Bob's report is ready: your score, your jobs, your priorities",
+ "Le rapport de Bob chaque mois · inclus dans Premium": "Bob's monthly report · included in Premium",
+ "Le rapport de Bob : ce qui a changé en {mois}": "Bob's report: what changed in {mois}",
+ "Le rapport de Bob, chaque mois": "Bob's report, every month",
+ "Vers le {date}, d'après la météo de ton jardin. En haut de la fourchette ({hauteur}), jamais plus d'un tiers.": "Around {date}, based on the weather in your garden. At the top of the range ({hauteur}), never more than a third at once.",
+ "En {mois}, ton gazon dort : seule ta dernière photo fait bouger son score.": "In {mois}, your lawn is asleep: only your latest photo moves its score.",
+ "En {mois}, ton gazon dort : il ne pousse plus et ne te demande rien. C'est le moment de préparer la reprise.": "In {mois}, your lawn is asleep: it has stopped growing and asks nothing of you. Now is the time to get ready for spring.",
+ "Bienvenue ! Voici le point de départ de ta pelouse : le mois prochain, je te dirai ce qui a changé.": "Welcome! This is your lawn's starting point: next month, I'll tell you what has changed.",
+ "Ta pelouse tient bon : son score n'a presque pas bougé en {mois}.": "Your lawn is holding steady: its score hardly moved in {mois}.",
+ "Ton score n'a presque pas bougé en {mois}, et il te reste de la marge. Pour le faire monter, suis tes actions dans « Aujourd'hui ».": "Your score hardly moved in {mois}, and there is still room for improvement. To raise it, follow your tasks in “Today”.",
+ "Aucune action notée en {mois} : ton score est à {n}/100. Si tu as travaillé au jardin, note tes gestes le jour même dans « Aujourd'hui » : ils comptent.": "No tasks logged in {mois}: your score is {n}/100. If you worked in the garden, log your jobs the same day in “Today”: they count.",
+ "Verticut": "Verticutting",
+ "Un passage léger, par temps sec et doux : il retire une partie du feutre et ouvre le passage de l'eau vers le sol. Jamais en même temps qu'une aération.": "One light pass, in dry, mild weather: it removes some of the thatch and opens the way for water to reach the soil. Never at the same time as aerating.",
+ "Ton semis en cours": "Your sowing in progress",
+ "Il passe avant tout le reste : suis ses étapes et ses arrosages jour par jour. Engrais, désherbage et scarification attendent qu'il soit installé.": "It comes before everything else: follow its steps and its watering day by day. Fertiliser, weeding and scarifying wait until it is established.",
+ "à partir du {date}": "from {date}",
+ "jusqu'au {date}": "until {date}",
+ "Belle progression en {mois} : +{n} point, grâce à tes gestes. Continue comme ça !": {
+  "one": "Good progress in {mois}: +{n} point, thanks to your work. Keep it up!",
+  "other": "Good progress in {mois}: +{n} points, thanks to your work. Keep it up!"
+ },
+ "Ton score a gagné {n} point en {mois}. Note tes gestes dans « Aujourd'hui » : tu verras ce que chacun t'apporte.": {
+  "one": "Your score went up by {n} point in {mois}. Log your jobs in “Today”: you'll see what each one brings you.",
+  "other": "Your score went up by {n} points in {mois}. Log your jobs in “Today”: you'll see what each one brings you."
+ },
+ "Ton score a perdu {n} point en {mois} : ta dernière photo montre une pelouse à soigner.": {
+  "one": "Your score went down by {n} point in {mois}: your latest photo shows a lawn that needs care.",
+  "other": "Your score went down by {n} points in {mois}: your latest photo shows a lawn that needs care."
+ },
+ "Ton score a perdu {n} point en {mois} : la saison demandait plus que ce qui a été noté.": {
+  "one": "Your score went down by {n} point in {mois}: the season called for more than what was logged.",
+  "other": "Your score went down by {n} points in {mois}: the season called for more than what was logged."
+ },
+ "Ton score a perdu {n} point en {mois}, et aucune action n'est notée. Si tu as travaillé au jardin, note tes gestes le jour même dans « Aujourd'hui » : ils comptent.": {
+  "one": "Your score went down by {n} point in {mois}, and no tasks were logged. If you worked in the garden, log your jobs the same day in “Today”: they count.",
+  "other": "Your score went down by {n} points in {mois}, and no tasks were logged. If you worked in the garden, log your jobs the same day in “Today”: they count."
+ },
+ "📋 Ce qui a changé en {mois}": "📋 What changed in {mois}",
+ "📋 Le rapport de Bob, chaque mois": "📋 Bob's report, every month",
+ "Ta pelouse d'un mois à l'autre, vue par Bob": "Your lawn from one month to the next, as Bob sees it",
+ "Ton premier rapport arrive le {date}. D'ici là, note tes gestes dans « Aujourd'hui » et prends une photo de ta pelouse : tu verras ce que chacun t'apporte.": "Your first report arrives on {date}. Until then, log your jobs in “Today” and take a photo of your lawn: you'll see what each job brings you.",
+ "Bob prépare ton rapport…": "Bob is preparing your report…",
+ "Chaque 1er du mois, Bob compare ta pelouse au mois d'avant : ton score, ce que chacun de tes gestes lui a apporté, tes photos, et tes 3 priorités pour le mois qui commence.": "On the 1st of every month, Bob compares your lawn with the month before: your score, what each of your jobs added to it, your photos, and your 3 priorities for the month ahead.",
+ "💚 Ton score santé": "💚 Your health score",
+ "Sans tes actions du mois, il serait à {n}/100.": "Without your work that month, it would be {n}/100.",
+ "Ce qui va bien": "What's going well",
+ "Ce qui pèse encore": "What still holds it back",
+ "Calculé sans la météo du jour, qui fait bouger le score de l'accueil : seul compte ici ce qui dépend de ton jardin.": "Worked out without the day's weather, which moves the score on the home screen: only what depends on your garden counts here.",
+ "🌱 Tes gestes du mois": "🌱 Your jobs of the month",
+ "Les points : ce que ton score aurait perdu sans ce geste.": "The points: what your score would have lost without this job.",
+ "Aucune action notée ce mois-là. Note tes gestes dans « Aujourd'hui » : tu verras ici ce que chacun apporte à ton score.": "No tasks logged that month. Log your jobs in “Today”: you'll see here what each one adds to your score.",
+ "Ouvrir « Aujourd'hui » ›": "Open “Today” ›",
+ "Aucun geste à noter : la pelouse était au repos.": "No jobs to log: the lawn was at rest.",
+ "📸 Tes photos": "📸 Your photos",
+ "✅ Plus visible :": "✅ No longer visible:",
+ "La comparaison est juste si les deux photos montrent le même endroit, à la même distance.": "The comparison is fair if both photos show the same spot, from the same distance.",
+ "Ta photo du {date} ({score}/100) est ton point de départ : Bob la comparera à la suivante, prise au même endroit.": "Your photo of {date} ({score}/100) is your starting point: Bob will compare it with the next one, taken at the same spot.",
+ "Pas de photo en {mois}. Une photo par mois, toujours au même endroit, montre ce qui change mieux que tout le reste.": "No photo in {mois}. One photo a month, always of the same spot, shows what is changing better than anything else.",
+ "Et sans photo récente, ton score ne dépasse pas 88.": "And without a recent photo, your score stops at 88.",
+ "Prendre une photo ›": "Take a photo ›",
+ "🎯 Tes priorités en {mois}": "🎯 Your priorities in {mois}",
+ "📅 À préparer : {quand}": "📅 Coming up: {quand}",
+ "📸 Vu sur ta photo du {date} : {problemes}": "📸 Seen in your photo of {date}: {problemes}",
+ "✅ Noté {n} fois ce mois-ci": {
+  "one": "✅ Logged {n} time this month",
+  "other": "✅ Logged {n} times this month"
+ },
+ "✅ Fait le {date}": "✅ Done on {date}",
+ "Voir mon parcours ›": "See my programme ›",
+ "Le bon jour pour chaque geste, d'après ta météo : dans « Aujourd'hui ».": "The right day for each job, based on your weather: in “Today”.",
+ "+{n} point": {
+  "one": "+{n} point",
+  "other": "+{n} points"
+ },
+ "📈 {n} point de ton score en dépend": {
+  "one": "📈 {n} point of your score depends on it",
+  "other": "📈 {n} points of your score depend on it"
+ }
 }
