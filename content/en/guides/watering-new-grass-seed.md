@@ -80,6 +80,8 @@ After that, water less often but more generously: the roots go down to find the 
 | **Seed gathered in the dips** | Spray too strong, or a downpour | Use a finer spray; re-sow the bare patches after 3 weeks |
 | **Grass coming up in patches** | Uneven watering | Check that the sprinkler reaches the whole area |
 
+Still nothing after 3 weeks? You'll find the other causes in [grass seed not growing](/conseils/semis-gazon-ne-pousse-pas).
+
 ## Depending on your soil
 
 - **Sandy soil**: water drains away fast. Keep the amounts small and the waterings closer together.

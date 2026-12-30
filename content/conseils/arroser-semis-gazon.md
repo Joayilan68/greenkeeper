@@ -80,6 +80,8 @@ Ensuite, espacez les arrosages en les rendant plus copieux : les racines descend
 | **Graines regroupées dans les creux** | Jet trop fort, ou forte averse | Une pluie plus fine ; ressemer les endroits nus après 3 semaines |
 | **Herbe qui lève par endroits** | Arrosage inégal | Vérifier que l'arroseur atteint toute la surface |
 
+Toujours rien après 3 semaines ? Les autres causes sont dans [gazon qui ne pousse pas](/conseils/semis-gazon-ne-pousse-pas).
+
 ## Selon votre sol
 
 - **Sol sableux** : l'eau s'infiltre vite. Gardez de petites doses, plus rapprochées.

@@ -49,6 +49,8 @@ Un mélange lève donc **en plusieurs fois** : le ray-grass d'abord, les autres 
 
 En dessous de 10 °C dans le sol, les graines ne germent pas, ou très lentement. Au-delà de 25 à 28 °C selon la région, la levée échoue. Les bonnes périodes : [quand semer le gazon](/conseils/quand-semer-gazon).
 
+Les causes à vérifier dans l'ordre, et comment ressemer sans tout refaire : [gazon qui ne pousse pas](/conseils/semis-gazon-ne-pousse-pas).
+
 ## Semé en automne : pourquoi la pousse ralentit en novembre
 
 Un semis de septembre ou d'octobre profite d'un sol encore chaud. Puis le sol refroidit, et le gazon ralentit, quelle que soit la qualité du semis :
