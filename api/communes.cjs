@@ -10,7 +10,6 @@ const { PAYS_COUVERTS } = require("./parcoursEngine.cjs");
 // Pays où l'on parle la langue de l'utilisateur : ses communes d'abord (un code postal ou un nom existe souvent dans deux pays),
 // un code postal suivant l'ordre de la liste (« 1010 » en allemand : Vienne, puis Lausanne)
 const LANGUES = { fr: ["FR", "BE", "LU", "CH", "MC"], en: ["IE"], de: ["DE", "AT", "CH", "LU"], nl: ["BE"] };
-const couverte = (x) => PAYS_COUVERTS.includes(x.country_code);
 
 // « St Malo », « st-malo » → « Saint-Malo » ; en allemand « Sankt Vith », en néerlandais « Sint-Truiden »
 const SAINT = { de: () => "Sankt ", nl: () => "Sint-", fr: (mot) => (/^sa?i?n?te/i.test(mot) ? "Sainte-" : "Saint-") };
@@ -37,6 +36,8 @@ function commune(x, langue) {
 
 async function chercherCommunes(texte, langue, apiKey) {
   if (!(langue in LANGUES)) langue = "fr";
+  // Pays couverts par l'app, et pays de la langue : le calendrier anglais ou allemand du site peut ouvrir avant l'app
+  const couverte = (x) => PAYS_COUVERTS.includes(x.country_code) || LANGUES[langue].includes(x.country_code);
   const lire = async (nom, l) => {
     const r = await fetch(`https://customer-geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nom)}&count=20&language=${l}`
       + `&format=json&apikey=${encodeURIComponent(apiKey)}`, { signal: AbortSignal.timeout(5000) });

@@ -13,14 +13,15 @@
 //    (présentation du site et liste des articles pour les assistants IA, format llmstxt.org).
 // 4. Conseils en mode app : dist/conseils-app/index.json (liste) et dist/conseils-app/<slug>.json (article découpé aux
 //    places des encarts, thèmes de l'app, « À lire aussi »), chargés à la demande par src/pages/ConseilsApp.jsx.
-// 5. Articles traduits (content/en/guides, content/de/ratgeber), dans chaque langue ouverte (scripts/langueSite.mjs ; aucune en
-//    production tant que Jordan n'a pas donné son go) : dist/en/guides et dist/de/ratgeber (rubrique et articles), et leur version
-//    lue dans l'app, au nom de l'article français (dist/conseils-app/<langue>/<slug français>.json).
+// 5. Articles traduits (content/en/guides, content/de/ratgeber), dans chaque langue publiée (scripts/langueSite.mjs ; aucune en
+//    production tant que Jordan n'a pas donné son go) : dist/en/guides et dist/de/ratgeber (rubrique et articles), calendrier et
+//    textes légaux (scripts/legalStatique.mjs), et, là où l'app est ouverte, leur version lue dans l'app, au nom de l'article
+//    français (dist/conseils-app/<langue>/<slug français>.json). Page 404 de ces adresses ; plan du site de mongazon360.com.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, rmSync } from "node:fs";
 import { marked } from "marked";
-import { articlePage, ARTICLES_DATES, aProposPage, IDS_APP, partenairesPage, pressePage, SUJETS_PRESSE, emailPage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
+import { articlePage, ARTICLES_DATES, aProposPage, IDS_APP, partenairesPage, pressePage, SUJETS_PRESSE, emailPage, introuvablePage, themesArticle, decouper, typo, faqArticle, ancres, themesRubrique } from "./conseils-template.mjs";
 import { indexPage, GUIDES_PRINTEMPS } from "./rubriqueConseils.mjs";
-import { ARTICLES, enFrancais, enLangue, langueSite, LANGUES_SITE } from "./langueSite.mjs";
+import { appOuverte, ARTICLES, enFrancais, enLangue, langueSite, LANGUES_SITE } from "./langueSite.mjs";
 import { calendrierPage, GUIDES_CALENDRIER, parCommune } from "./calendrierPelouse.mjs";
 import { alertePage } from "./alerteTonte.mjs";
 import { verifierCalendriers } from "./calendrierImprimer.mjs";
@@ -28,6 +29,7 @@ import { telechargerPage } from "./telechargerApp.mjs";
 import { trouverUnProPage, espacePage, conditionsPage } from "./trouverUnPro.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { accueilStatique } from "./accueilStatique.mjs";
+import { pagesLegales } from "./legalStatique.mjs";
 import { CATALOGUE, TONDEUSES } from "./materielArticle.mjs";
 
 const SITE  = "https://mongazon360.fr";
@@ -70,11 +72,24 @@ for (const page of pages) {
     throw new Error(`[seo] ${page.path} absent de la règle de vercel.json (rewrites)`);
   }
 }
+// Pages en anglais et en allemand (scripts/langueSite.mjs) : une seule règle pour toutes leurs adresses, sur mongazon360.com en
+// production. Le jour où elles y sont publiées : les articles traduits reconstruisent le site (levier 1 du plan de stockage, décision de
+// Jordan du 21/12/2026 : tant qu'aucune autre langue n'est ouverte, « ignoreCommand » les ignore, et la STA les prend à sa construction
+// suivante), et mongazon360.fr y renvoie
+const REGLES = JSON.parse(vercel), PRODUCTION = process.env.VERCEL_ENV === "production";
+const AUTRES = LANGUES_SITE.filter(l => l.code !== "fr");
+const regleDe = (regles, code) => regles.find(r => r.source.match(/^\/:langue\(([a-z|]+)\)\/:chemin\*$/)?.[1].split("|").includes(code));
+for (const { code, site } of AUTRES) {
+  if (!regleDe(REGLES.rewrites, code)) throw new Error(`[seo] adresses /${code}/… absentes de vercel.json (rewrites)`);
+  if (PRODUCTION && !regleDe(REGLES.redirects, code)?.destination.startsWith(site)) throw new Error(`[seo] adresses /${code}/… publiées en production : renvoi de mongazon360.fr vers ${site} absent de vercel.json (redirects)`);
+}
+if (AUTRES.length && PRODUCTION && /content\/(en|de)/.test(REGLES.ignoreCommand || ""))
+  throw new Error("[seo] articles traduits publiés en production : retirer content/en et content/de de l'ignoreCommand de vercel.json");
 // Visuels et vidéos des réseaux, épingles Pinterest : dans le stockage de Supabase (src/lib/medias.json, scripts/medias.mjs),
 // servis à leur adresse habituelle par vercel.json ; jamais dans public/, qui les remettrait dans chaque version du site
 const MEDIAS = JSON.parse(readFileSync("src/lib/medias.json", "utf8"));
 for (const dossier of ["reseaux", "pinterest"]) {
-  if (!JSON.parse(vercel).rewrites.some(r => r.source.startsWith(`/images/${dossier}/`) && r.destination.startsWith(`${MEDIAS.base}/${dossier}/`)))
+  if (!REGLES.rewrites.some(r => r.source.startsWith(`/images/${dossier}/`) && r.destination.startsWith(`${MEDIAS.base}/${dossier}/`)))
     throw new Error(`[seo] vercel.json : réécriture de /images/${dossier}/ vers le stockage (${MEDIAS.base}/${dossier}/) absente`);
   if (existsSync(`public/images/${dossier}`)) {
     const message = `[seo] public/images/${dossier} : ces fichiers vont dans le stockage de Supabase (scripts/medias.mjs)`;
@@ -148,6 +163,7 @@ writeFileSync("dist/llms.txt", [
     return liste.length ? ["", `## Conseils gazon : ${nom}`, "", ...liste.map(a => `- [${a.title}](${SITE}/conseils/${a.slug}): ${a.description}`)] : [];
   }),
   "",
+  ...(PRODUCTION && AUTRES.length ? ["## Guides et calendrier dans d'autres langues", "", ...AUTRES.map(l => `- [${l.nom}](${l.site}${l.guides})`), ""] : []),
   "## À propos",
   "",
   `- [Télécharger l'app](${SITE}/telecharger): gratuite, sur Android avec Google Play et sur iPhone depuis le site`,
@@ -184,21 +200,21 @@ const proximite = (a, o) => (liens.get(a.slug).has(o.slug) ? 2 : 0) + (liens.get
 const ecrire = (chemin, contenu) => { mkdirSync(chemin.slice(0, chemin.lastIndexOf("/")), { recursive: true }); writeFileSync(chemin, contenu); };
 const langues = LANGUES_SITE.filter(({ code }) => publies[code].length);
 for (const { code } of langues) enLangue(code, () => {
-  const { guides } = langueSite(), liste = publies[code], app = `dist/conseils-app${enFrancais() ? "" : `/${code}`}`;
-  if (!JSON.parse(vercel).rewrites.some(r => r.source === `${guides}/:slug`)) throw new Error(`[seo] ${guides}/:slug absent de vercel.json (rewrites)`);
+  const { guides } = langueSite(), liste = publies[code], app = appOuverte(langueSite()) && `dist/conseils-app${enFrancais() ? "" : `/${code}`}`;
   const traduit = new Map(liste.map(a => [source(a).slug, a]));
   const versions = (a) => Object.fromEntries(langues.map(l => [l, publies[l.code].find(o => source(o) === source(a))]).filter(([, o]) => o)
     .map(([l, o]) => [l.code, `${l.guides}/${o.slug}`]));
   const fiche = (a) => ({ slug: source(a).slug, title: typo(a.title), description: typo(a.description), saison: a.saison, date: a.date,
     maj: a.maj || a.date, image: a.image || null, image_alt: a.image_alt || null });
   ecrire(`dist${guides}/index.html`, indexPage(liste.filter(a => surLeSite(source(a))), Object.fromEntries(langues.map(l => [l.code, l.guides]))));
-  ecrire(`${app}/index.json`, JSON.stringify(liste.map(fiche)));
+  if (app) ecrire(`${app}/index.json`, JSON.stringify(liste.map(fiche)));
   for (const a of liste) {
     const autres = (parmi) => parmi.filter(o => o !== a).sort((x, y) => proximite(source(a), source(y)) - proximite(source(a), source(x))
       || (y.maj || y.date).localeCompare(x.maj || x.date)).slice(0, 3);
     if (surLeSite(source(a))) ecrire(`dist${guides}/${a.slug}/index.html`, articlePage(
       enFrancais() ? a : { ...a, html: lierArticles(a.html, slug => traduit.has(slug) && `${guides}/${traduit.get(slug).slug}`) },
       autres(liste.filter(o => surLeSite(source(o)))), versions(a)));
+    if (!app) continue;
     // L'encadré « Le matériel conseillé » n'est pas dans la lecture de l'app : un lien vers lui y redevient du texte
     const html = (enFrancais() ? a.html : lierArticles(a.html, slug => traduit.has(slug) && `/lire/${slug}`)).replace(/<a href="#materiel">(.*?)<\/a>/g, "$1");
     ecrire(`${app}/${source(a).slug}.json`, JSON.stringify({ ...fiche(a), parties: decouper(html),
@@ -219,10 +235,10 @@ mkdirSync("dist/a-propos", { recursive: true });
 writeFileSync("dist/a-propos/index.html", aProposPage(typo(marked.parse(readFileSync("content/a-propos.md", "utf8")))));
 // « Le calendrier de ma pelouse » dans chaque langue
 const calendriers = Object.fromEntries(langues.map(l => [l.code, l.calendrier]));
-for (const { code, calendrier } of langues) {
-  if (!vercel.includes(`"${calendrier}/index.html"`) && code !== "fr") throw new Error(`[seo] ${calendrier} absent de vercel.json (rewrites)`);
-  enLangue(code, () => ecrire(`dist${calendrier}/index.html`, calendrierPage(publies[code].filter(a => surLeSite(source(a))), calendriers)));
-}
+for (const { code, calendrier } of langues) enLangue(code, () => ecrire(`dist${calendrier}/index.html`, calendrierPage(publies[code].filter(a => surLeSite(source(a))), calendriers)));
+// Textes légaux en anglais et en allemand, et page des adresses introuvables dans ces langues
+if (langues.length > 1) for (const [chemin, html] of await pagesLegales(langues)) ecrire(`dist${chemin}/index.html`, html);
+writeFileSync("dist/404.html", enLangue((langues[1] || langues[0]).code, () => introuvablePage([...langues.slice(1), langues[0]])));
 mkdirSync("dist/telecharger", { recursive: true });
 writeFileSync("dist/telecharger/index.html", telechargerPage());
 verifierCalendriers();
@@ -239,10 +255,10 @@ const KIT = "dist/presse/kit-presse-mongazon360.zip";
 if (!existsSync(KIT)) throw new Error("[seo] kit presse absent : public/presse/kit-presse-mongazon360.zip");
 writeFileSync("dist/presse/index.html", pressePage(articles.length, Math.round(statSync(KIT).size / 104857.6) / 10));
 if (PREVERSION) for (const f of readdirSync("dist/presse")) if (f !== "index.html") rmSync(`dist/presse/${f}`, { force: true });
-// Alerte « première tonte » : page /alerte de chaque langue (scripts/alerteTonte.mjs), non indexée, hors du plan du site
-if (ouverture.ouvert("alerteTonte")) for (const { code } of langues) {
+// Alerte « première tonte » : page /alerte de chaque langue de l'app (scripts/alerteTonte.mjs), non indexée, hors du plan du site
+if (ouverture.ouvert("alerteTonte")) for (const { code } of langues.filter(appOuverte)) {
   const chemin = `${code === "fr" ? "" : `/${code}`}/alerte`;
-  if (!vercel.includes(code === "fr" ? "|alerte|" : `(en|de)/alerte"`)) throw new Error(`[seo] ${chemin} absent de vercel.json (rewrites)`);
+  if (code === "fr" && !vercel.includes("|alerte|")) throw new Error(`[seo] ${chemin} absent de vercel.json (rewrites)`);
   enLangue(code, () => ecrire(`dist${chemin}/index.html`, alertePage(parCommune())));
 }
 // Page /email de l'email du vendredi (confirmation, désinscription) : non indexée, hors du plan du site
@@ -262,11 +278,13 @@ const urls  = [
   `  <url><loc>${SITE}/presse</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`,
   ...articles.map(a => `  <url><loc>${SITE}/conseils/${a.slug}</loc><lastmod>${a.maj || a.date}</lastmod><priority>0.7</priority></url>`),
 ];
-writeFileSync("dist/sitemap.xml",
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
-// Articles traduits (levier 1 du plan de stockage, décision de Jordan du 21/12/2026) : tant qu'aucune autre langue n'est ouverte en
-// production, vercel.json ne reconstruit pas pour content/en et content/de (la STA les prend à sa construction suivante) ; la
-// première construction de production qui les publie doit retirer cette exclusion
-if (langues.length > 1 && process.env.VERCEL_ENV === "production" && /content\/(en|de)/.test(JSON.parse(vercel).ignoreCommand || ""))
-  throw new Error("[seo] articles traduits publiés en production : retirer content/en et content/de de l'ignoreCommand de vercel.json");
+const planDuSite = (adresses) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${adresses.join("\n")}\n</urlset>\n`;
+writeFileSync("dist/sitemap.xml", planDuSite(urls));
+// mongazon360.com : son plan du site, annoncé dans le robots.txt commun aux deux domaines
+if (langues.length > 1) {
+  writeFileSync("dist/sitemap-com.xml", planDuSite(langues.filter(l => l.code !== "fr").flatMap(({ code, site, guides, calendrier }) => [
+    `  <url><loc>${site}${guides}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`, `  <url><loc>${site}${calendrier}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`,
+    ...publies[code].map(a => `  <url><loc>${site}${guides}/${a.slug}</loc><lastmod>${a.maj || a.date}</lastmod><priority>0.7</priority></url>`)])));
+  if (PRODUCTION) writeFileSync("dist/robots.txt", `${readFileSync("dist/robots.txt", "utf8").trimEnd()}\nSitemap: ${AUTRES[0].site}/sitemap-com.xml\n`);
+}
 console.log(`[seo] ${pages.length} pages, articles : ${langues.map(({ code }) => `${publies[code].length} ${code}`).join(", ")}${PREVERSION ? ` (site de STA : ${ARTICLES_STA.length} par langue)` : ""}, sitemap : ${urls.length} adresses`);
