@@ -72,7 +72,7 @@ Remember to take off the patio, the paths and the flower beds. For example, a pl
 3. **Weigh out the seed for one strip**: 350 g for a new lawn, 250 g for overseeding.
 4. **Sow half walking in one direction, the other half at right angles**: the second pass fills the gaps left by the first.
 5. **Get the seed in contact with the soil**: on bare soil, cover it with barely 0.5 cm using the back of a rake; in an existing lawn, work it down between the blades. Then roll lightly.
-6. **Water straight away with a fine spray**, and keep the surface moist for about 3 weeks.
+6. **Water straight away with a fine spray**, and keep the surface moist for about 3 weeks (see [watering new grass seed](/conseils/arroser-semis-gazon)).
 
 **With a spreader**, set it to half the rate and go over the ground twice, at right angles. Try it first on one 10 m² strip: what's left in the hopper tells you whether the setting is right.
 

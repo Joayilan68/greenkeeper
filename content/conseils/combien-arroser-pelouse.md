@@ -78,7 +78,7 @@ Pendant les sécheresses, des **arrêtés préfectoraux** limitent ou interdisen
 
 ## Et un gazon fraîchement semé ?
 
-C'est l'exception : un semis doit rester humide en surface, avec **2 à 3 petits arrosages par jour** jusqu'à la levée, puis un espacement progressif (voir [semer un gazon au printemps](/conseils/semer-gazon-printemps)).
+C'est l'exception : un semis doit rester humide en surface, avec **1 à 4 petits arrosages par jour** selon le temps pendant environ 3 semaines, puis un espacement progressif (voir [arroser un semis de gazon](/conseils/arroser-semis-gazon)).
 
 ## Questions fréquentes
 

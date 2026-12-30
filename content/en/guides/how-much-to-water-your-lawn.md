@@ -78,7 +78,7 @@ In a long drought, watering the lawn may be restricted or banned: check what app
 
 ## What about newly sown grass?
 
-It's the exception: a new sowing has to stay moist on the surface, with **2 to 3 light waterings a day** until the seed comes up, then less and less often (see [sowing grass in spring](/conseils/semer-gazon-printemps)).
+It's the exception: a new sowing has to stay moist on the surface, with **1 to 4 light waterings a day** depending on the weather for about 3 weeks, then less and less often (see [watering new grass seed](/conseils/arroser-semis-gazon)).
 
 ## Frequently asked questions
 

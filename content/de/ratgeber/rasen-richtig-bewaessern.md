@@ -78,7 +78,7 @@ Bei langer Trockenheit kann es eingeschränkt oder verboten sein, den Rasen zu g
 
 ## Und frisch gesäter Rasen?
 
-Er ist die Ausnahme: Eine Aussaat muss an der Oberfläche feucht bleiben, mit **2 bis 3 kleinen Wassergaben am Tag**, bis die Saat aufgeht, danach in immer größeren Abständen (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)).
+Er ist die Ausnahme: Eine Aussaat muss an der Oberfläche feucht bleiben, mit **1 bis 4 kleinen Wassergaben am Tag** je nach Wetter, etwa 3 Wochen lang, danach in immer größeren Abständen (siehe [frisch gesäten Rasen bewässern](/conseils/arroser-semis-gazon)).
 
 ## Häufige Fragen
 

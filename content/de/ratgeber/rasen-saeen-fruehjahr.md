@@ -66,6 +66,8 @@ Bis die ganze Saat aufgegangen ist, etwa 3 Wochen, **darf die Oberfläche nie au
 - Regnet es genug, musst du nicht gießen; der Boden darf nicht durchnässt sein.
 - Ist das Gras aufgegangen, gieße **nach und nach seltener**, dafür reichlicher, damit die Wurzeln in die Tiefe wachsen.
 
+Wie oft am Tag je nach Wetter und wie viele Minuten: Das steht unter [frisch gesäten Rasen bewässern](/conseils/arroser-semis-gazon).
+
 **So lange dauert das Keimen**: 7 bis 10 Tage bei Weidelgras, 10 bis 21 Tage bei Schwingel, bis zu 3 Wochen bei Wiesenrispe (siehe [wie lange Rasen zum Wachsen braucht](/conseils/temps-pousse-gazon)).
 
 ## Das erste Mähen

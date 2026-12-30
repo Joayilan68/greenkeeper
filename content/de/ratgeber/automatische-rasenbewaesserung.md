@@ -74,7 +74,7 @@ Bei langer Trockenheit erkundigst du dich, ob an deinem Ort **Einschränkungen f
 
 ## Und bei einer Aussaat?
 
-Sie ist die Ausnahme: Eine Aussaat braucht bei trockenem Wetter mehrmals am Tag **kleine Wassergaben**, damit die Oberfläche etwa 3 Wochen lang feucht bleibt, danach in immer größeren Abständen (siehe [wie lange Rasen zum Wachsen braucht](/conseils/temps-pousse-gazon)).
+Sie ist die Ausnahme: Eine Aussaat braucht bei trockenem Wetter mehrmals am Tag **kleine Wassergaben**, damit die Oberfläche etwa 3 Wochen lang feucht bleibt, danach in immer größeren Abständen (siehe [frisch gesäten Rasen bewässern](/conseils/arroser-semis-gazon)).
 
 ## Winter: vor dem Frost entleeren
 

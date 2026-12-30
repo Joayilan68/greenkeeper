@@ -65,7 +65,7 @@ Incorporez très légèrement les graines, sur **environ 0,5 cm**, jusqu'à 1 cm
 
 ## Étape 11 : arroser jusqu'à la levée
 
-Arrosez **aussitôt en pluie fine**, puis **gardez la surface humide en permanence** pendant la germination, environ 3 semaines : un arrosage léger chaque jour, et plusieurs par temps sec et venteux, sauf s'il pleut suffisamment. Sans détremper : l'eau ne doit ni ruisseler ni stagner. Ensuite, espacez les arrosages en les rendant plus copieux, pour que les racines descendent.
+Arrosez **aussitôt en pluie fine**, puis **gardez la surface humide en permanence** pendant la germination, environ 3 semaines : un arrosage léger chaque jour, et plusieurs par temps sec et venteux, sauf s'il pleut suffisamment. Sans détremper : l'eau ne doit ni ruisseler ni stagner. Ensuite, espacez les arrosages en les rendant plus copieux, pour que les racines descendent (combien de fois par jour, combien de minutes : [arroser un semis de gazon](/conseils/arroser-semis-gazon)).
 
 Une graine qui a commencé à germer puis qui sèche est perdue : c'est la première cause d'échec.
 

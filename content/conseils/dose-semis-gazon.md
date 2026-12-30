@@ -72,7 +72,7 @@ N'oubliez pas de retirer la terrasse, les allées et les massifs. Un exemple : u
 3. **Pesez la dose d'une bande** : 350 g pour une pelouse neuve, 250 g pour un regarnissage.
 4. **Semez la moitié en marchant dans un sens, l'autre moitié en croisant** : le second passage comble les manques du premier.
 5. **Mettez les graines au contact du sol** : sur une terre nue, recouvrez-les d'à peine 0,5 cm d'un coup de râteau retourné ; dans un gazon en place, faites-les descendre entre les brins. Puis passez un rouleau, légèrement.
-6. **Arrosez aussitôt en pluie fine**, et gardez la surface humide pendant environ 3 semaines.
+6. **Arrosez aussitôt en pluie fine**, et gardez la surface humide pendant environ 3 semaines (voir [arroser un semis de gazon](/conseils/arroser-semis-gazon)).
 
 **Avec un épandeur**, réglez-le sur la moitié de la dose et passez deux fois, en croisant. Faites d'abord un essai sur une bande de 10 m² : ce qui reste dans la cuve vous dit si le réglage est bon.
 

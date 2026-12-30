@@ -103,7 +103,7 @@ Oui, souvent. La germination dure jusqu'à 3 semaines, et davantage dans un sol 
 
 ### Combien de temps faut-il arroser après un semis ?
 
-Tous les jours pendant la germination, environ 3 semaines : la surface doit rester humide en permanence, sauf s'il pleut suffisamment. Ensuite, pendant la levée, on espace progressivement les arrosages.
+Tous les jours pendant la germination, environ 3 semaines : la surface doit rester humide en permanence, sauf s'il pleut suffisamment. Ensuite, pendant la levée, on espace progressivement les arrosages (voir [arroser un semis de gazon](/conseils/arroser-semis-gazon)).
 
 ### Une forte pluie juste après le semis, c'est grave ?
 
