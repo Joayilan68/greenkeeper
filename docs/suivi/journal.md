@@ -3132,3 +3132,7 @@ du premier onglet).
   en Allemagne, les fourmis des bois et la cétoine (larve très proche du ver blanc) sont protégées (Bundesartenschutzverordnung, annexe 1) :
   les versions allemandes le disent, et de ne pas toucher aux larves du compost. Pas cités à l'étranger, comme les autres produits : terre
   de diatomée, cannelle, kaolin et nématodes (« produit biologique autorisé »). Courtilière absente : la base ne la place pas dans ces zones.
+- 30/12/2026 — Premium, remboursement essayé sur la STA : demande envoyée à 8 h 24 par Claude, à la demande de Jordan, avec son compte d'essai
+  (`/renoncer`, sans connexion). Avoir de 2,99 € émis par Stripe (email de Stripe montré par Jordan), aucune erreur signalée par l'app.
+  L'email « Votre rétractation est enregistrée » n'a pas été montré. Dans l'essai, les emails de Stripe portent l'ancien nom de l'app :
+  nom public du vrai compte Stripe à vérifier par Jordan avant le 5/01 (page d'actions).
