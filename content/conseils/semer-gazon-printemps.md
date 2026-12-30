@@ -1,15 +1,15 @@
 ---
-title: Semer du gazon au printemps : la méthode pas à pas
-description: Réussir un semis de gazon au printemps : préparer le sol, choisir les graines, semer à la bonne dose, arroser jusqu'à la levée, puis la première tonte.
+title: Semer du gazon au printemps : quand et comment faire
+description: En mars, avril, mai ou juin ? Les dates de semis de votre région, puis la méthode : préparer le sol, semer à la main ou à l'épandeur, arroser.
 saison: printemps
 date: 2026-09-25
-maj: 2026-12-11
+maj: 2026-12-30
 produits: regarnissage, engraisStarter
 ---
 
 L'automne est la saison idéale pour semer un gazon, mais **le printemps est la seconde meilleure période**, et parfois la seule possible : maison neuve, travaux terminés en hiver, pelouse abîmée par l'hiver. Un semis de printemps réussit très bien à condition de respecter deux choses : **attendre que le sol soit assez chaud**, et **semer assez tôt pour que le gazon soit installé avant les chaleurs**.
 
-Voici la méthode, de la préparation du sol à la première tonte. Les dates région par région sont dans [quand semer le gazon](/conseils/quand-semer-gazon) ; et si votre pelouse est déjà en place et qu'il s'agit seulement de la remettre en forme après l'hiver, suivez plutôt [les étapes pour préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
+Voici les dates, mois par mois, puis la méthode, de la préparation du sol à la première tonte. Si votre pelouse est déjà en place et qu'il faut seulement la remettre en forme après l'hiver, suivez plutôt [les étapes pour préparer sa pelouse au printemps](/conseils/preparer-pelouse-printemps).
 
 > **En bref**
 > - **Quand ?** Quand le sol dépasse 10 °C : de fin février dans le Sud à début juin dans le Nord.
@@ -17,12 +17,22 @@ Voici la méthode, de la préparation du sol à la première tonte. Les dates r�
 > - **Comment ?** Sol bien préparé, environ 35 g/m² en création et 25 g/m² en regarnissage, graines à peine recouvertes, puis roulage.
 > - **L'arrosage** : surface toujours humide pendant environ 3 semaines, sans détremper.
 
-## Le bon moment : quand le sol dépasse 10 °C
+## Semer en mars, avril, mai ou juin : où est-ce possible ?
 
-Les graines de gazon germent quand **la température du sol dépasse 10 °C** de façon durable. Selon les régions, la fenêtre de printemps s'ouvre entre fin février (Sud, Corse) et fin avril (Nord) : voir [les dates de semis par région](/conseils/quand-semer-gazon).
+Les graines de gazon germent quand **la température du sol dépasse 10 °C** de façon durable. Dans une année normale :
+
+| Mois | Où semer du gazon |
+|---|---|
+| **Fin février** | Dans le Sud et en Corse, à partir du 25 |
+| **Mars** | Dans le Sud, en Corse et dans le Sud-Ouest |
+| **Avril** | Dans l'Ouest, tout le mois ; dans le Centre et le Nord-Est, à partir du 15 ; dans le Nord, à partir du 25. Fin de la période le 10 dans le Sud et en Corse, le 15 dans le Sud-Ouest |
+| **Mai** | Dans le Centre, le Nord-Est et le Nord, tout le mois ; dans l'Ouest, jusqu'au 15 |
+| **Juin** | Dans le Nord seulement, jusqu'au 10 |
+
+La météo de l'année peut décaler ces dates : vérifiez que le sol a bien 10 °C à 6 cm de profondeur. Les départements de chaque région et les dates d'automne sont dans [quand semer le gazon](/conseils/quand-semer-gazon).
 
 - **Semer trop tôt**, dans un sol froid, ralentit la germination et laisse le temps aux oiseaux et aux mauvaises herbes.
-- **Semer trop tard**, après la fin de la fenêtre de votre région, expose les jeunes pousses à la chaleur et à la sécheresse avant qu'elles n'aient des racines profondes. Il faut environ **60 jours** sans canicule pour que le gazon s'installe.
+- **Semer trop tard**, après la fin de la période de votre région, expose les jeunes pousses à la chaleur et à la sécheresse avant qu'elles n'aient des racines profondes. Il faut environ **60 jours** sans canicule pour que le gazon s'installe.
 
 ## Les particularités du semis de printemps
 
@@ -40,13 +50,17 @@ Les graines de gazon germent quand **la température du sol dépasse 10 °C** de
 
 Prenez un mélange adapté à l'usage et à l'exposition : universel pour la plupart des jardins, sport pour les jeux et les passages, fétuque rouge et agrostide pour l'ombre, fétuque ovine, dactyle et trèfle blanc pour un jardin sec (voir [quel gazon choisir](/conseils/quel-gazon-choisir)). Pour un semis de printemps dans le Sud, privilégiez un mélange résistant à la sécheresse.
 
-## Semer
+## Semer à la main ou à l'épandeur
 
 - **Dose** : environ **35 g/m²** pour une création, environ 25 g/m² pour un regarnissage (voir [combien de graines de gazon au m²](/conseils/dose-semis-gazon)).
 - **Deux passages croisés**, avec la moitié de la dose à chaque passage.
 - **Un jour sans vent**, sur un sol ni détrempé ni sec.
 - **Recouvrez à peine** d'un coup de râteau retourné : environ **0,5 cm** de terre, 1 cm au plus.
 - **Roulez** légèrement pour assurer le contact entre la graine et le sol.
+
+**À la main**, partagez le terrain en bandes de 10 m² avec des piquets et une ficelle, et pesez 350 g de graines par bande (250 g pour un regarnissage). Semez à la volée, par gestes réguliers : la moitié en marchant dans un sens, l'autre moitié en croisant.
+
+**À l'épandeur**, réglez l'appareil sur la moitié de la dose et passez deux fois, en croisant. Faites d'abord un essai sur une bande.
 
 ## Arroser : le point critique
 
@@ -59,7 +73,7 @@ Jusqu'à la levée complète, environ 3 semaines, **la surface ne doit jamais s�
 
 Combien de fois par jour selon le temps, et combien de minutes : tout est dans [arroser un semis de gazon](/conseils/arroser-semis-gazon).
 
-**Délais de levée** : 7 à 10 jours pour le ray-grass, 10 à 21 jours pour les fétuques, jusqu'à 3 semaines pour le pâturin (voir [combien de temps pour que le gazon pousse](/conseils/temps-pousse-gazon)).
+**Délais de levée** : 7 à 10 jours pour le ray-grass, 10 à 21 jours pour les fétuques, jusqu'à 3 semaines pour le pâturin (voir [combien de temps pour que le gazon pousse](/conseils/temps-pousse-gazon)). Toujours rien après 3 semaines ? Voyez [pourquoi le gazon ne pousse pas](/conseils/semis-gazon-ne-pousse-pas).
 
 ## La première tonte
 
@@ -75,6 +89,18 @@ Quand l'herbe atteint **8 à 10 cm**, tondez à 6 cm environ, sur gazon sec, ave
 Un gazon semé au printemps n'a que deux mois environ pour s'installer avant les premières chaleurs. **Continuez à arroser copieusement et régulièrement** pendant son premier été, et remontez la hauteur de tonte en période chaude. S'il reste des manques en septembre, un regarnissage d'automne finira le travail.
 
 ## Questions fréquentes
+
+### Peut-on semer du gazon en mars ?
+
+Oui dans le Sud, en Corse et dans le Sud-Ouest. Ailleurs, c'est trop tôt : le sol est encore sous 10 °C, et les graines n'y germent pas, ou très lentement.
+
+### Est-il trop tard pour semer du gazon en juin ?
+
+Presque partout, oui : le jeune gazon n'aurait pas les deux mois qu'il lui faut avant les fortes chaleurs. Seul le Nord peut encore semer, jusqu'au 10 juin. Sinon, attendez la fin de l'été ou l'automne.
+
+### Vaut-il mieux semer au printemps ou à l'automne ?
+
+À l'automne, si vous avez le choix : le sol est encore chaud, l'humidité revient et les mauvaises herbes sont moins nombreuses. Le printemps réussit aussi, à condition de semer dès l'ouverture de la période et d'arroser tout l'été.
 
 ### Combien de graines de gazon par m² ?
 
