@@ -54,7 +54,7 @@ Choose a mix that suits your garden: all-purpose for most situations, sports for
 
 ## Step 9: sow
 
-- **Amount**: about **35 g of seed per m²**. Sowing more thickly doesn't help: the young shoots get in each other's way.
+- **Amount**: about **35 g of seed per m²**, so 3.5 kg for 100 m² (see [the table by lawn size](/conseils/dose-semis-gazon)). Sowing more thickly doesn't help: the young shoots get in each other's way.
 - **Two passes at right angles**, with half the seed each time, for even coverage.
 - **A day with no wind**, which would scatter the seed, and soil that is neither waterlogged nor dry.
 

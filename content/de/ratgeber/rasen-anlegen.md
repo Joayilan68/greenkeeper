@@ -54,7 +54,7 @@ Nimm eine Mischung, die zu deinem Garten passt: Universalrasen für die meisten 
 
 ## Schritt 9: säen
 
-- **Menge**: etwa **35 g Samen pro m²**. Dichter zu säen hilft nicht: Die jungen Halme behindern sich gegenseitig.
+- **Menge**: etwa **35 g Samen pro m²**, also 3,5 kg für 100 m² (siehe [die Tabelle nach Fläche](/conseils/dose-semis-gazon)). Dichter zu säen hilft nicht: Die jungen Halme behindern sich gegenseitig.
 - **Zwei Durchgänge über Kreuz**, jeweils mit der halben Menge, damit sich die Samen gleichmäßig verteilen.
 - **Ein windstiller Tag**, damit die Samen nicht verwehen, und ein Boden, der weder durchnässt noch trocken ist.
 
