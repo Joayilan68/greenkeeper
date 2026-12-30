@@ -85,7 +85,9 @@ function motDeBob({ debut, score: { avant, apres, ecart, sansActions }, actions,
     ? tn("Belle progression en {mois} : +{n} point, grâce à tes gestes. Continue comme ça !", "Belle progression en {mois} : +{n} points, grâce à tes gestes. Continue comme ça !", n, vars)
     : tn("Ton score a gagné {n} point en {mois}. Note tes gestes dans « Aujourd'hui » : tu verras ce que chacun t'apporte.",
       "Ton score a gagné {n} points en {mois}. Note tes gestes dans « Aujourd'hui » : tu verras ce que chacun t'apporte.", n, vars);
-  if (ecart > -5) return t("Ta pelouse tient bon : son score n'a presque pas bougé en {mois}.", vars);
+  if (ecart > -5 && apres.score >= 70) return t("Ta pelouse tient bon : son score n'a presque pas bougé en {mois}.", vars);
+  if (ecart > -5) return actions.total ? t("Ton score n'a presque pas bougé en {mois}, et il te reste de la marge. Pour le faire monter, suis tes actions dans « Aujourd'hui ».", vars)
+    : t("Aucune action notée en {mois} : ton score est à {n}/100. Si tu as travaillé au jardin, note tes gestes le jour même dans « Aujourd'hui » : ils comptent.", { ...vars, n: apres.score });
   if (apres.diagInfluence - avant.diagInfluence <= -5) return tn("Ton score a perdu {n} point en {mois} : ta dernière photo montre une pelouse à soigner.",
     "Ton score a perdu {n} points en {mois} : ta dernière photo montre une pelouse à soigner.", n, vars);
   return actions.total ? tn("Ton score a perdu {n} point en {mois} : la saison demandait plus que ce qui a été noté.",

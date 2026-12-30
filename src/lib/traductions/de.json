@@ -2649,6 +2649,8 @@
  "En {mois}, ton gazon dort : il ne pousse plus et ne te demande rien. C'est le moment de préparer la reprise.": "Im {mois} schläft dein Rasen: Er wächst nicht mehr und braucht nichts von dir. Jetzt ist die Zeit, das Frühjahr vorzubereiten.",
  "Bienvenue ! Voici le point de départ de ta pelouse : le mois prochain, je te dirai ce qui a changé.": "Willkommen! Das ist der Ausgangspunkt deines Rasens: Nächsten Monat sage ich dir, was sich geändert hat.",
  "Ta pelouse tient bon : son score n'a presque pas bougé en {mois}.": "Dein Rasen hält sich gut: Sein Score hat sich im {mois} kaum verändert.",
+ "Ton score n'a presque pas bougé en {mois}, et il te reste de la marge. Pour le faire monter, suis tes actions dans « Aujourd'hui ».": "Dein Score hat sich im {mois} kaum verändert, und es ist noch Luft nach oben. Um ihn zu steigern, folge deinen Aufgaben unter „Heute“.",
+ "Aucune action notée en {mois} : ton score est à {n}/100. Si tu as travaillé au jardin, note tes gestes le jour même dans « Aujourd'hui » : ils comptent.": "Im {mois} wurde keine Aufgabe eingetragen: Dein Score liegt bei {n}/100. Wenn du im Garten gearbeitet hast, trage es noch am selben Tag unter „Heute“ ein: Es zählt.",
  "Verticut": "Leichtes Vertikutieren",
  "Un passage léger, par temps sec et doux : il retire une partie du feutre et ouvre le passage de l'eau vers le sol. Jamais en même temps qu'une aération.": "Ein leichter Durchgang bei trockenem, mildem Wetter: Er entfernt einen Teil des Filzes und öffnet dem Wasser den Weg in den Boden. Nie gleichzeitig mit dem Aerifizieren.",
  "Ton semis en cours": "Deine laufende Aussaat",
