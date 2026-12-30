@@ -48,6 +48,8 @@ Eine Mischung geht also **in mehreren Wellen** auf: zuerst das Weidelgras, dann 
 
 Unter 10 °C im Boden keimen die Samen nicht oder nur sehr langsam. Über etwa 25 °C geht die Saat nicht auf. Die richtigen Zeiten: [wann man Rasen säen sollte](/conseils/quand-semer-gazon).
 
+Die Ursachen der Reihe nach und wie du nachsäst, ohne alles neu zu machen: [Rasensamen gehen nicht auf](/conseils/semis-gazon-ne-pousse-pas).
+
 ## Im Spätsommer gesät: warum das Wachstum im November langsamer wird
 
 Eine Aussaat Ende August oder im September profitiert vom noch warmen Boden. Dann kühlt der Boden ab, und der Rasen wächst langsamer, ganz gleich, wie gut du gesät hast:

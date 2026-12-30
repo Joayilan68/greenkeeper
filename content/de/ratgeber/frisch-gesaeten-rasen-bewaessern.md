@@ -80,6 +80,8 @@ Danach gießt du seltener, aber reichlicher: Die Wurzeln wachsen dem Wasser nach
 | **Samen sammeln sich in den Mulden** | Zu starker Strahl oder ein Platzregen | Feinerer Strahl; kahle Stellen nach 3 Wochen nachsäen |
 | **Gras geht nur stellenweise auf** | Ungleichmäßig gegossen | Prüfen, ob der Regner die ganze Fläche erreicht |
 
+Nach 3 Wochen immer noch nichts? Die anderen Ursachen stehen unter [Rasensamen gehen nicht auf](/conseils/semis-gazon-ne-pousse-pas).
+
 ## Je nach Boden
 
 - **Sandiger Boden**: Das Wasser versickert schnell. Bleib bei kleinen Mengen, in kürzeren Abständen.

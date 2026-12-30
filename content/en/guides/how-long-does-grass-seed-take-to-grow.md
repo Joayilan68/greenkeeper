@@ -48,6 +48,8 @@ So a mix comes up **in several waves**: the ryegrass first, the others after it.
 
 Below 10 °C in the soil, the seed doesn't germinate, or only very slowly. Above about 26 °C, it fails to come up. For the right times, see [when to sow grass](/conseils/quand-semer-gazon).
 
+The causes to check in order, and how to re-sow without starting again: [grass seed not growing](/conseils/semis-gazon-ne-pousse-pas).
+
 ## Sown in autumn: why growth slows down in November
 
 Grass sown in September or October benefits from soil that is still warm. Then the soil cools down and the grass slows down with it, however well you sowed it:
