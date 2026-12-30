@@ -318,21 +318,31 @@
   Jordan) : `content/en/guides/<slug-en>.md` et `content/de/ratgeber/<slug-de>.md` (adresse dans la langue), même en-tête que
   l'article français plus `fr: <slug français>` (obligatoire), sans `produits`. Publiés avec leur rubrique (`/en/guides`,
   `/de/ratgeber`) et lus dans l'app dans la langue de l'utilisateur, un article pas encore traduit y restant en français (STA,
-  25/12/2026 ; prod avec le go de Jordan, en même temps que les langues de l'app : seules les langues ouvertes dans `langues.json`
-  sont écrites en production ; reste à faire : le domaine mongazon360.com). Pages du site dans les 3 langues avec les mêmes
-  gabarits : `scripts/langueSite.mjs` (texte français = clé, dictionnaires `src/lib/traductions/site/<code>.json` puis ceux de
+  25/12/2026 ; prod avec le go de Jordan : point suivant). Pages du site dans les 3 langues avec les mêmes gabarits : `scripts/langueSite.mjs` (texte français = clé, dictionnaires `src/lib/traductions/site/<code>.json` puis ceux de
   l'app), chaque page écrite dans `enLangue(code, () => …)`. Adaptés, pas seulement traduits (onglet « Pays et zones » de
   la base) : anglais pour l'Irlande (zone Ouest), allemand pour l'Allemagne, l'Autriche, la Suisse et le Luxembourg (zones
   Nord, Nord-Est et Continental) ; aucune région française ; produit de traitement cité seulement s'il est autorisé aux
   jardiniers amateurs du pays, sinon le geste sans produit ; « you » (anglais britannique) et « du » ; mêmes blocs :
   « In short » / « Kurz gesagt » (citation en tête), « Frequently asked questions » / « Häufige Fragen » ; un lien vers un
   autre article garde son adresse française (`/conseils/<slug>`), remplacée au build par la version traduite si elle existe ;
-  paragraphe Mongazon360 : fonctions disponibles dans la langue. Un article français modifié : ses versions traduites dans le
+  paragraphe Mongazon360 : fonctions disponibles dans la langue, toujours la dernière partie de l'article et le seul endroit où l'app
+  est citée (contrôlé). Un article français modifié : ses versions traduites dans le
   même changement. Ordre des traductions (fin d'hiver et printemps d'abord, pour le lancement de mars, puis été, automne,
   hiver) et contrôle des versions traduites : `scripts/articles-traduits.mjs` (STA ; `--suivants 6` : prochains articles).
   Modèle : « Pelouse en février » (20/12/2026). Traduction des articles existants par la tâche programmée « Traduction des
   articles (nuit) », 6 articles par nuit depuis le 21/12/2026, lancée sans validation de Jordan (go du 20/12/2026), un commit par article sur
   `main` (contenu seul), puis `main` fusionné dans `Staging` ; la tâche s'arrête seule quand tout est traduit.
+- Site anglais et allemand sur mongazon360.com, qui peut ouvrir avant l'app (STA, 30/12/2026 ; prod avec le go de Jordan) : dans
+  `langues.json`, `siteOuvert` ouvre les guides, le calendrier et les textes légaux (mentions, confidentialité, cookies, écrits à partir
+  des écrans de l'app : `scripts/legalStatique.mjs`), `production` ouvre l'app. Tant que l'app est fermée dans la langue, sur la STA
+  aussi, ces pages n'en parlent pas (`avecApp`, `scripts/langueSite.mjs`) : le calendrier prend la place des encarts et des boutons, la
+  partie « Mongazon360 » des guides est retirée, ni Bob, ni compte, ni alerte. Règles du domaine dans `vercel.json` : accueil vers les
+  guides dans la langue du navigateur, toute autre page renvoyée à la même adresse de mongazon360.fr, adresse inconnue sous `/en` ou
+  `/de` = page « introuvable ». Plan du site : `sitemap-com.xml`.
+  Ouverture : 1) Jordan retire dans Vercel la redirection du domaine mongazon360.com ; 2) seulement ensuite (sinon les deux sites se
+  renvoient l'un à l'autre), mise en prod avec `siteOuvert` à vrai, `content/en` et `content/de` retirés de l'`ignoreCommand` et ajoutés
+  aux `paths` d'`indexnow.yml`, et le renvoi de mongazon360.fr vers mongazon360.com, dont le build donne la ligne exacte (il refuse la
+  prod sans elle) ; 3) `node scripts/indexnow.mjs content/en/guides/*.md content/de/ratgeber/*.md`, puis la Search Console.
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
@@ -745,7 +755,7 @@
 - Où la demander : page « Le calendrier de ma pelouse » en français et en allemand, sous les dates de la commune (`scripts/alerteTonte.mjs`) ;
   accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). Région
   choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion`). « Les dates
-  de votre commune » mène à cette page depuis 11 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
+  de votre commune » mène à cette page depuis 12 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
   place du 1er encart (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
   en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
 - Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le

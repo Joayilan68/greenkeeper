@@ -81,7 +81,7 @@ const AUTRES = LANGUES_SITE.filter(l => l.code !== "fr");
 const regleDe = (regles, code) => regles.find(r => r.source.match(/^\/:langue\(([a-z|]+)\)\/:chemin\*$/)?.[1].split("|").includes(code));
 for (const { code, site } of AUTRES) {
   if (!regleDe(REGLES.rewrites, code)) throw new Error(`[seo] adresses /${code}/… absentes de vercel.json (rewrites)`);
-  if (PRODUCTION && !regleDe(REGLES.redirects, code)?.destination.startsWith(site)) throw new Error(`[seo] adresses /${code}/… publiées en production : renvoi de mongazon360.fr vers ${site} absent de vercel.json (redirects)`);
+  if (PRODUCTION && !regleDe(REGLES.redirects, code)?.destination.startsWith(site)) throw new Error(`[seo] adresses /${code}/… publiées en production : renvoi de mongazon360.fr vers ${site} absent de vercel.json (redirects) : ${JSON.stringify({ source: `/:langue(${AUTRES.map(l => l.code).join("|")})/:chemin*`, has: [{ type: "host", value: "mongazon360.fr" }], destination: `${site}/:langue/:chemin*`, permanent: true })}`);
 }
 if (AUTRES.length && PRODUCTION && /content\/(en|de)/.test(REGLES.ignoreCommand || ""))
   throw new Error("[seo] articles traduits publiés en production : retirer content/en et content/de de l'ignoreCommand de vercel.json");

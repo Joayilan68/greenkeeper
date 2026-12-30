@@ -121,7 +121,8 @@ for (const [nom, textes, dossier] of [["app", app, ""], ["serveur", serveur, "se
       writeFileSync(fichier, JSON.stringify(dico, null, 1) + "\n");
     }
     bilan.push(`${langue.code} ${textes.size - manquants.length}/${textes.size}` + (inutiles.length ? ` (${inutiles.length} inutilisés)` : ""));
-    if (langue.production && manquants.length) erreurs.push(`${langue.code} (ouverte en production) : ${manquants.length} textes sans traduction`);
+    // Langue ouverte en production : tout est traduit ; site ouvert avant l'app (« siteOuvert ») : ses pages et ses textes légaux
+    if ((langue.production || (langue.siteOuvert && ["site", "legal"].includes(nom))) && manquants.length) erreurs.push(`${langue.code} (ouverte en production) : ${manquants.length} textes sans traduction (${nom})`);
     if (demandee === langue.code && partie === nom) {
       console.log(JSON.stringify(Object.fromEntries(manquants.map((k) => [k, textes.get(k) ? { one: "", other: "" } : ""])), null, 1));
       process.exit(0);

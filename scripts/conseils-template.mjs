@@ -268,7 +268,7 @@ export const encart = (theme, position, campagne, fin = false) => `<aside class=
 // Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart
 // et ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
 // ouverte. Pas en anglais, dont la page n'a qu'une zone, sans recherche.
-export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
+export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "regarnir-pelouse-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
   "calendrier-entretien-pelouse", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
 const avecDates = (slug) => ouverture.ouvert("alerteTonte") && avecApp() && langueSite().code !== "en" && ARTICLES_DATES.includes(slug);
 // Langue où l'app n'est pas encore ouverte : le calendrier est le seul encart, en haut de ces articles, en bas des autres, et dans la
@@ -412,6 +412,8 @@ blockquote.bref li::before{content:"✓";position:absolute;left:0;top:2px;displa
 .tableau{margin:20px 0;overflow-x:auto;border:1px solid #dfe8e1;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(26,71,49,.06)}
 .lecture .tableau table{display:table;margin:0;border:none}.lecture .tableau th{background:#1a4731;color:#fff;border:none}
 .lecture .tableau td{border:none;border-top:1px solid #eef3ef}.lecture .tableau tr:nth-child(even) td{background:#f8fbf8}
+@media(max-width:620px){.lecture .tableau table{font-size:14px;line-height:1.45}.lecture .tableau th,.lecture .tableau td{padding:8px 6px;hyphens:auto;hyphenate-limit-chars:8 3 3}
+.lecture .tableau th:first-child,.lecture .tableau td:first-child{padding-left:10px}}
 .faq{display:grid;gap:12px;margin:16px 0}.qr{padding:16px 18px;border:1px solid #dfe8e1;border-radius:16px;background:#fff}
 .lecture .qr h3{display:flex;gap:10px;margin:0 0 6px;font-size:17px;line-height:1.4}
 .qr h3::before{content:"?";flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#e8f5e9;color:#2e7d32;font-size:15px;font-weight:800}

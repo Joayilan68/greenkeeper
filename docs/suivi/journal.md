@@ -3180,3 +3180,10 @@ du premier onglet).
   (anglais et allemand fermés en production) : dates des 7 régions et date de repli à la fin de l'été, vérifier que la pelouse est
   vraiment clairsemée, causes à chercher d'abord, un trou ou toute la pelouse, ce qui se prépare dès l'hiver, lien vers le calendrier et
   l'alerte par email. Photo : notre pelouse clairsemée de septembre 2025. 13 guides y mènent. 59 guides en français.
+- 30/12/2026 — Site anglais et allemand sur mongazon360.com, construit sur la STA : les guides, le calendrier et les textes légaux de ces
+  deux langues pourront ouvrir avant l'app. Tant que l'app y est fermée, ces pages n'en parlent pas : le calendrier prend la place des
+  encarts et des boutons. Adresse inconnue : page « introuvable » au lieu de l'app. Règles du domaine écrites et essayées avec l'outil de
+  Vercel ; rien de changé en production, où la redirection de mongazon360.com reste en place. Décision à demander à Jordan : ouvrir ce
+  site dès la fin des traductions, pour que Google le connaisse avant le printemps.
+- 30/12/2026 — Tableaux des guides sur téléphone (STA) : 42 tableaux sur 149 pages dépassaient de l'écran à 390 px, 2 aujourd'hui ;
+  « Regarnir sa pelouse au printemps » propose à son tour « Les dates de votre commune ».
