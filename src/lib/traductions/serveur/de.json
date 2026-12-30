@@ -336,7 +336,6 @@
  "L'alerte n'est pas encore possible pour cette commune.": "Für diesen Ort ist die Erinnerung noch nicht möglich.",
  "Le printemps est déjà avancé. Revenez à partir de novembre, pour le printemps prochain.": "Der Frühling ist schon weit fortgeschritten. Schau ab November wieder vorbei, für das nächste Frühjahr.",
  "Trop de demandes en ce moment. Réessayez plus tard.": "Im Moment gibt es zu viele Anfragen. Versuch es später noch einmal.",
- "L'email de confirmation n'a pas pu partir. Réessayez dans un instant.": "Die Bestätigungs-E-Mail konnte nicht verschickt werden. Versuch es gleich noch einmal.",
  "L'opération n'a pas abouti. Réessayez dans un instant.": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
  "L'app gratuite de votre pelouse, sur votre téléphone ou votre ordinateur.": "Die kostenlose App für deinen Rasen, auf dem Handy oder am Computer.",
  "Ouvrir l'app": "App öffnen",
@@ -358,5 +357,6 @@
  "+{points} GreenPoints gagnés": "+{points} GreenPoints verdient",
  "{activites} : +{points} GreenPoints": "{activites}: +{points} GreenPoints",
  "Ton rapport est prêt : ce qui a changé et tes priorités.": "Dein Bericht ist fertig: was sich geändert hat und deine Prioritäten.",
- "Le détail est dans Mon gazon.": "Die Einzelheiten findest du unter „Mein Rasen“."
+ "Le détail est dans Mon gazon.": "Die Einzelheiten findest du unter „Mein Rasen“.",
+ "C'est noté ! L'email de confirmation arrive plus tard que d'habitude, demain matin ou dans les prochains jours. Il suffira de cliquer dedans pour confirmer.": "Alles klar! Die Bestätigungs-E-Mail kommt später als sonst, morgen früh oder in den nächsten Tagen. Zum Bestätigen reicht dann ein Klick darin."
 }

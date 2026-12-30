@@ -3149,3 +3149,25 @@ du premier onglet).
   Premium (« Rapport de Bob chaque mois : ce qui a changé et tes 3 priorités ») et la correction du plan annuel en mars. Contrôlé avec des
   jardins simulés, pas encore avec un vrai compte : presque rien n'est noté sur la STA. Premières notifications qui l'ouvrent : du 1er au
   3 janvier.
+- 30/12/2026 — Demande de Jordan : les points prioritaires du côté de Claude, « avancer au max ». Ordre donné le jour même : 1) tenir un pic
+  de visites si un journal parle de nous, avant les envois du 5/01 ; 2) guides de semis à la mi-janvier au lieu de fin février, le premier
+  étant « Combien de graines de gazon au m² » ; 3) publications en avance, à partir de la semaine du 10/01 ; 4) paysagistes dès le 4/01 au
+  lieu du 18/01 ; 5) mongazon360.com pour les guides en allemand et en anglais ; 6) altitude, textes légaux et registre. Les guides partent
+  en prod dès qu'ils sont prêts ; l'app passe par la STA.
+- 30/12/2026 — Awin : ManoMano FR a refusé la candidature (« L'annonceur ne travaille pas avec ce type d'éditeurs »). Reste My Bleen FR,
+  sans réponse depuis le 20/12 ; LawnMaster accepté.
+- 30/12/2026 — Tenir un pic de visites, 1re partie sur la STA : une demande d'email d'un visiteur (alerte « première tonte », email du
+  vendredi) n'est plus jamais perdue quand la limite du jour de Resend est atteinte ou que Resend refuse ; elle attend et part plus tard.
+  Avant : 51e demande de l'heure refusée, et demande perdue si l'email ne partait pas. Essai simulé de 300 demandes en 3 heures : toutes
+  gardées, une seule confirmation par personne, 80 par jour au plus, la dernière partie le 4e jour. Limite du jour du diagnostic photo :
+  attente annoncée en heures au lieu de centaines de minutes, et étapes de l'offre payante de Groq dans l'alerte. Conseil donné à Jordan : ne
+  pas la prendre tant que l'alerte n'arrive pas (en octobre, 5 diagnostics d'essai pour 375 visites ; limite gratuite : environ 50 par jour).
+- 30/12/2026 — Guides de semis avancés (priorité 2) : trois nouveaux guides en ligne, écrits en trois langues (anglais et allemand fermés en
+  production) : « Combien de graines de gazon au m² ? », « Arroser un semis de gazon : combien de fois par jour ? », « Gazon qui ne pousse
+  pas après 2 ou 3 semaines : que faire ? ». « Semer du gazon au printemps » refait : dates mois par mois des 7 régions, semis à la main ou à
+  l'épandeur (avant : 1 572 affichages en 90 jours, 49e place, 3 clics). « Combien arroser sa pelouse » aligné sur l'app pour un semis : 1 à
+  4 petits arrosages par jour selon le temps (il disait 2 à 3). Aucune photo libre de graines de gazon ni de jeunes pousses : trois
+  illustrations dessinées sur une terre photographiée (`photos-libres.md`). 58 guides en français. Catalogue des réponses de groupe refait.
+  À proposer avec l'altitude : écrire dans la base la règle de l'app pour l'arrosage d'un semis (nombre par jour et dose).
+- 30/12/2026 — Go de Jordan : file d'attente des emails de confirmation en production, sur le site et dans l'app (alerte « première tonte »
+  et email du vendredi), avec l'attente du diagnostic photo annoncée en heures et les étapes de l'offre payante de Groq dans l'alerte.

@@ -336,7 +336,6 @@
  "L'alerte n'est pas encore possible pour cette commune.": "The alert isn't available for this town yet.",
  "Le printemps est déjà avancé. Revenez à partir de novembre, pour le printemps prochain.": "Spring is already well under way. Come back from November, for next spring.",
  "Trop de demandes en ce moment. Réessayez plus tard.": "Too many requests at the moment. Please try again later.",
- "L'email de confirmation n'a pas pu partir. Réessayez dans un instant.": "The confirmation email couldn't be sent. Please try again in a moment.",
  "L'opération n'a pas abouti. Réessayez dans un instant.": "It didn't work. Please try again in a moment.",
  "L'app gratuite de votre pelouse, sur votre téléphone ou votre ordinateur.": "The free app for your lawn, on your phone or computer.",
  "Ouvrir l'app": "Open the app",
@@ -358,5 +357,6 @@
  "+{points} GreenPoints gagnés": "+{points} GreenPoints earned",
  "{activites} : +{points} GreenPoints": "{activites}: +{points} GreenPoints",
  "Ton rapport est prêt : ce qui a changé et tes priorités.": "Your report is ready: what changed and your priorities.",
- "Le détail est dans Mon gazon.": "The details are in My lawn."
+ "Le détail est dans Mon gazon.": "The details are in My lawn.",
+ "C'est noté ! L'email de confirmation arrive plus tard que d'habitude, demain matin ou dans les prochains jours. Il suffira de cliquer dedans pour confirmer.": "Got it! The confirmation email will arrive later than usual, tomorrow morning or in the next few days. One click in it is all it takes to confirm."
 }

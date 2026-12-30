@@ -863,7 +863,8 @@ export const CSS_EMAIL = `
 
 // Formulaire d'un encart « .email » (email du vendredi, alerte « première tonte » : scripts/alerteTonte.mjs), puis son envoi à
 // /api/send?type=<type>. propre(formulaire) : ce que l'encart ajoute à la demande, ou le message qui l'arrête. Demande acceptée comptée
-// à part (étape de funnel_events, avec la visite) : l'adresse email n'accompagne jamais la mesure
+// à part (étape de funnel_events, avec la visite) : l'adresse email n'accompagne jamais la mesure. Email de confirmation qui part plus
+// tard (api/confirmations.cjs) : la réponse porte le message à montrer à la place de « merci »
 export const formulaireEmail = ({ accord, facultatif, bouton, petit, merci }) => `<form><input type="email" name="email" placeholder="${t("Votre email")}" aria-label="${t("Votre email")}" required maxlength="120" autocomplete="email" />
 ${accord ? `<label class="email-accord"><input type="checkbox" name="accord" /><span>${facultatif ? "<b>Facultatif :</b> " : ""}${typo(esc(accord))}</span></label>
 ` : ""}<label class="piege" aria-hidden="true">${t("Ne pas remplir")}<input name="piege" tabindex="-1" autocomplete="off" /></label>
@@ -871,15 +872,15 @@ ${accord ? `<label class="email-accord"><input type="checkbox" name="accord" /><
 <p class="email-etat" role="status" aria-live="polite"></p>
 <small>${typo(esc(petit))} <a href="${pageLegale("/confidentialite")}">${t("Confidentialité")}</a></small></form>
 <p class="email-merci" hidden>📬 ${typo(esc(merci))}</p>`;
-export const scriptInscription = () => `function inscrire(a,type,etape,propre){var f=a.querySelector("form"),etat=a.querySelector(".email-etat"),b=f.querySelector("button"),ouvert=Date.now(),U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
+export const scriptInscription = () => `function inscrire(a,type,etape,propre){var f=a.querySelector("form"),etat=a.querySelector(".email-etat"),merci=a.querySelector(".email-merci"),envoye=merci.textContent,b=f.querySelector("button"),ouvert=Date.now(),U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
 f.addEventListener("submit",function(ev){ev.preventDefault();var p=new URLSearchParams(location.search),cap=null,vis=null,ajout=propre(f);
 if(typeof ajout==="string"){etat.textContent=ajout;return;}
 try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));vis=sessionStorage.getItem("mg360_visite");}catch(e){}
 var d={email:f.email.value.trim(),piege:f.piege.value,duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null};
 b.disabled=true;etat.textContent=${JSON.stringify(t("Envoi en cours…"))};
 fetch("/api/send?type="+type,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign(d,ajout))})
-.then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw {refus:j.error};});})
-.then(function(){b.disabled=false;etat.textContent="";f.hidden=true;a.querySelector(".email-merci").hidden=false;
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw {refus:j.error};return j.message;});})
+.then(function(plusTard){b.disabled=false;etat.textContent="";f.hidden=true;merci.textContent=plusTard?"📬 "+plusTard:envoye;merci.hidden=false;
 if(U&&A&&!navigator.webdriver&&!${ROBOT_UA}.test(navigator.userAgent))fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({step:etape,meta:{page:d.page,source:d.source},path:location.pathname,visite:vis})}).catch(function(){});})
 .catch(function(e){b.disabled=false;etat.textContent=e.refus||${JSON.stringify(t("L'inscription n'a pas abouti. Réessayez dans un instant."))};});});}`;
 

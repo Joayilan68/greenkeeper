@@ -9,7 +9,7 @@ const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
 const { permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
-const { demander } = require("./groq.cjs");
+const { A_FAIRE, demander } = require("./groq.cjs");
 const { aTraduire, langueDe, MOTS_JUSTES, REDACTION } = require("./langue.cjs");
 const { noms: PROBLEMES } = require("../src/lib/problemesDiagnostic.json");
 const REGLES_GAZON = require("../src/lib/reglesGazon.json");
@@ -77,7 +77,7 @@ async function deposerPhoto(imageBase64, mimeType, etiquette) {
 // Analyse d'une photo déposée : image réduite pour Groq (l'originale reste affichée et gardée) et réponse courte, l'offre gratuite
 // comptant les jetons de toute l'app. Limite de la minute atteinte : jusqu'à 40 s d'attente, puis l'app dit quand réessayer.
 async function analyserPhoto({ imageUrl, consignes, langue, titre }) {
-  const { statut, brut, data, limite, attente } = await demander({
+  const { statut, brut, data, limite, delai } = await demander({
     model:       require("./aiModels.cjs").VISION_MODEL,
     max_tokens:  1000,
     temperature: 0.2,
@@ -92,12 +92,11 @@ async function analyserPhoto({ imageUrl, consignes, langue, titre }) {
   }, 40);
 
   const refuser = async (raison, detail, message) => {
-    await alerter(`${titre} — ${raison}`, new Error(detail), { "Statut HTTP": statut, "Code": data?.error?.code || "—" });
+    await alerter(`${titre} — ${raison}`, new Error(detail), { ...(limite && { "À faire": A_FAIRE }), "Statut HTTP": statut, "Code": data?.error?.code || "—" });
     throw Object.assign(new Error(message), { affichable: true });
   };
   const erreur = data?.error?.message || brut.slice(0, 300);
-  if (limite) return refuser("limite Groq atteinte", erreur, aTraduire("Beaucoup de pelouses à analyser en ce moment 😅 Relance la tienne dans {n} min : ce n'est pas lié à toi, et cet essai ne t'est pas décompté.",
-    { n: Math.ceil(attente / 60000) }));
+  if (limite) return refuser("limite Groq atteinte", erreur, aTraduire("Beaucoup de pelouses à analyser en ce moment 😅 Relance la tienne dans {delai} : ce n'est pas lié à toi, et cet essai ne t'est pas décompté.", { delai }));
   if (!data) return refuser("réponse Groq illisible", erreur, INDISPONIBLE);
   if (data.error) return refuser("erreur Groq", erreur, INDISPONIBLE);
 

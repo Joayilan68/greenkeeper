@@ -9,7 +9,8 @@
 // (une fois par 24 h). « region » (page « Le calendrier de ma pelouse ») passe par le lien de confirmation : jamais enregistrée.
 // POST /api/send?type=email { action: "inscription", email, accord, region, page, source, campagne, piege, duree } — public
 //   Anti-robots : « piege » (champ caché) rempli ou envoi moins de 2 s après l'ouverture de la page → « ok » sans rien
-//   enregistrer ; 50 demandes par heure au plus.
+//   enregistrer. Affluence ou limite de Resend : l'email de confirmation part plus tard, et la réponse porte le message à montrer
+//   (api/confirmations.cjs).
 // POST /api/send?type=email { action: "confirmer" | "desinscrire" | "reinscrire", jeton, region } — public (page /email ; le
 //   jeton n'est connu que de l'adresse qui a reçu nos emails)
 // POST /api/send?type=email&action=desinscrire&jeton=… — désinscription en un clic des messageries (RFC 8058)
@@ -17,6 +18,7 @@
 // après la confirmation ; adresse effacée 30 jours après la désinscription (la ligne reste, sans donnée personnelle, pour
 // les chiffres) : entretien() de la tâche du matin.
 const { reportServerError } = require("./alerting.cjs");
+const confirmations = require("./confirmations.cjs");
 const { envoyerEmail } = require("./resend.cjs");
 const { SITE, DE, REPONSE, esc, typo, adresseSite, lienSuivi, bouton, titre2, para, emailAbonne, rendreMessage } = require("./cadreEmail.cjs");
 const { avecAccordLarge, etatProgramme, messageDuProgramme } = require("./emailsProgramme.cjs");
@@ -31,7 +33,6 @@ const RELANCE_MS = 10 * 60e3;               // même adresse en attente : confir
 const REPRISE_MS = 5 * 60e3;                // envoi « en cours » depuis plus longtemps : passage précédent arrêté, on reprend
 const BUDGET_MS = 30000;                    // un passage d'envoi s'arrête avant la limite de 60 s de la fonction
 const PAQUET = 100;                          // emails par appel à Resend (envoi groupé)
-const MAX_PAR_HEURE = 50;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const texte = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -133,33 +134,21 @@ async function inscription(req, res, b) {
   if (deja?.statut === "a_confirmer" && dernierEnvoi < RELANCE_MS) return res.json({ ok: true });
 
   let ligne = deja;
-  const accord = TEXTES.encart.accord;
+  const accord = TEXTES.encart.accord, demande_le = new Date().toISOString();
   if (!deja) {
-    const { count } = await sb.from("email_abonnes").select("id", { count: "exact", head: true })
-      .gte("demande_le", new Date(Date.now() - 3600e3).toISOString());
-    if (count >= MAX_PAR_HEURE) {
-      await reportServerError("Email du vendredi — trop d'inscriptions en une heure", new Error(`${count} demandes en une heure`));
-      return res.status(429).json({ error: "Trop d'inscriptions en ce moment. Réessayez plus tard." });
-    }
-    const { data, error } = await sb.from("email_abonnes").insert({ ...d, accord }).select("id, jeton").single();
+    if (await confirmations.tropDeDemandes(sb, "email_abonnes", "Email du vendredi")) return res.status(429).json({ error: "Trop d'inscriptions en ce moment. Réessayez plus tard." });
+    const { data, error } = await sb.from("email_abonnes").insert({ ...d, accord, demande_le }).select("id, jeton").single();
     if (error?.code === "23505") return res.json({ ok: true }); // même adresse envoyée deux fois en même temps
     if (error) throw error;
     ligne = data;
   } else if (deja.statut === "desinscrit") {
     // Nouvelle demande après une désinscription : nouvel accord, à confirmer de nouveau
-    await maj(sb, deja.id, { ...d, accord, statut: "a_confirmer", demande_le: new Date().toISOString(), confirme_le: null,
-      desinscrit_le: null, desinscription: null });
+    await maj(sb, deja.id, { ...d, accord, statut: "a_confirmer", demande_le, confirme_le: null, desinscrit_le: null, desinscription: null });
   }
   // Confirmation renvoyée à une adresse en attente : le lien vaut de nouveau 30 jours
-  if (deja?.statut === "a_confirmer") await maj(sb, deja.id, { demande_le: new Date().toISOString() });
-  try {
-    await envoyerEmail(emailConfirmation(d.email, ligne.jeton, adresseSite(req), b.region));
-    await maj(sb, ligne.id, { confirmation_envoyee_le: new Date().toISOString() });
-  } catch (e) {
-    await reportServerError("Email du vendredi — email de confirmation", e, { Page: d.page || "?" });
-    return res.status(502).json({ error: "L'email de confirmation n'a pas pu partir. Réessayez dans un instant." });
-  }
-  return res.json({ ok: true });
+  if (deja?.statut === "a_confirmer") await maj(sb, deja.id, { demande_le });
+  const reponse = await confirmations.confirmer(sb, "email_abonnes", { id: ligne.id, demande_le }, emailConfirmation(d.email, ligne.jeton, adresseSite(req), b.region));
+  return reponse ? res.json(reponse) : res.status(400).json({ error: "L'adresse email semble incorrecte." });
 }
 
 // ── Confirmation, désinscription, réinscription (page /email et lien des messageries) ───────────────────────────────
@@ -380,6 +369,7 @@ async function etatPilotage(sb, req) {
     }),
     programme: etatProgramme({ base, visites, etapes: ab.data.map(a => a.bienvenue), inscrits: em.data.map(e => e.date_envoi) }),
     alertes: await alertes().etatPilotage(sb, { base, visites }),
+    confirmations: await confirmations.etatPilotage(sb),
     production: process.env.VERCEL_ENV === "production",
   };
 }
@@ -420,4 +410,4 @@ async function actionPilotage(sb, { action, id, programme } = {}, req) {
   throw new Error("Action inconnue");
 }
 
-module.exports = { handler, verifier, abonner, changerEtat, rendreEmail, verifierContenu, envoyerDu, entretien, etatPilotage, actionPilotage };
+module.exports = { handler, verifier, abonner, changerEtat, emailConfirmation, rendreEmail, verifierContenu, envoyerDu, entretien, etatPilotage, actionPilotage };

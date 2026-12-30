@@ -5,6 +5,7 @@
 // - emails de saison : inscrits dans emails_semaine par la tâche du matin 10 jours avant leur date, « à valider » dans
 //   Pilotage → Réseaux, puis envoyés comme l'email du vendredi (api/emailSemaine.cjs).
 // Réservés aux abonnés qui ont accepté les nouveautés et les offres : l'accord d'avant ne portait que sur l'email hebdomadaire.
+const { placeDuJour } = require("./confirmations.cjs");
 const { envoyerEmail } = require("./resend.cjs");
 const { offreEnCours, OFFRE } = require("./offreSaison.cjs");
 const { SITE, rendreMessage } = require("./cadreEmail.cjs");
@@ -51,7 +52,8 @@ async function envoyerBienvenue(sb, { base = SITE, maintenant = new Date() } = {
   const autour = await lire(sb.from("emails_semaine").select("id").neq("statut", "refusee")
     .gte("date_envoi", jourParis(maintenant, -1)).lte("date_envoi", jourParis(maintenant, 1)).limit(1));
   if (autour.length) return 0;
-  let reste = MAX_PAR_JOUR - await lire(sb.from("email_abonnes").select("id", { count: "exact", head: true }).eq("dernier_envoi", jour)), partis = 0;
+  const dejaPartis = await lire(sb.from("email_abonnes").select("id", { count: "exact", head: true }).eq("dernier_envoi", jour));
+  let reste = Math.min(MAX_PAR_JOUR - dejaPartis, await placeDuJour()), partis = 0;
   for (const [i, message] of PROGRAMME.bienvenue.entries()) {
     if (reste <= 0) break;
     const dus = await lire(avecAccordLarge(sb.from("email_abonnes").select("id").eq("statut", "abonne").eq("bienvenue", i).not("email", "is", null))

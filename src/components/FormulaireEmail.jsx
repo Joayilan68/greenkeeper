@@ -3,7 +3,8 @@
 // site (formulaireEmail et scriptInscription, scripts/conseils-template.mjs) → /api/send?type=<type>. Demande acceptée comptée à part
 // (étape de funnel_events, avec la visite) : l'adresse email n'accompagne jamais la mesure.
 // accord : texte de la case, non cochée ; sansAccord : message si elle manque (sans lui, la case est facultative) ;
-// ajout(case cochée) : ce que la demande porte en plus.
+// ajout(case cochée) : ce que la demande porte en plus. Email de confirmation qui part plus tard : message de la réponse à la place de
+// merci (api/confirmations.cjs).
 import { useState } from "react";
 import { trackFunnel } from "../lib/funnel";
 import { insecables } from "../lib/conseilsApp";
@@ -34,12 +35,12 @@ export default function FormulaireEmail({ type, etape, page, champ, accord, sans
         body: JSON.stringify({ email: email.trim(), duree: Date.now() - affiche, page, source, campagne: cap?.campaign ? String(cap.campaign).slice(0, 80) : null, ...ajout(coche) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) return echec(j.error || t("L'inscription n'a pas abouti. Réessaie dans un instant."));
-      setEtat({ envoi: false, message: "", fait: true });
+      setEtat({ envoi: false, message: j.message || merci, fait: true });
       trackFunnel(etape, { page, source });
     } catch { echec(t("L'inscription n'a pas abouti. Réessaie dans un instant.")); }
   }
 
-  if (etat.fait) return <p role="status" style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5, color: C.accent, margin: 0 }}>📬 {insecables(merci)}</p>;
+  if (etat.fait) return <p role="status" style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5, color: C.accent, margin: 0 }}>📬 {insecables(etat.message)}</p>;
   return (
     <form onSubmit={envoyer}>
       <input type="email" required maxLength={120} autoComplete="email" placeholder={champ} aria-label={champ} value={email} onChange={e => setEmail(e.target.value)} style={saisie} />
