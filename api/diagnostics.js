@@ -71,7 +71,7 @@ module.exports = async function handler(req, res) {
       .select("*")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(100); // plus d'un an, à un par semaine : 12 rapports du mois
 
     if (error) throw new Error(error.message);
     return res.json(data || []);

@@ -3142,3 +3142,6 @@ du premier onglet).
   production, en attente de l'essai et du go de Jordan. 6 000 jardins tirés au hasard : chaque priorité du rapport est conseillée au moins
   un jour du mois par « Aujourd'hui ». Corrigé en même temps : le plan annuel proposait « Scarification ou aération » en mars dans le
   Nord, le Nord-Est et le Centre, alors que l'app et le site attendent les 2 semaines qui suivent la 1re tonte ; il dit « Aération ».
+  À proposer pour la base fin janvier, avec l'altitude : le score du 30/11, gardé tout l'hiver, demande une tonte par semaine en novembre
+  (« Zones x Mois »), alors que le plan annuel et la notification parlent d'une seule « dernière tonte » ; mousse vue sur une photo : la
+  base ne dit pas si elle suffit à conseiller l'anti-mousse ; larves de cétoine du compost, prises pour des vers blancs.

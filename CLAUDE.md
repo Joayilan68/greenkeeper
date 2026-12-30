@@ -866,7 +866,8 @@
   `src/lib/rapportMois.js`, sans IA et sans règle propre. Score du dernier jour du mois d'avant et du mois, calculé sans la météo du jour ;
   ce que chaque geste noté lui a apporté (écart avec le score sans ce geste) ; deux dernières photos comparées ; 3 priorités du mois qui
   commence : travaux du plan annuel, écartés par les mêmes règles qu'« Aujourd'hui », d'abord ce que montre la dernière photo, puis ce qui
-  pèse le plus dans le score ; mois calme : prochains travaux, « À préparer ». Un rapport par mois entier depuis l'inscription, 12 au plus.
+  pèse le plus dans le score (regarnissage et anti-mousse seulement si la dernière photo les appelle, ou sans photo de moins de 90 jours) ;
+  mois calme : prochains travaux, « À préparer ». Un rapport par mois entier depuis l'inscription, 12 au plus.
   Accès (`AccesRapport.jsx`) : carte de l'accueil du 1er au 10 tant qu'il n'est pas ouvert, ligne de Mon gazon (compte gratuit : « inclus
   dans Premium », jamais dans l'app Android), notification du bilan du mois, qui ouvre alors le rapport. À l'ouverture : ligne de
   `niveaux.json` à ajouter, avec le go de Jordan.

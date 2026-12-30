@@ -118,11 +118,13 @@ function priorites({ profile, weather, notees, photos, parcours, fin, scoreAu })
     ...a.exclusive.map(id => derniere(ACTIONS_PLAN.find(x => x.id === id).keywords) + (a.exclusiveDelai + 1) * JOUR),
     semis && phaseRequise(a.id) ? semis.getTime() + debutDePhase(phaseRequise(a.id)) * JOUR : -Infinity);
   // Écartés comme dans « Aujourd'hui » : arrosage que le jardinier ne fait pas ou dont le gazon n'a pas besoin, engrais d'été à l'ombre,
-  // anti-mousse que ni le sol, ni l'ombre, ni le score n'appellent
+  // anti-mousse que ni le sol, ni l'ombre, ni le score n'appellent. Regarnissage et anti-mousse aussi quand la dernière photo ne montre ni
+  // zone clairsemée, ni mousse (sauf un parcours de regarnissage déjà prêt)
+  const attend = parcours?.statut === "en_attente_fenetre", absent = (id) => vue && !vusPour(id).length;
   const ecartee = (a, mois) => (a.id === "arrosage" && (jeune || ["aucun", "rarement"].includes(profile?.arrosage) || calcArrosage(mois, profile, {}).skip))
     || (a.id.startsWith("engrais") && a.getBlocked({}, profile, zone).blocked)
-    || (a.id === "antimousse" && !a.conditionActive(profile, scoreAu(fin, connues).score, {}, zone))
-    || (a.id === "regarnissage" && Boolean(semis));
+    || (a.id === "antimousse" && (absent(a.id) || !a.conditionActive(profile, scoreAu(fin, connues).score, {}, zone)))
+    || (a.id === "regarnissage" && (semis || (absent(a.id) && !attend)));
 
   // Travaux d'un mois (son 1er jour), du plus au moins important ; aVenir : un des mois suivants, dans l'ordre des dates
   const travauxDe = (debut, aVenir) => {
@@ -143,7 +145,7 @@ function priorites({ profile, weather, notees, photos, parcours, fin, scoreAu })
       if (actions.length && !permises.length) return null;
       const des = Math.max(actions.length ? Math.min(...permises.map(a => possibleDes(a, mois))) : 0, i.du || 0);
       return { ...i, actions, rang, mois, vus: [...new Set(actions.flatMap(a => vusPour(a.id)))], points: Math.max(0, ...permises.map(pointsDe)),
-        attendu: i.id === "regarnissage" && parcours?.statut === "en_attente_fenetre", // parcours prêt, sa fenêtre de semis s'ouvre
+        attendu: i.id === "regarnissage" && attend, // sa fenêtre de semis s'ouvre
         quand: aVenir ? quand({ vers: i.vers, du: new Date(Math.max(des, debut)), au: i.au })
           : quand({ vers: i.vers, du: des > debut ? new Date(des) : null, au: i.au < new Date(debut.getFullYear(), mois + 1, 1) ? i.au : null }),
         fin: i.au || i.vers || cloture };
