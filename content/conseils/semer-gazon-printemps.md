@@ -42,7 +42,7 @@ Prenez un mélange adapté à l'usage et à l'exposition : universel pour la plu
 
 ## Semer
 
-- **Dose** : environ **35 g/m²** pour une création, environ 25 g/m² pour un regarnissage.
+- **Dose** : environ **35 g/m²** pour une création, environ 25 g/m² pour un regarnissage (voir [combien de graines de gazon au m²](/conseils/dose-semis-gazon)).
 - **Deux passages croisés**, avec la moitié de la dose à chaque passage.
 - **Un jour sans vent**, sur un sol ni détrempé ni sec.
 - **Recouvrez à peine** d'un coup de râteau retourné : environ **0,5 cm** de terre, 1 cm au plus.

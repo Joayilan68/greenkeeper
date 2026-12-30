@@ -55,7 +55,7 @@ Prenez un mélange adapté à votre jardin : universel pour la plupart des situa
 
 ## Étape 9 : semer
 
-- **Dose** : environ **35 g de graines par m²**. Semer plus dense n'aide pas : les jeunes pousses se gênent.
+- **Dose** : environ **35 g de graines par m²**, soit 3,5 kg pour 100 m² (voir [le tableau par surface](/conseils/dose-semis-gazon)). Semer plus dense n'aide pas : les jeunes pousses se gênent.
 - **Deux passages croisés**, avec la moitié de la dose à chaque fois, pour une répartition homogène.
 - **Un jour sans vent**, qui disperserait les graines, et sur un sol ni détrempé ni sec.
 

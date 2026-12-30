@@ -43,7 +43,7 @@ Choose a mix that suits how you use the lawn and how much sun it gets: all-purpo
 
 ## Sowing
 
-- **Amount**: about **35 g per m²** for a new lawn, about 25 g per m² for overseeding.
+- **Amount**: about **35 g per m²** for a new lawn, about 25 g per m² for overseeding (see [how much grass seed per m²](/conseils/dose-semis-gazon)).
 - **Two passes at right angles**, with half the seed each time.
 - **A day with no wind**, on soil that is neither waterlogged nor dry.
 - **Barely cover the seed** with the back of a rake: about **0.5 cm** of soil, 1 cm at most.

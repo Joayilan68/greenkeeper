@@ -76,7 +76,7 @@ Méfiez-vous des sacs premier prix sans composition détaillée : ils lèvent vi
 
 ## Étape 4 : semer à la bonne dose
 
-- **Regarnissage** : environ **25 g de graines par m²** sur les zones clairsemées.
+- **Regarnissage** : environ **25 g de graines par m²** sur les zones clairsemées (voir [combien de graines de gazon au m²](/conseils/dose-semis-gazon)).
 - **Zones totalement nues** : environ 35 g/m², comme pour un semis complet.
 
 Semez **en deux passages croisés**, une moitié dans un sens et l'autre perpendiculairement, pour une répartition homogène. Semer plus dense n'aide pas : les jeunes pousses se concurrencent et deviennent fragiles.

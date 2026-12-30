@@ -51,7 +51,7 @@ Nimm eine Mischung, die zur Nutzung und zur Lage passt: Universalrasen für die 
 
 ## Säen
 
-- **Menge**: etwa **35 g pro m²** bei einer Neuanlage, etwa 25 g pro m² beim Nachsäen.
+- **Menge**: etwa **35 g pro m²** bei einer Neuanlage, etwa 25 g pro m² beim Nachsäen (siehe [wie viel Rasensamen pro m²](/conseils/dose-semis-gazon)).
 - **Zwei Durchgänge über Kreuz**, jeweils mit der halben Menge.
 - **Ein windstiller Tag**, auf einem Boden, der weder durchnässt noch trocken ist.
 - **Die Samen kaum bedecken**, mit dem Rücken des Rechens: etwa **0,5 cm** Erde, höchstens 1 cm.
