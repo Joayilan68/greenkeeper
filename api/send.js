@@ -1062,11 +1062,17 @@ module.exports = async function handler(req, res) {
       let notifs = 0;
       try { notifs = await envoyerNotifsEnAttente(supabase); }
       catch (e) { await require("./alerting.cjs").reportServerError("Notification à l'heure choisie non envoyée", e, { "Déclencheur": "pg_cron" }); }
-      // Email du vendredi validé dont l'heure est passée (api/emailSemaine.cjs), dans le temps qui reste avant 50 s
+      // Emails de confirmation des visiteurs restés en attente (api/confirmations.cjs), avant les autres emails : une personne les attend
       let emails = 0;
+      const resteConfirmations = Math.min(15000, 50000 - (Date.now() - debut));
+      if (resteConfirmations > 5000) {
+        try { emails = await require("./confirmations.cjs").envoyerEnAttente(supabase, { budgetMs: resteConfirmations }); }
+        catch (e) { await require("./alerting.cjs").reportServerError("Emails de confirmation en attente — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
+      }
+      // Email du vendredi validé dont l'heure est passée (api/emailSemaine.cjs), dans le temps qui reste avant 50 s
       const reste = Math.min(30000, 50000 - (Date.now() - debut));
       if (reste > 5000) {
-        try { emails = await require("./emailSemaine.cjs").envoyerDu(supabase, { budgetMs: reste }); }
+        try { emails += await require("./emailSemaine.cjs").envoyerDu(supabase, { budgetMs: reste }); }
         catch (e) { await require("./alerting.cjs").reportServerError("Email du vendredi — envoi en échec", e, { "Déclencheur": "pg_cron" }); }
         // Emails de bienvenue des nouveaux abonnés (api/emailsProgramme.cjs)
         try { emails += await require("./emailsProgramme.cjs").envoyerBienvenue(supabase); }

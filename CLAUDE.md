@@ -189,7 +189,7 @@
 - Emails : toujours envoyés par `envoyerEmail` (`api/resend.cjs`), qui lève une erreur avec la raison donnée par Resend quand
   un envoi est refusé ; elle est signalée (`reportServerError`), et un email n'est noté « envoyé » qu'une fois accepté
   (en prod depuis le 23/12/2026). Tout point d'entrée de `api/` vérifie qui l'appelle (jeton Clerk, admin, secret d'une tâche) ; un
-  formulaire public a ses anti-robots et son plafond par heure.
+  formulaire public a ses anti-robots et son plafond (demandes d'email d'un visiteur : 500 en attente, section « Email du vendredi »).
 - Décision de Jordan du 3/12/2026 : aucune alerte filtrée en plus, même une erreur probablement fausse (robot à l'identité
   falsifiée, par exemple) : Jordan veut tout voir, et être consulté ou informé à chaque fois.
 - Diagnostic automatique (go de Jordan du 13/12/2026, en prod depuis le 14/12/2026) : une alerte de l'app venue d'un navigateur
@@ -498,8 +498,9 @@
   par `api/groq.cjs` (en prod depuis le 25/12/2026) : quand la limite de la minute est atteinte, il attend le temps indiqué par Groq (40 s au plus
   pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
   dans combien de minutes réessayer. Conversation trop longue à elle seule (413) : Bob repose la dernière question sans les
-  précédentes (en prod depuis le 27/12/2026). Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Au-delà : offre payante de
-  Groq, à chiffrer avant les publicités de mars.
+  précédentes (en prod depuis le 27/12/2026). Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Limite du jour (environ 50
+  diagnostics) : attente annoncée en heures (STA, 30/12/2026). Au-delà : offre payante de Groq, facturée à l'usage sans abonnement (prix
+  lus le 30/12/2026 : environ un demi-centime par diagnostic, plafond de dépense par mois réglable), proposée à Jordan le 30/12/2026.
 - Recommandation du jour (« Aujourd'hui », Premium ; refaite le 24/12/2026, en prod depuis le 25/12/2026) : demande préparée par l'app
   (`src/lib/recommandationBob.js` : profil, météo, actions et blocages du jour, règles de la base pour son gazon et son sol), carte
   `src/components/RecommandationBob.jsx`, règles communes et langue de la réponse dans `api/ai-recommendations.js`. Une par jour, gardée
@@ -651,9 +652,8 @@
   poids, choix gardé 6 mois sur l'appareil, modifiable dans Paramètres et sur la page Cookies (`src/lib/cookieBoutique.mjs`, commun à
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
-  produit, cookie accepté ou non). Autre marchand d'Awin (ManoMano et My Bleen n'ont pas répondu) : même fenêtre et mêmes textes
-  légaux, à compléter. Collaboration de contenu : robot
-  prêté contre un test, proposé par Jordan le 26/12/2026 ; réponse transmise le 29/12 : pas de prêt pour l'instant (projet encore trop
+  produit, cookie accepté ou non). ManoMano a refusé le 30/12/2026 (ne travaille pas avec notre type d'éditeur), My Bleen n'a pas
+  répondu ; autre marchand d'Awin : même fenêtre et mêmes textes légaux, à compléter. Collaboration de contenu : robot prêté contre un test, proposé par Jordan le 26/12/2026 ; réponse transmise le 29/12 : pas de prêt pour l'instant (projet encore trop
   petit selon leurs critères), mais oui aux contenus avec nos liens Awin, à revoir selon les résultats. Ni publication payée ni
   exclusivité ; mention « Collaboration commerciale » sur tout contenu fait pour une marque, contrat écrit à partir de 1 000 € par an,
   avantages en nature compris ; les conseils de l'app ne changent pas.
@@ -720,8 +720,15 @@
   valider » sans bouton) : email pas validé à temps → « Refusé » (« Pas validé avant le jour prévu ») ; validé mais pas parti,
   ou envoi resté en cours → « Erreur », signalée dans Pilotage → Bugs (`expirer`, `api/emailSemaine.cjs`). Hors production,
   un email validé part tout de suite (test). Liens suivis `utm_source=email&utm_medium=hebdo&utm_campaign=email-<date>`.
-- Offre gratuite de Resend : 100 emails par jour et 3 000 par mois (à vérifier sur le compte de Jordan) ; la carte prévient
+- Offre gratuite de Resend : 100 emails par jour (de minuit à minuit, UTC) et 3 000 par mois, tous envois confondus ; la carte prévient
   à partir de 80 abonnés.
+- Jour d'affluence, article de presse par exemple (demande de Jordan du 30/12/2026 ; STA, 30/12/2026) : aucune adresse perdue
+  (`api/confirmations.cjs`, pour l'email du vendredi et l'alerte « première tonte »). Les emails des visiteurs s'arrêtent à 80 par jour, le
+  reste étant gardé pour les abonnements, les notifications et les alertes ; nombre du jour donné par Resend à chaque envoi
+  (`system_status`, `emails_du_jour`). Au-delà, ou si Resend refuse, la demande est enregistrée, le visiteur lit que son email arrive plus
+  tard, et il part de 8 h à 22 h au passage de pg_cron, la plus ancienne demande d'abord, jamais deux fois (clé d'idempotence). Jordan
+  est prévenu à 50 demandes en une heure et à la première qui attend ; 500 en attente : demandes refusées (robot). Avec l'offre payante de
+  Resend (20 $ par mois), la limite se lève d'elle-même.
 
 ## Alerte « première tonte »
 - Décision de Jordan du 26/12/2026 (en prod depuis le 29/12/2026, son go du jour, un mois plus tôt que prévu : deux visiteurs de la page

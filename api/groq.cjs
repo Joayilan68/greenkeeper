@@ -12,7 +12,10 @@ function attenteDemandee(texte) {
   return 400 + [...duree.matchAll(/([\d.]+)(ms|[hms])/g)].reduce((total, [, n, unite]) => total + parseFloat(n) * UNITES[unite], 0);
 }
 
-// Réponse : statut HTTP, texte brut, données (null si Groq a répondu en texte), limite atteinte, et attente restante en ms
+// Attente écrite dans un message : « 3 min », ou « 5 h » quand la limite du jour est atteinte
+const delaiEcrit = (ms) => (ms < 90 * 60000 ? `${Math.ceil(ms / 60000)}\u00a0min` : `${Math.ceil(ms / 3600000)}\u00a0h`);
+
+// Réponse : statut HTTP, texte brut, données (null si Groq a répondu en texte), limite atteinte, et délai avant de réessayer
 async function demander(corps, patience) {
   const fin = Date.now() + patience * 1000;
   for (let essai = 1; ; essai++) {
@@ -23,7 +26,7 @@ async function demander(corps, patience) {
     try { data = JSON.parse(brut); } catch { /* erreur HTTP en texte */ }
     const limite = r.status === 429 || data?.error?.code === "rate_limit_exceeded";
     const attente = limite ? attenteDemandee(brut) : 0;
-    if (r.status !== 429 || essai === ESSAIS_MAX || Date.now() + attente > fin) return { statut: r.status, brut, data, limite, attente };
+    if (r.status !== 429 || essai === ESSAIS_MAX || Date.now() + attente > fin) return { statut: r.status, brut, data, limite, delai: delaiEcrit(attente) };
     console.warn(`[groq] limite atteinte, essai ${essai} : nouvel essai dans ${Math.round(attente / 1000)} s`);
     await new Promise((suite) => setTimeout(suite, attente));
   }

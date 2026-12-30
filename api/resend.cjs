@@ -12,7 +12,9 @@ async function envoyerEmail(corps, { cle } = {}) {
     body: JSON.stringify(corps),
   });
   const { message } = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Resend ${r.status} : ${message || "sans explication"}`);
+  if (!r.ok) throw Object.assign(new Error(`Resend ${r.status} : ${message || "sans explication"}`), { statut: r.status });
+  // Emails déjà partis dans la journée (UTC), d'après Resend, avec l'offre gratuite seulement : lu par api/confirmations.cjs
+  await require("./alerting.cjs").setStatus("emails_du_jour", { jour: new Date().toISOString().slice(0, 10), envoyes: parseInt(r.headers.get("x-resend-daily-quota"), 10) || 0 });
 }
 
 module.exports = { envoyerEmail };

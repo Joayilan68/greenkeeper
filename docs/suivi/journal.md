@@ -3149,3 +3149,15 @@ du premier onglet).
   Premium (« Rapport de Bob chaque mois : ce qui a changé et tes 3 priorités ») et la correction du plan annuel en mars. Contrôlé avec des
   jardins simulés, pas encore avec un vrai compte : presque rien n'est noté sur la STA. Premières notifications qui l'ouvrent : du 1er au
   3 janvier.
+- 30/12/2026 — Demande de Jordan : les points prioritaires du côté de Claude, « avancer au max ». Ordre donné le jour même : 1) tenir un pic
+  de visites si un journal parle de nous, avant les envois du 5/01 ; 2) guides de semis à la mi-janvier au lieu de fin février, le premier
+  étant « Combien de graines de gazon au m² » ; 3) publications en avance, à partir de la semaine du 10/01 ; 4) paysagistes dès le 4/01 au
+  lieu du 18/01 ; 5) mongazon360.com pour les guides en allemand et en anglais ; 6) altitude, textes légaux et registre. Les guides partent
+  en prod dès qu'ils sont prêts ; l'app passe par la STA.
+- 30/12/2026 — Awin : ManoMano FR a refusé la candidature (« L'annonceur ne travaille pas avec ce type d'éditeurs »). Reste My Bleen FR,
+  sans réponse depuis le 20/12 ; LawnMaster accepté.
+- 30/12/2026 — Tenir un pic de visites, 1re partie sur la STA : une demande d'email d'un visiteur (alerte « première tonte », email du
+  vendredi) n'est plus jamais perdue quand la limite du jour de Resend est atteinte ou que Resend refuse ; elle attend et part plus tard.
+  Avant : 51e demande de l'heure refusée, et demande perdue si l'email ne partait pas. Essai simulé de 300 demandes en 3 heures : toutes
+  gardées, une seule confirmation par personne, 80 par jour au plus, la dernière partie le 4e jour. Limite du jour du diagnostic photo :
+  attente annoncée en heures au lieu de centaines de minutes.

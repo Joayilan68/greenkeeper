@@ -60,7 +60,7 @@ module.exports = async function handler(req, res) {
       ligne = data[0].row_id;
     }
 
-    const { brut, data, limite, attente } = await demander({
+    const { brut, data, limite, delai } = await demander({
       model:                 require("./aiModels.cjs").TEXT_MODEL,
       max_completion_tokens: 800,
       temperature:           0.7,
@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
     if (limite) {
       await rendre();
       await require("./alerting.cjs").reportServerError("Recommandation du jour — limite Groq atteinte", new Error(data?.error?.message || brut.slice(0, 300)));
-      return res.status(429).json({ error: aTraduire("Bob reçoit beaucoup de demandes en ce moment : réessaie avec ↻ dans {n} min.", { n: Math.ceil(attente / 60000) }) });
+      return res.status(429).json({ error: aTraduire("Bob reçoit beaucoup de demandes en ce moment : réessaie avec ↻ dans {delai}.", { delai }) });
     }
     if (!data || data.error) throw new Error("Groq: " + (data?.error?.message || brut.slice(0, 300)));
     const text = data.choices?.[0]?.message?.content;

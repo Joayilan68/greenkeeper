@@ -89,6 +89,9 @@ export default function EmailsSemaineCard({ getToken }) {
         {a.abonnes >= LIMITE_RESEND * 0.8 && <div style={{ fontSize:11, color:"#f9a825", lineHeight:1.5, marginBottom:8 }}>
           ⚠️ Au-delà de {LIMITE_RESEND} emails par jour, l'offre gratuite de Resend ne suffit plus : vérifie ton offre avant le prochain envoi.
         </div>}
+        {etat.confirmations.enAttente > 0 && <div style={{ fontSize:11, color:"#f9a825", lineHeight:1.5, marginBottom:8 }}>
+          ⏳ {etat.confirmations.enAttente} email{etat.confirmations.enAttente > 1 ? "s" : ""} de confirmation en attente ({etat.confirmations.envoyes} emails partis aujourd'hui, {etat.confirmations.max} au plus) : envoi automatique entre 8 h et 22 h, aucune adresse n'est perdue.
+        </div>}
         {a.parPage.length > 0 && <details style={{ marginBottom:8 }}>
           <summary style={{ fontSize:11, color:"#a5d6a7", cursor:"pointer" }}>Abonnés par page d'inscription</summary>
           {a.parPage.map(p => (

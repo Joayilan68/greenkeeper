@@ -8,7 +8,8 @@
 // Précise », « Fenêtres Semis par Zone »). Écrits dans la langue de la page (français, anglais, allemand).
 // POST /api/send?type=premiere-tonte { action: "demander", email, commune, lat, lon, langue, hebdo, page, source, campagne, piege,
 //   duree } — public. Commune retrouvée par le serveur : rien de ce qui est tapé n'entre dans un email. Anti-robots : « piege »
-//   (champ caché) rempli ou envoi moins de 2 s après l'affichage → « ok » sans rien enregistrer ; 50 demandes par heure au plus.
+//   (champ caché) rempli ou envoi moins de 2 s après l'affichage → « ok » sans rien enregistrer. Affluence ou limite de Resend :
+//   l'email de confirmation part plus tard, et la réponse porte le message à montrer (api/confirmations.cjs).
 //   hebdo : case facultative de l'email du vendredi (français), inscrit avec la même confirmation (api/emailSemaine.cjs).
 // POST … { action: "confirmer" | "arreter", jeton } — public (page /alerte ; le jeton n'est connu que de l'adresse qui a reçu nos
 //   emails) ; POST …&action=arreter&jeton=… : arrêt en un clic des messageries (RFC 8058).
@@ -17,6 +18,7 @@
 // l'arrêt, au plus tard le 30 juin ; la ligne reste, sans donnée personnelle, pour les chiffres.
 const { reportServerError, recordError } = require("./alerting.cjs");
 const { chercherCommunes } = require("./communes.cjs");
+const { confirmer, placeDuJour, tropDeDemandes } = require("./confirmations.cjs");
 const { SITE, DE, REPONSE, esc, typo, adresseSite, lienSuivi, bouton, para, blocApp, pageEmail, pageLegale } = require("./cadreEmail.cjs");
 const { dateEcrite, enLangue, enListe, jourMois, LANGUES, langueActive, langueDe, t } = require("./langue.cjs");
 const { ouvert } = require("./ouverture.cjs");
@@ -30,7 +32,6 @@ const { nom: EDITEUR } = require("../src/lib/editeur.json");
 const JOUR_MS = 864e5;
 const VALIDITE_MS = 30 * JOUR_MS;    // lien de confirmation, puis demande non confirmée supprimée
 const RELANCE_MS = 10 * 60e3;        // même adresse : un email de confirmation toutes les 10 min au plus
-const MAX_PAR_HEURE = 50;
 const MAX_PAR_JOUR = 40;             // offre gratuite de Resend : 100 emails par jour, tous envois confondus
 const ECART_JOURS = 2;               // entre deux emails à la même personne
 const NOVEMBRE = "11-01", FIN = "06-30"; // demandes à partir de novembre pour le printemps suivant ; tout est effacé après le 30 juin
@@ -237,11 +238,7 @@ async function demander(req, res, b) {
   let ligne = deja.find((a) => a.statut === "a_confirmer");
   if (ligne) await maj(sb, ligne.id, valeurs);
   else {
-    const { count } = await sb.from("alertes_tonte").select("id", { count: "exact", head: true }).gte("demande_le", new Date(Date.now() - 3600e3).toISOString());
-    if (count >= MAX_PAR_HEURE) {
-      await reportServerError("Alerte première tonte — trop de demandes en une heure", new Error(`${count} demandes en une heure`));
-      return refuser(429, () => t("Trop de demandes en ce moment. Réessayez plus tard."));
-    }
+    if (await tropDeDemandes(sb, "alertes_tonte", "Alerte première tonte")) return refuser(429, () => t("Trop de demandes en ce moment. Réessayez plus tard."));
     const { data, error: err } = await sb.from("alertes_tonte").insert({ ...valeurs, email }).select("id, jeton").single();
     if (err?.code === "23505") return res.json({ ok: true }); // même adresse envoyée deux fois en même temps
     if (err) throw err;
@@ -249,14 +246,8 @@ async function demander(req, res, b) {
   }
   // Même réponse que l'adresse soit connue ou non, pour ne rien en révéler
   if (deja.some((a) => Date.now() - new Date(a.confirmation_envoyee_le || 0) < RELANCE_MS)) return res.json({ ok: true });
-  try {
-    await envoyerEmail(emailConfirmation({ ...valeurs, email, jeton: ligne.jeton }, adresseSite(req)));
-    await maj(sb, ligne.id, { confirmation_envoyee_le: maintenant });
-  } catch (e) {
-    await reportServerError("Alerte première tonte — email de confirmation", e, { Page: valeurs.page || "?" });
-    return refuser(502, () => t("L'email de confirmation n'a pas pu partir. Réessayez dans un instant."));
-  }
-  return res.json({ ok: true });
+  const reponse = await confirmer(sb, "alertes_tonte", { id: ligne.id, demande_le: maintenant, langue: valeurs.langue }, emailConfirmation({ ...valeurs, email, jeton: ligne.jeton }, adresseSite(req)));
+  return reponse ? res.json(reponse) : refuser(400, () => t("L'adresse email semble incorrecte."));
 }
 
 // Réponse : { ok, etat: "active" | "terminee" | "arretee" | "expire" | "inconnu", et, pour une alerte active, commune, date (1re tonte
@@ -339,7 +330,7 @@ async function envoyerDu(sb, { base = process.env.SELF_BASE_URL || SITE, budgetM
   if (!ouvert("alerteTonte") || heure < "09" || heure >= "18" || jour.slice(5) < CALCUL || jour.slice(5) > FIN) return 0;
   const { count, error: errCompte } = await sb.from("alertes_tonte").select("id", { count: "exact", head: true }).eq("dernier_envoi", jour);
   if (errCompte) throw errCompte;
-  let reste = MAX_PAR_JOUR - (count || 0), envoyes = 0;
+  let reste = Math.min(MAX_PAR_JOUR - (count || 0), await placeDuJour()), envoyes = 0;
   if (reste <= 0) return 0;
   const { data: alertes, error } = await sb.from("alertes_tonte").select("*").eq("statut", "active").eq("saison", Number(jour.slice(0, 4)))
     .or(`verifiee_le.is.null,verifiee_le.lt.${jour}`).order("confirme_le").limit(500);
