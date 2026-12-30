@@ -21,12 +21,12 @@ export function bilanDisponible(now = new Date()) {
 // bilan de saison et le bilan du mois (api/bilanMois.cjs)
 export const TYPES_ACTIONS = TYPES.types.map(type => ({ ...type, motif: new RegExp(type.motif) }));
 
-// Toutes les actions notées de l'année (l'historique de l'app n'en garde que 60)
-export async function actionsDeLAnnee(userId, annee) {
+// Toutes les actions notées entre deux jours, « AAAA-MM-JJ », le second exclu (l'historique de l'app n'en garde que 60)
+export async function actionsEntre(userId, debut, fin) {
   const lignes = [];
   for (let de = 0; de < 5000; de += 1000) {
     const { data, error } = await supabase.from("histories").select("action, date")
-      .eq("user_id", userId).gte("created_at", `${annee}-01-01`).lt("created_at", `${annee + 1}-01-01`)
+      .eq("user_id", userId).gte("created_at", debut).lt("created_at", fin)
       .order("created_at").range(de, de + 999);
     if (error) throw error;
     lignes.push(...data);
@@ -34,6 +34,7 @@ export async function actionsDeLAnnee(userId, annee) {
   }
   return lignes;
 }
+export const actionsDeLAnnee = (userId, annee) => actionsEntre(userId, `${annee}-01-01`, `${annee + 1}-01-01`);
 
 export function compterActions(actions) {
   const compte = Object.fromEntries(TYPES_ACTIONS.map(({ cle }) => [cle, 0]));

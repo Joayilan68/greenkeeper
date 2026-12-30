@@ -3,7 +3,7 @@
 // compte a fait le mois précédent (mois de Paris) : actions notées dans l'app (table histories, mêmes types que le bilan de
 // saison : src/lib/typesActions.json), défis et quiz de la ligue d'hiver, diagnostics photo, GreenPoints gagnés (journal
 // greenpoints_events). Rien pour un compte qui n'a rien fait. Lu par la tâche du matin (api/send.js), envoyé par le moteur
-// des notifications (checkBilanMois, thème « Nouveautés et bilans »).
+// des notifications (checkBilanMois, thème « Nouveautés et bilans »). Compte Premium : ouvre le rapport du mois (/rapport), sinon Mon gazon.
 
 const TYPES = require("../src/lib/typesActions.json").types.map(type => ({ ...type, motif: new RegExp(type.motif) }));
 const { instantParis } = require("./notificationEngine.cjs");
@@ -29,8 +29,8 @@ async function toutes(requete) {
   return lignes;
 }
 
-// Texte du bilan d'un compte dans sa langue (enLangue, api/langue.cjs), ou null s'il n'a rien fait
-function texteBilan({ actions = [], defis = 0, quiz = 0, diagnostics = 0, points = 0 }) {
+// Texte du bilan d'un compte dans sa langue (enLangue, api/langue.cjs), ou null s'il n'a rien fait ; rapport : annonce le rapport du mois
+function texteBilan({ actions = [], defis = 0, quiz = 0, diagnostics = 0, points = 0 }, rapport) {
   const parties = [];
   if (actions.length) {
     const compte = {};
@@ -47,14 +47,14 @@ function texteBilan({ actions = [], defis = 0, quiz = 0, diagnostics = 0, points
     { participations: nbQuiz && nbDefis ? t("{quiz} et {defis}", { quiz: nbQuiz, defis: nbDefis }) : nbQuiz || nbDefis }));
   if (diagnostics) parties.push(tn("{n} diagnostic photo", "{n} diagnostics photo", diagnostics));
   if (!parties.length && !(points > 0)) return null;
-  const vars = { activites: parties.join(", "), points };
-  return !parties.length ? t("+{points} GreenPoints gagnés. Le détail est dans Mon gazon.", vars)
-    : points > 0 ? t("{activites} : +{points} GreenPoints. Le détail est dans Mon gazon.", vars)
-    : t("{activites}. Le détail est dans Mon gazon.", vars);
+  const activites = parties.join(", ");
+  const bilan = !parties.length ? t("+{points} GreenPoints gagnés", { points }) : points > 0 ? t("{activites} : +{points} GreenPoints", { activites, points }) : activites;
+  return `${bilan}. ${rapport ? t("Ton rapport est prêt : ce qui a changé et tes priorités.") : t("Le détail est dans Mon gazon.")}`;
 }
 
-// Bilans du mois précédent, par compte : { [user_id]: { mois, texte } } ; langueDe(user_id) : langue de son profil
-async function bilansDuMois(supabase, jour, langueDe) {
+// Bilans du mois précédent, par compte : { [user_id]: { mois, texte, rapport } } ; langueDe(user_id) : langue de son profil ; avecRapport :
+// comptes qui ont accès au rapport du mois (Set)
+async function bilansDuMois(supabase, jour, langueDe, avecRapport = new Set()) {
   const { debut, fin, mois } = periode(jour);
   const [actions, points, defis, quiz, diagnostics] = await Promise.all([
     toutes(() => supabase.from("histories").select("user_id, action").gte("created_at", debut).lt("created_at", fin).order("created_at")),
@@ -73,8 +73,8 @@ async function bilansDuMois(supabase, jour, langueDe) {
   diagnostics.forEach(x => { de(x.user_id).diagnostics++; });
   const bilans = {};
   for (const [uid, b] of Object.entries(parCompte)) {
-    const texte = enLangue(langueDe(uid), () => texteBilan(b));
-    if (texte) bilans[uid] = { mois, texte };
+    const rapport = avecRapport.has(uid), texte = enLangue(langueDe(uid), () => texteBilan(b, rapport));
+    if (texte) bilans[uid] = { mois, texte, rapport };
   }
   return bilans;
 }

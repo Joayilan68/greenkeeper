@@ -617,13 +617,14 @@ function checkBilanSaison(month, today, notifLog) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NIVEAU 4 quater — Bilan du mois (api/bilanMois.cjs : { mois, texte }, calculé par send.js) : le matin des 1er, 2 et 3 du
+// NIVEAU 4 quater — Bilan du mois (api/bilanMois.cjs : { mois, texte, rapport }, calculé par send.js) : le matin des 1er, 2 et 3 du
 // mois, une fois par mois ; rien pour un compte qui n'a rien fait le mois précédent
 // ─────────────────────────────────────────────────────────────────────────────
 function checkBilanMois(bilan, notifLog, today) {
   if (!bilan || !today || Number(today.slice(8, 10)) > 3) return null;
   if ((notifLog?.history || []).some(x => x.type === "bilan_mois" && x.date >= `${today.slice(0, 8)}01`)) return null;
-  return { priority: 4, type: "bilan_mois", title: t("📅 Ta pelouse en {mois}", { mois: nomMois(bilan.mois) }), body: bilan.texte, url: "/my-lawn" };
+  return { priority: 4, type: "bilan_mois", title: t("📅 Ta pelouse en {mois}", { mois: nomMois(bilan.mois) }), body: bilan.texte,
+    url: bilan.rapport ? "/rapport" : "/my-lawn" };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -35,6 +35,12 @@ const PRO = ouvert("trouverUnPro", "demandes")
   secteur) ; l'utilisateur laisse son email, son code postal et ses travaux, et il est prévenu à l'ouverture. Avant
   l'ouverture, aucun pro n'est proposé ni recommandé.`;
 
+// ── Rapport du mois (inclus dans Premium) ───────────────────────────────────────────────────────────────────────────────
+const RAPPORT = ouvert("rapportMois")
+  ? `
+- « Le rapport de Bob, chaque mois » (depuis « Mon gazon », et sur l'accueil au début du mois ; inclus dans Premium) : ce qui a changé le
+  mois dernier (score, ce que chaque geste noté lui a apporté, photos comparées) et ses 3 priorités pour le mois en cours.` : "";
+
 // ── Équipements connectables ici : en production, pas ceux de src/lib/enAttente.json ────────────────────────────────────
 const STATIONS = liste([
   ["netatmo", "Netatmo (connexion sur le site de Netatmo, module extérieur ou pluviomètre)"],
@@ -80,7 +86,7 @@ si une fonction n'existe pas, dis simplement que ce n'est pas encore possible) :
   (plan gazon, équipements, semis ou regarnissage, produits et dépenses, parrainage), profil du gazon (pour Premium, le débit
   de l'arroseur, qui règle les durées d'arrosage), « Partager » (le score en image, avec une invitation au diagnostic gratuit,
   par le menu de partage du téléphone) ; « Mon plan gazon » : plan annuel personnalisé (12 mois d'entretien selon sa zone, son
-  sol, son gazon et son équipement), en PDF, inclus dans Premium.
+  sol, son gazon et son équipement), en PDF, inclus dans Premium.${RAPPORT}
 - « Mes équipements » (depuis « Mon gazon », inclus dans Premium) : ${APPAREILS} à connecter à l'app ; elle
   s'en sert pour ses conseils et propose une commande au robot ou à l'arrosage, envoyée seulement si l'utilisateur la valide.
 ${PRO}
@@ -255,7 +261,7 @@ const DETAILS = [
   par semaine) ; travaux d'hiver (feuilles, dernière tonte, purge de l'arrosage, pH du sol, hivernage de la tondeuse ou du
   robot) et reprise du printemps (plan de printemps prêt, révision de la tondeuse, 1re tonte) ; « Le conseil de la semaine »,
   un article de saison à lire dans l'app, une fois par semaine ; le 1er du mois, le bilan du mois précédent (actions notées, quiz et défis,
-  diagnostics, GreenPoints gagnés). Les textes parlent de sa pelouse (sa commune, la mesure du jour, son arroseur et sa
+  diagnostics, GreenPoints gagnés)${RAPPORT && ", qui ouvre le rapport de Bob pour un compte Premium"}. Les textes parlent de sa pelouse (sa commune, la mesure du jour, son arroseur et sa
   surface, sa dernière tonte) ; un débutant y trouve le pourquoi du geste, un passionné les mesures du jour.
 - Activation des notifications du téléphone : proposée après une première aide (résultat d'un diagnostic, parcours lancé ou en
   attente de la fenêtre de semis), ou depuis la tuile « Activez les alertes » de l'accueil et « Paramètres » ; sans elles, les

@@ -82,6 +82,13 @@ const memeProbleme = (a, b) => {
   return [...racines(b)].some(r => ra.has(r));
 };
 
+// Problèmes d'une photo à l'autre (aussi : rapport du mois, rapportMois.js)
+export const comparerProblemes = (avant = [], apres = []) => ({
+  regles:   avant.filter(p => !apres.some(q => memeProbleme(p, q))).map(p => p.nom),
+  restants: avant.filter(p => apres.some(q => memeProbleme(p, q))).map(p => p.nom),
+  nouveaux: apres.filter(q => !avant.some(p => memeProbleme(p, q))).map(q => q.nom),
+});
+
 // Comparaison d'un nouveau diagnostic avec celui des derniers travaux indiqués, si la photo est prise entre
 // l'échéance moins fenetreJours et l'échéance plus apresJours ; null sinon
 export function comparaisonSuivi({ diagnostics, apres, maintenant = Date.now() }) {
@@ -90,12 +97,9 @@ export function comparaisonSuivi({ diagnostics, apres, maintenant = Date.now() }
   for (const s of suivis(diagsDates(diagnostics))) {
     const age = auj - s.t;
     if (age < s.jours - SUIVI.fenetreJours || age > s.jours + SUIVI.apresJours) continue;
-    const pa = s.avant.problemes || [], pb = apres.problemes || [];
     return {
       libelle: s.libelle, dateAction: s.t, jours: age, avant: s.avant, ecart: apres.score - s.avant.score,
-      regles:   pa.filter(p => !pb.some(q => memeProbleme(p, q))).map(p => p.nom),
-      restants: pa.filter(p => pb.some(q => memeProbleme(p, q))).map(p => p.nom),
-      nouveaux: pb.filter(q => !pa.some(p => memeProbleme(p, q))).map(q => q.nom),
+      ...comparerProblemes(s.avant.problemes || [], apres.problemes || []),
     };
   }
   return null;

@@ -1,5 +1,5 @@
 {
-  "_source": "Article à lire pour chaque action du plan d'entretien (« Lire l'article » d'Aujourd'hui, chantier du 22/11, demande de Jordan du 30/10/2026) : articles de content/conseils, eux-mêmes tirés de la base de connaissances ; « mois » = article propre à certains mois (numéro du mois). Chaque article est vérifié au build (scripts/seo-build.mjs).",
+  "_source": "Article à lire pour chaque action du plan d'entretien (« Lire l'article » d'Aujourd'hui, chantier du 22/11, demande de Jordan du 30/10/2026) : articles de content/conseils, eux-mêmes tirés de la base de connaissances ; « mois » = article propre à certains mois (numéro du mois) ; travaux du plan annuel sans action (révision, pH, feuilles, hivernage) : rapport du mois. Chaque article est vérifié au build (scripts/seo-build.mjs).",
   "actions": {
     "tonte": { "article": "hauteur-tonte-gazon", "mois": { "3": "premiere-tonte-printemps", "4": "premiere-tonte-printemps", "10": "derniere-tonte-pelouse", "11": "derniere-tonte-pelouse" } },
     "arrosage": { "article": "combien-arroser-pelouse" },
@@ -13,6 +13,13 @@
     "desherbage": { "article": "desherber-pelouse-sans-chimie" },
     "antimousse": { "article": "mousse-pelouse" },
     "biostimulant": { "article": "biostimulant-gazon" },
-    "regarnissage": { "article": "regarnir-gazon-automne", "mois": { "3": "semer-gazon-printemps", "4": "semer-gazon-printemps", "5": "semer-gazon-printemps" } }
+    "regarnissage": { "article": "regarnir-gazon-automne", "mois": { "3": "semer-gazon-printemps", "4": "semer-gazon-printemps", "5": "semer-gazon-printemps" } },
+    "revision": { "article": "preparer-pelouse-printemps" },
+    "scarification_ou_aeration": { "article": "scarifier-pelouse" },
+    "ph": { "article": "chaulage-ph-pelouse" },
+    "chaulage": { "article": "chaulage-ph-pelouse" },
+    "feuilles": { "article": "feuilles-mortes-pelouse" },
+    "gelees": { "article": "hiverner-tondeuse-robot-arrosage" },
+    "hivernage": { "article": "hiverner-tondeuse-robot-arrosage" }
   }
 }

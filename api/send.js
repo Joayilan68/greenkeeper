@@ -495,7 +495,13 @@ module.exports = async function handler(req, res) {
       // Bilan du mois précédent (api/bilanMois.cjs) : le matin des 1er, 2 et 3 du mois
       let bilansMois = {};
       if (slot === "matin" && Number(today.slice(8, 10)) <= 3) {
-        try { bilansMois = await require("./bilanMois.cjs").bilansDuMois(supabase, today, langueDuProfil); }
+        try {
+          // Rapport du mois (/rapport) : comptes Premium dont le jardin est dans un pays couvert
+          const { accesPremiumCompte } = require("./premium.cjs"), { paysCouvert } = require("./parcoursEngine.cjs");
+          const avecRapport = require("./ouverture.cjs").ouvert("rapportMois")
+            ? (await getClerkUsers()).filter((u) => accesPremiumCompte(u) && paysCouvert(profileMap[u.id])).map((u) => u.id) : [];
+          bilansMois = await require("./bilanMois.cjs").bilansDuMois(supabase, today, langueDuProfil, new Set(avecRapport));
+        }
         catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — bilan du mois", e); }
       }
 

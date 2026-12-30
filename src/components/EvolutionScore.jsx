@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { calcLawnScore } from "../lib/lawnScore";
 import { anneeDuBilan, bilanDisponible, compterActions, actionsDeLAnnee, TYPES_ACTIONS } from "../lib/bilanSaison";
+import AccesRapport from "./AccesRapport";
 import { card } from "../lib/styles";
 import { jourMois, t } from "../lib/langue";
 
@@ -82,6 +83,8 @@ export default function EvolutionScore({ weather, profile, history = [], diagnos
             ))
           : <span style={{ color:"#81c784" }}>{t("aucune notée pour l'instant")}</span>}
       </div>
+
+      <AccesRapport />
 
       {/* Bilan de saison : toute l'année, mis en avant du 15 novembre à fin février (aussi sur l'accueil) */}
       <div data-tuile="mongazon-bilan" role="button" onClick={() => navigate("/bilan")} style={{ marginTop:8, display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, cursor:"pointer",

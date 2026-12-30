@@ -92,12 +92,12 @@ const Liste = ({ titre, couleur, items }) => items.length > 0 && (
   <div style={{ fontSize:12, color:couleur, padding:"3px 0", lineHeight:1.5 }}><b>{titre}</b> {items.join(", ")}</div>
 );
 
-export function ComparaisonSuivi({ comparaison, imageApres, scoreApres }) {
-  const { avant, ecart } = comparaison;
+// Deux photos côte à côte (src, legende, score), écart de score et problèmes d'une photo à l'autre ; aussi : rapport du mois (RapportMois.jsx)
+export function AvantApres({ avant, apres, ecart, regles, restants, nouveaux, titreRegles = t("✅ Réglé :") }) {
   const couleur = ecart >= 5 ? "#66bb6a" : ecart <= -5 ? "#ef5350" : "#ffa726";
   const bilan = ecart >= 5 ? t("Ça progresse, bravo !") : ecart <= -5 ? t("En recul : regarde les problèmes relevés ci-dessous.")
     : t("Stable : continue ton plan d'entretien.");
-  const photo = (src, legende, score) => (
+  const photo = ({ src, legende, score }) => (
     <div style={{ flex:1, minWidth:0 }}>
       {src ? <img src={src} alt={legende} style={{ width:"100%", height:110, objectFit:"cover", borderRadius:10, display:"block" }} />
         : <div style={{ height:110, borderRadius:10, background:"rgba(255,255,255,0.06)" }} />}
@@ -105,18 +105,23 @@ export function ComparaisonSuivi({ comparaison, imageApres, scoreApres }) {
     </div>
   );
   return (
-    <div style={carte}>
-      <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:10 }}>{t("📈 Depuis {libelle} du {dateCourte}", { libelle: comparaison.libelle, dateCourte: dateCourte(comparaison.dateAction) })}
-      </div>
-      <div style={{ display:"flex", gap:8, marginBottom:10 }}>
-        {photo(avant.imageUrl, t("Avant ({date})", { date: dateCourte(avant.t) }), avant.score)}
-        {photo(imageApres, t("Aujourd'hui"), scoreApres)}
-      </div>
+    <>
+      <div style={{ display:"flex", gap:8, marginBottom:10 }}>{photo(avant)}{photo(apres)}</div>
       <div style={{ fontSize:20, fontWeight:900, color:couleur, textAlign:"center" }}>{t("{ecart}{ecart2} pts", { ecart: ecart > 0 ? "+" : "", ecart2: ecart })}</div>
       <div style={{ fontSize:12.5, color:"#a5d6a7", textAlign:"center", marginBottom:8 }}>{bilan}</div>
-      <Liste titre={t("✅ Réglé :")} couleur="#a5d6a7" items={comparaison.regles} />
-      <Liste titre={t("⏳ Encore là :")} couleur="#ffcc80" items={comparaison.restants} />
-      <Liste titre={t("🆕 Nouveau :")} couleur="#ef9a9a" items={comparaison.nouveaux} />
+      <Liste titre={titreRegles} couleur="#a5d6a7" items={regles} />
+      <Liste titre={t("⏳ Encore là :")} couleur="#ffcc80" items={restants} />
+      <Liste titre={t("🆕 Nouveau :")} couleur="#ef9a9a" items={nouveaux} />
+    </>
+  );
+}
+
+export function ComparaisonSuivi({ comparaison: { libelle, dateAction, avant, ecart, regles, restants, nouveaux }, imageApres, scoreApres }) {
+  return (
+    <div style={carte}>
+      <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:10 }}>{t("📈 Depuis {libelle} du {dateCourte}", { libelle, dateCourte: dateCourte(dateAction) })}</div>
+      <AvantApres avant={{ src: avant.imageUrl, legende: t("Avant ({date})", { date: dateCourte(avant.t) }), score: avant.score }}
+        apres={{ src: imageApres, legende: t("Aujourd'hui"), score: scoreApres }} ecart={ecart} regles={regles} restants={restants} nouveaux={nouveaux} />
     </div>
   );
 }

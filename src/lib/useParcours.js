@@ -24,6 +24,8 @@ const PHASES_SEUILS = [
   { phase: 4, min: 21,  max: 45,  nom: aTraduire("Levée"),         arrosage: aTraduire("Arrosages progressivement espacés, un peu plus abondants à chaque fois.") },
   { phase: 5, min: 45,  max: 60,  nom: aTraduire("Consolidation"), arrosage: aTraduire("Retour au cycle d'arrosage normal.") },
 ];
+// Jour après le semis où une phase commence
+export const debutDePhase = (phase) => PHASES_SEUILS.find(p => p.phase === phase).min;
 export function phaseParcours(parcours) {
   if (!parcours || parcours.statut !== "actif" || !parcours.date_semis) return null;
   const j0 = new Date(parcours.date_semis);
