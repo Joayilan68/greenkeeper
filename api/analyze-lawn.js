@@ -9,7 +9,7 @@ const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
 const { permisDansLePays, typesGazon } = require("./notificationEngine.cjs");
-const { demander } = require("./groq.cjs");
+const { A_FAIRE, demander } = require("./groq.cjs");
 const { aTraduire, langueDe, MOTS_JUSTES, REDACTION } = require("./langue.cjs");
 const { noms: PROBLEMES } = require("../src/lib/problemesDiagnostic.json");
 const REGLES_GAZON = require("../src/lib/reglesGazon.json");
@@ -92,7 +92,7 @@ async function analyserPhoto({ imageUrl, consignes, langue, titre }) {
   }, 40);
 
   const refuser = async (raison, detail, message) => {
-    await alerter(`${titre} — ${raison}`, new Error(detail), { "Statut HTTP": statut, "Code": data?.error?.code || "—" });
+    await alerter(`${titre} — ${raison}`, new Error(detail), { ...(limite && { "À faire": A_FAIRE }), "Statut HTTP": statut, "Code": data?.error?.code || "—" });
     throw Object.assign(new Error(message), { affichable: true });
   };
   const erreur = data?.error?.message || brut.slice(0, 300);

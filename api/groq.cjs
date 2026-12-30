@@ -15,6 +15,10 @@ function attenteDemandee(texte) {
 // Attente écrite dans un message : « 3 min », ou « 5 h » quand la limite du jour est atteinte
 const delaiEcrit = (ms) => (ms < 90 * 60000 ? `${Math.ceil(ms / 60000)}\u00a0min` : `${Math.ceil(ms / 3600000)}\u00a0h`);
 
+// Alerte envoyée à Jordan quand une limite est atteinte : détail « À faire » (api/alerting.cjs)
+const A_FAIRE = `Rien si cela n'arrive qu'une fois : l'offre gratuite de Groq suffit pour environ 2 diagnostics photo par minute et 50 par jour.
+Si un article parle de nous ou si l'alerte revient : https://console.groq.com/settings/billing/plans, offre Developer (carte bancaire, pas d'abonnement, environ un demi-centime par diagnostic, effet immédiat), puis https://console.groq.com/settings/billing/limits, « Add Limit », 10 $ par mois.`;
+
 // Réponse : statut HTTP, texte brut, données (null si Groq a répondu en texte), limite atteinte, et délai avant de réessayer
 async function demander(corps, patience) {
   const fin = Date.now() + patience * 1000;
@@ -32,4 +36,4 @@ async function demander(corps, patience) {
   }
 }
 
-module.exports = { demander };
+module.exports = { A_FAIRE, demander };

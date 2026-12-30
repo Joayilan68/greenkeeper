@@ -499,8 +499,9 @@
   pour une photo, l'écran prévient après 12 s : `AttenteLongue.jsx` ; 12 s pour Bob et la recommandation du jour), puis l'app dit
   dans combien de minutes réessayer. Conversation trop longue à elle seule (413) : Bob repose la dernière question sans les
   précédentes (en prod depuis le 27/12/2026). Un diagnostic n'est compté dans les 3 du jour qu'une fois rendu. Limite du jour (environ 50
-  diagnostics) : attente annoncée en heures (STA, 30/12/2026). Au-delà : offre payante de Groq, facturée à l'usage sans abonnement (prix
-  lus le 30/12/2026 : environ un demi-centime par diagnostic, plafond de dépense par mois réglable), proposée à Jordan le 30/12/2026.
+  diagnostics, soit près de 4 000 visites d'après octobre 2026) : attente annoncée en heures (STA, 30/12/2026). Au-delà : offre payante de
+  Groq, facturée à l'usage sans abonnement (prix lus le 30/12/2026 : environ un demi-centime par diagnostic, plafond de dépense par mois
+  réglable), à prendre si l'alerte « limite Groq atteinte » revient ; ses étapes sont dans l'alerte (`A_FAIRE`, `api/groq.cjs`).
 - Recommandation du jour (« Aujourd'hui », Premium ; refaite le 24/12/2026, en prod depuis le 25/12/2026) : demande préparée par l'app
   (`src/lib/recommandationBob.js` : profil, météo, actions et blocages du jour, règles de la base pour son gazon et son sol), carte
   `src/components/RecommandationBob.jsx`, règles communes et langue de la réponse dans `api/ai-recommendations.js`. Une par jour, gardée

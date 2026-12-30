@@ -7,7 +7,7 @@ const { createClerkClient } = require("@clerk/backend");
 const { createClient } = require("@supabase/supabase-js");
 const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { essaiActif, isGuestUser } = require("./premium.cjs");
-const { demander } = require("./groq.cjs");
+const { A_FAIRE, demander } = require("./groq.cjs");
 const { aTraduire, langueDe, MOTS_JUSTES, REDACTION } = require("./langue.cjs");
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
@@ -71,7 +71,7 @@ module.exports = async function handler(req, res) {
     }, 12);
     if (limite) {
       await rendre();
-      await require("./alerting.cjs").reportServerError("Recommandation du jour — limite Groq atteinte", new Error(data?.error?.message || brut.slice(0, 300)));
+      await require("./alerting.cjs").reportServerError("Recommandation du jour — limite Groq atteinte", new Error(data?.error?.message || brut.slice(0, 300)), { "À faire": A_FAIRE });
       return res.status(429).json({ error: aTraduire("Bob reçoit beaucoup de demandes en ce moment : réessaie avec ↻ dans {delai}.", { delai }) });
     }
     if (!data || data.error) throw new Error("Groq: " + (data?.error?.message || brut.slice(0, 300)));

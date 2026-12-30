@@ -7,7 +7,7 @@ const { verifiedUserId, ADMIN_EMAILS } = require("./auth.cjs");
 const { isGuestUser } = require("./premium.cjs");
 const { buildBobContext } = require("./bobContext.cjs");
 const { choixProduits, consignes, miseEnForme } = require("./bobConsignes.cjs");
-const { demander } = require("./groq.cjs");
+const { A_FAIRE, demander } = require("./groq.cjs");
 const { aTraduire, langueDe } = require("./langue.cjs");
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
@@ -164,7 +164,7 @@ module.exports = async function handler(req, res) {
     if (limite) {
       // Trop de questions dans la minute (offre gratuite de Groq) : la question est rendue et Bob fait patienter
       if (consumed?.row_id) await supabase.from("rate_limits").delete().eq("id", consumed.row_id);
-      await require("./alerting.cjs").reportServerError("Assistant IA Bob — limite Groq atteinte", new Error(data?.error?.message || brut.slice(0, 300)));
+      await require("./alerting.cjs").reportServerError("Assistant IA Bob — limite Groq atteinte", new Error(data?.error?.message || brut.slice(0, 300)), { "À faire": A_FAIRE });
       return res.json({ success: true, busy: true,
         reply: aTraduire("🌱 Je reçois beaucoup de questions en ce moment : repose-moi la tienne dans une minute (elle ne t'est pas décomptée)."),
         ...(consumed ? { remaining: consumed.remaining + 1, limit: quota.limit, period: quota.period } : {}) });

@@ -3160,4 +3160,5 @@ du premier onglet).
   vendredi) n'est plus jamais perdue quand la limite du jour de Resend est atteinte ou que Resend refuse ; elle attend et part plus tard.
   Avant : 51e demande de l'heure refusée, et demande perdue si l'email ne partait pas. Essai simulé de 300 demandes en 3 heures : toutes
   gardées, une seule confirmation par personne, 80 par jour au plus, la dernière partie le 4e jour. Limite du jour du diagnostic photo :
-  attente annoncée en heures au lieu de centaines de minutes.
+  attente annoncée en heures au lieu de centaines de minutes, et étapes de l'offre payante de Groq dans l'alerte. Conseil donné à Jordan : ne
+  pas la prendre tant que l'alerte n'arrive pas (en octobre, 5 diagnostics d'essai pour 375 visites ; limite gratuite : environ 50 par jour).
