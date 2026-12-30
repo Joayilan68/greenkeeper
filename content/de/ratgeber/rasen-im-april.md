@@ -54,7 +54,7 @@ Ein gutes Fenster heißt: ein Boden mit der richtigen Temperatur, weder Frost no
 4. Säe etwa **25 g pro m²** (35 g pro m² bei einem neuen Rasen), in zwei Durchgängen über Kreuz.
 5. Arbeite die Samen zwischen die Halme ein (leichter Rechen oder Rasenbesen), walze leicht und gieße dann mit feinem Strahl.
 
-Danach hältst du die Oberfläche während der Keimung, etwa 3 Wochen, feucht, ohne sie zu durchnässen: jeden Tag leicht gießen, außer es hat geregnet. Betritt die jungen Halme nicht, und mähe zum ersten Mal, wenn sie 8 bis 10 cm hoch sind, mit einem scharfen Messer (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps) und [wann man Rasen säen sollte](/conseils/quand-semer-gazon)).
+Danach hältst du die Oberfläche während der Keimung, etwa 3 Wochen, feucht, ohne sie zu durchnässen: jeden Tag leicht gießen, außer es hat geregnet. Betritt die jungen Halme nicht, und mähe zum ersten Mal, wenn sie 8 bis 10 cm hoch sind, mit einem scharfen Messer (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps) und [Rasen im Frühjahr nachsäen](/conseils/regarnir-pelouse-printemps)).
 
 Für einen neuen Rasen, ohne auf das Keimen zu warten, wird Rollrasen von März bis Mai verlegt, auf einem Boden mit mindestens 8 °C (siehe [Rollrasen verlegen](/conseils/gazon-en-plaques)).
 

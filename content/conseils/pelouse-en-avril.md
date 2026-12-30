@@ -58,7 +58,7 @@ Une bonne fenêtre, c'est un sol à la bonne température, pas de gel ni de cani
 4. Semez environ **25 g/m²** (35 g/m² pour une pelouse neuve), en deux passages croisés.
 5. Faites descendre les graines entre les brins (râteau léger ou balai à gazon), roulez légèrement, puis arrosez en pluie fine.
 
-Ensuite, gardez la surface humide sans la détremper pendant la germination, environ 3 semaines : un arrosage léger chaque jour, sauf s'il a plu. Ne marchez pas sur les jeunes pousses, et faites la première tonte quand elles atteignent 8 à 10 cm, avec une lame affûtée (voir [semer au printemps](/conseils/semer-gazon-printemps) et [quand semer le gazon](/conseils/quand-semer-gazon)).
+Ensuite, gardez la surface humide sans la détremper pendant la germination, environ 3 semaines : un arrosage léger chaque jour, sauf s'il a plu. Ne marchez pas sur les jeunes pousses, et faites la première tonte quand elles atteignent 8 à 10 cm, avec une lame affûtée (voir [semer au printemps](/conseils/semer-gazon-printemps) et [regarnir sa pelouse au printemps](/conseils/regarnir-pelouse-printemps)).
 
 Pour une pelouse neuve sans attendre la levée des graines, le gazon en plaques se pose de mars à mai, sur un sol à au moins 8 °C (voir [gazon en plaques](/conseils/gazon-en-plaques)).
 

@@ -44,7 +44,7 @@ La météo de l'année peut décaler ces dates : vérifiez que le sol a bien 10 
 
 **Pour une création**, la préparation fait la pelouse : nettoyer, décompacter sur 15 à 20 cm, niveler, laisser le sol se stabiliser avec un faux-semis (les graines de mauvaises herbes lèvent, et on les élimine d'un coup de râteau juste avant de semer), affiner les 2 à 4 premiers centimètres, puis raffermir au rouleau. Tout le détail : [créer une pelouse](/conseils/creer-pelouse).
 
-**Pour un regarnissage** de zones abîmées, tondez court, griffez ou scarifiez pour ouvrir le couvert, et ramassez les débris (voir [regarnir sa pelouse](/conseils/regarnir-gazon-automne), la méthode est la même au printemps).
+**Pour un regarnissage** de zones abîmées, tondez court, griffez ou scarifiez pour ouvrir le couvert, et ramassez les débris (voir [regarnir sa pelouse au printemps](/conseils/regarnir-pelouse-printemps)).
 
 ## Choisir les semences
 

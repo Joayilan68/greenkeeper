@@ -52,7 +52,7 @@ Und wenn es keine Larven sind? Hügel aus frischer Erde stammen von Maulwürfen,
 
 1. **Reche** die ausgerissenen Büschel und das tote Gras zusammen.
 2. **Fülle** die Löcher mit etwas feiner Erde auf.
-3. **Säe im Aussaatfenster nach**: im Spätsommer, wenn in deiner Region noch Zeit ist, sonst im Frühjahr (siehe [Rasen nachsäen](/conseils/regarnir-gazon-automne) und [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)).
+3. **Säe im Aussaatfenster nach**: im Spätsommer, wenn in deiner Region noch Zeit ist, sonst im Frühjahr (siehe Rasen nachsäen [im Herbst](/conseils/regarnir-gazon-automne) oder [im Frühjahr](/conseils/regarnir-pelouse-printemps)).
 4. **Halte die Oberfläche** mit einem feinen Sprühstrahl feucht, bis die Saat aufgeht.
 
 ## Häufige Fragen

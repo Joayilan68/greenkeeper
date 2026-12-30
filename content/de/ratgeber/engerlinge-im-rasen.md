@@ -79,7 +79,7 @@ Wiesenschnaken findest du vor allem auf feuchten, schweren Böden, Engerlinge eh
 
 1. **Entferne das tote Gras**: Es löst sich ganz leicht.
 2. **Kratze die Oberfläche** mit dem Rechen auf und gleiche sie mit etwas feiner Erde aus, wenn der Boden eingesunken ist.
-3. **Säe im Aussaatfenster nach**: im Spätsommer, wenn in deiner Region noch Zeit ist, sonst im Frühjahr (siehe [Rasen nachsäen](/conseils/regarnir-gazon-automne) und [wann man Rasen säen sollte](/conseils/quand-semer-gazon)).
+3. **Säe im Aussaatfenster nach**: im Spätsommer, wenn in deiner Region noch Zeit ist, sonst im Frühjahr (siehe Rasen nachsäen [im Herbst](/conseils/regarnir-gazon-automne) oder [im Frühjahr](/conseils/regarnir-pelouse-printemps), und [wann man Rasen säen sollte](/conseils/quand-semer-gazon)).
 4. **Gieße** mit einem feinen Sprühstrahl, damit die Oberfläche feucht bleibt, bis die Saat aufgeht.
 
 ## Engerlingen vorbeugen

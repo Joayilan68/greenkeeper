@@ -24,7 +24,7 @@ Une pelouse fatiguée, pleine de mousse, de trous et de mauvaises herbes, n'a pa
 | Votre pelouse | La solution |
 |---|---|
 | Gazon clairsemé, mousse, feutre, quelques trous | **Rénovation** (cet article) |
-| Quelques zones abîmées seulement | **Regarnissage** localisé (voir [regarnir sa pelouse](/conseils/regarnir-gazon-automne)) |
+| Quelques zones abîmées seulement | **Regarnissage** localisé (voir regarnir sa pelouse [au printemps](/conseils/regarnir-pelouse-printemps) ou [en automne](/conseils/regarnir-gazon-automne)) |
 | Plus de mauvaises herbes que de gazon, terrain plein de bosses, sol à corriger en profondeur | **Création** complète (voir [créer une pelouse](/conseils/creer-pelouse)) |
 
 ## Quand rénover sa pelouse ?

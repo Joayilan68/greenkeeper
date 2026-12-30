@@ -44,7 +44,7 @@ If you've missed the window, wait for autumn: in Ireland, from 1 September to 15
 
 **For a new lawn**, the preparation makes all the difference: clear the ground, loosen the soil 15 to 20 cm deep, level it, let it settle with a stale seedbed (the weed seeds come up, and you rake them out just before sowing), break up the top 2 to 4 cm finely, then firm it with a roller. All the details: [creating a lawn](/conseils/creer-pelouse).
 
-**For overseeding** damaged areas, mow short, rake hard or scarify to open up the grass, and pick up the debris (see [overseeding your lawn](/conseils/regarnir-gazon-automne): the method is the same in spring).
+**For overseeding** damaged areas, mow short, rake hard or scarify to open up the grass, and pick up the debris (see [overseeding in spring](/conseils/regarnir-pelouse-printemps)).
 
 ## Choosing the seed
 

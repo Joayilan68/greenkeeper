@@ -55,7 +55,7 @@ Nie beides am selben Tag. Ein Schattenrasen wird nicht vertikutiert.
 
 ## Schritt 6: beschädigte Stellen nachsäen
 
-Direkt nach dem Vertikutieren liegt der Boden frei: Jetzt ist die Zeit, Lücken und kahle Stellen nachzusäen, **aber nur, wenn das Aussaatfenster offen ist**, bei mindestens 10 °C Bodentemperatur. Es öffnet sich Mitte April im Südwesten, in Luxemburg und im Schweizer Mittelland, Ende April in Norddeutschland, Ostdeutschland, Bayern und Österreich. Sonst wartest du noch ein paar Wochen (siehe [wann man Rasen säen sollte](/conseils/quand-semer-gazon)).
+Direkt nach dem Vertikutieren liegt der Boden frei: Jetzt ist die Zeit, Lücken und kahle Stellen nachzusäen, **aber nur, wenn das Aussaatfenster offen ist**, bei mindestens 10 °C Bodentemperatur. Es öffnet sich Mitte April im Südwesten, in Luxemburg und im Schweizer Mittelland, Ende April in Norddeutschland, Ostdeutschland, Bayern und Österreich. Sonst wartest du noch ein paar Wochen (siehe [Rasen im Frühjahr nachsäen](/conseils/regarnir-pelouse-printemps)).
 
 Rechne mit etwa 25 g Saatgut pro m², in zwei Durchgängen über Kreuz, und halte die Fläche feucht, bis die Saat aufgeht. Für einen ganzen Rasen oder eine große kahle Fläche folgst du besser [der Anleitung für die Frühjahrsaussaat](/conseils/semer-gazon-printemps).
 

@@ -79,7 +79,7 @@ Les tipules sont surtout présentes dans l'Ouest, le Nord et le Nord-Est, sur le
 
 1. **Retirez le gazon mort** : il se détache sans effort.
 2. **Grattez la surface** au râteau et égalisez avec un peu de terreau si le sol est creusé.
-3. **Regarnissez** pendant la fenêtre de semis, en automne s'il est encore temps dans votre région, sinon au printemps (voir [regarnir son gazon à l'automne](/conseils/regarnir-gazon-automne) et [quand semer le gazon](/conseils/quand-semer-gazon)).
+3. **Regarnissez** pendant la fenêtre de semis, en automne s'il est encore temps dans votre région, sinon au printemps (voir regarnir sa pelouse [en automne](/conseils/regarnir-gazon-automne) ou [au printemps](/conseils/regarnir-pelouse-printemps), et [quand semer le gazon](/conseils/quand-semer-gazon)).
 4. **Arrosez** en pluie fine pour garder la surface humide jusqu'à la levée.
 
 ## Prévenir les vers blancs

@@ -96,7 +96,7 @@ A few examples:
 - **Coming up**: from about the 3rd to the 6th week; you water less and less often, and mow for the first time when the grass reaches 8 to 10 cm.
 - **Thickening up**: after about 6 to 8 weeks (45 to 60 days after sowing), the lawn is dense; that's the time for the first fertiliser, not before.
 
-For the full method, see [creating a lawn](/conseils/creer-pelouse), [sowing grass in spring](/conseils/semer-gazon-printemps) and [overseeding in autumn](/conseils/regarnir-gazon-automne), and for the timings, [how long grass takes to grow](/conseils/temps-pousse-gazon).
+For the full method, see [creating a lawn](/conseils/creer-pelouse), [sowing grass in spring](/conseils/semer-gazon-printemps) and overseeding [in spring](/conseils/regarnir-pelouse-printemps) or [in autumn](/conseils/regarnir-gazon-automne), and for the timings, [how long grass takes to grow](/conseils/temps-pousse-gazon).
 
 ## Frequently asked questions
 

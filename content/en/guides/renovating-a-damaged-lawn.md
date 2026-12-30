@@ -23,7 +23,7 @@ A tired lawn, full of moss, bare patches and weeds, doesn't necessarily have to 
 | Your lawn | The answer |
 |---|---|
 | Thin grass, moss, thatch, a few bare patches | **Renovation** (this article) |
-| Only a few damaged areas | **Overseeding** just those areas (see [overseeding your lawn](/conseils/regarnir-gazon-automne)) |
+| Only a few damaged areas | **Overseeding** just those areas (see overseeding [in spring](/conseils/regarnir-pelouse-printemps) or [in autumn](/conseils/regarnir-gazon-automne)) |
 | More weeds than grass, very uneven ground, soil that needs a deep overhaul | **A completely new lawn** (see [creating a lawn](/conseils/creer-pelouse)) |
 
 ## When should you renovate your lawn?

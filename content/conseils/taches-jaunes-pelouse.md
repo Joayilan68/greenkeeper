@@ -85,7 +85,7 @@ Tout le détail : [maladies du gazon](/conseils/maladies-gazon). En règle gén�
 
 1. **Corrigez la cause**, sinon la tache reviendra.
 2. **Grattez l'herbe morte** au râteau.
-3. **Regarnissez** pendant la fenêtre de semis, avec des semences adaptées (voir [regarnir sa pelouse](/conseils/regarnir-gazon-automne)).
+3. **Regarnissez** pendant la fenêtre de semis, avec des semences adaptées (voir regarnir sa pelouse [au printemps](/conseils/regarnir-pelouse-printemps) ou [en automne](/conseils/regarnir-gazon-automne)).
 4. **Gardez humide** jusqu'à la levée.
 
 ## Questions fréquentes

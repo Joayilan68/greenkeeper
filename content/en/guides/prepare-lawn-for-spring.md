@@ -47,7 +47,7 @@ Never both on the same day. A shade lawn isn't scarified.
 
 ## Step 6: overseed the damaged areas
 
-Straight after scarifying, the soil is bare: it's the time to overseed the gaps and thin areas, **but only if the sowing window is open**, with soil of at least 10 °C. In Ireland it opens in early April. Otherwise, wait a few weeks (see [when to sow grass](/conseils/quand-semer-gazon)).
+Straight after scarifying, the soil is bare: it's the time to overseed the gaps and thin areas, **but only if the sowing window is open**, with soil of at least 10 °C. In Ireland it opens in early April. Otherwise, wait a few weeks (see [overseeding in spring](/conseils/regarnir-pelouse-printemps)).
 
 Allow about 25 g of seed per m², in two passes at right angles, and keep the surface moist until the seedlings come up. To sow a whole lawn or a large bare area, follow [the spring sowing method](/conseils/semer-gazon-printemps) instead.
 

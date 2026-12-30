@@ -59,7 +59,7 @@ La scarification arrache la mousse et le feutre ; l'aération (carottage) décom
 
 Les graines ne germent qu'avec un sol à **10 °C** au moins. En mars, c'est possible dans le Sud et en Corse (dès la fin février) et dans le Sud-Ouest (dès début mars). Ailleurs, la fenêtre s'ouvre en avril : début avril dans l'Ouest, mi-avril dans le Centre et le Nord-Est, fin avril dans le Nord.
 
-Dans le Sud, semez tôt : le gazon doit être installé avant les fortes chaleurs (voir [semer au printemps](/conseils/semer-gazon-printemps)).
+Dans le Sud, semez tôt : le gazon doit être installé avant les fortes chaleurs (voir [semer au printemps](/conseils/semer-gazon-printemps) et [regarnir sa pelouse au printemps](/conseils/regarnir-pelouse-printemps)).
 
 Pour une pelouse neuve sans attendre la levée des graines, le gazon en plaques se pose de mars à mai, sur un sol à au moins 8 °C (voir [gazon en plaques](/conseils/gazon-en-plaques)).
 

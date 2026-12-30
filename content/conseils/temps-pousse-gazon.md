@@ -68,7 +68,7 @@ Un gazon semé en fin de fenêtre n'a donc pas toujours le temps de s'installer 
 - **Gardez la surface humide** pendant les 3 semaines de germination, sans détremper : une pluie suffisante remplace l'arrosage du jour. Ensuite, espacez les arrosages.
 - **Pas d'engrais** : sous 8 °C dans le sol, le gazon n'assimile pas l'azote.
 - **Pas de tonte** tant que l'herbe n'atteint pas 8 à 10 cm.
-- **Au printemps**, quand le sol atteint à nouveau 10 °C, ressemez les zones restées clairsemées (voir [regarnir le gazon](/conseils/regarnir-gazon-automne)).
+- **Au printemps**, quand le sol atteint à nouveau 10 °C, ressemez les zones restées clairsemées (voir [regarnir sa pelouse au printemps](/conseils/regarnir-pelouse-printemps)).
 
 Vous n'avez pas encore semé ? En novembre, il est trop tard presque partout : [semer du gazon en novembre](/conseils/semer-gazon-novembre) donne les dates limites, région par région.
 

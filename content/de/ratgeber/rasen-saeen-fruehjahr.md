@@ -45,7 +45,7 @@ Hast du das Fenster verpasst, warte auf den Spätsommer: Dann öffnet es sich wi
 
 **Bei einer Neuanlage** entscheidet die Vorbereitung über den Rasen: aufräumen, den Boden 15 bis 20 cm tief lockern, ebnen, ihn mit einem falschen Saatbett zur Ruhe kommen lassen (die Unkrautsamen gehen auf, und du entfernst sie kurz vor der Aussaat mit dem Rechen), die oberen 2 bis 4 cm fein krümeln, dann mit der Walze andrücken. Alle Einzelheiten: [einen Rasen anlegen](/conseils/creer-pelouse).
 
-**Beim Nachsäen** beschädigter Stellen mähst du kurz, raust die Fläche auf oder vertikutierst sie, um die Grasnarbe zu öffnen, und entfernst die Reste (siehe [Rasen nachsäen](/conseils/regarnir-gazon-automne): Im Frühjahr gehst du genauso vor).
+**Beim Nachsäen** beschädigter Stellen mähst du kurz, raust die Fläche auf oder vertikutierst sie, um die Grasnarbe zu öffnen, und entfernst die Reste (siehe [Rasen im Frühjahr nachsäen](/conseils/regarnir-pelouse-printemps)).
 
 ## Das Saatgut wählen
 

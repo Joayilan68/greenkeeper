@@ -53,7 +53,7 @@ Das Vertikutieren reißt Moos und Rasenfilz heraus; das Aerifizieren (mit Hohlzi
 
 ## Säen oder nachsäen
 
-Die Samen keimen erst ab **10 °C** Bodentemperatur. Im März ist es dafür noch zu früh: Das Aussaatfenster öffnet sich Mitte April im Südwesten, in Luxemburg und im Schweizer Mittelland, Ende April in Norddeutschland, Ostdeutschland, Bayern und Österreich (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)).
+Die Samen keimen erst ab **10 °C** Bodentemperatur. Im März ist es dafür noch zu früh: Das Aussaatfenster öffnet sich Mitte April im Südwesten, in Luxemburg und im Schweizer Mittelland, Ende April in Norddeutschland, Ostdeutschland, Bayern und Österreich (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps) und [Rasen im Frühjahr nachsäen](/conseils/regarnir-pelouse-printemps)).
 
 Für einen neuen Rasen, ohne auf das Keimen zu warten, wird Rollrasen von März bis Mai verlegt, auf einem Boden mit mindestens 8 °C (siehe [Rollrasen verlegen](/conseils/gazon-en-plaques)).
 

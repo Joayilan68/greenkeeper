@@ -65,7 +65,7 @@ Always avoid **drought and heatwaves**, frost, waterlogged soil, a lawn sown **l
 
 ## Aftercare
 
-- **Overseed the bare areas**: the seed lands directly on the soil, so it's the ideal moment, as long as the sowing window is open (see [overseeding in autumn](/conseils/regarnir-gazon-automne)).
+- **Overseed the bare areas**: the seed lands directly on the soil, so it's the ideal moment, as long as the sowing window is open (see overseeding [in spring](/conseils/regarnir-pelouse-printemps) or [in autumn](/conseils/regarnir-gazon-automne)).
 - **The fertiliser of the season** keeps to its own calendar: the starter fertiliser in March, the autumn fertiliser in September–October. On overseeded areas, wait 45 to 60 days after sowing (see [which fertiliser, and when](/conseils/engrais-gazon)).
 - **Water** if no rain is forecast, especially if you have overseeded.
 - **Wait until the grass has grown back** before the next mow.
