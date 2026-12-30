@@ -3145,3 +3145,7 @@ du premier onglet).
   À proposer pour la base fin janvier, avec l'altitude : le score du 30/11, gardé tout l'hiver, demande une tonte par semaine en novembre
   (« Zones x Mois »), alors que le plan annuel et la notification parlent d'une seule « dernière tonte » ; mousse vue sur une photo : la
   base ne dit pas si elle suffit à conseiller l'anti-mousse ; larves de cétoine du compost, prises pour des vers blancs.
+- 30/12/2026 — Mise en production (go de Jordan du jour) : rapport du mois de Bob pour les comptes Premium, sa ligne dans les avantages de
+  Premium (« Rapport de Bob chaque mois : ce qui a changé et tes 3 priorités ») et la correction du plan annuel en mars. Contrôlé avec des
+  jardins simulés, pas encore avec un vrai compte : presque rien n'est noté sur la STA. Premières notifications qui l'ouvrent : du 1er au
+  3 janvier.

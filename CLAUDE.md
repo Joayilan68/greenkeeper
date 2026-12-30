@@ -791,8 +791,9 @@
 - Niveaux (refonte, décisions de Jordan du 26/10/2026) : Visiteur, Gratuit, Premium ; contenu unique `src/lib/niveaux.json`
   (page « Choisir son niveau » `/subscribe`, carte « Avec Premium », consignes de Bob), une ligne par fonction réelle ; Premium
   présenté en 3 piliers sous une accroche (`accroche`, `piliers` : résultats, suivi, équipements ; argumentaire du 20/12/2026,
-  en prod le jour même, go de Jordan ; en français seul en prod), sans fonction ajoutée. Plan annuel
-  inclus dans Premium, plus vendu à l'unité (plans déjà achetés gardés : `publicMetadata.plansAnnuels`).
+  en prod le jour même, go de Jordan ; en français seul en prod), sans fonction ajoutée ce jour-là ; rapport de Bob chaque mois
+  ajouté le 30/12/2026 (go de Jordan). Plan annuel inclus dans Premium, plus vendu à l'unité (plans déjà achetés gardés :
+  `publicMetadata.plansAnnuels`).
   Accueil visiteur (`src/pages/AccueilVisiteur.jsx`, remplace la présentation et la démo, `/demo` redirigée vers `/`) :
   météo du jour de sa commune, conseil de Bob du jour (`src/lib/conseilsBob.json`, partagé avec les notifications),
   diagnostic d'essai (avec une photo d'exemple : notre pelouse et sa vraie analyse par Bob, `src/lib/diagnosticExemple.json`,
@@ -861,16 +862,15 @@
 - Bilan du mois (`api/bilanMois.cjs`) : du 1er au 3 du mois, une fois, « 📅 Ta pelouse en <mois> » (actions notées, défis et
   quiz, diagnostics, GreenPoints du mois précédent), ouvre Mon gazon ; rien si rien n'a été fait ; thème « Nouveautés et
   bilans ». Types d'action communs avec le bilan de saison : `src/lib/typesActions.json`.
-- Rapport du mois de Bob, « Ce qui a changé » (Premium ; décision de Jordan du 26/12/2026 : gardé à sa date ; construit le 30/12/2026, STA,
-  fermé en production : `rapportMois` de `enAttente.json`) : page `/rapport` (`src/pages/RapportMois.jsx`), calcul dans
-  `src/lib/rapportMois.js`, sans IA et sans règle propre. Score du dernier jour du mois d'avant et du mois, calculé sans la météo du jour ;
-  ce que chaque geste noté lui a apporté (écart avec le score sans ce geste) ; deux dernières photos comparées ; 3 priorités du mois qui
-  commence : travaux du plan annuel, écartés par les mêmes règles qu'« Aujourd'hui », d'abord ce que montre la dernière photo, puis ce qui
-  pèse le plus dans le score (regarnissage et anti-mousse seulement si la dernière photo les appelle, ou sans photo de moins de 90 jours) ;
-  mois calme : prochains travaux, « À préparer ». Un rapport par mois entier depuis l'inscription, 12 au plus.
-  Accès (`AccesRapport.jsx`) : carte de l'accueil du 1er au 10 tant qu'il n'est pas ouvert, ligne de Mon gazon (compte gratuit : « inclus
-  dans Premium », jamais dans l'app Android), notification du bilan du mois, qui ouvre alors le rapport. À l'ouverture : ligne de
-  `niveaux.json` à ajouter, avec le go de Jordan.
+- Rapport du mois de Bob, « Ce qui a changé » (Premium ; décision de Jordan du 26/12/2026 ; en prod depuis le 30/12/2026, son go du jour) :
+  page `/rapport` (`src/pages/RapportMois.jsx`), calcul dans `src/lib/rapportMois.js`, sans IA et sans règle propre. Score du dernier jour
+  du mois d'avant et du mois, calculé sans la météo du jour ; ce que chaque geste noté lui a apporté (écart avec le score sans ce geste) ;
+  deux dernières photos comparées ; 3 priorités du mois qui commence : travaux du plan annuel, écartés par les mêmes règles
+  qu'« Aujourd'hui », d'abord ce que montre la dernière photo, puis ce qui pèse le plus dans le score (regarnissage et anti-mousse
+  seulement si la dernière photo les appelle, ou sans photo de moins de 90 jours) ; mois calme : prochains travaux, « À préparer ». Un
+  rapport par mois entier depuis l'inscription, 12 au plus. Accès (`AccesRapport.jsx`) : carte de l'accueil du 1er au 10 tant qu'il n'est
+  pas ouvert, ligne de Mon gazon (compte gratuit : « inclus dans Premium », jamais dans l'app Android), notification du bilan du mois, qui
+  ouvre alors le rapport ; ligne « Rapport de Bob chaque mois » de `niveaux.json`.
 - Avis sur l'app (go de Jordan et prod le 20/12/2026) : carte « Mongazon360 t'aide-t-il ? » de l'accueil, après 14 jours
   d'utilisation et la question de l'expérience (`src/components/AvisApp.jsx`) : note de 1 à 5 et ce qui manque (facultatif),
   « Plus tard » 30 jours après, 3 fois au plus (champ `avis` du profil) ; `POST /api/send?type=avis` (`api/avis.cjs`) : table
