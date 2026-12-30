@@ -49,9 +49,10 @@
   slogan déposé et le sous-titre « Votre expert gazon » restent.
 - Cible de la communication (publications, vidéos, articles, emails, presse ; pas l'app) à partir du 15/01/2027 : ceux qui sèment ou
   regarnissent, pour 2 publications sur 4 au moins ; bilan le 30/04. Articles : calendrier du journal (26/12/2026).
-- Pub : 50 € par mois au plus jusqu'à fin juin, une seule à la fois, 5 € par jour pendant 10 jours : paysagistes (8/02), « Trouver un pro »
-  autour de la zone pilote (8/03), semis (12/04), puis la meilleure ; jusqu'à 250 € le mois suivant si elle amène des abonnés. Les autres
-  pubs attendent. Jordan donne 15 h par semaine en février et mars.
+- Pub : 50 € par mois au plus jusqu'à fin juin, une seule à la fois, 5 € par jour pendant 10 jours : campagne « soldes robots » en
+  janvier (réponse de Jordan du 30/12/2026, à la place d'un influenceur payant), paysagistes (8/02), « Trouver un pro » autour de la
+  zone pilote (8/03), semis (12/04), puis la meilleure ; jusqu'à 250 € le mois suivant si elle amène des abonnés. Les autres pubs
+  attendent. Jordan donne 15 h par semaine en février et mars.
 - Objectifs du 30/06/2027, à la place de ceux du 15/02 et du 1/03, comparés chaque lundi (alerte entre parenthèses) : 300 visites par semaine
   de mars à juin (150) ; 12 % des lectures mènent à l'app ou à un email laissé (6 %) ; 150 nouveaux comptes de mars à juin (75) ; 35 % de
   comptes revenus après une semaine (20 %) ; 40 comptes actifs par semaine (20) ; 5 abonnés Premium (2) ; 30 demandes « Trouver un
@@ -678,7 +679,8 @@
   jamais « sans intervention » tant que le mode automatique n'existe pas (prévu au 1er robot de testeur). LawnMaster et Ecovacs ne s'y
   connectent pas : le dire. Coupe au plus haut : Gardena smart SILENO free 4,5 cm (notice), la plupart des Husqvarna 6 cm, LawnMaster 8 cm ;
   un robot qui coupe trop court pour un gazon est présenté comme tel (base, « Tonte Précise »). Ni prix, ni promotion, ni « en soldes »
-  pour un produit sans l'avoir vérifié le jour même. Pub payante selon les résultats des premiers jours (seuils : journal du 30/12).
+  pour un produit sans l'avoir vérifié le jour même. Pub : les 50 € de janvier, à partir du 11/01, 5 € par jour pendant 5 jours si 5 clics
+  vers une boutique sont là, 25 € de plus après une vente ou 15 clics, arrêt à 50 € sans vente.
 - Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
   minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
   `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le

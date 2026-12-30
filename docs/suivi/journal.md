@@ -3199,3 +3199,6 @@ du premier onglet).
 - 30/12/2026 — Campagne robots, objectifs et règle de la pub proposés à Jordan : au 10/01, 15 visites et 5 clics vers une boutique ; au
   9/02, 150 visites, 60 clics, 3 ventes. Pub : à partir du 11/01, 5 € par jour pendant 5 jours si les 5 clics sont là, 25 € de plus après
   une vente ou 15 clics, arrêt à 50 € sans vente ; au-delà, seulement si les commissions dépassent le coût de la pub.
+- 30/12/2026 (soir) — Jordan : « OK pour les 50 euros » : le budget pub de janvier va à la campagne robots, à la place d'un influenceur
+  payant (comparatif du 11/01 annulé, les deux propositions restent en attente). Compte Partenaires Amazon : son compte Amazon n'est relié
+  à aucun compte Partenaires (capture) ; il en crée un nouveau, marche à suivre complète envoyée.
