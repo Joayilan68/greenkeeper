@@ -52,6 +52,22 @@
     },
     {
       "source": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "(?<pays>[A-Z]{2})"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Server-Timing",
+          "value": "pays;desc=:pays"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
