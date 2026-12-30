@@ -1,5 +1,5 @@
 {
-  "_source": "Boutique partenaire LawnMaster (fabricant Cleva), par le réseau d'affiliation Awin : modèles, prix, hauteurs de coupe et surfaces relevés sur eu.cleva.com/fr le 24/12/2026. Modèles écartés : hauteur de coupe de 6 cm au plus (DM16, AMB16, tondeuse de 32 cm), trop basse pour un gazon universel (base, « Tonte Précise »). « pays » : livraison sans frais ni douane. Liens et choix du cookie d'Awin : src/lib/cookieBoutique.mjs ; « textes » : la fenêtre de ce choix, la même dans l'app et sur le site.",
+  "_source": "Boutique partenaire LawnMaster (fabricant Cleva), par le réseau d'affiliation Awin : modèles, hauteurs de coupe et surfaces relevés sur eu.cleva.com/fr le 24/12/2026 ; prix relus à la date « prixLe », affichée avec eux. Modèles écartés : hauteur de coupe de 6 cm au plus (DM16, AMB16, tondeuse de 32 cm), trop basse pour un gazon universel (base, « Tonte Précise »). « pays » : livraison sans frais ni douane. Liens et choix du cookie d'Awin : src/lib/cookieBoutique.mjs ; « textes » : la fenêtre de ce choix, la même dans l'app et sur le site.",
   "nom": "LawnMaster",
   "pays": ["FR", "BE", "LU"],
   "awin": { "annonceur": "115777", "editeur": "3194680", "cle": "mg360_cookie_awin", "mois": 6 },
@@ -13,6 +13,7 @@
     "annuler": "Annuler"
   },
   "adresse": "https://eu.cleva.com/fr/products/",
+  "prixLe": "2026-12-30",
   "tondeuses": [
     { "id": "filaire-34", "type": "filaire", "label": "Tondeuse électrique filaire 1400 W, 34 cm", "prix": 109.99, "coupe": [2, 7], "surfaceMax": 300, "page": "lawnmaster-1400w-34cm-electric-lawn-mower" },
     { "id": "filaire-37", "type": "filaire", "label": "Tondeuse électrique filaire 1600 W, 37 cm, avec mulching", "prix": 139.99, "coupe": [2, 7], "surfaceMax": 300, "mulching": true, "page": "lawnmaster-1600w-37cm-electric-lawn-mower" },

@@ -1,7 +1,7 @@
 // src/lib/kitSaison.js
 // Kit de saison (page Produits) : les produits dont l'action est de saison ce mois-ci dans la zone de
 // l'utilisateur (mois du plan d'entretien, alignés sur la matrice « Zones x Mois » de la base de
-// connaissances), dans la gamme du budget et en quantité pour la surface. Si rien n'est de saison
+// connaissances), dans la gamme du budget et en quantité pour la surface ; prix : repère, jamais affiché (amazonProducts.js). Si rien n'est de saison
 // (cœur de l'hiver), le kit prépare le premier mois qui en a.
 import AMAZON_PRODUCTS from "./amazonProducts";
 import { moisCalendrier, zoneClimatique } from "./planEntretien";
@@ -41,9 +41,8 @@ export function kitDuMois(profile, tier, month = new Date().getMonth() + 1) {
     const { quantite, zones } = quantiteKit(cle, cat, surface);
     return { cle, cat, produit, quantite, zones, prix: Math.round((produit.prix || 0) * quantite * 100) / 100 };
   }).filter(Boolean);
-  const total = Math.round(items.reduce((somme, i) => somme + i.prix, 0) * 100) / 100;
   return {
-    saison: `${saison}-${mois}`, ...SAISONS[saison], surface, items, total, aPreparer: mois !== month,
+    saison: `${saison}-${mois}`, ...SAISONS[saison], surface, items, aPreparer: mois !== month,
     sousTitre: mois === month ? t("Les produits de saison en {mois} dans votre zone", { mois: nomMois(mois) }) : t("À préparer pour {mois}", { mois: nomMois(mois) }),
   };
 }

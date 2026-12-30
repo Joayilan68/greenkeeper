@@ -3205,3 +3205,7 @@ du premier onglet).
 - 30/12/2026 (soir) — Nouveau compte Partenaires Amazon créé par Jordan (capture : « ID du magasin : mongazon36002-21 »). Identifiant mis
   sur la STA dans tous les liens Amazon (articles, app, Bob), écrit désormais à un seul endroit du code. Informations fiscales du compte à
   remplir par Jordan le 31/12 : elles bloquent les versements, pas les liens.
+- 30/12/2026 (soir) — Jordan : « Go ok » pour retirer les prix Amazon écrits à la main (interdits par Amazon) : sur la STA, plus aucun prix à
+  côté d'un produit Amazon dans l'app, les articles et les réponses de Bob ; à la place, une fourchette « Budget à prévoir » pour une liste
+  (kit de saison, plan de printemps) et le prix payé saisi par l'utilisateur ; phrase exacte d'Amazon en français, anglais et allemand ;
+  tondeuses des articles classées par surface, prix de LawnMaster datés. Prod : un seul go pour tous les changements Amazon, avant le 6/01.

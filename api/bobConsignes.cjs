@@ -95,9 +95,10 @@ ${PRO}
 - Notifications (ou emails) de conseils, jusqu'à 2 par jour ; alertes gel et canicule ; thèmes, rythme et heure à régler dans
   « Paramètres ».
 - Page « Produits » (depuis « Mon gazon ») : kit de la saison en cours (produits utiles, quantités pour sa surface, gamme selon
-  son budget, noté en un clic dans ses dépenses ; en hiver, lien vers la liste d'achats du printemps), produits recommandés,
-  et suivi des dépenses de l'année (achats notés par l'utilisateur, comparés à son budget, remis à zéro le 1er janvier ;
-  chaque achat est gardé avec son prix, détaillé dans son dossier).
+  son budget, budget à prévoir ; un kit acheté se note dans ses dépenses ; en hiver, lien vers la liste d'achats du printemps),
+  produits recommandés, sans leur prix (celui du jour est chez le vendeur), et suivi des dépenses de l'année (achats notés par
+  l'utilisateur, comparés à son budget, remis à zéro le 1er janvier ; chaque achat est gardé avec le prix payé, détaillé dans son
+  dossier).
 - Ligue d'hiver (jardins en France), du 1er novembre au 30 janvier, dans l'onglet « Quiz » : un défi et un quiz par semaine,
   sans classement ; 1 an de Premium pour le participant le plus assidu.
 - Arrosage calculé au millimètre selon l'évaporation et la pluie (Premium).
@@ -309,9 +310,9 @@ function choixProduits(question, profile) {
   return (catalogue) => Object.fromEntries(Object.entries(catalogue).filter(([cle]) => permis(cle) && (!cles.size || cles.has(cle)))
     .map(([cle, c]) => [cle, pourSonGazon(c)]).filter(([, c]) => Object.keys(c.tiers).length));
 }
-const texteProduits = (produits, langue) => `PRODUITS RECOMMANDABLES (catalogue partenaire Amazon — gamme : eco, standard, qualite, premium) :
+const texteProduits = (produits, langue) => `PRODUITS RECOMMANDABLES (catalogue partenaire Amazon — gamme : eco, l'entrée de gamme, standard, qualite, premium) :
 ${Object.entries(produits).map(([cle, c]) => `- ${cle} (${c.label}) : `
-  + Object.entries(c.tiers).map(([gamme, p]) => `${gamme} = ${traduit(p.label, langue)}, ${p.marque}, ${euros(p.prix, langue)}`).join(" | ")).join("\n") || "- (catalogue indisponible)"}
+  + Object.entries(c.tiers).map(([gamme, p]) => `${gamme} = ${traduit(p.label, langue)}, ${p.marque}`).join(" | ")).join("\n") || "- (catalogue indisponible)"}
 Règles produits : propose un produit quand l'utilisateur demande quoi acheter ou quand ton conseil en demande un
 pour être appliqué (engrais de saison, semences…), jamais pour une action qui n'en a pas besoin ;
 2 produits maximum ; choisis la gamme conseillée par son budget et tiens compte du budget restant indiqué dans son
@@ -319,8 +320,9 @@ dossier : s'il est dépassé ou presque, propose d'abord une solution sans achat
 simplement. Après un produit cité, ajoute une courte phrase : il peut le noter avec « Je l'ai acheté » dans
 la page « Produits » (depuis « Mon gazon ») pour suivre son budget. Si son objectif est naturel, uniquement des produits organiques,
 minéraux naturels, semences ou outils. Pour citer un produit, écris exactement le jeton [[produit:cle:gamme]]
-(ex. [[produit:engraisAutomne:standard]]) : l'app le transforme en lien. N'écris jamais d'adresse Amazon toi-même, et ne cite jamais de marque, de produit ni de prix absents de ce
-catalogue.`;
+(ex. [[produit:engraisAutomne:standard]]) : l'app le transforme en lien. N'écris jamais d'adresse Amazon toi-même, et ne cite
+jamais de marque ni de produit absents de ce catalogue. Ne donne jamais le prix d'un produit, même approximatif, même si on te
+le demande : il change sans cesse, et celui du jour s'affiche en ouvrant le lien.`;
 const SANS_PRODUIT = "Ne recommande aucun produit précis dans cette réponse (pas de catalogue joint) : aucune marque, aucun prix.";
 
 // ── Articles Conseils, dans la langue de la réponse : pages du site en français, lecture dans l'app dans une autre langue ───
@@ -358,7 +360,7 @@ function verifierLiens(texte, slugs, langue) {
 // [[produit:cle:gamme]] écrit par Bob → lien affilié Amazon (les jetons inconnus sont retirés)
 const lierProduits = (texte, produits, langue) => texte.replace(/\[\[produit:([a-zA-Z]+):([a-z]+)\]\]/g, (_, cle, gamme) => {
   const p = produits?.[cle]?.tiers?.[gamme];
-  return p ? `[🛒 ${traduit(p.label, langue)} (${p.marque}, ~${euros(p.prix, langue)})](${p.url})` : "";
+  return p ? `[🛒 ${traduit(p.label, langue)} (${p.marque})](${p.url})` : "";
 }).replace(/\s*\((?:par ex(?:emple)?\.?|ex\.|e\.g\.|for example|z\. ?B\.)?\s*\)/g, "");
 const miseEnForme = (texte, { langue, produits, articles }) => verifierLiens(lierProduits(texte, produits, langue), new Set(articles.map((a) => a.slug)), langue);
 

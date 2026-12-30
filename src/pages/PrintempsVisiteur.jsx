@@ -10,9 +10,10 @@ import BoutonAmazon from "../components/BoutonAmazon";
 import ChoixCommune, { CommuneChoisie } from "../components/ChoixCommune";
 import EtapesPrintemps from "../components/EtapesPrintemps";
 import Lien from "../components/Lien";
+import MentionAmazon from "../components/MentionAmazon";
 import { communeVisiteur, garderCommuneVisiteur } from "../lib/communes";
 import { insecables } from "../lib/conseilsApp";
-import { euros } from "../lib/depenses";
+import { budgetAPrevoir } from "../lib/depenses";
 import { trackFunnel } from "../lib/funnel";
 import { langueActive, T, t } from "../lib/langue";
 import { enMontagne, liensAmazon, paysCouvert, zoneMeteo } from "../lib/planEntretien";
@@ -101,7 +102,7 @@ export default function PrintempsVisiteur() {
                 <input type="number" inputMode="numeric" min="10" max="5000" value={saisie} onChange={(e) => setSaisie(e.target.value)}
                   style={{ width:84, boxSizing:"border-box", background:"rgba(255,255,255,0.08)", border:"1px solid rgba(165,214,167,0.35)", borderRadius:10, padding:"8px 10px", color:"#F1F8F2", fontSize:16, fontFamily:"inherit" }} /> m²
               </label>
-              {liensAmazon(lieu) && <p style={{ fontSize:10, color:"#fde68a", margin:"0 0 6px", lineHeight:1.5 }}><T texte={"Liens partenaires Amazon : Mongazon360<0>®</0> perçoit une commission sur les achats éligibles, sans surcoût pour toi. Prix indicatifs, le prix réel est celui d'Amazon."} balises={[<sup style={{ fontSize:7 }} />]} /></p>}
+              {liensAmazon(lieu) && <MentionAmazon style={{ marginBottom:6 }} />}
               {plan.achats.map(a => (
                 <div key={a.cle} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 0", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
                   <div style={{ flex:1, minWidth:0 }}>
@@ -110,11 +111,11 @@ export default function PrintempsVisiteur() {
                     {a.zones && <div style={{ fontSize:10, color:"#66BB6A" }}>{t("Pour les zones abîmées (~30 % de la pelouse)")}</div>}
                     {a.phyto && <div style={{ fontSize:10, color:"#ef9a9a" }}>{t("Lire l'étiquette et respecter les doses (gamme jardin EAJ)")}</div>}
                   </div>
-                  <span style={{ fontSize:12, color:"#a5d6a7", fontWeight:700, whiteSpace:"nowrap" }}>~{euros(a.prix)}</span>
                   <BoutonAmazon cle={a.cle} produit={a.produit} profile={lieu} />
                 </div>
               ))}
-              <p style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", margin:"10px 0 0" }}>{t("Environ {montant} en tout, moins ce que tu as déjà", { montant: euros(plan.achats.reduce((s, a) => s + a.prix, 0)) })}</p>
+              <p style={{ fontSize:13, fontWeight:800, color:"#F1F8F2", margin:"10px 0 2px" }}>{t("Budget à prévoir : {min} à {max}, moins ce que tu as déjà", budgetAPrevoir(plan.achats))}</p>
+              <p style={petit}>{t("Estimation : les prix changent selon la marque et le vendeur.")}</p>
             </div>
           </>
         )}

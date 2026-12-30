@@ -647,12 +647,14 @@
 - Liens Amazon (programme Partenaires ; nouveau compte créé par Jordan le 30/12/2026, l'ancien n'étant plus actif ; identifiant de suivi
   `mongazon36002-21`, écrit une seule fois : `src/lib/tagAmazon.js`, lu par le catalogue et par les liens permis de Bob) : encadré « Le matériel conseillé » des articles (depuis le 26/09/2026,
   39 articles : catégories de l'en-tête `produits`, conformes à la base de connaissances, pas de produit qu'un article
-  déconseille ; bouton « Voir sur Amazon › » sur chaque produit ; mention Partenaire Amazon, `rel="sponsored"` ; l'encart du kit
+  déconseille ; bouton « Voir sur Amazon › » sur chaque produit ; `rel="sponsored"` ; l'encart du kit
   de saison de l'app y porte 📋, 🛒 restant aux liens Amazon), boutons « Voir sur Amazon » de l'app, liens de Bob. Chaque clic
   est compté (go de Jordan du 17/11/2026 : « on doit pouvoir tout mesurer » ; en prod depuis le 22/11/2026) : étape `amazon_clic` de
   `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics boutiques » du tableau de pilotage),
   « app » (catégorie, écran) ou « bob ». Règles d'Amazon relues le 30/12/2026 (partenaires.amazon.fr) : ni prix ni disponibilité écrits à
-  la main à côté d'un produit Amazon ; compte fermé sans 3 ventes en 180 jours ; jamais une commande de Jordan, de sa famille ou de ses amis
+  la main à côté d'un produit Amazon (STA, 30/12/2026 : les prix du catalogue sont des repères, jamais affichés ni donnés par Bob ; l'app
+  montre seulement une fourchette pour une liste d'au moins deux produits, `budgetAPrevoir`, et l'utilisateur saisit le prix payé,
+  `PrixPaye.jsx`) ; phrase exacte demandée par Amazon dans chaque langue (`MentionAmazon.jsx`, encadré des articles) ; compte fermé sans 3 ventes en 180 jours ; jamais une commande de Jordan, de sa famille ou de ses amis
   par nos liens ; un réseau social ne se déclare qu'à partir de 500 abonnés environ : aucun lien Amazon n'y est publié, il mène à notre site ;
   commission hors taxes de 3 %, 5 % pour le bricolage et l'outillage. Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
   20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
@@ -661,8 +663,9 @@
   de Jordan du 25/12, avec les textes légaux du même jour) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
   eu.cleva.com : à relire à chaque printemps), dans la page Produits (`LigneBoutique.jsx` ; France, Belgique et Luxembourg : livraison
   gratuite, sans douane) et dans l'encadré des articles sur la tonte (`scripts/materielArticle.mjs` ; en-tête facultatif
-  `tondeuses` : `mulching` ou `robot` ; tondeuses des deux boutiques classées par prix, marque écrite, lien direct `#materiel` : en
-  prod depuis le 29/12/2026). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
+  `tondeuses` : `mulching` ou `robot` ; tondeuses des deux boutiques ensemble, marque écrite, lien direct `#materiel` : en
+  prod depuis le 29/12/2026 ; classées par surface, prix de LawnMaster seul affiché, avec la date du relevé, `prixLe` de
+  `boutiques.json` à changer à chaque relecture : STA, 30/12/2026). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
   poids, choix gardé 6 mois sur l'appareil, modifiable dans Paramètres et sur la page Cookies (`src/lib/cookieBoutique.mjs`, commun à
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,

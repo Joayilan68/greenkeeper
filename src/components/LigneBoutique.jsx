@@ -1,8 +1,8 @@
 // src/components/LigneBoutique.jsx
 // Tondeuse de la boutique partenaire LawnMaster (src/lib/boutiques.js), sous celle d'Amazon dans la page Produits
-import { tondeuseBoutique, clicBoutique } from "../lib/boutiques";
+import { tondeuseBoutique, clicBoutique, PRIX_LE } from "../lib/boutiques";
 import { reperesTondeuse } from "../lib/selectionProduits";
-import { t, localeActive } from "../lib/langue";
+import { t, jourMois, localeActive } from "../lib/langue";
 
 export default function LigneBoutique({ gamme, profile }) {
   const produit = tondeuseBoutique(gamme, profile);
@@ -22,7 +22,7 @@ export default function LigneBoutique({ gamme, profile }) {
         </a>
       </div>
       <div style={{ fontSize:10, color:"#81c784", marginTop:6, lineHeight:1.5 }}>
-        {t("Lien partenaire (réseau Awin) : Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût. Prix indicatif, fixé par la boutique.")}
+        {t("Lien partenaire (réseau Awin) : Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût. Prix relevé le {date}, fixé par la boutique.", { date: jourMois(PRIX_LE) })}
       </div>
     </div>
   );

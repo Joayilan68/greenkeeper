@@ -10,6 +10,7 @@ import { ouvert } from "./ouverture";
 import { t } from "./langue";
 
 const { awin } = BOUTIQUE;
+export const PRIX_LE = new Date(BOUTIQUE.prixLe); // jour où les prix ont été relus
 
 // Tondeuse de la boutique pour ce jardin ; aucune tant que la boutique n'est pas ouverte ici (src/lib/enAttente.json), dans un
 // pays où elle ne livre pas, ni pour une pelouse trop grande
