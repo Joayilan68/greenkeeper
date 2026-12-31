@@ -785,7 +785,7 @@
 - Où la demander : page « Le calendrier de ma pelouse » en français et en allemand, sous les dates de la commune (`scripts/alerteTonte.mjs`) ;
   accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). Région
   choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion`). « Les dates
-  de votre commune » mène à cette page depuis 13 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
+  de votre commune » mène à cette page depuis 14 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
   place du 1er encart (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
   en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
 - Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le
@@ -990,7 +990,8 @@
   nombre (interdit par Resend et par la messagerie, même par un autre service si l'email cite notre domaine), jamais d'adresse
   devinée ni aspirée (CNIL) ; adresse générique lue sur le site de l'entreprise, son origine et une phrase de refus dans chaque
   email, un refus gardé pour toujours, arrêt au premier avertissement de la messagerie. Rien n'est envoyé sans l'accord de Jordan
-  sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité et registre complétés avant.
+  sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité (5.10, « Professionnels et rédactions que
+  nous contactons », en prod depuis le 31/12/2026) et registre complétés avant. Lien à mettre dans chaque email : `/confidentialite#professionnels`.
 - Plan de mars 2027 (demande de Jordan du 24/12/2026, ses 4 décisions du 25/12) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF
   (parcours, calendrier, budget de 100 € en février et mars, règles, sources). Ouverture visée le 1/03/2027 avec 5 partenaires au moins ;
   formulaire ouvert à toute la France ; contact direct des entreprises dans une zone pilote.
@@ -1146,11 +1147,20 @@
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
 - Origine, pays et langue des visites (en prod depuis le 25/12/2026) : règles uniques `src/lib/origineVisite.json` et `origineVisite.mjs`,
   écrites aussi dans les pages du site. Source : lien suivi, sinon site ou app Android d'origine (messageries, Gmail compris :
-  « email » ; notre app : « google play »). Pays : fuseau horaire de l'appareil, jamais enregistré ; langue : celle de la page.
+  « email » ; notre app : « google play »). Pays : celui du visiteur, écrit par Vercel dans chaque réponse d'après son adresse IP
+  (en-tête `Server-Timing`, `vercel.json`), l'adresse n'étant jamais lue ni enregistrée ; langue : celle de la page.
   Gardés dans `site_visits` (`pays`, `langue`), dans `funnel_events` pour les pages vues d'un visiteur et les abonnements (pays de
   l'adresse de paiement) ; `play` de `daily_active_users` : app du Google Play. Pilotage → Activité : visites, entrées,
   inscriptions (pays du jardin) et Premium par pays et par langue (`parcoursParLieu`, `api/stats.js`), comptes qui ouvrent l'app
   du Google Play (chiffre attendu pour décider du widget).
+- Ce que la mesure garde sur l'appareil (go de Jordan et prod le 31/12/2026, avant la Belgique et le site anglais et allemand) : en France, outre-mer
+  compris, les marques « déjà compté » et l'identifiant de la visite, sans accord à demander (exemption de la CNIL) ; ailleurs, où
+  un accord est exigé (autorités belge, irlandaise et allemande, chambre économique autrichienne : textes lus le 30/12/2026) ou pas
+  vérifié, rien : une visite est comptée à chaque arrivée et la suite d'un article lu n'est pas suivie. Pays inconnu : comme hors de
+  France. Une seule règle,
+  `mesureVisite` (`src/lib/origineVisite.mjs`), pour l'app (`MESURE`, `src/lib/mesureAudience.js`) et pour les pages du site (objet
+  `mesure`, `scripts/conseils-template.mjs`) : toute nouvelle mesure passe par elle, jamais par `localStorage` ni `sessionStorage`
+  directement. Choix de l'utilisateur (langue, commune, carte fermée…) : gardés partout.
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),
   Google, Facebook, assistants IA et autres origines (`fetchVisitesParMois`, `api/stats.js`).

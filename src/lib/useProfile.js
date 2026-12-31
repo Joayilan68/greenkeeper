@@ -209,12 +209,10 @@ export function useProfile() {
     saveProfile({
       ...profile,
       utm: {
-        source:      md.source,
-        medium:      md.medium      || "",
-        campaign:    md.campaign    || "",
-        referer:     md.referer     || "",
-        landingPath: md.landingPath || "",
-        capturedAt:  md.utmCapturedAt || null,
+        source:     md.source,
+        medium:     md.medium   || "",
+        campaign:   md.campaign || "",
+        capturedAt: md.utmCapturedAt || null,
       },
     });
   }, [synced, isSignedIn, user, profile?.utm]); // eslint-disable-line

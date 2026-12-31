@@ -3241,3 +3241,31 @@ du premier onglet).
   tableaux des guides lisibles sur téléphone, « Les dates de votre commune » dans « Regarnir sa pelouse au printemps » et « Pelouse en janvier »,
   gabarits du site anglais et allemand (fermé), tuile « Trouver un pro » sans nos essais. Base de connaissances : critères de choix d'un robot (« Règles complémentaires » n° 24), validés avec ce go. Accord permanent
   de Jordan : le prix d'une tondeuse LawnMaster est corrigé sur le site dès qu'il change ; il en est informé.
+- 31/12/2026 — Mesure d'audience passée sur la STA : hors de France, elle ne garde plus rien sur l'appareil du visiteur (en France, rien ne change). Trois
+  passages des textes légaux changent (confidentialité 5.1 et 5.2, cookies), à valider par Jordan avant la mise en prod, qui doit précéder l'ouverture du
+  site anglais et allemand et le lancement en Belgique. Essais : 58 suites courantes et 19 suites de la version de production, toutes bonnes.
+- 31/12/2026 — Guide « Créer une pelouse » refait et en ligne (contenu seul, français, anglais, allemand) : tableau par région (quand préparer
+  la terre, quand semer, date limite), les 11 étapes en un coup d'œil, 3 questions de plus (durée du chantier, quand préparer le terrain,
+  terrain en friche), titre avec les mots tapés dans Google (« préparer le terrain » ; 403 affichages en 90 jours, position 47). Veille des
+  forums : la question qui revient sur un terrain neuf est l'épaisseur de terre végétale à apporter ; la base n'en dit rien, ajout à
+  proposer à Jordan avec l'altitude (29/01).
+- 31/12/2026 — Publications du 17 au 23/01 préparées et à valider par Jordan dans Pilotage avant le 17/01 à 8 h : 11, dont les 4 de la semaine, toutes
+  sur le semis et le regarnissage (cible de la communication à partir du 15/01), et 7 de la campagne robots, une par jour (surface à
+  mesurer, pente, reprise au printemps, LawnMaster avec son code, Gardena smart, vrai ou faux en vidéo, question du samedi). Trois vidéos
+  avec la voix de Bob.
+- 31/12/2026 — Quantité de graines de l'app corrigée (STA ; prod avec le go de Jordan, avant la publication du 22/01 qui montre cet écran) : le parcours
+  guidé la calcule sur la surface indiquée au départ (20 m² à regarnir : 500 g, au lieu de 5 kg pour toute la pelouse), et la page
+  Produits suit la même règle que le kit de saison et « Aujourd'hui » (25 g par m², sur les zones abîmées). « Les dates de votre
+  commune » aussi dans le guide « Créer une pelouse » (14 guides).
+- 31/12/2026 — Politique de confidentialité, paragraphe 5.10 « Professionnels et rédactions que nous contactons » écrit sur la STA (3 langues), avant
+  les emails aux paysagistes (1/02) et les messages à la presse : informations publiées par eux-mêmes, intérêt légitime, 3 ans au plus, un
+  refus définitif (règles de la CNIL relues le jour même). À valider par Jordan en une fois avec les passages sur la mesure d'audience.
+  Reste avant le 1/02 : le registre des traitements (V9, à faire à partir du fichier V8 de Jordan). Les liens directs vers un paragraphe
+  des textes légaux y descendent maintenant sur toutes ces pages.
+- 31/12/2026 — Contrôles avant la campagne robots : page des robots déjà dans Google (lue le jour même) ; clics vers Amazon et vers LawnMaster, avec
+  et sans cookie, enregistrés de bout en bout sur la STA, boutique ouverte avec le code. Site anglais et allemand repassé aux contrôles
+  avec 53 guides : prêt à ouvrir dès que les traductions sont finies.
+- 31/12/2026 — Mise en production (go de Jordan, l'après-midi) : quantité de graines du parcours guidé calculée sur la surface indiquée au départ, et
+  25 g par m² sur les zones abîmées dans la page Produits ; « Les dates de votre commune » dans le guide « Créer une pelouse » (14 guides) ;
+  hors de France, la mesure des visites ne garde plus rien sur l'appareil ; politique de confidentialité (5.1, 5.2, 5.3, 5.10 et 6.1) et
+  politique de cookies datées du jour, dans les 3 langues ; les liens directs vers un paragraphe des textes légaux y descendent.

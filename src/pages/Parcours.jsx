@@ -491,7 +491,8 @@ const JALONS_FRONT = [
 function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
   const { gagnerPoints } = useGreenPoints();
   const { profile } = useProfile();
-  const semences = calcSemences(profile?.surface, parcours.type); // { ok, minTxt, maxTxt, doseGm } ou { ok:false }
+  // Surface indiquée au lancement du parcours (une partie de la pelouse, souvent), sinon celle du profil
+  const semences = calcSemences(parcours.surface_m2 || profile?.surface, parcours.type); // { ok, minTxt, maxTxt, doseGm } ou { ok:false }
   const [etat, setEtat] = useState(null);   // { phase, nom, jour, action, arrosage, blocages, termine }
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState(null);
@@ -619,7 +620,7 @@ function SuiviParcours({ parcours, analyserPhase, validerJalon, onRetour }) {
               </div>
             )}
 
-            {/* Volume de semences (phase semis) selon la surface du profil */}
+            {/* Volume de semences (phase semis) */}
             {etat.phase === 2 && (
               <div style={{ marginTop: 12, background: "rgba(139,195,74,0.12)", border: "1px solid rgba(139,195,74,0.3)", borderRadius: 12, padding: "12px 14px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>

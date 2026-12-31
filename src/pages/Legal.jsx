@@ -36,6 +36,9 @@ const EM = <em />;
 
 // ── Composants communs ────────────────────────────────────────────────────────
 function PageHeader({ emoji, title, subtitle }) {
+  useEffect(() => { // lien vers une partie de la page : /cookies#boutiques, /confidentialite#professionnels…
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <div style={{ padding:"48px 20px 16px" }}>
       <div style={{ display:"flex", alignItems:"center", gap:10 }}>
@@ -212,9 +215,10 @@ export function Confidentialite() {
               vars={{ equipements: ou([t("station météo"), t("robot tondeuse"), t("arrosage¦équipement"), ouvert("camera") && t("caméra"), ouvert("box") && t("box domotique")]) }} balises={[GRAS]} /><br/>
             {ouvert("trouverUnPro", "demandes") && <><T texte={"• <0>« Trouver un pro »</0> (transmission de votre demande de travaux à des paysagistes partenaires, qui vous appellent, article 5.6) — Base légale : consentement"} balises={[GRAS]} /><br/></>}
             <T texte={"• <0>Partage de données anonymisées avec partenaires jardinage</0> — Base légale : consentement"} balises={[GRAS]} /><br/>
-            <T texte={"• <0>Mesure d'audience anonyme</0> (Vercel Web Analytics et compteurs internes, sans cookie ; identifiant de visite effacé à la fermeture de l'onglet) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Mesure d'audience anonyme</0> (Vercel Web Analytics et compteurs internes, sans cookie ; en France seulement, identifiant de visite effacé à la fermeture de l'onglet) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Mesure de l'efficacité de nos messages</0> (ouverture des notifications et clics sur les liens de nos emails, rattachés au compte, pour améliorer leur contenu et leur fréquence) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Avis sur l'application</0> (question facultative posée dans l'application, article 5.8) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Contact de professionnels et de rédactions</0> (proposition de partenariat ou de sujet d'article, article 5.10) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Gestion des demandes RGPD</0> (accès, rectification, suppression) — Base légale : obligation légale"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Lutte contre la fraude et sécurité</0> — Base légale : intérêt légitime"} balises={[GRAS]} />
           </SubSection>
@@ -223,7 +227,7 @@ export function Confidentialite() {
             <T texte={"<0>Données d'identification :</0> nom, prénom, adresse email, mot de passe chiffré (via Clerk)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de profil gazon :</0> type de gazon, surface, type de sol, exposition, commune de votre jardin (avec son pays, son département ou sa province, et son altitude), objectifs d'entretien, budget, expérience au jardin (débutant, j'ai les bases, passionné) et préférences de notification (thèmes reçus, rythme, heure des conseils du matin)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données d'activité :</0> historique des interventions, GreenPoints, streak, classement, défis faits et réponses au quiz de la Ligue d'hiver, photos de diagnostic, messages envoyés (notifications et emails) avec leur ouverture ou le clic sur leur lien, et votre avis sur l'application si vous répondez à la question qu'elle vous pose (article 5.8)."} balises={[GRAS]} /><br/><br/>
-            <T texte={"<0>Données techniques :</0> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), application installée ou non (écran d'accueil ou Google Play), langue."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Données techniques :</0> identifiants techniques, journaux de connexion, adresse IP, type de navigateur et d'appareil (iPhone, Android ou ordinateur), application installée ou non (écran d'accueil ou Google Play), langue, origine de votre inscription (lien suivi, site ou application d'où vous veniez)."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de paiement :</0> en cas d'abonnement Premium, les données de paiement sont traitées directement par Stripe — Mongazon360 n'a pas accès aux numéros de carte bancaire."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de résiliation ou de rétractation</0> (seulement si vous utilisez ces fonctions) : nom, adresse email, contrat indiqué, date et heure de la déclaration, fin souhaitée et motif éventuel."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Données de géolocalisation :</0> coordonnées GPS approximatives (avec votre consentement uniquement)."} balises={[GRAS]} /><br/><br/>
@@ -251,6 +255,7 @@ export function Confidentialite() {
             {ouvert("alerteTonte") && <><T texte={"• <0>Alerte « première tonte » :</0> demande non confirmée 30 jours ; adresse email et commune effacées dès le dernier email ou l'arrêt de l'alerte, au plus tard le 30 juin (article 5.9)"} balises={[GRAS]} /><br/></>}
             {ouvert("trouverUnPro", "demandes") && <><T texte={"• <0>« Trouver un pro » :</0> demande non confirmée 30 jours, demande confirmée 12 mois, puis suppression automatique (article 5.6)"} balises={[GRAS]} /><br/></>}
             <T texte={"• <0>Avis sur l'application :</0> 2 ans après la réponse, puis suppression automatique ; supprimé avec le compte (article 5.8)"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Professionnels et rédactions que nous contactons :</0> 3 ans au plus après la collecte ou leur dernière réponse ; en cas de refus, seule l'adresse est gardée, pour ne plus l'utiliser (article 5.10)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Copies de sauvegarde :</0> chaque nuit, une copie chiffrée de la base de données est faite pour pouvoir la remettre en état après une panne ; elle est gardée 30 jours. Une donnée supprimée de l'application disparaît donc aussi des copies, 30 jours plus tard au plus"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Statistiques de mesure d'audience (anonymes) :</0> 25 mois"} balises={[GRAS]} />
           </SubSection>
@@ -309,6 +314,14 @@ export function Confidentialite() {
             <T texte={"<0>Conservation :</0> demande non confirmée : 30 jours, puis suppression automatique ; alerte confirmée : l'adresse email, la commune et ses coordonnées sont effacées dès le dernier email ou l'arrêt de l'alerte, au plus tard le 30 juin. Seules restent alors des dates, la langue, le pays, la zone climatique et la page de la demande, sans donnée permettant de vous identifier."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Destinataires :</0> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Open-Meteo reçoit seulement les coordonnées de la commune, pour sa météo, jamais votre adresse. Votre adresse n'est jamais vendue ni transmise à un partenaire."} balises={[GRAS]} />
           </SubSection>}
+
+          <SubSection id="professionnels" title={t("5.10 Professionnels et rédactions que nous contactons")}>
+            {t("Nous écrivons à des entreprises du paysage pour leur proposer un partenariat, et à des rédactions pour leur proposer un sujet d'article. Nous utilisons pour cela des informations qu'elles publient elles-mêmes sur leur site ou leurs réseaux sociaux : nom, activité, commune, adresse email ou formulaire de contact. Pour une entreprise, le nom, l'activité et la commune viennent aussi de l'annuaire officiel des entreprises (annuaire-entreprises.data.gouv.fr). Nous y ajoutons la date de nos messages et la réponse reçue.")}<br/><br/>
+            <T texte={"<0>Finalités :</0> proposer un partenariat ou un sujet d'article en rapport avec leur activité, répondre, et ne plus jamais écrire à celles qui ont refusé — Base légale : intérêt légitime (faire connaître notre service aux professionnels qu'il concerne)."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Refus :</0> chaque message dit qui nous sommes et, pour une entreprise, où nous avons trouvé son adresse. Une simple réponse suffit pour ne plus rien recevoir : un refus est définitif."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Conservation :</0> 3 ans au plus après la collecte ou leur dernière réponse (une demande de partenariat suit l'article 5.5) ; en cas de refus, seule l'adresse est gardée, uniquement pour ne plus l'utiliser."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Destinataires :</0> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Google (messagerie) et Anthropic (assistant Claude, qui aide à préparer la liste et les messages). Ces informations ne sont jamais vendues ni transmises."} balises={[GRAS]} />
+          </SubSection>
         </Section>
 
         <Section title={t("6. Destinataires de vos données")}>
@@ -326,7 +339,7 @@ export function Confidentialite() {
             <T texte={"• <0>Open-Meteo</0> (données météorologiques et recherche de commune : notre serveur lui transmet le nom ou le code postal que vous tapez et les coordonnées de votre jardin, sans lien avec votre compte)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>OpenStreetMap Foundation</0> (service Nominatim : nom de votre commune à partir de votre position, uniquement si vous activez la géolocalisation ; la position est transmise sans lien avec votre compte)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Google LLC</0> (authentification Google, support email)"} balises={[GRAS]} /><br/><br/>
-            <T texte={"Mongazon360 utilise aussi l'assistant d'intelligence artificielle <0>Claude</0> d'<0>Anthropic, PBC</0> (États-Unis) pour la maintenance de l'application et le calcul de ses statistiques : il peut accéder ponctuellement à la base de données, avec le réglage qui exclut l'utilisation de ces échanges pour entraîner ses modèles."} balises={[GRAS]} />
+            <T texte={"Mongazon360 utilise aussi l'assistant d'intelligence artificielle <0>Claude</0> d'<0>Anthropic, PBC</0> (États-Unis) pour la maintenance de l'application, le calcul de ses statistiques et la préparation des messages aux professionnels et aux rédactions (article 5.10) : il peut accéder ponctuellement à la base de données, avec le réglage qui exclut l'utilisation de ces échanges pour entraîner ses modèles."} balises={[GRAS]} />
           </SubSection>
 
           <SubSection title={t("6.2 Tiers responsables de traitement")}>
@@ -798,9 +811,6 @@ export function CGV() {
 // ════════════════════════════════════════════════════════════════════════════
 // sansChoix : page écrite sur mongazon360.com, où la boutique n'est pas proposée
 export function Cookies({ sansChoix = false }) {
-  useEffect(() => { // lien vers une partie de la page (« page Cookies » de la fenêtre de la boutique LawnMaster)
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-  }, []);
   return (
     <div>
       <PageHeader emoji="🍪" title={t("Politique de cookies")} subtitle={miseAJour("cookies")} />
@@ -818,14 +828,15 @@ export function Cookies({ sansChoix = false }) {
           <SubSection title={t("🔒 Technologies strictement nécessaires (sans consentement)")}>
             {t("Ces technologies sont indispensables au fonctionnement de l'application ou au service que vous demandez, et ne nécessitent pas votre consentement :")}<br/><br/>
             <T texte={"• <0>Authentification (Clerk)</0> : cookies de session permettant de vous maintenir connecté à votre compte ;"} balises={[GRAS]} /><br/>
-            <T texte={"• <0>Préférences utilisateur</0> : mémorisation de votre profil gazon, de la commune choisie sur l'accueil ou dans le calendrier de votre pelouse, des consentements acceptés et de la complétion de l'onboarding ;"} balises={[GRAS]} /><br/>
-            <T texte={"• <0>Suivi technique</0> : capture de la source d'arrivée (UTM, referer) pour mesurer la performance des campagnes (anonymisé)."} balises={[GRAS]} />
+            <T texte={"• <0>Préférences utilisateur</0> : mémorisation de votre profil gazon, de la langue choisie, de la commune choisie sur l'accueil ou dans le calendrier de votre pelouse, des consentements acceptés et de la complétion de l'onboarding."} balises={[GRAS]} />
           </SubSection>
 
           <SubSection title={t("📈 Mesure d'audience anonyme (sans consentement)")}>
             <T texte={"Pour connaître la fréquentation de l'application et améliorer son fonctionnement, Mongazon360<0>®</0> utilise des outils de mesure d'audience qui <1>ne déposent aucun cookie</1> et ne permettent pas de vous identifier :"} balises={[MARQUE, GRAS]} /><br/><br/>
             <T texte={"• <0>Vercel Web Analytics</0> (Vercel Inc.) : statistiques agrégées de fréquentation (pages vues, page de provenance, pays, type d'appareil et de navigateur). Aucun identifiant persistant n'est stocké sur votre terminal ; les visites sont regroupées à l'aide d'une empreinte technique renouvelée chaque jour ;"} balises={[GRAS]} /><br/>
-            <T texte={"• <0>Compteurs internes</0> : comptage anonyme du nombre de visites par jour, du type d'appareil (iPhone, Android ou ordinateur), du pays (d'après le fuseau horaire de votre appareil, qui n'est pas enregistré), de la langue d'affichage, de la source d'arrivée (lien suivi, site ou application d'origine), des étapes du parcours d'inscription et des clics vers les boutiques partenaires, sans lien avec votre identité. Pour ne compter qu'une visite par jour et par appareil, un simple marqueur « déjà compté aujourd'hui », sans identifiant, est gardé dans le stockage local de votre navigateur ; un autre, sans identifiant non plus, retient que l'application a été ouverte depuis le Google Play. Pour compter des visiteurs distincts, un identifiant de visite tiré au hasard est gardé dans le stockage de session de votre navigateur : il relie les étapes d'une même visite, n'est rattaché à aucun compte et disparaît à la fermeture de l'onglet."} balises={[GRAS]} /><br/><br/>
+            <T texte={"• <0>Compteurs internes</0> : comptage anonyme des visites, du type d'appareil (iPhone, Android ou ordinateur), du pays (déduit par notre hébergeur, Vercel, de votre adresse IP, qui n'est pas enregistrée dans ces compteurs), de la langue d'affichage, de la source d'arrivée (lien suivi, site ou application d'origine), des étapes du parcours d'inscription et des clics vers les boutiques partenaires, sans lien avec votre identité."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>En France</0>, ces compteurs gardent sur votre appareil ce qui évite de compter deux fois la même visite. Dans le stockage local de votre navigateur : un marqueur « déjà compté aujourd'hui » et un autre qui retient que l'application a été ouverte depuis le Google Play, tous deux sans identifiant. Dans le stockage de session, effacé à la fermeture de l'onglet : la source d'arrivée, les étapes déjà comptées et un identifiant de visite tiré au hasard, qui relie les étapes d'une même visite et n'est rattaché à aucun compte."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Dans les autres pays</0>, ces compteurs ne gardent rien sur votre appareil : chaque arrivée sur le site y compte comme une visite."} balises={[GRAS]} /><br/><br/>
             {t("Ces mesures sont strictement limitées à la production de statistiques anonymes pour notre propre compte et ne sont ni recoupées avec d'autres traitements, ni transmises à des tiers à d'autres fins.")}
           </SubSection>
 

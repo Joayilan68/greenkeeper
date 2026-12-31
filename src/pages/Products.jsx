@@ -5,7 +5,7 @@ import { useProfile } from "../lib/useProfile";
 import AMAZON_PRODUCTS from "../lib/amazonProducts";
 import { card, scroll } from "../lib/styles";
 import { ajouterAchat, achatsAnnee } from "../lib/depenses";
-import { getBudgetTier, selectProduit, quantitePour, reperesTondeuse } from "../lib/selectionProduits";
+import { getBudgetTier, selectProduit, quantiteEcrite, reperesTondeuse } from "../lib/selectionProduits";
 import { liensAmazon, permisDansLePays } from "../lib/planEntretien";
 import BoutonAmazon from "../components/BoutonAmazon";
 import LigneBoutique from "../components/LigneBoutique";
@@ -13,7 +13,7 @@ import BudgetDepenses from "../components/BudgetDepenses";
 import KitSaison from "../components/KitSaison";
 import MentionAmazon from "../components/MentionAmazon";
 import PrixPaye from "../components/PrixPaye";
-import { aTraduire, T, t, tn } from "../lib/langue";
+import { aTraduire, T, t } from "../lib/langue";
 
 // ════════════════════════════════════════════════════════════════════════════
 // PRODUCTS — Catalogue de produits Amazon partenaire, et tondeuses de la boutique LawnMaster (LigneBoutique)
@@ -37,8 +37,7 @@ function ProductRow({ amazonKey, tier, profile, saveProfile }) {
   const produit = selectProduit(amazonKey, tier, profile);
   if (!cat || !produit) return null;
 
-  const surface  = profile?.surface || 100;
-  const quantite = quantitePour(cat, surface);
+  const { fois, pour } = quantiteEcrite(amazonKey, cat, profile?.surface || 100);
 
   const dejaNote = achatsAnnee(profile).some(a => a.cle === amazonKey);
   const noter = (prix) => {
@@ -54,14 +53,10 @@ function ProductRow({ amazonKey, tier, profile, saveProfile }) {
             {t(cat.label)}
           </div>
           <div style={{ fontSize:11, color:"#81c784" }}>
-            {t(produit.label)}
+            {t(produit.label)}{fois}
           </div>
           {produit.coupe && <div style={{ fontSize:11, color:"#66BB6A", marginTop:3 }}>{reperesTondeuse(produit)}</div>}
-          {quantite > 1 && (
-            <div style={{ fontSize:11, color:"#66BB6A", marginTop:4 }}>
-              {tn("📐 Pour {surface} m² : {n} unité", "📐 Pour {surface} m² : {n} unités", quantite, { surface })}
-            </div>
-          )}
+          {pour && <div style={{ fontSize:11, color:"#66BB6A", marginTop:4 }}>{pour}</div>}
         </div>
         <BoutonAmazon cle={amazonKey} produit={produit} profile={profile} />
       </div>

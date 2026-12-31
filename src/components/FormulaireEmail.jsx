@@ -7,6 +7,7 @@
 // merci (api/confirmations.cjs).
 import { useState } from "react";
 import { trackFunnel } from "../lib/funnel";
+import { getCapturedUTM } from "../lib/useUTMCapture";
 import { insecables } from "../lib/conseilsApp";
 import { t } from "../lib/langue";
 
@@ -27,12 +28,10 @@ export default function FormulaireEmail({ type, etape, page, champ, accord, sans
     const echec = (message) => setEtat({ envoi: false, message, fait: false });
     if (sansAccord && !coche) return echec(insecables(sansAccord));
     setEtat({ envoi: true, message: t("Envoi en cours…"), fait: false });
-    let cap = null;
-    try { cap = JSON.parse(sessionStorage.getItem("mg360_utm_capture")); } catch { /* origine inconnue */ }
-    const source = String(cap?.source || "direct").slice(0, 40);
+    const arrivee = getCapturedUTM(), source = String(arrivee.source).slice(0, 40);
     try {
       const r = await fetch(`/api/send?type=${type}`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), duree: Date.now() - affiche, page, source, campagne: cap?.campaign ? String(cap.campaign).slice(0, 80) : null, ...ajout(coche) }) });
+        body: JSON.stringify({ email: email.trim(), duree: Date.now() - affiche, page, source, campagne: arrivee.campaign ? String(arrivee.campaign).slice(0, 80) : null, ...ajout(coche) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) return echec(j.error || t("L'inscription n'a pas abouti. Réessaie dans un instant."));
       setEtat({ envoi: false, message: j.message || merci, fait: true });

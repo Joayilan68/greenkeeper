@@ -33,7 +33,8 @@
 //
 // Chaque ligne porte un identifiant de visite (colonne « visite ») tiré au hasard et gardé dans l'onglet le temps
 // de la visite (sessionStorage, effacé à sa fermeture) : il relie les étapes d'une même visite pour compter des
-// visiteurs distincts (vue funnel_visites_30j), sans cookie ni lien avec un compte (décision du 26/10/2026).
+// visiteurs distincts (vue funnel_visites_30j), sans cookie ni lien avec un compte (décision du 26/10/2026). Hors de
+// France, où rien n'est gardé sur l'appareil : pas d'identifiant, et la « session » est la page ouverte (mesureAudience.js).
 //
 // Une étape n'est enregistrée qu'après le premier geste d'une personne sur la page (gesteHumain.js, décision de
 // Jordan du 7/12/2026) : celles demandées avant attendent, avec la page où elles ont eu lieu.
@@ -41,17 +42,7 @@
 
 import { isRobot } from "./platform";
 import { apresGeste } from "./gesteHumain";
-
-function idVisite() {
-  try {
-    let id = sessionStorage.getItem("mg360_visite");
-    if (!id) {
-      id = globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-      sessionStorage.setItem("mg360_visite", id);
-    }
-    return id;
-  } catch { return null; } // stockage de session indisponible : ligne comptée sans visite
-}
+import { MESURE } from "./mesureAudience";
 
 export function trackFunnel(step, meta) {
   if (isRobot()) return; // robots d'indexation : pas des prospects
@@ -60,7 +51,7 @@ export function trackFunnel(step, meta) {
     try {
       import("./supabase").then(({ supabase }) => {
         supabase.from("funnel_events")
-          .insert({ step, meta: meta || null, path, visite: idVisite() })
+          .insert({ step, meta: meta || null, path, visite: MESURE.identifiant() })
           .then(() => {}, () => {});
       }).catch(() => {});
     } catch { /* non bloquant */ }
@@ -69,10 +60,8 @@ export function trackFunnel(step, meta) {
 
 // Variante « une fois par session » (pour les vues d'écran).
 export function trackFunnelOncePerSession(step, meta) {
-  try {
-    const key = `mg360_funnel_${step}`;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
-  } catch { /* si sessionStorage indispo, on log quand même une fois */ }
+  const cle = `mg360_funnel_${step}`;
+  if (MESURE.memoire().getItem(cle)) return;
+  MESURE.garder(cle, "1");
   trackFunnel(step, meta);
 }

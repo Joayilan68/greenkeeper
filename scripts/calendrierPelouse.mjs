@@ -11,13 +11,12 @@
 // #commune=…, un fragment d'adresse que le navigateur n'envoie pas). Mesure : étape « calendrier_pelouse » de funnel_events
 // (zone, pays, moyen d'accès), une fois par zone et par onglet, au premier geste ; « partage_calendrier » pour un partage.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, THEME, PRINTEMPS, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE, CSS_EMAIL, SCRIPT_LECTURE,
+import { page, lien, esc, typo, THEME, PRINTEMPS, CSS_MAGAZINE, CSS_LECTURE, CSS_EMAIL, SCRIPT_LECTURE,
   encartEmail, CALENDRIER_OFFERT, themesRubrique, aImage, etiquette, iconeTheme } from "./conseils-template.mjs";
 import { avecRegion, CSS_ALERTE, encartAlerte, scriptAlerte } from "./alerteTonte.mjs";
 import { aTraduire, avecApp, enFrancais, langueSite, t } from "./langueSite.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { zoneDe, zoneDuLieu } from "../src/lib/zoneClimat.mjs";
-import { ROBOT_UA } from "../src/lib/platform.js";
 
 const SITE = "https://mongazon360.fr";
 const CAMPAGNE = "calendrier-pelouse";
@@ -287,12 +286,8 @@ s.textContent=encours?M.encours:n===0?M.auj:n===1?M.demain:n<100?M.jours.replace
 qa(".mois").forEach(function(l){for(var i=1;i<mois;i++)l.appendChild(l.firstElementChild);var d=l.children;d[0].open=d[1].open=true;d[0].className="ce-mois";d[0].firstElementChild.insertAdjacentHTML("beforeend"," <em>"+M.encours+"</em>");});
 qa(".frise").forEach(function(e){e.className+=" avec-jour";e.style.setProperty("--jour",((mois-1+(j-.5)/new Date(an,mois,0).getDate())/12*100).toFixed(2)+"%");q(".tete-mois",e).children[mois-1].className="ce-mois";});
 /* Mesure : zone, pays et moyen d'accès, jamais la commune */
-var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
-${HUMAIN}
-function note(etape,meta){if(!U||!A||/__client_uat=[1-9]/.test(document.cookie)||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent))return;
-setTimeout(function(){var vis=null;try{meta.source=String((JSON.parse(sessionStorage.getItem("mg360_utm_capture"))||{}).source||"direct").slice(0,40);vis=sessionStorage.getItem("mg360_visite");}catch(e){}
-fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({step:etape,meta:meta,path:location.pathname,visite:vis})}).catch(function(){});},0);}
-function compter(zone,pays,acces){humain(function(){var c="mg360_calendrier_"+(zone||"hors");try{if(sessionStorage.getItem(c))return;sessionStorage.setItem(c,"1");}catch(e){}note("calendrier_pelouse",{zone:zone||"hors",pays:pays,acces:acces});});}
+function note(etape,meta){if(mesure.connecte)return;meta.source=mesure.origine;mesure.noter(etape,meta);}
+function compter(zone,pays,acces){mesure.humain(function(){if(mesure.premiere("mg360_calendrier_"+(zone||"hors")))note("calendrier_pelouse",{zone:zone||"hors",pays:pays,acces:acces});});}
 /* Titre : le lieu et sa première tonte à venir, sinon sa prochaine date */
 function entete(lieu){var l=q(".dates",res),t=q("[data-id=tonte]",l),avant=mois>10||T0<=date(t.getAttribute("data-du"),an);titre.textContent=lieu+"${enFrancais() ? "," : ":"} "+(avant?t:q(".proche",l)).getAttribute("data-phrase");}
 ${parCommune() ? recherche() : `actuel=${JSON.stringify(zones[0])};lieuActuel={};entete(Z[actuel].ou);compter(actuel,${JSON.stringify(laPage().pays[0])},"page");`}

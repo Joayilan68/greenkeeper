@@ -15,7 +15,7 @@
 // (Gmail, app Google…) est celui d'une app où un lien a été touché : c'est un navigateur, où Premium peut s'acheter.
 export const PAQUET_ANDROID = "fr.mongazon360.app";
 export const LIEN_PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`;
-const ouverteParNotreApp = () => (document.referrer || "").startsWith(`android-app://${PAQUET_ANDROID}`);
+export const ouverteParNotreApp = () => (document.referrer || "").startsWith(`android-app://${PAQUET_ANDROID}`);
 
 /**
  * Détecte si l'application s'exécute dans le TWA Android (packagée pour le
@@ -39,16 +39,6 @@ export function isAndroidTWA() {
   return ouverteParNotreApp() || (isStandalone() && isAndroidUA);
 }
 
-// App du Google Play, à distinguer de l'app installée depuis le navigateur. Chrome ne donne la page d'origine qu'à l'ouverture
-// par l'icône (ni après un rechargement, ni depuis une notification) : l'appareil s'en souvient.
-export function estAppPlay() {
-  const ouverte = ouverteParNotreApp();
-  try {
-    if (ouverte) localStorage.setItem("mg360_app_play", "1");
-    return ouverte || (isStandalone() && localStorage.getItem("mg360_app_play") === "1");
-  } catch { return ouverte; }
-}
-
 // App lancée depuis l'écran d'accueil (PWA installée, TWA) plutôt que dans un onglet
 export function isStandalone() {
   try {
@@ -63,12 +53,6 @@ export function isIOS() {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent || "";
   return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-}
-
-// Famille d'appareil pour les statistiques anonymes (Pilotage → Activité)
-export function deviceInfo() {
-  const os = isIOS() ? "ios" : /Android/i.test(navigator.userAgent || "") ? "android" : "ordinateur";
-  return { os, installed: isStandalone() };
 }
 
 // Robots (moteurs de recherche, outils de test Google/Search Console, navigateurs automatisés) :
@@ -88,4 +72,4 @@ export const enProduction = () => typeof location !== "undefined" && ["mongazon3
 // déclarer ne font aucun de ces gestes (relevés du 30/11 au 7/12/2026 ; décision de Jordan du 7/12/2026). Pas le simple
 // mouvement de souris : le navigateur en envoie un de lui-même au chargement de la page, robot compris.
 export const GESTES_HUMAINS = ["wheel", "touchstart", "pointerdown", "keydown"];
-export const CLE_HUMAIN = "mg360_humain"; // geste déjà fait dans l'onglet (sessionStorage, partagé avec les pages Conseils)
+export const CLE_HUMAIN = "mg360_humain"; // geste déjà fait (mémoire de la mesure, partagée avec les pages Conseils)

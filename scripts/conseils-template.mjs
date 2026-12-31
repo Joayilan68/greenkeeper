@@ -3,7 +3,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { marked } from "marked";
 import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID, LIEN_PLAY } from "../src/lib/platform.js";
-import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
+import { sourceVisite, mesureVisite } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocMateriel } from "./materielArticle.mjs";
 import { comparateurRobots, CSS_ROBOTS } from "./choixRobot.mjs";
@@ -13,9 +13,7 @@ const SITE = "https://mongazon360.fr";
 // Une fois ouvert (planVisiteur), le plan de printemps se voit sans compte : textes et page « sansCompte » du catalogue
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
 if (ouverture.ouvert("planVisiteur")) ARGUMENTS.themes = ARGUMENTS.themes.map((th) => ({ ...th, ...th.sansCompte }));
-// Règles de l'app (src/lib/origineVisite.json) écrites dans les pages : source d'une visite, pays et langue du visiteur
-const { etiquettes, sites, fuseaux } = JSON.parse(readFileSync(new URL("../src/lib/origineVisite.json", import.meta.url), "utf8"));
-export const SOURCES = JSON.stringify({ etiquettes, sites });
+const { _source, ...REGLES_VISITE } = JSON.parse(readFileSync(new URL("../src/lib/origineVisite.json", import.meta.url), "utf8"));
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Typographie française du texte affiché : espace insécable avant ? ! : ; » et après «, et entre un nombre et son unité,
@@ -78,56 +76,52 @@ export const IDS_APP = new Set(Object.keys(THEME));
 export const lien = (cible, encart, campagne) =>
   `${ecranApp(cible)}encart=${encart}&amp;utm_source=conseils&amp;utm_medium=article&amp;utm_campaign=${campagne}`;
 
-// Mesure d'audience des pages Conseils (même logique que l'app, sans cookie ni donnée personnelle) :
-// 1. origine du visiteur conservée jusqu'à l'inscription : même clé sessionStorage que useUTMCapture
-//    (utm_source, sinon site d'origine ; campagne = utm_campaign, sinon l'article) ;
-// 2. page lue comptée dans funnel_events (« conseils_vue », 1 par page et par onglet) avec l'identifiant de visite de l'app
-//    (sessionStorage « mg360_visite ») : relie la lecture d'un article à l'entrée dans l'app au cours de la même visite ;
-// 3. visite comptée dans site_visits (1 par appareil et par jour, clé partagée avec l'app, comptes
-//    connectés et robots exclus), avec le pays et la langue, si l'URL et la clé publique Supabase sont fournies au build ;
-//    lecture et visite comptées au premier geste d'une personne sur la page (HUMAIN, même règle que l'app :
-//    src/lib/gesteHumain.js ; robots non déclarés exclus, décision de Jordan du 7/12/2026) ;
-// 4. clic vers Amazon de l'encadré « Le matériel conseillé » compté dans funnel_events (« amazon_clic », avec l'article
-//    et la catégorie du catalogue), et clic vers la boutique LawnMaster (« partenaire_clic », avec l'article, le produit et
-//    le choix du cookie d'Awin : scripts/materielArticle.mjs), mêmes exclusions ;
-// 5. clic sur un article trouvé par la recherche, un filtre ou le bloc « Préparez le printemps » de la rubrique
-//    (« conseils_recherche » : article, filtre et nombre de résultats, jamais le texte tapé), mêmes exclusions.
+// Mesure d'audience des pages du site (même logique que l'app, sans cookie ni donnée personnelle) : un seul objet « mesure » par page,
+// écrit avant les scripts qui s'en servent, à partir des fonctions de l'app (src/lib/origineVisite.mjs : pays, origine de la visite et
+// mémoire permise sur l'appareil, aucune hors de France). S'y ajoutent :
+// - source, campagne : d'où vient la visite, le lien suivi de cette page d'abord ; origine : première origine de la visite, gardée
+//   jusqu'à l'inscription, sur les pages qui comptent les visiteurs (campagne = l'article, à défaut de lien suivi) ;
+// - connecte : compte connecté dans ce navigateur, jamais compté parmi les visiteurs ;
+// - humain(f) : f au premier geste d'une personne sur la page, ou tout de suite si la visite en a déjà fait un (mêmes gestes et même
+//   clé que src/lib/gesteHumain.js ; robots non déclarés exclus, décision de Jordan du 7/12/2026) ;
+// - premiere(clé) : vrai une seule fois par visite ; ecrire(table, ligne) ; noter(étape, détails) : ligne de funnel_events, avec
+//   l'identifiant de la visite. Rien n'est envoyé pour un robot, ni sans l'URL et la clé publique Supabase au build.
 // Valeurs nettoyées : un saut de ligne en fin de variable Vercel (constaté le 3/11/2026 sur les préversions) casserait les
 // scripts des pages
-export const SUPABASE_URL  = (process.env.VITE_SUPABASE_URL || "").trim();
-export const SUPABASE_ANON = (process.env.VITE_SUPABASE_ANON_KEY || "").trim();
+const SUPABASE_URL  = (process.env.VITE_SUPABASE_URL || "").trim();
+const SUPABASE_ANON = (process.env.VITE_SUPABASE_ANON_KEY || "").trim();
 if (!SUPABASE_URL || !SUPABASE_ANON) console.warn("[seo] Supabase non configuré : visites des pages Conseils non comptées");
+const sansCommentaires = (f) => String(f).replace(/^\s*\/\/.*\n/gm, "");
+const mesureDePage = (campagne) => `<script>var mesure=(function(){
+${sansCommentaires(sourceVisite)}
+${sansCommentaires(mesureVisite)}
+var R=${JSON.stringify(REGLES_VISITE)},M=mesureVisite(R),p=new URLSearchParams(location.search),a=null,U="${SUPABASE_URL}",A="${SUPABASE_ANON}",G=${JSON.stringify(GESTES_HUMAINS)},C="${CLE_HUMAIN}",
+muette=!U||!A||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent);
+try{a=JSON.parse(M.memoire().getItem("mg360_utm_capture"));}catch(e){}
+M.source=String(!p.get("utm_source")&&a&&a.source||sourceVisite(R,p.get("utm_source"),document.referrer)).slice(0,40);
+M.campagne=String(p.get("utm_campaign")||a&&a.campaign||"").slice(0,80)||null;${campagne ? `
+a=M.arrivee("conseils","${campagne}");M.origine=String(a.source).slice(0,40);` : ""}
+M.connecte=/__client_uat=[1-9]/.test(document.cookie);
+M.humain=function(f){var fait=false;if(M.memoire().getItem(C)==="1")return f();
+function go(){if(fait)return;fait=true;G.forEach(function(g){removeEventListener(g,go,true);});M.garder(C,"1");f();}
+G.forEach(function(g){addEventListener(g,go,{capture:true,passive:true});});};
+M.premiere=function(cle){if(M.memoire().getItem(cle))return false;M.garder(cle,"1");return true;};
+M.ecrire=function(table,ligne){if(!muette)fetch(U+"/rest/v1/"+table,{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(ligne)}).catch(function(){});};
+M.noter=function(etape,details){M.ecrire("funnel_events",{step:etape,meta:details,path:location.pathname,visite:M.identifiant()});};
+return M;})();</script>`;
 
-// Mesure envoyée au premier geste d'une personne sur la page, ou tout de suite si l'onglet en a déjà fait un
-// (src/lib/gesteHumain.js : mêmes gestes, même clé de sessionStorage)
-export const HUMAIN = `function humain(f){var G=${JSON.stringify(GESTES_HUMAINS)},C="${CLE_HUMAIN}",fait=false;
-try{if(sessionStorage.getItem(C)==="1")return f();}catch(e){}
-function go(){if(fait)return;fait=true;G.forEach(function(g){removeEventListener(g,go,true);});try{sessionStorage.setItem(C,"1");}catch(e){}f();}
-G.forEach(function(g){addEventListener(g,go,{capture:true,passive:true});});}`;
-
-const suivi = (campagne) => `<script>(function(){try{
-${sourceVisite}
-${lieuVisiteur}
-var p=new URLSearchParams(location.search),ref=document.referrer||"",K="mg360_utm_capture",cap=null;try{cap=JSON.parse(sessionStorage.getItem(K));}catch(e){}
-if(!cap){cap={source:sourceVisite(${SOURCES},p.get("utm_source"),ref),medium:p.get("utm_medium")||"conseils",campaign:p.get("utm_campaign")||"${campagne}",referer:ref,landingPath:location.pathname+location.search,capturedAt:new Date().toISOString()};sessionStorage.setItem(K,JSON.stringify(cap));}
-var U="${SUPABASE_URL}",A="${SUPABASE_ANON}",d=new Date().toLocaleDateString("fr-CA"),V="mg360_visit_"+d;
-if(!U||!A||/__client_uat=[1-9]/.test(document.cookie)||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent))return;
-var H={apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},vis=null,L="mg360_conseils_"+location.pathname;
-${HUMAIN}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-amazon]");if(a)fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"amazon_clic",meta:{origine:"article",page:"${campagne}",produit:a.getAttribute("data-amazon"),source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
-document.addEventListener("boutique",function(e){fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"partenaire_clic",meta:{boutique:"LawnMaster",origine:"article",page:"${campagne}",produit:e.target.getAttribute("data-boutique"),cookie:e.detail===true,source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-recherche]");if(a)fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:H,body:JSON.stringify({step:"conseils_recherche",meta:{page:"${campagne}",article:a.getAttribute("data-slug"),filtre:a.getAttribute("data-recherche"),resultats:Number(a.getAttribute("data-n"))||0,source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});});
-humain(function(){
-try{vis=sessionStorage.getItem("mg360_visite");if(!vis){vis=window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);sessionStorage.setItem("mg360_visite",vis);}
-if(!sessionStorage.getItem(L)){sessionStorage.setItem(L,"1");
-fetch(U+"/rest/v1/funnel_events",{method:"POST",headers:H,body:JSON.stringify({step:"conseils_vue",meta:{page:"${campagne}",source:String(cap.source).slice(0,40)},path:location.pathname,visite:vis})}).catch(function(){});}}catch(e){}
-if(localStorage.getItem(V))return;
-localStorage.setItem(V,"1");
-var ua=navigator.userAgent||"",lieu=lieuVisiteur({fuseaux:${JSON.stringify(fuseaux)}}),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
-fetch(U+"/rest/v1/site_visits",{method:"POST",headers:H,
-body:JSON.stringify({path:location.pathname,os:ios?"ios":/Android/i.test(ua)?"android":"ordinateur",installed:matchMedia("(display-mode: standalone)").matches,pays:lieu.pays,langue:lieu.langue,source:String(cap.source).slice(0,40),campaign:cap.campaign?String(cap.campaign).slice(0,80):null})}).catch(function(){});
-});
-}catch(e){}})();</script>`;
+// Pages qui comptent les visiteurs (comptes connectés exclus) : page lue (« conseils_vue », une fois par page et par visite), visite
+// (site_visits) ; clics vers Amazon (« amazon_clic », avec l'article et la catégorie du catalogue) et vers la boutique LawnMaster
+// (« partenaire_clic », avec le choix du cookie d'Awin : scripts/materielArticle.mjs) de l'encadré « Le matériel conseillé » ; article
+// trouvé par la recherche, un filtre ou le bloc « Préparez le printemps » de la rubrique (« conseils_recherche » : filtre et nombre de
+// résultats, jamais le texte tapé)
+const suivi = (campagne) => `<script>(function(){if(mesure.connecte)return;var page="${campagne}",source=mesure.origine;
+function clic(lien,etape,details){document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(lien);if(a)mesure.noter(etape,details(a));});}
+clic("a[data-amazon]","amazon_clic",function(a){return {origine:"article",page:page,produit:a.getAttribute("data-amazon"),source:source};});
+clic("a[data-recherche]","conseils_recherche",function(a){return {page:page,article:a.getAttribute("data-slug"),filtre:a.getAttribute("data-recherche"),resultats:Number(a.getAttribute("data-n"))||0,source:source};});
+document.addEventListener("boutique",function(e){mesure.noter("partenaire_clic",{boutique:"LawnMaster",origine:"article",page:page,produit:e.target.getAttribute("data-boutique"),cookie:e.detail===true,source:source});});
+mesure.humain(function(){if(mesure.premiere("mg360_conseils_"+location.pathname))mesure.noter("conseils_vue",{page:page,source:source});
+var visite=mesure.visite(location.pathname,mesure.arrivee());if(visite)mesure.ecrire("site_visits",visite);});})();</script>`;
 
 export const SAISONS = { automne: aTraduire("🍂 Automne"), hiver: aTraduire("❄️ Hiver"), printemps: aTraduire("🌱 Printemps"), ete: aTraduire("☀️ Été") };
 export const nomSaison = (cle) => t(SAISONS[cle] || "");
@@ -224,7 +218,8 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <meta name="twitter:image" content="${site}${image.src}" />
 <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
 <style>${CSS}${style}</style>${noindex ? "" : `
-<script defer src="/_vercel/insights/script.js"></script>`}
+<script defer src="/_vercel/insights/script.js"></script>`}${sobre && !body.includes("mesure.") ? "" : `
+${mesureDePage(!sobre && campagne)}`}
 </head>
 <body${hub ? ' class="hub"' : lecture ? ` class="lecture${bouton ? "" : " loupe-on"}"` : ""}>
 <header><div class="bar"><a class="logo" href="${enFrancais() ? "/" : guides}"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
@@ -272,7 +267,7 @@ export const encart = (theme, position, campagne, fin = false) => `<aside class=
 // Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart
 // et ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
 // ouverte. Pas en anglais, dont la page n'a qu'une zone, sans recherche.
-export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "regarnir-pelouse-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
+export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "regarnir-pelouse-printemps", "creer-pelouse", "quand-semer-gazon", "quand-tondre-pelouse",
   "calendrier-entretien-pelouse", "pelouse-en-janvier", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
 const avecDates = (slug) => ouverture.ouvert("alerteTonte") && avecApp() && langueSite().code !== "en" && ARTICLES_DATES.includes(slug);
 // Langue où l'app n'est pas encore ouverte : le calendrier est le seul encart, en haut de ces articles, en bas des autres, et dans la
@@ -589,17 +584,8 @@ export const CSS_FORMULAIRE = `
 @media(max-width:520px){.form{padding:18px 16px}.form .duo2{grid-template-columns:1fr}.form button{justify-self:stretch}}`;
 
 const scriptPartenaires = () => `<script>(function(){
-var f=document.getElementById("demande-form"),etat=f.querySelector(".etat"),bouton=f.querySelector("button"),ouvert=Date.now();
-var p=new URLSearchParams(location.search),ref=document.referrer||"",cap=null;
-try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-${sourceVisite}
-var source=(!p.get("utm_source")&&cap&&cap.source||sourceVisite(${SOURCES},p.get("utm_source"),ref)).slice(0,40);
-var campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
-var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
-${HUMAIN}
-try{if(U&&A&&!navigator.webdriver&&!${ROBOT_UA}.test(navigator.userAgent))humain(function(){try{if(sessionStorage.getItem("mg360_partenaires_vue"))return;sessionStorage.setItem("mg360_partenaires_vue","1");
-fetch(U+"/rest/v1/funnel_events",{method:"POST",headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},
-body:JSON.stringify({step:"partenaires_vue",meta:{source:source,campagne:campagne},path:location.pathname})}).catch(function(){});}catch(e){}});}catch(e){}
+var f=document.getElementById("demande-form"),etat=f.querySelector(".etat"),bouton=f.querySelector("button"),ouvert=Date.now(),source=mesure.source,campagne=mesure.campagne;
+mesure.humain(function(){if(mesure.premiere("mg360_partenaires_vue"))mesure.noter("partenaires_vue",{source:source,campagne:campagne});});
 [].forEach.call(document.querySelectorAll("[data-service]"),function(a){a.addEventListener("click",function(){var c=f.querySelector('[name=services][value="'+a.getAttribute("data-service")+'"]');if(c)c.checked=true;});});
 f.addEventListener("submit",function(ev){ev.preventDefault();
 var d=new FormData(f),corps={services:d.getAll("services"),source:source,campagne:campagne,duree:Date.now()-ouvert};
@@ -744,18 +730,8 @@ export const SUJETS_PRESSE = [
 const vignettePresse = f => `/images/presse/vignettes/${f.replace(/\.\w+$/, ".webp")}`;
 
 const scriptPresse = () => `<script>(function(){
-var p=new URLSearchParams(location.search),ref=document.referrer||"",cap=null;
-try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-${sourceVisite}
-var source=(!p.get("utm_source")&&cap&&cap.source||sourceVisite(${SOURCES},p.get("utm_source"),ref)).slice(0,40);
-var campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
-var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
-${HUMAIN}
-function note(step,meta){try{fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},
-body:JSON.stringify({step:step,meta:meta,path:location.pathname})}).catch(function(){});}catch(e){}}
-if(!U||!A||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent))return;
-humain(function(){try{if(sessionStorage.getItem("mg360_presse_vue"))return;sessionStorage.setItem("mg360_presse_vue","1");}catch(e){}note("presse_vue",{source:source,campagne:campagne});});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-kit]");if(a)note("presse_kit",{fichier:a.getAttribute("data-kit"),source:source});},true);
+mesure.humain(function(){if(mesure.premiere("mg360_presse_vue"))mesure.noter("presse_vue",{source:mesure.source,campagne:mesure.campagne});});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-kit]");if(a)mesure.noter("presse_kit",{fichier:a.getAttribute("data-kit"),source:mesure.source});},true);
 })();</script>`;
 
 export function pressePage(nbArticles, tailleKitMo) {
@@ -852,10 +828,9 @@ function encartPro(slug) {
 <p class="pro-merci" hidden>✅ C'est noté : on vous prévient dès l'ouverture de « Trouver un pro ».</p></aside>
 <script>(function(){
 var a=document.querySelector(".pro"),f=a.querySelector("form"),etat=a.querySelector(".pro-etat"),b=f.querySelector("button"),ouvert=Date.now();
-var p=new URLSearchParams(location.search),cap=null;try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
 f.addEventListener("submit",function(ev){ev.preventDefault();var d=new FormData(f);
 var corps={email:String(d.get("email")||"").trim(),code_postal:String(d.get("code_postal")||"").trim(),travaux:d.getAll("travaux"),piege:String(d.get("piege")||""),
-duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null};
+duree:Date.now()-ouvert,source:mesure.origine,page:a.getAttribute("data-page"),campagne:new URLSearchParams(location.search).get("utm_campaign")};
 if(!corps.travaux.length){etat.textContent="Cochez au moins un type de travaux.";return;}
 b.disabled=true;etat.textContent="Envoi en cours…";
 fetch("/api/send?type=pro-attente",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)})
@@ -901,16 +876,14 @@ ${accord ? `<label class="email-accord"><input type="checkbox" name="accord" /><
 <p class="email-etat" role="status" aria-live="polite"></p>
 <small>${typo(esc(petit))} <a href="${langueSite().legal.confidentialite}">${t("Confidentialité")}</a></small></form>
 <p class="email-merci" hidden>📬 ${typo(esc(merci))}</p>`;
-export const scriptInscription = () => `function inscrire(a,type,etape,propre){var f=a.querySelector("form"),etat=a.querySelector(".email-etat"),merci=a.querySelector(".email-merci"),envoye=merci.textContent,b=f.querySelector("button"),ouvert=Date.now(),U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
-f.addEventListener("submit",function(ev){ev.preventDefault();var p=new URLSearchParams(location.search),cap=null,vis=null,ajout=propre(f);
+export const scriptInscription = () => `function inscrire(a,type,etape,propre){var f=a.querySelector("form"),etat=a.querySelector(".email-etat"),merci=a.querySelector(".email-merci"),envoye=merci.textContent,b=f.querySelector("button"),ouvert=Date.now();
+f.addEventListener("submit",function(ev){ev.preventDefault();var ajout=propre(f);
 if(typeof ajout==="string"){etat.textContent=ajout;return;}
-try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));vis=sessionStorage.getItem("mg360_visite");}catch(e){}
-var d={email:f.email.value.trim(),piege:f.piege.value,duree:Date.now()-ouvert,source:String((cap&&cap.source)||p.get("utm_source")||"direct").slice(0,40),page:a.getAttribute("data-page"),campagne:p.get("utm_campaign")||null};
+var d={email:f.email.value.trim(),piege:f.piege.value,duree:Date.now()-ouvert,source:mesure.origine,page:a.getAttribute("data-page"),campagne:new URLSearchParams(location.search).get("utm_campaign")};
 b.disabled=true;etat.textContent=${JSON.stringify(t("Envoi en cours…"))};
 fetch("/api/send?type="+type,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign(d,ajout))})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw {refus:j.error};return j.message;});})
-.then(function(plusTard){b.disabled=false;etat.textContent="";f.hidden=true;merci.textContent=plusTard?"📬 "+plusTard:envoye;merci.hidden=false;
-if(U&&A&&!navigator.webdriver&&!${ROBOT_UA}.test(navigator.userAgent))fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({step:etape,meta:{page:d.page,source:d.source},path:location.pathname,visite:vis})}).catch(function(){});})
+.then(function(plusTard){b.disabled=false;etat.textContent="";f.hidden=true;merci.textContent=plusTard?"📬 "+plusTard:envoye;merci.hidden=false;mesure.noter(etape,{page:d.page,source:d.source});})
 .catch(function(e){b.disabled=false;etat.textContent=e.refus||${JSON.stringify(t("L'inscription n'a pas abouti. Réessayez dans un instant."))};});});}`;
 
 export function encartEmail(page, calendrier = false) {
