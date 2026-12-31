@@ -3244,3 +3244,8 @@ du premier onglet).
 - 31/12/2026 — Mesure d'audience passée sur la STA : hors de France, elle ne garde plus rien sur l'appareil du visiteur (en France, rien ne change). Trois
   passages des textes légaux changent (confidentialité 5.1 et 5.2, cookies), à valider par Jordan avant la mise en prod, qui doit précéder l'ouverture du
   site anglais et allemand et le lancement en Belgique. Essais : 58 suites courantes et 19 suites de la version de production, toutes bonnes.
+- 31/12/2026 — Guide « Créer une pelouse » refait et en ligne (contenu seul, français, anglais, allemand) : tableau par région (quand préparer
+  la terre, quand semer, date limite), les 11 étapes en un coup d'œil, 3 questions de plus (durée du chantier, quand préparer le terrain,
+  terrain en friche), titre avec les mots tapés dans Google (« préparer le terrain » ; 403 affichages en 90 jours, position 47). Veille des
+  forums : la question qui revient sur un terrain neuf est l'épaisseur de terre végétale à apporter ; la base n'en dit rien, ajout à
+  proposer à Jordan avec l'altitude (29/01).
