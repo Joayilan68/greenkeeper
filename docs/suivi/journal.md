@@ -3265,3 +3265,7 @@ du premier onglet).
 - 31/12/2026 — Contrôles avant la campagne robots : page des robots déjà dans Google (lue le jour même) ; clics vers Amazon et vers LawnMaster, avec
   et sans cookie, enregistrés de bout en bout sur la STA, boutique ouverte avec le code. Site anglais et allemand repassé aux contrôles
   avec 53 guides : prêt à ouvrir dès que les traductions sont finies.
+- 31/12/2026 — Mise en production (go de Jordan, l'après-midi) : quantité de graines du parcours guidé calculée sur la surface indiquée au départ, et
+  25 g par m² sur les zones abîmées dans la page Produits ; « Les dates de votre commune » dans le guide « Créer une pelouse » (14 guides) ;
+  hors de France, la mesure des visites ne garde plus rien sur l'appareil ; politique de confidentialité (5.1, 5.2, 5.3, 5.10 et 6.1) et
+  politique de cookies datées du jour, dans les 3 langues ; les liens directs vers un paragraphe des textes légaux y descendent.

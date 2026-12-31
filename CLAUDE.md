@@ -991,7 +991,7 @@
   devinée ni aspirée (CNIL) ; adresse générique lue sur le site de l'entreprise, son origine et une phrase de refus dans chaque
   email, un refus gardé pour toujours, arrêt au premier avertissement de la messagerie. Rien n'est envoyé sans l'accord de Jordan
   sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité (5.10, « Professionnels et rédactions que
-  nous contactons » : STA, 31/12/2026) et registre complétés avant. Lien à mettre dans chaque email : `/confidentialite#professionnels`.
+  nous contactons », en prod depuis le 31/12/2026) et registre complétés avant. Lien à mettre dans chaque email : `/confidentialite#professionnels`.
 - Plan de mars 2027 (demande de Jordan du 24/12/2026, ses 4 décisions du 25/12) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF
   (parcours, calendrier, budget de 100 € en février et mars, règles, sources). Ouverture visée le 1/03/2027 avec 5 partenaires au moins ;
   formulaire ouvert à toute la France ; contact direct des entreprises dans une zone pilote.
@@ -1153,7 +1153,7 @@
   l'adresse de paiement) ; `play` de `daily_active_users` : app du Google Play. Pilotage → Activité : visites, entrées,
   inscriptions (pays du jardin) et Premium par pays et par langue (`parcoursParLieu`, `api/stats.js`), comptes qui ouvrent l'app
   du Google Play (chiffre attendu pour décider du widget).
-- Ce que la mesure garde sur l'appareil (STA, 31/12/2026, avant la Belgique et le site anglais et allemand) : en France, outre-mer
+- Ce que la mesure garde sur l'appareil (go de Jordan et prod le 31/12/2026, avant la Belgique et le site anglais et allemand) : en France, outre-mer
   compris, les marques « déjà compté » et l'identifiant de la visite, sans accord à demander (exemption de la CNIL) ; ailleurs, où
   un accord est exigé (autorités belge, irlandaise et allemande, chambre économique autrichienne : textes lus le 30/12/2026) ou pas
   vérifié, rien : une visite est comptée à chaque arrivée et la suite d'un article lu n'est pas suivie. Pays inconnu : comme hors de
