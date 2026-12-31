@@ -7,6 +7,7 @@
 // merci (api/confirmations.cjs).
 import { useState } from "react";
 import { trackFunnel } from "../lib/funnel";
+import { getCapturedUTM } from "../lib/useUTMCapture";
 import { insecables } from "../lib/conseilsApp";
 import { t } from "../lib/langue";
 

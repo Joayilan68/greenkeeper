@@ -9,10 +9,8 @@
 // par onglet, au premier geste d'une personne. Photo : notre pelouse (public/images/trouver-un-pro).
 import { readFileSync } from "node:fs";
 import { marked } from "marked";
-import { page, esc, typo, enTete, surCettePage, SOURCES, SUPABASE_URL, SUPABASE_ANON, HUMAIN, ICONES_SERVICES, SCRIPT_LECTURE, CSS_MAGAZINE,
+import { page, esc, typo, enTete, surCettePage, ICONES_SERVICES, SCRIPT_LECTURE, CSS_MAGAZINE,
   CSS_LECTURE, CSS_CARTES, CSS_FORMULAIRE } from "./conseils-template.mjs";
-import { sourceVisite } from "../src/lib/origineVisite.mjs";
-import { ROBOT_UA } from "../src/lib/platform.js";
 
 const SITE = "https://mongazon360.fr";
 const lire = (fichier) => JSON.parse(readFileSync(new URL(`../src/lib/${fichier}`, import.meta.url), "utf8"));
@@ -55,10 +53,7 @@ const CSS = `
 @media(max-width:640px){.travaux{grid-template-columns:1fr}.savoir div{grid-template-columns:1fr;gap:3px}}`;
 
 const script = () => `<script>(function(){
-var f=document.getElementById("demande-form"),etat=f.querySelector(".etat"),b=f.querySelector("button"),ouvert=Date.now(),p=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),cap=null;
-try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-${sourceVisite}
-var source=(!p.get("utm_source")&&cap&&cap.source||sourceVisite(${SOURCES},p.get("utm_source"),document.referrer||"")).slice(0,40),campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
+var f=document.getElementById("demande-form"),etat=f.querySelector(".etat"),b=f.querySelector("button"),ouvert=Date.now(),p=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),source=mesure.source,campagne=mesure.campagne;
 if(new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"})>"${OFFRE.fin}")[].forEach.call(document.querySelectorAll("[data-offre]"),function(e){e.hidden=true;});
 function post(corps){return fetch("/api/send?type=pro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.error||"");return j;});});}
 /* Commune du code postal : celle du code, ou au choix quand plusieurs le partagent */
@@ -86,11 +81,7 @@ if(!corps.accord){etat.textContent="Cochez la case qui autorise l'appel\\u00a0: 
 b.disabled=true;etat.textContent="Envoi en cours…";
 post(corps).then(function(){var m=document.getElementById("merci");m.querySelector("b").textContent=corps.email;f.hidden=true;m.hidden=false;m.scrollIntoView({block:"center"});})
 .catch(function(e){b.disabled=false;etat.textContent=e.message||"L'envoi n'a pas abouti. Réessayez dans un instant.";});});
-var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";if(!U||!A||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent))return;
-${HUMAIN}
-humain(function(){try{if(sessionStorage.getItem("mg360_pro_vue"))return;sessionStorage.setItem("mg360_pro_vue","1");}catch(e){}
-fetch(U+"/rest/v1/funnel_events",{method:"POST",headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},
-body:JSON.stringify({step:"pro_vue",meta:{source:source,campagne:campagne,page:p.get("page")},path:location.pathname})}).catch(function(){});});
+mesure.humain(function(){if(mesure.premiere("mg360_pro_vue"))mesure.noter("pro_vue",{source:source,campagne:campagne,page:p.get("page")});});
 })();</script>`;
 
 export function trouverUnProPage() {

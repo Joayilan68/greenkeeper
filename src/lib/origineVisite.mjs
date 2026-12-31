@@ -43,8 +43,9 @@ export function mesureVisite(regles) {
   // Type d'appareil d'après l'identité du navigateur, envoyée avec chaque page ; iPad récent (il se présente comme un Mac) et app
   // installée : lus sur l'appareil, donc seulement là où la mesure peut le faire
   function appareil() {
-    var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/i.test(ua) || (garde && /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-    return { os: ios ? "ios" : /Android/i.test(ua) ? "android" : "ordinateur", installed: garde ? matchMedia("(display-mode: standalone)").matches || navigator.standalone === true : null };
+    var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/i.test(ua) || (garde && /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1), installee = null;
+    if (garde) try { installee = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { installee = false; }
+    return { os: ios ? "ios" : /Android/i.test(ua) ? "android" : "ordinateur", installed: installee };
   }
   return {
     garde: garde, memoire: memoire, garder: garder, lieu: lieu, appareil: appareil,

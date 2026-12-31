@@ -9,10 +9,9 @@
 // Mesure : étape « app_telecharger » de funnel_events, au premier geste d'une personne, robots et comptes connectés exclus ;
 // meta.action : « vue » (une fois par onglet), « google_play » ou « ouvrir » ; meta.appareil, meta.source et meta.campagne.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, enTete, SOURCES, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE,
+import { page, lien, esc, typo, enTete, CSS_MAGAZINE, CSS_LECTURE,
   CSS_CARTES } from "./conseils-template.mjs";
-import { sourceVisite } from "../src/lib/origineVisite.mjs";
-import { LIEN_PLAY, ROBOT_UA, PAQUET_ANDROID } from "../src/lib/platform.js";
+import { LIEN_PLAY, PAQUET_ANDROID } from "../src/lib/platform.js";
 
 const SITE = "https://mongazon360.fr";
 const CHEMIN = "/telecharger";
@@ -68,20 +67,12 @@ const QUESTIONS = [
 ];
 
 const script = () => `<script>(function(){
-var p=new URLSearchParams(location.search),cap=null,d=document,a=d.documentElement.getAttribute("data-appareil");
-try{cap=JSON.parse(sessionStorage.getItem("mg360_utm_capture"));}catch(e){}
-${sourceVisite}
-var source=(!p.get("utm_source")&&cap&&cap.source||sourceVisite(${SOURCES},p.get("utm_source"),document.referrer||"")).slice(0,40);
-var campagne=String(p.get("utm_campaign")||(cap&&cap.campaign)||"").slice(0,80)||null;
+var d=document,a=d.documentElement.getAttribute("data-appareil"),source=mesure.source,campagne=mesure.campagne;
 /* Google Play reçoit l'origine du visiteur : installations par origine dans la Play Console */
 [].forEach.call(d.querySelectorAll('[data-app="google_play"]'),function(l){l.href=l.href.split("&referrer=")[0]+"&referrer="+encodeURIComponent("utm_source="+source+"&utm_medium=telecharger"+(campagne?"&utm_campaign="+campagne:""));});
-var U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
-if(!U||!A||/__client_uat=[1-9]/.test(d.cookie)||navigator.webdriver||${ROBOT_UA}.test(navigator.userAgent))return;
-${HUMAIN}
-function note(action){setTimeout(function(){var vis=null;try{vis=sessionStorage.getItem("mg360_visite");}catch(e){}
-fetch(U+"/rest/v1/funnel_events",{method:"POST",keepalive:true,headers:{apikey:A,Authorization:"Bearer "+A,"Content-Type":"application/json",Prefer:"return=minimal"},
-body:JSON.stringify({step:"app_telecharger",meta:{action:action,appareil:a,source:source,campagne:campagne},path:location.pathname,visite:vis})}).catch(function(){});},0);}
-humain(function(){try{if(sessionStorage.getItem("mg360_telecharger"))return;sessionStorage.setItem("mg360_telecharger","1");}catch(e){}note("vue");});
+if(mesure.connecte)return;
+function note(action){mesure.noter("app_telecharger",{action:action,appareil:a,source:source,campagne:campagne});}
+mesure.humain(function(){if(mesure.premiere("mg360_telecharger"))note("vue");});
 d.addEventListener("click",function(e){var l=e.target.closest&&e.target.closest("[data-app]");if(l)note(l.getAttribute("data-app"));},true);
 })();</script>`;
 

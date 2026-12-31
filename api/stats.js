@@ -568,7 +568,7 @@ async function fetchAllClerkUsers({ fresh = false } = {}) {
 }
 
 // ── Helper : agrégation sources inscrits Clerk (unsafe_metadata) ───────────
-// Lit user.unsafe_metadata.source qui est posé par useUTMInjection au signup
+// Lit user.unsafe_metadata.source écrit à la première ouverture du compte (src/lib/usePremiereOuverture.js)
 function aggregateClerkSources(clerkUsers) {
   const counts = {
     direct: 0, instagram: 0, tiktok: 0, facebook: 0,
@@ -749,17 +749,16 @@ function parcoursAcquisition(brut, comptes, profils) {
 }
 
 // Mêmes étapes par pays et par langue (plan des langues), sur les 30 derniers jours, au plus tôt depuis la première visite qui
-// porte un pays : visites et entrées d'après l'appareil (src/lib/origineVisite.mjs), comptes d'après leur profil (pays du
-// jardin, langue choisie), abonnements d'après l'adresse de paiement. Clés : code du pays, « OM » (outre-mer), « autre »,
+// porte un pays : visites et entrées d'après le pays du visiteur (src/lib/origineVisite.mjs), comptes d'après leur profil (pays
+// du jardin, langue choisie), abonnements d'après l'adresse de paiement. Clés : code du pays, « OM » (outre-mer), « autre »,
 // « ? » (inconnu)
-const PAYS_MESURES = Object.values(ORIGINE.fuseaux);
 function parcoursParLieu(brut, comptes, profils, debut, jour) {
   const premiere = brut.visites.find(v => v.pays && jour(v.created_at) >= debut);
   if (!premiere) return null;
   const depuis = Date.parse(premiere.created_at), pays = {}, langues = {};
   const compter = (etape, date, p, langue) => {
     if (new Date(date) < depuis) return;
-    const cles = [[pays, !p ? "?" : outreMer.includes(p) ? "OM" : PAYS_MESURES.includes(p) ? p : "autre"], [langues, langue || "?"]];
+    const cles = [[pays, !p ? "?" : p === "OM" || outreMer.includes(p) ? "OM" : ORIGINE.pays.includes(p) ? p : "autre"], [langues, langue || "?"]];
     for (const [table, cle] of cles) (table[cle] ||= { visites: 0, entrees: 0, inscriptions: 0, premium: 0 })[etape]++;
   };
   for (const v of brut.visites) compter("visites", v.created_at, v.pays, v.langue);
@@ -773,7 +772,8 @@ function parcoursParLieu(brut, comptes, profils, debut, jour) {
 }
 
 // Outil « Le calendrier de ma pelouse » sur les 30 derniers jours : visites où un calendrier a été affiché, celles qui entrent
-// ensuite dans l'app, zones et moyens d'accès (une fois par zone et par onglet), pays autres que la France, partages
+// ensuite dans l'app, zones et moyens d'accès (une fois par zone et par onglet), pays autres que la France, partages. Hors de
+// France, une visite n'a pas d'identifiant : chaque calendrier affiché en est une
 function calendrierPelouse(brut, periode, jour, entreesParVisite, emailsParVisite) {
   const visites = new Map(), zones = {}, acces = {}, pays = {};
   let partages = 0;
@@ -782,7 +782,7 @@ function calendrierPelouse(brut, periode, jour, entreesParVisite, emailsParVisit
     if (e.step === "partage_calendrier") { partages++; continue; }
     const m = e.meta || {};
     for (const [o, v] of [[zones, m.zone], [acces, m.acces], [pays, m.pays !== "FR" && m.pays]]) if (v) o[v] = (o[v] || 0) + 1;
-    if (e.visite && !visites.has(e.visite)) visites.set(e.visite, e.created_at);
+    if (!visites.has(e.visite || e)) visites.set(e.visite || e, e.created_at);
   }
   return { visites: visites.size, versApp: [...visites].filter(([v, t]) => entreesParVisite.get(v) >= t).length, emails: [...visites.keys()].filter((v) => emailsParVisite.has(v)).length, partages,
     zones: plusFrequents(zones, 8), acces: plusFrequents(acces), pays: plusFrequents(pays) };

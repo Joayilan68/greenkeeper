@@ -11,7 +11,7 @@
 // synonymes de chaque langue : src/lib/themesConseils.json. Langue où l'app n'est pas encore ouverte (avecApp, scripts/langueSite.mjs) :
 // les mêmes blocs, sans ceux de l'app.
 import { readFileSync } from "node:fs";
-import { page, lien, esc, typo, THEMES, THEME, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
+import { page, lien, esc, typo, THEMES, THEME, SAISONS, nomSaison, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
   etiquette, iconeTheme, CSS_MAGAZINE } from "./conseils-template.mjs";
 import { ARTICLES, avecApp, enFrancais, langueSite, t, tn } from "./langueSite.mjs";
 import { parCommune } from "./calendrierPelouse.mjs";

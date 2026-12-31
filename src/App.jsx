@@ -31,12 +31,11 @@ import { WeatherProvider } from "./lib/WeatherContext";
 import { attemptChunkReload, usePilotage } from "./lib/usePilotage";
 import { useSubscription } from "./lib/useSubscription"; // ✅ statut Premium → WeatherProvider (ET₀/sol)
 import { useUTMCapture, getCapturedUTM } from "./lib/useUTMCapture"; // ✅ Bloc 1 — capture UTM dès l'arrivée
-import { useUTMInjection } from "./lib/useUTMInjection"; // ✅ Bloc 1 — injection Clerk metadata first-touch
+import { usePremiereOuverture } from "./lib/usePremiereOuverture"; // inscription comptée et origine écrite dans le compte
 import { trackFunnel }     from "./lib/funnel";          // ✅ suivi d'entonnoir (conversion)
 import { useMesureUsage }  from "./lib/mesure";          // mesure anonyme des pages et des tuiles (refonte)
-import { deviceInfo, isRobot, estAppPlay } from "./lib/platform";
-import ORIGINE from "./lib/origineVisite.json";
-import { lieuVisiteur } from "./lib/origineVisite.mjs";
+import { isRobot, estAppPlay } from "./lib/platform";
+import { MESURE } from "./lib/mesureAudience";
 import { apresGeste }            from "./lib/gesteHumain";
 import { connecteProbable }      from "./lib/connecteProbable";
 import { chargerTextesLegaux, t, T } from "./lib/langue";
@@ -65,7 +64,8 @@ const ADMIN_EMAILS = ["mongazon360@gmail.com", "jordankrebs1@gmail.com"];
 
 // ── Présence quotidienne (DAU) ───────────────────────────────────────────────
 // Enregistre 1 ligne par utilisateur par jour dans daily_active_users.
-// Idempotent (clé composite user_id+day) + garde localStorage : 1 écriture/jour/appareil.
+// Idempotent (clé composite user_id+day) : 1 écriture par jour et par appareil, ou par ouverture de l'app là où la mesure ne
+// garde rien sur l'appareil (src/lib/mesureAudience.js).
 // Hors admin (appelé uniquement pour les non-admins). Non bloquant. « play » : app du Google Play (l'app installée depuis le
 // navigateur porte elle aussi « installed »).
 async function pingPresence(userId) {
@@ -74,24 +74,25 @@ async function pingPresence(userId) {
   try {
     const today = new Date().toLocaleDateString("fr-CA"); // YYYY-MM-DD
     const key   = `mg360_dau_ping_${today}`;
-    if (localStorage.getItem(key)) return; // déjà compté aujourd'hui sur cet appareil
+    if (MESURE.memoire(true).getItem(key)) return; // déjà compté aujourd'hui sur cet appareil
     const { supabase } = await import("./lib/supabase");
     const { error } = await supabase
       .from("daily_active_users")
-      .upsert({ user_id: userId, day: today, ...deviceInfo(), play }, { onConflict: "user_id,day", ignoreDuplicates: true });
-    if (!error) localStorage.setItem(key, "1");
+      .upsert({ user_id: userId, day: today, ...MESURE.appareil(), play }, { onConflict: "user_id,day", ignoreDuplicates: true });
+    if (!error) MESURE.garder(key, "1", true);
   } catch { /* non bloquant */ }
 }
 
-// ── Compteur de visites du site (anonyme, 1 par navigateur/jour) ──────────────
+// ── Compteur de visites du site (anonyme) ─────────────────────────────────────
 // Écrit directement en base via la clé anon (pas d'endpoint → reste sous le
-// plafond des 12 fonctions Vercel). Garde localStorage = 1 visite/jour/appareil.
+// plafond des 12 fonctions Vercel). Une visite par jour et par appareil ; hors de France, une par arrivée sur le site
+// (MESURE.visite, src/lib/origineVisite.mjs).
 // Compte TOUS les visiteurs, y compris non connectés (landing) → vraie "visite".
 // Pas de visite sur un fichier technique (/ads.txt, /app-ads.txt… servis par l'app au lieu d'une erreur) ni sur une page
 // légale ouverte en arrivant (vérifications automatiques de Google Play, Meta…) : robots relevés le 6/11/2026 ; la visite
 // est comptée sur la page suivante du site, s'il y en a une.
 // Visite comptée au premier geste d'une personne sur la page (gesteHumain.js : robots non déclarés exclus, décision de
-// Jordan du 7/12/2026), avec la page d'arrivée, la source, le pays et la langue (src/lib/origineVisite.mjs).
+// Jordan du 7/12/2026), avec la page d'arrivée, la source, le pays et la langue.
 const PAGES_NON_COMPTEES = /\.[a-z0-9]+$|^\/(confidentialite|cookies|cgu|cgv|mentions-legales|resilier|renoncer)\/?$/i;
 
 // ── Pages visiteur affichées sans attendre le module de connexion (go de Jordan du 13/12/2026) ─────────────────────
@@ -108,24 +109,9 @@ function pingVisit() {
   const path = location.pathname;
   apresGeste(() => {
     if (connecteProbable()) return; // compte connecté révélé entre-temps : pas un prospect
-    try {
-      const today = new Date().toLocaleDateString("fr-CA"); // YYYY-MM-DD
-      const key   = `mg360_visit_${today}`;
-      if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, "1"); // pose le garde AVANT l'insert (anti double-comptage)
-      const utm = getCapturedUTM(); // source d'arrivée → conversion par lien / campagne (Pilotage)
-      import("./lib/supabase").then(({ supabase }) => {
-        supabase.from("site_visits")
-          .insert({
-            path,
-            ...deviceInfo(),
-            ...lieuVisiteur(ORIGINE),
-            source:   String(utm.source || "direct").slice(0, 40),
-            campaign: utm.campaign ? String(utm.campaign).slice(0, 80) : null,
-          })
-          .then(() => {}, () => {});
-      }).catch(() => {});
-    } catch { /* non bloquant */ }
+    const visite = MESURE.visite(path, getCapturedUTM()); // source d'arrivée → conversion par lien / campagne (Pilotage)
+    if (!visite) return; // déjà comptée
+    import("./lib/supabase").then(({ supabase }) => supabase.from("site_visits").insert(visite)).catch(() => { /* non bloquant */ });
   });
 }
 
@@ -133,7 +119,7 @@ function AppWithWeather({ children }) {
   usePilotage();
   usePageMeta();
   useUTMCapture();   // capte les UTM dès l'arrivée sur le site
-  useUTMInjection(); // ✅ FIX 01/06/2026 — injecte les UTM dans Clerk unsafeMetadata (first-touch)
+  usePremiereOuverture();
 
   // Compteur de visites = haut d'entonnoir : UNIQUEMENT les visiteurs NON connectés
   // (les prospects qui arrivent sur la landing). Les connectés sont déjà comptés
@@ -146,22 +132,6 @@ function AppWithWeather({ children }) {
     if (visitLoaded ? visitUser : connecteProbable()) return;
     pingVisit();              // visiteur anonyme = prospect (1 visite par jour : les pages suivantes ne recomptent pas)
   }, [visitLoaded, visitUser, pageVisite]);
-
-  // Suivi d'entonnoir : bas de tunnel — l'inscription vient d'aboutir.
-  // On détecte un compte "tout neuf" (créé il y a < 10 min) une seule fois.
-  useEffect(() => {
-    if (!visitLoaded || !visitUser) return;
-    try {
-      const key = `mg360_signup_tracked_${visitUser.id}`;
-      if (localStorage.getItem(key)) return;
-      const createdMs = visitUser.createdAt ? new Date(visitUser.createdAt).getTime() : 0;
-      const isFresh = createdMs && (Date.now() - createdMs) < 10 * 60 * 1000;
-      if (isFresh) {
-        trackFunnel("signup_completed");
-        localStorage.setItem(key, "1");
-      }
-    } catch { /* non bloquant */ }
-  }, [visitLoaded, visitUser]);
 
   // Rattachement : si un diagnostic anonyme attend (fait avant inscription),
   // on le rattache au compte fraîchement connecté — sans lui refaire la photo.

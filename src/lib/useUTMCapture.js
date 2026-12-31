@@ -1,7 +1,7 @@
 // src/lib/useUTMCapture.js
 // ─────────────────────────────────────────────────────────────────────────────
 // Origine de la visite (lien suivi, sinon site ou app Android d'origine, sinon « direct »), captée dès l'arrivée et gardée le
-// temps de la visite, jusqu'à ce que useUTMInjection l'écrive dans le compte (Clerk unsafeMetadata). FIRST-TOUCH : la
+// temps de la visite, jusqu'à ce que usePremiereOuverture.js l'écrive dans le compte (Clerk unsafeMetadata). FIRST-TOUCH : la
 // première origine de la visite gagne, qu'elle ait été captée par l'app ou par une page du site (même clé).
 // Règles et mémoire communes avec les pages du site : src/lib/origineVisite.mjs (« arrivee »).
 // ─────────────────────────────────────────────────────────────────────────────
