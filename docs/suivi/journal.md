@@ -3269,3 +3269,10 @@ du premier onglet).
   25 g par m² sur les zones abîmées dans la page Produits ; « Les dates de votre commune » dans le guide « Créer une pelouse » (14 guides) ;
   hors de France, la mesure des visites ne garde plus rien sur l'appareil ; politique de confidentialité (5.1, 5.2, 5.3, 5.10 et 6.1) et
   politique de cookies datées du jour, dans les 3 langues ; les liens directs vers un paragraphe des textes légaux y descendent.
+- 31/12/2026 — Altitude (demande de Jordan du 14/12) : étude faite, règle à proposer à Jordan le 2/01, rien dans la base ni dans le code avant son accord.
+  30 ans de mesures de 1 192 stations de Météo-France : au-dessus de 200 m, par tranche de 100 m, 1re tonte et fin des semis de printemps
+  3 jours plus tard, début des semis de printemps 4 jours plus tard (6 dans le Sud, le Sud-Ouest et la Corse), semis d'automne 3 jours
+  plus tôt. Erreur moyenne entre 250 et 1 500 m : 1re tonte 14 → 4 jours, début des semis de printemps 19 → 6, fin des semis d'automne
+  13 → 5. Vérifiée en Suisse (7 stations de MétéoSuisse, qui mesure 2,5 à 3 jours par 100 m au printemps) et en Bavière. Proposées en même
+  temps : épaisseur de terre végétale (20 à 30 cm, règles professionnelles de l'Unep), larves de cétoine (utiles, à laisser), mousse vue
+  sur une photo, dernière tonte de novembre dans le score, règle de l'arrosage d'un semis.
