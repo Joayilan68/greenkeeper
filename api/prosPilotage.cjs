@@ -1,11 +1,12 @@
 // api/prosPilotage.cjs — Pilotage → Activité, carte « Trouver un pro » (src/components/TrouverUnProCard.jsx) : liste d'attente par
-// département, prix des contacts, entreprises partenaires, demandes des particuliers (jamais leurs coordonnées).
+// département (sans nos essais), prix des contacts, entreprises partenaires, demandes des particuliers (jamais leurs coordonnées).
 // /api/stats?type=trouver_un_pro, administrateurs seulement (vérifié par api/stats.js) : GET, l'état ; POST { action, id, … }, une
 // action, puis l'état. Parcours d'une entreprise : « nouvelle » (page /partenaires) → conditions et tarifs envoyés, « contactee » →
 // conditions acceptées dans son espace, SIRET vérifié, assurance notée → espace ouvert, « acceptee » → « terminee ».
 const { reportServerError, setStatus } = require("./alerting.cjs");
 const { envoyerEmail } = require("./resend.cjs");
 const { todayParis } = require("./premium.cjs");
+const { adresseExclue } = require("./auth.cjs");
 const emails = require("./prosEmails.cjs");
 const { actif, base, entretien, liberer, lire, lireTarifs, paye, proposerEnAttente, trouverCommune, Refus, RAYON_KM, VERSION_CONDITIONS } = require("./pros.cjs");
 
@@ -28,14 +29,15 @@ function resumer(contacts) {
 }
 
 async function etat(sb) {
-  const [attente, partenaires, contacts, demandes, tarifs, codes] = await Promise.all([
-    lire(sb.from("pros_attente").select("departement, travaux, prevenu_le").limit(5000)),
+  const [inscrites, partenaires, contacts, demandes, tarifs, codes] = await Promise.all([
+    lire(sb.from("pros_attente").select("email, departement, travaux, prevenu_le").limit(5000)),
     lire(sb.from("partenaires_demandes").select("*").order("created_at", { ascending: false }).limit(1000)),
     lire(sb.from("pros_contacts").select("*").order("created_at", { ascending: false }).limit(5000)),
     lire(sb.from("pros_demandes").select("id, created_at, statut, confirmee_le, commune, departement, travaux, source, campagne, annee_offerte_le").order("created_at", { ascending: false }).limit(1000)),
     lireTarifs(),
     lire(sb.from("codes").select("code, partenaire_id").eq("type", "pro").limit(1000)),
   ]);
+  const attente = inscrites.filter((a) => !adresseExclue(a.email));
   // Clients inscrits avec le lien d'un partenaire (un an de Premium offert)
   const inscrits = codes.length ? await lire(sb.from("parrainages").select("code").in("code", codes.map((c) => c.code)).limit(5000)) : [];
   const clients = (partenaire) => inscrits.filter((i) => i.code === codes.find((c) => c.partenaire_id === partenaire)?.code).length;

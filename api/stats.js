@@ -16,7 +16,7 @@
 //   GET /api/stats?type=demandes_equipements → équipements que les utilisateurs aimeraient connecter (Pilotage → Activité)
 //   GET|POST /api/stats?type=trouver_un_pro → « Trouver un pro » : partenaires, demandes, prix des contacts (prosPilotage.cjs, Pilotage → Activité)
 
-const { verifiedUserId, compteExclu, ADMIN_EMAILS } = require("./auth.cjs");
+const { verifiedUserId, compteExclu, adresseExclue, ADMIN_EMAILS } = require("./auth.cjs");
 
 const { createClerkClient } = require("@clerk/backend");
 const { createClient }      = require("@supabase/supabase-js");
@@ -664,14 +664,14 @@ async function fetchParcours() {
         if (data.length < 1000) return lignes;
       }
     };
-    const [visites, evenements, attente] = await Promise.all([
+    const [visites, evenements, inscrites] = await Promise.all([
       lire(() => sb.from("site_visits").select("path, source, pays, langue, created_at").eq("signed_in", false).gte("created_at", depuis).order("created_at")),
       lire(() => sb.from("funnel_events").select("step, path, meta, visite, created_at")
         .in("step", ["page_view", "conseils_vue", "premium_souscrit", "premium_retracte", ...ETAPES_2211, ...ETAPES_INSCRIPTION, ...ETAPES_CALENDRIER, ...ETAPES_EMAIL, "app_telecharger"])
         .gte("created_at", depuis).order("created_at")),
-      lire(() => sb.from("pros_attente").select("source, created_at").gte("created_at", depuis).order("created_at")),
+      lire(() => sb.from("pros_attente").select("email, source, created_at").gte("created_at", depuis).order("created_at")),
     ]);
-    return { visites, evenements, attente };
+    return { visites, evenements, attente: inscrites.filter((a) => !adresseExclue(a.email)) };
   } catch (e) {
     console.warn("stats-users parcours:", e.message);
     return null;
