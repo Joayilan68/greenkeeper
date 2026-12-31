@@ -3285,3 +3285,7 @@ du premier onglet).
   proposée : 6/01, avec la campagne des soldes. À corriger avant (STA) : pour un visiteur de ces deux pays, les pages du site affichent encore le prix
   avec le code et la boutique française de LawnMaster, alors que le code n'y marche pas (dans l'app, c'est déjà juste). Soldes : du 2 au 31/01 en
   Belgique, du 2 au 30/01 au Luxembourg.
+  Précision de Jordan le même jour : profiter des soldes de ces deux pays, qui commencent avant celles de la France, et promouvoir pendant les
+  soldes, dans tous les pays ouverts, notre tarif de 12,99 € par an. À dire « offre d'hiver » (jamais « soldes » pour un abonnement) : 12,99 € la
+  première année jusqu'au 25/02, puis 24,99 € par an en France ; en Belgique et au Luxembourg, l'annuel s'arrête tout seul au bout d'un an.
+  Date proposée avancée : go demandé le 2/01, premières publications dès le 3/01.
