@@ -3280,3 +3280,8 @@ du premier onglet).
   fermés en Chine du 5 au 13/02). Pour la même raison, les premiers résultats Awin leur sont donnés fin février, et non mi-février.
 - 31/12/2026 — LawnMaster : réponse envoyée par Jordan le soir (code et photos en ligne, 3 questions : baisse pendant les soldes, pub payante avec leurs
   tondeuses, code en Belgique et au Luxembourg ; réponse souhaitée pour le 6/01).
+- 01/01/2027 — Belgique et Luxembourg : décision de Jordan d'avancer le lancement (prévu le 15/02) dès que les derniers guides sont traduits, avec une
+  communication sur les robots tondeuses : LawnMaster par Awin, et par Amazon les marques qui se relient à l'app (Husqvarna, Gardena smart). Date
+  proposée : 6/01, avec la campagne des soldes. À corriger avant (STA) : pour un visiteur de ces deux pays, les pages du site affichent encore le prix
+  avec le code et la boutique française de LawnMaster, alors que le code n'y marche pas (dans l'app, c'est déjà juste). Soldes : du 2 au 31/01 en
+  Belgique, du 2 au 30/01 au Luxembourg.
