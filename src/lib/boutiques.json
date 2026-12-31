@@ -20,6 +20,6 @@
     { "id": "batterie-34", "type": "batterie", "label": "Tondeuse à batterie 24 V, 34 cm, 2 batteries", "prix": 219.99, "coupe": [2, 7], "surfaceMax": 300, "mulching": true, "page": "lawnmaster-24v-lawnmower" },
     { "id": "batterie-37", "type": "batterie", "label": "Tondeuse à batterie 24 V, 37 cm, 2 batteries", "prix": 239.99, "coupe": [2.2, 7.2], "surfaceMax": 300, "mulching": true, "page": "lawnmaster-24v-37cm-lawn-mower" },
     { "id": "batterie-41", "type": "batterie", "label": "Tondeuse à batterie 48 V, 41 cm, 2 batteries", "prix": 289.99, "coupe": [2.2, 7.2], "surfaceMin": 200, "surfaceMax": 450, "mulching": true, "page": "lawnmaster-48v-cordless-41cm-lawn-mower" },
-    { "id": "robot-800", "type": "robot", "label": "Robot tondeuse à caméra, sans fil périphérique", "marque": "LawnMaster OcuMow 18 Plus", "prix": 599.99, "coupe": [2, 8], "surfaceMin": 100, "surfaceMax": 800, "mulching": true, "page": "lawnmaster-vbrm18amid4r-plus-ocumow-18-mx-24v-autocharging-vision-app-control-robot-mower-with-docking-station-800m" }
+    { "id": "robot-800", "type": "robot", "label": "Robot tondeuse à caméra, sans fil périphérique", "marque": "LawnMaster OcuMow 18 Plus", "prix": 599.99, "coupe": [2, 8], "surfaceMin": 100, "surfaceMax": 800, "mulching": true, "guidage": "camera", "page": "lawnmaster-vbrm18amid4r-plus-ocumow-18-mx-24v-autocharging-vision-app-control-robot-mower-with-docking-station-800m" }
   ]
 }

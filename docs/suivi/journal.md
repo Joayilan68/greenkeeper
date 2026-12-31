@@ -3209,3 +3209,7 @@ du premier onglet).
   côté d'un produit Amazon dans l'app, les articles et les réponses de Bob ; à la place, une fourchette « Budget à prévoir » pour une liste
   (kit de saison, plan de printemps) et le prix payé saisi par l'utilisateur ; phrase exacte d'Amazon en français, anglais et allemand ;
   tondeuses des articles classées par surface, prix de LawnMaster datés. Prod : un seul go pour tous les changements Amazon, avant le 6/01.
+- 31/12/2026 (nuit) — Campagne « soldes robots » : nouveau guide « Quel robot tondeuse choisir ? » sur la STA, avec « Trouvez votre robot en
+  2 questions » (surface et gazon ; 7 robots : LawnMaster, Ecovacs, et 3 qui se relient à l'app, Husqvarna et Gardena), adresse courte
+  `mongazon360.fr/robot`, versions anglaise et allemande sans achat. À valider par Jordan avec la mise en prod : critères ajoutés à la base
+  (pente, passages étroits, guidage par câble, satellite, laser ou caméra, contenu de la boîte). Prod : même go que les changements Amazon.

@@ -31,13 +31,14 @@ import ouverture from "../api/ouverture.cjs";
 import { accueilStatique } from "./accueilStatique.mjs";
 import { pagesLegales } from "./legalStatique.mjs";
 import { CATALOGUE, TONDEUSES } from "./materielArticle.mjs";
+import { tableauRobots } from "./choixRobot.mjs";
 
 const SITE  = "https://mongazon360.fr";
 // Site de STA réduit (décision de Jordan du 21/12/2026, plan de stockage) : sur une préversion (STA), le site ne garde que
 // 4 articles de test, sans le kit presse ; l'app reste identique à la prod (tous les articles lus dans l'app, /conseils.json
 // lu par l'accueil et Bob). Les contrôles du build portent toujours sur tous les articles.
 const PREVERSION = process.env.VERCEL_ENV === "preview";
-const ARTICLES_STA = ["pelouse-en-fevrier", "preparer-pelouse-printemps", "quand-tondre-pelouse", "scarifier-pelouse"];
+const ARTICLES_STA = ["pelouse-en-fevrier", "preparer-pelouse-printemps", "quand-tondre-pelouse", "quel-robot-tondeuse-choisir"];
 const surLeSite = (a) => !PREVERSION || ARTICLES_STA.includes(a.slug);
 const pages = JSON.parse(readFileSync("src/lib/seoPages.json", "utf8"));
 const base  = readFileSync("dist/index.html", "utf8");
@@ -215,9 +216,10 @@ for (const { code } of langues) enLangue(code, () => {
       enFrancais() ? a : { ...a, html: lierArticles(a.html, slug => traduit.has(slug) && `${guides}/${traduit.get(slug).slug}`) },
       autres(liste.filter(o => surLeSite(source(o)))), versions(a)));
     if (!app) continue;
-    // L'encadré « Le matériel conseillé » n'est pas dans la lecture de l'app : un lien vers lui y redevient du texte
+    // L'encadré « Le matériel conseillé » n'est pas dans la lecture de l'app : un lien vers lui y redevient du texte, et le choix du
+    // robot, un tableau après « En bref »
     const html = (enFrancais() ? a.html : lierArticles(a.html, slug => traduit.has(slug) && `/lire/${slug}`)).replace(/<a href="#materiel">(.*?)<\/a>/g, "$1");
-    ecrire(`${app}/${source(a).slug}.json`, JSON.stringify({ ...fiche(a), parties: decouper(html),
+    ecrire(`${app}/${source(a).slug}.json`, JSON.stringify({ ...fiche(a), parties: decouper(html).map((p, i) => p + (!i && a.tondeuses === "comparateur" ? tableauRobots() : "")),
       themes: themesArticle(a).map(t => t.id), autres: autres(liste).map(o => ({ slug: source(o).slug, title: typo(o.title), description: typo(o.description), date: o.date })) }));
   }
 });

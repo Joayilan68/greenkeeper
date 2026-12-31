@@ -214,6 +214,11 @@
       "permanent": true
     },
     {
+      "source": "/robot",
+      "destination": "/conseils/quel-robot-tondeuse-choisir?utm_source=instagram&utm_medium=social&utm_campaign=soldes-robot#materiel",
+      "permanent": false
+    },
+    {
       "source": "/en",
       "destination": "/en/guides",
       "permanent": false

@@ -676,13 +676,19 @@
   avantages en nature compris ; les conseils de l'app ne changent pas.
 - Campagne « soldes robots » (demande de Jordan du 30/12/2026 : priorité 1, 1er levier financier de l'année) : du 6/01 au 9/02/2027, dates
   des soldes d'hiver, une publication par jour sur les robots tondeuses, en plus des 4 de la semaine et validée comme elles. Lien vers notre
-  page des robots, jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
+  page des robots (point suivant), jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
   les Husqvarna Automower reliés au Wi-Fi ou au réseau mobile et les Gardena « smart » ; l'app propose, l'utilisateur valide d'un geste :
   jamais « sans intervention » tant que le mode automatique n'existe pas (prévu au 1er robot de testeur). LawnMaster et Ecovacs ne s'y
   connectent pas : le dire. Coupe au plus haut : Gardena smart SILENO free 4,5 cm (notice), la plupart des Husqvarna 6 cm, LawnMaster 8 cm ;
   un robot qui coupe trop court pour un gazon est présenté comme tel (base, « Tonte Précise »). Ni prix, ni promotion, ni « en soldes »
   pour un produit sans l'avoir vérifié le jour même. Pub : les 50 € de janvier, à partir du 11/01, 5 € par jour pendant 5 jours si 5 clics
   vers une boutique sont là, 25 € de plus après une vente ou 15 clics, arrêt à 50 € sans vente.
+- Guide « Quel robot tondeuse choisir ? » (STA, 31/12/2026) : « Trouvez votre robot en 2 questions » (surface, gazon), à la place de
+  l'encadré du matériel (`tondeuses: comparateur`, `scripts/choixRobot.mjs`), avec les robots du catalogue, de LawnMaster et ceux qui se
+  relient à l'app (`ROBOTS_RELIES`, `amazonProducts.js` : jamais choisis d'eux-mêmes par l'app, ils coupent court). Avis tiré des hauteurs de
+  la base, calculé au build ; ordre écrit sur la page : assez haut pour le gazon, puis la surface la plus proche, jamais la commission. Lien
+  direct : `#materiel` ; seulement les robots reliés : `?relie=1#materiel` ; adresse courte pour Instagram et les visuels :
+  `mongazon360.fr/robot`. Le 10/02/2027 : retirer sa partie « Soldes d'hiver » et la ligne de son « En bref ».
 - Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
   minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
   `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le

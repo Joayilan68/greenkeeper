@@ -6,6 +6,7 @@ import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID, LIEN_PLAY } from 
 import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocMateriel } from "./materielArticle.mjs";
+import { comparateurRobots, CSS_ROBOTS } from "./choixRobot.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { adresse, ARTICLES, aTraduire, avecApp, ecranApp, enFrancais, enLangue, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
 const SITE = "https://mongazon360.fr";
@@ -339,7 +340,7 @@ export function decouper(html) {
     : [html.slice(0, apresBref), html.slice(apresBref)];
 }
 
-// apresBref : bloc placé juste après « En bref », avant le 1er encart (sommaire de l'article sur téléphone)
+// apresBref : bloc placé juste après « En bref », avant le 1er encart (choix du robot, sommaire de l'article sur téléphone)
 function avecEncarts(article, [haut, milieu], apresBref) {
   const [debut, suite, fin] = decouper(article.html), campagne = article.slug, slug = cle(article);
   if (!avecApp()) return debut + apresBref + (ARTICLES_DATES.includes(slug) ? encartCalendrier() : "") + suite + (fin || "");
@@ -494,13 +495,14 @@ ${bandeau(a.slug)}</div></section>`;
       : `<span class="vignette" aria-hidden="true">${iconeTheme(ids)}</span>`;
     return `<a class="fiche" href="${guides}/${o.slug}">${img}<span class="c"><span class="et">${etiquette(ids, o.saison)}</span><b>${typo(esc(o.title))}</b><span class="d">${typo(esc(o.description))}</span></span></a>`;
   }).join("")}</div></section>` : "";
+  const robots = a.tondeuses === "comparateur"; // choix du robot en 2 questions, à la place de l'encadré du matériel
   const body = `<div class="colonnes"><div class="col">
 <article>${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" />` : ""}
-${enCartes(avecEncarts(a, themes, sommaireTel))}</article>${enFrancais()
-  ? encartPro(a.slug) + blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug)) + encartEmail(`conseils/${a.slug}`) : ""}${encartFin}${lies}</div>
+${enCartes(avecEncarts(a, themes, (robots ? comparateurRobots() : "") + sommaireTel))}</article>${enFrancais()
+  ? encartPro(a.slug) + (robots ? "" : blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug))) + encartEmail(`conseils/${a.slug}`) : ""}${encartFin}${lies}</div>
 ${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
-    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (avecDates(cle(a)) ? CSS_DATES : "") + (enFrancais() ? CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
+    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (avecDates(cle(a)) ? CSS_DATES : "") + (robots ? CSS_ROBOTS : "") + (enFrancais() ? CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
 }
 
 // ── Pages « Qui sommes-nous », « Devenir partenaire » et « Presse », au style des articles ────────────────────────────

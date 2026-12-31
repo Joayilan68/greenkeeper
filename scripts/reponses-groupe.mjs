@@ -56,6 +56,7 @@ const MOTS_CLES = {
   "quand-semer-gazon": "semer semis semé période date graines",
   "quand-tondre-pelouse": "tondre tonte fréquence pluie heure",
   "quel-gazon-choisir": "choisir variété graines semences type mélange ray-grass fétuque pâturin rustique sport",
+  "quel-robot-tondeuse-choisir": "robot acheter achat choisir soldes automower husqvarna gardena ecovacs lawnmaster câble satellite",
   "regarnir-gazon-automne": "regarnir regarnissage sursemis trous clairsemé clairsemée dégarni dégarnie nues",
   "renover-pelouse": "rénover rénovation abîmée refaire sursemis clairsemée",
   "robot-tondeuse-reglages-entretien": "robot automower husqvarna gardena worx landroid navimow mammotion lames hérisson hérissons",

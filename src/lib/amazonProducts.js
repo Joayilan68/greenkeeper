@@ -29,17 +29,26 @@ const TONDEUSES = {
   },
   robot: {
     type: 'robot', label: 'Robot tondeuse sans fil périphérique', marque: 'Ecovacs GOAT O800', prix: 699,
-    url: url('Ecovacs GOAT O800 RTK robot tondeuse'), coupe: [3, 8], surfaceMax: 800, mulching: true,
+    url: url('Ecovacs GOAT O800 RTK robot tondeuse'), coupe: [3, 8], surfaceMax: 800, mulching: true, guidage: 'satellite_laser',
   },
   robotGrand: {
     type: 'robot', label: 'Robot tondeuse sans fil périphérique', marque: 'Ecovacs GOAT A1600', prix: 1499,
-    url: url('Ecovacs GOAT A1600 LiDAR robot tondeuse'), coupe: [3, 9], surfaceMin: 800, surfaceMax: 1600, mulching: true,
+    url: url('Ecovacs GOAT A1600 LiDAR robot tondeuse'), coupe: [3, 9], surfaceMin: 800, surfaceMax: 1600, mulching: true, guidage: 'laser',
   },
   robotTresGrand: {
     type: 'robot', label: 'Robot tondeuse sans fil périphérique', marque: 'Ecovacs GOAT A3000', prix: 2299,
-    url: url('Ecovacs GOAT A3000 LiDAR robot tondeuse'), coupe: [3, 9], surfaceMin: 1600, surfaceMax: 3000, mulching: true,
+    url: url('Ecovacs GOAT A3000 LiDAR robot tondeuse'), coupe: [3, 9], surfaceMin: 1600, surfaceMax: 3000, mulching: true, guidage: 'laser',
   },
 };
+
+// Robots qui se relient à l'app (équipements connectés, Premium), proposés par le seul guide « Quel robot tondeuse choisir ? »
+// (scripts/choixRobot.mjs) : ils coupent court, l'app ne les choisit donc jamais d'elle-même. Fiches de husqvarna.com/fr et de
+// gardena.com/fr lues le 30/12/2026.
+export const ROBOTS_RELIES = [
+  { marque: 'Husqvarna Automower Aspire R4', url: url('Husqvarna Automower Aspire R4'), coupe: [2, 4.5], surfaceMax: 400, guidage: 'cable' },
+  { marque: 'GARDENA smart SILENO free', url: url('GARDENA smart SILENO free'), coupe: [2.5, 4.5], surfaceMax: 1200, surfaces: 'de 600 à 1 200 m² selon le modèle', guidage: 'satellite' },
+  { marque: 'Husqvarna Automower 320 NERA', url: url('Husqvarna Automower 320 NERA'), coupe: [2, 6], surfaceMax: 3300, guidage: 'satellite' },
+];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CATALOGUE

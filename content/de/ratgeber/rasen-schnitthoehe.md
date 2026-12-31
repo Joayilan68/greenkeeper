@@ -81,7 +81,7 @@ Die Zahlen am Hebel des Rasenmähers (zum Beispiel 1 bis 7) entsprechen nicht im
 
 ## Und der Mähroboter?
 
-Ein Mähroboter schneidet jeden Tag ein wenig ab: Damit hält er die Drittelregel von selbst ein. Stell ihn **auf dieselbe Spanne** wie oben ein und im Sommer etwas höher (siehe [Mähroboter: Einstellungen und Pflege](/conseils/robot-tondeuse-reglages-entretien)).
+Ein Mähroboter schneidet jeden Tag ein wenig ab: Damit hält er die Drittelregel von selbst ein. Stell ihn **auf dieselbe Spanne** wie oben ein und im Sommer etwas höher (siehe [Mähroboter: Einstellungen und Pflege](/conseils/robot-tondeuse-reglages-entretien)). Viele Roboter mähen für einen Universalrasen nicht hoch genug: Prüfe das vor dem Kauf (siehe [welcher Mähroboter zu dir passt](/conseils/quel-robot-tondeuse-choisir)).
 
 ## Häufige Fragen
 
