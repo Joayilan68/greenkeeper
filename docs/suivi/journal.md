@@ -3278,3 +3278,5 @@ du premier onglet).
   sur une photo, dernière tonte de novembre dans le score, règle de l'arrosage d'un semis.
 - 31/12/2026 — LawnMaster (demande de Jordan) : souhaiter le Nouvel An chinois à la marque le mercredi 3/02/2027 (Nouvel An le samedi 6/02, bureaux
   fermés en Chine du 5 au 13/02). Pour la même raison, les premiers résultats Awin leur sont donnés fin février, et non mi-février.
+- 31/12/2026 — LawnMaster : réponse envoyée par Jordan le soir (code et photos en ligne, 3 questions : baisse pendant les soldes, pub payante avec leurs
+  tondeuses, code en Belgique et au Luxembourg ; réponse souhaitée pour le 6/01).
