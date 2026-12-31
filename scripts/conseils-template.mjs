@@ -270,7 +270,7 @@ export const encart = (theme, position, campagne, fin = false) => `<aside class=
 // et ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
 // ouverte. Pas en anglais, dont la page n'a qu'une zone, sans recherche.
 export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "regarnir-pelouse-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
-  "calendrier-entretien-pelouse", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
+  "calendrier-entretien-pelouse", "pelouse-en-janvier", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
 const avecDates = (slug) => ouverture.ouvert("alerteTonte") && avecApp() && langueSite().code !== "en" && ARTICLES_DATES.includes(slug);
 // Langue où l'app n'est pas encore ouverte : le calendrier est le seul encart, en haut de ces articles, en bas des autres, et dans la
 // colonne de l'ordinateur

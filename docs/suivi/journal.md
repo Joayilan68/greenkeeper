@@ -3224,3 +3224,8 @@ du premier onglet).
   recette ; aucune vraie demande pour l'instant, côté particuliers comme côté paysagistes. Correction sur la STA : la tuile et la ligne « Besoin
   d'un pro ? » du parcours d'acquisition ne comptent plus nos propres adresses (même règle que les comptes exclus des statistiques, étendue à
   notre domaine). Prod avec la page des robots.
+- 31/12/2026 — Guide « Pelouse en janvier » amélioré avant le 1er janvier (prévu le 5/01), en ligne en français : il répond d'abord à « peut-on
+  semer en janvier ? », la question la plus tapée dans Google pour ce guide (553 affichages et 7 clics en décembre, position 6,8). Dates de
+  semis par région, ce qui se prépare dès maintenant (gazon, quantité de graines, plaques), « J'ai semé en janvier : que faire ? ». Versions
+  anglaise et allemande écrites le même jour : reste 7 guides à traduire. Sur la STA, « Les dates de votre commune » y prend la place du 1er
+  encart, comme dans « Pelouse en février » (13 articles) : prod avec la page des robots.
