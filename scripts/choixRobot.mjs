@@ -10,13 +10,12 @@ import AMAZON_PRODUCTS, { ROBOTS_RELIES } from "../src/lib/amazonProducts.js";
 import { atteint } from "../src/lib/tondeuses.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { esc, typo } from "./conseils-template.mjs";
-import { BOUTIQUE, MENTION_AMAZON, TONTE, euros, nombre, scriptBoutique } from "./materielArticle.mjs";
+import { BOUTIQUE, codeBoutique, MENTION_AMAZON, PRIX_RELEVES, TONDEUSES_BOUTIQUE, TONTE, euros, nombre, scriptBoutique } from "./materielArticle.mjs";
 
 const GAZONS = [["universel", "Universel, ou je ne sais pas"], ["sport", "Sport et jeux"], ["ombre", "À l'ombre"], ["ornemental", "Ornement"],
   ["sec", "Sec ou rustique"], ["chaud", "Gazon chaud (bermuda)"]];
 const GUIDAGES = { cable: "câble périphérique à poser", satellite: "sans câble, guidé par satellite", satellite_laser: "sans câble, guidé par satellite et laser",
   laser: "sans câble, guidé par laser et, selon la version, par satellite", camera: "sans câble, guidé par caméra" };
-const relevees = new Date(BOUTIQUE.prixLe).toLocaleDateString("fr-FR");
 
 // [note, avis] d'un robot pour un gazon : 3 toute l'année, 2 du printemps à l'automne, 1 au printemps ou en automne seulement, 0 jamais
 function avis({ coupe }, gazon) {
@@ -32,18 +31,18 @@ function avis({ coupe }, gazon) {
 const amazon = [...new Set(Object.values(AMAZON_PRODUCTS.tonte.tiers).flat())].filter(p => p.type === "robot");
 const plage = (p) => p.coupe[1] - p.coupe[0];
 const ROBOTS = [
-  ...(ouverture.ouvert("boutique") ? BOUTIQUE.tondeuses.filter(p => p.type === "robot").map(p => ({ ...p, url: BOUTIQUE.adresse + p.page, boutique: true })) : []),
+  ...TONDEUSES_BOUTIQUE.filter(p => p.type === "robot").map(p => ({ ...p, boutique: true })),
   ...amazon, ...ROBOTS_RELIES.map(p => ({ ...p, relie: true })),
 ].map(p => ({ ...p, avis: Object.fromEntries(GAZONS.map(([g]) => [g, avis(p, g)])) }))
   .sort((a, b) => b.avis.universel[0] - a.avis.universel[0] || a.surfaceMax - b.surfaceMax || plage(b) - plage(a));
 
 const surface = (p) => p.surfaces || `jusqu'à ${nombre(p.surfaceMax)} m²`;
 const coupe = (p) => `${p.coupe.map(n => nombre(n)).join(" à ")} cm`;
-const carte = (p) => `<div class="robot"><h3>${esc(p.marque)}</h3>${p.relie ? `<span class="relie">📲 Se relie à l'app Mongazon360</span>` : ""}
+const carte = (p) => `<div class="robot">${p.photo ? `<img src="${p.photo}" alt="${esc(p.marque)}" width="120" height="120" loading="lazy" />` : ""}<h3>${esc(p.marque)}</h3>${p.relie ? `<span class="relie">📲 Se relie à l'app Mongazon360</span>` : ""}
 <p class="faits">Coupe de ${coupe(p)} · ${surface(p)} · ${GUIDAGES[p.guidage]}</p><p class="avis" data-note="${p.avis.universel[0]}">${p.avis.universel[1]}</p>
 <p class="voir"><a class="btn" href="${esc(p.url)}" target="_blank" ${p.boutique ? `rel="sponsored noopener" data-boutique="${esc(p.id)}"`
   : `rel="sponsored noopener noreferrer" data-amazon="robot : ${esc(p.marque)}"`}>Voir ${p.boutique ? `chez ${BOUTIQUE.nom}` : "sur Amazon"} ›</a>${p.boutique
-  ? ` <span>${euros(p.prix)}, prix relevé le ${relevees}</span>` : ""}</p></div>`;
+  ? ` <span>${p.prixCode ? `<b>${euros(p.prixCode)}</b> avec le code, ${euros(p.prix)} sans, prix relevés` : `${euros(p.prix)}, prix relevé`} le ${PRIX_RELEVES}</span>` : ""}</p>${p.boutique ? codeBoutique() : ""}</div>`;
 
 export const comparateurRobots = () => typo(`<section class="robots" id="materiel"><h2>Trouvez votre robot en 2\u00a0questions</h2>
 <form><label>Surface à tondre<span><input name="surface" type="number" inputmode="numeric" min="1" step="1" placeholder="300" /> m²</span></label>
@@ -52,7 +51,7 @@ export const comparateurRobots = () => typo(`<section class="robots" id="materie
 <p class="bilan" role="status">Robots classés pour un gazon universel.</p>
 <p class="mention">Liens partenaires, sans surcoût pour vous. ${MENTION_AMAZON}</p>
 <div class="liste">${ROBOTS.map(carte).join("")}</div>
-<small>Comparaison faite sur les fiches des fabricants, relevées le ${relevees}, sans essai de notre part. Ordre : les robots assez hauts pour votre gazon, puis la surface la plus proche de la vôtre ; nos commissions n'y changent rien.</small></section>`)
+<small>Comparaison faite sur les fiches des fabricants, relues le 30/12/2026, sans essai de notre part. Photo : LawnMaster. Ordre : les robots assez hauts pour votre gazon, puis la surface la plus proche de la vôtre ; nos commissions n'y changent rien.</small></section>`)
   + `<script>(function(){var R=${JSON.stringify(ROBOTS.map(p => ({ s: p.surfaceMax, r: p.relie ? 1 : 0, p: plage(p), a: Object.fromEntries(Object.entries(p.avis).map(([g, [n, texte]]) => [g, [n, typo(texte)]])) }))).replace(/</g, "\\u003c")},
 b=document.getElementById("materiel"),f=b.querySelector("form"),l=b.querySelector(".liste"),e=[].slice.call(l.children),dit=b.querySelector(".bilan");
 function pl(n,un,plusieurs){return n+"\\u00a0"+(n>1?plusieurs:un);}
@@ -89,5 +88,6 @@ export const CSS_ROBOTS = `
 .lecture article .robot .faits{margin:4px 0;color:#3b4d41}.robot .avis{font-weight:700;color:#2e7d32}.robot .avis::before{content:"✓ "}
 .robot .avis[data-note="2"]{color:#6b5b00}.robot .avis[data-note="2"]::before{content:"≈ "}.robot .avis[data-note="0"],.robot .avis[data-note="1"]{color:#a14d00}.robot .avis[data-note="0"]::before,.robot .avis[data-note="1"]::before{content:"⚠ "}
 .robot .voir{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.lecture article .robot .voir{margin-top:10px}.robot .voir span{font-size:14px;color:#3b4d41}
+.robot img{float:right;width:120px;height:120px;margin:0 0 6px 14px;object-fit:contain}.lecture article .robot .code{margin-top:10px;padding:9px 12px;border-radius:10px;background:#fff8e1;font-size:14px}
 .robots small{display:block;margin-top:14px;font-size:12.5px;line-height:1.5;color:#5b6f61}
 @media(max-width:520px){.robots{padding:18px 16px}.robots form{grid-template-columns:1fr}.robot .btn{flex:1 0 100%;text-align:center}}`;

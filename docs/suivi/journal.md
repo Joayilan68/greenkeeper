@@ -3229,3 +3229,9 @@ du premier onglet).
   semis par région, ce qui se prépare dès maintenant (gazon, quantité de graines, plaques), « J'ai semé en janvier : que faire ? ». Versions
   anglaise et allemande écrites le même jour : reste 7 guides à traduire. Sur la STA, « Les dates de votre commune » y prend la place du 1er
   encart, comme dans « Pelouse en février » (13 articles) : prod avec la page des robots.
+- 31/12/2026 — Réponse de LawnMaster transmise par Jordan : leurs photos publiques peuvent servir telles quelles, et un code, MON10OFF, donne 10 %
+  sur toute la commande, sans date de fin, même sur un prix déjà réduit ; robot de test à revoir après les premières ventes. Code essayé sans rien
+  commander : robot de 599,99 € à 540 €, seulement pour une livraison en France. Sur la STA : photos, prix avec et sans le code, et liens qui
+  l'appliquent tout seuls, dans les guides sur la tonte, la page des robots et la page Produits de l'app ; contrôle automatique des prix, du stock et
+  du code (`scripts/controle-boutique.mjs`). La publication du 13/01 (robot de la semaine) a été refaite avec la photo de la marque et le code,
+  toujours « à valider » dans Pilotage. Prod : même go que la page des robots.

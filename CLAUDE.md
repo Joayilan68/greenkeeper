@@ -670,10 +670,18 @@
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
   produit, cookie accepté ou non). ManoMano a refusé le 30/12/2026 (ne travaille pas avec notre type d'éditeur), My Bleen n'a pas
-  répondu ; autre marchand d'Awin : même fenêtre et mêmes textes légaux, à compléter. Collaboration de contenu : robot prêté contre un test, proposé par Jordan le 26/12/2026 ; réponse transmise le 29/12 : pas de prêt pour l'instant (projet encore trop
-  petit selon leurs critères), mais oui aux contenus avec nos liens Awin, à revoir selon les résultats. Ni publication payée ni
+  répondu ; autre marchand d'Awin : même fenêtre et mêmes textes légaux, à compléter. Collaboration de contenu : robot prêté contre un test, proposé par Jordan le 26/12/2026 ; réponses transmises les 29 et 31/12 : pas de prêt pour l'instant, à revoir
+  après les premières ventes, mais oui aux contenus avec nos liens Awin. Ni publication payée ni
   exclusivité ; mention « Collaboration commerciale » sur tout contenu fait pour une marque, contrat écrit à partir de 1 000 € par an,
   avantages en nature compris ; les conseils de l'app ne changent pas.
+- Code et photos LawnMaster (accord écrit de la marque transmis par Jordan le 31/12/2026 ; STA, 31/12/2026) : le code MON10OFF donne 10 % sur
+  toute la commande, sans date de fin, même sur un prix déjà réduit, jamais avec un autre code. Il ne marche que pour une livraison en France
+  (essayé le jour même : refusé pour la Belgique, le Luxembourg, l'Allemagne et l'Autriche) : l'écrire à chaque fois. Nos liens ouvrent la
+  boutique française avec le code déjà appliqué, avec ou sans Awin (`code` de `boutiques.json`, `offreBoutique` de
+  `src/lib/cookieBoutique.mjs`) ; un jardin en Belgique ou au Luxembourg garde le prix et l'adresse sans code. Prix écrits avec et sans le code,
+  jamais un prix barré ni « au lieu de ». Code retiré par la marque : `"pays": []` dans son bloc de `boutiques.json` suffit, partout. Photos publiques de eu.cleva.com telles quelles : entières, servies à leur taille par leur site,
+  ni retouche ni rien d'écrit dessus (`public/images/boutiques`). Contrôle des prix, du stock et du code dans un panier, sans rien commander :
+  `node scripts/controle-boutique.mjs`, avant toute publication qui les cite et chaque semaine pendant les soldes.
 - Campagne « soldes robots » (demande de Jordan du 30/12/2026 : priorité 1, 1er levier financier de l'année) : du 6/01 au 9/02/2027, dates
   des soldes d'hiver, une publication par jour sur les robots tondeuses, en plus des 4 de la semaine et validée comme elles. Lien vers notre
   page des robots (point suivant), jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
