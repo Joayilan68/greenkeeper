@@ -1,9 +1,10 @@
 ---
-title: Créer une pelouse : préparer le sol et semer, étape par étape
-description: Faire une pelouse de A à Z : nettoyer, décompacter, niveler, préparer un lit de semences fin, semer 35 g/m², rouler et arroser jusqu'à la levée.
+title: Créer une pelouse : préparer le terrain et semer en 11 étapes
+description: Faire une pelouse de A à Z : quand commencer dans votre région, préparer le terrain, semer 35 g/m², rouler, puis arroser jusqu'à la levée.
 saison: printemps
 date: 2026-10-11
-maj: 2026-12-12
+maj: 2026-12-31
+app: semis, printemps, plan
 produits: regarnissage, aeration
 ---
 
@@ -11,15 +12,38 @@ Maison neuve, terrain remanié, vieille pelouse à refaire entièrement : **cré
 
 > **En bref**
 > - **Quand ?** Pendant la fenêtre de semis de votre région, au printemps ou, mieux, à la fin de l'été et en automne, avec un sol à au moins 10 °C.
+> - **Quand commencer ?** 3 à 4 semaines avant de semer : dès fin janvier dans le Sud, début mars dans l'Ouest, mi-mars dans le Centre et le Nord-Est, fin mars dans le Nord.
 > - **La préparation** : nettoyer, décompacter sur 15 à 20 cm, niveler, laisser le sol se stabiliser, affiner les 2 à 4 premiers centimètres.
 > - **Le semis** : environ 35 g/m², en deux passages croisés, graines recouvertes d'à peine 0,5 cm, puis roulage léger.
 > - **Après** : arrosage quotidien en pluie fine, première tonte vers 8 à 10 cm, premier engrais 45 à 60 jours après le semis.
 
 ## Quand créer une pelouse ?
 
-La température du sol décide : **au moins 10 °C** à quelques centimètres de profondeur, et environ 60 jours devant vous sans canicule ni gel. Selon les régions, la fenêtre d'automne court de mi-août (Nord) à mi-novembre (Corse), celle de printemps de fin février (Sud) à début juin (Nord). Les dates de votre région : [quand semer le gazon](/conseils/quand-semer-gazon).
+La température du sol décide : **au moins 10 °C** à quelques centimètres de profondeur, et environ 60 jours devant vous sans canicule ni gel. Commencez la préparation **3 à 4 semaines avant** la date de semis visée : le sol doit avoir le temps de se stabiliser.
 
-Commencez la préparation **3 à 4 semaines avant** la date de semis visée : le sol doit avoir le temps de se stabiliser.
+Au printemps, dans une année normale, cela donne :
+
+| Région | Préparez la terre | Semez dès le | Au plus tard le |
+|---|---|---|---|
+| Sud, Corse | Fin janvier | 25 février | 10 avril |
+| Sud-Ouest | Début février | 1er mars | 15 avril |
+| Ouest | Début mars | 1er avril | 15 mai |
+| Centre, Île-de-France | Mi-mars | 15 avril | 31 mai |
+| Nord-Est | Mi-mars | 15 avril | 31 mai |
+| Nord | Fin mars | 25 avril | 10 juin |
+
+**Un sol détrempé attend** : travaillez la terre quand elle s'émiette, pas quand elle colle aux outils.
+
+Votre chantier se termine trop tard pour le printemps ? Ne semez pas en plein été : la fin de l'été et l'automne sont même la meilleure période dans la plupart des régions, de mi-août (Nord) à mi-novembre (Corse). Toutes les dates sont dans [quand semer le gazon](/conseils/quand-semer-gazon), et celles de votre commune dans [le calendrier de ma pelouse](/calendrier-pelouse).
+
+## Les 11 étapes en un coup d'œil
+
+| Quand | À faire | Étapes |
+|---|---|---|
+| **3 à 4 semaines avant** | Nettoyer, décompacter, corriger le sol, niveler grossièrement | 1 à 4 |
+| **Pendant 2 à 3 semaines** | Laisser le sol se stabiliser et les mauvaises herbes lever ; choisir les graines | 5 et 8 |
+| **Juste avant de semer** | Affiner la terre, niveler, raffermir | 6 et 7 |
+| **Le jour du semis** | Semer, recouvrir, rouler, arroser | 9 à 11 |
 
 ## Étape 1 : nettoyer le terrain
 
@@ -67,7 +91,7 @@ Incorporez très légèrement les graines, sur **environ 0,5 cm**, jusqu'à 1 cm
 
 Arrosez **aussitôt en pluie fine**, puis **gardez la surface humide en permanence** pendant la germination, environ 3 semaines : un arrosage léger chaque jour, et plusieurs par temps sec et venteux, sauf s'il pleut suffisamment. Sans détremper : l'eau ne doit ni ruisseler ni stagner. Ensuite, espacez les arrosages en les rendant plus copieux, pour que les racines descendent (combien de fois par jour, combien de minutes : [arroser un semis de gazon](/conseils/arroser-semis-gazon)).
 
-Une graine qui a commencé à germer puis qui sèche est perdue : c'est la première cause d'échec.
+Une graine qui a commencé à germer puis qui sèche est perdue : ces 3 semaines sont les plus délicates.
 
 ## Les premières semaines du jeune gazon
 
@@ -89,6 +113,18 @@ Jusqu'à 2 mois, **pas d'anti-mousse ni de désherbant**, et pas de scarificatio
 6. **Tondre trop tôt**, avant 8 cm, ou fertiliser trop tôt.
 
 ## Questions fréquentes
+
+### Combien de temps faut-il pour créer une pelouse ?
+
+De 2 à 3 mois : 3 à 4 semaines pour préparer la terre, puis 6 à 8 semaines après le semis avant de l'utiliser normalement. Plus pressé ? Seul le [gazon en plaques](/conseils/gazon-en-plaques) donne une pelouse verte en un jour.
+
+### Quand préparer le terrain pour semer au printemps ?
+
+3 à 4 semaines avant la date de semis : dès fin janvier dans le Sud et en Corse, début février dans le Sud-Ouest, début mars dans l'Ouest, mi-mars dans le Centre et le Nord-Est, fin mars dans le Nord.
+
+### Comment faire une pelouse sur un terrain en friche ?
+
+Coupez et retirez la végétation, puis arrachez les vivaces (chiendent, liseron, ronces) avec leurs racines avant de travailler la terre. Laissez ensuite le sol reposer 2 à 3 semaines après le nivellement : les mauvaises herbes qui restent dans la terre lèvent, et un coup de râteau les élimine juste avant de semer.
 
 ### Combien de graines de gazon par m² ?
 

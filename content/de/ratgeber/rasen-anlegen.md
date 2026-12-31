@@ -1,24 +1,47 @@
 ---
-title: Rasen anlegen: Boden vorbereiten und säen, Schritt für Schritt
-description: Einen Rasen von A bis Z anlegen: aufräumen, Boden lockern und ebnen, ein feines Saatbett vorbereiten, 35 g pro m² säen, walzen und gießen, bis die Saat aufgeht.
+title: Rasen anlegen: Boden vorbereiten und säen in 11 Schritten
+description: Einen Rasen von A bis Z anlegen: wann du in deiner Region anfängst, wie du den Boden vorbereitest, 35 g pro m² säst, walzt und gießt.
 saison: printemps
-date: 2026-12-23
+date: 2026-12-31
 fr: creer-pelouse
+app: semis, printemps, plan
 ---
 
 Ein Neubau, ein umgegrabenes Grundstück, ein alter Rasen, der komplett neu muss: **Einen Rasen aus Samen anlegen** kann jeder, und es ist viel günstiger als Rollrasen. Ob er gelingt, entscheidet sich aber, bevor du die Tüte mit den Samen überhaupt öffnest: **Die Bodenvorbereitung macht den Rasen**. Hier ist die komplette Anleitung, vom nackten Boden bis zum ersten Mähen. Es soll schneller gehen? Mit [Rollrasen](/conseils/gazon-en-plaques) hast du an einem Tag eine grüne Fläche, aber zu deutlich höheren Kosten.
 
 > **Kurz gesagt**
 > - **Wann?** Im Aussaatfenster deiner Region, im Frühjahr oder, noch besser, im Spätsommer, bei einem Boden mit mindestens 10 °C.
+> - **Wann anfangen?** 3 bis 4 Wochen vor der Aussaat: je nach Region ab Mitte oder Ende März.
 > - **Die Vorbereitung**: aufräumen, 15 bis 20 cm tief lockern, ebnen, den Boden ruhen lassen, dann die oberen 2 bis 4 cm fein krümeln.
 > - **Die Aussaat**: etwa 35 g pro m², in zwei Durchgängen über Kreuz, die Samen mit kaum 0,5 cm Erde bedeckt, dann leicht gewalzt.
 > - **Danach**: jeden Tag mit feinem Strahl gießen, das erste Mal bei 8 bis 10 cm mähen, den ersten Dünger 45 bis 60 Tage nach der Aussaat geben.
 
 ## Wann legt man einen Rasen an?
 
-Die Bodentemperatur entscheidet: **mindestens 10 °C** in ein paar Zentimetern Tiefe und etwa 60 Tage ohne Hitzewelle und Frost vor dir. Im Frühjahr öffnet sich das Fenster je nach Region Mitte oder Ende April und schließt sich Ende Mai, in Norddeutschland am 10. Juni. Im Spätsommer, der besseren Zeit, reicht es von Mitte oder Ende August bis zum 5., 10. oder 15. September. In Lagen über 800 m gelten diese Termine nicht. Alle Termine für deine Region: [wann man Rasen säen sollte](/conseils/quand-semer-gazon).
+Die Bodentemperatur entscheidet: **mindestens 10 °C** in ein paar Zentimetern Tiefe und etwa 60 Tage ohne Hitzewelle und Frost vor dir. Fang **3 bis 4 Wochen vor** dem geplanten Aussaattermin mit der Vorbereitung an: Der Boden braucht Zeit, um sich zu setzen.
 
-Fang **3 bis 4 Wochen vor** dem geplanten Aussaattermin mit der Vorbereitung an: Der Boden braucht Zeit, um sich zu setzen.
+Im Frühjahr heißt das, in einem normalen Jahr:
+
+| Region | Boden vorbereiten | Säen ab | Spätestens bis |
+|---|---|---|---|
+| Südwestdeutschland, Luxemburg, Schweizer Mittelland | Mitte März | 15. April | 31. Mai |
+| Norddeutschland | Ende März | 25. April | 10. Juni |
+| Ostdeutschland, Bayern, Österreich | Ende März | 25. April | 31. Mai |
+
+In Lagen über 800 m gelten diese Termine nicht.
+
+**Ein durchnässter Boden muss warten**: Bearbeite die Erde, wenn sie krümelt, nicht, wenn sie am Werkzeug klebt.
+
+Wird es für das Frühjahr zu spät? Dann säe nicht mitten im Sommer: Der Spätsommer ist sogar die bessere Zeit, von Mitte oder Ende August bis zum 5., 10. oder 15. September. Alle Termine für deine Region: [wann man Rasen säen sollte](/conseils/quand-semer-gazon).
+
+## Die 11 Schritte auf einen Blick
+
+| Wann | Was du tust | Schritte |
+|---|---|---|
+| **3 bis 4 Wochen vorher** | Aufräumen, lockern, den Boden verbessern, grob ebnen | 1 bis 4 |
+| **2 bis 3 Wochen lang** | Den Boden ruhen und das Unkraut aufgehen lassen; das Saatgut wählen | 5 und 8 |
+| **Kurz vor der Aussaat** | Die Erde fein krümeln, ebnen, festigen | 6 und 7 |
+| **Am Tag der Aussaat** | Säen, bedecken, walzen, gießen | 9 bis 11 |
 
 ## Schritt 1: das Gelände aufräumen
 
@@ -66,7 +89,7 @@ Arbeite die Samen mit dem Rücken des Rechens ganz leicht ein, **etwa 0,5 cm** t
 
 Gieße **sofort mit feinem Strahl** und **halte die Oberfläche** während der Keimung **immer feucht**, etwa 3 Wochen lang: jeden Tag ein wenig, bei trockenem, windigem Wetter mehrmals am Tag, außer es regnet genug. Durchnässe den Boden nicht: Das Wasser darf weder ablaufen noch stehen bleiben. Danach gießt du seltener, dafür reichlicher, damit die Wurzeln in die Tiefe wachsen (wie oft am Tag und wie viele Minuten: [frisch gesäten Rasen bewässern](/conseils/arroser-semis-gazon)).
 
-Ein Samen, der zu keimen beginnt und dann austrocknet, ist verloren: Das ist die häufigste Ursache, wenn eine Aussaat scheitert.
+Ein Samen, der zu keimen beginnt und dann austrocknet, ist verloren: Diese 3 Wochen sind die heikelsten.
 
 ## Die ersten Wochen des jungen Rasens
 
@@ -88,6 +111,18 @@ In den ersten 2 Monaten **kein Mittel gegen Moos und kein Unkrautvernichter**, i
 6. **Zu früh mähen**, unter 8 cm, oder zu früh düngen.
 
 ## Häufige Fragen
+
+### Wie lange dauert es, einen Rasen anzulegen?
+
+2 bis 3 Monate: 3 bis 4 Wochen für die Vorbereitung des Bodens, dann 6 bis 8 Wochen nach der Aussaat, bis du ihn normal nutzen kannst. Es soll schneller gehen? Nur mit [Rollrasen](/conseils/gazon-en-plaques) hast du an einem Tag eine grüne Fläche.
+
+### Wann bereitet man den Boden für die Aussaat im Frühjahr vor?
+
+3 bis 4 Wochen vor dem Aussaattermin: ab Mitte März in Südwestdeutschland, in Luxemburg und im Schweizer Mittelland, ab Ende März in Norddeutschland, Ostdeutschland, Bayern und Österreich.
+
+### Wie legt man auf einem verwilderten Grundstück einen Rasen an?
+
+Schneide den Bewuchs ab und entferne ihn, dann zieh mehrjähriges Unkraut (Quecke, Winde, Brombeeren) samt Wurzeln heraus, bevor du die Erde bearbeitest. Nach dem Ebnen lässt du den Boden 2 bis 3 Wochen ruhen: Das Unkraut, das noch in der Erde steckt, geht auf, und du entfernst es kurz vor der Aussaat mit dem Rechen.
 
 ### Wie viel Rasensamen braucht man pro m²?
 
