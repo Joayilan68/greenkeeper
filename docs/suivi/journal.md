@@ -3276,3 +3276,5 @@ du premier onglet).
   13 → 5. Vérifiée en Suisse (7 stations de MétéoSuisse, qui mesure 2,5 à 3 jours par 100 m au printemps) et en Bavière. Proposées en même
   temps : épaisseur de terre végétale (20 à 30 cm, règles professionnelles de l'Unep), larves de cétoine (utiles, à laisser), mousse vue
   sur une photo, dernière tonte de novembre dans le score, règle de l'arrosage d'un semis.
+- 31/12/2026 — LawnMaster (demande de Jordan) : souhaiter le Nouvel An chinois à la marque le mercredi 3/02/2027 (Nouvel An le samedi 6/02, bureaux
+  fermés en Chine du 5 au 13/02). Pour la même raison, les premiers résultats Awin leur sont donnés fin février, et non mi-février.
