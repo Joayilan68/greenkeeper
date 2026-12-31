@@ -19,7 +19,7 @@ Un robot tondeuse coupe un peu d'herbe chaque jour, et la pelouse reste nette to
 
 ## La hauteur de coupe, le point le plus oublié
 
-C'est là que les robots diffèrent le plus : la coupe la plus haute va de 4,5 à 9 cm selon les modèles. Or un gazon universel, le plus courant dans les jardins, se tond entre 6 et 7 cm en été, et plus haut encore pendant une canicule. Coupé plus court, il souffre davantage de la chaleur et du manque d'eau.
+C'est là que les robots diffèrent le plus : parmi ceux que nous comparons ici, la coupe la plus haute va de 4,5 à 9 cm. Or un gazon universel, le plus courant dans les jardins, se tond entre 6 et 7 cm en été, et plus haut encore pendant une canicule. Coupé plus court, il souffre davantage de la chaleur et du manque d'eau.
 
 | Votre gazon | En été | Pendant une canicule | Coupe à chercher |
 |---|---|---|---|

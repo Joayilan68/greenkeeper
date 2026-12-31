@@ -17,7 +17,7 @@ Ein Mähroboter schneidet jeden Tag ein wenig Gras ab, und der Rasen bleibt die 
 
 ## Die Schnitthöhe wird am häufigsten vergessen
 
-Hier unterscheiden sich die Roboter am meisten: Die größte Schnitthöhe liegt je nach Modell zwischen 4,5 und 9 cm. Ein Universalrasen, der häufigste im Garten, wird im Sommer aber auf 6 bis 7 cm gemäht, bei einer Hitzewelle noch höher. Kürzer geschnitten leidet er stärker unter Hitze und Trockenheit.
+Hier unterscheiden sich die Roboter am meisten: Bei den Modellen, die wir geprüft haben, liegt die größte Schnitthöhe zwischen 4,5 und 9 cm. Ein Universalrasen, der häufigste im Garten, wird im Sommer aber auf 6 bis 7 cm gemäht, bei einer Hitzewelle noch höher. Kürzer geschnitten leidet er stärker unter Hitze und Trockenheit.
 
 | Dein Rasen | Im Sommer | Bei einer Hitzewelle | Diese Höhe brauchst du |
 |---|---|---|---|

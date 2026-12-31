@@ -3213,3 +3213,10 @@ du premier onglet).
   2 questions » (surface et gazon ; 7 robots : LawnMaster, Ecovacs, et 3 qui se relient à l'app, Husqvarna et Gardena), adresse courte
   `mongazon360.fr/robot`, versions anglaise et allemande sans achat. À valider par Jordan avec la mise en prod : critères ajoutés à la base
   (pente, passages étroits, guidage par câble, satellite, laser ou caméra, contenu de la boîte). Prod : même go que les changements Amazon.
+- 31/12/2026 (matin) — Campagne « soldes robots », accord de Jordan reçu dans la nuit pour la page des robots, le retrait des prix Amazon et les
+  publications : les 10 publications du 7 au 16/01, une par jour à 12 h en plus des 4 habituelles, sont dans Pilotage → Réseaux, « à valider »
+  (lots du 3 et du 10 janvier). 9 visuels et une vidéo de Bob de 41 s, « Il pleut ? Ton robot se repose » (8/01). Sujets : le robot en 2 questions,
+  la vidéo, 3 réflexes avant d'acheter en soldes (source : Institut national de la consommation), avec ou sans câble, hauteur de coupe, ce que Bob
+  propose à un robot relié à l'app, le robot de la semaine (LawnMaster, « Collaboration commerciale »), le reste de l'entretien, les hérissons la
+  nuit, la question du samedi. Toutes mènent à notre page des robots (`mongazon360.fr/robot`), à mettre en production avant le 7/01, sauf celle du
+  14/01, qui mène à l'app. Une vidéo de Bob peut maintenant montrer une vraie capture de l'app et finir sur une adresse courte.

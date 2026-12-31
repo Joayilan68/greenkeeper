@@ -17,7 +17,7 @@ A robot mower cuts a little grass every day, and the lawn stays neat all season.
 
 ## Cutting height: the point most people miss
 
-This is where robots differ most: the highest cut ranges from 4.5 to 9 cm depending on the model. Yet an all-purpose lawn, the most common one in gardens, is mown at 6–7 cm in summer, and higher still in a heatwave. Cut shorter, it suffers more from the heat and the lack of water.
+This is where robots differ most: among the models we checked, the highest cut ranges from 4.5 to 9 cm. Yet an all-purpose lawn, the most common one in gardens, is mown at 6–7 cm in summer, and higher still in a heatwave. Cut shorter, it suffers more from the heat and the lack of water.
 
 | Your lawn | In summer | In a heatwave | Cut to look for |
 |---|---|---|---|
