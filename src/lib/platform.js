@@ -65,12 +65,6 @@ export function isIOS() {
   return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
 }
 
-// Famille d'appareil pour les statistiques anonymes (Pilotage → Activité)
-export function deviceInfo() {
-  const os = isIOS() ? "ios" : /Android/i.test(navigator.userAgent || "") ? "android" : "ordinateur";
-  return { os, installed: isStandalone() };
-}
-
 // Robots (moteurs de recherche, outils de test Google/Search Console, navigateurs automatisés) :
 // ils exécutent les pages mais ne doivent pas compter dans les visites ni l'entonnoir.
 // Même expression dans scripts/conseils-template.mjs (pages Conseils).
@@ -88,4 +82,4 @@ export const enProduction = () => typeof location !== "undefined" && ["mongazon3
 // déclarer ne font aucun de ces gestes (relevés du 30/11 au 7/12/2026 ; décision de Jordan du 7/12/2026). Pas le simple
 // mouvement de souris : le navigateur en envoie un de lui-même au chargement de la page, robot compris.
 export const GESTES_HUMAINS = ["wheel", "touchstart", "pointerdown", "keydown"];
-export const CLE_HUMAIN = "mg360_humain"; // geste déjà fait dans l'onglet (sessionStorage, partagé avec les pages Conseils)
+export const CLE_HUMAIN = "mg360_humain"; // geste déjà fait (mémoire de la mesure, partagée avec les pages Conseils)

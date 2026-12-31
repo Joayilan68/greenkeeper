@@ -3,18 +3,18 @@
 // sur la page (GESTES_HUMAINS de platform.js) : des robots qui exécutent les pages sans se déclarer (visites « directes »
 // sur ordinateur, une page par appareil, la nuit comprise : relevés du 30/11 au 7/12/2026) ne sont plus comptés
 // (décision de Jordan du 7/12/2026). Une mesure demandée avant le geste attend ; sans geste, elle ne part pas. Le geste
-// vaut pour tout l'onglet (sessionStorage, même clé que les pages Conseils).
+// vaut pour tout l'onglet (même clé que les pages Conseils), ou pour la page là où la mesure ne garde rien (mesureAudience.js).
 import { GESTES_HUMAINS, CLE_HUMAIN } from "./platform";
+import { MESURE } from "./mesureAudience";
 
-let humain = false;
-try { humain = sessionStorage.getItem(CLE_HUMAIN) === "1"; } catch { /* stockage indisponible : on attend le geste */ }
+let humain = MESURE.memoire().getItem(CLE_HUMAIN) === "1";
 const enAttente = [];
 
 function marquer() {
   if (humain) return;
   humain = true;
   GESTES_HUMAINS.forEach(g => window.removeEventListener(g, marquer, true));
-  try { sessionStorage.setItem(CLE_HUMAIN, "1"); } catch { /* non bloquant */ }
+  MESURE.garder(CLE_HUMAIN, "1");
   enAttente.splice(0).forEach(f => { try { f(); } catch { /* non bloquant */ } });
 }
 
