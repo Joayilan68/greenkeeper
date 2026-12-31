@@ -3241,3 +3241,6 @@ du premier onglet).
   tableaux des guides lisibles sur téléphone, « Les dates de votre commune » dans « Regarnir sa pelouse au printemps » et « Pelouse en janvier »,
   gabarits du site anglais et allemand (fermé), tuile « Trouver un pro » sans nos essais. Base de connaissances : critères de choix d'un robot (« Règles complémentaires » n° 24), validés avec ce go. Accord permanent
   de Jordan : le prix d'une tondeuse LawnMaster est corrigé sur le site dès qu'il change ; il en est informé.
+- 31/12/2026 — Mesure d'audience passée sur la STA : hors de France, elle ne garde plus rien sur l'appareil du visiteur (en France, rien ne change). Trois
+  passages des textes légaux changent (confidentialité 5.1 et 5.2, cookies), à valider par Jordan avant la mise en prod, qui doit précéder l'ouverture du
+  site anglais et allemand et le lancement en Belgique. Essais : 58 suites courantes et 19 suites de la version de production, toutes bonnes.
