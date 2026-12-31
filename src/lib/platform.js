@@ -15,7 +15,7 @@
 // (Gmail, app Google…) est celui d'une app où un lien a été touché : c'est un navigateur, où Premium peut s'acheter.
 export const PAQUET_ANDROID = "fr.mongazon360.app";
 export const LIEN_PLAY = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`;
-const ouverteParNotreApp = () => (document.referrer || "").startsWith(`android-app://${PAQUET_ANDROID}`);
+export const ouverteParNotreApp = () => (document.referrer || "").startsWith(`android-app://${PAQUET_ANDROID}`);
 
 /**
  * Détecte si l'application s'exécute dans le TWA Android (packagée pour le
@@ -37,16 +37,6 @@ export function isAndroidTWA() {
   const isAndroidUA = /Android/i.test(navigator.userAgent || "");
 
   return ouverteParNotreApp() || (isStandalone() && isAndroidUA);
-}
-
-// App du Google Play, à distinguer de l'app installée depuis le navigateur. Chrome ne donne la page d'origine qu'à l'ouverture
-// par l'icône (ni après un rechargement, ni depuis une notification) : l'appareil s'en souvient.
-export function estAppPlay() {
-  const ouverte = ouverteParNotreApp();
-  try {
-    if (ouverte) localStorage.setItem("mg360_app_play", "1");
-    return ouverte || (isStandalone() && localStorage.getItem("mg360_app_play") === "1");
-  } catch { return ouverte; }
 }
 
 // App lancée depuis l'écran d'accueil (PWA installée, TWA) plutôt que dans un onglet

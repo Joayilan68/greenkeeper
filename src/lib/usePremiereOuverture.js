@@ -19,8 +19,8 @@ export function usePremiereOuverture() {
     faite.current = true;
     if (user.unsafeMetadata?.source) return clearCapturedUTM();
     if (Date.now() - new Date(user.createdAt || 0).getTime() < 10 * 60 * 1000) trackFunnel("signup_completed");
-    const { source, medium, campaign, referer, landingPath, capturedAt } = getCapturedUTM();
-    user.update({ unsafeMetadata: { ...user.unsafeMetadata, source, medium, campaign, referer, landingPath, utmCapturedAt: capturedAt } })
+    const { source, medium, campaign, capturedAt } = getCapturedUTM();
+    user.update({ unsafeMetadata: { ...user.unsafeMetadata, source, medium, campaign, utmCapturedAt: capturedAt } })
       .then(clearCapturedUTM, (e) => console.warn("[origine] non écrite dans le compte :", e.message));
   }, [isLoaded, user]);
 }

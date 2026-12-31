@@ -51,11 +51,11 @@ export function mesureVisite(regles) {
     garde: garde, memoire: memoire, garder: garder, lieu: lieu, appareil: appareil,
     // Première origine de la visite, gardée jusqu'à l'inscription : la première gagne. medium, campagne : à défaut de lien suivi
     arrivee: function (medium, campagne) {
-      var cle = "mg360_utm_capture", p = new URLSearchParams(location.search), origine = document.referrer || "", a = null;
+      var cle = "mg360_utm_capture", p = new URLSearchParams(location.search), a = null;
       try { a = JSON.parse(memoire().getItem(cle)); } catch (e) { /* illisible : reprise à zéro */ }
       if (a) return a;
-      a = { source: sourceVisite(regles, p.get("utm_source"), origine), medium: p.get("utm_medium") || medium || "", campaign: p.get("utm_campaign") || campagne || "",
-        referer: origine, landingPath: location.pathname + location.search, capturedAt: new Date().toISOString() };
+      a = { source: sourceVisite(regles, p.get("utm_source"), document.referrer), medium: p.get("utm_medium") || medium || "",
+        campaign: p.get("utm_campaign") || campagne || "", capturedAt: new Date().toISOString() };
       garder(cle, JSON.stringify(a));
       return a;
     },

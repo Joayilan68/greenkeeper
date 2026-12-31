@@ -692,7 +692,7 @@ const MESURE_DEPUIS = { entrees: "2026-10-09", niveau: "2026-10-09", premium: "2
 const ETAPES_2211 = ["anon_diag_exemple", "anon_diag_started", "signup_from_teaser", "partage_score", "partage_quiz", "amazon_clic", "partenaire_clic"];
 // Étapes de l'inscription (demande de Jordan du 21/12/2026) : écran d'inscription, formulaire de Clerk affiché, formulaire
 // envoyé, contrôle anti-robot à l'écran, page du code envoyé par email, message d'erreur affiché (src/pages/Login.jsx), compte
-// créé (src/App.jsx)
+// créé (src/lib/usePremiereOuverture.js)
 const ETAPES_INSCRIPTION = ["auth_screen_view", "inscription_formulaire", "inscription_envoi", "inscription_controle", "inscription_code",
   "inscription_erreur", "signup_completed"];
 // Outil « Le calendrier de ma pelouse » (page /calendrier-pelouse, scripts/calendrierPelouse.mjs)

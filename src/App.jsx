@@ -34,8 +34,8 @@ import { useUTMCapture, getCapturedUTM } from "./lib/useUTMCapture"; // ✅ Bloc
 import { usePremiereOuverture } from "./lib/usePremiereOuverture"; // inscription comptée et origine écrite dans le compte
 import { trackFunnel }     from "./lib/funnel";          // ✅ suivi d'entonnoir (conversion)
 import { useMesureUsage }  from "./lib/mesure";          // mesure anonyme des pages et des tuiles (refonte)
-import { isRobot, estAppPlay } from "./lib/platform";
-import { MESURE } from "./lib/mesureAudience";
+import { isRobot } from "./lib/platform";
+import { MESURE, estAppPlay } from "./lib/mesureAudience";
 import { apresGeste }            from "./lib/gesteHumain";
 import { connecteProbable }      from "./lib/connecteProbable";
 import { chargerTextesLegaux, t, T } from "./lib/langue";

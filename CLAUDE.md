@@ -1137,11 +1137,20 @@
 - Point chaque lundi matin (tâche programmée « Point KPI du lundi ») pour Jordan, noté dans `docs/suivi/journal.md`.
 - Origine, pays et langue des visites (en prod depuis le 25/12/2026) : règles uniques `src/lib/origineVisite.json` et `origineVisite.mjs`,
   écrites aussi dans les pages du site. Source : lien suivi, sinon site ou app Android d'origine (messageries, Gmail compris :
-  « email » ; notre app : « google play »). Pays : fuseau horaire de l'appareil, jamais enregistré ; langue : celle de la page.
+  « email » ; notre app : « google play »). Pays : celui du visiteur, écrit par Vercel dans chaque réponse d'après son adresse IP
+  (en-tête `Server-Timing`, `vercel.json`), l'adresse n'étant jamais lue ni enregistrée ; langue : celle de la page.
   Gardés dans `site_visits` (`pays`, `langue`), dans `funnel_events` pour les pages vues d'un visiteur et les abonnements (pays de
   l'adresse de paiement) ; `play` de `daily_active_users` : app du Google Play. Pilotage → Activité : visites, entrées,
   inscriptions (pays du jardin) et Premium par pays et par langue (`parcoursParLieu`, `api/stats.js`), comptes qui ouvrent l'app
   du Google Play (chiffre attendu pour décider du widget).
+- Ce que la mesure garde sur l'appareil (STA, 31/12/2026, avant la Belgique et le site anglais et allemand) : en France, outre-mer
+  compris, les marques « déjà compté » et l'identifiant de la visite, sans accord à demander (exemption de la CNIL) ; ailleurs, où
+  un accord est exigé (autorités belge, irlandaise et allemande, chambre économique autrichienne : textes lus le 30/12/2026) ou pas
+  vérifié, rien : une visite est comptée à chaque arrivée et la suite d'un article lu n'est pas suivie. Pays inconnu : comme hors de
+  France. Une seule règle,
+  `mesureVisite` (`src/lib/origineVisite.mjs`), pour l'app (`MESURE`, `src/lib/mesureAudience.js`) et pour les pages du site (objet
+  `mesure`, `scripts/conseils-template.mjs`) : toute nouvelle mesure passe par elle, jamais par `localStorage` ni `sessionStorage`
+  directement. Choix de l'utilisateur (langue, commune, carte fermée…) : gardés partout.
 - Pilotage → Activité, tableau « Visites du site par mois » (demande de Jordan du 7/12/2026) : visites des visiteurs non
   connectés par mois depuis le début du comptage (9/9/2026), moyenne par jour (seule comparaison juste entre mois incomplets),
   Google, Facebook, assistants IA et autres origines (`fetchVisitesParMois`, `api/stats.js`).

@@ -8,7 +8,8 @@
 import { useState } from "react";
 import { avisAPoser, derniereQuestion } from "./AvisApp";
 import { btn } from "../lib/styles";
-import { enProduction, estAppPlay, LIEN_PLAY } from "../lib/platform";
+import { enProduction, LIEN_PLAY } from "../lib/platform";
+import { estAppPlay } from "../lib/mesureAudience";
 import { t } from "../lib/langue";
 
 const CLE = "mg360_noter_app", JOUR = 86400000;
