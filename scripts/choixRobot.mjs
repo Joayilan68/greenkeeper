@@ -67,13 +67,16 @@ dit.textContent=!vus?"Aucun robot de cette liste ne couvre "+m2+"\\u00a0: demand
 +(g==="sec"?" Un gazon rustique se tond toutes les 2 à 3\\u00a0semaines\\u00a0: une tondeuse classique suffit.":"");}
 if(/[?&]relie=1/.test(location.search))f.relie.checked=true;
 f.surface.addEventListener("input",trier);f.gazon.addEventListener("change",trier);f.relie.addEventListener("change",trier);
-f.addEventListener("submit",function(x){x.preventDefault();f.surface.blur();});trier();})();</script>${ouverture.ouvert("boutique") ? scriptBoutique() : ""}`;
+f.addEventListener("submit",function(x){x.preventDefault();f.surface.blur();});trier();
+if("IntersectionObserver" in window)new IntersectionObserver(function(x){document.documentElement.classList.toggle("outil-robots",x[x.length-1].isIntersecting);}).observe(b);})();</script>${ouverture.ouvert("boutique") ? scriptBoutique() : ""}`;
 
 // Lecture dans l'app (/lire/<slug>) : les mêmes robots en tableau, sans lien d'achat
 export const tableauRobots = () => typo(`<table><thead><tr><th>Robot</th><th>Surface</th><th>Coupe</th><th>Se relie à l'app</th></tr></thead><tbody>${ROBOTS
   .map(p => `<tr><td>${esc(p.marque)}</td><td>${surface(p)}</td><td>${coupe(p)}</td><td>${p.relie ? "Oui" : "Non"}</td></tr>`).join("")}</tbody></table>`);
 
+// Sur téléphone, le bouton fixe de l'app s'efface tant que l'outil est à l'écran : il cachait le prix et les liens des robots
 export const CSS_ROBOTS = `
+.outil-robots .fixe{display:none}
 .robots{margin:26px 0;padding:22px;border:1px solid #cfe3d3;border-radius:20px;background:#fff;box-shadow:0 10px 28px rgba(26,71,49,.08);scroll-margin-top:90px}
 .lecture article .robots h2{margin:0 0 14px;font-size:24px}.lecture article .robots h2::before{display:none}
 .robots form{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.robots label{display:block;font-size:15px;font-weight:700;color:#1a4731}
