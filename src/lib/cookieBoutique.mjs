@@ -6,6 +6,15 @@
 // Partagé par l'app (boutiques.js) et par les pages du site, où ces fonctions sont copiées telles quelles
 // (scripts/materielArticle.mjs) : ni import, ni constante du module. awin : bloc du même nom de boutiques.json.
 
+// Tondeuse de la boutique pour un pays : photo, adresse de sa fiche et, là où le code de réduction marche, prix avec le code (remise
+// arrondie au centime inférieur, comme au paiement). Le lien applique le code tout seul et garde le suivi d'Awin. Au build pour le site :
+// jamais copiée dans les pages.
+export function offreBoutique(boutique, produit, pays) {
+  const { code } = boutique, remise = code.pays.includes(pays);
+  return { ...produit, photo: `/images/boutiques/${produit.id}.webp`, url: (remise ? code.adresse : boutique.adresse) + produit.page,
+    ...(remise && { prixCode: (Math.round(produit.prix * 100) - Math.floor(produit.prix * code.remise)) / 100 }) };
+}
+
 // Choix gardé sur l'appareil : { ok, le } ; null s'il n'a jamais été fait ou s'il est trop ancien (6 mois)
 export function choixAwin(awin) {
   try {

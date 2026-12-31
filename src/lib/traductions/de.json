@@ -1327,6 +1327,7 @@
  "Robot tondeuse à caméra, sans fil périphérique": "Mähroboter mit Kamera, ohne Begrenzungskabel",
  "Coupe de {min} à {max} cm, jusqu'à {surface} m²": "Schnitthöhe {min} bis {max} cm, bis {surface} m²",
  "environ {prix} €": "ca. {prix} €",
+ "environ {prix} € avec le code": "ca. {prix} € mit dem Code",
  "Voir {produit} chez LawnMaster": "{produit} bei LawnMaster ansehen",
  "🛒 Cookie de la boutique LawnMaster": "🛒 Cookie des LawnMaster-Shops",
  "Pas encore demandé : la question est posée au premier clic vers la boutique": "Noch nicht gefragt: Die Frage kommt beim ersten Klick zum Shop",
@@ -2715,5 +2716,6 @@
  "Budget à prévoir : {min} à {max}, moins ce que tu as déjà": "Insgesamt etwa {min} bis {max}, abzüglich dessen, was du schon hast",
  "Estimation : les prix changent selon la marque et le vendeur.": "Schätzung: Die Preise hängen von Marke und Händler ab.",
  "Le prix et la disponibilité du jour s'affichent sur Amazon.": "Den aktuellen Preis und die Verfügbarkeit siehst du bei Amazon.",
+ "🏷️ Code {code} : −{remise} % chez LawnMaster, même sur leurs prix déjà réduits. Le bouton l'applique tout seul, pour une livraison en France (environ {prix} € sans le code).": "🏷️ Code {code}: {remise} % Rabatt bei LawnMaster, auch auf bereits reduzierte Preise. Der Button löst ihn automatisch ein, bei Lieferung nach Frankreich (ca. {prix} € ohne den Code).",
  "Lien partenaire (réseau Awin) : Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût. Prix relevé le {date}, fixé par la boutique.": "Partnerlink (Netzwerk Awin): Mongazon360® erhält bei qualifizierten Käufen eine Provision, ohne Mehrkosten. Preis vom {date}, vom Shop festgelegt."
 }

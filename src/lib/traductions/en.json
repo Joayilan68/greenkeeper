@@ -1327,6 +1327,7 @@
  "Robot tondeuse à caméra, sans fil périphérique": "Camera-guided robot mower, no boundary wire",
  "Coupe de {min} à {max} cm, jusqu'à {surface} m²": "Cuts from {min} to {max} cm, up to {surface} m²",
  "environ {prix} €": "about €{prix}",
+ "environ {prix} € avec le code": "about €{prix} with the code",
  "Voir {produit} chez LawnMaster": "See {produit} at LawnMaster",
  "🛒 Cookie de la boutique LawnMaster": "🛒 LawnMaster shop cookie",
  "Pas encore demandé : la question est posée au premier clic vers la boutique": "Not asked yet: the question comes up the first time you open the shop",
@@ -2715,5 +2716,6 @@
  "Budget à prévoir : {min} à {max}, moins ce que tu as déjà": "Allow {min} to {max} in total, less what you already have",
  "Estimation : les prix changent selon la marque et le vendeur.": "Estimate: prices vary by brand and seller.",
  "Le prix et la disponibilité du jour s'affichent sur Amazon.": "Today's price and availability are shown on Amazon.",
+ "🏷️ Code {code} : −{remise} % chez LawnMaster, même sur leurs prix déjà réduits. Le bouton l'applique tout seul, pour une livraison en France (environ {prix} € sans le code).": "🏷️ Code {code}: {remise}% off at LawnMaster, even on their reduced prices. The button applies it for you, for delivery in France (about €{prix} without the code).",
  "Lien partenaire (réseau Awin) : Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût. Prix relevé le {date}, fixé par la boutique.": "Affiliate link (Awin network): Mongazon360® earns a commission on qualifying purchases, at no extra cost. Price checked on {date}, set by the shop."
 }
