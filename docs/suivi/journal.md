@@ -3257,3 +3257,11 @@ du premier onglet).
   guidé la calcule sur la surface indiquée au départ (20 m² à regarnir : 500 g, au lieu de 5 kg pour toute la pelouse), et la page
   Produits suit la même règle que le kit de saison et « Aujourd'hui » (25 g par m², sur les zones abîmées). « Les dates de votre
   commune » aussi dans le guide « Créer une pelouse » (14 guides).
+- 31/12/2026 — Politique de confidentialité, paragraphe 5.10 « Professionnels et rédactions que nous contactons » écrit sur la STA (3 langues), avant
+  les emails aux paysagistes (1/02) et les messages à la presse : informations publiées par eux-mêmes, intérêt légitime, 3 ans au plus, un
+  refus définitif (règles de la CNIL relues le jour même). À valider par Jordan en une fois avec les passages sur la mesure d'audience.
+  Reste avant le 1/02 : le registre des traitements (V9, à faire à partir du fichier V8 de Jordan). Les liens directs vers un paragraphe
+  des textes légaux y descendent maintenant sur toutes ces pages.
+- 31/12/2026 — Contrôles avant la campagne robots : page des robots déjà dans Google (lue le jour même) ; clics vers Amazon et vers LawnMaster, avec
+  et sans cookie, enregistrés de bout en bout sur la STA, boutique ouverte avec le code. Site anglais et allemand repassé aux contrôles
+  avec 53 guides : prêt à ouvrir dès que les traductions sont finies.

@@ -990,7 +990,8 @@
   nombre (interdit par Resend et par la messagerie, même par un autre service si l'email cite notre domaine), jamais d'adresse
   devinée ni aspirée (CNIL) ; adresse générique lue sur le site de l'entreprise, son origine et une phrase de refus dans chaque
   email, un refus gardé pour toujours, arrêt au premier avertissement de la messagerie. Rien n'est envoyé sans l'accord de Jordan
-  sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité et registre complétés avant.
+  sur la liste et les textes (29/01) ; la liste reste hors du dépôt ; politique de confidentialité (5.10, « Professionnels et rédactions que
+  nous contactons » : STA, 31/12/2026) et registre complétés avant. Lien à mettre dans chaque email : `/confidentialite#professionnels`.
 - Plan de mars 2027 (demande de Jordan du 24/12/2026, ses 4 décisions du 25/12) : https://claude.ai/artifact/Eqfy3JTLAwrhhxHDthAbAF
   (parcours, calendrier, budget de 100 € en février et mars, règles, sources). Ouverture visée le 1/03/2027 avec 5 partenaires au moins ;
   formulaire ouvert à toute la France ; contact direct des entreprises dans une zone pilote.

@@ -36,6 +36,9 @@ const EM = <em />;
 
 // ── Composants communs ────────────────────────────────────────────────────────
 function PageHeader({ emoji, title, subtitle }) {
+  useEffect(() => { // lien vers une partie de la page : /cookies#boutiques, /confidentialite#professionnels…
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <div style={{ padding:"48px 20px 16px" }}>
       <div style={{ display:"flex", alignItems:"center", gap:10 }}>
@@ -215,6 +218,7 @@ export function Confidentialite() {
             <T texte={"• <0>Mesure d'audience anonyme</0> (Vercel Web Analytics et compteurs internes, sans cookie ; en France seulement, identifiant de visite effacé à la fermeture de l'onglet) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Mesure de l'efficacité de nos messages</0> (ouverture des notifications et clics sur les liens de nos emails, rattachés au compte, pour améliorer leur contenu et leur fréquence) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Avis sur l'application</0> (question facultative posée dans l'application, article 5.8) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Contact de professionnels et de rédactions</0> (proposition de partenariat ou de sujet d'article, article 5.10) — Base légale : intérêt légitime"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Gestion des demandes RGPD</0> (accès, rectification, suppression) — Base légale : obligation légale"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Lutte contre la fraude et sécurité</0> — Base légale : intérêt légitime"} balises={[GRAS]} />
           </SubSection>
@@ -251,6 +255,7 @@ export function Confidentialite() {
             {ouvert("alerteTonte") && <><T texte={"• <0>Alerte « première tonte » :</0> demande non confirmée 30 jours ; adresse email et commune effacées dès le dernier email ou l'arrêt de l'alerte, au plus tard le 30 juin (article 5.9)"} balises={[GRAS]} /><br/></>}
             {ouvert("trouverUnPro", "demandes") && <><T texte={"• <0>« Trouver un pro » :</0> demande non confirmée 30 jours, demande confirmée 12 mois, puis suppression automatique (article 5.6)"} balises={[GRAS]} /><br/></>}
             <T texte={"• <0>Avis sur l'application :</0> 2 ans après la réponse, puis suppression automatique ; supprimé avec le compte (article 5.8)"} balises={[GRAS]} /><br/>
+            <T texte={"• <0>Professionnels et rédactions que nous contactons :</0> 3 ans au plus après la collecte ou leur dernière réponse ; en cas de refus, seule l'adresse est gardée, pour ne plus l'utiliser (article 5.10)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Copies de sauvegarde :</0> chaque nuit, une copie chiffrée de la base de données est faite pour pouvoir la remettre en état après une panne ; elle est gardée 30 jours. Une donnée supprimée de l'application disparaît donc aussi des copies, 30 jours plus tard au plus"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Statistiques de mesure d'audience (anonymes) :</0> 25 mois"} balises={[GRAS]} />
           </SubSection>
@@ -309,6 +314,14 @@ export function Confidentialite() {
             <T texte={"<0>Conservation :</0> demande non confirmée : 30 jours, puis suppression automatique ; alerte confirmée : l'adresse email, la commune et ses coordonnées sont effacées dès le dernier email ou l'arrêt de l'alerte, au plus tard le 30 juin. Seules restent alors des dates, la langue, le pays, la zone climatique et la page de la demande, sans donnée permettant de vous identifier."} balises={[GRAS]} /><br/><br/>
             <T texte={"<0>Destinataires :</0> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Supabase (base de données) et Resend (envoi des emails). Open-Meteo reçoit seulement les coordonnées de la commune, pour sa météo, jamais votre adresse. Votre adresse n'est jamais vendue ni transmise à un partenaire."} balises={[GRAS]} />
           </SubSection>}
+
+          <SubSection id="professionnels" title={t("5.10 Professionnels et rédactions que nous contactons")}>
+            {t("Nous écrivons à des entreprises du paysage pour leur proposer un partenariat, et à des rédactions pour leur proposer un sujet d'article. Nous utilisons pour cela des informations qu'elles publient elles-mêmes sur leur site ou leurs réseaux sociaux : nom, activité, commune, adresse email ou formulaire de contact. Pour une entreprise, le nom, l'activité et la commune viennent aussi de l'annuaire officiel des entreprises (annuaire-entreprises.data.gouv.fr). Nous y ajoutons la date de nos messages et la réponse reçue.")}<br/><br/>
+            <T texte={"<0>Finalités :</0> proposer un partenariat ou un sujet d'article en rapport avec leur activité, répondre, et ne plus jamais écrire à celles qui ont refusé — Base légale : intérêt légitime (faire connaître notre service aux professionnels qu'il concerne)."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Refus :</0> chaque message dit qui nous sommes et, pour une entreprise, où nous avons trouvé son adresse. Une simple réponse suffit pour ne plus rien recevoir : un refus est définitif."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Conservation :</0> 3 ans au plus après la collecte ou leur dernière réponse (une demande de partenariat suit l'article 5.5) ; en cas de refus, seule l'adresse est gardée, uniquement pour ne plus l'utiliser."} balises={[GRAS]} /><br/><br/>
+            <T texte={"<0>Destinataires :</0> l'équipe Mongazon360 uniquement, avec ses prestataires techniques Google (messagerie) et Anthropic (assistant Claude, qui aide à préparer la liste et les messages). Ces informations ne sont jamais vendues ni transmises."} balises={[GRAS]} />
+          </SubSection>
         </Section>
 
         <Section title={t("6. Destinataires de vos données")}>
@@ -326,7 +339,7 @@ export function Confidentialite() {
             <T texte={"• <0>Open-Meteo</0> (données météorologiques et recherche de commune : notre serveur lui transmet le nom ou le code postal que vous tapez et les coordonnées de votre jardin, sans lien avec votre compte)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>OpenStreetMap Foundation</0> (service Nominatim : nom de votre commune à partir de votre position, uniquement si vous activez la géolocalisation ; la position est transmise sans lien avec votre compte)"} balises={[GRAS]} /><br/>
             <T texte={"• <0>Google LLC</0> (authentification Google, support email)"} balises={[GRAS]} /><br/><br/>
-            <T texte={"Mongazon360 utilise aussi l'assistant d'intelligence artificielle <0>Claude</0> d'<0>Anthropic, PBC</0> (États-Unis) pour la maintenance de l'application et le calcul de ses statistiques : il peut accéder ponctuellement à la base de données, avec le réglage qui exclut l'utilisation de ces échanges pour entraîner ses modèles."} balises={[GRAS]} />
+            <T texte={"Mongazon360 utilise aussi l'assistant d'intelligence artificielle <0>Claude</0> d'<0>Anthropic, PBC</0> (États-Unis) pour la maintenance de l'application, le calcul de ses statistiques et la préparation des messages aux professionnels et aux rédactions (article 5.10) : il peut accéder ponctuellement à la base de données, avec le réglage qui exclut l'utilisation de ces échanges pour entraîner ses modèles."} balises={[GRAS]} />
           </SubSection>
 
           <SubSection title={t("6.2 Tiers responsables de traitement")}>
@@ -798,9 +811,6 @@ export function CGV() {
 // ════════════════════════════════════════════════════════════════════════════
 // sansChoix : page écrite sur mongazon360.com, où la boutique n'est pas proposée
 export function Cookies({ sansChoix = false }) {
-  useEffect(() => { // lien vers une partie de la page (« page Cookies » de la fenêtre de la boutique LawnMaster)
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-  }, []);
   return (
     <div>
       <PageHeader emoji="🍪" title={t("Politique de cookies")} subtitle={miseAJour("cookies")} />
