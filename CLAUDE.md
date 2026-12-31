@@ -652,7 +652,7 @@
   est compté (go de Jordan du 17/11/2026 : « on doit pouvoir tout mesurer » ; en prod depuis le 22/11/2026) : étape `amazon_clic` de
   `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics boutiques » du tableau de pilotage),
   « app » (catégorie, écran) ou « bob ». Règles d'Amazon relues le 30/12/2026 (partenaires.amazon.fr) : ni prix ni disponibilité écrits à
-  la main à côté d'un produit Amazon (STA, 30/12/2026 : les prix du catalogue sont des repères, jamais affichés ni donnés par Bob ; l'app
+  la main à côté d'un produit Amazon (en prod depuis le 31/12/2026 : les prix du catalogue sont des repères, jamais affichés ni donnés par Bob ; l'app
   montre seulement une fourchette pour une liste d'au moins deux produits, `budgetAPrevoir`, et l'utilisateur saisit le prix payé,
   `PrixPaye.jsx`) ; phrase exacte demandée par Amazon dans chaque langue (`MentionAmazon.jsx`, encadré des articles) ; compte fermé sans 3 ventes en 180 jours ; jamais une commande de Jordan, de sa famille ou de ses amis
   par nos liens ; un réseau social ne se déclare qu'à partir de 500 abonnés environ : aucun lien Amazon n'y est publié, il mène à notre site ;
@@ -665,7 +665,8 @@
   gratuite, sans douane) et dans l'encadré des articles sur la tonte (`scripts/materielArticle.mjs` ; en-tête facultatif
   `tondeuses` : `mulching` ou `robot` ; tondeuses des deux boutiques ensemble, marque écrite, lien direct `#materiel` : en
   prod depuis le 29/12/2026 ; classées par surface, prix de LawnMaster seul affiché, avec la date du relevé, `prixLe` de
-  `boutiques.json` à changer à chaque relecture : STA, 30/12/2026). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
+  `boutiques.json` à changer à chaque relecture : en prod depuis le 31/12/2026, avec l'accord permanent de Jordan du même go pour corriger un
+  prix qui change, Jordan informé). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
   poids, choix gardé 6 mois sur l'appareil, modifiable dans Paramètres et sur la page Cookies (`src/lib/cookieBoutique.mjs`, commun à
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
@@ -674,7 +675,7 @@
   après les premières ventes, mais oui aux contenus avec nos liens Awin. Ni publication payée ni
   exclusivité ; mention « Collaboration commerciale » sur tout contenu fait pour une marque, contrat écrit à partir de 1 000 € par an,
   avantages en nature compris ; les conseils de l'app ne changent pas.
-- Code et photos LawnMaster (accord écrit de la marque transmis par Jordan le 31/12/2026 ; STA, 31/12/2026) : le code MON10OFF donne 10 % sur
+- Code et photos LawnMaster (accord écrit de la marque transmis par Jordan le 31/12/2026 ; en prod depuis le 31/12/2026) : le code MON10OFF donne 10 % sur
   toute la commande, sans date de fin, même sur un prix déjà réduit, jamais avec un autre code. Il ne marche que pour une livraison en France
   (essayé le jour même : refusé pour la Belgique, le Luxembourg, l'Allemagne et l'Autriche) : l'écrire à chaque fois. Nos liens ouvrent la
   boutique française avec le code déjà appliqué, avec ou sans Awin (`code` de `boutiques.json`, `offreBoutique` de
@@ -691,7 +692,7 @@
   un robot qui coupe trop court pour un gazon est présenté comme tel (base, « Tonte Précise »). Ni prix, ni promotion, ni « en soldes »
   pour un produit sans l'avoir vérifié le jour même. Pub : les 50 € de janvier, à partir du 11/01, 5 € par jour pendant 5 jours si 5 clics
   vers une boutique sont là, 25 € de plus après une vente ou 15 clics, arrêt à 50 € sans vente.
-- Guide « Quel robot tondeuse choisir ? » (STA, 31/12/2026) : « Trouvez votre robot en 2 questions » (surface, gazon), à la place de
+- Guide « Quel robot tondeuse choisir ? » (en prod depuis le 31/12/2026 ; critères : base, « Règles complémentaires » n° 24) : « Trouvez votre robot en 2 questions » (surface, gazon), à la place de
   l'encadré du matériel (`tondeuses: comparateur`, `scripts/choixRobot.mjs`), avec les robots du catalogue, de LawnMaster et ceux qui se
   relient à l'app (`ROBOTS_RELIES`, `amazonProducts.js` : jamais choisis d'eux-mêmes par l'app, ils coupent court). Avis tiré des hauteurs de
   la base, calculé au build ; ordre écrit sur la page : assez haut pour le gazon, puis la surface la plus proche, jamais la commission. Lien

@@ -3235,3 +3235,9 @@ du premier onglet).
   l'appliquent tout seuls, dans les guides sur la tonte, la page des robots et la page Produits de l'app ; contrôle automatique des prix, du stock et
   du code (`scripts/controle-boutique.mjs`). La publication du 13/01 (robot de la semaine) a été refaite avec la photo de la marque et le code,
   toujours « à valider » dans Pilotage. Prod : même go que la page des robots.
+- 31/12/2026 — Mise en production (go de Jordan) : page « Quel robot tondeuse choisir ? » avec « Trouvez votre robot en 2 questions » et l'adresse courte
+  `mongazon360.fr/robot`, retrait des prix écrits à côté des produits Amazon (app, guides, Bob), nouvel identifiant Amazon, photos de LawnMaster et code
+  MON10OFF (−10 %, livraison en France) dans les guides et la page Produits. Même mise en prod :
+  tableaux des guides lisibles sur téléphone, « Les dates de votre commune » dans « Regarnir sa pelouse au printemps » et « Pelouse en janvier »,
+  gabarits du site anglais et allemand (fermé), tuile « Trouver un pro » sans nos essais. Base de connaissances : critères de choix d'un robot (« Règles complémentaires » n° 24), validés avec ce go. Accord permanent
+  de Jordan : le prix d'une tondeuse LawnMaster est corrigé sur le site dès qu'il change ; il en est informé.
