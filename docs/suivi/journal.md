@@ -3220,3 +3220,7 @@ du premier onglet).
   propose à un robot relié à l'app, le robot de la semaine (LawnMaster, « Collaboration commerciale »), le reste de l'entretien, les hérissons la
   nuit, la question du samedi. Toutes mènent à notre page des robots (`mongazon360.fr/robot`), à mettre en production avant le 7/01, sauf celle du
   14/01, qui mène à l'app. Une vidéo de Bob peut maintenant montrer une vraie capture de l'app et finir sur une adresse courte.
+- 31/12/2026 — Question de Jordan (capture de Pilotage) : le « 1 en attente » de la tuile « Trouver un pro » est son essai du 16/12, fait pendant la
+  recette ; aucune vraie demande pour l'instant, côté particuliers comme côté paysagistes. Correction sur la STA : la tuile et la ligne « Besoin
+  d'un pro ? » du parcours d'acquisition ne comptent plus nos propres adresses (même règle que les comptes exclus des statistiques, étendue à
+  notre domaine). Prod avec la page des robots.
