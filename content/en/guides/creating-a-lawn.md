@@ -1,15 +1,17 @@
 ---
-title: How to create a lawn from seed: a step-by-step guide
+title: How to create a lawn from seed in 11 steps
 description: Creating a lawn from A to Z: clearing, loosening and levelling the soil, preparing a fine seedbed, sowing 35 g per m², rolling and watering until the grass is up.
 saison: printemps
-date: 2026-12-23
+date: 2026-12-31
 fr: creer-pelouse
+app: semis, printemps, plan
 ---
 
 A new house, ground churned up by building work, an old lawn that needs redoing completely: **creating a lawn from seed** is within everyone's reach, and much cheaper than turf. But success is decided before you even open the bag of seed: **it's the soil preparation that makes the lawn**. Here's the complete method, from bare earth to the first mow. In more of a hurry? [Laying turf](/conseils/gazon-en-plaques) gives you a green lawn in a day, at a much higher cost.
 
 > **In short**
 > - **When?** Within the sowing window: in Ireland from 1 April to 15 May or, better, from 1 September to 15 October, with soil of at least 10 °C.
+> - **When to start?** 3 to 4 weeks before sowing: from early March if you plan to sow in early April.
 > - **Preparing the soil**: clear it, loosen it 15 to 20 cm deep, level it, let it settle, then break up the top 2 to 4 cm finely.
 > - **Sowing**: about 35 g per m², in two passes at right angles, the seed covered with barely 0.5 cm of soil, then lightly rolled.
 > - **Afterwards**: water every day with a fine spray, mow for the first time at 8 to 10 cm, and give the first fertiliser 45 to 60 days after sowing.
@@ -18,7 +20,18 @@ A new house, ground churned up by building work, an old lawn that needs redoing 
 
 The soil temperature decides: **at least 10 °C** a few centimetres down, and about 60 days ahead of you without a heatwave or frost. In Ireland that means from 1 April to 15 May in spring, or from 1 September to 15 October in autumn, the better season. For the dates month by month, see [when to sow grass](/conseils/quand-semer-gazon).
 
-Start preparing the ground **3 to 4 weeks before** the date you plan to sow: the soil needs time to settle.
+Start preparing the ground **3 to 4 weeks before** the date you plan to sow: the soil needs time to settle. For sowing on 1 April, that means early March; for sowing on 1 September, early August.
+
+**Waterlogged soil has to wait**: work it when it crumbles, not when it sticks to your tools.
+
+## The 11 steps at a glance
+
+| When | What to do | Steps |
+|---|---|---|
+| **3 to 4 weeks before** | Clear, loosen, improve the soil, level roughly | 1 to 4 |
+| **For 2 to 3 weeks** | Let the soil settle and the weeds come up; choose the seed | 5 and 8 |
+| **Just before sowing** | Rake the soil fine, level, firm | 6 and 7 |
+| **On sowing day** | Sow, cover, roll, water | 9 to 11 |
 
 ## Step 1: clear the ground
 
@@ -66,7 +79,7 @@ Work the seed in very lightly, to a depth of **about 0.5 cm** and 1 cm at most, 
 
 Water **straight away with a fine spray**, then **keep the surface moist at all times** during germination, about 3 weeks: a light watering every day, and several in dry, windy weather, unless it rains enough. Don't soak the ground: the water should neither run off nor stand. After that, water less often but more thoroughly, so that the roots grow down (how many times a day, for how many minutes: [watering new grass seed](/conseils/arroser-semis-gazon)).
 
-Seed that has started to germinate and then dries out is lost: that's the number one reason for failure.
+Seed that has started to germinate and then dries out is lost: these 3 weeks are the most delicate.
 
 ## The first weeks of your new lawn
 
@@ -88,6 +101,18 @@ For the first 2 months, **no moss killer and no weedkiller**, and no scarifying 
 6. **Mowing too early**, before 8 cm, or fertilising too early.
 
 ## Frequently asked questions
+
+### How long does it take to create a lawn?
+
+Between 2 and 3 months: 3 to 4 weeks to prepare the soil, then 6 to 8 weeks after sowing before you can use it normally. In more of a hurry? Only [turf](/conseils/gazon-en-plaques) gives you a green lawn in a day.
+
+### When should you prepare the ground for sowing in spring?
+
+3 to 4 weeks before the sowing date: in Ireland, from early March for sowing in early April.
+
+### How do you create a lawn on overgrown land?
+
+Cut down and remove the vegetation, then pull out the perennials (couch grass, bindweed, brambles) with their roots before you work the soil. After levelling, let the soil rest for 2 to 3 weeks: the weeds still in the ground come up, and a rake gets rid of them just before sowing.
 
 ### How much grass seed do you need per m²?
 
