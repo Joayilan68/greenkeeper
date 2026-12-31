@@ -3,20 +3,23 @@
 // cookie d'Awin (cookieBoutique.mjs), compté dans funnel_events (étape partenaire_clic : origine, produit, cookie accepté ou non)
 import BOUTIQUE from "./boutiques.json";
 import TONTE from "./tonteGazon.json";
-import { choixAwin, noterChoixAwin, lienBoutique, fenetreBoutique } from "./cookieBoutique.mjs";
+import { choixAwin, noterChoixAwin, lienBoutique, fenetreBoutique, offreBoutique } from "./cookieBoutique.mjs";
 import { choisirTondeuse } from "./tondeuses.mjs";
 import { trackFunnel } from "./funnel";
 import { ouvert } from "./ouverture";
 import { t } from "./langue";
 
 const { awin } = BOUTIQUE;
+export const PRIX_LE = new Date(BOUTIQUE.prixLe); // jour où les prix ont été relus
+export const CODE = BOUTIQUE.code; // code de réduction de nos lecteurs
 
 // Tondeuse de la boutique pour ce jardin ; aucune tant que la boutique n'est pas ouverte ici (src/lib/enAttente.json), dans un
 // pays où elle ne livre pas, ni pour une pelouse trop grande
 export function tondeuseBoutique(gamme, profile) {
-  if (!ouvert("boutique") || !BOUTIQUE.pays.includes(profile?.pays || "FR")) return null;
+  const pays = profile?.pays || "FR";
+  if (!ouvert("boutique") || !BOUTIQUE.pays.includes(pays)) return null;
   const produit = choisirTondeuse(BOUTIQUE.tondeuses, TONTE, { gamme, profile, strict: true });
-  return produit && { ...produit, url: BOUTIQUE.adresse + produit.page };
+  return produit && offreBoutique(BOUTIQUE, produit, pays);
 }
 
 // Choix du cookie sur cet appareil (Paramètres, politique de cookies) : { ok, le }, ou null

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useProfile } from "../lib/useProfile";
 import { useSubscription } from "../lib/useSubscription";
@@ -5,13 +6,15 @@ import { useWeather } from "../lib/useWeather";
 import { useHistory } from "../lib/useHistory";
 import BoutonAmazon from "../components/BoutonAmazon";
 import EtapesPrintemps from "../components/EtapesPrintemps";
+import MentionAmazon from "../components/MentionAmazon";
 import NoteJardin from "../components/NoteJardin";
+import PrixPaye from "../components/PrixPaye";
 import { liensAmazon } from "../lib/planEntretien";
 import { getBudgetTier } from "../lib/selectionProduits";
 import { planPrintemps, faitsPlan, marquerPlan } from "../lib/printemps";
-import { ajouterAchat, retirerAchat, totalAnnee, plafondBudget, euros } from "../lib/depenses";
+import { ajouterAchat, budgetAPrevoir, retirerAchat, totalAnnee, plafondBudget, euros } from "../lib/depenses";
 import { card, scroll } from "../lib/styles";
-import { jourMois, T, t } from "../lib/langue";
+import { jourMois, t } from "../lib/langue";
 
 // Plan de printemps : calendrier et liste d'achats (liens partenaires Amazon), du tableau de bord
 // (compte à rebours), de l'onglet Produits en hiver et de la notification de fin d'hiver
@@ -21,22 +24,25 @@ export default function Printemps() {
   const { profile, saveProfile } = useProfile();
   const { weather } = useWeather();
   const { history } = useHistory();
+  const [achat, setAchat] = useState(null); // ligne dont « Je l'ai acheté » est ouvert
   if (!profile) return null;
 
   const tier = isPaid ? getBudgetTier(profile.budget) : "standard";
   const plan = planPrintemps(profile, tier, weather, history);
   const faits = faitsPlan(profile, plan.annee);
   const aAcheter = plan.achats.filter(a => !faits[a.cle]);
-  const reste = Math.round(aAcheter.reduce((s, a) => s + a.prix, 0) * 100) / 100;
+  const reste = aAcheter.reduce((s, a) => s + a.prix, 0), budget = budgetAPrevoir(aAcheter);
   const plafond = plafondBudget(profile);
   const budgetRestant = plafond === null ? null
     : plan.annee === new Date().getFullYear() ? Math.max(0, plafond - totalAnnee(profile)) : plafond;
 
-  const acheter = (a) => {
-    const p = ajouterAchat(profile, {
-      label: `${a.label} · ${a.produit.label}${a.quantite > 1 ? ` ×${a.quantite}` : ""}`, prix: a.prix, cle: a.cle, kit: `printemps-${plan.annee}`,
-    });
-    saveProfile(marquerPlan(p, plan.annee, a.cle, { statut: "achete", achat: p.achats[p.achats.length - 1].id }));
+  // Acheté : noté dans les dépenses avec le prix payé, ou seulement coché
+  const acheter = (a, prix) => {
+    const p = prix > 0 ? ajouterAchat(profile, {
+      label: `${a.label} · ${a.produit.label}${a.quantite > 1 ? ` ×${a.quantite}` : ""}`, prix, cle: a.cle, kit: `printemps-${plan.annee}`,
+    }) : profile;
+    saveProfile(marquerPlan(p, plan.annee, a.cle, { statut: "achete", ...(prix > 0 && { achat: p.achats[p.achats.length - 1].id }) }));
+    setAchat(null);
   };
   const annuler = (a) => {
     const p = faits[a.cle]?.achat ? retirerAchat(profile, faits[a.cle].achat) : profile;
@@ -68,7 +74,7 @@ export default function Printemps() {
         <div style={card()}>
           <div style={{ fontSize:14, fontWeight:800, color:"#F1F8F2", marginBottom:4 }}>{t("🛒 Ma liste d'achats")}</div>
           <div style={{ fontSize:11, color:"#81c784", marginBottom:6, lineHeight:1.5 }}>{isPaid ? t("Quantités pour {surface} m², gamme selon ton budget. Coche ce que tu as déjà : la liste et le budget s'ajustent.", { surface: plan.surface }) : t("Quantités pour {surface} m², gamme selon le catalogue standard. Coche ce que tu as déjà : la liste et le budget s'ajustent.", { surface: plan.surface })}</div>
-          {liensAmazon(profile) && <div style={{ fontSize:10, color:"#fde68a", marginBottom:6, lineHeight:1.5 }}><T texte={"Liens partenaires Amazon : Mongazon360<0>®</0> perçoit une commission sur les achats éligibles, sans surcoût pour toi. Prix indicatifs, le prix réel est celui d'Amazon."} balises={[<sup style={{ fontSize:7 }} />]} /></div>}
+          {liensAmazon(profile) && <MentionAmazon style={{ marginBottom:6 }} />}
           {plan.achats.map(a => {
             const fait = faits[a.cle];
             return (
@@ -82,32 +88,37 @@ export default function Printemps() {
                     {a.zones && <div style={{ fontSize:10, color:"#66BB6A" }}>{t("Pour les zones abîmées (~30 % de la pelouse)")}</div>}
                     {a.phyto && <div style={{ fontSize:10, color:"#ef9a9a" }}>{t("Lire l'étiquette et respecter les doses (gamme jardin EAJ)")}</div>}
                   </div>
-                  <span style={{ fontSize:12, color:"#a5d6a7", fontWeight:700, whiteSpace:"nowrap" }}>~{euros(a.prix)}</span>
                   {!fait && <BoutonAmazon cle={a.cle} produit={a.produit} profile={profile} />}
                 </div>
-                <div style={{ display:"flex", gap:14, marginTop:6 }}>
-                  {fait ? (
-                    <>
-                      <span style={{ fontSize:11, color:"#66BB6A", fontWeight:700 }}>
-                        {fait.statut === "achete" ? t("✓ Acheté, noté dans tes dépenses") : a.optionnel ? t("✓ Pas besoin ou déjà là") : t("✓ Tu en as déjà")}
-                      </span>
-                      <button onClick={() => annuler(a)} style={lien}>{t("Annuler")}</button>
-                    </>
-                  ) : (
-                    <>
-                      <button onClick={() => acheter(a)} style={lien}>{t("✓ Je l'ai acheté")}</button>
-                      <button onClick={() => saveProfile(marquerPlan(profile, plan.annee, a.cle, { statut: "deja" }))} style={lien}>
-                        {a.optionnel ? t("Pas besoin / j'en ai déjà") : t("J'en ai déjà")}
-                      </button>
-                    </>
-                  )}
-                </div>
+                {!fait && achat === a.cle ? <PrixPaye facultatif onNoter={(prix) => acheter(a, prix)} onAnnuler={() => setAchat(null)} /> : (
+                  <div style={{ display:"flex", gap:14, marginTop:6 }}>
+                    {fait ? (
+                      <>
+                        <span style={{ fontSize:11, color:"#66BB6A", fontWeight:700 }}>
+                          {fait.achat ? t("✓ Acheté, noté dans tes dépenses") : fait.statut === "achete" ? t("✓ Acheté") : a.optionnel ? t("✓ Pas besoin ou déjà là") : t("✓ Tu en as déjà")}
+                        </span>
+                        <button onClick={() => annuler(a)} style={lien}>{t("Annuler")}</button>
+                      </>
+                    ) : (
+                      <>
+                        <button onClick={() => setAchat(a.cle)} style={lien}>{t("✓ Je l'ai acheté")}</button>
+                        <button onClick={() => saveProfile(marquerPlan(profile, plan.annee, a.cle, { statut: "deja" }))} style={lien}>
+                          {a.optionnel ? t("Pas besoin / j'en ai déjà") : t("J'en ai déjà")}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
-          <div style={{ marginTop:10, fontSize:13, fontWeight:800, color:"#F1F8F2" }}>
-            {aAcheter.length ? t("Reste à acheter ~{montant}", { montant: euros(reste) }) : t("✅ Tout est prêt pour le printemps")}
-          </div>
+          {!aAcheter.length && <div style={{ marginTop:10, fontSize:13, fontWeight:800, color:"#F1F8F2" }}>{t("✅ Tout est prêt pour le printemps")}</div>}
+          {budget && (
+            <div style={{ marginTop:10 }}>
+              <div style={{ fontSize:13, fontWeight:800, color:"#F1F8F2" }}>{t("Budget à prévoir : {min} à {max}", budget)}</div>
+              <div style={{ fontSize:10, color:"#81c784", marginTop:2 }}>{t("Estimation : les prix changent selon la marque et le vendeur.")}</div>
+            </div>
+          )}
           {budgetRestant !== null && (
             <div style={{ fontSize:11, color: reste > budgetRestant ? "#f9a825" : "#81c784", marginTop:4, lineHeight:1.5 }}>
               {plan.annee === new Date().getFullYear()

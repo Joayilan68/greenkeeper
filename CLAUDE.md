@@ -49,9 +49,10 @@
   slogan déposé et le sous-titre « Votre expert gazon » restent.
 - Cible de la communication (publications, vidéos, articles, emails, presse ; pas l'app) à partir du 15/01/2027 : ceux qui sèment ou
   regarnissent, pour 2 publications sur 4 au moins ; bilan le 30/04. Articles : calendrier du journal (26/12/2026).
-- Pub : 50 € par mois au plus jusqu'à fin juin, une seule à la fois, 5 € par jour pendant 10 jours : paysagistes (8/02), « Trouver un pro »
-  autour de la zone pilote (8/03), semis (12/04), puis la meilleure ; jusqu'à 250 € le mois suivant si elle amène des abonnés. Les autres
-  pubs attendent. Jordan donne 15 h par semaine en février et mars.
+- Pub : 50 € par mois au plus jusqu'à fin juin, une seule à la fois, 5 € par jour pendant 10 jours : campagne « soldes robots » en
+  janvier (réponse de Jordan du 30/12/2026, à la place d'un influenceur payant), paysagistes (8/02), « Trouver un pro » autour de la
+  zone pilote (8/03), semis (12/04), puis la meilleure ; jusqu'à 250 € le mois suivant si elle amène des abonnés. Les autres pubs
+  attendent. Jordan donne 15 h par semaine en février et mars.
 - Objectifs du 30/06/2027, à la place de ceux du 15/02 et du 1/03, comparés chaque lundi (alerte entre parenthèses) : 300 visites par semaine
   de mars à juin (150) ; 12 % des lectures mènent à l'app ou à un email laissé (6 %) ; 150 nouveaux comptes de mars à juin (75) ; 35 % de
   comptes revenus après une semaine (20 %) ; 40 comptes actifs par semaine (20) ; 5 abonnés Premium (2) ; 30 demandes « Trouver un
@@ -318,21 +319,31 @@
   Jordan) : `content/en/guides/<slug-en>.md` et `content/de/ratgeber/<slug-de>.md` (adresse dans la langue), même en-tête que
   l'article français plus `fr: <slug français>` (obligatoire), sans `produits`. Publiés avec leur rubrique (`/en/guides`,
   `/de/ratgeber`) et lus dans l'app dans la langue de l'utilisateur, un article pas encore traduit y restant en français (STA,
-  25/12/2026 ; prod avec le go de Jordan, en même temps que les langues de l'app : seules les langues ouvertes dans `langues.json`
-  sont écrites en production ; reste à faire : le domaine mongazon360.com). Pages du site dans les 3 langues avec les mêmes
-  gabarits : `scripts/langueSite.mjs` (texte français = clé, dictionnaires `src/lib/traductions/site/<code>.json` puis ceux de
+  25/12/2026 ; prod avec le go de Jordan : point suivant). Pages du site dans les 3 langues avec les mêmes gabarits : `scripts/langueSite.mjs` (texte français = clé, dictionnaires `src/lib/traductions/site/<code>.json` puis ceux de
   l'app), chaque page écrite dans `enLangue(code, () => …)`. Adaptés, pas seulement traduits (onglet « Pays et zones » de
   la base) : anglais pour l'Irlande (zone Ouest), allemand pour l'Allemagne, l'Autriche, la Suisse et le Luxembourg (zones
   Nord, Nord-Est et Continental) ; aucune région française ; produit de traitement cité seulement s'il est autorisé aux
   jardiniers amateurs du pays, sinon le geste sans produit ; « you » (anglais britannique) et « du » ; mêmes blocs :
   « In short » / « Kurz gesagt » (citation en tête), « Frequently asked questions » / « Häufige Fragen » ; un lien vers un
   autre article garde son adresse française (`/conseils/<slug>`), remplacée au build par la version traduite si elle existe ;
-  paragraphe Mongazon360 : fonctions disponibles dans la langue. Un article français modifié : ses versions traduites dans le
+  paragraphe Mongazon360 : fonctions disponibles dans la langue, toujours la dernière partie de l'article et le seul endroit où l'app
+  est citée (contrôlé). Un article français modifié : ses versions traduites dans le
   même changement. Ordre des traductions (fin d'hiver et printemps d'abord, pour le lancement de mars, puis été, automne,
   hiver) et contrôle des versions traduites : `scripts/articles-traduits.mjs` (STA ; `--suivants 6` : prochains articles).
   Modèle : « Pelouse en février » (20/12/2026). Traduction des articles existants par la tâche programmée « Traduction des
   articles (nuit) », 6 articles par nuit depuis le 21/12/2026, lancée sans validation de Jordan (go du 20/12/2026), un commit par article sur
   `main` (contenu seul), puis `main` fusionné dans `Staging` ; la tâche s'arrête seule quand tout est traduit.
+- Site anglais et allemand sur mongazon360.com, qui peut ouvrir avant l'app (STA, 30/12/2026 ; prod avec le go de Jordan) : dans
+  `langues.json`, `siteOuvert` ouvre les guides, le calendrier et les textes légaux (mentions, confidentialité, cookies, écrits à partir
+  des écrans de l'app : `scripts/legalStatique.mjs`), `production` ouvre l'app. Tant que l'app est fermée dans la langue, sur la STA
+  aussi, ces pages n'en parlent pas (`avecApp`, `scripts/langueSite.mjs`) : le calendrier prend la place des encarts et des boutons, la
+  partie « Mongazon360 » des guides est retirée, ni Bob, ni compte, ni alerte. Règles du domaine dans `vercel.json` : accueil vers les
+  guides dans la langue du navigateur, toute autre page renvoyée à la même adresse de mongazon360.fr, adresse inconnue sous `/en` ou
+  `/de` = page « introuvable ». Plan du site : `sitemap-com.xml`.
+  Ouverture : 1) Jordan retire dans Vercel la redirection du domaine mongazon360.com ; 2) seulement ensuite (sinon les deux sites se
+  renvoient l'un à l'autre), mise en prod avec `siteOuvert` à vrai, `content/en` et `content/de` retirés de l'`ignoreCommand` et ajoutés
+  aux `paths` d'`indexnow.yml`, et le renvoi de mongazon360.fr vers mongazon360.com, dont le build donne la ligne exacte (il refuse la
+  prod sans elle) ; 3) `node scripts/indexnow.mjs content/en/guides/*.md content/de/ratgeber/*.md`, puis la Search Console.
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
@@ -633,31 +644,60 @@
   triable, export CSV) ; par article : clics, affichages et position Google, lectures (dont Google et Facebook), puis, dans la
   même visite, passages vers l'app, diagnostics d'essai et inscriptions ; installations non rattachables à un article. Mis à
   jour par le point des stats du 10 et du 25 (`scripts/tableau-articles` : requête sur la PROD en lecture seule, Search Console).
-- Liens Amazon (programme Partenaires ; identifiant de suivi `mongazon360-21` : `TAG` de `src/lib/amazonProducts.js` et liens
-  permis de Bob dans `src/components/AIAssistant.jsx`, à changer aux deux endroits s'il change ; compte à réactiver par Jordan
-  dès que des clics sont enregistrés, 17/11/2026) : encadré « Le matériel conseillé » des articles (depuis le 26/09/2026,
+- Liens Amazon (programme Partenaires ; nouveau compte créé par Jordan le 30/12/2026, l'ancien n'étant plus actif ; identifiant de suivi
+  `mongazon36002-21`, écrit une seule fois : `src/lib/tagAmazon.js`, lu par le catalogue et par les liens permis de Bob) : encadré « Le matériel conseillé » des articles (depuis le 26/09/2026,
   39 articles : catégories de l'en-tête `produits`, conformes à la base de connaissances, pas de produit qu'un article
-  déconseille ; bouton « Voir sur Amazon › » sur chaque produit ; mention Partenaire Amazon, `rel="sponsored"` ; l'encart du kit
+  déconseille ; bouton « Voir sur Amazon › » sur chaque produit ; `rel="sponsored"` ; l'encart du kit
   de saison de l'app y porte 📋, 🛒 restant aux liens Amazon), boutons « Voir sur Amazon » de l'app, liens de Bob. Chaque clic
   est compté (go de Jordan du 17/11/2026 : « on doit pouvoir tout mesurer » ; en prod depuis le 22/11/2026) : étape `amazon_clic` de
   `funnel_events`, `meta.origine` « article » (article et catégorie : colonne « Clics boutiques » du tableau de pilotage),
-  « app » (catégorie, écran) ou « bob ». Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
+  « app » (catégorie, écran) ou « bob ». Règles d'Amazon relues le 30/12/2026 (partenaires.amazon.fr) : ni prix ni disponibilité écrits à
+  la main à côté d'un produit Amazon (en prod depuis le 31/12/2026 : les prix du catalogue sont des repères, jamais affichés ni donnés par Bob ; l'app
+  montre seulement une fourchette pour une liste d'au moins deux produits, `budgetAPrevoir`, et l'utilisateur saisit le prix payé,
+  `PrixPaye.jsx`) ; phrase exacte demandée par Amazon dans chaque langue (`MentionAmazon.jsx`, encadré des articles) ; compte fermé sans 3 ventes en 180 jours ; jamais une commande de Jordan, de sa famille ou de ses amis
+  par nos liens ; un réseau social ne se déclare qu'à partir de 500 abonnés environ : aucun lien Amazon n'y est publié, il mène à notre site ;
+  commission hors taxes de 3 %, 5 % pour le bricolage et l'outillage. Awin (plateforme d'affiliation d'autres marchands) : compte éditeur de Jordan validé le
   20/12/2026 (site mongazon360.fr, canal Content, secteur Maison & Jardin ; décision du jour : on la garde) ; liens Awin seulement après l'acceptation des programmes de jardinage, sur STA,
   avec les textes légaux à jour (CGU, confidentialité, cookies, comme pour Amazon) et le go de Jordan.
 - Boutique LawnMaster (fabricant Cleva, 1er programme Awin accepté, 23/12/2026 ; en prod depuis le 25/12/2026, go
   de Jordan du 25/12, avec les textes légaux du même jour) : 6 tondeuses de `src/lib/boutiques.json` (prix, hauteurs et surfaces relevés sur
   eu.cleva.com : à relire à chaque printemps), dans la page Produits (`LigneBoutique.jsx` ; France, Belgique et Luxembourg : livraison
   gratuite, sans douane) et dans l'encadré des articles sur la tonte (`scripts/materielArticle.mjs` ; en-tête facultatif
-  `tondeuses` : `mulching` ou `robot` ; tondeuses des deux boutiques classées par prix, marque écrite, lien direct `#materiel` : en
-  prod depuis le 29/12/2026). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
+  `tondeuses` : `mulching` ou `robot` ; tondeuses des deux boutiques ensemble, marque écrite, lien direct `#materiel` : en
+  prod depuis le 29/12/2026 ; classées par surface, prix de LawnMaster seul affiché, avec la date du relevé, `prixLe` de
+  `boutiques.json` à changer à chaque relecture : en prod depuis le 31/12/2026, avec l'accord permanent de Jordan du même go pour corriger un
+  prix qui change, Jordan informé). Cookie d'Awin demandé au premier clic (exigé par Awin et par la CNIL) : deux boutons de même
   poids, choix gardé 6 mois sur l'appareil, modifiable dans Paramètres et sur la page Cookies (`src/lib/cookieBoutique.mjs`, commun à
   l'app et au site). Accepté : lien suivi d'Awin ; refusé : adresse directe de la boutique, rien n'est transmis à Awin. Ces liens
   gardent l'origine du site (jamais `noreferrer` : Awin interdit de la cacher). Clics comptés : étape `partenaire_clic` (origine,
   produit, cookie accepté ou non). ManoMano a refusé le 30/12/2026 (ne travaille pas avec notre type d'éditeur), My Bleen n'a pas
-  répondu ; autre marchand d'Awin : même fenêtre et mêmes textes légaux, à compléter. Collaboration de contenu : robot prêté contre un test, proposé par Jordan le 26/12/2026 ; réponse transmise le 29/12 : pas de prêt pour l'instant (projet encore trop
-  petit selon leurs critères), mais oui aux contenus avec nos liens Awin, à revoir selon les résultats. Ni publication payée ni
+  répondu ; autre marchand d'Awin : même fenêtre et mêmes textes légaux, à compléter. Collaboration de contenu : robot prêté contre un test, proposé par Jordan le 26/12/2026 ; réponses transmises les 29 et 31/12 : pas de prêt pour l'instant, à revoir
+  après les premières ventes, mais oui aux contenus avec nos liens Awin. Ni publication payée ni
   exclusivité ; mention « Collaboration commerciale » sur tout contenu fait pour une marque, contrat écrit à partir de 1 000 € par an,
   avantages en nature compris ; les conseils de l'app ne changent pas.
+- Code et photos LawnMaster (accord écrit de la marque transmis par Jordan le 31/12/2026 ; en prod depuis le 31/12/2026) : le code MON10OFF donne 10 % sur
+  toute la commande, sans date de fin, même sur un prix déjà réduit, jamais avec un autre code. Il ne marche que pour une livraison en France
+  (essayé le jour même : refusé pour la Belgique, le Luxembourg, l'Allemagne et l'Autriche) : l'écrire à chaque fois. Nos liens ouvrent la
+  boutique française avec le code déjà appliqué, avec ou sans Awin (`code` de `boutiques.json`, `offreBoutique` de
+  `src/lib/cookieBoutique.mjs`) ; un jardin en Belgique ou au Luxembourg garde le prix et l'adresse sans code. Prix écrits avec et sans le code,
+  jamais un prix barré ni « au lieu de ». Code retiré par la marque : `"pays": []` dans son bloc de `boutiques.json` suffit, partout. Photos publiques de eu.cleva.com telles quelles : entières, servies à leur taille par leur site,
+  ni retouche ni rien d'écrit dessus (`public/images/boutiques`). Contrôle des prix, du stock et du code dans un panier, sans rien commander :
+  `node scripts/controle-boutique.mjs`, avant toute publication qui les cite et chaque semaine pendant les soldes.
+- Campagne « soldes robots » (demande de Jordan du 30/12/2026 : priorité 1, 1er levier financier de l'année) : du 6/01 au 9/02/2027, dates
+  des soldes d'hiver, une publication par jour sur les robots tondeuses, en plus des 4 de la semaine et validée comme elles. Lien vers notre
+  page des robots (point suivant), jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
+  les Husqvarna Automower reliés au Wi-Fi ou au réseau mobile et les Gardena « smart » ; l'app propose, l'utilisateur valide d'un geste :
+  jamais « sans intervention » tant que le mode automatique n'existe pas (prévu au 1er robot de testeur). LawnMaster et Ecovacs ne s'y
+  connectent pas : le dire. Coupe au plus haut : Gardena smart SILENO free 4,5 cm (notice), la plupart des Husqvarna 6 cm, LawnMaster 8 cm ;
+  un robot qui coupe trop court pour un gazon est présenté comme tel (base, « Tonte Précise »). Ni prix, ni promotion, ni « en soldes »
+  pour un produit sans l'avoir vérifié le jour même. Pub : les 50 € de janvier, à partir du 11/01, 5 € par jour pendant 5 jours si 5 clics
+  vers une boutique sont là, 25 € de plus après une vente ou 15 clics, arrêt à 50 € sans vente.
+- Guide « Quel robot tondeuse choisir ? » (en prod depuis le 31/12/2026 ; critères : base, « Règles complémentaires » n° 24) : « Trouvez votre robot en 2 questions » (surface, gazon), à la place de
+  l'encadré du matériel (`tondeuses: comparateur`, `scripts/choixRobot.mjs`), avec les robots du catalogue, de LawnMaster et ceux qui se
+  relient à l'app (`ROBOTS_RELIES`, `amazonProducts.js` : jamais choisis d'eux-mêmes par l'app, ils coupent court). Avis tiré des hauteurs de
+  la base, calculé au build ; ordre écrit sur la page : assez haut pour le gazon, puis la surface la plus proche, jamais la commission. Lien
+  direct : `#materiel` ; seulement les robots reliés : `?relie=1#materiel` ; adresse courte pour Instagram et les visuels :
+  `mongazon360.fr/robot`. Le 10/02/2027 : retirer sa partie « Soldes d'hiver » et la ligne de son « En bref ».
 - Tondeuses conseillées (constat du 24/12/2026 : la seule tondeuse des petits budgets, manuelle, coupait à 3,8 cm au plus, sous le
   minimum de la base pour un gazon universel ; corrigé, en prod depuis le 25/12/2026) : une seule règle pour l'app, les articles et Bob,
   `src/lib/tondeuses.mjs`. Un modèle conseillé atteint les hauteurs de la base (« Tonte Précise ») du printemps à l'automne pour le
@@ -745,7 +785,7 @@
 - Où la demander : page « Le calendrier de ma pelouse » en français et en allemand, sous les dates de la commune (`scripts/alerteTonte.mjs`) ;
   accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). Région
   choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion`). « Les dates
-  de votre commune » mène à cette page depuis 11 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
+  de votre commune » mène à cette page depuis 13 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
   place du 1er encart (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
   en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
 - Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le

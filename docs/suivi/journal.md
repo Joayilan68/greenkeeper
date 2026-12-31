@@ -3180,3 +3180,64 @@ du premier onglet).
   (anglais et allemand fermés en production) : dates des 7 régions et date de repli à la fin de l'été, vérifier que la pelouse est
   vraiment clairsemée, causes à chercher d'abord, un trou ou toute la pelouse, ce qui se prépare dès l'hiver, lien vers le calendrier et
   l'alerte par email. Photo : notre pelouse clairsemée de septembre 2025. 13 guides y mènent. 59 guides en français.
+- 30/12/2026 — Site anglais et allemand sur mongazon360.com, construit sur la STA : les guides, le calendrier et les textes légaux de ces
+  deux langues pourront ouvrir avant l'app. Tant que l'app y est fermée, ces pages n'en parlent pas : le calendrier prend la place des
+  encarts et des boutons. Adresse inconnue : page « introuvable » au lieu de l'app. Règles du domaine écrites et essayées avec l'outil de
+  Vercel ; rien de changé en production, où la redirection de mongazon360.com reste en place. Décision à demander à Jordan : ouvrir ce
+  site dès la fin des traductions, pour que Google le connaisse avant le printemps.
+- 30/12/2026 — Tableaux des guides sur téléphone (STA) : 42 tableaux sur 149 pages dépassaient de l'écran à 390 px, 2 aujourd'hui ;
+  « Regarnir sa pelouse au printemps » propose à son tour « Les dates de votre commune ».
+- 30/12/2026 — Jordan : 4 publications du 10 au 16/01 validées dans Pilotage. Vidéo « neige sur la pelouse » publiée à 16 h 30 sur Facebook
+  (126 vues à la lecture du soir) et Instagram (43).
+- 30/12/2026 (soir) — Priorité 1 donnée par Jordan : du 6/01 au 9/02 (soldes d'hiver), une communication par jour sur les robots tondeuses,
+  avec des liens de vente et ce que l'app apporte à un robot ; ce doit être le 1er levier financier de l'année, avec des objectifs, et un
+  budget pub selon les premiers jours. LawnMaster n'ouvrant son application à aucune autre (réponse du 29/12), Jordan veut rouvrir le compte
+  Partenaires Amazon pour les robots en promotion qu'Amazon vend. Vérifié le soir même : règles et commissions d'Amazon (3 % hors taxes ;
+  prix écrits à la main interdits, à retirer de l'app et des guides avant l'examen du compte), robots qui se connectent à l'app (Husqvarna
+  Automower avec Wi-Fi ou réseau mobile, Gardena « smart »), hauteurs de coupe (Gardena smart SILENO free : 2,5 à 4,5 cm, notice). Point de
+  départ : 17 publications en 30 jours, 12 visites venues de Facebook, aucun clic vers LawnMaster depuis le 25/12.
+- 30/12/2026 — Campagne robots, objectifs et règle de la pub proposés à Jordan : au 10/01, 15 visites et 5 clics vers une boutique ; au
+  9/02, 150 visites, 60 clics, 3 ventes. Pub : à partir du 11/01, 5 € par jour pendant 5 jours si les 5 clics sont là, 25 € de plus après
+  une vente ou 15 clics, arrêt à 50 € sans vente ; au-delà, seulement si les commissions dépassent le coût de la pub.
+- 30/12/2026 (soir) — Jordan : « OK pour les 50 euros » : le budget pub de janvier va à la campagne robots, à la place d'un influenceur
+  payant (comparatif du 11/01 annulé, les deux propositions restent en attente). Compte Partenaires Amazon : son compte Amazon n'est relié
+  à aucun compte Partenaires (capture) ; il en crée un nouveau, marche à suivre complète envoyée.
+- 30/12/2026 (soir) — Nouveau compte Partenaires Amazon créé par Jordan (capture : « ID du magasin : mongazon36002-21 »). Identifiant mis
+  sur la STA dans tous les liens Amazon (articles, app, Bob), écrit désormais à un seul endroit du code. Informations fiscales du compte à
+  remplir par Jordan le 31/12 : elles bloquent les versements, pas les liens.
+- 30/12/2026 (soir) — Jordan : « Go ok » pour retirer les prix Amazon écrits à la main (interdits par Amazon) : sur la STA, plus aucun prix à
+  côté d'un produit Amazon dans l'app, les articles et les réponses de Bob ; à la place, une fourchette « Budget à prévoir » pour une liste
+  (kit de saison, plan de printemps) et le prix payé saisi par l'utilisateur ; phrase exacte d'Amazon en français, anglais et allemand ;
+  tondeuses des articles classées par surface, prix de LawnMaster datés. Prod : un seul go pour tous les changements Amazon, avant le 6/01.
+- 31/12/2026 (nuit) — Campagne « soldes robots » : nouveau guide « Quel robot tondeuse choisir ? » sur la STA, avec « Trouvez votre robot en
+  2 questions » (surface et gazon ; 7 robots : LawnMaster, Ecovacs, et 3 qui se relient à l'app, Husqvarna et Gardena), adresse courte
+  `mongazon360.fr/robot`, versions anglaise et allemande sans achat. À valider par Jordan avec la mise en prod : critères ajoutés à la base
+  (pente, passages étroits, guidage par câble, satellite, laser ou caméra, contenu de la boîte). Prod : même go que les changements Amazon.
+- 31/12/2026 (matin) — Campagne « soldes robots », accord de Jordan reçu dans la nuit pour la page des robots, le retrait des prix Amazon et les
+  publications : les 10 publications du 7 au 16/01, une par jour à 12 h en plus des 4 habituelles, sont dans Pilotage → Réseaux, « à valider »
+  (lots du 3 et du 10 janvier). 9 visuels et une vidéo de Bob de 41 s, « Il pleut ? Ton robot se repose » (8/01). Sujets : le robot en 2 questions,
+  la vidéo, 3 réflexes avant d'acheter en soldes (source : Institut national de la consommation), avec ou sans câble, hauteur de coupe, ce que Bob
+  propose à un robot relié à l'app, le robot de la semaine (LawnMaster, « Collaboration commerciale »), le reste de l'entretien, les hérissons la
+  nuit, la question du samedi. Toutes mènent à notre page des robots (`mongazon360.fr/robot`), à mettre en production avant le 7/01, sauf celle du
+  14/01, qui mène à l'app. Une vidéo de Bob peut maintenant montrer une vraie capture de l'app et finir sur une adresse courte.
+- 31/12/2026 — Question de Jordan (capture de Pilotage) : le « 1 en attente » de la tuile « Trouver un pro » est son essai du 16/12, fait pendant la
+  recette ; aucune vraie demande pour l'instant, côté particuliers comme côté paysagistes. Correction sur la STA : la tuile et la ligne « Besoin
+  d'un pro ? » du parcours d'acquisition ne comptent plus nos propres adresses (même règle que les comptes exclus des statistiques, étendue à
+  notre domaine). Prod avec la page des robots.
+- 31/12/2026 — Guide « Pelouse en janvier » amélioré avant le 1er janvier (prévu le 5/01), en ligne en français : il répond d'abord à « peut-on
+  semer en janvier ? », la question la plus tapée dans Google pour ce guide (553 affichages et 7 clics en décembre, position 6,8). Dates de
+  semis par région, ce qui se prépare dès maintenant (gazon, quantité de graines, plaques), « J'ai semé en janvier : que faire ? ». Versions
+  anglaise et allemande écrites le même jour : reste 7 guides à traduire. Sur la STA, « Les dates de votre commune » y prend la place du 1er
+  encart, comme dans « Pelouse en février » (13 articles) : prod avec la page des robots.
+- 31/12/2026 — Réponse de LawnMaster transmise par Jordan : leurs photos publiques peuvent servir telles quelles, et un code, MON10OFF, donne 10 %
+  sur toute la commande, sans date de fin, même sur un prix déjà réduit ; robot de test à revoir après les premières ventes. Code essayé sans rien
+  commander : robot de 599,99 € à 540 €, seulement pour une livraison en France. Sur la STA : photos, prix avec et sans le code, et liens qui
+  l'appliquent tout seuls, dans les guides sur la tonte, la page des robots et la page Produits de l'app ; contrôle automatique des prix, du stock et
+  du code (`scripts/controle-boutique.mjs`). La publication du 13/01 (robot de la semaine) a été refaite avec la photo de la marque et le code,
+  toujours « à valider » dans Pilotage. Prod : même go que la page des robots.
+- 31/12/2026 — Mise en production (go de Jordan) : page « Quel robot tondeuse choisir ? » avec « Trouvez votre robot en 2 questions » et l'adresse courte
+  `mongazon360.fr/robot`, retrait des prix écrits à côté des produits Amazon (app, guides, Bob), nouvel identifiant Amazon, photos de LawnMaster et code
+  MON10OFF (−10 %, livraison en France) dans les guides et la page Produits. Même mise en prod :
+  tableaux des guides lisibles sur téléphone, « Les dates de votre commune » dans « Regarnir sa pelouse au printemps » et « Pelouse en janvier »,
+  gabarits du site anglais et allemand (fermé), tuile « Trouver un pro » sans nos essais. Base de connaissances : critères de choix d'un robot (« Règles complémentaires » n° 24), validés avec ce go. Accord permanent
+  de Jordan : le prix d'une tondeuse LawnMaster est corrigé sur le site dès qu'il change ; il en est informé.

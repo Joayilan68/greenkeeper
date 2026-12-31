@@ -1,5 +1,5 @@
 {
-  "_source": "Boutique partenaire LawnMaster (fabricant Cleva), par le réseau d'affiliation Awin : modèles, prix, hauteurs de coupe et surfaces relevés sur eu.cleva.com/fr le 24/12/2026. Modèles écartés : hauteur de coupe de 6 cm au plus (DM16, AMB16, tondeuse de 32 cm), trop basse pour un gazon universel (base, « Tonte Précise »). « pays » : livraison sans frais ni douane. Liens et choix du cookie d'Awin : src/lib/cookieBoutique.mjs ; « textes » : la fenêtre de ce choix, la même dans l'app et sur le site.",
+  "_source": "Boutique partenaire LawnMaster (fabricant Cleva), par le réseau d'affiliation Awin : modèles, hauteurs de coupe et surfaces relevés sur eu.cleva.com/fr le 24/12/2026 ; prix relus à la date « prixLe », affichée avec eux. Modèles écartés : hauteur de coupe de 6 cm au plus (DM16, AMB16, tondeuse de 32 cm), trop basse pour un gazon universel (base, « Tonte Précise »). « pays » : livraison sans frais ni douane. « code » : code de réduction donné par LawnMaster à nos lecteurs (accord écrit du 31/12/2026 : toute la commande, sans date de fin, cumulable avec leurs prix réduits, pas avec un autre code) ; accepté seulement pour une livraison en France (« pays »), où le lien de la fiche l'applique tout seul (« adresse »). Photos (public/images/boutiques/<id>.webp) : images publiques de leur boutique, telles quelles, avec leur accord. Prix, stock et code se relisent avec scripts/controle-boutique.mjs. Liens et choix du cookie d'Awin : src/lib/cookieBoutique.mjs ; « textes » : la fenêtre de ce choix, la même dans l'app et sur le site.",
   "nom": "LawnMaster",
   "pays": ["FR", "BE", "LU"],
   "awin": { "annonceur": "115777", "editeur": "3194680", "cle": "mg360_cookie_awin", "mois": 6 },
@@ -13,12 +13,14 @@
     "annuler": "Annuler"
   },
   "adresse": "https://eu.cleva.com/fr/products/",
+  "code": { "nom": "MON10OFF", "remise": 10, "pays": ["FR"], "adresse": "https://eu.cleva.com/fr-fr/discount/MON10OFF?redirect=/fr-fr/products/" },
+  "prixLe": "2026-12-31",
   "tondeuses": [
     { "id": "filaire-34", "type": "filaire", "label": "Tondeuse électrique filaire 1400 W, 34 cm", "prix": 109.99, "coupe": [2, 7], "surfaceMax": 300, "page": "lawnmaster-1400w-34cm-electric-lawn-mower" },
     { "id": "filaire-37", "type": "filaire", "label": "Tondeuse électrique filaire 1600 W, 37 cm, avec mulching", "prix": 139.99, "coupe": [2, 7], "surfaceMax": 300, "mulching": true, "page": "lawnmaster-1600w-37cm-electric-lawn-mower" },
     { "id": "batterie-34", "type": "batterie", "label": "Tondeuse à batterie 24 V, 34 cm, 2 batteries", "prix": 219.99, "coupe": [2, 7], "surfaceMax": 300, "mulching": true, "page": "lawnmaster-24v-lawnmower" },
     { "id": "batterie-37", "type": "batterie", "label": "Tondeuse à batterie 24 V, 37 cm, 2 batteries", "prix": 239.99, "coupe": [2.2, 7.2], "surfaceMax": 300, "mulching": true, "page": "lawnmaster-24v-37cm-lawn-mower" },
     { "id": "batterie-41", "type": "batterie", "label": "Tondeuse à batterie 48 V, 41 cm, 2 batteries", "prix": 289.99, "coupe": [2.2, 7.2], "surfaceMin": 200, "surfaceMax": 450, "mulching": true, "page": "lawnmaster-48v-cordless-41cm-lawn-mower" },
-    { "id": "robot-800", "type": "robot", "label": "Robot tondeuse à caméra, sans fil périphérique", "marque": "LawnMaster OcuMow 18 Plus", "prix": 599.99, "coupe": [2, 8], "surfaceMin": 100, "surfaceMax": 800, "mulching": true, "page": "lawnmaster-vbrm18amid4r-plus-ocumow-18-mx-24v-autocharging-vision-app-control-robot-mower-with-docking-station-800m" }
+    { "id": "robot-800", "type": "robot", "label": "Robot tondeuse à caméra, sans fil périphérique", "marque": "LawnMaster OcuMow 18 Plus", "prix": 599.99, "coupe": [2, 8], "surfaceMin": 100, "surfaceMax": 800, "mulching": true, "guidage": "camera", "page": "lawnmaster-vbrm18amid4r-plus-ocumow-18-mx-24v-autocharging-vision-app-control-robot-mower-with-docking-station-800m" }
   ]
 }

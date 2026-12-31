@@ -3,7 +3,7 @@ title: Robot tondeuse : réglages, hauteur de coupe et entretien
 description: Hauteur de coupe, horaires, lames, nettoyage, hérissons : bien régler et entretenir son robot tondeuse pour un gazon impeccable, saison après saison.
 saison: ete
 date: 2026-09-25
-maj: 2026-12-29
+maj: 2026-12-31
 produits: tonte
 tondeuses: robot
 ---
@@ -17,15 +17,13 @@ Le robot tondeuse a conquis les jardins : il tond un peu chaque jour, sans bruit
 > - **Pas de tonte** sous la pluie, sur un sol détrempé ou par gel.
 > - **L'hiver** : le robot se range au sec et hors gel.
 
-## Quel robot tondeuse choisir ?
-
-Trois points à vérifier avant d'acheter :
+## Avant d'acheter : trois points à vérifier
 
 - **La surface** : celle annoncée par le fabricant doit couvrir toute votre pelouse.
 - **La hauteur de coupe** : 7 cm au moins, pour garder un gazon universel entre 6 et 7 cm en été ; 8 cm, c'est encore mieux pendant une canicule.
 - **Le guidage** : avec un câble périphérique, à poser avant la première tonte ; ou sans câble, par satellite (il faut un jardin dégagé) ou par caméra (il faut des bordures bien nettes : pavés, gravier, paillis foncé).
 
-Les robots de notre [matériel conseillé](#materiel) atteignent ces hauteurs.
+Les robots de notre [matériel conseillé](#materiel) atteignent ces hauteurs. Pour comparer les modèles selon votre gazon et votre surface : [quel robot tondeuse choisir](/conseils/quel-robot-tondeuse-choisir).
 
 ## Pourquoi le robot est bon pour le gazon
 
@@ -118,4 +116,4 @@ Non : il coupe de tout petits brins qui se décomposent vite et nourrissent le s
 
 ## Robot tondeuse et Mongazon360
 
-Déclarez votre robot dans Mongazon360 : votre plan d'entretien transforme les rappels de tonte en **vérifications** (lames, hauteur, zones oubliées) et se concentre sur ce que le robot ne fait pas : engrais, scarification, aération, regarnissage et arrosage. Avec un robot **Husqvarna Automower connecté**, l'app vous propose en plus, dans « Aujourd'hui », de le mettre au repos quand il pleut, gèle ou vente, pendant un semis ou hors saison, puis de relancer son planning ; rien n'est envoyé au robot sans votre validation.
+Déclarez votre robot dans Mongazon360 : votre plan d'entretien transforme les rappels de tonte en **vérifications** (lames, hauteur, zones oubliées) et se concentre sur ce que le robot ne fait pas : engrais, scarification, aération, regarnissage et arrosage. Avec Premium et un robot **Husqvarna Automower** ou **Gardena smart** relié à l'app, « Aujourd'hui » vous propose en plus de le mettre au repos quand il pleut, quand il gèle ou par grand vent, pendant un semis ou hors saison, puis de relancer son planning ; rien n'est envoyé au robot sans votre validation.

@@ -16,7 +16,8 @@ import CarteArrosage from "../components/CarteArrosage";
 import { heuresArrosage, propositionsArrosage } from "../lib/arrosageConnecte";
 import AlertBanner from "../components/AlertBanner";
 import { CarteLigueHiver } from "../components/LigueHiver";
-import ProductCard from "../components/ProductCard";
+import MentionAmazon from "../components/MentionAmazon";
+import ProductCard, { produitPropose } from "../components/ProductCard";
 import RecommandationBob from "../components/RecommandationBob";
 import { getBudgetTier } from "../lib/selectionProduits";
 import NoteJardin from "../components/NoteJardin";
@@ -531,6 +532,10 @@ export default function Today() {
               })}
             </div>
           )}
+
+          {/* Mention d'Amazon : une fois, sous les produits de la liste */}
+          {[...recommended, ...prevoyez].some(({ action, isManuel, status }) => !isManuel && status !== "done_today" && produitPropose(ACTION_TO_AMAZON[action.id], tier, profile))
+            && <MentionAmazon style={{ marginBottom:12, color:"#81c784" }} />}
 
           {/* PAS PRÉVU CE MOIS */}
           {pasPrevu.length > 0 && (

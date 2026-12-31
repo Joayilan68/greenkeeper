@@ -81,7 +81,7 @@ The numbers on the mower's lever (1 to 7, for example) don't always match centim
 
 ## What about the robot mower?
 
-A robot cuts a little every day, so it follows the one-third rule naturally. Set it **within the same range** as above and raise it in summer (see [robot mower: settings and care](/conseils/robot-tondeuse-reglages-entretien)).
+A robot cuts a little every day, so it follows the one-third rule naturally. Set it **within the same range** as above and raise it in summer (see [robot mower: settings and care](/conseils/robot-tondeuse-reglages-entretien)). Many robots don't go high enough for an all-purpose lawn: check before you buy (see [which robot mower to choose](/conseils/quel-robot-tondeuse-choisir)).
 
 ## Frequently asked questions
 

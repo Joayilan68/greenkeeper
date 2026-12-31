@@ -3,7 +3,7 @@ title: Rasen nachsäen im Herbst: Schritt für Schritt
 description: Lückiger Rasen nach dem Sommer? Die besten Termine für deine Region, die Vorbereitung, die richtige Menge Rasensamen, das Gießen und das erste Mähen.
 saison: automne
 date: 2026-12-31
-image: /images/conseils/regarnissage-avant-apres.jpg
+image: /images/conseils/regarnissage-avant-apres-de.jpg
 image_alt: Unser eigener Rasen vor dem Nachsäen, lückig und mit nackter Erde, und 6 Wochen später dicht und gleichmäßig
 fr: regarnir-gazon-automne
 ---

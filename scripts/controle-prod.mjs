@@ -1,13 +1,15 @@
 // scripts/controle-prod.mjs — contrôle après chaque mise en prod (plan de stockage, levier 5, décision de Jordan du
 // 21/12/2026) : lancé par .github/workflows/controle-prod.yml quand Vercel a fini un déploiement de production. Les pages
 // clés de mongazon360.fr répondent, l'app se charge (son script principal), les articles, leurs versions de l'app, les
-// épingles (stockage de Supabase), le calendrier à imprimer et le lien de l'app Android sont servis. 3 essais par adresse,
-// à 20 s d'écart. Une adresse en erreur : alerte (Pilotage → Bugs et email : api/send.js ?type=alert) et tâche GitHub en
+// épingles (stockage de Supabase), le calendrier à imprimer et le lien de l'app Android sont servis ; sur mongazon360.com, les
+// pages des langues dont le site est ouvert (src/lib/langues.json). 3 essais par adresse, à 20 s d'écart. Une adresse en erreur : alerte (Pilotage → Bugs et email : api/send.js ?type=alert) et tâche GitHub en
 // échec (email de GitHub).
 import { readFileSync } from "node:fs";
 
 const SITE = "https://mongazon360.fr";
-const { annee, fichier } = JSON.parse(readFileSync(new URL("../src/lib/emailSemaine.json", import.meta.url), "utf8")).calendrier;
+const donnees = (nom) => JSON.parse(readFileSync(new URL(`../src/lib/${nom}.json`, import.meta.url), "utf8"));
+const { annee, fichier } = donnees("emailSemaine").calendrier;
+const AUTRES = donnees("langues").langues.filter((l) => l.code !== "fr" && (l.siteOuvert || l.production));
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const html = (t) => /<html/i.test(t) && /Mongazon360/.test(t);
 const json = (t) => { try { return !!JSON.parse(t); } catch { return false; } };
@@ -23,10 +25,12 @@ const ADRESSES = [
   ["/sw.js", "javascript", (t) => t.length > 100],
   ["/images/pinterest/pelouse-en-fevrier.jpg", "image/jpeg", null],
   [fichier.replace("{annee}", annee).replace("{region}", "centre"), "application/pdf", null],
+  ...AUTRES.flatMap((l) => [`/${l.code}`, l.guides, l.calendrier, ...Object.values(l.legal)].map((p) => [l.site + p, "text/html", html])),
+  ...(AUTRES.length ? [[`${AUTRES[0].site}/sitemap-com.xml`, "xml", (t) => /<urlset/.test(t)]] : []),
 ];
 
 async function lire(chemin, type, test) {
-  const r = await fetch(SITE + chemin, { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "User-Agent": "Mongazon360 controle-prod" } });
+  const r = await fetch(new URL(chemin, SITE), { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "User-Agent": "Mongazon360 controle-prod" } });
   if (!r.ok) return `HTTP ${r.status}`;
   if (!(r.headers.get("content-type") || "").includes(type)) return `type ${r.headers.get("content-type")}`;
   if (test && !test(await r.text())) return "contenu inattendu";

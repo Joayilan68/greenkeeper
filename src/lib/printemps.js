@@ -46,7 +46,8 @@ export function compteARebours(profile, weather, history, today = new Date()) {
 
 // ─── Plan de printemps ─────────────────────────────────────────────────────────
 
-// Ligne de la liste d'achats : produit du catalogue (ou accessoire), quantité pour la surface, prix indicatif
+// Ligne de la liste d'achats : produit du catalogue (ou accessoire), quantité pour la surface ; prix : repère, jamais affiché
+// (amazonProducts.js)
 function ligneAchat(cle, profile, tier, surface, options = {}) {
   const cat = AMAZON_PRODUCTS[cle];
   const produit = selectProduit(cle, tier, profile);

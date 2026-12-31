@@ -8,11 +8,12 @@
 // Vignette de chaque article : public/images/conseils/vignettes/<slug>.webp (480 × 300, photo de son sujet et de sa saison),
 // sinon l'icône de son thème. Styles communs avec les articles (en-tête, cartes) : CSS_MAGAZINE, scripts/conseils-template.mjs.
 // En anglais (/en/guides) et en allemand (/de/ratgeber), même page avec les articles traduits (scripts/langueSite.mjs) ; mots vides et
-// synonymes de chaque langue : src/lib/themesConseils.json.
+// synonymes de chaque langue : src/lib/themesConseils.json. Langue où l'app n'est pas encore ouverte (avecApp, scripts/langueSite.mjs) :
+// les mêmes blocs, sans ceux de l'app.
 import { readFileSync } from "node:fs";
 import { page, lien, esc, typo, THEMES, THEME, SAISONS, nomSaison, SUPABASE_URL, SUPABASE_ANON, RUBRIQUE, PRINTEMPS, themesRubrique, aImage,
   etiquette, iconeTheme, CSS_MAGAZINE } from "./conseils-template.mjs";
-import { ARTICLES, enFrancais, langueSite, t, tn } from "./langueSite.mjs";
+import { ARTICLES, avecApp, enFrancais, langueSite, t, tn } from "./langueSite.mjs";
 import { parCommune } from "./calendrierPelouse.mjs";
 import { duMoment, moisDe, saisonDe, jourParis } from "../src/lib/conseilSemaine.mjs";
 import { LIEN_PLAY } from "../src/lib/platform.js";
@@ -147,7 +148,7 @@ export function indexPage(articles, versions) {
   const guide = (x) => `<a class="guide" href="${rubrique}/${x.u}" data-slug="${x.u}" data-recherche="bloc-printemps" data-n="${guides.length}">${image(x)}<b>${typo(esc(x.t))}</b></a>`;
   const reprise = PRINTEMPS ? `<section class="reprise"${saison === "hiver" ? "" : " hidden"} aria-labelledby="titre-reprise"><div class="tete"><div>
 <h2 id="titre-reprise">🌱 ${t("Préparez le printemps")}</h2><p>${typo(t("Tonte, engrais, semis, scarification : les guides à lire maintenant pour bien préparer votre pelouse au printemps."))}</p></div>
-<div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(t(PRINTEMPS.bouton))}</a><small>${typo(PRINTEMPS.cible === "/signup" ? t("{ligne}, avec un compte gratuit", { ligne: esc(t(PRINTEMPS.ligne)) }) : t("{ligne}, sans compte", { ligne: esc(t(PRINTEMPS.ligne)) }))}</small></div></div>
+${avecApp() ? `<div class="plan"><a class="btn grand" href="${lien(PRINTEMPS.cible, "printemps-rubrique", CAMPAGNE)}">${esc(t(PRINTEMPS.bouton))}</a><small>${typo(PRINTEMPS.cible === "/signup" ? t("{ligne}, avec un compte gratuit", { ligne: esc(t(PRINTEMPS.ligne)) }) : t("{ligne}, sans compte", { ligne: esc(t(PRINTEMPS.ligne)) }))}</small></div>` : ""}</div>
 <div class="guides">${guides.map(guide).join("")}</div></section>` : "";
   // Outil « Le calendrier de ma pelouse » : la commune passe dans le fragment de l'adresse, jamais envoyé au serveur ; en anglais,
   // une seule zone : un lien
@@ -168,7 +169,7 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();location.href="$
 <img class="bob" src="/images/conseils/bob.webp" alt="${t("Bob, l'assistant gazon de Mongazon360")}" width="387" height="440" />
 <div class="in"><p class="sur">🌿 ${t("{n} guides gratuits, de nouveaux chaque semaine", { n: articles.length })}</p>
 <h1 id="titre-rubrique">${t("Conseils gazon")}</h1>
-<p class="chapo">${typo(t("Tonte, arrosage, semis, mousse, engrais : le bon geste au bon moment, expliqué simplement. Et dans l'app Mongazon360, ces conseils deviennent le plan de votre pelouse."))}</p>
+<p class="chapo">${typo(t("Tonte, arrosage, semis, mousse, engrais : le bon geste au bon moment, expliqué simplement.") + (avecApp() ? " " + t("Et dans l'app Mongazon360, ces conseils deviennent le plan de votre pelouse.") : ""))}</p>
 <div class="cherche" id="recherche"><form role="search" action="${rubrique}" method="get"><span aria-hidden="true">🔍</span><label class="sr" for="q">${t("Rechercher parmi les conseils gazon")}</label>
 <input id="q" name="q" type="search" placeholder="${t("Mousse, tonte, taupes, semis…")}" autocomplete="off" enterkeyhint="search" aria-controls="sugg" aria-autocomplete="list" />
 <button type="button" class="effacer" aria-label="${t("Effacer la recherche")}" hidden>✕</button></form>
@@ -176,7 +177,7 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();location.href="$
 <div class="puces" role="group" aria-label="${t("Thèmes")}">${RUBRIQUE.themes.filter(theme => index.some(x => x.h.includes(theme.id))).map(theme => `<button type="button" data-theme="${theme.id}" aria-pressed="false">${theme.icone} ${esc(t(theme.label))}</button>`).join("")}</div>
 </div></section>`;
 
-  const appli = `<section class="appli" aria-labelledby="titre-appli"><div class="haut"><div>
+  const appli = !avecApp() ? "" : `<section class="appli" aria-labelledby="titre-appli"><div class="haut"><div>
 <p class="sur">📱 ${t("L'app gratuite")}</p><h2 id="titre-appli">${t("Ce que fait l'app Mongazon360")}</h2>
 <p>${typo(t("Les conseils de cette page, appliqués à votre pelouse : votre région, la météo de votre commune, votre sol. Chaque jour, l'app vous dit quoi faire, et Bob répond à vos questions."))}</p>
 <div class="ctas"><a class="btn grand" href="${lien(THEME.diagnostic.cible, "diagnostic-rubrique", CAMPAGNE)}">📸 ${t("Diagnostic photo gratuit")}</a><a class="btn grand clair" href="${lien(THEME.plan.cible, "plan-rubrique", CAMPAGNE)}">${t("Créer mon compte gratuit")}</a>${enFrancais() ? `<a class="btn play" hidden href="${LIEN_PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Drubrique%26utm_campaign%3D${CAMPAGNE}">Télécharger sur Google Play</a>` : ""}</div>
@@ -193,8 +194,8 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();location.href="$
 <div class="saisons" role="group" aria-label="${t("Saison")}">${[["", t("Toutes¦saisons")], ...["printemps", "ete", "automne", "hiver"].map(k => [k, nomSaison(k)])].map(([k, l]) => `<button type="button" data-saison="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div>
 <p class="etat" aria-live="polite">${t("{n} guides, ceux de la saison en premier", { n: articles.length })}</p>
 <div class="liste">${[...index].sort(defaut).map(x => carte(x, "fiche")).join("")}</div>
-<div class="vide" hidden><p>${typo(t("Aucun guide ne répond encore à cette recherche. Bob, l'assistant de l'app, peut vous répondre."))}</p><a class="btn" href="${lien(THEME.bob.cible, "bob-recherche", CAMPAGNE)}">${esc(t(THEME.bob.bouton))}</a></div></section>`;
-  const bobFin = `<section class="bobfin"><img src="/images/conseils/bob.webp" alt="" width="387" height="440" loading="lazy" /><div>
+<div class="vide" hidden><p>${typo(t("Aucun guide ne répond encore à cette recherche.") + (avecApp() ? " " + t("Bob, l'assistant de l'app, peut vous répondre.") : ""))}</p>${avecApp() ? `<a class="btn" href="${lien(THEME.bob.cible, "bob-recherche", CAMPAGNE)}">${esc(t(THEME.bob.bouton))}</a>` : ""}</div></section>`;
+  const bobFin = !avecApp() ? "" : `<section class="bobfin"><img src="/images/conseils/bob.webp" alt="" width="387" height="440" loading="lazy" /><div>
 <h2>${typo(esc(t(THEME.bob.titre)))}</h2><p>${typo(esc(t(THEME.bob.texte)))}</p><a class="btn grand" href="${bob}">${esc(t(THEME.bob.bouton))}</a></div></section>`;
 
   // Données du script : textes de la page, thèmes, mots vides et synonymes de la langue, saison de chaque mois
@@ -205,7 +206,7 @@ if(f)f.addEventListener("submit",function(e){e.preventDefault();location.href="$
       moment: t("En ce moment"), voir: t("Voir les {n} guides"), rien: t("Aucun guide ne parle encore de « {q} »."), bob: t("Posez la question à Bob ›") },
     A: index, T: Object.fromEntries(RUBRIQUE.themes.map(theme => [theme.id, { i: theme.icone, l: t(theme.label) }])), VIDES: vides, SYN: synonymes,
     SM: Object.fromEntries(MOIS.map(m => [m, saisonDe(deMois(m))])), SN: Object.fromEntries(Object.keys(SAISONS).map(k => [k, nomSaison(k)])),
-    BOB: lien(THEME.bob.cible, "bob-recherche", CAMPAGNE).replace(/&amp;/g, "&"),
+    BOB: avecApp() && lien(THEME.bob.cible, "bob-recherche", CAMPAGNE).replace(/&amp;/g, "&"),
   };
   const script = `<script>(function(){
 var D=${JSON.stringify(donnees).replace(/</g, "\\u003c")};
@@ -260,7 +261,7 @@ function fermer(){sugg.hidden=true;actif=-1;champ.removeAttribute("aria-activede
 function proposer(){var v=champ.value.trim();eff.hidden=!v;if(!v)return fermer();var r=chercher(v);if(!r.ms.length)return fermer();var l=r.l;
 var h=l.slice(0,6).map(function(x,i){var a=x.a,k=x.k>=0?a.k[x.k]:null;return '<a role="option" id="s'+i+'" href="${rubrique}/'+a.u+(k?"#"+k[0]:"")+'" data-recherche="recherche" data-slug="'+a.u+'" data-n="'+l.length+'">'+image(a)+'<span><b>'+surligne(a.t,r.ms)+'</b><small>'+(k?"↳ "+surligne(k[1],r.ms):esc(a.d))+'</small></span></a>';}).join("");
 if(l.length>6)h+='<a class="tout" href="#guides" data-tout>'+L("voir",{n:l.length})+'</a>';
-if(!l.length)h='<p class="rien">'+L("rien",{q:esc(v)})+' <a href="'+esc(D.BOB)+'">'+D.L.bob+'</a></p>';
+if(!l.length)h='<p class="rien">'+L("rien",{q:esc(v)})+(D.BOB?' <a href="'+esc(D.BOB)+'">'+D.L.bob+'</a>':"")+'</p>';
 sugg.innerHTML=h;sugg.hidden=false;actif=-1;}
 function tout(){F.q=champ.value.trim();F.theme="";fermer();appliquer(true);}
 champ.addEventListener("input",function(){clearTimeout(minuterie);minuterie=setTimeout(proposer,100);});

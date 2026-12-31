@@ -6,8 +6,9 @@ import { ROBOT_UA, GESTES_HUMAINS, CLE_HUMAIN, PAQUET_ANDROID, LIEN_PLAY } from 
 import { sourceVisite, lieuVisiteur } from "../src/lib/origineVisite.mjs";
 import { RESEAUX } from "../src/lib/reseaux.js";
 import { blocMateriel } from "./materielArticle.mjs";
+import { comparateurRobots, CSS_ROBOTS } from "./choixRobot.mjs";
 import ouverture from "../api/ouverture.cjs";
-import { adresse, ARTICLES, aTraduire, ecranApp, enFrancais, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
+import { adresse, ARTICLES, aTraduire, avecApp, ecranApp, enFrancais, enLangue, langueSite, LANGUES_SITE, t } from "./langueSite.mjs";
 const SITE = "https://mongazon360.fr";
 // Une fois ouvert (planVisiteur), le plan de printemps se voit sans compte : textes et page « sansCompte » du catalogue
 const ARGUMENTS = JSON.parse(readFileSync(new URL("../src/lib/argumentsApp.json", import.meta.url), "utf8"));
@@ -48,7 +49,10 @@ blockquote{margin:18px 0;padding:12px 16px;background:#e8f5e9;border-left:4px so
 .grille>.btn{display:inline-block;margin-top:16px;font-size:16px;padding:12px 22px}.fixe{display:none}.cards{display:grid;gap:12px}
 .shop{margin:32px 0 0;padding:18px;scroll-margin-top:90px;border:1px solid #dfe8e1;border-radius:16px;background:#fff}.shop h2{margin:0 0 4px;font-size:19px}
 .shop a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #eef3ef;text-decoration:none;color:#1f2d24;font-size:15px}
-.shop a i{display:block;margin-top:2px;font-size:13px;font-style:normal;line-height:1.4;color:#5b6f61}.shop a span:last-child{white-space:nowrap;color:#2e7d32;font-weight:700;text-align:right}.shop a b{display:block;margin-top:4px;padding:3px 9px;border-radius:999px;background:#2e7d32;color:#fff;font-size:12px;font-weight:600}.shop .kit{margin:10px 0 0;font-size:14px}.shop small{display:block;font-size:12px;color:#5b6f61;margin-top:8px;line-height:1.5}
+.shop a i{display:block;margin-top:2px;font-size:13px;font-style:normal;line-height:1.4;color:#5b6f61}.shop a span:last-child{white-space:nowrap;color:#2e7d32;font-weight:700;text-align:right}.shop a b{display:block;margin-top:4px;padding:3px 9px;border-radius:999px;background:#2e7d32;color:#fff;font-size:12px;font-weight:600}.shop .kit{margin:10px 0 0;font-size:14px}.shop .kit a{display:inline;padding:0;border:0;color:#2e7d32;font-size:inherit;font-weight:600;text-decoration:underline}
+.shop a span:first-of-type{flex:1}.shop a.photo{align-items:center}.shop a img{flex:none;width:72px;height:72px;object-fit:contain}.shop .code{margin:6px 0 0;padding:9px 12px;border-radius:10px;background:#fff8e1;font-size:14px;line-height:1.5}
+@media(max-width:560px){.shop a.photo{flex-wrap:wrap}.shop a.photo span:last-child{display:flex;flex:1 0 100%;align-items:center;gap:8px}.shop a.photo span:last-child i{flex:1;margin:0;text-align:left;white-space:normal;line-height:1.2}.shop a.photo b{flex:none;margin:0 0 0 auto}}
+.shop small{display:block;font-size:12px;color:#5b6f61;margin-top:8px;line-height:1.5}
 article img{max-width:100%;height:auto;border-radius:12px;display:block}.hero{margin:0 0 22px}figure{margin:22px 0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}figcaption{grid-column:1/-1;font-size:13px;color:#5b6f61;margin-top:4px}
 .card{display:block;background:#fff;border:1px solid #dfe8e1;border-radius:14px;padding:16px;text-decoration:none;color:#1f2d24}.card b{color:#1a4731;font-size:17px}
@@ -185,7 +189,7 @@ const SCRIPT_PLAY = `<script>(function(){var u=navigator.userAgent||"";if(/Andro
 // versions : adresse de la page dans chaque langue publiée ({ fr: "/conseils/…", en: "/en/guides/…" }), annoncée aux moteurs de
 // recherche (hreflang ; l'anglais pour les autres langues) et proposée au lecteur en bas de page
 export function page({ title, description, path, ogType, jsonLd, body, campagne, image = IMAGE_SITE, style = "", bouton = null, noindex = false, sobre = false, hub = false, lecture = false, installable = false, avant = "", versions = {} }) {
-  const { code, locale, site, guides } = langueSite();
+  const { code, locale, site, guides, calendrier } = langueSite();
   const url = site + path;
   const langues = LANGUES_SITE.filter(l => versions[l.code]);
   return `<!DOCTYPE html>
@@ -226,10 +230,11 @@ ${noindex ? `<meta name="robots" content="noindex" />` : `<meta name="robots" co
 <header><div class="bar"><a class="logo" href="${enFrancais() ? "/" : guides}"><img src="/icon-192.png" alt="" />Mongazon360<sup>®</sup></a>${hub
   ? `<a class="loupe" href="#recherche" aria-label="${t("Rechercher un conseil")}" hidden>🔍</a>` : lecture && !bouton
   ? `<a class="loupe" href="${guides}#recherche" aria-label="${t("Rechercher un conseil")}">🔍</a>` : ""}${bouton
-  ? `<a class="btn" href="${bouton[0]}">${bouton[1]}</a>` : sobre ? "" : `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">${t("Diagnostic gratuit")}</a>`}</div>${lecture
+  ? `<a class="btn" href="${bouton[0]}">${bouton[1]}</a>` : sobre ? "" : avecApp() ? `<a class="btn" href="${lien("/essai", "diagnostic-entete", campagne)}">${t("Diagnostic gratuit")}</a>`
+  : path === calendrier ? "" : `<a class="btn" href="${calendrier}">${t("Calendrier")}</a>`}</div>${lecture
   ? `<div class="avance" aria-hidden="true"><i></i></div>` : ""}</header>
 ${avant}<main>${body}</main>
-${sobre ? "" : `${installable || bouton ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 ${t("Ouvrir l'app gratuite")}</a>${PRINTEMPS
+${sobre ? "" : `${installable || bouton || !avecApp() ? "" : `<a class="btn fixe" data-hiver href="${lien("/", "app-bouton", campagne)}">📱 ${t("Ouvrir l'app gratuite")}</a>${PRINTEMPS
   ? `<a class="btn fixe" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bouton", campagne)}">${PRINTEMPS.icone} ${esc(t(PRINTEMPS.bouton))}</a>${SCRIPT_HIVER}` : ""}`}
 ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagne)}`}
 <footer><div>${enFrancais() ? `<a href="/conseils">Conseils gazon</a><a href="/calendrier-pelouse">Calendrier de ma pelouse</a><a href="/telecharger">Télécharger l'app</a>${DEMANDES_OUVERTES ? `<a href="/trouver-un-pro">Trouver un paysagiste</a>` : ""}<a href="/a-propos">Qui sommes-nous</a><a href="/presse">Presse</a><a href="/partenaires">Paysagistes, jardiniers : devenez partenaire</a>${liensLegaux()}<br />Suivez-nous : ${RESEAUX.map(r => `<a href="${esc(r.url)}" rel="me noopener" target="_blank">${r.nom}</a>`).join("")}` : piedTraduit(campagne)}${langues.length < 2 ? "" : `<br />${langues.filter(l => l.code !== code).map(l =>
@@ -239,16 +244,27 @@ ${(avant + body).includes('class="btn play"') ? SCRIPT_PLAY : ""}${suivi(campagn
 `;
 }
 
-// Texte légal (écran de l'app), dans la langue de la page
-const pageLegale = (chemin) => enFrancais() ? chemin : `${adresse(LANGUES_SITE[0], chemin)}?langue=${langueSite().code}`;
+// Page « introuvable » des adresses en anglais et en allemand (dist/404.html, servie par Vercel ; l'app répond aux autres) : une phrase
+// par langue publiée
+export function introuvablePage(langues) {
+  const bloc = (l) => { const guides = adresse(l, l.guides);
+    return enLangue(l.code, () => `<section lang="${l.code}"><h2>${typo(t("Cette page n'existe pas, ou n'existe plus."))}</h2><p><a class="btn" href="${guides}">${t("Tous les guides")}</a></p></section>`); };
+  const titre = t("Page introuvable");
+  return page({ title: `${titre} — Mongazon360®`, description: titre, path: "/404", ogType: "website", campagne: "introuvable", noindex: true, sobre: true,
+    jsonLd: { "@context": "https://schema.org", "@type": "WebPage", name: titre }, body: `<article><h1>${titre}</h1>${langues.map(bloc).join("")}</article>` });
+}
 
-// Textes légaux, résiliation et rétractation sans connexion (écrans de l'app), en bas de toutes les pages
-const liensLegaux = () => [["/mentions-legales", t("Mentions légales")], ["/confidentialite", t("Confidentialité")], ["/cookies", t("Cookies")]]
-  .map(([chemin, nom]) => `<a href="${pageLegale(chemin)}">${nom}</a>`).join("") + "<br />" + [["/resilier", t("Résilier mon contrat")], ["/renoncer", t("Renoncer au contrat ici")]]
-  .map(([chemin, nom]) => `<a class="contrat" href="${pageLegale(chemin)}">${nom}</a>`).join("");
+// Écran de l'app dans la langue de la page
+const ecranLangue = (chemin) => enFrancais() ? chemin : `${adresse(LANGUES_SITE[0], chemin)}?langue=${langueSite().code}`;
+
+// En bas de toutes les pages : textes légaux (dans une autre langue, pages écrites par scripts/legalStatique.mjs), puis résiliation et
+// rétractation sans connexion (écrans de l'app), là où un contrat peut être conclu
+const liensLegaux = () => { const { mentions, confidentialite, cookies } = langueSite().legal;
+  return [[mentions, t("Mentions légales")], [confidentialite, t("Confidentialité")], [cookies, t("Cookies")]].map(([chemin, nom]) => `<a href="${chemin}">${nom}</a>`).join("")
+    + (avecApp() ? "<br />" + [["/resilier", t("Résilier mon contrat")], ["/renoncer", t("Renoncer au contrat ici")]].map(([chemin, nom]) => `<a class="contrat" href="${ecranLangue(chemin)}">${nom}</a>`).join("") : ""); };
 
 // Pied de page dans une autre langue : guides, calendrier, app
-const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a><a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>${liensLegaux()}`;
+const piedTraduit = (campagne) => `<a href="${langueSite().guides}">${t("Conseils gazon")}</a><a href="${langueSite().calendrier}">${t("Calendrier de ma pelouse")}</a>${avecApp() ? `<a href="${lien("/", "app-pied", campagne)}">${t("Ouvrir l'app")}</a>` : ""}${liensLegaux()}`;
 
 export const encart = (theme, position, campagne, fin = false) => `<aside class="app${fin ? " fin" : ""}"><span class="ico" aria-hidden="true">${theme.icone}</span><div>
 <strong>${typo(esc(t(theme.titre)))}</strong><p>${typo(esc(t(theme.texte)))}</p><a class="btn" href="${lien(theme.cible, `${theme.id}-${position}`, campagne)}">${esc(t(theme.bouton))}</a></div></aside>`;
@@ -256,9 +272,13 @@ export const encart = (theme, position, campagne, fin = false) => `<aside class=
 // Articles sur la première tonte et le semis : de novembre à avril, « Les dates de votre commune » prend la place du premier encart
 // et ouvre la page « Le calendrier de ma pelouse », où l'alerte par email est proposée (scripts/alerteTonte.mjs), une fois celle-ci
 // ouverte. Pas en anglais, dont la page n'a qu'une zone, sans recherche.
-export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
-  "calendrier-entretien-pelouse", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
-const avecDates = (slug) => ouverture.ouvert("alerteTonte") && langueSite().code !== "en" && ARTICLES_DATES.includes(slug);
+export const ARTICLES_DATES = ["premiere-tonte-printemps", "preparer-pelouse-printemps", "semer-gazon-printemps", "regarnir-pelouse-printemps", "quand-semer-gazon", "quand-tondre-pelouse",
+  "calendrier-entretien-pelouse", "pelouse-en-janvier", "pelouse-en-fevrier", "pelouse-en-mars", "pelouse-en-avril", "engrais-gazon-printemps", "scarifier-pelouse"];
+const avecDates = (slug) => ouverture.ouvert("alerteTonte") && avecApp() && langueSite().code !== "en" && ARTICLES_DATES.includes(slug);
+// Langue où l'app n'est pas encore ouverte : le calendrier est le seul encart, en haut de ces articles, en bas des autres, et dans la
+// colonne de l'ordinateur
+const versCalendrier = (balise) => `<${balise}>${t("Le calendrier de ma pelouse")}</${balise}><p>${typo(t("Première tonte, semis, engrais, scarification : les dates de votre commune."))}</p><a class="btn" href="${langueSite().calendrier}">${t("Voir mes dates")}</a>`;
+const encartCalendrier = (fin) => `<aside class="app${fin ? " fin" : ""}"><span class="ico" aria-hidden="true">📅</span><div>${versCalendrier("strong")}</div></aside>`;
 const datesCommune = () => `<aside class="app dates-commune" hidden><span class="ico" aria-hidden="true">📅</span><div><strong>${t("Les dates de votre commune")}</strong>
 <p>${typo(t("Première tonte, semis, engrais : tapez votre commune ou votre code postal. Vous pourrez aussi demander à être prévenu par email, au bon moment."))}</p>
 <form><input type="search" placeholder="${t("Orléans, 45000…")}" aria-label="${t("Votre commune ou votre code postal")}" required minlength="2" maxlength="80" autocomplete="off" enterkeyhint="search" /><button class="btn" type="submit">${t("Voir mes dates")}</button></form></div></aside>`;
@@ -270,6 +290,7 @@ if(m>4&&m<11)return;b.hidden=false;e.hidden=true;b.querySelector("form").addEven
 // Bandeau sous le titre d'un article, sans cacher le texte (version validée par Jordan le 31/10/2026) ; de décembre à février,
 // la promesse d'hiver du plan de printemps (PRINTEMPS, ci-dessus)
 const bandeau = (campagne) => {
+  if (!avecApp()) return "";
   const promesse = PRINTEMPS && t(PRINTEMPS.texte), suite = promesse && (enFrancais() ? promesse.charAt(0).toLowerCase() + promesse.slice(1) : promesse);
   return `<div class="bandeau"><p data-hiver>📱 ${t("<b>Dans l'app, ces conseils deviennent votre plan</b> : quoi faire chez vous cette semaine, selon la météo de votre commune.")}</p>${PRINTEMPS ? `<p data-hiver hidden>${PRINTEMPS.icone} <b>${typo(esc(t(PRINTEMPS.titre)))}</b>${enFrancais() ? " : " : ". "}${typo(esc(suite))}</p>` : ""}<div><a class="btn" data-hiver href="${lien("/", "app-bandeau", campagne)}">${t("Ouvrir l'app")}</a>${PRINTEMPS ? `<a class="btn" data-hiver hidden href="${lien(PRINTEMPS.cible, "printemps-bandeau", campagne)}">${esc(t(PRINTEMPS.bouton))}</a>` : ""}${enFrancais() ? `<a class="btn play" hidden href="${LIEN_PLAY}&amp;referrer=utm_source%3Dconseils%26utm_medium%3Dbandeau%26utm_campaign%3D${campagne}">Télécharger sur Google Play</a>` : ""}</div></div>`;
 };
@@ -322,11 +343,11 @@ export function decouper(html) {
     : [html.slice(0, apresBref), html.slice(apresBref)];
 }
 
-// apresBref : bloc placé juste après « En bref », avant le 1er encart (sommaire de l'article sur téléphone) ; dates : article avec la
-// recherche de commune (ARTICLES_DATES)
-function avecEncarts(html, [haut, milieu], campagne, apresBref = "", dates = false) {
-  const [debut, suite, fin] = decouper(html);
-  const premier = dates ? datesCommune() + encart(haut, "haut", campagne) + scriptDates() : encart(haut, "haut", campagne);
+// apresBref : bloc placé juste après « En bref », avant le 1er encart (choix du robot, sommaire de l'article sur téléphone)
+function avecEncarts(article, [haut, milieu], apresBref) {
+  const [debut, suite, fin] = decouper(article.html), campagne = article.slug, slug = cle(article);
+  if (!avecApp()) return debut + apresBref + (ARTICLES_DATES.includes(slug) ? encartCalendrier() : "") + suite + (fin || "");
+  const premier = avecDates(slug) ? datesCommune() + encart(haut, "haut", campagne) + scriptDates() : encart(haut, "haut", campagne);
   return debut + apresBref + premier + suite + (fin === undefined ? "" : encart(milieu, "milieu", campagne) + fin);
 }
 
@@ -395,6 +416,8 @@ blockquote.bref li::before{content:"✓";position:absolute;left:0;top:2px;displa
 .tableau{margin:20px 0;overflow-x:auto;border:1px solid #dfe8e1;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(26,71,49,.06)}
 .lecture .tableau table{display:table;margin:0;border:none}.lecture .tableau th{background:#1a4731;color:#fff;border:none}
 .lecture .tableau td{border:none;border-top:1px solid #eef3ef}.lecture .tableau tr:nth-child(even) td{background:#f8fbf8}
+@media(max-width:620px){.lecture .tableau table{font-size:14px;line-height:1.45}.lecture .tableau th,.lecture .tableau td{padding:8px 6px;hyphens:auto;hyphenate-limit-chars:8 3 3}
+.lecture .tableau th:first-child,.lecture .tableau td:first-child{padding-left:10px}}
 .faq{display:grid;gap:12px;margin:16px 0}.qr{padding:16px 18px;border:1px solid #dfe8e1;border-radius:16px;background:#fff}
 .lecture .qr h3{display:flex;gap:10px;margin:0 0 6px;font-size:17px;line-height:1.4}
 .qr h3::before{content:"?";flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#e8f5e9;color:#2e7d32;font-size:15px;font-weight:800}
@@ -427,7 +450,10 @@ addEventListener("scroll",demande,{passive:true});addEventListener("resize",dema
 // ce qui n'existe qu'en France ou en français (« Besoin d'un pro ? », matériel, email du vendredi, page de l'équipe).
 // versions : adresse de l'article dans chaque langue publiée
 const cle = (a) => a.original?.slug || a.slug;
+// Partie d'un article sur l'app (« ## Avec Mongazon360 »), retirée d'une langue où l'app n'est pas ouverte
+const sansPartieApp = (html) => html.split(/(?=<h2[ >])/).filter(p => !/^<h2[ >]/.test(p) || !/mongazon360/i.test(p.slice(0, p.indexOf("</h2>")))).join("");
 export function articlePage(a, autres, versions) {
+  if (!avecApp()) a = { ...a, html: sansPartieApp(a.html) };
   const { code, site, guides } = langueSite();
   const path = `${guides}/${a.slug}`;
   const image = a.image ? { src: a.image, largeur: 1200, hauteur: 800 } : IMAGE_SITE;
@@ -461,22 +487,25 @@ export function articlePage(a, autres, versions) {
 <p class="meta">${t("Mis à jour le {date} · {minutes} min de lecture · Par {auteur}", { date: dateLongue(a.maj || a.date), minutes,
   auteur: enFrancais() ? `<a href="/a-propos">l'équipe Mongazon360</a>` : t("l'équipe Mongazon360") })}</p>
 ${bandeau(a.slug)}</div></section>`;
-  // Colonne de l'ordinateur : l'app (plan jour par jour, plan de printemps de décembre à février)
+  // Colonne de l'ordinateur : l'app (plan jour par jour, plan de printemps de décembre à février), ou le calendrier
   const carteApp = (theme, nom, hiver) => `<div class="appcote" data-hiver${hiver ? " hidden" : ""}><span aria-hidden="true">${theme.icone}</span><b>${esc(t(theme.court))}</b><p>${typo(esc(t(theme.ligne)))}</p><a class="btn" href="${lien(theme.cible, `${nom}-sommaire`, a.slug)}">${esc(t(theme.bouton))}</a></div>`;
-  const cote = `<aside class="cote">${sommaire}${carteApp(THEME.plan, "plan", false)}${PRINTEMPS ? carteApp(PRINTEMPS, "printemps", true) : ""}</aside>`;
+  const cote = `<aside class="cote">${sommaire}${avecApp() ? carteApp(THEME.plan, "plan", false) + (PRINTEMPS ? carteApp(PRINTEMPS, "printemps", true) : "")
+    : `<div class="appcote"><span aria-hidden="true">📅</span>${versCalendrier("b")}</div>`}</aside>`;
+  const encartFin = avecApp() ? encart(themes[2], "fin", a.slug, true) : ARTICLES_DATES.includes(cle(a)) ? "" : encartCalendrier(true);
   const lies = autres.length ? `<section class="lies"><h2>${t("À lire aussi")}</h2><div class="cartes-lies">${autres.map(o => {
     const ids = themesRubrique(cle(o)).map(r => r.id);
     const img = aImage("vignettes", cle(o)) ? `<img src="/images/conseils/vignettes/${cle(o)}.webp" alt="" loading="lazy" width="480" height="300" />`
       : `<span class="vignette" aria-hidden="true">${iconeTheme(ids)}</span>`;
     return `<a class="fiche" href="${guides}/${o.slug}">${img}<span class="c"><span class="et">${etiquette(ids, o.saison)}</span><b>${typo(esc(o.title))}</b><span class="d">${typo(esc(o.description))}</span></span></a>`;
   }).join("")}</div></section>` : "";
+  const robots = a.tondeuses === "comparateur"; // choix du robot en 2 questions, à la place de l'encadré du matériel
   const body = `<div class="colonnes"><div class="col">
 <article>${a.image ? `<img class="hero" src="${esc(a.image)}" alt="${esc(a.image_alt)}" width="1200" height="800" />` : ""}
-${enCartes(avecEncarts(a.html, themes, a.slug, sommaireTel, avecDates(cle(a))))}</article>${enFrancais()
-  ? encartPro(a.slug) + blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug)) + encartEmail(`conseils/${a.slug}`) : ""}${encart(themes[2], "fin", a.slug, true)}${lies}</div>
+${enCartes(avecEncarts(a, themes, (robots ? comparateurRobots() : "") + sommaireTel))}</article>${enFrancais()
+  ? encartPro(a.slug) + (robots ? "" : blocMateriel(a, lien(THEME.achats.cible, "achats-produits", a.slug))) + encartEmail(`conseils/${a.slug}`) : ""}${encartFin}${lies}</div>
 ${cote}</div>${SCRIPT_LECTURE}`;
   return page({ title: `${a.title} — Mongazon360®`, description: a.description, path, ogType: "article", jsonLd, body, campagne: a.slug, image,
-    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (avecDates(cle(a)) ? CSS_DATES : "") + (enFrancais() ? CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
+    lecture: true, avant, versions, style: CSS_MAGAZINE + CSS_LECTURE + (avecDates(cle(a)) ? CSS_DATES : "") + (robots ? CSS_ROBOTS : "") + (enFrancais() ? CSS_EMAIL + (TROUVER_UN_PRO.articles[a.slug] ? CSS_PRO : "") : "") });
 }
 
 // ── Pages « Qui sommes-nous », « Devenir partenaire » et « Presse », au style des articles ────────────────────────────
@@ -870,7 +899,7 @@ ${accord ? `<label class="email-accord"><input type="checkbox" name="accord" /><
 ` : ""}<label class="piege" aria-hidden="true">${t("Ne pas remplir")}<input name="piege" tabindex="-1" autocomplete="off" /></label>
 <button class="btn" type="submit">${esc(bouton)}</button>
 <p class="email-etat" role="status" aria-live="polite"></p>
-<small>${typo(esc(petit))} <a href="${pageLegale("/confidentialite")}">${t("Confidentialité")}</a></small></form>
+<small>${typo(esc(petit))} <a href="${langueSite().legal.confidentialite}">${t("Confidentialité")}</a></small></form>
 <p class="email-merci" hidden>📬 ${typo(esc(merci))}</p>`;
 export const scriptInscription = () => `function inscrire(a,type,etape,propre){var f=a.querySelector("form"),etat=a.querySelector(".email-etat"),merci=a.querySelector(".email-merci"),envoye=merci.textContent,b=f.querySelector("button"),ouvert=Date.now(),U="${SUPABASE_URL}",A="${SUPABASE_ANON}";
 f.addEventListener("submit",function(ev){ev.preventDefault();var p=new URLSearchParams(location.search),cap=null,vis=null,ajout=propre(f);

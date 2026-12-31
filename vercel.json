@@ -52,6 +52,22 @@
     },
     {
       "source": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "(?<pays>[A-Z]{2})"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Server-Timing",
+          "value": "pays;desc=:pays"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -198,6 +214,11 @@
       "permanent": true
     },
     {
+      "source": "/robot",
+      "destination": "/conseils/quel-robot-tondeuse-choisir?utm_source=instagram&utm_medium=social&utm_campaign=soldes-robot#materiel",
+      "permanent": false
+    },
+    {
       "source": "/en",
       "destination": "/en/guides",
       "permanent": false
@@ -206,6 +227,30 @@
       "source": "/de",
       "destination": "/de/ratgeber",
       "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "mongazon360.com" }, { "type": "header", "key": "accept-language", "value": "de.*" }],
+      "destination": "/de/ratgeber",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "mongazon360.com" }, { "type": "header", "key": "accept-language", "value": "fr.*" }],
+      "destination": "https://mongazon360.fr/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "mongazon360.com" }],
+      "destination": "/en/guides",
+      "permanent": false
+    },
+    {
+      "source": "/:chemin((?!(?:en|de|api|_vercel)(?:/|$))[^.]+)",
+      "has": [{ "type": "host", "value": "mongazon360.com" }],
+      "destination": "https://mongazon360.fr/:chemin",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -226,32 +271,8 @@
       "destination": "/conseils/:slug/index.html"
     },
     {
-      "source": "/:langue(en|de)/alerte",
-      "destination": "/:langue/alerte/index.html"
-    },
-    {
-      "source": "/en/lawn-calendar",
-      "destination": "/en/lawn-calendar/index.html"
-    },
-    {
-      "source": "/en/guides",
-      "destination": "/en/guides/index.html"
-    },
-    {
-      "source": "/en/guides/:slug",
-      "destination": "/en/guides/:slug/index.html"
-    },
-    {
-      "source": "/de/rasenkalender",
-      "destination": "/de/rasenkalender/index.html"
-    },
-    {
-      "source": "/de/ratgeber",
-      "destination": "/de/ratgeber/index.html"
-    },
-    {
-      "source": "/de/ratgeber/:slug",
-      "destination": "/de/ratgeber/:slug/index.html"
+      "source": "/:langue(en|de)/:chemin*",
+      "destination": "/:langue/:chemin*/index.html"
     },
     {
       "source": "/images/reseaux/:chemin*",
@@ -262,7 +283,8 @@
       "destination": "https://kfagoxmwvxogciilbmze.supabase.co/storage/v1/object/public/medias/pinterest/:fichier"
     },
     {
-      "source": "/((?!sw\\.js|\\.well-known).*)",
+      "source": "/((?!sw\\.js|\\.well-known|(?:en|de)(?:/|$)).*)",
+      "missing": [{ "type": "host", "value": "mongazon360.com" }],
       "destination": "/app.html"
     }
   ]

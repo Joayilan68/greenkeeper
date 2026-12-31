@@ -28,6 +28,14 @@ export const euros = (n) => {
     : v.toLocaleString(localeActive(), { style: "currency", currency: "EUR", ...chiffres });
 };
 
+// Budget à prévoir pour une liste d'au moins deux produits : une fourchette large (de -20 % à +30 % des prix repères, à 5 € près),
+// jamais le prix d'un produit (règle d'Amazon : amazonProducts.js)
+export function budgetAPrevoir(lignes) {
+  const total = lignes.reduce((somme, l) => somme + l.prix, 0);
+  if (lignes.length < 2) return null;
+  return { min: euros(Math.floor(total * 0.8 / 5) * 5), max: euros(Math.ceil(total * 1.3 / 5) * 5) };
+}
+
 export function ajouterAchat(profile, { label, prix, cle = null, kit = null }) {
   const achat = {
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,

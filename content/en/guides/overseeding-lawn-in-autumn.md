@@ -3,7 +3,7 @@ title: Overseeding your lawn in autumn, step by step
 description: Thin lawn after the summer? Overseed it in autumn: the right dates for Ireland, preparing the soil, how much seed to sow, the watering and the first mow.
 saison: automne
 date: 2026-12-31
-image: /images/conseils/regarnissage-avant-apres.jpg
+image: /images/conseils/regarnissage-avant-apres-en.jpg
 image_alt: Our own lawn before overseeding, thin with bare soil showing, then dense and even 6 weeks later
 fr: regarnir-gazon-automne
 ---

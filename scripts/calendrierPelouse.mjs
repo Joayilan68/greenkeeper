@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { page, lien, esc, typo, THEME, PRINTEMPS, SUPABASE_URL, SUPABASE_ANON, HUMAIN, CSS_MAGAZINE, CSS_LECTURE, CSS_EMAIL, SCRIPT_LECTURE,
   encartEmail, CALENDRIER_OFFERT, themesRubrique, aImage, etiquette, iconeTheme } from "./conseils-template.mjs";
 import { avecRegion, CSS_ALERTE, encartAlerte, scriptAlerte } from "./alerteTonte.mjs";
-import { aTraduire, enFrancais, langueSite, t } from "./langueSite.mjs";
+import { aTraduire, avecApp, enFrancais, langueSite, t } from "./langueSite.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { zoneDe, zoneDuLieu } from "../src/lib/zoneClimat.mjs";
 import { ROBOT_UA } from "../src/lib/platform.js";
@@ -40,7 +40,7 @@ const PAGES = {
 };
 const laPage = () => PAGES[langueSite().code], zonesPage = () => Object.keys(laPage().zones);
 export const parCommune = () => zonesPage().length > 1; // plusieurs zones : la commune donne la sienne
-const avecAlerte = () => parCommune() && ouverture.ouvert("alerteTonte"); // alerte « première tonte » par email (scripts/alerteTonte.mjs)
+const avecAlerte = () => avecApp() && parCommune() && ouverture.ouvert("alerteTonte"); // alerte « première tonte » par email (scripts/alerteTonte.mjs)
 const paysDe = (code) => Object.fromEntries(PAGES[code].pays.map((p) => [p, { zone: CLIMAT.pays[p].zone, regions: CLIMAT.pays[p].regions }]));
 export const ORDRE = Object.keys(PAGES.fr.zones), PAYS = paysDe("fr"); // calendriers à imprimer, en français
 export const ancre = (cle) => cle.replace("_", "-");
@@ -396,7 +396,7 @@ export function calendrierPage(articles, versions) {
   const resultat = `<section class="resultat" id="mon-calendrier" aria-labelledby="titre-resultat"${plusieurs ? " hidden" : ""}><h2 id="titre-resultat" tabindex="-1">${plusieurs ? "" : typo(`${dansZone(seule)}: ${esc(cles(seule)[1].phrase)}`)}</h2><p class="zone-nom">${plusieurs ? "" : typo(t("Dates d'une année normale : un hiver doux les avance, un printemps froid les retarde."))}</p>
 ${plusieurs ? `<p class="avis" id="montagne" hidden></p><p class="avis" id="non-couvert" hidden>${typo(enFrancais() ? "Nos dates sont faites pour la France métropolitaine, la Belgique, le Luxembourg et la Suisse. Pour les bons gestes, quel que soit votre jardin :"
     : t("Ce calendrier est fait pour l'Allemagne, l'Autriche, le Luxembourg et la Suisse. Pour les bons gestes, quel que soit votre jardin :"))} <a href="${guides}">${t("lire nos guides")}</a>.</p>
-` : ""}<div class="suite"><div data-place="dates">${plusieurs ? "" : blocDates(seule)}</div>${avecAlerte() ? encartAlerte() : ""}${appel(THEME.plan, false)}${PRINTEMPS ? appel(PRINTEMPS, true) : ""}
+` : ""}<div class="suite"><div data-place="dates">${plusieurs ? "" : blocDates(seule)}</div>${avecAlerte() ? encartAlerte() : ""}${avecApp() ? appel(THEME.plan, false) + (PRINTEMPS ? appel(PRINTEMPS, true) : "") : ""}
 <div data-place="annee">${plusieurs ? "" : typo(annee(seule))}</div><p class="partage"><button type="button">${t("📤 Partager ce calendrier")}</button>${imprimer ? `<a href="#recevoir">🖨️ Le recevoir à imprimer</a>` : ""}<span role="status"></span></p></div></section>`;
 
   const tableau = () => `<div class="tableau"><table><thead><tr><th>${t("Région")}</th><th>${t("1re tonte")}</th><th>${t("Scarification")}</th><th>${t("Semis de printemps")}</th><th>${t("Semis d'automne")}</th></tr></thead><tbody>${zones.map((c) => `<tr><td><a href="#${ancre(c)}" data-zone="${c}">${nomZone(c)}</a><small>${esc(regions(c))}</small></td><td>${jour(DATES[c].tonte)}</td><td>${jour(DATES[c].scarif)}</td><td>${periode(DATES[c].printemps)}</td><td>${periode(DATES[c].automne)}</td></tr>`).join("")}</tbody></table></div>`;
@@ -419,7 +419,9 @@ ${typo(tableau())}
 ${imprimer ? `<h2 id="a-imprimer">Le calendrier ${CALENDRIER_OFFERT} à imprimer (PDF)</h2>
 ${encartEmail(CAMPAGNE, true)}` : ""}
 <h2 id="sources">${t("D'où viennent ces dates ?")}</h2>
-<p>${typo(t("De la base agronomique de Mongazon360, la même que celle de l'application. Ce sont des repères pour un gazon universel sur un sol ordinaire : la météo de l'année les avance ou les retarde. Le vrai signal est la température du sol : à 8 °C, l'herbe repousse ; à 10 °C, les graines germent. Dans l'application, la date de la première tonte est ajustée chaque jour à la météo de votre jardin, du 1er février au 30 avril."))}</p>
+<p>${typo([avecApp() ? t("De la base agronomique de Mongazon360, la même que celle de l'application.") : t("De la base agronomique de Mongazon360."),
+  t("Ce sont des repères pour un gazon universel sur un sol ordinaire : la météo de l'année les avance ou les retarde. Le vrai signal est la température du sol : à 8 °C, l'herbe repousse ; à 10 °C, les graines germent."),
+  avecApp() && t("Dans l'application, la date de la première tonte est ajustée chaque jour à la météo de votre jardin, du 1er février au 30 avril.")].filter(Boolean).join(" "))}</p>
 <h2 id="questions-frequentes">${t("Questions fréquentes")}</h2><div class="faq">${faq.map((x) => `<div class="qr"><h3>${typo(esc(x.question))}</h3><p>${typo(esc(x.reponse))}</p></div>`).join("")}</div>
 ${enFrancais() && !imprimer ? encartEmail(CAMPAGNE) : ""}</article>
 <section class="lies"><h2>${t("À lire aussi")}</h2><div class="cartes-lies">${lies}</div></section>${script()}${SCRIPT_LECTURE}`;

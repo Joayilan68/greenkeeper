@@ -6,9 +6,11 @@ import { liensAmazon } from "../lib/planEntretien";
 import BoutonAmazon from "./BoutonAmazon";
 import { t, tn } from "../lib/langue";
 
+export const produitPropose = (cle, tier, profile) => (cle && profile && liensAmazon(profile) ? selectProduit(cle, tier, profile) : null);
+
 export default function ProductCard({ cle, tier, profile }) {
-  const produit = selectProduit(cle, tier, profile);
-  if (!produit || !liensAmazon(profile)) return null;
+  const produit = produitPropose(cle, tier, profile);
+  if (!produit) return null;
   const surface = profile.surface || 100;
   const { quantite, zones } = quantiteKit(cle, AMAZON_PRODUCTS[cle], surface);
   const pour = zones ? t("Pour les zones abîmées (~30 % de la pelouse)")

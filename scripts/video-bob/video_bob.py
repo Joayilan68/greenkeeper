@@ -17,7 +17,8 @@
 #   {"type": "ph", "ancre"?, "ancre_sous"?, "ancre_dessus"?}         échelle de pH 4 à 8 et ses 3 zones (base : chaux sous 6)
 #   {"type": "ordre", "a": [nom, quand], "b": [nom, quand], "ecart", "ancre"?, "ancre_ecart"?}   deux étapes, flèche, écart
 #   {"type": "telephone", "ancre"?}                                 téléphone du diagnostic photo, à droite de la carte
-#   {"type": "url", "ancre"?}                                       « mongazon360.fr »
+#   {"type": "capture", "source", "largeur"?, "ancre"?}              vraie capture de l'app (fichier du dépôt), coins arrondis
+#   {"type": "url", "texte"?, "ancre"?}                             « mongazon360.fr », ou une adresse courte
 # ancre = début du mot prononcé (dans la scène) où l'élément apparaît ; sans ancre, l'élément suit le précédent.
 # Usage : /usr/bin/python3 video_bob.py <voix> <mots.json> <texte.json> <sortie.mp4> [mois de publication 1..12]
 import datetime, difflib, json, math, os, re, subprocess, sys, unicodedata
@@ -259,6 +260,14 @@ def telephone():
     d.ellipse((cx - 21, cy - 21, cx + 21, cy + 21), fill=BLANC)
     return c
 
+def capture(source, largeur):
+    im = Image.open(DEPOT + source).convert("RGB")
+    im = im.resize((largeur, round(im.height * largeur / im.width)), Image.LANCZOS)
+    m = Image.new("L", (im.width * 3, im.height * 3), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, m.width - 1, m.height - 1), radius=108, fill=255)
+    im.putalpha(m.resize(im.size, Image.LANCZOS))
+    return im
+
 def ancre(k, mot, defaut):
     """Instant (dans la scène k) où le mot commence à être prononcé."""
     if not mot:
@@ -330,8 +339,11 @@ def carte_scene(k, visuel):
             pieces.append((c, 0, y + 170 + 24, te)); y += 170 + 24 + c.height + ECART
         elif ty == "telephone":
             pieces.append((telephone(), LARGEUR - 300, 30, t))
+        elif ty == "capture":
+            c = capture(e["source"], e.get("largeur", LARGEUR))
+            pieces.append((c, 0, y, t)); y += c.height + ECART
         elif ty == "url":
-            c = bloc_texte("mongazon360.fr", police(GRAS, 56), BLANC, larg)
+            c = bloc_texte(e.get("texte", "mongazon360.fr"), police(GRAS, 56), BLANC, larg)
             pieces.append((c, 0, max(y, 440), t)); y = max(y, 440) + c.height + ECART
         else:
             sys.exit(f"Scène {k + 1} : élément inconnu {ty!r}")

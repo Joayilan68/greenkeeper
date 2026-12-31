@@ -4,7 +4,8 @@
 //   node scripts/articles-traduits.mjs [dépôt]               contrôle les traductions du dépôt (dossier courant par défaut)
 //   node scripts/articles-traduits.mjs [dépôt] --suivants 3  slugs français des 3 prochains articles à traduire
 // Le contrôle échoue (code 1) sur un en-tête incomplet, un article français inconnu, un doublon, un bloc manquant
-// (« In short » / « Kurz gesagt » en tête, questions fréquentes), un lien vers un article qui n'existe pas ou un mot français.
+// (« In short » / « Kurz gesagt » en tête, questions fréquentes), un lien vers un article qui n'existe pas, un mot français, ou l'app
+// citée ailleurs que dans la dernière partie : le site retire celle-ci tant que l'app n'est pas ouverte dans la langue.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ARTICLES } from "./langueSite.mjs";
@@ -75,6 +76,9 @@ for (const [code, langue] of Object.entries(LANGUES)) {
       .replace(/\]\([^)]*\)/g, "]").replace(/ src="[^"]*"/g, ""); // adresses des liens et des images : françaises, comme les fichiers
     const ligne = texte.split("\n").find(l => FRANCAIS[code].test(l));
     if (ligne) erreurs.push(`${nom} : mot français oublié ? « ${ligne.trim().slice(0, 90)} »`);
+    const parties = md.split(/^(?=## )/m), app = /^## .*mongazon360/i.test(parties.at(-1)) ? parties.pop() : "";
+    const citee = [meta.title, meta.description, ...parties.join("").split("\n")].find(l => /\bapp\b|mongazon360/i.test(l.replace(/(Photo|Foto)s?: Mongazon360/g, "")));
+    if (citee) erreurs.push(`${nom} : l'app se cite seulement dans la dernière partie, « ## … Mongazon360 … »${app ? "" : " (absente)"} : « ${citee.trim().slice(0, 90)} »`);
   }
 }
 

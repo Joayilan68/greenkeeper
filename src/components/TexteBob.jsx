@@ -1,13 +1,15 @@
 // src/components/TexteBob.jsx
 // Texte écrit par Bob (fenêtre de Bob, recommandation du jour)
 import { trackFunnel } from "../lib/funnel";
+import { TAG_AMAZON } from "../lib/tagAmazon";
 
 // Mise en forme légère des réponses de Bob (titres, gras, listes, citations, tableaux, liens), sans HTML injecté.
 // Liens autorisés : mongazon360.fr et les liens partenaires Amazon générés par le serveur.
-const URL_OK = "https:\\/\\/(?:mongazon360\\.fr\\/|www\\.amazon\\.fr\\/s\\?[^\\s)]*tag=mongazon360-21)[^\\s)]*";
+const LIEN_AMAZON = `www\\.amazon\\.fr\\/s\\?[^\\s)]*tag=${TAG_AMAZON}`;
+const URL_OK = `https:\\/\\/(?:mongazon360\\.fr\\/|${LIEN_AMAZON})[^\\s)]*`;
 const LIEN   = new RegExp(`\\[([^\\]]+)\\]\\((${URL_OK})\\)`);
 const DECOUPE = new RegExp(`(\\*\\*[^*]+\\*\\*|\\[[^\\]]+\\]\\(${URL_OK}\\))`, "g");
-const AMAZON = /www\.amazon\.fr\/s\?[^\s)]*tag=mongazon360-21/;
+const AMAZON = new RegExp(LIEN_AMAZON);
 export const citeAmazon = (texte) => AMAZON.test(texte); // mention Partenaire Amazon à afficher sous le texte
 function inline(text) {
   return text.split(DECOUPE).map((part, i) => {

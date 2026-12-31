@@ -1,8 +1,11 @@
 {
-  "_source": "Langues de l'app (plan des langues, décisions de Jordan des 7/11 et 12/12/2026). Le français est la langue du code ; chaque autre langue a son dictionnaire src/lib/traductions/<code>.json (texte français → traduction, ton informel : you, du). « production » : langue ouverte sur mongazon360.fr (go de Jordan) ; sinon ouverte seulement sur la STA et les préversions. « site », « guides » et « calendrier » : adresse des pages publiques, des articles et de la page « Le calendrier de ma pelouse » dans cette langue (scripts/langueSite.mjs).",
+  "_source": "Langues de l'app (plan des langues, décisions de Jordan des 7/11 et 12/12/2026). Le français est la langue du code ; chaque autre langue a son dictionnaire src/lib/traductions/<code>.json (texte français → traduction, ton informel : you, du). « production » : langue ouverte sur mongazon360.fr (go de Jordan) ; sinon ouverte seulement sur la STA et les préversions. « siteOuvert » : guides, calendrier et textes légaux publiés en production avant l'app (go de Jordan) ; tant que « production » est faux, ces pages ne parlent pas de l'app. « site », « guides », « calendrier » et « legal » : adresses des pages publiques dans cette langue (scripts/langueSite.mjs).",
   "langues": [
-    { "code": "fr", "nom": "Français", "production": true, "locale": "fr-FR", "site": "https://mongazon360.fr", "guides": "/conseils", "calendrier": "/calendrier-pelouse" },
-    { "code": "en", "nom": "English", "production": false, "locale": "en-GB", "site": "https://mongazon360.com", "guides": "/en/guides", "calendrier": "/en/lawn-calendar" },
-    { "code": "de", "nom": "Deutsch", "production": false, "locale": "de-DE", "site": "https://mongazon360.com", "guides": "/de/ratgeber", "calendrier": "/de/rasenkalender" }
+    { "code": "fr", "nom": "Français", "production": true, "locale": "fr-FR", "site": "https://mongazon360.fr", "guides": "/conseils", "calendrier": "/calendrier-pelouse",
+      "legal": { "mentions": "/mentions-legales", "confidentialite": "/confidentialite", "cookies": "/cookies" } },
+    { "code": "en", "nom": "English", "production": false, "siteOuvert": false, "locale": "en-GB", "site": "https://mongazon360.com", "guides": "/en/guides", "calendrier": "/en/lawn-calendar",
+      "legal": { "mentions": "/en/legal-notice", "confidentialite": "/en/privacy", "cookies": "/en/cookies" } },
+    { "code": "de", "nom": "Deutsch", "production": false, "siteOuvert": false, "locale": "de-DE", "site": "https://mongazon360.com", "guides": "/de/ratgeber", "calendrier": "/de/rasenkalender",
+      "legal": { "mentions": "/de/impressum", "confidentialite": "/de/datenschutz", "cookies": "/de/cookies" } }
   ]
 }

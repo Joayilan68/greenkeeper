@@ -20,7 +20,7 @@ jobs:
       - name: Attendre la fin du déploiement Vercel
         run: sleep 240
       - name: Signaler les articles modifiés à Bing
-        run: node scripts/indexnow.mjs $(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- content/conseils)
+        run: node scripts/indexnow.mjs $(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- content/conseils content/en content/de)
       - name: Renvoyer le plan du site à Google
         run: node scripts/gsc-stats.mjs plan
         env:

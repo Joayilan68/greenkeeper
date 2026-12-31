@@ -12,6 +12,7 @@ import { ouvert } from "../lib/ouverture";
 // (juin 2026), tenus à jour par nous depuis (décision de Jordan du 10/11/2026) ; ils ne disent que ce que l'app fait vraiment.
 // Le français est la version de référence ; traductions à part, chargées avec ces pages : src/lib/traductions/legal.
 // Équipements, boutiques et services cités : seulement ceux qui sont ouverts ici (src/lib/enAttente.json).
+// Écrits aussi en anglais et en allemand sur mongazon360.com, sans leurs boutons : scripts/legalStatique.mjs.
 
 // Date de mise à jour de chaque texte : src/lib/textesLegaux.json (celle des CGV est aussi la version notée avec chaque
 // abonnement, api/create-checkout.js)
@@ -40,7 +41,7 @@ function PageHeader({ emoji, title, subtitle }) {
       <div style={{ display:"flex", alignItems:"center", gap:10 }}>
         <img src="/mg360-mascot-transparent.png" alt="Mongazon360" style={{ width:40, height:40, objectFit:"contain" }} />
         <div>
-          <div style={{ fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{emoji} {title}</div>
+          <h1 style={{ margin:0, fontSize:20, fontWeight:800, color:"#F1F8F2" }}>{emoji} {title}</h1>
           {subtitle && <div style={{ fontSize:12, color:"#66BB6A", marginTop:2 }}>{subtitle}</div>}
         </div>
       </div>
@@ -51,7 +52,7 @@ function PageHeader({ emoji, title, subtitle }) {
 function Section({ title, children }) {
   return (
     <div style={card()}>
-      <div style={{ fontSize:13, fontWeight:700, color:"#66BB6A", marginBottom:10, letterSpacing:0.5 }}>{title}</div>
+      <h2 style={{ margin:"0 0 10px", fontSize:13, fontWeight:700, color:"#66BB6A", letterSpacing:0.5 }}>{title}</h2>
       <div style={{ fontSize:12, lineHeight:1.8, color:"#e8f5e9" }}>{children}</div>
     </div>
   );
@@ -60,7 +61,7 @@ function Section({ title, children }) {
 function SubSection({ id, title, children }) {
   return (
     <div id={id} style={{ marginTop:14, marginBottom:6 }}>
-      <div style={{ fontSize:12, fontWeight:700, color:"#a5d6a7", marginBottom:6 }}>{title}</div>
+      <h3 style={{ margin:"0 0 6px", fontSize:12, fontWeight:700, color:"#a5d6a7" }}>{title}</h3>
       <div style={{ fontSize:12, lineHeight:1.8, color:"#e8f5e9" }}>{children}</div>
     </div>
   );
@@ -795,7 +796,8 @@ export function CGV() {
 // ════════════════════════════════════════════════════════════════════════════
 // POLITIQUE DE COOKIES (version simple — basée sur fonctionnement réel app)
 // ════════════════════════════════════════════════════════════════════════════
-export function Cookies() {
+// sansChoix : page écrite sur mongazon360.com, où la boutique n'est pas proposée
+export function Cookies({ sansChoix = false }) {
   useEffect(() => { // lien vers une partie de la page (« page Cookies » de la fenêtre de la boutique LawnMaster)
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, []);
@@ -844,8 +846,8 @@ export function Cookies() {
             <T texte={"Les tondeuses LawnMaster proposées dans l'application et dans les articles Conseils mènent à la boutique en ligne de leur fabricant (eu.cleva.com). Si un achat suit, une commission est versée à Mongazon360<0>®</0>, sans changer le prix. Pour la compter, le réseau d'affiliation <1>Awin</1> (AWIN AG, Berlin, Allemagne, responsable de traitement indépendant) utilise des cookies, déposés seulement si vous les acceptez :"} balises={[MARQUE, GRAS]} /><br/><br/>
             <T texte={"• <0>Si vous acceptez</0> : le lien passe par Awin, qui dépose sur ses domaines (awin1.com, zenaps.com) un cookie qui retient le clic (« aw115777 », 30 jours en général) et un identifiant de votre navigateur (« bId », 1 an) ; la boutique garde de son côté la référence du clic, 1 an au plus. Voir la <1>politique de confidentialité d'Awin</1> ;"} balises={[GRAS, <a href="https://www.awin.com/fr/politique-de-confidentialite" target="_blank" rel="noopener noreferrer" style={{ color:"#a5d6a7", textDecoration:"underline" }} />]} /><br/>
             <T texte={"• <0>Si vous refusez</0> : la boutique s'ouvre directement, sans passer par Awin, avec les mêmes produits et les mêmes prix."} balises={[GRAS]} /><br/><br/>
-            {t("La question est posée au premier clic, et votre réponse est gardée 6 mois sur cet appareil. Vous pouvez la changer ici à tout moment :")}
-            <ChoixCookieBoutique />
+            {!sansChoix && <>{t("La question est posée au premier clic, et votre réponse est gardée 6 mois sur cet appareil. Vous pouvez la changer ici à tout moment :")}
+            <ChoixCookieBoutique /></>}
             <div style={{ marginTop:8 }}>{t("Un cookie d'Awin déjà déposé s'efface dans les réglages de votre navigateur (données des sites awin1.com et zenaps.com).")}</div>
           </SubSection>}
         </Section>

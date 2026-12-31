@@ -3,7 +3,7 @@ title: Hauteur de tonte : à quelle hauteur tondre sa pelouse ?
 description: Tondre trop court est l'erreur n°1. La bonne hauteur de coupe selon la saison et le type de gazon, la règle du tiers et comment régler sa tondeuse.
 saison: ete
 date: 2026-09-25
-maj: 2026-10-11
+maj: 2026-12-31
 produits: tonte
 ---
 
@@ -81,7 +81,7 @@ Les chiffres de la manette de la tondeuse (1 à 7, par exemple) ne correspondent
 
 ## Et le robot tondeuse ?
 
-Le robot tond un peu chaque jour : il respecte naturellement la règle du tiers. Réglez-le **dans la même fourchette** que ci-dessus, en le remontant en été (voir [robot tondeuse : réglages et entretien](/conseils/robot-tondeuse-reglages-entretien)).
+Le robot tond un peu chaque jour : il respecte naturellement la règle du tiers. Réglez-le **dans la même fourchette** que ci-dessus, en le remontant en été (voir [robot tondeuse : réglages et entretien](/conseils/robot-tondeuse-reglages-entretien)). Beaucoup de robots ne montent pas assez haut pour un gazon universel : vérifiez-le avant d'acheter (voir [quel robot tondeuse choisir](/conseils/quel-robot-tondeuse-choisir)).
 
 ## Questions fréquentes
 
