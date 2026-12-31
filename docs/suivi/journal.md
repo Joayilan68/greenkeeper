@@ -3249,3 +3249,11 @@ du premier onglet).
   terrain en friche), titre avec les mots tapés dans Google (« préparer le terrain » ; 403 affichages en 90 jours, position 47). Veille des
   forums : la question qui revient sur un terrain neuf est l'épaisseur de terre végétale à apporter ; la base n'en dit rien, ajout à
   proposer à Jordan avec l'altitude (29/01).
+- 31/12/2026 — Publications du 17 au 23/01 préparées et à valider par Jordan dans Pilotage avant le 17/01 à 8 h : 11, dont les 4 de la semaine, toutes
+  sur le semis et le regarnissage (cible de la communication à partir du 15/01), et 7 de la campagne robots, une par jour (surface à
+  mesurer, pente, reprise au printemps, LawnMaster avec son code, Gardena smart, vrai ou faux en vidéo, question du samedi). Trois vidéos
+  avec la voix de Bob.
+- 31/12/2026 — Quantité de graines de l'app corrigée (STA ; prod avec le go de Jordan, avant la publication du 22/01 qui montre cet écran) : le parcours
+  guidé la calcule sur la surface indiquée au départ (20 m² à regarnir : 500 g, au lieu de 5 kg pour toute la pelouse), et la page
+  Produits suit la même règle que le kit de saison et « Aujourd'hui » (25 g par m², sur les zones abîmées). « Les dates de votre
+  commune » aussi dans le guide « Créer une pelouse » (14 guides).

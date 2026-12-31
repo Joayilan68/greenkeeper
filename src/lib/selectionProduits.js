@@ -6,7 +6,7 @@ import { typesGazon } from "./lawn";
 import { engraisOrganique, zoneClimatique } from "./planEntretien";
 import { choisirTondeuse } from "./tondeuses.mjs";
 import TONTE from "./tonteGazon.json";
-import { t, localeActive } from "./langue";
+import { t, tn, localeActive } from "./langue";
 
 export const getBudgetTier = (budget) => {
   if (budget === "0-50" || budget === "inconnu") return "eco";
@@ -45,20 +45,27 @@ export function reperesTondeuse({ coupe: [min, max], surfaceMax }) {
 }
 
 // Nombre de sacs / bidons pour la surface (1 pour le matériel)
-export function quantitePour(cat, surface) {
+function quantitePour(cat, surface) {
   if (cat?.ratioGM2  && cat.conditionnement) return calcQuantite(surface, cat.ratioGM2,  cat.conditionnement);
   if (cat?.ratioMlM2 && cat.conditionnement) return calcQuantite(surface, cat.ratioMlM2, cat.conditionnement);
   return 1;
 }
 
-// Produits appliqués seulement sur les zones abîmées (regarnissage, mousse) : ~30 % de la surface ;
-// semences de regarnissage à ~25 g/m² (base de connaissances, onglet « Parcours Semis »)
+// Produits appliqués seulement sur les zones abîmées (regarnissage, mousse) : ~30 % de la surface
 const ZONES_A_TRAITER = { regarnissage: 0.3, antiMousse: 0.3 };
-const DOSE = { regarnissage: 25 };
 
-// Quantité d'un kit ou d'une liste d'achats : { quantite, zones } (zones = produit pour les zones abîmées)
+// Quantité à acheter, la même sur tous les écrans : { quantite, zones } (zones = produit pour les zones abîmées)
 export function quantiteKit(cle, cat, surface) {
   const part = ZONES_A_TRAITER[cle];
-  const dose = DOSE[cle] ? { ...cat, ratioGM2: DOSE[cle] } : cat;
-  return { quantite: quantitePour(dose, Math.round(surface * (part || 1))), zones: !!part };
+  return { quantite: quantitePour(cat, Math.round(surface * (part || 1))), zones: !!part };
+}
+
+// Quantité écrite avec un produit : « fois » suit son nom, « pour » s'affiche dessous
+export function quantiteEcrite(cle, cat, surface) {
+  const { quantite, zones } = quantiteKit(cle, cat, surface);
+  return {
+    fois: zones && quantite > 1 ? ` ×${quantite}` : "",
+    pour: zones ? t("Pour les zones abîmées (~30 % de la pelouse)")
+      : quantite > 1 ? tn("📐 Pour {surface} m² : {n} unité", "📐 Pour {surface} m² : {n} unités", quantite, { surface }) : "",
+  };
 }
