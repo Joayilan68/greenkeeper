@@ -15,7 +15,7 @@ Un robot tondeuse coupe un peu d'herbe chaque jour, et la pelouse reste nette to
 > - **Hauteur de coupe** : 7 cm au moins pour un gazon universel ; 4,5 cm suffisent pour un gazon de sport ou d'ornement.
 > - **Guidage** : un câble à poser autour de la pelouse, ou sans câble, par satellite, laser ou caméra.
 > - **Application** : les Husqvarna Automower en Wi-Fi ou réseau mobile et les Gardena « smart » se relient à Mongazon360.
-> - **Soldes d'hiver** : du 6 janvier au 9 février 2027.
+> - **Soldes d'hiver** : du 6 janvier au 9 février 2027 en France, du 2 au 31 janvier en Belgique, du 2 au 30 janvier au Luxembourg.
 
 ## La hauteur de coupe, le point le plus oublié
 
@@ -46,11 +46,11 @@ Prenez la surface de votre pelouse, sans les allées ni les massifs, et choisiss
 
 ## Soldes d'hiver : 4 points à vérifier avant d'acheter
 
-Les soldes d'hiver ont lieu du mercredi 6 janvier au mardi 9 février 2027, et dès le samedi 2 janvier en Meurthe-et-Moselle, dans la Meuse, en Moselle et dans les Vosges ([dates officielles](https://entreprendre.service-public.gouv.fr/actualites/A17952)). Un robot en promotion n'est une bonne affaire que s'il convient à votre pelouse :
+Les soldes d'hiver ont lieu du mercredi 6 janvier au mardi 9 février 2027, et dès le samedi 2 janvier en Meurthe-et-Moselle, dans la Meuse, en Moselle et dans les Vosges ([dates officielles](https://entreprendre.service-public.gouv.fr/actualites/A17952)). Ils durent du 2 au 31 janvier en [Belgique](https://www.bruxelles.be/soldes) et du 2 au 30 janvier au [Luxembourg](https://paperjam.lu/article/les-dates-des-soldes-dhiver-et-dete-2026-2027-sont-connues). Un robot en promotion n'est une bonne affaire que s'il convient à votre pelouse :
 
 1. **La hauteur de coupe la plus haute** : elle est dans la fiche technique, rarement sur l'étiquette.
 2. **Ce qui est compris** : station de charge, câble, lames de rechange, boîtier nécessaire à l'application.
-3. **Le retour** : pour un achat en ligne, vous avez [14 jours pour changer d'avis](https://www.service-public.gouv.fr/particuliers/vosdroits/F10485). Déballez le robot dès son arrivée et vérifiez qu'il s'allume et se charge, même si la pelouse est au repos.
+3. **Le retour** : pour un achat en ligne, vous avez [14 jours pour changer d'avis](https://www.service-public.gouv.fr/particuliers/vosdroits/F10485). Déballez le robot dès son arrivée et vérifiez qu'il s'allume et se charge, même si la pelouse est au repos. Depuis la Belgique ou le Luxembourg, regardez aussi si la boutique livre chez vous, et à quel prix.
 4. **La garantie** : la [garantie légale de conformité](https://www.service-public.gouv.fr/particuliers/vosdroits/F11094) court 2 ans à partir de la livraison. Vérifiez aussi que les lames et la batterie se trouvent facilement.
 
 ## Acheté en hiver : que faire du robot jusqu'au printemps ?

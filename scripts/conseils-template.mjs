@@ -50,7 +50,8 @@ blockquote{margin:18px 0;padding:12px 16px;background:#e8f5e9;border-left:4px so
 .shop a i{display:block;margin-top:2px;font-size:13px;font-style:normal;line-height:1.4;color:#5b6f61}.shop a span:last-child{white-space:nowrap;color:#2e7d32;font-weight:700;text-align:right}.shop a b{display:block;margin-top:4px;padding:3px 9px;border-radius:999px;background:#2e7d32;color:#fff;font-size:12px;font-weight:600}.shop .kit{margin:10px 0 0;font-size:14px}.shop .kit a{display:inline;padding:0;border:0;color:#2e7d32;font-size:inherit;font-weight:600;text-decoration:underline}
 .shop a span:first-of-type{flex:1}.shop a.photo{align-items:center}.shop a img{flex:none;width:72px;height:72px;object-fit:contain}.shop .code{margin:6px 0 0;padding:9px 12px;border-radius:10px;background:#fff8e1;font-size:14px;line-height:1.5}
 @media(max-width:560px){.shop a.photo{flex-wrap:wrap}.shop a.photo span:last-child{display:flex;flex:1 0 100%;align-items:center;gap:8px}.shop a.photo span:last-child i{flex:1;margin:0;text-align:left;white-space:normal;line-height:1.2}.shop a.photo b{flex:none;margin:0 0 0 auto}}
-.shop small{display:block;font-size:12px;color:#5b6f61;margin-top:8px;line-height:1.5}
+.shop small{display:block;font-size:12px;color:#5b6f61;margin-top:8px;line-height:1.5}.shop em{font-style:normal}
+.hors-code .avec-code,html:not(.hors-code) .sans-code{display:none!important}
 article img{max-width:100%;height:auto;border-radius:12px;display:block}.hero{margin:0 0 22px}figure{margin:22px 0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}figcaption{grid-column:1/-1;font-size:13px;color:#5b6f61;margin-top:4px}
 .card{display:block;background:#fff;border:1px solid #dfe8e1;border-radius:14px;padding:16px;text-decoration:none;color:#1f2d24}.card b{color:#1a4731;font-size:17px}

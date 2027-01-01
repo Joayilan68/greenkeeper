@@ -80,6 +80,7 @@ const TUTOIEMENT = [
   [mot("surveillez-la"), "surveille-la"],
   [mot("retirez"), "retire"],
   [mot("corrigez"), "corrige"],
+  [mot("redescendez"), "redescends"],
   [mot("notez"), "note"],
   [mot("soulevez"), "soulève"],
   [mot("regardez"), "regarde"],

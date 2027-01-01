@@ -1,0 +1,21 @@
+# Chaque matin à 8 h 07 UTC (9 h 07 à Paris en hiver), avant la publication de midi : prix des robots cités par nos pages d'offre et nos
+# publications, comparés aux boutiques (scripts/controle-boutique.mjs). Un écart : alerte dans Pilotage → Bugs (et email), et tâche en
+# échec. À retirer après la campagne des soldes (9/02/2027) si plus aucune publication ne cite un prix. Lancement à la main possible.
+name: Prix des robots
+on:
+  schedule:
+    - cron: "7 8 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Comparer les prix
+        run: node scripts/controle-boutique.mjs --alerte

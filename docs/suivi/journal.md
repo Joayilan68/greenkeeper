@@ -3269,3 +3269,53 @@ du premier onglet).
   25 g par m² sur les zones abîmées dans la page Produits ; « Les dates de votre commune » dans le guide « Créer une pelouse » (14 guides) ;
   hors de France, la mesure des visites ne garde plus rien sur l'appareil ; politique de confidentialité (5.1, 5.2, 5.3, 5.10 et 6.1) et
   politique de cookies datées du jour, dans les 3 langues ; les liens directs vers un paragraphe des textes légaux y descendent.
+- 31/12/2026 — Altitude (demande de Jordan du 14/12) : étude faite, règle à proposer à Jordan le 2/01, rien dans la base ni dans le code avant son accord.
+  30 ans de mesures de 1 192 stations de Météo-France : au-dessus de 200 m, par tranche de 100 m, 1re tonte et fin des semis de printemps
+  3 jours plus tard, début des semis de printemps 4 jours plus tard (6 dans le Sud, le Sud-Ouest et la Corse), semis d'automne 3 jours
+  plus tôt. Erreur moyenne entre 250 et 1 500 m : 1re tonte 14 → 4 jours, début des semis de printemps 19 → 6, fin des semis d'automne
+  13 → 5. Vérifiée en Suisse (7 stations de MétéoSuisse, qui mesure 2,5 à 3 jours par 100 m au printemps) et en Bavière. Proposées en même
+  temps : épaisseur de terre végétale (20 à 30 cm, règles professionnelles de l'Unep), larves de cétoine (utiles, à laisser), mousse vue
+  sur une photo, dernière tonte de novembre dans le score, règle de l'arrosage d'un semis.
+- 31/12/2026 — LawnMaster (demande de Jordan) : souhaiter le Nouvel An chinois à la marque le mercredi 3/02/2027 (Nouvel An le samedi 6/02, bureaux
+  fermés en Chine du 5 au 13/02). Pour la même raison, les premiers résultats Awin leur sont donnés fin février, et non mi-février.
+- 31/12/2026 — LawnMaster : réponse envoyée par Jordan le soir (code et photos en ligne, 3 questions : baisse pendant les soldes, pub payante avec leurs
+  tondeuses, code en Belgique et au Luxembourg ; réponse souhaitée pour le 6/01).
+- 01/01/2027 — Belgique et Luxembourg : décision de Jordan d'avancer le lancement (prévu le 15/02) dès que les derniers guides sont traduits, avec une
+  communication sur les robots tondeuses : LawnMaster par Awin, et par Amazon les marques qui se relient à l'app (Husqvarna, Gardena smart). Date
+  proposée : 6/01, avec la campagne des soldes. À corriger avant (STA) : pour un visiteur de ces deux pays, les pages du site affichent encore le prix
+  avec le code et la boutique française de LawnMaster, alors que le code n'y marche pas (dans l'app, c'est déjà juste). Soldes : du 2 au 31/01 en
+  Belgique, du 2 au 30/01 au Luxembourg.
+  Précision de Jordan le même jour : profiter des soldes de ces deux pays, qui commencent avant celles de la France, et promouvoir pendant les
+  soldes, dans tous les pays ouverts, notre tarif de 12,99 € par an. À dire « offre d'hiver » (jamais « soldes » pour un abonnement) : 12,99 € la
+  première année jusqu'au 25/02, puis 24,99 € par an en France ; en Belgique et au Luxembourg, l'annuel s'arrête tout seul au bout d'un an.
+  Date proposée avancée : go demandé le 2/01, premières publications dès le 3/01.
+- 01/01/2027 — Google Play (capture de Jordan, 1 h 06) : app Android ciblée dans 10 pays, Belgique et Luxembourg compris (aussi Allemagne, Autriche,
+  France, Irlande, Italie, Monaco, Pays-Bas et Suisse). Rien d'autre à faire dans la Play Console pour ces lancements.
+- 01/01/2027 — Traductions terminées : les 60 guides existent en anglais et en allemand (7 traduits cette nuit : préparer le gazon pour l'hiver,
+  hivernage du matériel, fusariose, gel, pelouse jaune en hiver, pelouse détrempée, pelouse en décembre). Les 14 nouvelles pages relues dans une
+  construction complète du site : ni lien mort, ni lien resté en français, ni débordement à 360 px. Tâche de nuit arrêtée. Rien de visible des
+  visiteurs pour l'instant : les guides étrangers restent fermés en production jusqu'au go de Jordan.
+- 01/01/2027 — Rapport de Bob, premier jour d'un mois en production (lecture à 9 h 25 UTC, chiffres seulement) : 2 bilans « Ta pelouse en décembre »
+  partis ce matin (les autres comptes avaient une alerte météo, plus urgente) ; aucune erreur depuis le 30/12 à 9 h UTC. Aucune ouverture de la page
+  /rapport relevée pour l'instant : le rapport n'a donc pas encore été vu avec un vrai compte.
+- 01/01/2027 — Guide « Pelouse en juillet : arrosage, tonte et vacances, que faire ? » en ligne, écrit aussi en anglais et en allemand (61 guides par
+  langue). Veille des forums du jour : très peu de questions en décembre ; un seul sujet, réparer une pelouse abîmée, déjà couvert par
+  `renover-pelouse` et `regarnir-pelouse-printemps`.
+- 01/01/2027 — Belgique et Luxembourg, prix LawnMaster (STA) : sur les pages du site, un visiteur de ces pays (et de tout autre pays connu que la
+  France) voit le prix sans le code et arrive sur la boutique sans lui ; en France, rien ne change. Essayé avec des visiteurs de 7 origines, sur
+  téléphone et ordinateur, choix du cookie compris. Dates des soldes de Belgique et du Luxembourg ajoutées au guide des robots. Go de Jordan demandé
+  le 2/01.
+- 01/01/2027 — 6 publications préparées pour les soldes de Belgique et du Luxembourg et pour l'offre d'hiver, à valider par Jordan dans Pilotage →
+  Réseaux : 3/01 à 12 h (dates de la pelouse en Belgique et au Luxembourg), 4/01 à 12 h (LawnMaster, livraison gratuite dans ces pays lue le jour
+  même sur sa boutique), 5/01 à 12 h (Husqvarna et Gardena reliés à l'app), 7/01, 14/01 et 21/01 à 16 h 30 (Premium à 12,99 € la première année : une par
+  semaine). Mention « Publicité » ajoutée en tête des deux publications LawnMaster pas encore validées (13/01 et 20/01) ; celle du 6/01, déjà
+  validée, n'est pas modifiée sans l'accord de Jordan. Plan de janvier à juin : lancement avancé au 3/01. Textes de presse des deux pays
+  relus : aucune date à changer. Correction des prix vue sur la STA avec un vrai navigateur hors de France, téléphone et ordinateur.
+- 01/01/2027 — Publications : Jordan en refuse 11 (4, 9, 10, 11, 14, 15, 16, 17, 20, 21 et 23/01) et veut à leur place des robots LawnMaster, Husqvarna ou Gardena avec
+  leur prix, le code pour LawnMaster et un lien direct vers l'offre ; la même publication peut repasser. 11 nouvelles inscrites « à valider » aux mêmes dates :
+  LawnMaster OcuMow 18 Plus à 540 € avec le code (6 fois), Husqvarna Aspire R4 à 699 €, R6V à 1 099 € et 320 NERA à 2 999 €, Gardena SILENO sense 400 à 999,99 €
+  (2 fois) ; prix lus le jour même sur les boutiques officielles. Pages d'offre /lawnmaster, /husqvarna et /gardena et contrôle des prix chaque matin : sur STA, à
+  mettre en prod avant le 4/01 à 12 h. Trouvé : Husqvarna a un programme d'affiliation (réseau CJ : 5 % sur toutes les ventes, cookie de 30 jours) ; inscription à
+  faire par Jordan, Gardena à demander en même temps. Amazon écarté pour ces publications : il demande environ 500 abonnés par page.
+- 01/01/2027 — Mise en production (go de Jordan du jour) : pages d'offre /lawnmaster, /husqvarna et /gardena, contrôle des prix chaque matin par GitHub, prix LawnMaster
+  sans le code pour un visiteur de Belgique ou du Luxembourg, clics vers les boutiques des marques dans Pilotage.

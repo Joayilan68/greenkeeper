@@ -262,7 +262,7 @@
 
 ## Langues
 - Plan (décisions de Jordan des 7/11 et 12/12/2026 ; doc « Mongazon360 en néerlandais, allemand et anglais : plan ») : l'app en
-  anglais et en allemand au plus vite, Belgique et Luxembourg en ligne en février 2027, puis Allemagne, Autriche, Irlande et
+  anglais et en allemand au plus vite, Belgique et Luxembourg en février 2027 (avancés à janvier : décision du 1/01/2027), puis Allemagne, Autriche, Irlande et
   Suisse en mars si prêts ; néerlandais ensuite. Ton informel (« you », « du ») ; pas de relecture payante ; Mongazon360
   partout, avec un sous-titre dans chaque langue (« Votre expert gazon », « Your lawn expert », « Dein Rasenexperte » :
   validés par Jordan le 16/12/2026) ; pages publiques étrangères sur mongazon360.com/en et /de. Travaux sur STA
@@ -330,9 +330,9 @@
   est citée (contrôlé). Un article français modifié : ses versions traduites dans le
   même changement. Ordre des traductions (fin d'hiver et printemps d'abord, pour le lancement de mars, puis été, automne,
   hiver) et contrôle des versions traduites : `scripts/articles-traduits.mjs` (STA ; `--suivants 6` : prochains articles).
-  Modèle : « Pelouse en février » (20/12/2026). Traduction des articles existants par la tâche programmée « Traduction des
-  articles (nuit) », 6 articles par nuit depuis le 21/12/2026, lancée sans validation de Jordan (go du 20/12/2026), un commit par article sur
-  `main` (contenu seul), puis `main` fusionné dans `Staging` ; la tâche s'arrête seule quand tout est traduit.
+  Modèle : « Pelouse en février » (20/12/2026). Les 60 articles existants ont été
+  traduits par la tâche « Traduction des articles (nuit) », du 21/12/2026 au 1/01/2027, puis la tâche a été arrêtée : un nouvel article
+  s'écrit dans les 3 langues, un article modifié l'est dans les 3 aussi, dans le même changement.
 - Site anglais et allemand sur mongazon360.com, qui peut ouvrir avant l'app (STA, 30/12/2026 ; prod avec le go de Jordan) : dans
   `langues.json`, `siteOuvert` ouvre les guides, le calendrier et les textes légaux (mentions, confidentialité, cookies, écrits à partir
   des écrans de l'app : `scripts/legalStatique.mjs`), `production` ouvre l'app. Tant que l'app est fermée dans la langue, sur la STA
@@ -572,7 +572,8 @@
   alors déclarée à Meta à la publication (`is_ai_generated`) et porte l'étiquette « Infos sur l'IA », demandée par Meta pour
   une voix de synthèse réaliste ; mention « Voix de synthèse » à la fin du texte. Publication qui met en avant une marque qui nous
   rémunère, liens d'affiliation compris (demande de Jordan du 29/12/2026 : LawnMaster en avant, 5 % par vente ; en prod le
-  jour même) : « Collaboration commerciale » écrite du début à la fin de la vidéo (champ `mention` du texte) et en tête des deux textes,
+  jour même) : « Collaboration commerciale » écrite du début à la fin de la vidéo (champ `mention` du texte) et en tête des deux textes, précédée de
+  « Publicité · » depuis le 1/01/2027 (en Belgique, « collaboration » seule est jugée trop vague : bruxelles-j.be, lu le jour même),
   et colonne `collaboration` à vrai : la mention d'Instagram est posée à la publication (`is_paid_partnership`, avec l'autorisation
   `instagram_basic` de notre clé ; refusée : la publication part quand même, alerte). Pour un Reel Facebook, l'API de Meta n'a pas ce
   réglage. Seulement des faits lus sur la fiche du fabricant, jamais un prix ni une remise. « Tester la connexion Meta » essaie aussi
@@ -679,19 +680,33 @@
   toute la commande, sans date de fin, même sur un prix déjà réduit, jamais avec un autre code. Il ne marche que pour une livraison en France
   (essayé le jour même : refusé pour la Belgique, le Luxembourg, l'Allemagne et l'Autriche) : l'écrire à chaque fois. Nos liens ouvrent la
   boutique française avec le code déjà appliqué, avec ou sans Awin (`code` de `boutiques.json`, `offreBoutique` de
-  `src/lib/cookieBoutique.mjs`) ; un jardin en Belgique ou au Luxembourg garde le prix et l'adresse sans code. Prix écrits avec et sans le code,
+  `src/lib/cookieBoutique.mjs`) ; un jardin en Belgique ou au Luxembourg garde le prix et l'adresse sans code. Pages du site (en prod
+  depuis le 1/01/2027) : les deux versions y sont écrites, et un visiteur dont le pays est connu et n'est pas la France ne voit que le prix et l'adresse
+  sans code (`horsCode`, `scripts/materielArticle.mjs`). Prix écrits avec et sans le code,
   jamais un prix barré ni « au lieu de ». Code retiré par la marque : `"pays": []` dans son bloc de `boutiques.json` suffit, partout. Photos publiques de eu.cleva.com telles quelles : entières, servies à leur taille par leur site,
   ni retouche ni rien d'écrit dessus (`public/images/boutiques`). Contrôle des prix, du stock et du code dans un panier, sans rien commander :
   `node scripts/controle-boutique.mjs`, avant toute publication qui les cite et chaque semaine pendant les soldes.
 - Campagne « soldes robots » (demande de Jordan du 30/12/2026 : priorité 1, 1er levier financier de l'année) : du 6/01 au 9/02/2027, dates
-  des soldes d'hiver, une publication par jour sur les robots tondeuses, en plus des 4 de la semaine et validée comme elles. Lien vers notre
-  page des robots (point suivant), jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
+  des soldes d'hiver, une publication par jour sur les robots tondeuses, en plus des 4 de la semaine et validée comme elles. Lien vers la
+  page d'offre du robot ou notre guide (points suivants), jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
   les Husqvarna Automower reliés au Wi-Fi ou au réseau mobile et les Gardena « smart » ; l'app propose, l'utilisateur valide d'un geste :
   jamais « sans intervention » tant que le mode automatique n'existe pas (prévu au 1er robot de testeur). LawnMaster et Ecovacs ne s'y
   connectent pas : le dire. Coupe au plus haut : Gardena smart SILENO free 4,5 cm (notice), la plupart des Husqvarna 6 cm, LawnMaster 8 cm ;
   un robot qui coupe trop court pour un gazon est présenté comme tel (base, « Tonte Précise »). Ni prix, ni promotion, ni « en soldes »
   pour un produit sans l'avoir vérifié le jour même. Pub : les 50 € de janvier, à partir du 11/01, 5 € par jour pendant 5 jours si 5 clics
   vers une boutique sont là, 25 € de plus après une vente ou 15 clics, arrêt à 50 € sans vente.
+- Publications qui vendent (demande de Jordan du 1/01/2027, après 11 refus : « déclencher l'achat par le biais d'un parcours le plus simple
+  et efficace possible ») : un robot LawnMaster, Husqvarna ou Gardena, son prix, le code MON10OFF pour LawnMaster, et un lien qui mène à l'offre.
+  La même publication peut repasser plusieurs fois (même jour). Ces posts citent donc un prix, par exception à la règle d'avant : vérifié dans la
+  boutique officielle, « relevé en janvier 2027 », jamais barré.
+- Pages d'offre `/lawnmaster`, `/husqvarna` et `/gardena` (en prod depuis le 1/01/2027 ; `scripts/offreRobot.mjs`, `src/lib/offresRobots.json`) : prix en grand, puis
+  l'offre en un toucher ; un robot précis : `/husqvarna#aspire-r6v` ; non indexées. Awin laisse publier sur les réseaux, mais c'est à nous de
+  demander l'accord pour son cookie (help.awin.com, lu le 1/01/2027) : les deux boutons de LawnMaster le font. Husqvarna et Gardena : leur boutique
+  officielle de France, sans commission tant que leur programme n'est pas accepté (Husqvarna : réseau CJ, 5 % sur toutes les ventes, 30 jours,
+  réseaux sociaux permis, pas de pub payante sur leur nom ; Gardena : à demander en même temps) ; ensuite, lien suivi, accord pour le cookie et
+  textes légaux à jour avant la prod. Amazon n'y est pas : nos pages sociales sont sous les 500 abonnés qu'il demande. Prix de ces pages
+  comparés aux boutiques chaque matin par GitHub (`controle-prix.yml`) : un écart arrive dans Pilotage → Bugs avant la
+  publication de midi.
 - Guide « Quel robot tondeuse choisir ? » (en prod depuis le 31/12/2026 ; critères : base, « Règles complémentaires » n° 24) : « Trouvez votre robot en 2 questions » (surface, gazon), à la place de
   l'encadré du matériel (`tondeuses: comparateur`, `scripts/choixRobot.mjs`), avec les robots du catalogue, de LawnMaster et ceux qui se
   relient à l'app (`ROBOTS_RELIES`, `amazonProducts.js` : jamais choisis d'eux-mêmes par l'app, ils coupent court). Avis tiré des hauteurs de

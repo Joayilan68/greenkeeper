@@ -123,6 +123,15 @@
       ]
     },
     {
+      "source": "/:marque(lawnmaster|husqvarna|gardena)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/alerte",
       "headers": [
         {
@@ -259,7 +268,7 @@
       "destination": "/sw.js"
     },
     {
-      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|resilier|renoncer|login|signup|printemps|a-propos|calendrier-pelouse|telecharger|trouver-un-pro|partenaires|conditions-partenaires|pro|presse|alerte|email)",
+      "source": "/:page(essai|mentions-legales|confidentialite|cgu|cgv|cookies|resilier|renoncer|login|signup|printemps|a-propos|calendrier-pelouse|telecharger|trouver-un-pro|partenaires|conditions-partenaires|pro|presse|lawnmaster|husqvarna|gardena|alerte|email)",
       "destination": "/:page/index.html"
     },
     {
