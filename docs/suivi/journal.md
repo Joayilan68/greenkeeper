@@ -3289,3 +3289,5 @@ du premier onglet).
   soldes, dans tous les pays ouverts, notre tarif de 12,99 € par an. À dire « offre d'hiver » (jamais « soldes » pour un abonnement) : 12,99 € la
   première année jusqu'au 25/02, puis 24,99 € par an en France ; en Belgique et au Luxembourg, l'annuel s'arrête tout seul au bout d'un an.
   Date proposée avancée : go demandé le 2/01, premières publications dès le 3/01.
+- 01/01/2027 — Google Play (capture de Jordan, 1 h 06) : app Android ciblée dans 10 pays, Belgique et Luxembourg compris (aussi Allemagne, Autriche,
+  France, Irlande, Italie, Monaco, Pays-Bas et Suisse). Rien d'autre à faire dans la Play Console pour ces lancements.
