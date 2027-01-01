@@ -3317,3 +3317,5 @@ du premier onglet).
   (2 fois) ; prix lus le jour même sur les boutiques officielles. Pages d'offre /lawnmaster, /husqvarna et /gardena et contrôle des prix chaque matin : sur STA, à
   mettre en prod avant le 4/01 à 12 h. Trouvé : Husqvarna a un programme d'affiliation (réseau CJ : 5 % sur toutes les ventes, cookie de 30 jours) ; inscription à
   faire par Jordan, Gardena à demander en même temps. Amazon écarté pour ces publications : il demande environ 500 abonnés par page.
+- 01/01/2027 — Mise en production (go de Jordan du jour) : pages d'offre /lawnmaster, /husqvarna et /gardena, contrôle des prix chaque matin par GitHub, prix LawnMaster
+  sans le code pour un visiteur de Belgique ou du Luxembourg, clics vers les boutiques des marques dans Pilotage.

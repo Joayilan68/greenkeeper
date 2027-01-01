@@ -680,8 +680,8 @@
   toute la commande, sans date de fin, même sur un prix déjà réduit, jamais avec un autre code. Il ne marche que pour une livraison en France
   (essayé le jour même : refusé pour la Belgique, le Luxembourg, l'Allemagne et l'Autriche) : l'écrire à chaque fois. Nos liens ouvrent la
   boutique française avec le code déjà appliqué, avec ou sans Awin (`code` de `boutiques.json`, `offreBoutique` de
-  `src/lib/cookieBoutique.mjs`) ; un jardin en Belgique ou au Luxembourg garde le prix et l'adresse sans code. Pages du site (STA,
-  1/01/2027) : les deux versions y sont écrites, et un visiteur dont le pays est connu et n'est pas la France ne voit que le prix et l'adresse
+  `src/lib/cookieBoutique.mjs`) ; un jardin en Belgique ou au Luxembourg garde le prix et l'adresse sans code. Pages du site (en prod
+  depuis le 1/01/2027) : les deux versions y sont écrites, et un visiteur dont le pays est connu et n'est pas la France ne voit que le prix et l'adresse
   sans code (`horsCode`, `scripts/materielArticle.mjs`). Prix écrits avec et sans le code,
   jamais un prix barré ni « au lieu de ». Code retiré par la marque : `"pays": []` dans son bloc de `boutiques.json` suffit, partout. Photos publiques de eu.cleva.com telles quelles : entières, servies à leur taille par leur site,
   ni retouche ni rien d'écrit dessus (`public/images/boutiques`). Contrôle des prix, du stock et du code dans un panier, sans rien commander :
@@ -699,13 +699,13 @@
   et efficace possible ») : un robot LawnMaster, Husqvarna ou Gardena, son prix, le code MON10OFF pour LawnMaster, et un lien qui mène à l'offre.
   La même publication peut repasser plusieurs fois (même jour). Ces posts citent donc un prix, par exception à la règle d'avant : vérifié dans la
   boutique officielle, « relevé en janvier 2027 », jamais barré.
-- Pages d'offre `/lawnmaster`, `/husqvarna` et `/gardena` (STA, 1/01/2027 ; `scripts/offreRobot.mjs`, `src/lib/offresRobots.json`) : prix en grand, puis
+- Pages d'offre `/lawnmaster`, `/husqvarna` et `/gardena` (en prod depuis le 1/01/2027 ; `scripts/offreRobot.mjs`, `src/lib/offresRobots.json`) : prix en grand, puis
   l'offre en un toucher ; un robot précis : `/husqvarna#aspire-r6v` ; non indexées. Awin laisse publier sur les réseaux, mais c'est à nous de
   demander l'accord pour son cookie (help.awin.com, lu le 1/01/2027) : les deux boutons de LawnMaster le font. Husqvarna et Gardena : leur boutique
   officielle de France, sans commission tant que leur programme n'est pas accepté (Husqvarna : réseau CJ, 5 % sur toutes les ventes, 30 jours,
   réseaux sociaux permis, pas de pub payante sur leur nom ; Gardena : à demander en même temps) ; ensuite, lien suivi, accord pour le cookie et
   textes légaux à jour avant la prod. Amazon n'y est pas : nos pages sociales sont sous les 500 abonnés qu'il demande. Prix de ces pages
-  comparés aux boutiques chaque matin par GitHub (`controle-prix.yml`, à partir de la mise en prod) : un écart arrive dans Pilotage → Bugs avant la
+  comparés aux boutiques chaque matin par GitHub (`controle-prix.yml`) : un écart arrive dans Pilotage → Bugs avant la
   publication de midi.
 - Guide « Quel robot tondeuse choisir ? » (en prod depuis le 31/12/2026 ; critères : base, « Règles complémentaires » n° 24) : « Trouvez votre robot en 2 questions » (surface, gazon), à la place de
   l'encadré du matériel (`tondeuses: comparateur`, `scripts/choixRobot.mjs`), avec les robots du catalogue, de LawnMaster et ceux qui se
