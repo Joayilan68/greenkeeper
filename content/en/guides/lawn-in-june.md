@@ -114,7 +114,7 @@ Fungicides aren't recommended for home gardens: prevention and the right diagnos
 | Next sowing window | 1 September to 15 October |
 | Scarifying, aerating, moss treatment | Back in September |
 
-The amounts are for dry weather, rain included, on an established lawn; sandy soil needs about 30% more. The whole year at a glance: [the lawn care calendar](/conseils/calendrier-entretien-pelouse).
+The amounts are for dry weather, rain included, on an established lawn; sandy soil needs about 30% more. What comes next: [the lawn in July](/conseils/pelouse-en-juillet). The whole year at a glance: [the lawn care calendar](/conseils/calendrier-entretien-pelouse).
 
 ## What not to do in June
 

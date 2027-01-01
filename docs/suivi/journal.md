@@ -3295,3 +3295,9 @@ du premier onglet).
   hivernage du matériel, fusariose, gel, pelouse jaune en hiver, pelouse détrempée, pelouse en décembre). Les 14 nouvelles pages relues dans une
   construction complète du site : ni lien mort, ni lien resté en français, ni débordement à 360 px. Tâche de nuit arrêtée. Rien de visible des
   visiteurs pour l'instant : les guides étrangers restent fermés en production jusqu'au go de Jordan.
+- 01/01/2027 — Rapport de Bob, premier jour d'un mois en production (lecture à 9 h 25 UTC, chiffres seulement) : 2 bilans « Ta pelouse en décembre »
+  partis ce matin (les autres comptes avaient une alerte météo, plus urgente) ; aucune erreur depuis le 30/12 à 9 h UTC. Aucune ouverture de la page
+  /rapport relevée pour l'instant : le rapport n'a donc pas encore été vu avec un vrai compte.
+- 01/01/2027 — Guide « Pelouse en juillet : arrosage, tonte et vacances, que faire ? » en ligne, écrit aussi en anglais et en allemand (61 guides par
+  langue). Veille des forums du jour : très peu de questions en décembre ; un seul sujet, réparer une pelouse abîmée, déjà couvert par
+  `renover-pelouse` et `regarnir-pelouse-printemps`.
