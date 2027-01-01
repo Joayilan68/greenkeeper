@@ -1,0 +1,27 @@
+{
+  "_source": "Offres des pages /lawnmaster, /husqvarna et /gardena (demande de Jordan du 1/01/2027 : un robot, son prix, le lien direct vers l'offre ; scripts/offreRobot.mjs). LawnMaster : prix, photo, code et liens lus dans boutiques.json (« tondeuse »). Husqvarna et Gardena : prix, stock et caractéristiques relevés sur leur boutique officielle de France à la date « prixLe » (fiche : « adresse ») ; aucune photo de ces marques, sans leur accord. « prix » relu chaque jour par scripts/controle-boutique.mjs. « court » : coupe plus bas que ce que la base demande à un gazon universel (« Tonte Précise ») : dit sur la page. « lien » : pour un programme d'affiliation accepté.",
+  "prixLe": "2027-01-01",
+  "marques": [
+    { "id": "lawnmaster", "nom": "LawnMaster", "robots": [
+      { "tondeuse": "robot-800", "nom": "LawnMaster OcuMow 18 Plus",
+        "points": ["Pas de câble à enterrer : sa caméra reconnaît votre gazon", "Pour une pelouse de 100 à 800 m²", "Coupe de 2 à 8 cm : assez haut pour la plupart des gazons, même l'été", "Livraison gratuite"],
+        "savoir": "Il lui faut des bords nets : pavés, gravier, paillis foncé, ou un bord d'au moins 6 cm. Ailleurs, posez sa bande de délimitation : 20 m sont fournis. Il se pilote avec l'app de la marque, pas avec Mongazon360." }
+    ] },
+    { "id": "husqvarna", "nom": "Husqvarna", "robots": [
+      { "id": "aspire-r4", "nom": "Husqvarna Automower Aspire R4", "complement": "avec son kit d'installation", "prix": 699, "court": true, "adresse": "https://www.husqvarna.com/fr/robots-tondeuses/automower-aspire-r4-avec-kit-d-installation-inclus/",
+        "points": ["Pour une petite pelouse : jusqu'à 400 m²", "Câble de 150 m et 300 cavaliers compris, à poser autour de la pelouse", "Coupe de 2 à 4,5 cm", "Se relie à l'app Mongazon360 par le Wi-Fi, avec Premium"] },
+      { "id": "aspire-r6v", "nom": "Husqvarna Automower Aspire R6V", "prix": 1099, "court": true, "adresse": "https://www.husqvarna.com/fr/robots-tondeuses/automower-aspire-r6v-avec-technologie-vision-ia/",
+        "points": ["Sans câble à poser : satellite et caméra", "Jusqu'à 600 m²", "Coupe de 2 à 5 cm", "Se relie à l'app Mongazon360 par le Wi-Fi, avec Premium"],
+        "savoir": "Votre Wi-Fi doit couvrir toute la pelouse, même faiblement." },
+      { "id": "320-nera", "nom": "Husqvarna Automower 320 NERA", "prix": 2999, "adresse": "https://www.husqvarna.com/fr/robots-tondeuses/automower-320nera-avec-navigation-gps/",
+        "points": ["Pour un grand jardin : jusqu'à 3 300 m², pentes jusqu'à 50 %", "Sans câble à poser : navigation par satellite", "Coupe de 2 à 6 cm, réglée depuis le téléphone", "Se relie à l'app Mongazon360, avec Premium"],
+        "savoir": "Sans câble, il lui faut du réseau sur toute la pelouse : Wi-Fi, ou réseau mobile avec un kit en option." }
+    ] },
+    { "id": "gardena", "nom": "Gardena", "robots": [
+      { "id": "sileno-sense-400", "nom": "Gardena smart SILENO sense 400", "prix": 999.99, "court": true, "adresse": "https://www.gardena.com/fr/outils-jardin/entretien-pelouses/tondeuses-robots/tondeuse-robot-smart-sileno-sense-400-m/970818050.html",
+        "points": ["Sans câble, ni antenne, ni balise : caméra et satellite", "Jusqu'à 400 m²", "Coupe de 2,5 à 4,5 cm", "Carte SIM intégrée : connecté partout, sans abonnement", "Livraison gratuite"] },
+      { "id": "sileno-sense-600", "nom": "Gardena smart SILENO sense 600", "prix": 1099.99, "court": true, "adresse": "https://www.gardena.com/fr/outils-jardin/entretien-pelouses/tondeuses-robots/tondeuse-robot-smart-sileno-sense-600-m/970817850.html",
+        "points": ["Le même, pour une pelouse jusqu'à 600 m²", "Coupe de 2,5 à 4,5 cm", "Livraison gratuite"] }
+    ] }
+  ]
+}

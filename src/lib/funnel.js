@@ -21,8 +21,9 @@
 //                         (meta.action, meta.appareil)
 //   • amazon_clic       → clic vers Amazon (meta.origine) : « article », encadré « Le matériel conseillé » des pages
 //                         Conseils ; « app », boutons « 🛒 Amazon » (BoutonAmazon.jsx) ; « bob », liens de Bob
-//   • partenaire_clic   → clic vers la boutique LawnMaster (meta.origine : « article » ou « app » ; meta.produit ;
-//                         meta.cookie : cookie d'Awin accepté ou non, src/lib/cookieBoutique.mjs)
+//   • partenaire_clic   → clic vers la boutique d'une marque (meta.boutique ; meta.origine : « article », « app » ou « offre » ;
+//                         meta.produit ; meta.cookie : cookie d'Awin accepté ou non, src/lib/cookieBoutique.mjs)
+//   • offre_vue         → page d'offre /lawnmaster, /husqvarna ou /gardena ouverte (meta.marque, source, campagne)
 //   • email_demande, alerte_demande → inscription à l'email du vendredi ou à l'alerte « première tonte » acceptée (meta.page,
 //                         meta.source ; FormulaireEmail.jsx et pages du site, jamais l'adresse) ; alerte_confirmee : lien de
 //                         confirmation cliqué (écrit par le serveur, api/alerteTonte.cjs)

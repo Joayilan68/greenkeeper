@@ -26,6 +26,7 @@ import { calendrierPage, GUIDES_CALENDRIER, parCommune } from "./calendrierPelou
 import { alertePage } from "./alerteTonte.mjs";
 import { verifierCalendriers } from "./calendrierImprimer.mjs";
 import { telechargerPage } from "./telechargerApp.mjs";
+import { PAGES_OFFRE } from "./offreRobot.mjs";
 import { trouverUnProPage, espacePage, conditionsPage } from "./trouverUnPro.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { accueilStatique } from "./accueilStatique.mjs";
@@ -243,6 +244,11 @@ if (langues.length > 1) for (const [chemin, html] of await pagesLegales(langues)
 writeFileSync("dist/404.html", enLangue((langues[1] || langues[0]).code, () => introuvablePage([...langues.slice(1), langues[0]])));
 mkdirSync("dist/telecharger", { recursive: true });
 writeFileSync("dist/telecharger/index.html", telechargerPage());
+// Offres de robots (scripts/offreRobot.mjs) : non indexées, hors du plan du site
+if (ouverture.ouvert("boutique")) for (const [chemin, html] of PAGES_OFFRE) {
+  if (!vercel.includes(`|${chemin.slice(1)}`)) throw new Error(`[seo] ${chemin} absent de vercel.json (rewrites)`);
+  ecrire(`dist${chemin}/index.html`, html());
+}
 verifierCalendriers();
 mkdirSync("dist/partenaires", { recursive: true });
 writeFileSync("dist/partenaires/index.html", partenairesPage());

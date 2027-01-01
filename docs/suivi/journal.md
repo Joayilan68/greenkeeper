@@ -3311,3 +3311,9 @@ du premier onglet).
   semaine). Mention « Publicité » ajoutée en tête des deux publications LawnMaster pas encore validées (13/01 et 20/01) ; celle du 6/01, déjà
   validée, n'est pas modifiée sans l'accord de Jordan. Plan de janvier à juin : lancement avancé au 3/01. Textes de presse des deux pays
   relus : aucune date à changer. Correction des prix vue sur la STA avec un vrai navigateur hors de France, téléphone et ordinateur.
+- 01/01/2027 — Publications : Jordan en refuse 11 (4, 9, 10, 11, 14, 15, 16, 17, 20, 21 et 23/01) et veut à leur place des robots LawnMaster, Husqvarna ou Gardena avec
+  leur prix, le code pour LawnMaster et un lien direct vers l'offre ; la même publication peut repasser. 11 nouvelles inscrites « à valider » aux mêmes dates :
+  LawnMaster OcuMow 18 Plus à 540 € avec le code (6 fois), Husqvarna Aspire R4 à 699 €, R6V à 1 099 € et 320 NERA à 2 999 €, Gardena SILENO sense 400 à 999,99 €
+  (2 fois) ; prix lus le jour même sur les boutiques officielles. Pages d'offre /lawnmaster, /husqvarna et /gardena et contrôle des prix chaque matin : sur STA, à
+  mettre en prod avant le 4/01 à 12 h. Trouvé : Husqvarna a un programme d'affiliation (réseau CJ : 5 % sur toutes les ventes, cookie de 30 jours) ; inscription à
+  faire par Jordan, Gardena à demander en même temps. Amazon écarté pour ces publications : il demande environ 500 abonnés par page.

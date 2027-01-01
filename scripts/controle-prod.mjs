@@ -17,7 +17,7 @@ const json = (t) => { try { return !!JSON.parse(t); } catch { return false; } };
 const ADRESSES = [
   ["/", "text/html", (t) => html(t) && /<div id="root"><div id="accueil">[\s\S]*<h1/.test(t)], // accueil écrit dans la page
   ["/today", "text/html", (t) => html(t) && /<div id="root"><\/div>/.test(t)], // autres écrans : page de l'app sans contenu
-  ...["/conseils", "/calendrier-pelouse", "/telecharger", "/presse", "/partenaires", "/a-propos", "/login", "/signup", "/printemps", "/essai", "/lire",
+  ...["/conseils", "/calendrier-pelouse", "/telecharger", "/presse", "/lawnmaster", "/husqvarna", "/gardena", "/partenaires", "/a-propos", "/login", "/signup", "/printemps", "/essai", "/lire",
     "/mentions-legales", "/confidentialite", "/cgu", "/cgv", "/cookies", "/resilier", "/renoncer"].map((p) => [p, "text/html", html]),
   ["/sitemap.xml", "xml", (t) => /<urlset/.test(t)],
   ["/llms.txt", "text/plain", (t) => /Mongazon360/.test(t)],

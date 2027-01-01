@@ -687,14 +687,26 @@
   ni retouche ni rien d'écrit dessus (`public/images/boutiques`). Contrôle des prix, du stock et du code dans un panier, sans rien commander :
   `node scripts/controle-boutique.mjs`, avant toute publication qui les cite et chaque semaine pendant les soldes.
 - Campagne « soldes robots » (demande de Jordan du 30/12/2026 : priorité 1, 1er levier financier de l'année) : du 6/01 au 9/02/2027, dates
-  des soldes d'hiver, une publication par jour sur les robots tondeuses, en plus des 4 de la semaine et validée comme elles. Lien vers notre
-  page des robots (point suivant), jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
+  des soldes d'hiver, une publication par jour sur les robots tondeuses, en plus des 4 de la semaine et validée comme elles. Lien vers la
+  page d'offre du robot ou notre guide (points suivants), jamais un lien Amazon ou Awin direct sur un réseau ; mention « Collaboration commerciale ». Seuls se connectent à l'app
   les Husqvarna Automower reliés au Wi-Fi ou au réseau mobile et les Gardena « smart » ; l'app propose, l'utilisateur valide d'un geste :
   jamais « sans intervention » tant que le mode automatique n'existe pas (prévu au 1er robot de testeur). LawnMaster et Ecovacs ne s'y
   connectent pas : le dire. Coupe au plus haut : Gardena smart SILENO free 4,5 cm (notice), la plupart des Husqvarna 6 cm, LawnMaster 8 cm ;
   un robot qui coupe trop court pour un gazon est présenté comme tel (base, « Tonte Précise »). Ni prix, ni promotion, ni « en soldes »
   pour un produit sans l'avoir vérifié le jour même. Pub : les 50 € de janvier, à partir du 11/01, 5 € par jour pendant 5 jours si 5 clics
   vers une boutique sont là, 25 € de plus après une vente ou 15 clics, arrêt à 50 € sans vente.
+- Publications qui vendent (demande de Jordan du 1/01/2027, après 11 refus : « déclencher l'achat par le biais d'un parcours le plus simple
+  et efficace possible ») : un robot LawnMaster, Husqvarna ou Gardena, son prix, le code MON10OFF pour LawnMaster, et un lien qui mène à l'offre.
+  La même publication peut repasser plusieurs fois (même jour). Ces posts citent donc un prix, par exception à la règle d'avant : vérifié dans la
+  boutique officielle, « relevé en janvier 2027 », jamais barré.
+- Pages d'offre `/lawnmaster`, `/husqvarna` et `/gardena` (STA, 1/01/2027 ; `scripts/offreRobot.mjs`, `src/lib/offresRobots.json`) : prix en grand, puis
+  l'offre en un toucher ; un robot précis : `/husqvarna#aspire-r6v` ; non indexées. Awin laisse publier sur les réseaux, mais c'est à nous de
+  demander l'accord pour son cookie (help.awin.com, lu le 1/01/2027) : les deux boutons de LawnMaster le font. Husqvarna et Gardena : leur boutique
+  officielle de France, sans commission tant que leur programme n'est pas accepté (Husqvarna : réseau CJ, 5 % sur toutes les ventes, 30 jours,
+  réseaux sociaux permis, pas de pub payante sur leur nom ; Gardena : à demander en même temps) ; ensuite, lien suivi, accord pour le cookie et
+  textes légaux à jour avant la prod. Amazon n'y est pas : nos pages sociales sont sous les 500 abonnés qu'il demande. Prix de ces pages
+  comparés aux boutiques chaque matin par GitHub (`controle-prix.yml`, à partir de la mise en prod) : un écart arrive dans Pilotage → Bugs avant la
+  publication de midi.
 - Guide « Quel robot tondeuse choisir ? » (en prod depuis le 31/12/2026 ; critères : base, « Règles complémentaires » n° 24) : « Trouvez votre robot en 2 questions » (surface, gazon), à la place de
   l'encadré du matériel (`tondeuses: comparateur`, `scripts/choixRobot.mjs`), avec les robots du catalogue, de LawnMaster et ceux qui se
   relient à l'app (`ROBOTS_RELIES`, `amazonProducts.js` : jamais choisis d'eux-mêmes par l'app, ils coupent court). Avis tiré des hauteurs de

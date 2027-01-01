@@ -688,7 +688,7 @@ const ENTREES_APP = ["/essai", "/printemps", "/signup", "/demo"];
 const MESURE_DEPUIS = { entrees: "2026-10-09", niveau: "2026-10-09", premium: "2026-10-31", nouveautes: "2026-11-22",
   inscription: "2026-12-22" };
 // Mesures de la mise en prod du 22/11 : photo d'exemple et ce qu'elle donne, partages en image, clics vers Amazon et, depuis,
-// vers la boutique LawnMaster (partenaire_clic)
+// vers les boutiques des marques (partenaire_clic)
 const ETAPES_2211 = ["anon_diag_exemple", "anon_diag_started", "signup_from_teaser", "partage_score", "partage_quiz", "amazon_clic", "partenaire_clic"];
 // Étapes de l'inscription (demande de Jordan du 21/12/2026) : écran d'inscription, formulaire de Clerk affiché, formulaire
 // envoyé, contrôle anti-robot à l'écran, page du code envoyé par email, message d'erreur affiché (src/pages/Login.jsx), compte
@@ -829,13 +829,13 @@ function etapesInscription(brut, debut, jour) {
 // de l'app (page_view avec « encart » : <thème>-<position> depuis les pages web, lire-<thème>-<position> depuis la lecture
 // dans l'app), articles lus dans l'app (/lire/<slug>) par les visiteurs et les comptes, liste d'attente « Besoin d'un pro ? »
 // par source, photo d'exemple du diagnostic d'essai (vues, essai lancé ensuite dans la même visite, création de compte
-// depuis l'exemple), partages en image par canal, clics vers Amazon et vers la boutique LawnMaster par origine (avec le nombre
+// depuis l'exemple), partages en image par canal, clics vers Amazon et vers les boutiques des marques par origine (avec le nombre
 // de cookies d'Awin acceptés : les seuls achats qui rapportent une commission)
 function nouveautes2211(brut, periode, jour) {
   const n = { depuis: MESURE_DEPUIS.nouveautes, encarts: { total: 0, site: 0, app: 0, themes: {}, positions: {} },
     lire: { visiteurs: 0, comptes: 0, articles: {} }, pro: { total: 0, sources: {} },
     exemple: { vues: 0, essais: 0, comptes: 0 }, partages: { score: {}, quiz: {} }, amazon: {},
-    boutique: { total: 0, cookie: 0, origines: {} } };
+    boutique: { awin: 0, cookie: 0, origines: {} } };
   const exemples = new Map(), essais = [];
   for (const e of brut.evenements) {
     if (periode(jour(e.created_at)) !== "n") continue;
@@ -861,9 +861,9 @@ function nouveautes2211(brut, periode, jour) {
     }
     if (e.step === "amazon_clic") n.amazon[m.origine || "?"] = (n.amazon[m.origine || "?"] || 0) + 1;
     if (e.step === "partenaire_clic") {
-      n.boutique.total++;
-      if (m.cookie) n.boutique.cookie++;
-      n.boutique.origines[m.origine || "?"] = (n.boutique.origines[m.origine || "?"] || 0) + 1;
+      const o = m.origine === "offre" ? `page ${m.boutique}` : m.origine || "?";
+      if (m.boutique === "LawnMaster") { n.boutique.awin++; if (m.cookie) n.boutique.cookie++; }
+      n.boutique.origines[o] = (n.boutique.origines[o] || 0) + 1;
     }
   }
   n.exemple.essais = new Set(essais.filter(e => exemples.has(e.visite) && e.created_at >= exemples.get(e.visite)).map(e => e.visite)).size;
