@@ -3305,3 +3305,9 @@ du premier onglet).
   France) voit le prix sans le code et arrive sur la boutique sans lui ; en France, rien ne change. Essayé avec des visiteurs de 7 origines, sur
   téléphone et ordinateur, choix du cookie compris. Dates des soldes de Belgique et du Luxembourg ajoutées au guide des robots. Go de Jordan demandé
   le 2/01.
+- 01/01/2027 — 6 publications préparées pour les soldes de Belgique et du Luxembourg et pour l'offre d'hiver, à valider par Jordan dans Pilotage →
+  Réseaux : 3/01 à 12 h (dates de la pelouse en Belgique et au Luxembourg), 4/01 à 12 h (LawnMaster, livraison gratuite dans ces pays lue le jour
+  même sur sa boutique), 5/01 à 12 h (Husqvarna et Gardena reliés à l'app), 7/01, 14/01 et 21/01 à 16 h 30 (Premium à 12,99 € la première année : une par
+  semaine). Mention « Publicité » ajoutée en tête des deux publications LawnMaster pas encore validées (13/01 et 20/01) ; celle du 6/01, déjà
+  validée, n'est pas modifiée sans l'accord de Jordan. Plan de janvier à juin : lancement avancé au 3/01. Textes de presse des deux pays
+  relus : aucune date à changer. Correction des prix vue sur la STA avec un vrai navigateur hors de France, téléphone et ordinateur.

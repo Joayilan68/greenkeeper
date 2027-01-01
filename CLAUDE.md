@@ -572,7 +572,8 @@
   alors déclarée à Meta à la publication (`is_ai_generated`) et porte l'étiquette « Infos sur l'IA », demandée par Meta pour
   une voix de synthèse réaliste ; mention « Voix de synthèse » à la fin du texte. Publication qui met en avant une marque qui nous
   rémunère, liens d'affiliation compris (demande de Jordan du 29/12/2026 : LawnMaster en avant, 5 % par vente ; en prod le
-  jour même) : « Collaboration commerciale » écrite du début à la fin de la vidéo (champ `mention` du texte) et en tête des deux textes,
+  jour même) : « Collaboration commerciale » écrite du début à la fin de la vidéo (champ `mention` du texte) et en tête des deux textes, précédée de
+  « Publicité · » depuis le 1/01/2027 (en Belgique, « collaboration » seule est jugée trop vague : bruxelles-j.be, lu le jour même),
   et colonne `collaboration` à vrai : la mention d'Instagram est posée à la publication (`is_paid_partnership`, avec l'autorisation
   `instagram_basic` de notre clé ; refusée : la publication part quand même, alerte). Pour un Reel Facebook, l'API de Meta n'a pas ce
   réglage. Seulement des faits lus sur la fiche du fabricant, jamais un prix ni une remise. « Tester la connexion Meta » essaie aussi
