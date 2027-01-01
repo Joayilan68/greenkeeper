@@ -3301,3 +3301,7 @@ du premier onglet).
 - 01/01/2027 — Guide « Pelouse en juillet : arrosage, tonte et vacances, que faire ? » en ligne, écrit aussi en anglais et en allemand (61 guides par
   langue). Veille des forums du jour : très peu de questions en décembre ; un seul sujet, réparer une pelouse abîmée, déjà couvert par
   `renover-pelouse` et `regarnir-pelouse-printemps`.
+- 01/01/2027 — Belgique et Luxembourg, prix LawnMaster (STA) : sur les pages du site, un visiteur de ces pays (et de tout autre pays connu que la
+  France) voit le prix sans le code et arrive sur la boutique sans lui ; en France, rien ne change. Essayé avec des visiteurs de 7 origines, sur
+  téléphone et ordinateur, choix du cookie compris. Dates des soldes de Belgique et du Luxembourg ajoutées au guide des robots. Go de Jordan demandé
+  le 2/01.

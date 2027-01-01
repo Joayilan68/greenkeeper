@@ -10,7 +10,7 @@ import AMAZON_PRODUCTS, { ROBOTS_RELIES } from "../src/lib/amazonProducts.js";
 import { atteint } from "../src/lib/tondeuses.mjs";
 import ouverture from "../api/ouverture.cjs";
 import { esc, typo } from "./conseils-template.mjs";
-import { BOUTIQUE, codeBoutique, MENTION_AMAZON, PRIX_RELEVES, TONDEUSES_BOUTIQUE, TONTE, euros, nombre, scriptBoutique } from "./materielArticle.mjs";
+import { BOUTIQUE, codeBoutique, horsCode, lienTondeuse, MENTION_AMAZON, PRIX_RELEVES, TONDEUSES_BOUTIQUE, TONTE, euros, nombre, scriptBoutique } from "./materielArticle.mjs";
 
 const GAZONS = [["universel", "Universel, ou je ne sais pas"], ["sport", "Sport et jeux"], ["ombre", "À l'ombre"], ["ornemental", "Ornement"],
   ["sec", "Sec ou rustique"], ["chaud", "Gazon chaud (bermuda)"]];
@@ -40,11 +40,11 @@ const surface = (p) => p.surfaces || `jusqu'à ${nombre(p.surfaceMax)} m²`;
 const coupe = (p) => `${p.coupe.map(n => nombre(n)).join(" à ")} cm`;
 const carte = (p) => `<div class="robot">${p.photo ? `<img src="${p.photo}" alt="${esc(p.marque)}" width="120" height="120" loading="lazy" />` : ""}<h3>${esc(p.marque)}</h3>${p.relie ? `<span class="relie">📲 Se relie à l'app Mongazon360</span>` : ""}
 <p class="faits">Coupe de ${coupe(p)} · ${surface(p)} · ${GUIDAGES[p.guidage]}</p><p class="avis" data-note="${p.avis.universel[0]}">${p.avis.universel[1]}</p>
-<p class="voir"><a class="btn" href="${esc(p.url)}" target="_blank" ${p.boutique ? `rel="sponsored noopener" data-boutique="${esc(p.id)}"`
+<p class="voir"><a class="btn" href="${esc(p.url)}" target="_blank" ${p.boutique ? lienTondeuse(p)
   : `rel="sponsored noopener noreferrer" data-amazon="robot : ${esc(p.marque)}"`}>Voir ${p.boutique ? `chez ${BOUTIQUE.nom}` : "sur Amazon"} ›</a>${p.boutique
-  ? ` <span>${p.prixCode ? `<b>${euros(p.prixCode)}</b> avec le code, ${euros(p.prix)} sans, prix relevés` : `${euros(p.prix)}, prix relevé`} le ${PRIX_RELEVES}</span>` : ""}</p>${p.boutique ? codeBoutique() : ""}</div>`;
+  ? ` ${p.prixCode ? `<span class="avec-code"><b>${euros(p.prixCode)}</b> avec le code, ${euros(p.prix)} sans, prix relevés le ${PRIX_RELEVES}</span>` : ""}<span${p.prixCode ? ` class="sans-code"` : ""}><b>${euros(p.prix)}</b>, prix relevé le ${PRIX_RELEVES}</span>` : ""}</p>${p.boutique ? codeBoutique() : ""}</div>`;
 
-export const comparateurRobots = () => typo(`<section class="robots" id="materiel"><h2>Trouvez votre robot en 2\u00a0questions</h2>
+export const comparateurRobots = () => horsCode() + typo(`<section class="robots" id="materiel"><h2>Trouvez votre robot en 2\u00a0questions</h2>
 <form><label>Surface à tondre<span><input name="surface" type="number" inputmode="numeric" min="1" step="1" placeholder="300" /> m²</span></label>
 <label>Votre gazon<select name="gazon">${GAZONS.map(([g, nom]) => `<option value="${g}">${nom}</option>`).join("")}</select></label>
 <label class="filtre"><input name="relie" type="checkbox" /> Seulement les robots qui se relient à l'app (avec Premium)</label></form>
