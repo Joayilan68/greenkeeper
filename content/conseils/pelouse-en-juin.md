@@ -122,7 +122,7 @@ Pas de fongicide : la prévention et le bon diagnostic d'abord (voir [maladies d
 | Sud | 30 à 40 mm | 45 à 55 mm | Fin septembre |
 | Corse | 35 à 45 mm | 50 à 60 mm | Octobre |
 
-Volumes par temps sec, pluie comprise, pour un gazon installé ; un sol sableux en demande environ 30 % de plus. Toute l'année en un coup d'œil : [calendrier d'entretien de la pelouse](/conseils/calendrier-entretien-pelouse).
+Volumes par temps sec, pluie comprise, pour un gazon installé ; un sol sableux en demande environ 30 % de plus. La suite de l'été : [la pelouse en juillet](/conseils/pelouse-en-juillet). Toute l'année en un coup d'œil : [calendrier d'entretien de la pelouse](/conseils/calendrier-entretien-pelouse).
 
 ## Ce qu'il ne faut pas faire en juin
 

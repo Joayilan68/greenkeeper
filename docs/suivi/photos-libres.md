@@ -71,6 +71,7 @@ Demande de Jordan du 12/12/2026 : la vignette de chaque article montre son sujet
 | 12/12/2026 | `pelouse-en-mars` | jonquilles en fleurs | CC0 1.0 | https://wordpress.org/photos/photo/1726321dac/ |
 | 18/12/2026 | `pelouse-en-mai` | lilas en fleurs dans un pré (vignette et photo d'en-tête) | CC0 1.0 | https://wordpress.org/photos/photo/5896a586d3/ |
 | 25/12/2026 | `pelouse-en-juin` | coquelicot et bleuets (vignette et photo d'en-tête) | CC0 1.0 | https://wordpress.org/photos/photo/433682d007/ |
+| 1/01/2027 | `pelouse-en-juillet` | un hamac dans un jardin fleuri, sur une pelouse à l'ombre (vignette, photo d'en-tête et épingle) | CC0 1.0 | https://wordpress.org/photos/photo/78769d78cb/ |
 | 12/12/2026 | `pelouse-jaune-hiver` | herbe sèche et arbres nus en hiver | CC0 1.0 | https://wordpress.org/photos/photo/9316a216e5/ |
 | 12/12/2026 | `pelouse-naturelle-sans-chimie` | pâquerettes dans une pelouse | CC0 1.0 | https://wordpress.org/photos/photo/252684044c/ |
 | 12/12/2026 | `preparer-gazon-hiver` | feuille d'érable givrée sur l'herbe (même photo que le décor « Tondre en hiver » ci-dessus) | CC0 1.0 | https://wordpress.org/photos/photo/56561d3179/ |
