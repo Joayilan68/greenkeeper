@@ -3291,3 +3291,7 @@ du premier onglet).
   Date proposée avancée : go demandé le 2/01, premières publications dès le 3/01.
 - 01/01/2027 — Google Play (capture de Jordan, 1 h 06) : app Android ciblée dans 10 pays, Belgique et Luxembourg compris (aussi Allemagne, Autriche,
   France, Irlande, Italie, Monaco, Pays-Bas et Suisse). Rien d'autre à faire dans la Play Console pour ces lancements.
+- 01/01/2027 — Traductions terminées : les 60 guides existent en anglais et en allemand (7 traduits cette nuit : préparer le gazon pour l'hiver,
+  hivernage du matériel, fusariose, gel, pelouse jaune en hiver, pelouse détrempée, pelouse en décembre). Les 14 nouvelles pages relues dans une
+  construction complète du site : ni lien mort, ni lien resté en français, ni débordement à 360 px. Tâche de nuit arrêtée. Rien de visible des
+  visiteurs pour l'instant : les guides étrangers restent fermés en production jusqu'au go de Jordan.

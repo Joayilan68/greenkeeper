@@ -330,9 +330,9 @@
   est citée (contrôlé). Un article français modifié : ses versions traduites dans le
   même changement. Ordre des traductions (fin d'hiver et printemps d'abord, pour le lancement de mars, puis été, automne,
   hiver) et contrôle des versions traduites : `scripts/articles-traduits.mjs` (STA ; `--suivants 6` : prochains articles).
-  Modèle : « Pelouse en février » (20/12/2026). Traduction des articles existants par la tâche programmée « Traduction des
-  articles (nuit) », 6 articles par nuit depuis le 21/12/2026, lancée sans validation de Jordan (go du 20/12/2026), un commit par article sur
-  `main` (contenu seul), puis `main` fusionné dans `Staging` ; la tâche s'arrête seule quand tout est traduit.
+  Modèle : « Pelouse en février » (20/12/2026). Les 60 articles existants ont été
+  traduits par la tâche « Traduction des articles (nuit) », du 21/12/2026 au 1/01/2027, puis la tâche a été arrêtée : un nouvel article
+  s'écrit dans les 3 langues, un article modifié l'est dans les 3 aussi, dans le même changement.
 - Site anglais et allemand sur mongazon360.com, qui peut ouvrir avant l'app (STA, 30/12/2026 ; prod avec le go de Jordan) : dans
   `langues.json`, `siteOuvert` ouvre les guides, le calendrier et les textes légaux (mentions, confidentialité, cookies, écrits à partir
   des écrans de l'app : `scripts/legalStatique.mjs`), `production` ouvre l'app. Tant que l'app est fermée dans la langue, sur la STA
