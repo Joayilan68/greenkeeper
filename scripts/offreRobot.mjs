@@ -60,7 +60,7 @@ var A=${JSON.stringify(BOUTIQUE.awin)},d=document,c=choixAwin(A);
 if(c)[].forEach.call(d.querySelectorAll("[data-awin]"),function(b){var q=b.querySelector(".question"),l=b.querySelectorAll("[data-cookie]"),garde=l[c.ok?0:1];
 q.remove();l[c.ok?1:0].remove();garde.querySelector("small").textContent="sur la boutique officielle ${esc(marque.nom)}";b.querySelector(".choix").className="choix un";});
 d.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-offre]");if(!a)return;var k=a.getAttribute("data-cookie");if(k)noterChoixAwin(A,k==="true");
-if(!mesure.connecte)mesure.noter("partenaire_clic",{boutique:"${esc(marque.nom)}",origine:"offre",produit:a.getAttribute("data-offre"),cookie:k==="true",source:mesure.source,campagne:mesure.campagne});});
+if(!mesure.connecte)mesure.noter("partenaire_clic",{boutique:"${esc(marque.nom)}",origine:"offre",produit:a.getAttribute("data-offre"),cookie:k==="true",pays:mesure.lieu().pays,source:mesure.source,campagne:mesure.campagne});});
 if(mesure.connecte)return;
 mesure.humain(function(){if(mesure.premiere("mg360_offre_${marque.id}"))mesure.noter("offre_vue",{marque:"${esc(marque.nom)}",source:mesure.source,campagne:mesure.campagne});
 var visite=mesure.visite(location.pathname,mesure.arrivee());if(visite)mesure.ecrire("site_visits",visite);});})();</script>`;

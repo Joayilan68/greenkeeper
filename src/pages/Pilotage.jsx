@@ -18,7 +18,7 @@ import Agrandir from "../components/Agrandir";
 import { periodeLigue } from "../lib/ligueHiver";
 import { OFFRE, enEuros } from "../lib/offreSaison";
 
-function eur(n) { return (Math.round((n||0)*100)/100).toFixed(2) + "€"; }
+function eur(n) { return (Math.round((n||0)*100)/100).toFixed(2).replace(".", ",") + "\u00a0€"; }
 
 function Bar({ value, max = 100, color = "#43a047" }) {
   const pct = Math.min(100, Math.round((value / (max||1)) * 100));
@@ -282,6 +282,48 @@ function CarteVentesUE({ plafond, alerte, annees: [annee, precedente] }) {
       </div>
       <div style={{ fontSize:10, color:"#4a7c5c", marginTop:8, lineHeight:1.5 }}>
         Paiements encaissés, remboursements déduits, d'après le pays de l'adresse de paiement. Jusqu'à {plafond.toLocaleString("fr-FR")} € par an, tous ces pays réunis, cette année et la précédente : pas de TVA (franchise, article 293 B). Au-delà, la TVA du pays du client est due. Email d'alerte à {alerte.toLocaleString("fr-FR")} €, pour choisir à temps entre le guichet unique et le régime européen des petites entreprises. Chiffre relevé chaque matin pour le point du lundi.
+      </div>
+    </div>
+  );
+}
+
+// Clics, ventes et commissions des robots et des tondeuses par pays, depuis le 1er janvier (api/ventesMarques.cjs)
+function CarteVentesRobots({ annee, pays, total, awin }) {
+  const col = (largeur) => ({ width:largeur, flexShrink:0, textAlign:"right" });
+  const clics = (t) => Object.values(t.clics).reduce((a, b) => a + b, 0), nom = (code) => nomLieu("region", code);
+  const ligne = (cle, titre, t, gras) => (
+    <div key={cle} style={{ padding:"6px 0", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
+      <div style={{ display:"flex", fontSize:12, fontWeight: gras ? 800 : 600 }}>
+        <span style={{ flex:1 }}>{titre}</span>
+        <span style={col(44)}>{clics(t)}</span>
+        <span style={{ ...col(50), color:"#a5d6a7" }}>{t.ventes}</span>
+        <span style={{ ...col(76), color:"#f9a825" }}>{eur(t.attente + t.validees)}</span>
+      </div>
+      {clics(t) > 0 && <div style={{ fontSize:10, color:"#81c784", marginTop:1 }}>{Object.entries(t.clics).filter(([, n]) => n).map(([m, n]) => `${m} ${n}`).join(" · ")}</div>}
+    </div>
+  );
+  return (
+    <div style={card()}>
+      <div style={cardTitle}><span>🤖 Ventes de robots et de tondeuses par pays</span><span style={{ fontSize:11, color:"#81c784" }}>{annee}</span></div>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:6, marginBottom:10 }}>
+        {[["Validées", total.validees, "#66bb6a"], ["En attente", total.attente, "#ffcc80"], ["Possibles", total.possible, "#90caf9"]].map(([l, v, c]) => (
+          <div key={l} style={{ background:"rgba(255,255,255,0.05)", borderRadius:10, padding:"8px 4px", textAlign:"center" }}>
+            <div style={{ fontSize:16, fontWeight:800, color:c }}>{eur(v)}</div>
+            <div style={{ fontSize:10, color:"#81c784" }}>{l}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display:"flex", fontSize:10, color:"#81c784", fontWeight:700, paddingBottom:4, borderBottom:"1px solid rgba(255,255,255,0.1)" }}>
+        <span style={{ flex:1 }}>Pays</span><span style={col(44)}>Clics</span><span style={col(50)}>Ventes</span><span style={col(76)}>Commissions</span>
+      </div>
+      {pays.length ? pays.map(p => ligne(p.code, nom(p.code), p)) : <div style={{ fontSize:12, color:"#cfe8d4", padding:"8px 0" }}>Aucun clic vers une boutique cette année</div>}
+      {pays.length > 1 && ligne("total", "Tous les pays", total, true)}
+      {awin.etat !== "ok" && <div style={{ fontSize:11, color:"#ffcc80", marginTop:8, lineHeight:1.5 }}>
+        {awin.etat === "sans_cle" ? "⚠️ Ventes LawnMaster pas encore lues : il manque la clé d'Awin (AWIN_API_TOKEN dans Vercel)."
+          : `⚠️ Awin n'a pas répondu (détail dans Bugs)${awin.lu_le ? ` : chiffres du ${new Date(awin.lu_le).toLocaleString("fr-FR", { dateStyle:"short", timeStyle:"short" })}` : ""}.`}
+      </div>}
+      <div style={{ fontSize:10, color:"#81c784", marginTop:8, lineHeight:1.5 }}>
+        Clics des visiteurs vers LawnMaster, Husqvarna, Gardena et Amazon (tondeuses et robots). Ventes et commissions : LawnMaster, lues chez Awin ; en attente jusqu'à leur validation par la marque{total.refusees > 0 && ` ; ${total.refusees} refusée(s)`}. Possibles : estimation, 3 ventes pour 60 clics suivis vers LawnMaster, 5 % du prix hors taxes. Husqvarna et Gardena : pas de commission tant que leur programme n'est pas accepté. Amazon ne donne pas ses ventes : à lire sur partenaires.amazon.fr.
       </div>
     </div>
   );
@@ -1060,6 +1102,7 @@ export default function Pilotage() {
                 <Agrandir titre="📅 Revenus — 6 mois (€)">{taille => <MiniChart data={revenue.months} valueKey="revenue" color="#e65100" unit="€" taille={taille} />}</Agrandir>
               </div>
             )}
+            {revenue?.robots && <CarteVentesRobots {...revenue.robots} />}
             {revenue?.ventesUE && <CarteVentesUE {...revenue.ventesUE} />}
             {/* ── Compte de résultat : produits − charges (mensuel / annuel) ── */}
             {(() => {
@@ -1070,7 +1113,9 @@ export default function Pilotage() {
               const parAn   = revenue?.annuels ?? nbY * OFFRE.prixAnnuel;     // € par an des annuels, montant réellement facturé (offre saisonnière comprise)
               const caM    = parMois * k;                     // abonnements mensuels
               const caY    = parAn * (k / 12);                // abonnements annuels (lissés)
-              const ca     = caM + caY;
+              const robots = revenue?.robots;                 // commissions LawnMaster validées : ce mois-ci, ou depuis le 1er janvier
+              const commissions = (periode === "an" ? robots?.total.validees : robots?.valideesDuMois) || 0;
+              const ca     = caM + caY + commissions;
               const stripe = (STRIPE_FEES.pct * parMois + STRIPE_FEES.fixed * nbM) * k
                            + (STRIPE_FEES.pct * parAn + STRIPE_FEES.fixed * nbY) * (k / 12);
               const urssaf = ca * URSSAF_RATE;
@@ -1112,7 +1157,9 @@ export default function Pilotage() {
                     {section("Produits")}
                     {line("Abonnements mensuels", eur(caM), `${nbM} abonné(s) × ${enEuros(OFFRE.prixMensuel)}/mois`, "#a5d6a7")}
                     {line("Abonnements annuels", eur(caY), `${nbY} abonné(s), montant facturé lissé${revenue?.offresAnnuelles ? ` (dont ${revenue.offresAnnuelles} à ${enEuros(OFFRE.prixOffre)} la 1re année)` : ` (${enEuros(OFFRE.prixAnnuel)}/an)`}`, "#a5d6a7")}
-                    {line("Affiliation Amazon", eur(0), "Commissions non remontées automatiquement", "#a5d6a7")}
+                    {line("Commissions LawnMaster", robots && robots.awin.etat !== "sans_cle" ? eur(commissions) : "—", `Validées ${periode === "an" ? "depuis le 1er janvier" : "ce mois-ci"}${robots?.total.attente ? `, ${eur(robots.total.attente)} en attente en plus` : ""}`, "#a5d6a7")}
+                    {line("Commissions Husqvarna et Gardena", "—", "Programmes pas encore acceptés", "#81c784")}
+                    {line("Commissions Amazon", "—", "Non données par Amazon : à lire sur partenaires.amazon.fr", "#81c784")}
                     {line("Données anonymisées · Marque propre", eur(0), "À venir (Phase 4)", "#81c784")}
                     {line("Total produits", eur(ca), null, "#a5d6a7", true)}
 

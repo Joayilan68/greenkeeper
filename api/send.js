@@ -969,6 +969,9 @@ module.exports = async function handler(req, res) {
         catch (e) { await require("./alerting.cjs").reportServerError("Tâche planifiée — ventes dans les autres pays de l'UE", e); }
       }
 
+      // ── Ventes LawnMaster lues chez Awin (ventesMarques.cjs, panne signalée par le module) — créneau MATIN ──
+      if (slot === "matin") await require("./ventesMarques.cjs").ventesAwin();
+
       // ── Copie de la base faite cette nuit (sauvegarde.cjs), même si pg_cron n'est jamais parti — créneau MATIN ──
       if (slot === "matin") {
         try { await require("./sauvegarde.cjs").verifierNuit(); }

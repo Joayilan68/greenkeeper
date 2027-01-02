@@ -281,6 +281,10 @@ async function handleRevenue(req, res) {
     const available = (balData.available?.[0]?.amount || 0) / 100;
     const pending   = (balData.pending?.[0]?.amount   || 0) / 100;
 
+    // ── 4. Robots et tondeuses : clics, ventes et commissions par pays ; en panne, le reste de l'onglet s'affiche ──
+    const robots = await require("./ventesMarques.cjs").ventesMarques(createClient(SB_URL, SB_KEY))
+      .catch(e => { console.error("stats-revenue robots:", e.message); return null; });
+
     res.json({
       success: true,
       premiumMonthly,
@@ -294,6 +298,7 @@ async function handleRevenue(req, res) {
       months,
       weeks,
       ventesUE: ventesUE(encaisses),
+      robots,
       balance: { available, pending }
     });
 
