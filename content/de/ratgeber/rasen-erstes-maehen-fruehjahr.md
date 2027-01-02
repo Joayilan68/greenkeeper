@@ -32,7 +32,7 @@ Die Richttermine nach Regionen in einem normalen Jahr:
 
 **Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen.
 
-Das sind Anhaltspunkte, **keine festen Termine**: Ein milder Winter zieht sie vor, ein kalter Frühling verschiebt sie nach hinten, je nach Jahr um einige Tage bis zwei Wochen. Ist das Gras schon deutlich gewachsen, mähe an einem trockenen Tag, auch vor dem Termin deiner Region. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+Das sind Anhaltspunkte, **keine festen Termine**: Ein milder Winter zieht sie vor, ein kalter Frühling verschiebt sie nach hinten, je nach Jahr um einige Tage bis zwei Wochen. Ist das Gras schon deutlich gewachsen, mähe an einem trockenen Tag, auch vor dem Termin deiner Region. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 Du bist dir bei deiner Region nicht sicher? [Dein Rasenkalender](/calendrier-pelouse) findet sie über deinen Ort oder deine Postleitzahl, mit den anderen Terminen im Frühjahr: Wartung des Mähers, Vertikutieren, Aussaat.
 

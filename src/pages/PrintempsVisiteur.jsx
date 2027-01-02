@@ -44,7 +44,7 @@ export default function PrintempsVisiteur() {
     const mois = new Date().getMonth() + 1;
     if (!zone || zone === "hors" || mois < 2 || mois > 4) return;
     let actuel = true;
-    fetch(`/api/weather?lat=${lieu.lat}&lon=${lieu.lon}&premium=false&zone=${zone}`).then(r => r.json())
+    fetch(`/api/weather?lat=${lieu.lat}&lon=${lieu.lon}&premium=false&zone=${zone}&alt=${lieu.alt ?? ""}`).then(r => r.json())
       .then(({ daily }) => actuel && setMeteo({ premiere_tonte: daily.premiere_tonte })).catch(() => {}); // sinon, dates d'une année normale
     return () => { actuel = false; };
   }, [lieu?.lat, lieu?.lon, zone]);

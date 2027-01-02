@@ -54,7 +54,7 @@ Es gibt **zwei günstige Zeiten**, in denen der Rasen kräftig wächst und sich 
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | um den 15. April | 15. April bis 31. Mai | 25. August bis 15. September |
 | Ostdeutschland, Bayern, Österreich | um den 24. April | 25. April bis 31. Mai | 15. August bis 5. September |
 
-**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu, und säe im Herbst entsprechend früher.
 
 Wähle **mildes Wetter (mindestens 10 °C) ohne angesagten Regen** und einen abgetrockneten Boden. Lass **6 Monate** zwischen zwei Durchgängen (höchstens zwei im Jahr, bei dichtem Rasen oder viel Moos), und vertikutiere **nie am selben Tag, an dem du aerifizierst**: Es ist das eine oder das andere.
 

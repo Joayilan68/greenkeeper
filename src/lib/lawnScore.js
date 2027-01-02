@@ -84,10 +84,11 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
   // ── 1. TONTE — rythme d'« Aujourd'hui », selon le gazon et la saison ──
   // Robot tondeuse déclaré → tonte gérée automatiquement : on ne pénalise pas.
   // Avant la date de la 1re tonte, rien à juger non plus, même si une tonte plus précoce a été notée.
-  if (!deSaison("tonte") || avantPremiereTonte(weather, zone, null, new Date(ref))) {
+  if (!deSaison("tonte") || avantPremiereTonte(weather, profile, null, new Date(ref))) {
     // hors saison de tonte
   } else if (!hasRobotTondeuse(profile)) {
-    const tonteFreq     = joursEntreTontes(profile, month);
+    // Novembre : une seule tonte, la dernière de l'année (base, « Règles complémentaires » n° 26)
+    const tonteFreq     = month === 11 ? 30 : joursEntreTontes(profile, month);
     const derniereTonte = lastAction(history, "tonte", ref);
     if (derniereTonte > tonteFreq * 3)      { deductEntretien += 25; issues.push({ icon:"✂️", label: derniereTonte >= JAMAIS ? t("Aucune tonte enregistrée") : t("Tonte abandonnée depuis {n}j", { n: derniereTonte }), impact:-25 }); }
     else if (derniereTonte > tonteFreq * 2) { deductEntretien += 18; issues.push({ icon:"✂️", label: derniereTonte >= JAMAIS ? t("Aucune tonte enregistrée") : t("Tonte très en retard ({n}j)", { n: derniereTonte }), impact:-18 }); }
@@ -115,7 +116,7 @@ function scoreSaison({ weather, profile, history, month, ref, zone }) {
   }
 
   // ── 4. VERTICUT — KB v4, pas avant les 2 semaines qui suivent la 1re tonte ─
-  if (deSaison("verticut") && !avantScarification(weather, zone, history, new Date(ref))) {
+  if (deSaison("verticut") && !avantScarification(weather, profile, history, new Date(ref))) {
     const dernierVerticut = lastAction(history, "verticut", ref);
     if (dernierVerticut > 120)      { deductEntretien += 7; issues.push({ icon:"🔧", label:t("Verticut recommandé ce mois"), impact:-7 }); }
     else if (dernierVerticut > 90)  { deductEntretien += 3; issues.push({ icon:"🔧", label:t("Verticut à prévoir"), impact:-3 }); }

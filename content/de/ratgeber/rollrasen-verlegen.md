@@ -34,7 +34,7 @@ Rollrasen ist ideal an einem Hang, den der Regen ausspülen würde, in einem Gar
 - **Von März bis Mai**, im Frühjahr.
 - Immer bei **mindestens 8 °C** im Boden, damit die Wurzeln wachsen. Im Frühjahr ist das je nach Region zwischen Mitte März und Anfang April der Fall.
 
-Im Sommer geht es mit reichlich Wasser an jedem Tag, bei großer Hitze lässt du es besser. Verlege Rollrasen nie auf gefrorenem, durchnässtem oder verschneitem Boden. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Monate nicht.
+Im Sommer geht es mit reichlich Wasser an jedem Tag, bei großer Hitze lässt du es besser. Verlege Rollrasen nie auf gefrorenem, durchnässtem oder verschneitem Boden. In höheren Lagen beginnt der Frühling später: Warte dort, bis der Boden mindestens 8 °C hat.
 
 ### Und im Winter?
 

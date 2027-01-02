@@ -154,13 +154,13 @@
  "Ces dates valent-elles pour tous les gazons ?": "Gelten diese Termine für jeden Rasen?",
  "Oui pour les gazons courants ; c'est la hauteur de coupe qui change. Au printemps : {universel} pour un gazon universel, {sport} pour un gazon de sport, {ombre} à l'ombre, {rustique} pour un gazon rustique. Un gazon de climat chaud, comme le bermuda, dort de novembre à mars.": "Ja, für die üblichen Rasen; was sich ändert, ist die Schnitthöhe. Im Frühjahr: {universel} für einen Universalrasen, {sport} für einen Sportrasen, {ombre} im Schatten, {rustique} für einen robusten, pflegeleichten Rasen.",
  "Et en montagne ?": "Und in den Bergen?",
- "Au-dessus de {altitude} m, le printemps arrive plus tard : ces dates ne conviennent pas. Fiez-vous au sol : à 8 °C, l'herbe repart ; à 10 °C, vous pouvez semer.": "Über {altitude} m kommt der Frühling später: Dort gelten diese Termine nicht. Verlass dich auf den Boden: Ab 8 °C wächst das Gras wieder, ab 10 °C kannst du säen.",
+ "Le printemps y arrive plus tard. Au-dessus de {de} m, ajoutez {n} jours par 100 m à la première tonte et au semis de printemps, et semez à l'automne {n} jours plus tôt par 100 m : à 700 m, cela fait environ deux semaines. Au-dessus de {altitude} m, ces dates ne conviennent plus. Fiez-vous au sol : à 8 °C, l'herbe repart ; à 10 °C, vous pouvez semer.": "Dort kommt der Frühling später. Über {de} m rechnest du für das erste Mähen und die Aussaat im Frühjahr {n} Tage je 100 m dazu und säst im Herbst {n} Tage je 100 m früher: Auf 700 m sind das etwa zwei Wochen. Über {altitude} m gelten diese Termine nicht mehr. Richte dich nach dem Boden: Ab 8 °C wächst das Gras wieder, ab 10 °C kannst du säen.",
  "en ce moment": "jetzt",
  "demain": "morgen",
  "dans {n} jours": "in {n} Tagen",
  "dans {n} mois": "in {n} Monaten",
  "Pas encore de calendrier pour {nom}": "Noch kein Kalender für {nom}",
- "⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ {nom} liegt auf {alt} Höhe: Diese Termine sind nicht für die Berge gemacht, wo der Frühling später kommt. Warte mit dem ersten Mähen auf 8 °C Bodentemperatur, mit der Aussaat auf 10 °C.",
+ "⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la haute montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ {nom} liegt auf {alt} Höhe: Diese Termine sind nicht für das Hochgebirge gemacht, wo der Frühling später kommt. Warte mit dem ersten Mähen auf 8 °C Bodentemperatur, mit der Aussaat auf 10 °C.",
  "La recherche de communes ne répond pas. Choisissez votre région ci-dessous.": "Die Ortssuche antwortet nicht. Wähle unten deine Region.",
  "Commune introuvable. Vérifiez l'orthographe, tapez le code postal ou choisissez votre région.": "Ort nicht gefunden. Prüfe die Schreibweise, gib die Postleitzahl ein oder wähle deine Region.",
  "{n} communes trouvées : choisissez la vôtre.": "{n} Orte gefunden: Wähle deinen aus.",
@@ -231,5 +231,7 @@
  "🔔 Soyez prévenu au bon moment": "🔔 Wir sagen dir rechtzeitig Bescheid",
  "{ligne}, sans compte": "{ligne}, ohne Konto",
  "Page introuvable": "Seite nicht gefunden",
- "Cette page n'existe pas, ou n'existe plus.": "Diese Seite gibt es nicht oder nicht mehr."
+ "Cette page n'existe pas, ou n'existe plus.": "Diese Seite gibt es nicht oder nicht mehr.",
+ "⛰️ Dates clés calculées pour {alt} d'altitude. L'année et les gestes ci-dessous sont ceux de la plaine : comptez {n} jours de plus au printemps, {n} de moins à l'automne.": "⛰️ Wichtigste Termine für {alt} Höhe berechnet. Das Jahr und die Arbeiten unten gelten für das Flachland: Rechne im Frühjahr {n} Tage dazu, im Herbst {n} Tage ab.",
+ "en septembre": "im September"
 }

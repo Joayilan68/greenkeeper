@@ -17,7 +17,7 @@
 // Station météo connectée (api/equipements.cjs) : ses mesures corrigent le jour 0 pour l'utilisateur
 // connecté qui en a une ; la réponse porte alors aussi « station » (dernière mesure). Capteur de sol (Gardena
 // ou Ecowitt) : « sol » (humidité, température) et température du sol mesurée au jour 0.
-// Du 1er février au 30 avril, daily.premiere_tonte : date de la 1re tonte ajustée à la météo du jardin (api/premiereTonte.cjs) ;
+// Du 1er février au 30 avril (fin mai en altitude), daily.premiere_tonte : date de la 1re tonte ajustée à la météo du jardin (api/premiereTonte.cjs) ;
 // « jardin=lat,lon » : commune du profil, quand la météo demandée est celle de la position du téléphone ; « zone » : zone du
 // jardin d'après son pays (zoneMeteo, src/lib/planEntretien.js ; « hors » : pays non couvert, pas de date), sinon celle de la
 // règle de la France.
@@ -208,7 +208,7 @@ module.exports = async function handler(req, res) {
   const cacheKey = buildCacheKey(lat, lon, isPremium);
   const supabase = getSupabase();
   const [jardinLat, jardinLon] = String(req.query.jardin || `${lat},${lon}`).split(",").map(Number);
-  const tonte = premiereTonte({ supabase, lat: jardinLat, lon: jardinLon, zone: req.query.zone, apiKey });
+  const tonte = premiereTonte({ supabase, lat: jardinLat, lon: jardinLon, alt: Number(req.query.alt), zone: req.query.zone, apiKey });
   const repondre = async (data, cached, recue_le) => {
     const premiere_tonte = await tonte;
     const complet = premiere_tonte && data?.daily ? { ...data, daily: { ...data.daily, premiere_tonte } } : data;

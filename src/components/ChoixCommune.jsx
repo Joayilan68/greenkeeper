@@ -70,7 +70,7 @@ export default function ChoixCommune({ commune, onChange, panne }) {
   if (commune && !commune.aVerifier) return (
     <>
       <CommuneChoisie lieu={commune.nom} detail={commune.detail} action={t("Modifier")} onAction={() => { setTexte(""); setPropositions([]); onChange(null); }} />
-      <NoteJardin lieu={commune} />
+      <NoteJardin lieu={commune} decalage />
     </>
   );
 
@@ -131,7 +131,7 @@ export function CommuneDuJardin({ profile, saveProfile }) {
         <CommuneChoisie lieu={profile.ville || t("Non définie")} detail={connue ? zone : t("Pas encore localisée")} action={t("Changer")} onAction={() => setOuvert(true)} />
       )}
       {ouvert && <ChoixCommune commune={saisie} onChange={choisir} panne={t("⚠️ La recherche ne répond pas : réessaie dans un instant.")} />}
-      {!ouvert && connue && <NoteJardin lieu={profile} style={{ marginBottom:0 }} />}
+      {!ouvert && connue && <NoteJardin lieu={profile} decalage style={{ marginBottom:0 }} />}
     </div>
   );
 }

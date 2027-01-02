@@ -116,7 +116,7 @@ Fungizide sind für den Hausgarten nicht zu empfehlen: Vorbeugen und die richtig
 
 **Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen.
 
-Die Mengen gelten bei Trockenheit, Regen mitgerechnet, für einen eingewachsenen Rasen; sandiger Boden braucht etwa 30 % mehr. In Lagen über 800 m gelten diese Termine nicht. Wie es weitergeht: [der Rasen im Juli](/conseils/pelouse-en-juillet). Das ganze Jahr auf einen Blick: [der Rasenpflege-Kalender](/conseils/calendrier-entretien-pelouse).
+Die Mengen gelten bei Trockenheit, Regen mitgerechnet, für einen eingewachsenen Rasen; sandiger Boden braucht etwa 30 % mehr. Wie es weitergeht: [der Rasen im Juli](/conseils/pelouse-en-juillet). Das ganze Jahr auf einen Blick: [der Rasenpflege-Kalender](/conseils/calendrier-entretien-pelouse).
 
 ## Was du im Juni nicht tun solltest
 

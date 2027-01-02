@@ -44,7 +44,7 @@ Lass mindestens **90 Tage** zwischen zwei Durchgängen, und **aerifiziere und ve
 
 Der Boden sollte **feucht, aber nicht nass** sein: ein bis zwei Tage nach einem Regen oder nach kräftigem Gießen am Vortag. Trockener, harter Boden widersteht den Geräten; durchnässter Boden wird unter deinen Schritten noch dichter.
 
-Vermeide **Trockenheit und Hitze**, Frost und Rasenflächen, die vor weniger als 3 Monaten gesät wurden. In Lagen über 800 m beginnt der Frühling später: Dort wartest du mit dem Aerifizieren, bis das Gras kräftig wächst.
+Vermeide **Trockenheit und Hitze**, Frost und Rasenflächen, die vor weniger als 3 Monaten gesät wurden. In höheren Lagen beginnt der Frühling später: Dort wartest du mit dem Aerifizieren, bis das Gras kräftig wächst.
 
 ## Welches Gerät brauchst du?
 

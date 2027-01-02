@@ -167,8 +167,8 @@
   connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app
   (remise en place de janvier 2027 annulée : décision de Jordan du 23/12/2026) ; dernier état : commit `b3754e8`.
   La colonne `user_consents.cookies` garde les choix passés.
-- Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V8 du
-  20/12/2026 envoyée à Jordan (avis sur l'application ; faite à partir de la V7 du 19/12, jamais téléchargée par Jordan) ;
+- Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V9 du
+  2/01/2027 envoyée à Jordan (tout ce qui a changé depuis le 20/12/2026 ; à compléter avant l'ouverture de « Trouver un pro ») ;
   onglets « Registre RT » et « Suivi des modifications », ajouts notés « [MàJ JJ/MM/AAAA] » ; pas de copie gardée dans le
   dépôt : demander la dernière version à Jordan pour la suivante.
   À mettre à jour, avec la politique de confidentialité, à chaque nouveau traitement, sous-traitant, donnée ou durée.
@@ -351,8 +351,11 @@
 - Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
   (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (en prod depuis le 25/12/2026, sans annonce avant février). Pays non couvert et
   outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent
-  Bob, le diagnostic, les guides et les alertes météo. Au-dessus de 800 m, l'app prévient que ses dates ne sont pas faites
-  pour la montagne (France comprise). Commune du jardin choisie dans la fenêtre d'accueil ou dans Paramètres
+  Bob, le diagnostic, les guides et les alertes météo. Altitude (décision de Jordan du 2/01/2027 ; base,
+  « Pays et zones » n° 11 ; en prod depuis le 2/01, son go du jour) : de 200 à 1 500 m, par 100 m, 1re tonte
+  et fin des semis de printemps 3 jours plus tard, début 4 (6 dans le Sud, le Sud-Ouest et la Corse), semis d'automne 3 jours plus tôt ;
+  réglages : `altitude` de `zonesClimat.json`, règle `zoneEnAltitude` (`zoneClimat.mjs` et `api/parcoursEngine.cjs`) ; au-dessus de
+  1 500 m, l'app prévient que ses dates ne sont pas faites pour la haute montagne (France comprise). Commune du jardin choisie dans la fenêtre d'accueil ou dans Paramètres
   (`ChoixCommune.jsx`), par son nom ou son code postal ; recherche unique de l'app, de l'accueil visiteur et de la page
   calendrier : `GET /api/weather?commune=…` (`api/communes.cjs`, Open-Meteo avec notre abonnement, son accès gratuit étant
   réservé aux usages non commerciaux). Le profil garde le pays, le département ou la province et l'altitude, jamais la
@@ -437,7 +440,7 @@
   calendriers sont dans la page (lisibles sans JavaScript, par Google). Aucune règle propre à la page : dates et besoins en eau
   (`zonesGazon.json`), mois des actions (`calendrierActions.json`), hauteurs (`tonteGazon.json`) ; seuls les textes des gestes
   (`gestes`) sont à relire quand une règle change. Belgique, Luxembourg et Suisse couverts (section « Langues », « Pays »),
-  message au-dessus de 800 m et pour un autre pays, anti-mousse retiré là où il n'est pas autorisé. La commune reste sur
+  dates décalées et message selon l'altitude, et pour un autre pays, anti-mousse retiré là où il n'est pas autorisé. La commune reste sur
   l'appareil (même clé que l'accueil visiteur) : notre serveur la cherche (`api/communes.cjs`) sans l'enregistrer, la mesure ne la
   reçoit jamais (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
@@ -708,7 +711,7 @@
   publication de midi.
 - Ventes de robots et de tondeuses par pays (demande de Jordan du 2/01/2027 ; en prod le jour même) : carte de Pilotage → Finances, `api/ventesMarques.cjs`.
   Clics vers les boutiques par pays du visiteur (`meta.pays` de `partenaire_clic` et `amazon_clic`), ventes et commissions LawnMaster par
-  pays lues chez Awin (clé `AWIN_API_TOKEN` de Vercel, saisie par Jordan, avec une date de fin choisie à sa création ; gardées dans
+  pays lues chez Awin (clé `AWIN_API_TOKEN` de Vercel, saisie par Jordan, valable jusqu'au 2/02/2028 ; gardées dans
   `system_status`, `ventes_awin`, sans rien sur l'acheteur). « Possibles » est une estimation, écrite comme telle : 3 ventes pour 60 clics
   suivis. Seules les commissions validées entrent dans « Produits et charges ». Husqvarna : à brancher quand son programme est accepté ;
   Amazon ne donne pas ses ventes.
@@ -806,7 +809,7 @@
   accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). Région
   choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion`). « Les dates
   de votre commune » mène à cette page depuis 14 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
-  place du 1er encart (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
+  place du 1er encart (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 1 500 m ni hors des pays couverts. Confirmation et arrêt
   en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
 - Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le
   serveur. Pilotage → Activité : part des lectures qui mènent à l'app ou à un email laissé (objectif du 30/06 : 12 %) ; Pilotage → Réseaux,

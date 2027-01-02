@@ -5,11 +5,10 @@
 // gestes qui en dépendent suivent la météo du jardin (repriseDuPrintemps, planEntretien.js ; base, « Règles
 // complémentaires » n° 22). Mois des actions du plan d'entretien (alignés sur la matrice « Zones x Mois » de la base de connaissances),
 // hauteurs de tonte de l'onglet « Tonte Précise » (src/lib/tonteGazon.json).
-import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import { aTraduire, decimales } from "./langue";
 import AMAZON_PRODUCTS from "./amazonProducts";
-import { engraisOrganique, moisCalendrier, periodeStarter, zoneClimatique, zoneEcrite, hasRobotTondeuse, repriseDuPrintemps } from "./planEntretien";
+import { datesJardin, engraisOrganique, moisCalendrier, periodeStarter, zoneClimatique, zoneEcrite, hasRobotTondeuse, repriseDuPrintemps } from "./planEntretien";
 import { selectProduit, quantiteKit } from "./selectionProduits";
 
 const JOUR = 86400000;
@@ -17,9 +16,8 @@ const minuit = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 // Dates du printemps à venir : celui de l'année en cours jusqu'en mai, sinon le suivant
 function datesPrintemps(profile, weather, history, today) {
-  const cle = ZONES[zoneClimatique(profile)] ? zoneClimatique(profile) : "centre";
   const an = today.getMonth() >= 5 ? today.getFullYear() + 1 : today.getFullYear();
-  return { cle, z: ZONES[cle], an, ...repriseDuPrintemps(cle, weather, an, history) };
+  return { cle: zoneClimatique(profile), z: datesJardin(profile), an, ...repriseDuPrintemps(profile, weather, an, history) };
 }
 
 // Mois de printemps (février → mai) d'une action du plan d'entretien pour ce profil
@@ -35,7 +33,7 @@ export function compteARebours(profile, weather, history, today = new Date()) {
   const jalons = [
     { icone: "🔧", label: aTraduire("Révision de la tondeuse, lame affûtée"), date: d.revision },
     { icone: "✂️", label: aTraduire("Première tonte (6 cm pour un gazon universel)"), date: d.tonte },
-    moisAction("scarification", d.cle, profile).length && { icone: "🧹", label: aTraduire("Scarification si feutre ou mousse"), date: d.scarif },
+    d.scarif && moisAction("scarification", d.cle, profile).length && { icone: "🧹", label: aTraduire("Scarification si feutre ou mousse"), date: d.scarif },
     { icone: "🌾", label: aTraduire("Regarnissage des zones clairsemées"), date: d.regarnissage },
   ].filter(j => j && j.date >= minuit(today)).sort((a, b) => a.date - b.date).slice(0, 3);
 
@@ -67,7 +65,8 @@ export function planPrintemps(profile, tier, weather, history, today = new Date(
   const robot = hasRobotTondeuse(profile);
   const hauteur = decimales(TONTE.types[TONTE.alias[profile?.pelouse] || "universel"].printemps);
   const starter = periodeStarter(d.cle, profile, weather, d.an, history), antimousse = mois("antimousse"), desherbage = mois("desherbage"), ete = mois("engrais_ete");
-  const scarif = mois("scarification").length > 0; // ombre, sport, rustique : pas de scarification au printemps, aération à la place
+  // Ombre, sport, rustique, ou herbe qui reprend trop tard en altitude : pas de scarification au printemps, aération à la place
+  const scarif = d.scarif && mois("scarification").length > 0;
 
   // Étapes du calendrier : textes traduits à l'affichage, t(label) et t(detail, vars) (page /printemps)
   const etapes = [

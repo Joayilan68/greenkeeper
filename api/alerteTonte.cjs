@@ -22,10 +22,9 @@ const { confirmer, placeDuJour, tropDeDemandes } = require("./confirmations.cjs"
 const { SITE, DE, REPONSE, esc, typo, adresseSite, lienSuivi, bouton, para, blocApp, pageEmail, pageLegale } = require("./cadreEmail.cjs");
 const { dateEcrite, enLangue, enListe, jourMois, LANGUES, langueActive, langueDe, t } = require("./langue.cjs");
 const { ouvert } = require("./ouverture.cjs");
-const { canSow, paysCouvert, zoneDuJardin } = require("./parcoursEngine.cjs");
+const { canSow, paysCouvert, zoneDuJardin, zoneEnAltitude } = require("./parcoursEngine.cjs");
 const { envoyerEmail } = require("./resend.cjs");
-const ZONES = require("../src/lib/zonesGazon.json");
-const { altitudeMax: ALTITUDE_MAX } = require("../src/lib/zonesClimat.json");
+const { altitude: { max: ALTITUDE_MAX } } = require("../src/lib/zonesClimat.json");
 const { pluie: PLUIE, solRepos: SOL_REPOS } = require("../src/lib/tonteGazon.json");
 const { nom: EDITEUR } = require("../src/lib/editeur.json");
 
@@ -48,7 +47,7 @@ const heureParis = (d = new Date()) => d.toLocaleTimeString("sv-SE", { timeZone:
 const joursEntre = (de, a) => Math.round((Date.parse(a) - Date.parse(de)) / JOUR_MS);
 const dateDe = (an, [mois, jour]) => `${an}-${String(mois).padStart(2, "0")}-${String(jour).padStart(2, "0")}`;
 const saisonDe = (jour) => Number(jour.slice(0, 4)) + (jour.slice(5) >= NOVEMBRE ? 1 : 0);
-const finDesSemis = (zone, an) => dateDe(an, ZONES[zone].printemps.finOptimal);
+const finDesSemis = ({ zone, alt }, an) => dateDe(an, zoneEnAltitude(zone, alt).printemps.finOptimal);
 const pageAlerte = (base) => `${base}${langueActive() === "fr" ? "" : `/${langueActive()}`}/alerte`;
 
 function client() {
@@ -60,7 +59,7 @@ async function maj(sb, id, valeurs) {
   if (error) throw error;
 }
 // Fin d'une alerte (dernier email, arrêt, alerte remplacée, saison passée) : plus aucune donnée personnelle
-const finie = (statut) => ({ statut, email: null, commune: null, lat: null, lon: null, fin_le: new Date().toISOString() });
+const finie = (statut) => ({ statut, email: null, commune: null, lat: null, lon: null, alt: null, fin_le: new Date().toISOString() });
 
 // ── Décision du jour ────────────────────────────────────────────────────────────────────────────────────────────────
 // Jours favorables à la tonte parmi les 5 prochains : ni pluie ni herbe mouillée (base, « Pluie et tonte »), au moins 10 °C, pas de
@@ -73,22 +72,22 @@ function joursFavorables(d) {
 }
 
 // Email à envoyer aujourd'hui (cle, ou null), avec ce qu'il dit ; fin : plus rien à venir. d : météo servie par api/weather.js
-function decider({ zone, envois }, d, jour) {
-  const an = Number(jour.slice(0, 4)), z = ZONES[zone], sol = d.soil_temp?.[0];
-  // La date ajustée s'arrête au 30 avril : au-delà, l'herbe est prête partout
-  const date = d.premiere_tonte?.date || (jour > `${an}-04-30` ? `${an}-04-30` : dateDe(an, z.premiereTonte));
+function decider({ zone, alt, envois }, d, jour) {
+  const an = Number(jour.slice(0, 4)), z = zoneEnAltitude(zone, alt), sol = d.soil_temp?.[0];
+  // La date ajustée s'arrête au 30 avril, sauf en altitude : au-delà, l'herbe est prête
+  const date = d.premiere_tonte?.date || (jour > `${an}-04-30` && !z.retard ? `${an}-04-30` : dateDe(an, z.premiereTonte));
   const reste = joursEntre(jour, date), favorables = joursFavorables(d);
-  const aVenir = { tonte: !envois.tonte && reste >= TONTE.a, semis: !envois.semis && jour <= finDesSemis(zone, an) };
+  const aVenir = { tonte: !envois.tonte && reste >= TONTE.a, semis: !envois.semis && jour <= finDesSemis({ zone, alt }, an) };
   const mesures = (d.soil_temp || []).filter((x) => typeof x === "number"), semaine = mesures.reduce((s, x) => s + x, 0) / mesures.length;
   const dus = {
     avant: !envois.avant && !envois.tonte && reste <= AVANT.de && reste >= AVANT.a,
     tonte: aVenir.tonte && reste <= TONTE.de && !(sol < SOL_REPOS) && (favorables.length > 0 || reste <= TONTE.sansBeauJour),
     // Sol assez chaud aujourd'hui et sur la semaine qui vient : la levée demande une chaleur qui dure
-    semis: aVenir.semis && typeof sol === "number" && semaine >= z.soilMin && canSow({ zoneKey: zone, soilTemp: sol, dateSemis: new Date(`${jour}T12:00:00Z`) }).verdict === "feu_vert",
+    semis: aVenir.semis && typeof sol === "number" && semaine >= z.soilMin && canSow({ zoneKey: zone, alt, soilTemp: sol, dateSemis: new Date(`${jour}T12:00:00Z`) }).verdict === "feu_vert",
   };
   const cle = EMAILS.find((c) => dus[c]) || null;
   const suite = cle !== "tonte" && aVenir.tonte ? "tonte" : cle !== "semis" && aVenir.semis ? "semis" : null;
-  return { cle, fin: !aVenir.tonte && !aVenir.semis, donnees: { date, ecart: d.premiere_tonte?.ecart || 0, favorables, sol, finSemis: finDesSemis(zone, an), suite } };
+  return { cle, fin: !aVenir.tonte && !aVenir.semis, donnees: { date, ecart: d.premiere_tonte?.ecart || 0, favorables, sol, finSemis: finDesSemis({ zone, alt }, an), suite } };
 }
 
 // ── Emails ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -227,12 +226,12 @@ async function demander(req, res, b) {
   if (!lieu) return refuser(400, () => t("Commune introuvable. Choisissez-la de nouveau dans la liste."));
   if (!paysCouvert(lieu) || lieu.alt >= ALTITUDE_MAX) return refuser(400, () => t("L'alerte n'est pas encore possible pour cette commune."));
   const jour = jourParis(), saison = saisonDe(jour), zone = zoneDuJardin(lieu);
-  if (jour > finDesSemis(zone, saison)) return refuser(400, () => t("Le printemps est déjà avancé. Revenez à partir de novembre, pour le printemps prochain."));
+  if (jour > finDesSemis({ zone, alt: lieu.alt }, saison)) return refuser(400, () => t("Le printemps est déjà avancé. Revenez à partir de novembre, pour le printemps prochain."));
 
   const sb = client(), maintenant = new Date().toISOString();
   const { data: deja, error } = await sb.from("alertes_tonte").select("id, jeton, statut, confirmation_envoyee_le").eq("email", email);
   if (error) throw error;
-  const valeurs = { langue, commune: lieu.nom, lat: Math.round(lieu.lat * 100) / 100, lon: Math.round(lieu.lon * 100) / 100, pays: lieu.pays, zone, saison,
+  const valeurs = { langue, commune: lieu.nom, lat: Math.round(lieu.lat * 100) / 100, lon: Math.round(lieu.lon * 100) / 100, pays: lieu.pays, zone, alt: Math.round(lieu.alt) || null, saison,
     hebdo: langue === "fr" && b.hebdo === true, page: texte(b.page, 80) || null, source: texte(b.source, 40) || null, campagne: texte(b.campagne, 80) || null, demande_le: maintenant };
   // Demande déjà en attente : elle prend la commune qui vient d'être choisie, le lien déjà reçu reste bon
   let ligne = deja.find((a) => a.statut === "a_confirmer");
@@ -261,10 +260,10 @@ async function changerEtat(sb, action, jeton, base) {
     if (a.email) await maj(sb, a.id, finie("arretee"));
     return { ok: true, etat: "arretee" };
   }
-  const suivie = { ok: true, etat: "active", commune: a.commune, date: dateDe(a.saison, ZONES[a.zone].premiereTonte), hebdo: a.hebdo };
+  const suivie = { ok: true, etat: "active", commune: a.commune, date: dateDe(a.saison, zoneEnAltitude(a.zone, a.alt).premiereTonte), hebdo: a.hebdo };
   if (a.statut === "active") return suivie;
   if (a.statut !== "a_confirmer") return { ok: false, etat: a.statut };
-  if (Date.now() - new Date(a.demande_le) > VALIDITE_MS || jourParis() > finDesSemis(a.zone, a.saison)) return { ok: false, etat: "expire" };
+  if (Date.now() - new Date(a.demande_le) > VALIDITE_MS || jourParis() > finDesSemis(a, a.saison)) return { ok: false, etat: "expire" };
   // Une alerte par adresse : la nouvelle remplace l'ancienne et, pour la même commune, garde la trace des emails déjà reçus
   const { data: anciennes, error: errAnciennes } = await sb.from("alertes_tonte").select("id, lat, lon, envois, dernier_envoi").eq("email", a.email).eq("statut", "active");
   if (errAnciennes) throw errAnciennes;
@@ -299,8 +298,8 @@ async function handler(req, res) {
 }
 
 // ── Envois ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-async function meteoDuLieu({ lat, lon, zone }, base) {
-  const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&premium=true&zone=${zone}`, { signal: AbortSignal.timeout(12000) });
+async function meteoDuLieu({ lat, lon, alt, zone }, base) {
+  const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&premium=true&zone=${zone}&alt=${alt ?? ""}`, { signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const d = (await r.json()).daily;
   if (!d?.time?.length) throw new Error("jours manquants");
@@ -336,7 +335,7 @@ async function envoyerDu(sb, { base = process.env.SELF_BASE_URL || SITE, budgetM
     .or(`verifiee_le.is.null,verifiee_le.lt.${jour}`).order("confirme_le").limit(500);
   if (error) throw error;
   const parLieu = {};
-  for (const a of alertes) (parLieu[`${a.lat}_${a.lon}_${a.zone}`] ||= []).push(a);
+  for (const a of alertes) (parLieu[`${a.lat}_${a.lon}_${a.alt}_${a.zone}`] ||= []).push(a);
   const lieux = Object.values(parLieu);
   for (let i = 0; i < lieux.length && reste > 0 && Date.now() - debut < budgetMs; i += 5) {
     await Promise.all(lieux.slice(i, i + 5).map(async (groupe) => {
@@ -370,7 +369,7 @@ async function entretien(sb, maintenant = new Date()) {
 const COMMUNES = { fr: "Orléans", en: "Cork", de: "Stuttgart" };
 function exemple(cle, langue, base) {
   const an = saisonDe(jourParis());
-  const donnees = { date: `${an}-03-16`, ecart: -4, favorables: [`${an}-03-18`, `${an}-03-19`, `${an}-03-21`], sol: 11.4, finSemis: finDesSemis("centre", an), suite: cle === "semis" ? null : "semis" };
+  const donnees = { date: `${an}-03-16`, ecart: -4, favorables: [`${an}-03-18`, `${an}-03-19`, `${an}-03-21`], sol: 11.4, finSemis: finDesSemis({ zone: "centre" }, an), suite: cle === "semis" ? null : "semis" };
   return emailAlerte({ email: REPONSE, jeton: "apercu", commune: COMMUNES[langue], langue }, cle, donnees, base);
 }
 

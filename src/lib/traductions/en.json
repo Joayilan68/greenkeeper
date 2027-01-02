@@ -1291,7 +1291,7 @@
  "France métropolitaine": "metropolitan France",
  "Mongazon360 ne couvre pas encore l'outre-mer": "Mongazon360 doesn't cover the French overseas territories yet",
  "Mongazon360 ne couvre pas encore ton pays": "Mongazon360 doesn't cover your country yet",
- "⛰️ Ton jardin est à {alt} m d'altitude : nos dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attends un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ Your garden is {alt} m above sea level: our dates aren't made for the mountains, where spring comes later. Wait until the soil reaches 8 °C for the first mow and 10 °C for sowing.",
+ "⛰️ Ton jardin est à {alt} m d'altitude : nos dates ne sont pas faites pour la haute montagne, où le printemps arrive plus tard. Attends un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ Your garden is {alt} m above sea level: our dates aren't made for high mountains, where spring comes later. Wait until the soil reaches 8 °C for the first mow and 10 °C for sowing.",
  "🔒 Pour ta météo et tes dates — jamais transmise avec ton nom ni ton email": "🔒 For your weather and your dates — never passed on with your name or email",
  "Ton profil est prêt": "Your profile is ready",
  "Il est gardé dans ton compte : tu le retrouves sur tous tes appareils, et tu peux le changer quand tu veux.": "It's saved in your account: you'll find it on all your devices, and you can change it whenever you like.",
@@ -2717,5 +2717,7 @@
  "Estimation : les prix changent selon la marque et le vendeur.": "Estimate: prices vary by brand and seller.",
  "Le prix et la disponibilité du jour s'affichent sur Amazon.": "Today's price and availability are shown on Amazon.",
  "🏷️ Code {code} : −{remise} % chez LawnMaster, même sur leurs prix déjà réduits. Le bouton l'applique tout seul, pour une livraison en France (environ {prix} € sans le code).": "🏷️ Code {code}: {remise}% off at LawnMaster, even on their reduced prices. The button applies it for you, for delivery in France (about €{prix} without the code).",
- "Lien partenaire (réseau Awin) : Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût. Prix relevé le {date}, fixé par la boutique.": "Affiliate link (Awin network): Mongazon360® earns a commission on qualifying purchases, at no extra cost. Price checked on {date}, set by the shop."
+ "Lien partenaire (réseau Awin) : Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût. Prix relevé le {date}, fixé par la boutique.": "Affiliate link (Awin network): Mongazon360® earns a commission on qualifying purchases, at no extra cost. Price checked on {date}, set by the shop.",
+ "⛰️ À {alt} m d'altitude, l'herbe repart plus tard : tes dates en tiennent compte, avec une première tonte {n} jours après la plaine.": "⛰️ At {alt} m above sea level, the grass starts growing later: your dates take this into account, with a first mow {n} days later than in the lowlands.",
+ "Traitement anti-mousse · mousse vue sur ta dernière photo": "Moss treatment · moss seen on your latest photo"
 }

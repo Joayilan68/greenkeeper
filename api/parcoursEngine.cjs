@@ -56,6 +56,20 @@ const liensAmazon = (p) => enFrance(p) || Boolean(CLIMAT.pays[p.pays]?.amazon);
 // Données dans src/lib/zonesGazon.json, partagées avec l'app (compte à rebours du printemps).
 const ZONES = require("../src/lib/zonesGazon.json");
 
+// Dates d'une zone à l'altitude du jardin (base, « Pays et zones » n° 11) : mêmes règles que l'app (zoneEnAltitude, src/lib/zoneClimat.mjs)
+function zoneEnAltitude(cle, alt) {
+  const a = CLIMAT.altitude, z = ZONES[cle], tranches = Math.max(0, Math.min(alt || 0, a.max) - a.de) / 100;
+  const decale = ([mois, jour], parTranche) => {
+    const d = new Date(Date.UTC(2001, mois - 1, jour + Math.round(parTranche * tranches)));
+    return [d.getUTCMonth() + 1, d.getUTCDate()];
+  };
+  const saison = (f, debut, fin) => ({ debutPossible: decale(f.debutPossible, debut), debutOptimal: decale(f.debutOptimal, debut), finOptimal: decale(f.finOptimal, fin) });
+  return { ...z, retard: Math.round(a.tonte * tranches), premiereTonte: decale(z.premiereTonte, a.tonte),
+    printemps: saison(z.printemps, a.sud.includes(cle) ? a.debutPrintempsSud : a.debutPrintemps, a.finPrintemps),
+    automne: saison(z.automne, a.automne, a.automne) };
+}
+const datesJardin = (p) => zoneEnAltitude(zoneDuJardin(p), p?.alt);
+
 // Convertit [mois, jour] en "jour de l'année" (1-366) pour comparaisons, année de réf.
 function dayOfYear(month, day, year = 2026) {
   const d = new Date(year, month - 1, day);
@@ -122,8 +136,8 @@ function verdictDate(zone, dateSemis) {
 // Décision seulement (motif, saison, date, sol) : l'app écrit l'explication dans la langue de l'utilisateur
 // (raisonDuVerdict, src/pages/Parcours.jsx), le serveur aussi (prochaineFenetre, api/relances.cjs).
 // ─────────────────────────────────────────────────────────────────────────────
-function canSow({ zoneKey, lat, lon, soilTemp, dateSemis, soilTempSource = "reel" }) {
-  const zone = ZONES[zoneKey || zoneFromLatLon(lat, lon)] || ZONES.centre;
+function canSow({ zoneKey, lat, lon, alt, soilTemp, dateSemis, soilTempSource = "reel" }) {
+  const cle = zoneKey || zoneFromLatLon(lat, lon), zone = zoneEnAltitude(cle in ZONES ? cle : CLIMAT.defaut, Number(alt));
   const vd = verdictDate(zone, dateSemis);
   if (!vd) return { verdict: "bloque", motif: "date_invalide" };
 
@@ -333,4 +347,4 @@ function currentPhase({ type, dateSemis, today }) {
 }
 
 module.exports = { canSow, zoneFromLatLon, zoneDuJardin, nomDeZone, zoneMeteo, fuseauJardin, PAYS_COUVERTS, paysCouvert, enFrance, liensAmazon,
-  ZONES, currentPhase };
+  ZONES, zoneEnAltitude, datesJardin, currentPhase };

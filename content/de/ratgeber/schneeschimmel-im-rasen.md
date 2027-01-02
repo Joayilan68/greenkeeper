@@ -49,7 +49,7 @@ Vier Dinge machen es ihm leicht: ein Laubteppich, der auf dem Rasen liegen bleib
 - **Kein Stickstoffdünger** im späten Herbst und im Winter.
 - **Nimm das Schnittgut auf**, wenn du mähst: Solange die Krankheit da ist, wird nicht gemulcht.
 - **Breitet sie sich weiter aus**, frag einen Fachbetrieb, oder nimm ein biologisches Mittel, das in deinem Land für den Haus- und Kleingarten zugelassen ist; halte dich an das Etikett. Ein chemisches Fungizid brauchst du nicht.
-- **Im Frühjahr** säst du die Flecken nach, auf denen das Gras nicht zurückkommt, im Aussaatfenster deiner Region: ab 15. April im Südwesten, in Luxemburg und im Schweizer Mittelland, ab 25. April in den anderen Regionen (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)). In Lagen über 800 m gelten diese Termine nicht.
+- **Im Frühjahr** säst du die Flecken nach, auf denen das Gras nicht zurückkommt, im Aussaatfenster deiner Region: ab 15. April im Südwesten, in Luxemburg und im Schweizer Mittelland, ab 25. April in den anderen Regionen (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)). In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 ## Nicht verwechseln mit…
 

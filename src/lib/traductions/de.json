@@ -1291,7 +1291,7 @@
  "France métropolitaine": "Frankreich (ohne Überseegebiete)",
  "Mongazon360 ne couvre pas encore l'outre-mer": "Mongazon360 deckt die französischen Überseegebiete noch nicht ab",
  "Mongazon360 ne couvre pas encore ton pays": "Mongazon360 deckt dein Land noch nicht ab",
- "⛰️ Ton jardin est à {alt} m d'altitude : nos dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attends un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ Dein Garten liegt auf {alt} m Höhe: Unsere Termine sind nicht für die Berge gemacht, wo der Frühling später kommt. Warte mit dem ersten Mähen, bis der Boden 8 °C hat, und mit der Aussaat, bis er 10 °C hat.",
+ "⛰️ Ton jardin est à {alt} m d'altitude : nos dates ne sont pas faites pour la haute montagne, où le printemps arrive plus tard. Attends un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ Dein Garten liegt auf {alt} m Höhe: Unsere Termine sind nicht für das Hochgebirge gemacht, wo der Frühling später kommt. Warte mit dem ersten Mähen, bis der Boden 8 °C hat, und mit der Aussaat, bis er 10 °C hat.",
  "🔒 Pour ta météo et tes dates — jamais transmise avec ton nom ni ton email": "🔒 Für dein Wetter und deine Termine — nie mit deinem Namen oder deiner E-Mail weitergegeben",
  "Ton profil est prêt": "Dein Profil ist fertig",
  "Il est gardé dans ton compte : tu le retrouves sur tous tes appareils, et tu peux le changer quand tu veux.": "Es ist in deinem Konto gespeichert: Du findest es auf allen deinen Geräten wieder und kannst es jederzeit ändern.",
@@ -2717,5 +2717,7 @@
  "Estimation : les prix changent selon la marque et le vendeur.": "Schätzung: Die Preise hängen von Marke und Händler ab.",
  "Le prix et la disponibilité du jour s'affichent sur Amazon.": "Den aktuellen Preis und die Verfügbarkeit siehst du bei Amazon.",
  "🏷️ Code {code} : −{remise} % chez LawnMaster, même sur leurs prix déjà réduits. Le bouton l'applique tout seul, pour une livraison en France (environ {prix} € sans le code).": "🏷️ Code {code}: {remise} % Rabatt bei LawnMaster, auch auf bereits reduzierte Preise. Der Button löst ihn automatisch ein, bei Lieferung nach Frankreich (ca. {prix} € ohne den Code).",
- "Lien partenaire (réseau Awin) : Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût. Prix relevé le {date}, fixé par la boutique.": "Partnerlink (Netzwerk Awin): Mongazon360® erhält bei qualifizierten Käufen eine Provision, ohne Mehrkosten. Preis vom {date}, vom Shop festgelegt."
+ "Lien partenaire (réseau Awin) : Mongazon360® perçoit une commission sur les achats éligibles, sans surcoût. Prix relevé le {date}, fixé par la boutique.": "Partnerlink (Netzwerk Awin): Mongazon360® erhält bei qualifizierten Käufen eine Provision, ohne Mehrkosten. Preis vom {date}, vom Shop festgelegt.",
+ "⛰️ À {alt} m d'altitude, l'herbe repart plus tard : tes dates en tiennent compte, avec une première tonte {n} jours après la plaine.": "⛰️ Auf {alt} m Höhe wächst das Gras später los: Deine Termine berücksichtigen das, mit dem ersten Mähen {n} Tage später als im Flachland.",
+ "Traitement anti-mousse · mousse vue sur ta dernière photo": "Moosbekämpfung · Moos auf deinem letzten Foto gesehen"
 }

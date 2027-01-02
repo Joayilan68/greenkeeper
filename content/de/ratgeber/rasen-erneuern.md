@@ -39,7 +39,7 @@ Gesät wird im Aussaatfenster, wenn der Boden mindestens 10 °C hat:
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | ab dem 15. April | bis zum 15. |
 | Ostdeutschland, Bayern, Österreich | ab dem 25. April | bis zum 5. |
 
-**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 800 m gelten diese Termine nicht.
+**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu, und säe im Herbst entsprechend früher.
 
 Alle Termine: [wann man Rasen säen sollte](/conseils/quand-semer-gazon). Ist dein Rasen nach dem Winter nur etwas müde, folge lieber [den Schritten für die Rasenpflege im Frühjahr](/conseils/preparer-pelouse-printemps).
 

@@ -46,7 +46,7 @@ Die letzten lückigen Stellen werden nachgesät, **solange der Boden wärmer als
 | Norddeutschland | 10. September |
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 15. September |
 
-Danach gehen die Samen nicht mehr auf, oder die jungen Halme überstehen den Winter nicht. In Lagen über 800 m gelten diese Termine nicht (siehe [Rasen im Herbst nachsäen](/conseils/regarnir-gazon-automne)).
+Danach gehen die Samen nicht mehr auf, oder die jungen Halme überstehen den Winter nicht. In Lagen über 200 m säst du im Herbst etwa 3 Tage je 100 m früher (siehe [Rasen im Herbst nachsäen](/conseils/regarnir-gazon-automne)).
 
 ## 6. Moos bekämpfen und den Boden verbessern
 

@@ -111,7 +111,7 @@ Der Frühling kommt nicht überall gleichzeitig. Die Termine für ein normales J
 
 **Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen.
 
-Das sind Anhaltspunkte, **keine festen Termine**: Ein milder Winter zieht das erste Mähen vor, ein kalter Frühling verschiebt es nach hinten, je nach Jahr um einige Tage bis zwei Wochen. Entscheidend ist die **Bodentemperatur**: mindestens 8 °C, damit das Gras wieder wächst, und 10 °C zum Säen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+Das sind Anhaltspunkte, **keine festen Termine**: Ein milder Winter zieht das erste Mähen vor, ein kalter Frühling verschiebt es nach hinten, je nach Jahr um einige Tage bis zwei Wochen. Entscheidend ist die **Bodentemperatur**: mindestens 8 °C, damit das Gras wieder wächst, und 10 °C zum Säen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu, und säe im Herbst entsprechend früher.
 
 ## Die Regeln für das ganze Jahr
 

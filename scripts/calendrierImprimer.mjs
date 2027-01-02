@@ -122,7 +122,7 @@ function calendrier(cle) {
     .map(([g, nom]) => `<tr><td>${nom}</td>${SAISONS.map(([s]) => `<td>${GAZONS[g][s].replace("-", " à ")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
 <div><h3>Mes dates ${ANNEE}</h3><table class="dates">${[0, 4].map((n) => `<tr>${A_NOTER.slice(n, n + 4).map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>
 <div class="app"><h3>${t(THEME.plan.titre)}</h3><p>${t(THEME.plan.texte)} <a href="${LIEN}">mongazon360.fr</a></p></div>
-<p class="mentions">${t("Au-dessus de 800 m, le printemps arrive plus tard : ces dates ne conviennent pas. Mongazon360® · contact@mongazon360.fr")}</p></div></section></body></html>`;
+<p class="mentions">${t("Au-dessus de 200 m, comptez 3 jours plus tard par 100 m au printemps, 3 jours plus tôt pour semer à l'automne. Mongazon360® · contact@mongazon360.fr")}</p></div></section></body></html>`;
 }
 
 // ── Contrôle au build (scripts/seo-build.mjs) et création des fichiers ─────────────────────────────────────────────────────

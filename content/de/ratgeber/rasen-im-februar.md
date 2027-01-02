@@ -70,7 +70,7 @@ Nie auf gefrorenen Boden. Auf frisch gesäten oder nachgesäten Flächen wartest
 
 **Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen.
 
-Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bodentemperatur bei dir ab. Für die Aussaat braucht der Boden mindestens **10 °C** (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)). In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bodentemperatur bei dir ab. Für die Aussaat braucht der Boden mindestens **10 °C** (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)). In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 ## Was du im Februar nicht tun solltest
 

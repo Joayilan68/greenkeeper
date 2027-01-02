@@ -441,9 +441,9 @@ export default function Today() {
             <div data-tuile="aujourdhui-a-faire" style={{ marginBottom:16 }}>
               <div style={{ fontSize:10, fontWeight:800, color:"#66BB6A", letterSpacing:1, marginBottom:10, display:"flex", alignItems:"center", gap:6 }}>
                 <T texte={"<0/>À FAIRE AUJOURD'HUI"} balises={[<span style={{ width:6, height:6, borderRadius:"50%", background:"#66BB6A", display:"inline-block" }} />]} /></div>
-              {recommended.map(({ action, isManuel, parcoursLabel, parcoursDetail }) => {
+              {recommended.map(({ action, isManuel, parcoursLabel, parcoursDetail, mousse }) => {
                 const isFlashing    = justLogged.includes(action.id);
-                const detail        = action.detail?.(plan, arros, profile, month, zone);
+                const detail        = action.detail?.(plan, arros, profile, month, zone, mousse);
                 const amazonKey     = ACTION_TO_AMAZON[action.id];
                 const labelDisplay  = parcoursLabel ? parcoursLabel : (isManuel ? t("Désherbage Manuel 🌿") : t(action.label));
                 const detailDisplay = parcoursDetail ? parcoursDetail : (isManuel

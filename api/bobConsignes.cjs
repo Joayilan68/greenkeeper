@@ -268,8 +268,8 @@ const DETAILS = [
   attente de la fenêtre de semis), ou depuis la tuile « Activez les alertes » de l'accueil et « Paramètres » ; sans elles, les
   conseils partent par email.
 - « Paramètres » : « La commune de mon jardin » (recherche par nom ou code postal : elle décide de la météo, de la zone climatique
-  et de toutes les dates ; pays couverts : ${PAYS} ; au-dessus de 800 m
-  d'altitude, l'app prévient que ses dates ne sont pas faites pour la montagne) ; « Mon expérience au jardin » (débutant, j'ai
+  et de toutes les dates, décalées selon son altitude au-dessus de 200 m ; pays couverts : ${PAYS} ; au-dessus de 1 500 m,
+  l'app prévient que ses dates ne sont pas faites pour la haute montagne) ; « Mon expérience au jardin » (débutant, j'ai
   les bases, passionné : Bob, « Aujourd'hui » et les notifications s'y adaptent ; aussi demandée à l'inscription et une fois
   sur l'accueil) ; « Mes notifications » : thèmes à couper (alertes météo, entretien et arrosage, quiz et défi de la ligue
   d'hiver, conseil de la semaine, astuces de Bob et série, nouveautés et bilans), rythme (chaque jour, 3 fois par semaine au

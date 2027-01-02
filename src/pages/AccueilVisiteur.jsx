@@ -88,7 +88,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
   useEffect(() => {
     if (!commune) return;
     setMeteo(null);
-    fetch(`/api/weather?lat=${commune.lat}&lon=${commune.lon}&premium=false&zone=${zone}`).then(r => r.json())
+    fetch(`/api/weather?lat=${commune.lat}&lon=${commune.lon}&premium=false&zone=${zone}&alt=${commune.alt ?? ""}`).then(r => r.json())
       .then(({ daily }) => setMeteo({ code: daily.weathercode[0], max: daily.temperature_2m_max[0], min: daily.temperature_2m_min[0], premiere_tonte: daily.premiere_tonte }))
       .catch(() => setEtat("erreur"));
   }, [commune?.lat, commune?.lon, zone]);
@@ -218,7 +218,7 @@ export default function AccueilVisiteur({ articlesDuMoment }) {
             </Lien>
           )}
           {printemps?.jours > 0 && !enMontagne(commune) && ouvert("alerteTonte") && <AlerteTonte key={commune.nom} lieu={commune} jours={printemps.jours} />}
-          {commune && <NoteJardin lieu={commune} style={{ margin:"12px 0 0" }} />}
+          {commune && <NoteJardin lieu={commune} decalage style={{ margin:"12px 0 0" }} />}
         </div>
 
         {/* ── Diagnostic photo d'essai : avant le conseil du jour, pour que son bouton se voie dès l'arrivée ── */}

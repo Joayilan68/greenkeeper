@@ -25,7 +25,7 @@ Zum ersten Mal gemäht wird am Ende des Winters, wenn der Rasen wieder wächst. 
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 1. April |
 | Ostdeutschland, Bayern, Österreich | um den 10. April |
 
-**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 Wähle **einen trockenen Tag mit mindestens 10 °C** und mäh hoch, auf 6 cm bei einem Universalrasen (siehe [das erste Mähen im Frühjahr](/conseils/premiere-tonte-printemps)). Ein Rasen, der noch voller Winternässe steckt, lässt sich schlecht mähen, und die Räder drücken Spuren in den Boden: Warte, bis er abgetrocknet ist.
 
