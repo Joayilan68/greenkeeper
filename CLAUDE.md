@@ -167,8 +167,8 @@
   connect.facebook.net et www.facebook.com), quand une publicité Meta mènera vers l'app
   (remise en place de janvier 2027 annulée : décision de Jordan du 23/12/2026) ; dernier état : commit `b3754e8`.
   La colonne `user_consents.cookies` garde les choix passés.
-- Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V8 du
-  20/12/2026 envoyée à Jordan (avis sur l'application ; faite à partir de la V7 du 19/12, jamais téléchargée par Jordan) ;
+- Registre des traitements (article 30 du RGPD) : fichier Excel de l'avocate, tenu hors du dépôt (données internes) ; V9 du
+  2/01/2027 envoyée à Jordan (tout ce qui a changé depuis le 20/12/2026 ; à compléter avant l'ouverture de « Trouver un pro ») ;
   onglets « Registre RT » et « Suivi des modifications », ajouts notés « [MàJ JJ/MM/AAAA] » ; pas de copie gardée dans le
   dépôt : demander la dernière version à Jordan pour la suivante.
   À mettre à jour, avec la politique de confidentialité, à chaque nouveau traitement, sous-traitant, donnée ou durée.
