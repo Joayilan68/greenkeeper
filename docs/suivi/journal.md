@@ -3322,3 +3322,4 @@ du premier onglet).
 - 02/01/2027 — Demande de Jordan : ventes possibles de robots par pays dans Pilotage → Finances. Construit sur STA : clics par pays et par marque, ventes et commissions
   LawnMaster lues chez Awin (clé à créer par Jordan), commissions validées ajoutées aux produits. Contrôles faits avec des réponses d'Awin simulées ; première vraie lecture à
   vérifier quand la clé sera en place. Publications du 24 au 30/01 validées par Jordan.
+- 02/01/2027 — Mise en production (go de Jordan du jour) : ventes de robots et de tondeuses par pays dans Pilotage → Finances ; la clé d'Awin reste à créer par Jordan.

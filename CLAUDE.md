@@ -707,7 +707,7 @@
   textes légaux à jour avant la prod. Amazon n'y est pas : nos pages sociales sont sous les 500 abonnés qu'il demande. Prix de ces pages
   comparés aux boutiques chaque matin par GitHub (`controle-prix.yml`) : un écart arrive dans Pilotage → Bugs avant la
   publication de midi.
-- Ventes de robots et de tondeuses par pays (demande de Jordan du 2/01/2027 ; STA) : carte de Pilotage → Finances, `api/ventesMarques.cjs`.
+- Ventes de robots et de tondeuses par pays (demande de Jordan du 2/01/2027 ; en prod le jour même) : carte de Pilotage → Finances, `api/ventesMarques.cjs`.
   Clics vers les boutiques par pays du visiteur (`meta.pays` de `partenaire_clic` et `amazon_clic`), ventes et commissions LawnMaster par
   pays lues chez Awin (clé `AWIN_API_TOKEN` de Vercel, saisie par Jordan, avec une date de fin choisie à sa création ; gardées dans
   `system_status`, `ventes_awin`, sans rien sur l'acheteur). « Possibles » est une estimation, écrite comme telle : 3 ventes pour 60 clics
