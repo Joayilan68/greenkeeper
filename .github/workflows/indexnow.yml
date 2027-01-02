@@ -5,7 +5,7 @@ name: Indexation — articles Conseils (Bing et Google)
 on:
   push:
     branches: [main]
-    paths: ["content/conseils/**"]
+    paths: ["content/conseils/**", "content/en/**", "content/de/**"]
   workflow_dispatch:
 jobs:
   indexnow:
