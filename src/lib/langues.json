@@ -3,9 +3,9 @@
   "langues": [
     { "code": "fr", "nom": "Français", "production": true, "locale": "fr-FR", "site": "https://mongazon360.fr", "guides": "/conseils", "calendrier": "/calendrier-pelouse",
       "legal": { "mentions": "/mentions-legales", "confidentialite": "/confidentialite", "cookies": "/cookies" } },
-    { "code": "en", "nom": "English", "production": false, "siteOuvert": false, "locale": "en-GB", "site": "https://mongazon360.com", "guides": "/en/guides", "calendrier": "/en/lawn-calendar",
+    { "code": "en", "nom": "English", "production": false, "siteOuvert": true, "locale": "en-GB", "site": "https://mongazon360.com", "guides": "/en/guides", "calendrier": "/en/lawn-calendar",
       "legal": { "mentions": "/en/legal-notice", "confidentialite": "/en/privacy", "cookies": "/en/cookies" } },
-    { "code": "de", "nom": "Deutsch", "production": false, "siteOuvert": false, "locale": "de-DE", "site": "https://mongazon360.com", "guides": "/de/ratgeber", "calendrier": "/de/rasenkalender",
+    { "code": "de", "nom": "Deutsch", "production": false, "siteOuvert": true, "locale": "de-DE", "site": "https://mongazon360.com", "guides": "/de/ratgeber", "calendrier": "/de/rasenkalender",
       "legal": { "mentions": "/de/impressum", "confidentialite": "/de/datenschutz", "cookies": "/de/cookies" } }
   ]
 }

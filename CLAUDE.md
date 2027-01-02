@@ -333,17 +333,16 @@
   Modèle : « Pelouse en février » (20/12/2026). Les 60 articles existants ont été
   traduits par la tâche « Traduction des articles (nuit) », du 21/12/2026 au 1/01/2027, puis la tâche a été arrêtée : un nouvel article
   s'écrit dans les 3 langues, un article modifié l'est dans les 3 aussi, dans le même changement.
-- Site anglais et allemand sur mongazon360.com, qui peut ouvrir avant l'app (STA, 30/12/2026 ; prod avec le go de Jordan) : dans
+- Site anglais et allemand sur mongazon360.com, ouvert en production avant l'app le 2/01/2027 (go de Jordan du jour) : dans
   `langues.json`, `siteOuvert` ouvre les guides, le calendrier et les textes légaux (mentions, confidentialité, cookies, écrits à partir
   des écrans de l'app : `scripts/legalStatique.mjs`), `production` ouvre l'app. Tant que l'app est fermée dans la langue, sur la STA
   aussi, ces pages n'en parlent pas (`avecApp`, `scripts/langueSite.mjs`) : le calendrier prend la place des encarts et des boutons, la
   partie « Mongazon360 » des guides est retirée, ni Bob, ni compte, ni alerte. Règles du domaine dans `vercel.json` : accueil vers les
   guides dans la langue du navigateur, toute autre page renvoyée à la même adresse de mongazon360.fr, adresse inconnue sous `/en` ou
   `/de` = page « introuvable ». Plan du site : `sitemap-com.xml`.
-  Ouverture : 1) Jordan retire dans Vercel la redirection du domaine mongazon360.com ; 2) seulement ensuite (sinon les deux sites se
-  renvoient l'un à l'autre), mise en prod avec `siteOuvert` à vrai, `content/en` et `content/de` retirés de l'`ignoreCommand` et ajoutés
-  aux `paths` d'`indexnow.yml`, et le renvoi de mongazon360.fr vers mongazon360.com, dont le build donne la ligne exacte (il refuse la
-  prod sans elle) ; 3) `node scripts/indexnow.mjs content/en/guides/*.md content/de/ratgeber/*.md`, puis la Search Console.
+  Le domaine mongazon360.com est relié à la production dans Vercel (ne jamais y remettre une redirection vers mongazon360.fr : les deux
+  sites se renverraient l'un à l'autre) ; `/en` et `/de` demandés sur mongazon360.fr sont renvoyés vers mongazon360.com (le build refuse
+  la prod sans cette ligne). Un guide modifié est signalé à Bing par `indexnow.yml`.
 - Règle : tout nouveau texte (écran, notification, email, formulaire de connexion) est écrit dans toutes les langues ouvertes.
   Contrôle à chaque build (`scripts/traductions.mjs`) : textes traduits par langue ; le build échoue si une traduction perd
   une variable ou une balise, ou s'il manque un texte dans une langue ouverte en production. Textes à traduire :
@@ -442,8 +441,8 @@
   l'appareil (même clé que l'accueil visiteur) : notre serveur la cherche (`api/communes.cjs`) sans l'enregistrer, la mesure ne la
   reçoit jamais (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
-  vendredi »). Lien en bas des pages du site et bande de la page Conseils. Une page par langue (25/12/2026 ; fermées en production comme les articles
-  traduits) : `/en/lawn-calendar` pour l'Irlande, une seule zone, calendrier affiché d'office, et `/de/rasenkalender` pour
+  vendredi »). Lien en bas des pages du site et bande de la page Conseils. Une page par langue (25/12/2026 ; en prod depuis le 2/01/2027, comme les
+  articles traduits) : `/en/lawn-calendar` pour l'Irlande, une seule zone, calendrier affiché d'office, et `/de/rasenkalender` pour
   l'Allemagne, l'Autriche, le Luxembourg et la Suisse (`PAGES` de `scripts/calendrierPelouse.mjs` ; adresses : `calendrier` de
   `langues.json`), sans calendrier à imprimer. Lien d'un article traduit : l'adresse française, remplacée au build.
 - Page « Télécharger l'app » `/telecharger` (demande de Jordan du 24/12/2026, en prod depuis le 25/12/2026) : une seule adresse pour tous
@@ -1206,10 +1205,8 @@
 - Vercel Hobby : 10 Go de stockage des déploiements (plafond atteint le 2/11/2026 ; au-delà, nouveaux déploiements bloqués).
   Plan de stockage sur 3 ans (décisions de Jordan du 21/12/2026 : https://claude.ai/artifact/HZTeJQmLS7iUq6z7s5PrUT).
   `vercel.json` : les branches `claude/…` ne sont pas déployées (`git.deploymentEnabled`) et un envoi qui ne touche que
-  `docs/`, `CLAUDE.md`, `.github/`, `medias/` ou les articles traduits (`content/en`, `content/de`) n'est pas construit
-  (`ignoreCommand`, comparé au dernier déploiement réussi de la branche : la STA prend les nouvelles traductions à sa construction
-  suivante) ; le jour où une langue s'ouvre en production, retirer `content/en` et `content/de` de cette liste (le build de prod
-  échoue sinon). Conservation réglée dans Vercel par Jordan
+  `docs/`, `CLAUDE.md`, `.github/` ou `medias/` n'est pas construit (`ignoreCommand`, comparé au dernier déploiement réussi de la
+  branche). Conservation réglée dans Vercel par Jordan
   (projet → Settings → Deployment Retention Policy, 21/12/2026) : préversions et production 1 semaine, annulées et en
   erreur 1 jour ; retour arrière par Vercel sur 7 jours, au-delà revert sur `main`. Fichiers lourds hors du site : visuels et
   vidéos des réseaux, épingles Pinterest dans le stockage de Supabase (`scripts/medias.mjs`, `api/medias.cjs`), jamais dans
