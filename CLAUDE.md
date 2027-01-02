@@ -352,7 +352,7 @@
   (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (en prod depuis le 25/12/2026, sans annonce avant février). Pays non couvert et
   outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent
   Bob, le diagnostic, les guides et les alertes météo. Altitude (décision de Jordan du 2/01/2027 ; base,
-  « Pays et zones » n° 11 ; code sur la branche de travail depuis le 2/01, STA puis prod avec son go) : de 200 à 1 500 m, par 100 m, 1re tonte
+  « Pays et zones » n° 11 ; STA depuis le 2/01, prod avec son go) : de 200 à 1 500 m, par 100 m, 1re tonte
   et fin des semis de printemps 3 jours plus tard, début 4 (6 dans le Sud, le Sud-Ouest et la Corse), semis d'automne 3 jours plus tôt ;
   réglages : `altitude` de `zonesClimat.json`, règle `zoneEnAltitude` (`zoneClimat.mjs` et `api/parcoursEngine.cjs`) ; au-dessus de
   1 500 m, l'app prévient que ses dates ne sont pas faites pour la haute montagne (France comprise). Commune du jardin choisie dans la fenêtre d'accueil ou dans Paramètres
@@ -711,7 +711,7 @@
   publication de midi.
 - Ventes de robots et de tondeuses par pays (demande de Jordan du 2/01/2027 ; en prod le jour même) : carte de Pilotage → Finances, `api/ventesMarques.cjs`.
   Clics vers les boutiques par pays du visiteur (`meta.pays` de `partenaire_clic` et `amazon_clic`), ventes et commissions LawnMaster par
-  pays lues chez Awin (clé `AWIN_API_TOKEN` de Vercel, saisie par Jordan, avec une date de fin choisie à sa création ; gardées dans
+  pays lues chez Awin (clé `AWIN_API_TOKEN` de Vercel, saisie par Jordan, valable jusqu'au 2/02/2028 ; gardées dans
   `system_status`, `ventes_awin`, sans rien sur l'acheteur). « Possibles » est une estimation, écrite comme telle : 3 ventes pour 60 clics
   suivis. Seules les commissions validées entrent dans « Produits et charges ». Husqvarna : à brancher quand son programme est accepté ;
   Amazon ne donne pas ses ventes.
