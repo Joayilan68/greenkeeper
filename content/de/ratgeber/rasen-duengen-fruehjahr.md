@@ -23,7 +23,7 @@ Das Gras nimmt Stickstoff erst richtig auf, wenn **der Boden 8 °C erreicht**. V
 | Norddeutschland, Südwestdeutschland, Luxemburg, Schweizer Mittelland | März | Höchstwerte von mindestens 10 °C, kein Frost |
 | Ostdeutschland, Bayern, Österreich | Ende März bis Anfang April | Höchstwerte von mindestens 10 °C, kein Frost |
 
-**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 Das sind die Zeiten für ein **normales Jahr**. Wächst das Gras nach einem milden Winter früher, kann der Dünger etwas eher kommen; lässt der Frühling auf sich warten, warte auch du: Bis Mitte April ist noch Zeit.
 

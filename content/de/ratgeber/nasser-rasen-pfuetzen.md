@@ -51,7 +51,7 @@ Die dauerhafte Lösung für verdichteten Boden ist das **Aerifizieren mit Hohlzi
 - **Auf welchem Boden?** Feucht, aber nicht mehr nass, ein oder zwei Tage nach dem Regen: nie auf durchnässtem Boden, der sich nur noch mehr verdichten würde.
 - **Wie oft?** Mindestens 90 Tage Abstand, und nie am selben Tag wie das Vertikutieren.
 
-Die ganze Anleitung findest du unter [Rasen aerifizieren](/conseils/aerer-pelouse-carottage). Hat sich über den Winter Moos angesiedelt, bekämpfe es im März oder April und säe die kahlen Stellen dann im Aussaatfenster deiner Region nach: ab 15. April im Südwesten, in Luxemburg und im Schweizer Mittelland, ab 25. April in den anderen Regionen (siehe [Moos im Rasen](/conseils/mousse-pelouse) und [wann man Rasen säen sollte](/conseils/quand-semer-gazon)). In Lagen über 800 m gelten diese Termine nicht.
+Die ganze Anleitung findest du unter [Rasen aerifizieren](/conseils/aerer-pelouse-carottage). Hat sich über den Winter Moos angesiedelt, bekämpfe es im März oder April und säe die kahlen Stellen dann im Aussaatfenster deiner Region nach: ab 15. April im Südwesten, in Luxemburg und im Schweizer Mittelland, ab 25. April in den anderen Regionen (siehe [Moos im Rasen](/conseils/mousse-pelouse) und [wann man Rasen säen sollte](/conseils/quand-semer-gazon)). In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu, und säe im Herbst entsprechend früher.
 
 ## Wenn das Wasser jeden Winter an derselben Stelle steht
 

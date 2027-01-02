@@ -38,7 +38,7 @@ Das ist der eigentliche Start der Saison. Die Richttermine:
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 1. April |
 | Ostdeutschland, Bayern, Österreich | um den 10. April |
 
-**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 Früher, wenn der Boden 8 °C erreicht und das Gras schon wächst. Wähle **einen trockenen Tag mit mindestens 10 °C** und **mähe hoch**: 6 cm bei einem Universalrasen, ohne je mehr als ein Drittel der Halmlänge abzuschneiden. Alles Weitere im Ratgeber [das erste Mähen im Frühjahr](/conseils/premiere-tonte-printemps).
 

@@ -101,7 +101,7 @@ Fungizide sind für den Hausgarten nicht zu empfehlen: Vorbeugen und die richtig
 
 **Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen.
 
-Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bodentemperatur bei dir ab. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+Diese Termine sind Richtwerte: Der richtige Tag hängt vom Wetter und von der Bodentemperatur bei dir ab. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 Im Mai ist der Rasen in der Hochsaison: häufiger mähen, Sommerdünger, letzte Aussaaten und gießen bei Trockenheit (siehe [der Rasen im Mai](/conseils/pelouse-en-mai)).
 

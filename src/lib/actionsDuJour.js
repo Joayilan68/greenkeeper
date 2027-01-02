@@ -3,6 +3,7 @@
 // Source unique de l'onglet « Aujourd'hui » et du résumé de l'accueil.
 import { calcArrosage, getDebitMmH } from "./lawn";
 import { buildActions } from "./planEntretien";
+import { mousseVue } from "./diagnosticPhoto";
 import { calcLawnScore } from "./lawnScore";
 import { t } from "./langue";
 
@@ -21,7 +22,7 @@ export function actionsDuJour({ profile, weather, history, diagnostics, parcours
     ? calcArrosage(month, semis ? { ...profile, pelouse: null, gazons: null } : profile, semis ? { ...weather, sol: null, temp_min: null } : weather, history, debitMmH)
     : null;
   const score = profile ? calcLawnScore({ weather, profile, history, month, diagnostics }).score : 70;
-  const bruts = buildActions(profile, weather, history, score, month, arrosRaw) || [];
+  const bruts = buildActions(profile, weather, history, score, month, arrosRaw, mousseVue(diagnostics, history)) || [];
 
   // Parcours de semis ou de regarnissage en cours : il est la source de vérité, les actions incompatibles avec sa phase
   // sont bloquées (matrice agronomique) sans toucher à la logique d'entretien.

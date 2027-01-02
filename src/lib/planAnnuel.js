@@ -4,11 +4,10 @@
 // dates de la zone (zonesGazon.json), hauteurs de tonte (tonteGazon.json), arrosage selon le sol (arrosageSol.json),
 // doses d'engrais du plan mensuel, et travaux d'hiver des notifications. Aucune règle propre à ce fichier. Aussi : priorités du
 // rapport du mois (rapportMois.js).
-import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import ARROSAGE from "./arrosageSol.json";
 import { MONTHLY_PLAN, pluieSuffit, typesGazon } from "./lawn";
-import { engraisOrganique, moisCalendrier, periodeStarter, repriseDuPrintemps, zoneClimatique, zoneEcrite, hasRobotTondeuse, hasArrosageAuto } from "./planEntretien";
+import { datesJardin, engraisOrganique, moisCalendrier, periodeStarter, repriseDuPrintemps, zoneClimatique, zoneEcrite, hasRobotTondeuse, hasArrosageAuto } from "./planEntretien";
 import { decimales, jourMois, langueActive, localeActive, nomMois, t } from "./langue";
 
 // Plan proposé : celui de l'année suivante à partir d'octobre
@@ -21,8 +20,7 @@ const npk = (mois) => t(MONTHLY_PLAN[mois].engrais).replace(" · ", ", ");
 // saison ({ weather, history }, rapport du mois) : le printemps suit la météo du jardin et la 1re tonte notée ; sans elle, les dates sont
 // celles d'une année normale. Chaque travail : id (celui du calendrier des actions, s'il en a un) et dates (vers, ou du et au).
 export function planAnnuel(profile, annee, saison) {
-  const cle = ZONES[zoneClimatique(profile)] ? zoneClimatique(profile) : "centre";
-  const z = ZONES[cle];
+  const cle = zoneClimatique(profile), z = datesJardin(profile);
   const mois = (id) => moisCalendrier(id, cle, profile);
   const naturel = profile?.objectif === "naturel", organique = engraisOrganique(profile);
   // Gazon rustique : 2 engrais organiques par an (base, « Gazons Spécifiques »)
@@ -35,13 +33,13 @@ export function planAnnuel(profile, annee, saison) {
     return entreParentheses ? t("{cm} cm, +1 cm en objectif naturel", { cm }) : t("{cm} cm (+1 cm en objectif naturel)", { cm });
   };
   const arrosageSol = ARROSAGE[profile?.sol];
-  const reprise = repriseDuPrintemps(cle, saison?.weather, annee, saison?.history), moisTonte = reprise.tonte.getMonth() + 1;
+  const reprise = repriseDuPrintemps(profile, saison?.weather, annee, saison?.history), moisTonte = reprise.tonte.getMonth() + 1;
   const starter = periodeStarter(cle, profile, saison?.weather, annee, saison?.history);
   const repos = !mois("tonte").includes(11); // bermuda, dès novembre
   const le = ([m, j]) => new Date(annee, m - 1, j), finDuMois = (m) => new Date(annee, m, 0);
   const finDePeriode = (id, m) => { while (mois(id).includes(m + 1)) m++; return finDuMois(m); };
   // Scarification de printemps : pas avant les 2 semaines qui suivent la 1re tonte
-  const scarifiable = (m) => mois("scarification").includes(m) && (m > 4 || m > reprise.scarif.getMonth());
+  const scarifiable = (m) => mois("scarification").includes(m) && (m > 4 || (reprise.scarif && m > reprise.scarif.getMonth()));
 
   const items = (m) => {
     const l = [];

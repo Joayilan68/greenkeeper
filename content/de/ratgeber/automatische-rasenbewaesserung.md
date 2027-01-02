@@ -60,7 +60,7 @@ Der Bedarf ändert sich im Lauf des Jahres stark. Für einen gut eingewachsenen 
 | **Herbst** | 10 bis 15 mm | 10 bis 15 mm |
 | **Winter** | aus | aus |
 
-Andere Regionen: Südwestdeutschland, Ostdeutschland, Bayern, Österreich, Luxemburg und das Schweizer Mittelland. Gegossen wird von März bis Oktober. Sandiger Boden braucht etwa 30 % mehr. Über 800 m Höhe gelten diese Werte nicht.
+Andere Regionen: Südwestdeutschland, Ostdeutschland, Bayern, Österreich, Luxemburg und das Schweizer Mittelland. Gegossen wird von März bis Oktober. Sandiger Boden braucht etwa 30 % mehr. In Berglagen brauchst du oft weniger: Richte dich nach Regen und Boden.
 
 ## Nicht gießen, wenn es regnet
 

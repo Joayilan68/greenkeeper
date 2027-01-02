@@ -25,7 +25,7 @@
 // Langue : celle du profil (decideNotification passe par enLangue, api/langue.cjs) ; ligue d'hiver et articles en français.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const { zoneDuJardin, fuseauJardin, paysCouvert, ZONES, canSow } = require("./parcoursEngine.cjs");
+const { zoneDuJardin, fuseauJardin, paysCouvert, datesJardin, canSow } = require("./parcoursEngine.cjs");
 const { decimale, enLangue, jourMois, langueActive, nomMois, pourcent, t, tn } = require("./langue.cjs");
 const { ouvert } = require("./ouverture.cjs");
 const CALENDRIER = require("../src/lib/calendrierActions.json");
@@ -67,12 +67,12 @@ function moisCalendrier(id, zone, profile) {
 // (periodeStarter, src/lib/planEntretien.js). Ses mois sont ceux d'une année normale ; l'avance ou le retard de l'herbe au jardin
 // (date ajustée de la 1re tonte, tonte plus précoce déjà notée) l'ouvre plus tôt, ou la décale, de « suitLaSaison » jours au plus.
 function periodeStarter(profile, weather, history, an) {
-  const zone = zoneDuJardin(profile), mois = moisCalendrier("engrais_starter", zone, profile), max = CALENDRIER.engrais_starter.suitLaSaison;
+  const dates = datesJardin(profile), mois = moisCalendrier("engrais_starter", zoneDuJardin(profile), profile), max = CALENDRIER.engrais_starter.suitLaSaison;
   if (!mois.length) return null;
   const jour = (m, j) => new Date(Date.UTC(an, m - 1, j)).toISOString().slice(0, 10);
   const meteo = weather?.premiere_tonte?.date?.startsWith(`${an}-`) ? weather.premiere_tonte.ecart : 0;
-  const notees = (history || []).filter(h => estTonteNotee(h, an)).map(h => joursEntre(jour(...ZONES[zone].premiereTonte), h.date.split("/").reverse().join("-")));
-  const decalage = Math.max(-max, Math.min(max, meteo, ...notees));
+  const notees = (history || []).filter(h => estTonteNotee(h, an)).map(h => joursEntre(jour(...dates.premiereTonte), h.date.split("/").reverse().join("-")));
+  const decalage = Math.max(-max, Math.min(max, dates.retard + Math.min(meteo, ...notees)));
   const debut = jour(mois[0], 1 + decalage), tot = jour(gazonAuRepos(profile, 2) ? 3 : 2, 1);
   return { decalage, debut: debut < tot ? tot : debut, fin: jour(mois.at(-1) + 1, Math.max(0, decalage)) };
 }
@@ -129,7 +129,7 @@ function permisParPreferences(type, profile, notifLog, today) {
 
 // 1re tonte de l'année (« AAAA-MM-JJ ») : date ajustée à la météo du jardin, servie avec la météo, sinon date de la zone
 function datePremiereTonte(profile, weather, today) {
-  const [m, j] = ZONES[zoneDuJardin(profile)].premiereTonte;
+  const [m, j] = datesJardin(profile).premiereTonte;
   return weather?.premiere_tonte?.date || `${today.slice(0, 4)}-${String(m).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
 }
 const joursEntre = (de, a) => Math.round((Date.parse(a) - Date.parse(de)) / 86400000);
@@ -430,6 +430,8 @@ function checkEntretienDu(profile, reminderPrefs, history, month, weather, today
     const { intervalle, mot, icone, nom, texte } = RAPPELS[id];
     const interval = robotTonte ? 14 : id === "tonte" ? Math.max(intervalle, regleTonte(profile).jours[saisonTonte(month)]) : intervalle;
     const depuisAction = mot ? lastActionDays(history, mot) : 999;
+    // Novembre : une seule tonte, la dernière de l'année (base, « Règles complémentaires » n° 26)
+    if (id === "tonte" && month === 11 && depuisAction < Number(today.slice(8))) continue;
     if (daysSince >= interval && depuisAction >= interval) dus.push(robotTonte
       ? { id, titre: "🤖 " + t("Vérifier le robot"), nom: t("Vérifier le robot"), texte: t("Ton robot a-t-il bien tondu ? Vérifie la lame et la hauteur de coupe.") }
       : { id, titre: `${icone} ${nom()}`, nom: nom(), texte: texte(depuisAction < 999 && depuisAction) });
@@ -457,7 +459,7 @@ function checkConseilMeteo(weather, profile, month, today) {
       body: t("Arrose tôt le matin, jamais en plein soleil : moins d'évaporation, et le soir favorise les maladies.") };
   }
   if (typeof soil_temp === "number" && soil_temp >= 10 && soil_temp <= 14 && deSaison(["regarnissage"], { profile, month })
-    && canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today }).verdict === "feu_vert") {
+    && canSow({ zoneKey: zoneDuJardin(profile), alt: profile.alt, dateSemis: today }).verdict === "feu_vert") {
     return { priority: 4, type: "conseil_sol_semis",
       title: t("🌱 Sol favorable au semis{ici}", { ici: ici(profile) }),
       body: t("Sol à ~{temperature} : conditions idéales pour semer ou regarnir.", { temperature: degres(soil_temp) }) };

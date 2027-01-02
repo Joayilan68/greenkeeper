@@ -73,7 +73,7 @@ Du hast noch nicht gesät? Im November ist es zu spät: Je nach Region endet das
 
 ## Und im Frühjahr?
 
-Da ist es umgekehrt: Der Boden erwärmt sich nach und nach, und solange er keine 10 °C hat, bringt Säen nichts. Das Fenster öffnet sich um den 15. April in Südwestdeutschland, in Luxemburg und im Schweizer Mittelland, um den 25. April in Norddeutschland, Ostdeutschland, Bayern und Österreich. In Lagen über 800 m kommt der Frühling später: Dort gelten diese Termine nicht. Ist der Boden warm genug, dauert die Keimung genauso lange wie im Spätsommer: siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps).
+Da ist es umgekehrt: Der Boden erwärmt sich nach und nach, und solange er keine 10 °C hat, bringt Säen nichts. Das Fenster öffnet sich um den 15. April in Südwestdeutschland, in Luxemburg und im Schweizer Mittelland, um den 25. April in Norddeutschland, Ostdeutschland, Bayern und Österreich. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu. Ist der Boden warm genug, dauert die Keimung genauso lange wie im Spätsommer: siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps).
 
 ## Wie kann man Keimung und Wachstum beschleunigen?
 

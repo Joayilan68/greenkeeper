@@ -342,11 +342,11 @@ module.exports = async function handler(req, res) {
         const lon = profile && profile.lon;
         if (typeof lat !== "number" || typeof lon !== "number") return null;
         const zone = zoneMeteo(profile);
-        const key = `${lat.toFixed(2)}_${lon.toFixed(2)}_${zone}`;
+        const key = `${lat.toFixed(2)}_${lon.toFixed(2)}_${zone}_${profile.alt}`;
         if (!(key in weatherCache)) {
           try {
             const base = process.env.SELF_BASE_URL || "https://mongazon360.fr";
-            const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&premium=true&zone=${zone}`);
+            const r = await fetch(`${base}/api/weather?lat=${lat}&lon=${lon}&premium=true&zone=${zone}&alt=${profile.alt ?? ""}`);
             weatherCache[key] = r.ok ? ((await r.json()).daily || {}) : null;
           } catch (e) {
             require("./alerting.cjs").reportServerError("Tâche planifiée — météo", e);
@@ -448,7 +448,7 @@ module.exports = async function handler(req, res) {
               probleme = Array.isArray(diag?.problemes) ? diag.problemes[0] || null : null;
             }
             // Zones à regarnir : fenêtre de semis de sa zone aujourd'hui (base de connaissances)
-            const semis = final && aRegarnir(probleme) ? canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today, soilTempSource: "estime" }) : null;
+            const semis = final && aRegarnir(probleme) ? canSow({ zoneKey: zoneDuJardin(profile), alt: profile.alt, dateSemis: today, soilTempSource: "estime" }) : null;
             const msg = enLangue(profile.langue, () => {
               const contexte = { ville: profile.ville, action, conseil: conseilDuJour(today, month), profilComplet, probleme, premier, final, semis };
               return palier ? messageRelance(palier, contexte) : messageDemarrage(etape, contexte);
@@ -647,7 +647,7 @@ module.exports = async function handler(req, res) {
             if (!consent.notifications || !sub || !paysCouvert(profile)) continue; // pas de push possible, ou pas de calendrier
 
             // Verdict pour AUJOURD'HUI (date du jour = candidat de semis)
-            const verdict = canSow({ zoneKey: zoneDuJardin(profile), dateSemis: today, soilTempSource: "estime" });
+            const verdict = canSow({ zoneKey: zoneDuJardin(profile), alt: profile.alt, dateSemis: today, soilTempSource: "estime" });
 
             const ev = (p.etapes_validees && typeof p.etapes_validees === "object" && !Array.isArray(p.etapes_validees))
               ? p.etapes_validees : {};
@@ -1486,8 +1486,8 @@ module.exports = async function handler(req, res) {
   if (type === "parcours-cansow") {
     try {
       const { canSow } = require("./parcoursEngine.cjs");
-      const { lat, lon, zoneKey, soilTemp, dateSemis, soilTempSource } = req.body || {};
-      const verdict = canSow({ lat, lon, zoneKey, soilTemp, dateSemis, soilTempSource });
+      const { lat, lon, alt, zoneKey, soilTemp, dateSemis, soilTempSource } = req.body || {};
+      const verdict = canSow({ lat, lon, alt, zoneKey, soilTemp, dateSemis, soilTempSource });
       return res.json({ success: true, verdict });
     } catch (e) {
       console.error("parcours-cansow:", e.message);

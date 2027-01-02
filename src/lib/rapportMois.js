@@ -125,7 +125,7 @@ function priorites({ profile, weather, notees, photos, parcours, fin, scoreAu })
   const attend = parcours?.statut === "en_attente_fenetre", absent = (id) => vue && !vusPour(id).length;
   const ecartee = (a, mois) => (a.id === "arrosage" && (jeune || ["aucun", "rarement"].includes(profile?.arrosage) || calcArrosage(mois, profile, {}).skip))
     || (a.id.startsWith("engrais") && a.getBlocked({}, profile, zone).blocked)
-    || (a.id === "antimousse" && (absent(a.id) || !a.conditionActive(profile, scoreAu(fin, connues).score, {}, zone)))
+    || (a.id === "antimousse" && (absent(a.id) || !a.conditionActive(profile, scoreAu(fin, connues).score, {}, zone, vusPour(a.id).length > 0)))
     || (a.id === "regarnissage" && (semis || (absent(a.id) && !attend)));
 
   // Travaux d'un mois (son 1er jour), du plus au moins important ; aVenir : un des mois suivants, dans l'ordre des dates

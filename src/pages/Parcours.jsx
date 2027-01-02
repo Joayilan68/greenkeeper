@@ -87,7 +87,7 @@ export default function Parcours() {
     setBusy(true);
     try {
       const verdict = await analyserFenetre({
-        zoneKey: zoneClimatique(profile),
+        zoneKey: zoneClimatique(profile), alt: profile?.alt,
         ...(quand === "asap" ? solDuJour(weather) : { soilTempSource: "estime" }), // sinon estimation saisonnière
         dateSemis,
       });
@@ -351,7 +351,7 @@ function EnAttenteParcours({ parcours, profile, analyserFenetre, demarrerParcour
     (async () => {
       try {
         const v = await analyserFenetre({
-          zoneKey: zoneClimatique(profile),
+          zoneKey: zoneClimatique(profile), alt: profile?.alt,
           ...solDuJour(weather),
           dateSemis: new Date().toISOString().slice(0, 10),
         });

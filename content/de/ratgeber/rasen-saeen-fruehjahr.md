@@ -26,7 +26,7 @@ Grassamen keimen, wenn **die Bodentemperatur dauerhaft über 10 °C** liegt. Das
 | Norddeutschland | 25. April bis 10. Juni |
 | Ostdeutschland, Bayern, Österreich | 25. April bis 31. Mai |
 
-**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 Ein kaltes Frühjahr kann diese Termine verschieben: Prüfe, ob der Boden in 6 cm Tiefe wirklich 10 °C hat. Für das ganze Jahr: [wann man Rasen säen sollte](/conseils/quand-semer-gazon).
 

@@ -29,7 +29,7 @@ The right signal isn't a date but **soil at 10 °C**, 6 cm down. In a normal yea
 
 **On the day**, avoid strong wind, soaked soil and any risk of frost: you need at least 4 °C at night.
 
-A cold spring can push these dates back, and above 800 m they don't apply. For the whole year, see [when to sow grass](/conseils/quand-semer-gazon).
+A cold spring can push these dates back, and above 200 m you should allow about 3 more days per 100 m. For the whole year, see [when to sow grass](/conseils/quand-semer-gazon).
 
 ## Is your lawn really thin?
 

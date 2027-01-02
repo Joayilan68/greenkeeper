@@ -20,5 +20,19 @@ export function zoneDuLieu(climat, lieu) {
   return zone && !(lieu.lat >= latSous) ? zone : pays.zone;
 }
 
+// Dates d'une zone à l'altitude du jardin (base, « Pays et zones » n° 11) : jours de décalage par tranche de 100 m au-dessus de
+// 200 m, arrondis au jour ; au-delà de 1 500 m, celles de 1 500 m (l'app prévient). retard : jours dont la 1re tonte est retardée.
+export function zoneEnAltitude(climat, zone, cle, alt) {
+  const a = climat.altitude, tranches = Math.max(0, Math.min(alt || 0, a.max) - a.de) / 100;
+  const decale = ([mois, jour], parTranche) => {
+    const d = new Date(2001, mois - 1, jour + Math.round(parTranche * tranches));
+    return [d.getMonth() + 1, d.getDate()];
+  };
+  const saison = (f, debut, fin) => ({ debutPossible: decale(f.debutPossible, debut), debutOptimal: decale(f.debutOptimal, debut), finOptimal: decale(f.finOptimal, fin) });
+  return { ...zone, retard: Math.round(a.tonte * tranches), premiereTonte: decale(zone.premiereTonte, a.tonte),
+    printemps: saison(zone.printemps, a.sud.includes(cle) ? a.debutPrintempsSud : a.debutPrintemps, a.finPrintemps),
+    automne: saison(zone.automne, a.automne, a.automne) };
+}
+
 // Jardin d'un compte : pays inconnu (commune pas encore complétée) ou pas couvert (l'app cache alors ses dates) → règle de la France
 export const zoneDuJardin = (climat, lieu) => zoneDuLieu(climat, lieu) || zoneDe(climat, lieu.lat, lieu.lon);

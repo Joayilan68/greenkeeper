@@ -30,7 +30,7 @@ Das richtige Zeichen ist kein Datum, sondern **ein Boden mit 10 °C** in 6 cm Ti
 
 **Am Tag selbst** darf es weder stark windig noch der Boden durchnässt sein, und es darf kein Frost drohen: mindestens 4 °C in der Nacht.
 
-In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht. Welches Bundesland zu welcher Region gehört, steht in [wann man Rasen säen sollte](/conseils/quand-semer-gazon).
+In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu. Welches Bundesland zu welcher Region gehört, steht in [wann man Rasen säen sollte](/conseils/quand-semer-gazon).
 
 ## Ist dein Rasen wirklich lückig?
 

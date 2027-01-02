@@ -28,7 +28,7 @@ Im Frühjahr heißt das, in einem normalen Jahr:
 | Norddeutschland | Ende März | 25. April | 10. Juni |
 | Ostdeutschland, Bayern, Österreich | Ende März | 25. April | 31. Mai |
 
-In Lagen über 800 m gelten diese Termine nicht.
+In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu, und säe im Herbst entsprechend früher.
 
 **Ein durchnässter Boden muss warten**: Bearbeite die Erde, wenn sie krümelt, nicht, wenn sie am Werkzeug klebt.
 

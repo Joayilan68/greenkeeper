@@ -1,8 +1,7 @@
 // src/lib/conseilsApresAction.js
 // Conseil montré avec les GreenPoints quand une action d'« Aujourd'hui » est notée : règles de la base de connaissances (mois des
 // actions, hauteurs de tonte, fenêtres de semis, délais entre deux apports) ; rien quand il n'y a rien d'utile à ajouter.
-import ZONES from "./zonesGazon.json";
-import { hauteurSaison, moisCalendrier, zoneClimatique } from "./planEntretien";
+import { datesJardin, hauteurSaison, moisCalendrier, zoneClimatique } from "./planEntretien";
 import { jourMois, t } from "./langue";
 
 function apresTonte(month, profile) {
@@ -12,7 +11,7 @@ function apresTonte(month, profile) {
     : t("Ton gazon est feutré ou moussu ? Septembre est un bon mois pour le scarifier.");
   if (month === 6 || month === 7) return t("En été, garde l'herbe à {hauteur} cm : plus haute, elle résiste mieux à la chaleur.", { hauteur });
   if (month === 8) {
-    const [debut, fin] = [ZONES[zone].automne.debutPossible, ZONES[zone].automne.finOptimal].map(([mois, jour]) => jourMois(new Date(new Date().getFullYear(), mois - 1, jour)));
+    const [debut, fin] = [datesJardin(profile).automne.debutPossible, datesJardin(profile).automne.finOptimal].map(([mois, jour]) => jourMois(new Date(new Date().getFullYear(), mois - 1, jour)));
     return t("Des zones clairsemées ? Dans ta zone, la fenêtre de semis va du {debut} au {fin}.", { debut, fin });
   }
   return month === 10 ? t("Continue tant que l'herbe pousse, toujours un jour sec : {hauteur} cm, la bonne hauteur avant l'hiver.", { hauteur }) : null;

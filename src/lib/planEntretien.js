@@ -10,7 +10,7 @@ import CALENDRIER from "./calendrierActions.json";
 import ZONES from "./zonesGazon.json";
 import TONTE from "./tonteGazon.json";
 import CLIMAT from "./zonesClimat.json";
-import { zoneDe, zoneDuJardin } from "./zoneClimat.mjs";
+import { zoneDe, zoneDuJardin, zoneEnAltitude } from "./zoneClimat.mjs";
 import { aTraduire, decimales, jourMois, nombre, t } from "./langue";
 import { ouvert } from "./ouverture";
 
@@ -40,8 +40,13 @@ export function zoneClimatique(profile) {
 // Pays du jardin (base, onglet « Pays et zones ») : hors de la liste, ni dates ni calendrier ; inconnu, comme en France
 export const paysCouvert = (lieu) => !lieu?.pays || (lieu.pays in CLIMAT.pays && ouvert("pays", lieu.pays));
 export const zoneMeteo = (lieu) => (paysCouvert(lieu) ? zoneClimatique(lieu) : "hors"); // pour la date de 1re tonte (api/weather.js)
-// Jardin au-dessus de 800 m : les dates de l'app ne sont pas faites pour lui
-export const enMontagne = (lieu) => paysCouvert(lieu) && lieu?.alt >= CLIMAT.altitudeMax;
+// Dates de sa zone, à l'altitude de sa commune (base, « Pays et zones » n° 11) : semis, 1re tonte et gestes qui en dépendent
+export function datesJardin(profile) {
+  const zone = zoneClimatique(profile), cle = ZONES[zone] ? zone : CLIMAT.defaut;
+  return zoneEnAltitude(CLIMAT, ZONES[cle], cle, profile?.lat && profile?.lon ? profile.alt : 0);
+}
+// Jardin au-dessus de 1 500 m : les dates de l'app ne sont pas faites pour lui
+export const enMontagne = (lieu) => paysCouvert(lieu) && lieu?.alt >= CLIMAT.altitude.max;
 // Jardin en France, outre-mer compris (« Besoin d'un pro ? ») ; liens Amazon.fr : pas dans tous les pays couverts
 export const enFrance = (lieu) => !lieu?.pays || lieu.pays === "FR" || CLIMAT.outreMer.includes(lieu.pays);
 export const liensAmazon = (lieu) => enFrance(lieu) || Boolean(CLIMAT.pays[lieu.pays]?.amazon);
@@ -106,49 +111,52 @@ function tonteNotee(history, an) {
 
 // Reprise du printemps (base, « Règles complémentaires » n° 1, 3 et 22) : la 1re tonte et les gestes qui en dépendent.
 // 1re tonte : celle que l'utilisateur a notée ; sinon la date ajustée à la météo du jardin, servie avec la météo du 1er février
-// au 30 avril (api/premiereTonte.cjs) ; sinon la date de la zone, celle d'une année normale.
-// ecart : jours par rapport à la date de la zone (négatif = en avance), null si la date n'est pas ajustée.
-// decalage : avance (négatif) ou retard de l'herbe au jardin sur une année normale, en jours ; une tonte notée ne compte que comme avance.
-export function repriseDuPrintemps(zone, w, an, history) {
-  const z = ZONES[zone] || ZONES.centre;
+// au 30 avril (api/premiereTonte.cjs) ; sinon la date d'une année normale à l'altitude du jardin.
+// ecart : jours par rapport à une année normale dans ce jardin (négatif = en avance), null si la date n'est pas ajustée.
+// decalage : avance (négatif) ou retard de l'herbe au jardin sur une année normale en plaine, altitude comprise, en jours ; une tonte
+// notée ne compte que comme avance. scarif : null quand l'herbe reprend trop tard pour scarifier avant la fin d'avril (en altitude).
+export function repriseDuPrintemps(profile, w, an, history) {
+  const zone = zoneClimatique(profile), z = datesJardin(profile);
   const le = ([m, j]) => new Date(an, m - 1, j);
   const notee = tonteNotee(history, an);
   const a = w?.premiere_tonte, meteo = a?.zone === zone && a.date.startsWith(`${an}-`) ? a : null;
   const normale = le(z.premiereTonte), ajustee = !notee && meteo;
   const tonte = notee || (ajustee ? new Date(`${a.date}T00:00:00`) : normale);
-  const decalage = Math.min(meteo?.ecart || 0, notee ? Math.round((notee - normale) / 86400000) : Infinity);
+  const decalage = z.retard + Math.min(meteo?.ecart || 0, notee ? Math.round((notee - normale) / 86400000) : Infinity);
   const apres = (d, jours) => new Date(an, d.getMonth(), d.getDate() + jours);
   // Scarification 2 semaines après la 1re tonte, en mars ou en avril (calendrier des actions)
-  const scarif = new Date(Math.min(Math.max(apres(tonte, 14), le([3, 1])), le([4, 30])));
+  const quinzaine = new Date(Math.min(Math.max(apres(tonte, 14), le([3, 1])), le([4, 30])));
+  const scarif = quinzaine >= apres(tonte, 7) ? quinzaine : null;
   // Regarnissage juste après, jamais avant l'ouverture de la fenêtre de semis
-  const regarnissage = new Date(Math.max(le(z.printemps.debutOptimal), apres(scarif, 2)));
+  const regarnissage = new Date(Math.max(le(z.printemps.debutOptimal), apres(scarif || tonte, 2)));
   return { faite: Boolean(notee), ecart: ajustee ? a.ecart : null, decalage, revision: apres(tonte, -21), tonte, scarif, regarnissage };
 }
 
 // Au printemps, pas encore de tonte : plus de 3 jours avant la 1re tonte (même marge que la notification), ou herbe encore
 // au repos (sol mesuré sous 5 °C, Premium) ; sinon null
-export function avantPremiereTonte(w, zone, history, today = new Date()) {
+export function avantPremiereTonte(w, profile, history, today = new Date()) {
   if (today.getMonth() >= 5) return null;
-  const r = repriseDuPrintemps(zone, w, today.getFullYear(), history);
+  const r = repriseDuPrintemps(profile, w, today.getFullYear(), history);
   if (!r.faite && today < new Date(today.getFullYear(), r.tonte.getMonth(), r.tonte.getDate() - 3)) return r;
   return typeof w?.soil_temp === "number" && w.soil_temp < TONTE.solRepos ? { ...r, sol: w.soil_temp } : null;
 }
 
 // Au printemps, scarification et verticut attendent 2 semaines après la 1re tonte : leur date, sinon null
-export function avantScarification(w, zone, history, today = new Date()) {
+export function avantScarification(w, profile, history, today = new Date()) {
   if (today.getMonth() >= 5) return null;
-  const { scarif } = repriseDuPrintemps(zone, w, today.getFullYear(), history);
-  return today < scarif ? scarif : null;
+  const { scarif, tonte } = repriseDuPrintemps(profile, w, today.getFullYear(), history);
+  const date = scarif || new Date(today.getFullYear(), tonte.getMonth(), tonte.getDate() + 14);
+  return today < date ? date : null;
 }
-function attendreScarification(w, zone, history) {
-  const date = avantScarification(w, zone, history);
+function attendreScarification(w, profile, history) {
+  const date = avantScarification(w, profile, history);
   return date && { blocked: true, raison: t("Pas encore — Environ 2 semaines après la 1re tonte : vers le {date} dans ton jardin", { date: jourMois(date) }) };
 }
 
 // Semis et regarnissage (base, « Fenêtres Semis par Zone ») : dans une fenêtre de la zone, sur un sol assez chaud s'il est mesuré ;
 // même règle que les parcours guidés (canSow, api/parcoursEngine.cjs)
-function attendreSemis(w, zone, today = new Date()) {
-  const z = ZONES[zone] || ZONES.centre, an = today.getFullYear();
+function attendreSemis(w, profile, today = new Date()) {
+  const z = datesJardin(profile), an = today.getFullYear();
   const le = ([m, j], a = an) => new Date(a, m - 1, j);
   const jour = new Date(an, today.getMonth(), today.getDate());
   const fenetres = [z.printemps, z.automne];
@@ -200,7 +208,7 @@ export function moisCalendrier(id, zone, profile) {
 export function periodeStarter(zone, profile, w, an, history) {
   const mois = moisCalendrier("engrais_starter", zone, profile), max = CALENDRIER.engrais_starter.suitLaSaison;
   if (!mois.length) return null;
-  const decalage = Math.max(-max, Math.min(max, repriseDuPrintemps(zone, w, an, history).decalage));
+  const decalage = Math.max(-max, Math.min(max, repriseDuPrintemps(profile, w, an, history).decalage));
   const tot = typesGazon(profile).some(g => CALENDRIER._repos[g]?.includes(2)) ? 2 : 1;
   return { decalage, fin: new Date(an, mois[mois.length - 1], Math.max(0, decalage)),
     debut: new Date(Math.max(new Date(an, mois[0] - 1, 1 + decalage), new Date(an, tot, 1))) };
@@ -246,7 +254,7 @@ export const ACTIONS_PLAN = [
     // Mars → novembre, jamais en février (base) ; pas avant la 1re tonte de l'année
     getInterval: (month, profile) => joursEntreTontes(profile, month),
     getBlocked: (w, profile, zone, score, history) => {
-      const premiere = avantPremiereTonte(w, zone, history);
+      const premiere = avantPremiereTonte(w, profile, history);
       if (premiere) return { blocked: true, tropTot: true, raison: attendrePremiereTonte(premiere) };
       const mouillee = tonteMouillee(w);
       if (mouillee) return { blocked: true, raison: mouillee };
@@ -373,7 +381,7 @@ export const ACTIONS_PLAN = [
     gp:    "verticut",
     getInterval: () => 180,
     getBlocked: (w, profile, zone, score, history) => {
-      const attendre = attendreScarification(w, zone, history);
+      const attendre = attendreScarification(w, profile, history);
       if (attendre) return attendre;
       if (pluiePrevue(w, 3)) return { blocked: true, raison: t("Pluie prévue — reporter") };
       if (tropFroid(w, 10))  return { blocked: true, raison: t("Trop froid — gazon en dormance") };
@@ -418,7 +426,7 @@ export const ACTIONS_PLAN = [
     gp:    "scarification",
     getInterval: () => 180,
     getBlocked: (w, profile, zone, score, history) => {
-      const attendre = attendreScarification(w, zone, history);
+      const attendre = attendreScarification(w, profile, history);
       if (attendre) return attendre;
       if (pluiePrevue(w, 3)) return { blocked: true, raison: t("Pluie prévue — reporter") };
       if (tropFroid(w, 10))  return { blocked: true, raison: t("Trop froid (<10°C)") };
@@ -459,10 +467,11 @@ export const ACTIONS_PLAN = [
     getBlocked: (w, profile) => {
       return { blocked: false };
     },
-    conditionActive: (profile, score, weather, zone) => {
+    conditionActive: (profile, score, weather, zone, mousse) => {
       const seuil   = seuilMousse(zone);
       const humid   = weather?.humidity > 70 && weather?.temp_max < 18;
-      return profile?.sol === "argileux"        ||
+      return mousse                              ||
+             profile?.sol === "argileux"        ||
              profile?.sol === "compacte"         ||
              profile?.exposition === "ombrage"   ||
              profile?.exposition === "mi-ombre"  ||
@@ -470,7 +479,8 @@ export const ACTIONS_PLAN = [
              humid || score < seuil;
     },
     keywords:     ["anti_mousse", "anti-mousse", "mousse", "fongicide"],
-    detail:       (plan, arros, profile, month, zone) => {
+    detail:       (plan, arros, profile, month, zone, mousse) => {
+      if (mousse) return t("Traitement anti-mousse · mousse vue sur ta dernière photo");
       return t("Traitement anti-mousse · seuil score <{seuil} {ou}", { seuil: seuilMousse(zone), ou: zoneEcrite(profile).ou });
     },
     exclusive:    [],
@@ -511,7 +521,7 @@ export const ACTIONS_PLAN = [
     gp:    "semences",
     getInterval: () => 60,
     getBlocked: (w, profile, zone) => {
-      const attendre = attendreSemis(w, zone);
+      const attendre = attendreSemis(w, profile);
       if (attendre) return attendre;
       if ((w?.temp_max || 0) > 28) return { blocked: true, raison: t("Trop chaud (>28°C) — germination compromise") };
       if (gelPossible(w))          return { blocked: true, raison: t("Gel possible — semences ne germent pas") };
@@ -531,7 +541,8 @@ export const ACTIONS_PLAN = [
 // Statuts : "recommended" | "done_today" | "too_soon" | "off_season"
 //           | "blocked" | "exclusive"
 // ══════════════════════════════════════════════════════════════════════════════
-export function buildActions(profile, weather, history, score, month, arros) {
+// mousse : vue sur la dernière photo et pas encore traitée (mousseVue, diagnosticPhoto.js)
+export function buildActions(profile, weather, history, score, month, arros, mousse) {
   const zone    = zoneClimatique(profile);
   const plan    = MONTHLY_PLAN[month];
   const sc      = score ?? 70;
@@ -545,10 +556,15 @@ export function buildActions(profile, weather, history, score, month, arros) {
       : action.getInterval(month, profile);
 
     // Données enrichies communes
-    const base = { action, since, zone, plan };
+    const base = { action, since, zone, plan, mousse };
 
     // ── 1. Hors saison ────────────────────────────────────────────────────
     if (!enSaison(action.id, zone, profile, weather, history)) {
+      return { ...base, status: "off_season", daysLeft: null };
+    }
+
+    // Novembre : une seule tonte, la dernière de l'année (base, « Règles complémentaires » n° 26)
+    if (action.id === "tonte" && month === 11 && since > 0 && since < new Date().getDate()) {
       return { ...base, status: "off_season", daysLeft: null };
     }
 
@@ -591,7 +607,7 @@ export function buildActions(profile, weather, history, score, month, arros) {
 
     // ── 3. Condition d'activation optionnelle (anti-mousse, biostimulant) ─
     if (action.conditionActive) {
-      const active = action.conditionActive(profile, sc, weather, zone);
+      const active = action.conditionActive(profile, sc, weather, zone, mousse);
       if (!active) {
         return { ...base, status: "off_season", daysLeft: null };
       }

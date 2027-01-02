@@ -154,13 +154,13 @@
  "Ces dates valent-elles pour tous les gazons ?": "Do these dates apply to every lawn?",
  "Oui pour les gazons courants ; c'est la hauteur de coupe qui change. Au printemps : {universel} pour un gazon universel, {sport} pour un gazon de sport, {ombre} à l'ombre, {rustique} pour un gazon rustique. Un gazon de climat chaud, comme le bermuda, dort de novembre à mars.": "Yes, for common lawns; it's the cutting height that changes. In spring: {universel} for an all-purpose lawn, {sport} for a sports lawn, {ombre} in the shade, {rustique} for a hard-wearing, low-maintenance lawn.",
  "Et en montagne ?": "And in the hills?",
- "Au-dessus de {altitude} m, le printemps arrive plus tard : ces dates ne conviennent pas. Fiez-vous au sol : à 8 °C, l'herbe repart ; à 10 °C, vous pouvez semer.": "Above {altitude} m spring comes later: these dates don't apply. Trust the soil: at 8 °C the grass starts growing; at 10 °C you can sow.",
+ "Le printemps y arrive plus tard. Au-dessus de {de} m, ajoutez {n} jours par 100 m à la première tonte et au semis de printemps, et semez à l'automne {n} jours plus tôt par 100 m : à 700 m, cela fait environ deux semaines. Au-dessus de {altitude} m, ces dates ne conviennent plus. Fiez-vous au sol : à 8 °C, l'herbe repart ; à 10 °C, vous pouvez semer.": "Spring comes later there. Above {de} m, add {n} days per 100 m to the first mow and to spring sowing, and sow {n} days earlier per 100 m in autumn: at 700 m, that makes about two weeks. Above {altitude} m, these dates no longer apply. Go by the soil: at 8 °C, the grass starts growing again; at 10 °C, you can sow.",
  "en ce moment": "right now",
  "demain": "tomorrow",
  "dans {n} jours": "in {n} days",
  "dans {n} mois": "in {n} months",
  "Pas encore de calendrier pour {nom}": "No calendar for {nom} yet",
- "⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ {nom} lies at {alt}: these dates aren't made for the mountains, where spring comes later. Wait for the soil to reach 8 °C for the first mow, and 10 °C for sowing.",
+ "⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la haute montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer.": "⛰️ {nom} lies at {alt}: these dates aren't made for high mountains, where spring comes later. Wait for the soil to reach 8 °C for the first mow, and 10 °C for sowing.",
  "La recherche de communes ne répond pas. Choisissez votre région ci-dessous.": "The town search isn't answering. Choose your region below.",
  "Commune introuvable. Vérifiez l'orthographe, tapez le code postal ou choisissez votre région.": "Town not found. Check the spelling, type the postcode or choose your region.",
  "{n} communes trouvées : choisissez la vôtre.": "{n} towns found: choose yours.",
@@ -231,5 +231,7 @@
  "🔔 Soyez prévenu au bon moment": "🔔 We'll tell you at the right time",
  "{ligne}, sans compte": "{ligne}, no account needed",
  "Page introuvable": "Page not found",
- "Cette page n'existe pas, ou n'existe plus.": "This page doesn't exist, or no longer exists."
+ "Cette page n'existe pas, ou n'existe plus.": "This page doesn't exist, or no longer exists.",
+ "⛰️ Dates clés calculées pour {alt} d'altitude. L'année et les gestes ci-dessous sont ceux de la plaine : comptez {n} jours de plus au printemps, {n} de moins à l'automne.": "⛰️ Key dates worked out for {alt} above sea level. The year and the jobs below are those of the lowlands: allow {n} more days in spring, {n} fewer in autumn.",
+ "en septembre": "in September"
 }

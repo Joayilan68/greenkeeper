@@ -35,7 +35,7 @@ Rasensamen gehen nicht zu jeder Zeit auf. Zu früh gesät, liegen sie im kalten 
 | **Südwestdeutschland, Luxemburg, Schweizer Mittelland** | 15. April bis 31. Mai | 25. August bis 15. September |
 | **Ostdeutschland, Bayern, Österreich** | 25. April bis 31. Mai | 15. August bis 5. September |
 
-**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu, und säe im Herbst entsprechend früher.
 
 Ein paar Besonderheiten:
 

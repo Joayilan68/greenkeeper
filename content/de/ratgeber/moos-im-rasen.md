@@ -59,7 +59,7 @@ Wo das Moos dicht war, liegt der Boden danach oft frei. **Säe nach, sobald das 
 | Südwestdeutschland, Luxemburg, Schweizer Mittelland | 15. April bis 31. Mai | 25. August bis 15. September |
 | Ostdeutschland, Bayern, Österreich | 25. April bis 31. Mai | 15. August bis 5. September |
 
-**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+**Norddeutschland**: Schleswig-Holstein, Hamburg, Bremen, Niedersachsen, Nordrhein-Westfalen. **Südwestdeutschland**: Hessen, Rheinland-Pfalz, Saarland, Baden-Württemberg. **Ostdeutschland**: Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt, Thüringen. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 Nach einer Behandlung im September ist das Fenster beim Entfernen des Mooses meist schon zu: Säe dann im nächsten Frühjahr nach. Rechnest du mit vielen kahlen Stellen, behandle das Moos deshalb lieber im Frühjahr (siehe [Rasen im Frühjahr säen](/conseils/semer-gazon-printemps)). Im Schatten nimmst du eine Mischung mit viel Rotschwingel.
 

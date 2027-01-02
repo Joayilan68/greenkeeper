@@ -32,7 +32,7 @@ Das gilt auch für das **Nachsäen**: Kahle und lückige Stellen warten auf dens
 | **Norddeutschland** | 25. April bis 10. Juni |
 | **Ostdeutschland, Bayern, Österreich** | 25. April bis 31. Mai |
 
-Diese Termine sind Richtwerte: Ein mildes oder kaltes Jahr verschiebt sie um ein paar Tage, und die Bodentemperatur hat immer das letzte Wort. In Lagen über 800 m gelten sie nicht. Welche Länder zu welcher Region gehören, steht unter [wann man Rasen säen sollte](/conseils/quand-semer-gazon); die Termine für deinen Ort findest du im [Rasenkalender](/calendrier-pelouse).
+Diese Termine sind Richtwerte: Ein mildes oder kaltes Jahr verschiebt sie um ein paar Tage, und die Bodentemperatur hat immer das letzte Wort. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu. Welche Länder zu welcher Region gehören, steht unter [wann man Rasen säen sollte](/conseils/quand-semer-gazon); die Termine für deinen Ort findest du im [Rasenkalender](/calendrier-pelouse).
 
 ### Was du jetzt schon vorbereiten kannst
 

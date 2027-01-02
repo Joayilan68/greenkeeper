@@ -92,7 +92,7 @@ const cles = (cle) => {
   ];
 };
 const md = ([m, j]) => `${m}-${j}`;
-const blocDates = (cle) => `<ol class="dates">${cles(cle).map((k) => `<li data-id="${k.id}" data-du="${md(k.du)}"${k.au ? ` data-au="${md(k.au)}"` : ""} data-phrase="${esc(k.phrase)}"><span aria-hidden="true">${k.icone}</span><b>${esc(k.nom)}</b><strong>${esc(k.date)}</strong></li>`).join("")}</ol>`;
+const blocDates = (cle) => `<ol class="dates">${cles(cle).map((k) => `<li data-id="${k.id}" data-du="${md(k.du)}"${k.au ? ` data-au="${md(k.au)}"` : ""} data-phrase="${esc(k.phrase)}" data-base="${[md(k.du), k.au && md(k.au)].filter(Boolean)}"><span aria-hidden="true">${k.icone}</span><b>${esc(k.nom)}</b><strong>${esc(k.date)}</strong></li>`).join("")}</ol>`;
 
 // ── L'année d'un coup d'œil : une ligne par geste, une barre par période (12 mois de même largeur) ────────────────────────
 const FIN_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -199,7 +199,7 @@ function questions() {
       demarrage: enFrancais() ? "en mars (dès février dans le Sud et le Sud-Ouest)" : t("en mars") })],
     [t("Ces dates valent-elles pour tous les gazons ?"), t("Oui pour les gazons courants ; c'est la hauteur de coupe qui change. Au printemps : {universel} pour un gazon universel, {sport} pour un gazon de sport, {ombre} à l'ombre, {rustique} pour un gazon rustique. Un gazon de climat chaud, comme le bermuda, dort de novembre à mars.",
       { universel: cm(TONTE.printemps), sport: cm(GAZONS.sport.printemps), ombre: cm(GAZONS.ombre.printemps), rustique: cm(GAZONS.rustique.printemps) })],
-    [t("Et en montagne ?"), t("Au-dessus de {altitude} m, le printemps arrive plus tard : ces dates ne conviennent pas. Fiez-vous au sol : à 8 °C, l'herbe repart ; à 10 °C, vous pouvez semer.", { altitude: CLIMAT.altitudeMax })],
+    [t("Et en montagne ?"), t("Le printemps y arrive plus tard. Au-dessus de {de} m, ajoutez {n} jours par 100 m à la première tonte et au semis de printemps, et semez à l'automne {n} jours plus tôt par 100 m : à 700 m, cela fait environ deux semaines. Au-dessus de {altitude} m, ces dates ne conviennent plus. Fiez-vous au sol : à 8 °C, l'herbe repart ; à 10 °C, vous pouvez semer.", { de: CLIMAT.altitude.de, n: CLIMAT.altitude.tonte, altitude: enFrancais() ? "1 500" : CLIMAT.altitude.max })],
   ];
 }
 
@@ -261,7 +261,9 @@ const messages = () => Object.fromEntries(Object.entries({
   encours: t("en ce moment"), auj: t("aujourd'hui"), demain: t("demain"), jours: t("dans {n} jours"), mois: t("dans {n} mois"),
   normale: t("Dates d'une année normale : un hiver doux les avance, un printemps froid les retarde."),
   hors: t("Pas encore de calendrier pour {nom}"),
-  montagne: t("⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer."),
+  montagne: t("⛰️ {nom} est à {alt} d'altitude : ces dates ne sont pas faites pour la haute montagne, où le printemps arrive plus tard. Attendez un sol à 8 °C pour la première tonte, à 10 °C pour semer."),
+  altitude: t("⛰️ Dates clés calculées pour {alt} d'altitude. L'année et les gestes ci-dessous sont ceux de la plaine : comptez {n} jours de plus au printemps, {n} de moins à l'automne."),
+  septembre: t("en septembre"),
   panne: t("La recherche de communes ne répond pas. Choisissez votre région ci-dessous."),
   ...(avecRegion() && { panneAlerte: t("La recherche de communes ne répond pas. Réessayez dans un instant.") }),
   introuvable: t("Commune introuvable. Vérifiez l'orthographe, tapez le code postal ou choisissez votre région."),
@@ -279,9 +281,10 @@ var res=q("#mon-calendrier"),titre=q("#titre-resultat"),actuel=null,lieuActuel=n
 var auj=new Date().toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}),an=+auj.slice(0,4),mois=+auj.slice(5,7),j=+auj.slice(8),T0=Date.parse(auj);
 function date(md,an){md=md.split("-");return Date.UTC(an,md[0]-1,md[1]);}
 /* Compte à rebours de chaque date clé : prochaine date à venir, ou période en cours */
-qa(".dates").forEach(function(l){var proche=null,min=1e9;qa("li",l).forEach(function(e){var du=e.getAttribute("data-du"),au=e.getAttribute("data-au"),t=date(du,an),encours=au&&T0>=t&&T0<=date(au,an);
-if(!encours&&t<T0)t=date(du,an+1);var n=encours?0:Math.round((t-T0)/864e5),s=document.createElement("small");e.setAttribute("data-jours",n);
-s.textContent=encours?M.encours:n===0?M.auj:n===1?M.demain:n<100?M.jours.replace("{n}",n):M.mois.replace("{n}",Math.round(n/30.4));e.appendChild(s);if(n<min){min=n;proche=e;}});if(proche)proche.className="proche";});
+function rebours(l){var proche=null,min=1e9;qa("li",l).forEach(function(e){e.className="";var du=e.getAttribute("data-du"),au=e.getAttribute("data-au"),t=date(du,an),encours=au&&T0>=t&&T0<=date(au,an);
+if(!encours&&t<T0)t=date(du,an+1);var n=encours?0:Math.round((t-T0)/864e5),s=q("small",e)||e.appendChild(document.createElement("small"));e.setAttribute("data-jours",n);
+s.textContent=encours?M.encours:n===0?M.auj:n===1?M.demain:n<100?M.jours.replace("{n}",n):M.mois.replace("{n}",Math.round(n/30.4));if(n<min){min=n;proche=e;}});if(proche)proche.className="proche";}
+qa(".dates").forEach(rebours);
 /* Mois en cours en premier, ouvert avec le suivant ; trait du jour sur l'année */
 qa(".mois").forEach(function(l){for(var i=1;i<mois;i++)l.appendChild(l.firstElementChild);var d=l.children;d[0].open=d[1].open=true;d[0].className="ce-mois";d[0].firstElementChild.insertAdjacentHTML("beforeend"," <em>"+M.encours+"</em>");});
 qa(".frise").forEach(function(e){e.className+=" avec-jour";e.style.setProperty("--jour",((mois-1+(j-.5)/new Date(an,mois,0).getDate())/12*100).toFixed(2)+"%");q(".tete-mois",e).children[mois-1].className="ce-mois";});
@@ -296,7 +299,7 @@ q(".partage button").addEventListener("click",function(){var x=lieuActuel,l=loca
 if(navigator.share){navigator.share({title:document.title,text:t,url:l}).then(function(){note("partage_calendrier",{canal:"menu",zone:actuel});}).catch(function(){});}
 else if(navigator.clipboard)navigator.clipboard.writeText(t+" "+l).then(function(){s.textContent=M.copie;note("partage_calendrier",{canal:"copie",zone:actuel});}).catch(function(){s.textContent=l;});else s.textContent=l;});
 })();</script>`; };
-const recherche = () => `var C=${JSON.stringify({ france: enFrancais() ? CLIMAT.france : [], defaut: CLIMAT.defaut, pays: paysDe(langueSite().code), antimousse: ACTIONS.antimousse.pays })};
+const recherche = () => `var C=${JSON.stringify({ france: enFrancais() ? CLIMAT.france : [], defaut: CLIMAT.defaut, pays: paysDe(langueSite().code), antimousse: ACTIONS.antimousse.pays, altitude: CLIMAT.altitude })},LOCALE=${JSON.stringify(langueSite().locale)};
 ${zoneDe}
 ${zoneDuLieu}
 var K="mg360_visiteur_commune",f=q("#commune"),champ,choix,etat,voie,numero=0,minuteur;
@@ -309,15 +312,25 @@ function a(nom){return ${enFrancais() ? `/^Le /.test(nom)?"Au "+nom.slice(3):/^L
 /* Calendrier de la zone placé en tête (déplacé, pas copié) */
 function placer(zone){if(actuel===zone)return;["dates","annee"].forEach(function(m){var ou=q("[data-place="+m+"]",res);if(actuel)q("#z-"+actuel+" [data-morceau="+m+"]").appendChild(ou.firstElementChild);ou.appendChild(q("#z-"+zone+" [data-morceau="+m+"]").firstElementChild);});
 qa(".zone .ici").forEach(function(e){e.hidden=e.parentNode.id!=="z-"+zone;});actuel=zone;}
+/* Dates clés à l'altitude de la commune (même règle que zoneEnAltitude, src/lib/zoneClimat.mjs), à partir de celles de la zone */
+function ecrite(d){return d.toLocaleDateString(LOCALE,{day:"numeric",month:"long",timeZone:"UTC"})${enFrancais() ? `.replace(/^1 /,"1er ")` : ""}.replace(" ","\\u00a0");}
+function decalerDates(zone,alt){var A=C.altitude,n=Math.max(0,Math.min(alt||0,A.max)-A.de)/100,sud=A.sud.indexOf(zone)>=0;
+qa(".dates li",res).forEach(function(e){var id=e.getAttribute("data-id"),base=e.getAttribute("data-base").split(","),s=q("strong",e);if(!e.origine)e.origine=[s.textContent,e.getAttribute("data-phrase")];
+var texte=e.origine.slice(),pas=id==="printemps"?[sud?A.debutPrintempsSud:A.debutPrintemps,A.finPrintemps]:id==="automne"?[A.automne,A.automne]:id==="derniere"?[0,0]:[A.tonte],tard=false;
+base.forEach(function(md,i){var avant=new Date(date(md,2027)),d=new Date(+avant+Math.round(pas[i]*n)*864e5);if(id==="scarif"&&d>date("4-30",2027)){tard=d-date("4-30",2027)>7*864e5;d=new Date(date("4-30",2027));}
+e.setAttribute(i?"data-au":"data-du",(d.getUTCMonth()+1)+"-"+d.getUTCDate());texte=texte.map(function(x){return x.replace(ecrite(avant),"\\u0001"+i);});base[i]=d;});
+texte=texte.map(function(x){base.forEach(function(d,i){if(d.getTime)x=x.replace("\\u0001"+i,ecrite(d));});return x;});s.textContent=texte[0];e.setAttribute("data-phrase",texte[1]);
+if(id==="scarif"&&tard){s.textContent=M.septembre;e.setAttribute("data-du","9-1");}});
+rebours(q(".dates",res));return Math.round(A.tonte*n);}
 /* Région envoyée avec la demande du calendrier à imprimer (encart « recevoir ») */
 function regionEncart(zone){var e=q("#recevoir"),r=e&&q(".offre",e);if(!e)return;if(zone)e.setAttribute("data-region",zone.replace("_","-"));else e.removeAttribute("data-region");if(r){r.hidden=!zone;if(zone)q("span",r).textContent=Z[zone].l;}}
-${avecAlerte() ? scriptAlerte(CLIMAT.altitudeMax) : ""}
+${avecAlerte() ? scriptAlerte(CLIMAT.altitude.max) : ""}
 function afficher(lieu,acces){var zone=lieu.zone||zoneDuLieu(C,lieu);dire("");choix.hidden=true;lieuActuel=lieu;regionEncart(zone);
-res.classList.toggle("sans-antimousse",!!lieu.pays&&C.antimousse.indexOf(lieu.pays)<0);q(".suite",res).hidden=!zone;q(".zone-nom",res).hidden=!zone;q("#montagne").hidden=!(zone&&lieu.alt>=${CLIMAT.altitudeMax});q("#non-couvert").hidden=!!zone;
+res.classList.toggle("sans-antimousse",!!lieu.pays&&C.antimousse.indexOf(lieu.pays)<0);q(".suite",res).hidden=!zone;q(".zone-nom",res).hidden=!zone;q("#montagne").hidden=true;q("#non-couvert").hidden=!!zone;
 if(!zone){titre.textContent=M.hors.replace("{nom}",lieu.nom);}
-else{placer(zone);entete(lieu.nom?a(lieu.nom):Z[zone].ou);
+else{placer(zone);var retard=decalerDates(zone,lieu.alt);entete(lieu.nom?a(lieu.nom):Z[zone].ou);
 q(".zone-nom",res).textContent=(${enFrancais() ? `lieu.pays&&lieu.pays!=="FR"?"Mêmes dates que notre zone "+Z[zone].l+" ("+Z[zone].r+").":"Zone "+Z[zone].l+" : "+Z[zone].r+"."` : `Z[zone].l+" ("+Z[zone].r+")."`})+" "+M.normale;
-if(lieu.alt>=${CLIMAT.altitudeMax})q("#montagne").textContent=M.montagne.replace("{nom}",lieu.nom).replace("{alt}",Math.round(lieu.alt)+"\\u00a0m");}
+if(retard>2){q("#montagne").hidden=false;q("#montagne").textContent=(lieu.alt>=C.altitude.max?M.montagne:M.altitude).replace("{nom}",lieu.nom).replace("{alt}",Math.round(lieu.alt)+"\\u00a0m").replace(/\\{n\\}/g,retard);}}
 ${avecAlerte() ? "proposerAlerte(lieu,zone);" : ""}res.hidden=false;if(lieu.nom){q("#ville").value=lieu.nom;if(lieu.lat)try{localStorage.setItem(K,JSON.stringify(lieu));}catch(e){}}
 ${enFrancais() ? `/* Plan de printemps de l'app, sans compte : pour la région choisie, sinon pour la commune gardée sur l'appareil */
 qa('a[href*="/printemps?"]').forEach(function(l){var u=new URL(l.href);if(lieu.zone)u.searchParams.set("region",zone);else u.searchParams.delete("region");l.href=u.href;});

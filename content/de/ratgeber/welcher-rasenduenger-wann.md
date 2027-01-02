@@ -39,7 +39,7 @@ Merk dir eine einfache Regel: **Stickstoff lässt wachsen, Kalium härtet ab.** 
 
 Alle Einzelheiten stehen im Ratgeber [Rasen düngen im Frühjahr](/conseils/engrais-gazon-printemps).
 
-Er weckt den Rasen auf. Warte auf den März und auf Höchstwerte von mindestens 10 °C ohne Frost, in Ostdeutschland, Bayern und Österreich etwa 10 Tage länger. Das Gras nimmt Stickstoff erst richtig auf, wenn der Boden 8 °C erreicht: Zu früh ausgebracht, ist der Dünger verloren. Er kommt zum Termin deiner Region, vor oder nach dem Vertikutieren (siehe [Rasen vertikutieren](/conseils/scarifier-pelouse)); gesäte oder nachgesäte Flächen warten, bis der junge Rasen dicht ist, 45 bis 60 Tage nach der Aussaat. In Lagen über 800 m beginnt der Frühling später: Dort gelten diese Termine nicht.
+Er weckt den Rasen auf. Warte auf den März und auf Höchstwerte von mindestens 10 °C ohne Frost, in Ostdeutschland, Bayern und Österreich etwa 10 Tage länger. Das Gras nimmt Stickstoff erst richtig auf, wenn der Boden 8 °C erreicht: Zu früh ausgebracht, ist der Dünger verloren. Er kommt zum Termin deiner Region, vor oder nach dem Vertikutieren (siehe [Rasen vertikutieren](/conseils/scarifier-pelouse)); gesäte oder nachgesäte Flächen warten, bis der junge Rasen dicht ist, 45 bis 60 Tage nach der Aussaat. In Lagen über 200 m kommt der Frühling später: Rechne etwa 3 Tage je 100 m dazu.
 
 ### Der Sommerdünger im Mai oder Juni
 
