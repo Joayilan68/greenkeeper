@@ -3331,3 +3331,5 @@ du premier onglet).
 - 02/01/2027 — Clé Awin valable jusqu'au 2/02/2028 ; première lecture des ventes réussie (aucune vente). Lien « Trouve ton robot tondeuse » ajouté à la bio Instagram par Jordan (capture vue).
 - 02/01/2027 — Sur la STA : dates décalées selon l'altitude de la commune, anti-mousse conseillé quand la dernière photo montre de la mousse, une seule dernière tonte en novembre (59 suites de contrôle bonnes, écrans ouverts pour Chamonix). En attente du go de Jordan pour la prod, avant le 15/02.
 - 02/01/2027 — Mise en production (go de Jordan : « Go prod altitude ») : dates décalées selon l'altitude de la commune, anti-mousse conseillé quand la dernière photo montre de la mousse, une seule dernière tonte en novembre.
+- 02/01/2027 — Politique de confidentialité, 5.9 : « l'altitude » ajoutée aux données gardées avec la commune (alerte « première tonte »), sur la STA ; prod avec le go de Jordan. Aucune alerte enregistrée à ce jour.
+- 02/01/2027 — Politique de confidentialité, 5.9 (altitude de la commune) : en production (go de Jordan). À reporter dans la prochaine version du registre : ligne 33, point 13 réglé.
