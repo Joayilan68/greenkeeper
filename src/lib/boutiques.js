@@ -6,6 +6,7 @@ import TONTE from "./tonteGazon.json";
 import { choixAwin, noterChoixAwin, lienBoutique, fenetreBoutique, offreBoutique } from "./cookieBoutique.mjs";
 import { choisirTondeuse } from "./tondeuses.mjs";
 import { trackFunnel } from "./funnel";
+import { MESURE } from "./mesureAudience";
 import { ouvert } from "./ouverture";
 import { t } from "./langue";
 
@@ -28,7 +29,7 @@ export const changerChoix = (ok) => { noterChoixAwin(awin, ok); return lireChoix
 
 // Clic sur un lien dont l'adresse est produit.url (page de la boutique) : question posée au premier, puis choix gardé 6 mois
 export function clicBoutique(e, produit, origine) {
-  const compter = (cookie) => trackFunnel("partenaire_clic", { boutique: BOUTIQUE.nom, origine, produit: produit.id, cookie });
+  const compter = (cookie) => trackFunnel("partenaire_clic", { boutique: BOUTIQUE.nom, origine, produit: produit.id, cookie, pays: MESURE.lieu().pays });
   const choix = lireChoix();
   if (choix) {
     e.currentTarget.href = lienBoutique(awin, produit.url, choix.ok);

@@ -707,6 +707,12 @@
   textes légaux à jour avant la prod. Amazon n'y est pas : nos pages sociales sont sous les 500 abonnés qu'il demande. Prix de ces pages
   comparés aux boutiques chaque matin par GitHub (`controle-prix.yml`) : un écart arrive dans Pilotage → Bugs avant la
   publication de midi.
+- Ventes de robots et de tondeuses par pays (demande de Jordan du 2/01/2027 ; en prod le jour même) : carte de Pilotage → Finances, `api/ventesMarques.cjs`.
+  Clics vers les boutiques par pays du visiteur (`meta.pays` de `partenaire_clic` et `amazon_clic`), ventes et commissions LawnMaster par
+  pays lues chez Awin (clé `AWIN_API_TOKEN` de Vercel, saisie par Jordan, avec une date de fin choisie à sa création ; gardées dans
+  `system_status`, `ventes_awin`, sans rien sur l'acheteur). « Possibles » est une estimation, écrite comme telle : 3 ventes pour 60 clics
+  suivis. Seules les commissions validées entrent dans « Produits et charges ». Husqvarna : à brancher quand son programme est accepté ;
+  Amazon ne donne pas ses ventes.
 - Guide « Quel robot tondeuse choisir ? » (en prod depuis le 31/12/2026 ; critères : base, « Règles complémentaires » n° 24) : « Trouvez votre robot en 2 questions » (surface, gazon), à la place de
   l'encadré du matériel (`tondeuses: comparateur`, `scripts/choixRobot.mjs`), avec les robots du catalogue, de LawnMaster et ceux qui se
   relient à l'app (`ROBOTS_RELIES`, `amazonProducts.js` : jamais choisis d'eux-mêmes par l'app, ils coupent court). Avis tiré des hauteurs de

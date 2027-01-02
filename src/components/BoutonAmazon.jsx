@@ -3,12 +3,13 @@
 // origine « app », avec la catégorie du produit). Absent pour un jardin dont le pays n'a pas de liens Amazon (zonesClimat.json).
 import { liensAmazon } from "../lib/planEntretien";
 import { trackFunnel } from "../lib/funnel";
+import { MESURE } from "../lib/mesureAudience";
 import { t } from "../lib/langue";
 
 export default function BoutonAmazon({ cle, produit, profile }) {
   if (!liensAmazon(profile)) return null;
   const ouvrir = () => {
-    trackFunnel("amazon_clic", { origine: "app", produit: cle });
+    trackFunnel("amazon_clic", { origine: "app", produit: cle, pays: MESURE.lieu().pays });
     window.open(produit.url, "_blank", "noopener,noreferrer");
   };
   return (

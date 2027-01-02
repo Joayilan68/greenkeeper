@@ -118,9 +118,9 @@ return M;})();</script>`;
 // résultats, jamais le texte tapé)
 const suivi = (campagne) => `<script>(function(){if(mesure.connecte)return;var page="${campagne}",source=mesure.origine;
 function clic(lien,etape,details){document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(lien);if(a)mesure.noter(etape,details(a));});}
-clic("a[data-amazon]","amazon_clic",function(a){return {origine:"article",page:page,produit:a.getAttribute("data-amazon"),source:source};});
+clic("a[data-amazon]","amazon_clic",function(a){return {origine:"article",page:page,produit:a.getAttribute("data-amazon"),pays:mesure.lieu().pays,source:source};});
 clic("a[data-recherche]","conseils_recherche",function(a){return {page:page,article:a.getAttribute("data-slug"),filtre:a.getAttribute("data-recherche"),resultats:Number(a.getAttribute("data-n"))||0,source:source};});
-document.addEventListener("boutique",function(e){mesure.noter("partenaire_clic",{boutique:"LawnMaster",origine:"article",page:page,produit:e.target.getAttribute("data-boutique"),cookie:e.detail===true,source:source});});
+document.addEventListener("boutique",function(e){mesure.noter("partenaire_clic",{boutique:"LawnMaster",origine:"article",page:page,produit:e.target.getAttribute("data-boutique"),cookie:e.detail===true,pays:mesure.lieu().pays,source:source});});
 mesure.humain(function(){if(mesure.premiere("mg360_conseils_"+location.pathname))mesure.noter("conseils_vue",{page:page,source:source});
 var visite=mesure.visite(location.pathname,mesure.arrivee());if(visite)mesure.ecrire("site_visits",visite);});})();</script>`;
 
