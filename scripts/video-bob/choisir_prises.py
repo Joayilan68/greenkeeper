@@ -29,6 +29,7 @@ def en_lettres(n):  # 0 à 999
 
 def norm(s):
     s = s.replace("Mongazon360", "Mon gazon 360")
+    s = re.sub(r"°C?", " degrés ", s)
     s = re.sub(r"\d+", lambda m: " " + en_lettres(m.group()) + " ", s)
     s = unicodedata.normalize("NFD", s.lower().replace("œ", "oe"))
     return "".join(c for c in s if c.isalnum())
