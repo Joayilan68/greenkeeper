@@ -352,8 +352,11 @@
 - Pays : zones de l'onglet « Pays et zones » de la base de connaissances (validées par Jordan le 14/12/2026). Belgique
   (Ardennes en Nord-Est, le reste en Nord), Luxembourg et Suisse couverts par l'app (en prod depuis le 25/12/2026, sans annonce avant février). Pays non couvert et
   outre-mer : un message, sans calendrier, date ni score (`JardinCouvert`, `src/components/HorsCalendrier.jsx`) ; restent
-  Bob, le diagnostic, les guides et les alertes météo. Au-dessus de 800 m, l'app prévient que ses dates ne sont pas faites
-  pour la montagne (France comprise). Commune du jardin choisie dans la fenêtre d'accueil ou dans Paramètres
+  Bob, le diagnostic, les guides et les alertes météo. Altitude (décision de Jordan du 2/01/2027 ; base,
+  « Pays et zones » n° 11 ; code sur la branche de travail depuis le 2/01, STA puis prod avec son go) : de 200 à 1 500 m, par 100 m, 1re tonte
+  et fin des semis de printemps 3 jours plus tard, début 4 (6 dans le Sud, le Sud-Ouest et la Corse), semis d'automne 3 jours plus tôt ;
+  réglages : `altitude` de `zonesClimat.json`, règle `zoneEnAltitude` (`zoneClimat.mjs` et `api/parcoursEngine.cjs`) ; au-dessus de
+  1 500 m, l'app prévient que ses dates ne sont pas faites pour la haute montagne (France comprise). Commune du jardin choisie dans la fenêtre d'accueil ou dans Paramètres
   (`ChoixCommune.jsx`), par son nom ou son code postal ; recherche unique de l'app, de l'accueil visiteur et de la page
   calendrier : `GET /api/weather?commune=…` (`api/communes.cjs`, Open-Meteo avec notre abonnement, son accès gratuit étant
   réservé aux usages non commerciaux). Le profil garde le pays, le département ou la province et l'altitude, jamais la
@@ -438,7 +441,7 @@
   calendriers sont dans la page (lisibles sans JavaScript, par Google). Aucune règle propre à la page : dates et besoins en eau
   (`zonesGazon.json`), mois des actions (`calendrierActions.json`), hauteurs (`tonteGazon.json`) ; seuls les textes des gestes
   (`gestes`) sont à relire quand une règle change. Belgique, Luxembourg et Suisse couverts (section « Langues », « Pays »),
-  message au-dessus de 800 m et pour un autre pays, anti-mousse retiré là où il n'est pas autorisé. La commune reste sur
+  dates décalées et message selon l'altitude, et pour un autre pays, anti-mousse retiré là où il n'est pas autorisé. La commune reste sur
   l'appareil (même clé que l'accueil visiteur) : notre serveur la cherche (`api/communes.cjs`) sans l'enregistrer, la mesure ne la
   reçoit jamais (lien partagé `#commune=…`). Mesure : `calendrier_pelouse` (zone, pays, moyen d'accès) et
   `partage_calendrier`, dans la carte « Parcours d'acquisition ». Bouton « Le recevoir à imprimer » (section « Email du
@@ -807,7 +810,7 @@
   accueil visiteur de l'app (`src/components/AlerteTonte.jsx` ; même formulaire que l'email du vendredi : `FormulaireEmail.jsx`). Région
   choisie sans donner sa commune : l'encart la demande d'abord (`avecRegion`). « Les dates
   de votre commune » mène à cette page depuis 14 articles, de novembre à avril (`ARTICLES_DATES`, `scripts/conseils-template.mjs`), à la
-  place du 1er encart (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 800 m ni hors des pays couverts. Confirmation et arrêt
+  place du 1er encart (décision de Jordan du 29/12/2026). Jamais pour un jardin au-dessus de 1 500 m ni hors des pays couverts. Confirmation et arrêt
   en un clic : page `/alerte` (`/en/alerte`, `/de/alerte`), non indexée.
 - Mesure : `alerte_demande`, comme `email_demande`, est écrite par la page avec la visite, jamais avec l'adresse ; `alerte_confirmee`, par le
   serveur. Pilotage → Activité : part des lectures qui mènent à l'app ou à un email laissé (objectif du 30/06 : 12 %) ; Pilotage → Réseaux,

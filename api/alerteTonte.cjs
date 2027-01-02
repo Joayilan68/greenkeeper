@@ -369,7 +369,7 @@ async function entretien(sb, maintenant = new Date()) {
 const COMMUNES = { fr: "Orléans", en: "Cork", de: "Stuttgart" };
 function exemple(cle, langue, base) {
   const an = saisonDe(jourParis());
-  const donnees = { date: `${an}-03-16`, ecart: -4, favorables: [`${an}-03-18`, `${an}-03-19`, `${an}-03-21`], sol: 11.4, finSemis: finDesSemis("centre", an), suite: cle === "semis" ? null : "semis" };
+  const donnees = { date: `${an}-03-16`, ecart: -4, favorables: [`${an}-03-18`, `${an}-03-19`, `${an}-03-21`], sol: 11.4, finSemis: finDesSemis({ zone: "centre" }, an), suite: cle === "semis" ? null : "semis" };
   return emailAlerte({ email: REPONSE, jeton: "apercu", commune: COMMUNES[langue], langue }, cle, donnees, base);
 }
 

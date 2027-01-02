@@ -67,7 +67,7 @@ export default function Printemps() {
               : t("La 1re tonte et les gestes qui en dépendent sont ajustés chaque jour à la météo de ton jardin.")}
             {" "}{t("Le jour venu, « Aujourd'hui » te dit si le temps s'y prête.")}
           </div>
-          <NoteJardin lieu={profile} />
+          <NoteJardin lieu={profile} decalage />
           <EtapesPrintemps etapes={plan.etapes} />
         </div>
 
